@@ -13,15 +13,15 @@ Theorem 1.1. The number `encn x k` codes the finite sequence `x ↾ k`, and ever
 real `σ` codes a Lipschitz function `σ*`.
 
 * `lpa σ x`: the value `σ*(x)`. Its digit `k` is `σ(encn x (k + 1))`.
-* `Dm N m`: the number `m` codes an element of the domain of `ρ*`, for a finite sequence `ρ` of length `N`.
+* `InDm N m`: the number `m` codes an element of the domain of `ρ*`, for a finite sequence `ρ` of length `N`.
   The empty sequence, with the code `∅`, always belongs to it. `IsEx N x e`: the real `x` leaves this domain
   at the digit `e`. `exists_isEx`, `IsEx.unique`.
-* `shf N h y`: the value at `y` of the embedding that is given by the function `h` on the numbers. It changes
+* `embR N h y`: the value at `y` of the embedding that is given by the function `h` on the numbers. It changes
   only the digit at which `y` leaves the domain. `IsSh N h`: the function `h` is injective, with
   `i < h(i)` and `N ≤ h(i)`, so the embedding is safe for both players. `exists_isSh_pair`: there are two
   such functions with disjoint ranges.
-* `mix N h d b`: the amalgamation. The code `b` is embedded by `shf N h`, and outside the range of the
-  embedding the values are those of `d`. `lpa_mix_shf`, `lpa_mix_of_notMem`, `app_mix_low`,
+* `mix N h d b`: the amalgamation. The code `b` is embedded by `embR N h`, and outside the range of the
+  embedding the values are those of `d`. `lpa_mix_embR`, `lpa_mix_of_notMem`, `app_mix_low`,
   `app_mix_congr`.
 * `exists_isLip_fix`: a strategy of the second player from an equation for the answer.
 
@@ -130,7 +130,7 @@ theorem encn_subset_encn (hx : x ∈ Rl V) (hk : k ∈ (omega : V)) (hj : j ∈ 
   · exact subset_of_mem_nat (encn_mem hx hk) (encn_mem_encn hx hk h)
   · exact Subset.refl _
 
-theorem app_mem_encn (hx : x ∈ Rl V) (hk : k ∈ (omega : V)) (hj : j ∈ k) : app x j ∈ encn x k := by
+theorem digit_mem_encn (hx : x ∈ Rl V) (hk : k ∈ (omega : V)) (hj : j ∈ k) : app x j ∈ encn x k := by
   have hjω := mem_omega_of_mem hk hj
   refine nat_mem_of_subset_of_mem ((mem_Rl.1 hx).app_mem hjω) (encn_mem hx hk)
     (Subset.refl _) ?_
@@ -139,7 +139,7 @@ theorem app_mem_encn (hx : x ∈ Rl V) (hk : k ∈ (omega : V)) (hj : j ∈ k) :
   exact encn_subset_encn hx hk (succ_mem_omega hjω)
     (fun z hz => (mem_succ.1 hz).elim (subset_of_mem_nat hk hj z) fun h => h ▸ hj) _ h1
 
-theorem rst_eq_rst_iff (hx : x ∈ Rl V) (hy : y ∈ Rl V) (hk : k ∈ (omega : V)) :
+theorem rst_real_iff (hx : x ∈ Rl V) (hy : y ∈ Rl V) (hk : k ∈ (omega : V)) :
     rst x k = rst y k ↔ ∀ i, i ∈ k → app x i = app y i := by
   have h1 := mem_omega_subset hk
   refine ⟨fun h i hi => ?_, fun h => ((mem_Rl.1 hx).rst h1).ext ((mem_Rl.1 hy).rst h1) fun i hi => ?_⟩
@@ -173,43 +173,43 @@ theorem lpa_eq_lip (hx : x ∈ Rl V) : lpa σ x = lip (sgc V) σ x :=
 /-! ### The domain of a finite code -/
 
 /-- The number `m` codes an element of the domain of `ρ*`, if the finite sequence `ρ` has length `N`. -/
-def Dm (N m : V) : Prop := m = ∅ ∨ m ∈ N
+def InDm (N m : V) : Prop := m = ∅ ∨ m ∈ N
 
-@[defn] protected theorem DP.dm {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
-    DP fun c => Dm (f c) (g c) := by unfold DerivedModel.Dm; prove_def
+@[defn] protected theorem DP.inDm {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DP fun c => InDm (f c) (g c) := by unfold DerivedModel.InDm; prove_def
 
-theorem Dm.of_subset (h : Dm N m) (hN : N ∈ (omega : V)) (hm : m ∈ (omega : V)) (hj : j ∈ (omega : V))
-    (hjm : j ⊆ m) : Dm N j := by
+theorem InDm.of_subset (h : InDm N m) (hN : N ∈ (omega : V)) (hm : m ∈ (omega : V)) (hj : j ∈ (omega : V))
+    (hjm : j ⊆ m) : InDm N j := by
   rcases h with rfl | h
   · exact .inl (SetModel.ext fun z => ⟨hjm z, fun hz => (notMem_empty z hz).elim⟩)
   · exact .inr (nat_mem_of_subset_of_mem hj hN hjm h)
 
-theorem Dm.mono (h : Dm N m) (hN : N ⊆ N') : Dm N' m := h.imp_right (hN m)
+theorem InDm.mono (h : InDm N m) (hN : N ⊆ N') : InDm N' m := h.imp_right (hN m)
 
-theorem dm_encn_succ (hx : x ∈ Rl V) (hk : k ∈ (omega : V)) :
-    Dm N (encn x (succ k)) ↔ encn x (succ k) ∈ N :=
+theorem inDm_encn_succ (hx : x ∈ Rl V) (hk : k ∈ (omega : V)) :
+    InDm N (encn x (succ k)) ↔ encn x (succ k) ∈ N :=
   or_iff_right (by rw [encn_succ _ hk]; exact pr_ne (encn_mem hx hk) ((mem_Rl.1 hx).app_mem hk))
 
 /-- The real `x` leaves the domain at the digit `e`. -/
-def IsEx (N x e : V) : Prop := e ∈ (omega : V) ∧ Dm N (encn x e) ∧ ¬ Dm N (encn x (succ e))
+def IsEx (N x e : V) : Prop := e ∈ (omega : V) ∧ InDm N (encn x e) ∧ ¬ InDm N (encn x (succ e))
 
 @[defn] protected theorem DP.isEx {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
     DP fun c => IsEx (f c) (g c) (h c) := by unfold DerivedModel.IsEx; prove_def
 
 theorem exists_isEx (hN : N ∈ (omega : V)) (hx : x ∈ Rl V) : ∃ e, IsEx N x e := by
-  have h0 : succ N ∈ (omega : V) ∧ ¬ Dm N (encn x (succ N)) := by
+  have h0 : succ N ∈ (omega : V) ∧ ¬ InDm N (encn x (succ N)) := by
     refine ⟨succ_mem_omega hN, fun h => ?_⟩
-    have h1 := (dm_encn_succ hx hN).1 h
+    have h1 := (inDm_encn_succ hx hN).1 h
     exact mem_irrefl N ((isOrd_of_mem_omega hN).trans
       (subset_encn hx (succ_mem_omega hN) N (mem_succ.2 (.inr rfl))) h1)
   obtain ⟨k, hk, ⟨hkω, h1⟩, h2⟩ := (isOrd_of_mem_omega h0.1).exists_least
-    (P := fun k => k ∈ (omega : V) ∧ ¬ Dm N (encn x k)) h0
+    (P := fun k => k ∈ (omega : V) ∧ ¬ InDm N (encn x k)) h0
   rcases omega_cases hkω with rfl | ⟨e, he, rfl⟩
   · exact (h1 (.inl (encn_empty x))).elim
   · exact ⟨e, he, not_not.1 fun h3 => h2 e (mem_succ.2 (.inr rfl)) ⟨he, h3⟩, h1⟩
 
 theorem IsEx.dm (h : IsEx N x e) (hN : N ∈ (omega : V)) (hx : x ∈ Rl V) (hk : k ∈ (omega : V)) :
-    Dm N (encn x k) ↔ k ⊆ e := by
+    InDm N (encn x k) ↔ k ⊆ e := by
   refine ⟨fun h1 => (nat_mem_or_subset h.1 hk).resolve_left fun h2 => h.2.2 ?_, fun h1 => ?_⟩
   · refine h1.of_subset hN (encn_mem hx hk) (encn_mem hx (succ_mem_omega h.1))
       (encn_subset_encn hx hk (succ_mem_omega h.1) fun z hz => ?_)
@@ -236,31 +236,31 @@ structure IsSh (N h : V) : Prop where
 
 open Classical in
 /-- The digit `k` of the value at `y` of the embedding that is given by `h`. -/
-noncomputable def shd (N h y k : V) : V := if IsEx N y k then app h (app y k) else app y k
+noncomputable def embD (N h y k : V) : V := if IsEx N y k then app h (app y k) else app y k
 
 open Classical in
-@[defn] protected theorem DT.shd {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃)
-    (h₄ : DT f₄) : DT fun c => shd (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
-  unfold DerivedModel.shd; exact .ite (by prove_def) (by prove_def) (by prove_def)
+@[defn] protected theorem DT.embD {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃)
+    (h₄ : DT f₄) : DT fun c => embD (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
+  unfold DerivedModel.embD; exact .ite (by prove_def) (by prove_def) (by prove_def)
 
 /-- The value at `y` of the embedding over a finite code of length `N` that is given by `h`: the digit at
 which `y` leaves the domain is changed by `h`. -/
-noncomputable def shf (N h y : V) : V := lam omega (shd N h y)
+noncomputable def embR (N h y : V) : V := lam omega (embD N h y)
 
-@[defn] protected theorem DT.shf {f₁ f₂ f₃ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃) :
-    DT fun c => shf (f₁ c) (f₂ c) (f₃ c) := by unfold DerivedModel.shf; prove_def
+@[defn] protected theorem DT.embR {f₁ f₂ f₃ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃) :
+    DT fun c => embR (f₁ c) (f₂ c) (f₃ c) := by unfold DerivedModel.embR; prove_def
 
-theorem app_shf_of_isEx (h : V) (he : IsEx N y e) : app (shf N h y) e = app h (app y e) := by
-  rw [shf, app_lam he.1, shd, ite_eq_left he]
+theorem app_emb_of_isEx (h : V) (he : IsEx N y e) : app (embR N h y) e = app h (app y e) := by
+  rw [embR, app_lam he.1, embD, ite_eq_left he]
 
-theorem app_shf_of_ne (h : V) (hN : N ∈ (omega : V)) (hy : y ∈ Rl V) (he : IsEx N y e)
-    (hk : k ∈ (omega : V)) (hke : k ≠ e) : app (shf N h y) k = app y k := by
-  rw [shf, app_lam hk, shd, ite_eq_right fun h1 => hke (h1.unique he hN hy)]
+theorem app_emb_of_ne (h : V) (hN : N ∈ (omega : V)) (hy : y ∈ Rl V) (he : IsEx N y e)
+    (hk : k ∈ (omega : V)) (hke : k ≠ e) : app (embR N h y) k = app y k := by
+  rw [embR, app_lam hk, embD, ite_eq_right fun h1 => hke (h1.unique he hN hy)]
 
-theorem shf_mem (hh : IsFunc h omega omega) (hy : y ∈ Rl V) : shf N h y ∈ Rl V :=
+theorem embR_mem (hh : IsFunc h omega omega) (hy : y ∈ Rl V) : embR N h y ∈ Rl V :=
   mem_Rl.2 ((isFn_lam _).isFunc fun k hk => by
     have h1 := (mem_Rl.1 hy).app_mem hk
-    rw [app_lam hk, shd]
+    rw [app_lam hk, embD]
     split_ifs
     · exact hh.app_mem h1
     · exact h1)
@@ -270,58 +270,58 @@ section Shift
 variable (hN : N ∈ (omega : V)) (hh : IsSh N' h)
 include hN hh
 
-theorem IsEx.shf (he : IsEx N y e) (hy : y ∈ Rl V) : IsEx N (shf N h y) e := by
-  have h1 := shf_mem (N := N) hh.func hy
+theorem IsEx.embR (he : IsEx N y e) (hy : y ∈ Rl V) : IsEx N (embR N h y) e := by
+  have h1 := embR_mem (N := N) hh.func hy
   refine ⟨he.1, ?_, fun h2 => he.2.2 ?_⟩
-  · rw [encn_congr' (y := y) he.1 fun i hi => app_shf_of_ne h hN hy he (mem_omega_of_mem he.1 hi)
+  · rw [encn_congr' (y := y) he.1 fun i hi => app_emb_of_ne h hN hy he (mem_omega_of_mem he.1 hi)
       fun h => mem_irrefl e (h ▸ hi)]
     exact he.2.1
   · have hs := succ_mem_omega he.1
     refine h2.of_subset hN (encn_mem h1 hs) (encn_mem hy hs) ((encn_mono hy h1 hs) fun i hi => ?_).1
     rcases mem_succ.1 hi with hi | rfl
-    · rw [app_shf_of_ne h hN hy he (mem_omega_of_mem he.1 hi) fun h => mem_irrefl e (h ▸ hi)]
+    · rw [app_emb_of_ne h hN hy he (mem_omega_of_mem he.1 hi) fun h => mem_irrefl e (h ▸ hi)]
       exact Subset.refl _
-    · rw [app_shf_of_isEx h he]
+    · rw [app_emb_of_isEx h he]
       have h3 := (mem_Rl.1 hy).app_mem he.1
       exact subset_of_mem_nat (hh.func.app_mem h3) (hh.lt _ h3)
 
 /-- After the exit the code of the image is larger. -/
-theorem encn_mem_encn_shf (he : IsEx N y e) (hy : y ∈ Rl V) (hk : k ∈ (omega : V)) (hek : e ∈ k) :
-    encn y k ∈ encn (DerivedModel.shf N h y) k := by
-  have h1 : ∀ i, i ∈ (omega : V) → app y i ⊆ app (DerivedModel.shf N h y) i := fun i hi => by
+theorem encn_mem_encn_embR (he : IsEx N y e) (hy : y ∈ Rl V) (hk : k ∈ (omega : V)) (hek : e ∈ k) :
+    encn y k ∈ encn (DerivedModel.embR N h y) k := by
+  have h1 : ∀ i, i ∈ (omega : V) → app y i ⊆ app (DerivedModel.embR N h y) i := fun i hi => by
     by_cases h2 : i = e
     · subst h2
-      rw [app_shf_of_isEx h he]
+      rw [app_emb_of_isEx h he]
       have h3 := (mem_Rl.1 hy).app_mem hi
       exact subset_of_mem_nat (hh.func.app_mem h3) (hh.lt _ h3)
-    · rw [app_shf_of_ne h hN hy he hi h2]; exact Subset.refl _
-  refine ((encn_mono hy (shf_mem hh.func hy) hk) fun i hi => h1 i (mem_omega_of_mem hk hi)).2 ⟨e, hek, ?_⟩
-  rw [app_shf_of_isEx h he]; exact hh.lt _ ((mem_Rl.1 hy).app_mem he.1)
+    · rw [app_emb_of_ne h hN hy he hi h2]; exact Subset.refl _
+  refine ((encn_mono hy (embR_mem hh.func hy) hk) fun i hi => h1 i (mem_omega_of_mem hk hi)).2 ⟨e, hek, ?_⟩
+  rw [app_emb_of_isEx h he]; exact hh.lt _ ((mem_Rl.1 hy).app_mem he.1)
 
 /-- The digits of the image after the exit determine the digits of the argument. -/
-theorem shf_inj_on {y' : V} (hy : y ∈ Rl V) (hy' : y' ∈ Rl V) (he : IsEx N y e) (hk : k ∈ (omega : V))
-    (hek : e ∈ k) (h1 : ∀ i, i ∈ k → app (DerivedModel.shf N h y) i = app (DerivedModel.shf N h y') i) :
+theorem embR_inj_on {y' : V} (hy : y ∈ Rl V) (hy' : y' ∈ Rl V) (he : IsEx N y e) (hk : k ∈ (omega : V))
+    (hek : e ∈ k) (h1 : ∀ i, i ∈ k → app (DerivedModel.embR N h y) i = app (DerivedModel.embR N h y') i) :
     IsEx N y' e ∧ ∀ i, i ∈ k → app y i = app y' i := by
   obtain ⟨e', he'⟩ := exists_isEx hN hy'
-  have h2 := (he.shf hN hh hy).congr (y := DerivedModel.shf N h y') fun i hi =>
+  have h2 := (he.embR hN hh hy).congr (y := DerivedModel.embR N h y') fun i hi =>
     h1 i ((mem_succ.1 hi).elim (fun h => subset_of_mem_nat hk hek i h) fun h => h ▸ hek)
-  obtain rfl := h2.unique (he'.shf hN hh hy') hN (shf_mem hh.func hy')
+  obtain rfl := h2.unique (he'.embR hN hh hy') hN (embR_mem hh.func hy')
   refine ⟨he', fun i hi => ?_⟩
   have hi' := mem_omega_of_mem hk hi
   have h3 := h1 i hi
   by_cases h4 : i = e
   · subst h4
-    rw [app_shf_of_isEx h he, app_shf_of_isEx h he'] at h3
+    rw [app_emb_of_isEx h he, app_emb_of_isEx h he'] at h3
     exact hh.inj _ _ ((mem_Rl.1 hy).app_mem hi') ((mem_Rl.1 hy').app_mem hi') h3
-  · rwa [app_shf_of_ne h hN hy he hi' h4, app_shf_of_ne h hN hy' he' hi' h4] at h3
+  · rwa [app_emb_of_ne h hN hy he hi' h4, app_emb_of_ne h hN hy' he' hi' h4] at h3
 
 omit hN in
 /-- The embedding is a Lipschitz function. -/
-theorem isLip_shf : IsLip (lam (Rl V) (DerivedModel.shf N h)) := by
-  refine isLip_of_digits ((isFn_lam _).isFunc fun y hy => by rw [app_lam hy]; exact shf_mem hh.func hy)
+theorem isLip_embR : IsLip (lam (Rl V) (DerivedModel.embR N h)) := by
+  refine isLip_of_digits ((isFn_lam _).isFunc fun y hy => by rw [app_lam hy]; exact embR_mem hh.func hy)
     fun y y' k hy hy' hk h1 => ?_
-  have h2 := (rst_eq_rst_iff hy hy' (succ_mem_omega hk)).1 h1
-  rw [app_lam hy, app_lam hy', DerivedModel.shf, DerivedModel.shf, app_lam hk, app_lam hk, shd, shd,
+  have h2 := (rst_real_iff hy hy' (succ_mem_omega hk)).1 h1
+  rw [app_lam hy, app_lam hy', DerivedModel.embR, DerivedModel.embR, app_lam hk, app_lam hk, embD, embD,
     h2 k (mem_succ.2 (.inr rfl))]
   have h3 : IsEx N y k ↔ IsEx N y' k := ⟨fun h => h.congr h2, fun h => h.congr fun i hi => (h2 i hi).symm⟩
   by_cases h4 : IsEx N y k
@@ -378,8 +378,8 @@ theorem exists_isSh_pair (hN : N ∈ (omega : V)) : ∃ h h' : V, IsSh N h ∧ I
 /-! ### Amalgamations -/
 
 /-- The digit `j` of the amalgamation is the digit `v` of the embedded code `b`. -/
-def MixP (N h b j v : V) : Prop := ∃ y k, y ∈ Rl V ∧ k ∈ (omega : V) ∧ ¬ Dm N (encn y (succ k)) ∧
-  j = encn (shf N h y) (succ k) ∧ v = app b (encn y (succ k))
+def MixP (N h b j v : V) : Prop := ∃ y k, y ∈ Rl V ∧ k ∈ (omega : V) ∧ ¬ InDm N (encn y (succ k)) ∧
+  j = encn (embR N h y) (succ k) ∧ v = app b (encn y (succ k))
 
 @[defn] protected theorem DP.mixP {f₁ f₂ f₃ f₄ f₅ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
     (h₃ : DT f₃) (h₄ : DT f₄) (h₅ : DT f₅) :
@@ -396,7 +396,7 @@ open Classical in
     DT fun c => mxd (f₁ c) (f₂ c) (f₃ c) (f₄ c) (f₅ c) := by
   unfold DerivedModel.mxd; exact .ite (by prove_def) (by prove_def) (by prove_def)
 
-/-- **The amalgamation** over a finite code of length `N`. The code `b` is embedded by `shf N h`, and the
+/-- **The amalgamation** over a finite code of length `N`. The code `b` is embedded by `embR N h`, and the
 values outside the range of the embedding are those of `d`. -/
 noncomputable def mix (N h d b : V) : V := lam omega (mxd N h d b)
 
@@ -411,17 +411,17 @@ include hN hh
 theorem app_mix_of_mixP {v : V} (hb : b ∈ Rl V) (h1 : MixP N h b j v) : app (mix N h d b) j = v := by
   obtain ⟨y, k, hy, hk, h2, rfl, rfl⟩ := id h1
   have hk' := succ_mem_omega hk
-  have hy' := shf_mem (N := N) hh.func hy
+  have hy' := embR_mem (N := N) hh.func hy
   rw [mix, app_lam (encn_mem hy' hk'), mxd, ite_eq_left ⟨_, h1⟩]
   refine SetModel.ext fun z => mem_sUnion.trans ⟨fun ⟨w, hw, hz⟩ => ?_, fun hz =>
     ⟨_, (mem_sep).2 ⟨(mem_Rl.1 hb).app_mem (encn_mem hy hk'), h1⟩, hz⟩⟩
   obtain ⟨-, x, m, hx, hm, h3, h4, rfl⟩ := (mem_sep).1 hw
-  obtain ⟨h5, h6⟩ := encn_inj hy' (shf_mem hh.func hx) hk' (succ_mem_omega hm) h4
+  obtain ⟨h5, h6⟩ := encn_inj hy' (embR_mem hh.func hx) hk' (succ_mem_omega hm) h4
   obtain rfl := succ_inj h5
   obtain ⟨e, he⟩ := exists_isEx hN hy
   have hek : e ∈ succ k := (nat_mem_or_subset he.1 hk').resolve_right fun h7 => h2 ((he.dm hN hy hk').2 h7)
-  have h7 := (shf_inj_on hN hh hy hx he hk' hek
-    ((rst_eq_rst_iff hy' (shf_mem hh.func hx) hk').1 h6)).2
+  have h7 := (embR_inj_on hN hh hy hx he hk' hek
+    ((rst_real_iff hy' (embR_mem hh.func hx) hk').1 h6)).2
   rwa [encn_congr' hk' h7]
 
 omit hN hh in
@@ -446,30 +446,30 @@ theorem app_mix_low (hN' : N' ∈ (omega : V)) (hj : j ∈ N') : app (mix N h d 
   obtain ⟨e, he⟩ := exists_isEx hN hy
   have hk' := succ_mem_omega hk
   have hek : e ∈ succ k := (nat_mem_or_subset he.1 hk').resolve_right fun h7 => h2 ((he.dm hN hy hk').2 h7)
-  have h3 := app_mem_encn (shf_mem (N := N) hh.func hy) hk' hek
-  rw [app_shf_of_isEx h he] at h3
+  have h3 := digit_mem_encn (embR_mem (N := N) hh.func hy) hk' hek
+  rw [app_emb_of_isEx h he] at h3
   have h4 := hh.le _ ((mem_Rl.1 hy).app_mem he.1) _ ((isOrd_of_mem_omega hN').trans h3 hj)
   exact mem_irrefl _ h4
 
 /-- The amalgamation along the embedding is the embedded code. -/
-theorem lpa_mix_shf (hN' : N' ∈ (omega : V)) (hNN : N ⊆ N') (hb : b ∈ Rl V)
+theorem lpa_mix_embR (hN' : N' ∈ (omega : V)) (hNN : N ⊆ N') (hb : b ∈ Rl V)
     (hdb : ∀ i, i ∈ N → app d i = app b i) (hy : y ∈ Rl V) :
-    lpa (mix N h d b) (shf N h y) = lpa b y :=
+    lpa (mix N h d b) (embR N h y) = lpa b y :=
   (isFn_lam _).ext (isFn_lam _) fun k hk => by
-    change app (lpa (mix N h d b) (shf N h y)) k = app (lpa b y) k
+    change app (lpa (mix N h d b) (embR N h y)) k = app (lpa b y) k
     have hk' := succ_mem_omega hk
     rw [app_lpa _ _ hk, app_lpa _ _ hk]
-    by_cases h1 : Dm N (encn y (succ k))
+    by_cases h1 : InDm N (encn y (succ k))
     · obtain ⟨e, he⟩ := exists_isEx hN hy
       have h2 := (he.dm hN hy hk').1 h1
-      have h3 : encn (shf N h y) (succ k) = encn y (succ k) := encn_congr' hk' fun i hi =>
-        app_shf_of_ne h hN hy he (mem_omega_of_mem hk' hi) fun h4 => mem_irrefl e (h2 e (h4 ▸ hi))
-      have h4 := (dm_encn_succ hy hk).1 h1
+      have h3 : encn (embR N h y) (succ k) = encn y (succ k) := encn_congr' hk' fun i hi =>
+        app_emb_of_ne h hN hy he (mem_omega_of_mem hk' hi) fun h4 => mem_irrefl e (h2 e (h4 ▸ hi))
+      have h4 := (inDm_encn_succ hy hk).1 h1
       rw [h3, app_mix_low hN hh hN' (hNN _ h4), hdb _ h4]
     · exact app_mix_of_mixP hN hh hb ⟨y, k, hy, hk, h1, rfl, rfl⟩
 
 /-- The amalgamation outside the range of the embedding. -/
-theorem lpa_mix_of_notMem (hx : x ∈ Rl V) (h1 : ∀ y, y ∈ Rl V → shf N h y ≠ x) :
+theorem lpa_mix_of_notMem (hx : x ∈ Rl V) (h1 : ∀ y, y ∈ Rl V → embR N h y ≠ x) :
     lpa (mix N h d b) x = lpa d x :=
   (isFn_lam _).ext (isFn_lam _) fun k hk => by
     change app (lpa (mix N h d b) x) k = app (lpa d x) k
@@ -477,10 +477,10 @@ theorem lpa_mix_of_notMem (hx : x ∈ Rl V) (h1 : ∀ y, y ∈ Rl V → shf N h 
     rw [app_lpa _ _ hk, app_lpa _ _ hk]
     refine app_mix_of_not (encn_mem hx hk') ?_
     rintro ⟨-, y, m, hy, hm, h2, h3, -⟩
-    have hy' := shf_mem (N := N) hh.func hy
+    have hy' := embR_mem (N := N) hh.func hy
     obtain ⟨h4, h5⟩ := encn_inj hx hy' hk' (succ_mem_omega hm) h3
     obtain rfl := succ_inj h4
-    replace h5 := (rst_eq_rst_iff hx hy' hk').1 h5
+    replace h5 := (rst_real_iff hx hy' hk').1 h5
     obtain ⟨e, he⟩ := exists_isEx hN hy
     have hek : e ∈ succ k := (nat_mem_or_subset he.1 hk').resolve_right fun h7 => h2 ((he.dm hN hy hk').2 h7)
     -- the real `x` with the digit `e` of `y`
@@ -501,12 +501,12 @@ theorem lpa_mix_of_notMem (hx : x ∈ Rl V) (h1 : ∀ y, y ∈ Rl V → shf N h 
       by_cases h10 : i = e
       · rw [h10, h7]
       · rw [h8 i hi' h10, h5 i ((mem_succ.1 hi).elim (fun h => subset_of_mem_nat hk' hek i h)
-          fun h => (h10 h).elim), app_shf_of_ne h hN hy he hi' h10]
-    refine h1 z hzR (Rl_ext (shf_mem hh.func hzR) hx fun i hi => ?_)
+          fun h => (h10 h).elim), app_emb_of_ne h hN hy he hi' h10]
+    refine h1 z hzR (Rl_ext (embR_mem hh.func hzR) hx fun i hi => ?_)
     by_cases h10 : i = e
     · subst h10
-      rw [app_shf_of_isEx h h9, h7, h5 i hek, app_shf_of_isEx h he]
-    · rw [app_shf_of_ne h hN hzR h9 hi h10, h8 i hi h10]
+      rw [app_emb_of_isEx h h9, h7, h5 i hek, app_emb_of_isEx h he]
+    · rw [app_emb_of_ne h hN hzR h9 hi h10, h8 i hi h10]
 
 /-- **The digits of the amalgamation.** The digit `j` depends on the digit `j` of `d` and on the digits of
 the embedded code `b` before `j`. -/
@@ -521,7 +521,7 @@ theorem app_mix_congr (hb : b ∈ Rl V) (hb' : b' ∈ Rl V) (hj : j ∈ (omega :
     have hk' := succ_mem_omega hk
     obtain ⟨e, he⟩ := exists_isEx hN hy
     have hek : e ∈ succ k := (nat_mem_or_subset he.1 hk').resolve_right fun h7 => h4 ((he.dm hN hy hk').2 h7)
-    exact h2 _ (h5 ▸ encn_mem_encn_shf hN hh he hy hk' hek)
+    exact h2 _ (h5 ▸ encn_mem_encn_embR hN hh he hy hk' hek)
   · rw [app_mix_of_not hj h3, app_mix_of_not hj fun ⟨_, y, k, hy, hk, h4, h5, _⟩ =>
       h3 ⟨_, y, k, hy, hk, h4, h5, rfl⟩, h1]
 
@@ -556,8 +556,8 @@ theorem exists_isLip_fix {G : V → V → V} (h1 : ∀ σ τ, σ ∈ Rl V → τ
     have h4 : IsContr (lam (Rl V) (G σ)) := by
       refine ⟨(isFn_lam _).isFunc fun τ hτ => by rw [app_lam hτ]; exact h1 _ _ hσ hτ,
         fun τ τ' k hτ hτ' hk h => ?_⟩
-      rw [app_lam hτ, app_lam hτ', rst_eq_rst_iff (h1 _ _ hσ hτ) (h1 _ _ hσ hτ') (succ_mem_omega hk)]
-      rw [rst_eq_rst_iff hτ hτ' hk] at h
+      rw [app_lam hτ, app_lam hτ', rst_real_iff (h1 _ _ hσ hτ) (h1 _ _ hσ hτ') (succ_mem_omega hk)]
+      rw [rst_real_iff hτ hτ' hk] at h
       intro i hi
       have hi' := mem_omega_of_mem (succ_mem_omega hk) hi
       exact h2 _ _ _ _ _ hσ hσ hτ hτ' hi' (fun _ _ => rfl) fun j hj => h j
@@ -584,8 +584,8 @@ theorem exists_isLip_fix {G : V → V → V} (h1 : ∀ σ τ, σ ∈ Rl V → τ
       key σ σ τ τ' hσ hσ h.1 h'.1 h.2 h'.2 (succ k) (succ_mem_omega hk) (fun _ _ => rfl) k
         (mem_succ.2 (.inr rfl))) (by prove_def)
   refine ⟨f, ⟨hf.isFunc fun σ hσ => (h3 σ hσ).1, fun σ σ' k hσ hσ' hk h => ?_⟩, fun σ hσ => (h3 σ hσ).2⟩
-  rw [rst_eq_rst_iff (h3 σ hσ).1 (h3 σ' hσ').1 hk]
+  rw [rst_real_iff (h3 σ hσ).1 (h3 σ' hσ').1 hk]
   exact key σ σ' _ _ hσ hσ' (h3 σ hσ).1 (h3 σ' hσ').1 (h3 σ hσ).2 (h3 σ' hσ').2 k hk
-    ((rst_eq_rst_iff hσ hσ' hk).1 h)
+    ((rst_real_iff hσ hσ' hk).1 h)
 
 end DerivedModel
