@@ -126,7 +126,7 @@ theorem tlR_mem (hk : k ∈ (omega : V)) (hx : x ∈ Rl V) : tlR k x ∈ Rl V :=
 theorem ctn_tlR (hx : x ∈ Rl V) (hk : k ∈ (omega : V)) : ctn (encn x k) (tlR k x) = x :=
   ctn_eq hx hk fun _ hi => (app_tlR k x hi).symm
 
-theorem adn_mem_adn (hj : j ∈ (omega : V)) (h : i ∈ j) : adn k i ∈ adn k j := by
+theorem nrm_adn_lt (hj : j ∈ (omega : V)) (h : i ∈ j) : adn k i ∈ adn k j := by
   refine omega_induction (P := fun j => i ∈ j → adn k i ∈ adn k j) (by prove_def)
     (fun h => (notMem_empty _ h).elim) (fun j hj ih h => ?_) hj h
   rw [adn_succ _ hj]
@@ -134,7 +134,7 @@ theorem adn_mem_adn (hj : j ∈ (omega : V)) (h : i ∈ j) : adn k i ∈ adn k j
   · exact mem_succ.2 (.inl (ih h))
   · exact mem_succ.2 (.inr rfl)
 
-theorem adn_mem_succ_adn_iff (hi : i ∈ (omega : V)) (hj : j ∈ (omega : V)) :
+theorem nrm_adn_lt_succ_iff (hi : i ∈ (omega : V)) (hj : j ∈ (omega : V)) :
     adn k i ∈ succ (adn k j) ↔ i ∈ succ j := by
   rw [mem_succ, mem_succ]
   constructor
@@ -142,11 +142,11 @@ theorem adn_mem_succ_adn_iff (hi : i ∈ (omega : V)) (hj : j ∈ (omega : V)) :
     rcases (isOrd_of_mem_omega hi).trichotomy (isOrd_of_mem_omega hj) with h1 | h1 | h1
     · exact .inl h1
     · exact .inr h1
-    · have h2 := adn_mem_adn (k := k) hi h1
+    · have h2 := nrm_adn_lt (k := k) hi h1
       rcases h with h | h
       · exact (mem_asymm h h2).elim
       · exact (mem_irrefl _ (h ▸ h2)).elim
-  · exact fun h => h.imp (adn_mem_adn hj) fun h => congrArg (adn k) h
+  · exact fun h => h.imp (nrm_adn_lt hj) fun h => congrArg (adn k) h
 
 /-- The digits of `x` up to the place `k + i` determine the digits of its tail up to `i`. -/
 theorem rst_tlR (hk : k ∈ (omega : V)) (hi : i ∈ (omega : V)) (hx : x ∈ Rl V) (hy : y ∈ Rl V)
@@ -157,7 +157,7 @@ theorem rst_tlR (hk : k ∈ (omega : V)) (hi : i ∈ (omega : V)) (hx : x ∈ Rl
   rw [rst_real_iff (tlR_mem hk hx) (tlR_mem hk hy) hi']
   intro j hj
   have hjω := mem_omega_of_mem hi' hj
-  rw [app_tlR k x hjω, app_tlR k y hjω, h _ ((adn_mem_succ_adn_iff hjω hi).2 hj)]
+  rw [app_tlR k x hjω, app_tlR k y hjω, h _ ((nrm_adn_lt_succ_iff hjω hi).2 hj)]
 
 /-- The digits of `β` up to `i` determine the digits of `ctn (encn z k) β` up to `k + i`. -/
 theorem rst_ctn (hz : z ∈ Rl V) (hk : k ∈ (omega : V)) (hi : i ∈ (omega : V)) (hα : α ∈ Rl V)
@@ -171,7 +171,7 @@ theorem rst_ctn (hz : z ∈ Rl V) (hk : k ∈ (omega : V)) (hi : i ∈ (omega : 
   intro j hj
   rcases adn_cases hk (mem_omega_of_mem hn hj) with h7 | ⟨l, hl, rfl⟩
   · exact (rst_real_iff h1 h4 hk).1 (h2.trans h5.symm) j h7
-  · rw [h3 l hl, h6 l hl, h l ((adn_mem_succ_adn_iff hl hi).1 hj)]
+  · rw [h3 l hl, h6 l hl, h l ((nrm_adn_lt_succ_iff hl hi).1 hj)]
 
 /-! ### The two games -/
 
