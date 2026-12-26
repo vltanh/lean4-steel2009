@@ -5,14 +5,16 @@ public import DerivedModel.Section5.TreeProductionSigma12
 /-!
 # The search tree of Lemma 5.1
 
-* `CodA`: the relation `A(x, y)`: the real `y` codes a transitive set `N` with two elements `κ̄` and `ā`, and
-  there is a filter `g`, generic over `N` for a poset in `H_κ̄^N`, with `x ∈ N[g]` and `N[g] ⊨ ψ[x, ā]`
-  (`GenSat`). It is `Σ₁`, as a property of the real that codes `(x, y)` (`s1_codA`).
+* `CodA`: the relation `A(x, y)`: the real `y` codes a transitive set `N` with two elements `κ̄` and
+  `ā`, and there is a filter `g`, generic over `N` for a poset in `H_κ̄^N`, with `x ∈ N[g]` and
+  `N[g] ⊨ ψ[x, ā]` (`GenSat`). It is `Σ₁`, as a property of the real that codes `(x, y)`
+  (`s1_codA`).
 * `srC`, `IsSrB`: the condition of the search tree at its nodes, and the conditions on a branch
   `(x, w, r, s)`. `forall_srC_iff`: a branch of the tree is a sequence with these conditions.
 * `holdsAt_of_branch`: a branch gives a generically correct hull, so `ψ(x, a)` holds.
 * `exists_char_real`: a definable set of natural numbers is coded by a real.
-* `exists_hull_enum`: a countable set that is closed under `F` has an enumeration as in the search tree.
+* `exists_hull_enum`: a countable set that is closed under `F` has an enumeration as in the search
+  tree.
 -/
 
 @[expose] public section
@@ -75,7 +77,8 @@ local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_od
 local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_pr ?_ ?_)
 local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_ev ?_ ?_)
 
-/-- One formula defines the truth of `φ` in a transitive set, at two points, and one its negation. -/
+/-- One formula defines the truth of `φ` in a transitive set, at two points, and one its
+negation. -/
 theorem d1_rIn_pair (φ : L.BoundedFormula Empty 2) (hf : S1T f) (hg : S1T g) (hh : S1T h) :
     D1 fun A c => RIn (f A c) φ ![g A c, h A c] :=
   (D1.rIn φ (t := ![g, h]) hf fun i => by fin_cases i <;> assumption).congr fun A c =>
@@ -126,9 +129,9 @@ noncomputable def cp₂ (q : V) : V := lam (dom q) fun i => pfst (psnd (app q i)
 @[inherit_doc cp₁]
 noncomputable def cp₃ (q : V) : V := lam (dom q) fun i => psnd (psnd (app q i))
 
-/-- The condition of the search tree at the nodes `p` and `q` of length `k + 1`. The components of `q` are
-an initial segment of a real `w` that codes the pair `(x, y)`, a sequence `r` such that `(w, r)` is a
-node of the Shoenfield tree `S`, and a sequence `s` of elements of the hull. -/
+/-- The condition of the search tree at the nodes `p` and `q` of length `k + 1`. The components of
+`q` are an initial segment of a real `w` that codes the pair `(x, y)`, a sequence `r` such that
+`(w, r)` is a node of the Shoenfield tree `S`, and a sequence `s` of elements of the hull. -/
 def srC (S κ b F e k p q : V) : Prop :=
   (∀ j, j ∈ succ k → dbl j ∈ succ k → app p j = app (cp₁ q) (dbl j)) ∧
   opair (cp₁ q) (cp₂ q) ∈ S ∧ app (cp₃ q) ∅ = κ ∧ (succ ∅ ∈ succ k → app (cp₃ q) (succ ∅) = b) ∧
@@ -137,7 +140,9 @@ def srC (S κ b F e k p q : V) : Prop :=
   ∀ n, n ∈ succ k → ∀ m, m ∈ succ k → succ (dbl (pr n m)) ∈ succ k →
     (app (cp₁ q) (succ (dbl (pr n m))) = ∅ ↔ app (cp₃ q) n ∈ app (cp₃ q) m)
 
-/-- The conditions on the branches `(x, w, r, s)` of the search tree. -/
+/-- The conditions on the branches `(x, w, r, s)` of the search tree. The enumeration `s` need not
+be one to one: `s(2k + 2) = F(s ∘ u_k)`, and `F` can take the same value at different finite
+sequences. -/
 def IsSrB (S κ b F e x w r s : V) : Prop :=
   (∀ j, j ∈ (omega : V) → app x j = app w (dbl j)) ∧
   (∀ k, k ∈ (omega : V) → opair (rst w (succ k)) (rst r (succ k)) ∈ S) ∧
@@ -146,8 +151,8 @@ def IsSrB (S κ b F e x w r s : V) : Prop :=
   ∀ n, n ∈ (omega : V) → ∀ m, m ∈ (omega : V) →
     (app w (succ (dbl (pr n m))) = ∅ ↔ app s n ∈ app s m)
 
-/-- An enumeration of the finite sequences of natural numbers in which the values of the sequence with
-the index `i` are less than `i`. -/
+/-- An enumeration of the finite sequences of natural numbers in which the values of the sequence
+with the index `i` are less than `i`. -/
 def IsEnS (e : V) : Prop := (∀ i, i ∈ (omega : V) → app e i ∈ FinSeq (omega : V) ∧
     ∀ j, j ∈ dom (app e i) → app (app e i) j ∈ i) ∧
   ∀ t, t ∈ FinSeq (omega : V) → ∃ i, i ∈ (omega : V) ∧ app e i = t
@@ -250,17 +255,24 @@ section Relation
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- There is a filter `g`, generic over the transitive set `N` for a poset `P ∈ H_k^N`, with `x ∈ N[g]` and
-`N[g] ⊨ ψ[x, a]`. -/
+/-- There is a filter `g`, generic over the transitive set `N` for a poset `P ∈ H_k^N`, with
+`x ∈ N[g]` and `N[g] ⊨ ψ[x, a]`. -/
 def GenSat (ψ : L.BoundedFormula Empty 2) (N k a x : V) : Prop :=
   IsTrans N ∧ k ∈ N ∧ a ∈ N ∧ ∃ P R g, opair P R ∈ N ∧ IsPoset P R ∧
     (∃ f α, f ∈ N ∧ α ∈ k ∧ IsInj f (tc P) α) ∧ IsGenOver N P R g ∧ x ∈ repl N (ev g) ∧
       RIn (repl N (ev g)) ψ ![x, a]
 
-/-- The relation `A(x, y)` of the proof of Lemma 5.1: the real `y` codes a transitive set `N` with two
-elements `κ̄` and `ā`, and there is a filter `g`, generic over `N` for a poset in `H_κ̄^N`, with
-`x ∈ N[g]` and `N[g] ⊨ ψ[x, ā]`. The code `y` describes an enumeration `c` of `N` with `c(0) = κ̄` and
-`c(1) = ā`: `c(n) ∈ c(m)` if and only if `y` is `0` at the code `pr n m = 2^n (2m + 1)` of the pair. -/
+/-- The relation `A(x, y)` of the proof of Lemma 5.1: the real `y` codes a transitive set `N` with
+two elements `κ̄` and `ā`, and there is a filter `g`, generic over `N` for a poset in `H_κ̄^N`, with
+`x ∈ N[g]` and `N[g] ⊨ ψ[x, ā]`. The code `y` describes an enumeration `c` of `N` with `c(0) = κ̄`
+and `c(1) = ā`: `c(n) ∈ c(m)` if and only if `y` is `0` at the code `pr n m = 2^n (2m + 1)` of the
+pair.
+
+The paper asks in addition that `N` satisfies the `Σ₅` consequences of ZFC. This clause can be left
+out, because the values of names and the truth in `N[g]` are defined for every transitive set `N`.
+The paper also asks that the enumeration is an isomorphism of a relation on `ω` with `N`. Here it
+can take a value more than once, as the enumerations of the hulls in the search tree do
+(`IsSrB`). -/
 def CodA (ψ : L.BoundedFormula Empty 2) (x y : V) : Prop :=
   ∃ N c, IsFunc c omega N ∧ (∀ z, z ∈ N → ∃ n, n ∈ (omega : V) ∧ app c n = z) ∧
     (∀ n, n ∈ (omega : V) → ∀ m, m ∈ (omega : V) → (app c n ∈ app c m ↔ app y (pr n m) = ∅)) ∧
@@ -353,9 +365,9 @@ theorem IsSrB.closed (he : IsEnS e) (hs : IsFunc s omega M) (hB : IsSrB S κ b F
   rw [← h2, ← hB.2.2.2.2.1 i hi]
   exact hr _ (succ_mem_omega (succ_mem_omega (dbl_mem hi)))
 
-/-- **A branch gives a generically correct hull.** The values of a branch form a hull `X` that is closed
-under `F`, so `σ''X` is generically correct. Its collapse is the set `N` that the branch codes, and
-`N[g] ⊨ ψ[x, ā]`. So `ψ(x, a)` holds in the universe. -/
+/-- **A branch gives a generically correct hull.** The values of a branch form a hull `X` that is
+closed under `F`, so `σ''X` is generically correct. Its collapse is the set `N` that the branch
+codes, and `N[g] ⊨ ψ[x, ā]`. So `ψ(x, a)` holds in the universe. -/
 theorem holdsAt_of_branch (h : HullEmb n κ M σ) (hF : ClubCorrect φ a κ M σ F) (hba : app σ b = a)
     (hψ : ψ = φ ∨ ψ = ∼φ) (he : IsEnS e) (hx : x ∈ Rl V) (hs : IsFunc s omega M)
     (hB : IsSrB S κ b F e x w r s) (hA : CodA ψ x (odd w)) : HoldsAt ψ x a := by
@@ -476,8 +488,8 @@ theorem exists_isEnS : ∃ e : V, IsEnS e := by
   refine ⟨pr m k, pr_mem hm hk, (he _ (pr_mem hm hk)).2.2 m k hm hk rfl fun j hj => ?_⟩
   exact (isOrd_of_mem_omega (pr_mem hm hk)).1 _ (mem_pr hm hk).2 _ (h1 j hj)
 
-/-- **An enumeration of a hull.** A countable set `X` that is closed under `F` has an enumeration that
-satisfies the conditions of the search tree. -/
+/-- **An enumeration of a hull.** A countable set `X` that is closed under `F` has an enumeration
+that satisfies the conditions of the search tree. -/
 theorem exists_hull_enum {X F κ b e : V} (hX : X ≼ᶜ omega) (he : IsEnS e) (hκ : κ ∈ X) (hb : b ∈ X)
     (hF : ∀ t, t ∈ FinSeq X → app F t ∈ X) : ∃ s, IsFunc s omega X ∧
       (∀ z, z ∈ X → ∃ i, i ∈ (omega : V) ∧ app s i = z) ∧ app s ∅ = κ ∧ app s (succ ∅) = b ∧

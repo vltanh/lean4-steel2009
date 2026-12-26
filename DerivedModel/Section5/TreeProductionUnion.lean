@@ -4,14 +4,14 @@ public import DerivedModel.Section5.TreeProductionReflect
 public import SetModel.UniversallyBaire.SystemTrees
 
 /-!
-# Unions of trees
+# Direct sums of trees
 
-* `unionT I S`: the union of the trees `S(κ)` on `ω × Y(κ)`, for `κ ∈ I`, where `S(κ)` is copied on
-  `ω × ({κ} × Y(κ))`, so that the underlying sets `unionY I Y` are disjoint. `mem_proj_unionT`: its
-  projection is contained in the union of the projections. `EndEmb.mem_proj_unionT`: in every end
-  extension it contains the projections of the trees `S(κ)`.
-* `exists_unionTrees`: trees `T_κ` and `U_κ` that project to `{x : φ(x, a)}` and to its complement in the
-  extensions by posets in `H_κ`, for `κ ∈ I`, give such trees for all `κ ∈ I` at once.
+* `unionT I S`: the direct sum of the trees `S(κ)` on `ω × Y(κ)`, for `κ ∈ I`. It is the union of
+  the copies of the trees `S(κ)` on `ω × ({κ} × Y(κ))`, a tree on `ω × unionY I Y`.
+  `mem_proj_unionT`: its projection is contained in the union of the projections.
+  `EndEmb.mem_proj_unionT`: in every end extension it contains the projections of the trees `S(κ)`.
+* `exists_unionTrees`: trees `T_κ` and `U_κ` that project to `{x : φ(x, a)}` and to its complement
+  in the extensions by posets in `H_κ`, for `κ ∈ I`, give such trees for all `κ ∈ I` at once.
 -/
 
 @[expose] public section
@@ -32,7 +32,8 @@ noncomputable def tagS (κ t : V) : V := lam (dom t) fun i => opair κ (app t i)
 @[defn] protected theorem DT.tagS {k : ℕ} {f g : (Fin k → V) → V} (hf : DT f) (hg : DT g) :
     DT fun c => tagS (f c) (g c) := by unfold DerivedModel.tagS; prove_def
 
-/-- The union of the trees `S(κ)`, for `κ ∈ I`, copied on disjoint sets. -/
+/-- The direct sum of the trees `S(κ)`, for `κ ∈ I`: the union of their copies on the sets
+`{κ} × Y(κ)`. -/
 noncomputable def unionT (I S : V) : V :=
   bigU I fun κ => repl (app S κ) fun w => opair (pfst w) (tagS κ (psnd w))
 
@@ -81,7 +82,7 @@ theorem isTreeOn_unionT (h : ∀ κ, κ ∈ I → IsTreeOn (app S κ) (app Y κ)
           exact opair_mem_rst.2 ⟨hp, h2 i hi⟩⟩
       rw [h3 ht, h3 (isFunc_tagS hκ ht)]
 
-/-- A branch of the union of the trees is a branch of one of the trees. -/
+/-- A real in the projection of the direct sum is in the projection of one of the trees. -/
 theorem mem_proj_unionT (h : ∀ κ, κ ∈ I → IsTreeOn (app S κ) (app Y κ))
     (hx : x ∈ proj (unionT I S) (unionY I Y)) : ∃ κ, κ ∈ I ∧ x ∈ proj (app S κ) (app Y κ) := by
   obtain ⟨hxω, b, hb, hbr⟩ := mem_proj.1 hx
@@ -124,7 +125,7 @@ theorem mem_proj_unionT (h : ∀ κ, κ ∈ I → IsTreeOn (app S κ) (app Y κ)
     rwa [rst_rst fun z hz => (notMem_empty z hz).elim, rst_rst fun z hz => (notMem_empty z hz).elim] at h1
   · exact hpos _ hn (empty_mem_succ hk)
 
-/-- In an end extension, the projection of the union contains the projections of the trees. -/
+/-- In an end extension, the projection of the direct sum contains the projections of the trees. -/
 theorem _root_.SetModel.EndEmb.mem_proj_unionT {U : Type u} [L.Structure U] [IsZF U] (e : EndEmb V U)
     (h : ∀ κ, κ ∈ I → IsTreeOn (app S κ) (app Y κ)) (hκ : κ ∈ I) {x : U}
     (hx : x ∈ proj (e (app S κ)) (e (app Y κ))) : x ∈ proj (e (unionT I S)) (e (unionY I Y)) := by
@@ -161,11 +162,12 @@ theorem dp_codeGood (hφ : IsSigmaF n φ) (a : V) : DP fun c : Fin 2 → V => Co
   rw [← h1]
   exact iff_of_eq (congrArg₂ (Q ⟨V⟩) (funext fun i => by fin_cases i <;> rfl) rfl)
 
-/-- **One pair of trees for many cardinals.** Let `T_κ` and `U_κ`, for `κ ∈ I`, be trees that project to
-`{x : φ(x, a)}` and to its complement in the universe and in the extensions by posets with conditions in
-`H_κ`. The union `T` of the trees `T_κ` and the union `U` of the trees `U_κ` have this property for all
-`κ ∈ I`: if `φ(x, a)` holds, then `x ∈ p[T_κ] ⊆ p[T]`, if `¬ φ(x, a)` holds, then `x ∈ p[U_κ] ⊆ p[U]`, and the
-projections of `T` and `U` are disjoint in the universe, so they are disjoint in the extensions. -/
+/-- **One pair of trees for many cardinals.** Let `T_κ` and `U_κ`, for `κ ∈ I`, be trees that
+project to `{x : φ(x, a)}` and to its complement in the universe and in the extensions by posets
+with conditions in `H_κ`. The direct sum `T` of the trees `T_κ` and the direct sum `U` of the trees
+`U_κ` have this property for all `κ ∈ I`: if `φ(x, a)` holds, then `x ∈ p[T_κ] ⊆ p[T]`, if
+`¬ φ(x, a)` holds, then `x ∈ p[U_κ] ⊆ p[U]`, and the projections of `T` and `U` are disjoint in the
+universe, so they are disjoint in the extensions. -/
 theorem exists_unionTrees (hφ : IsSigmaF n φ) (h : ∀ κ, κ ∈ I → ∃ Y Z T U, GoodTrees φ a κ Y Z T U) :
     ∃ Y Z T U, IsTreeOn T Y ∧ IsTreeOn U Z ∧ ∀ κ, κ ∈ I → ∀ ℙ : ForcingNotion V, InHk κ ℙ.P →
       ∀ G : Generic ℙ, ProjTo φ (G.chkEmb a) (G.chkEmb Y) (G.chkEmb Z) (G.chkEmb T) (G.chkEmb U) := by
