@@ -359,25 +359,29 @@ theorem AD.isOD_ultrafilter (h : AD V) (hdc : DCon (Rl V)) (hl : IsOrd l) (hI : 
   exact IsOD.op₂ (F := fun _ => ultAt) (by prove_up) (.ord hl)
     (.ord ((AD.isWellOn_ultR h hdc hl hI).isOrd_wrk (mem_Ults.2 hμ)))
 
+/-- The rank of an element of a well-order is below `Θ` if the elements up to it form an image of the
+reals. -/
+theorem wrk_mem_theta {R S x : V} (hθ : IsTheta θ) (hW : IsWellOn R S) (hx : x ∈ S)
+    (hI : IsImR (sep S fun y => opair y x ∈ R ∨ y = x)) : app (wrk R S) x ∈ θ := by
+  have hO := hW.isOrd_wrk hx
+  have h1 : IsImR (succ (app (wrk R S) x)) := hI.image (F := fun y => app (wrk R S) y)
+    (fun y hy => by
+      obtain ⟨hy, h2 | rfl⟩ := (mem_sep).1 hy
+      · exact mem_succ.2 (.inl ((hW.wrk_mem_iff hy hx).2 h2))
+      · exact mem_succ.2 (.inr rfl)) fun γ hγ => by
+    rcases mem_succ.1 hγ with h2 | rfl
+    · obtain ⟨y, hy, h3, rfl⟩ := (hW.isRkOn_wrk.mem_iff hx).1 h2
+      exact ⟨y, (mem_sep).2 ⟨hy, .inl h3⟩, rfl⟩
+    · exact ⟨x, (mem_sep).2 ⟨hx, .inr rfl⟩, rfl⟩
+  exact hθ.isOrd.trans (mem_succ.2 (.inr rfl)) (hθ.mem_of_isImR hO.succ h1)
+
 /-- The index of an ultrafilter on an ordinal below `Θ` is below `Θ`. -/
 theorem AD.wrk_ultR_mem_theta (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hl : l ∈ θ)
     (hμ : IsUltOn l μ) : app (wrk (ultR l) (Ults l)) μ ∈ θ := by
   have hlO := hθ.isOrd.mem hl
   have hI := hθ.isImR_of_isUltOn hl hμ
-  have hW := AD.isWellOn_ultR h hdc hlO hI
-  have hμ' := mem_Ults.2 hμ
-  have hO := hW.isOrd_wrk hμ'
-  have h1 : IsImR (succ (app (wrk (ultR l) (Ults l)) μ)) :=
-    (AD.isImR_ultR_below h hdc hlO hI hμ).image (F := fun ν => app (wrk (ultR l) (Ults l)) ν)
-      (fun ν hν => by
-        obtain ⟨hν, h2 | rfl⟩ := (mem_sep).1 hν
-        · exact mem_succ.2 (.inl ((hW.wrk_mem_iff hν hμ').2 h2))
-        · exact mem_succ.2 (.inr rfl)) fun γ hγ => by
-        rcases mem_succ.1 hγ with h2 | rfl
-        · obtain ⟨ν, hν, h3, rfl⟩ := (hW.isRkOn_wrk.mem_iff hμ').1 h2
-          exact ⟨ν, (mem_sep).2 ⟨hν, .inl h3⟩, rfl⟩
-        · exact ⟨μ, (mem_sep).2 ⟨hμ', .inr rfl⟩, rfl⟩
-  exact hθ.isOrd.trans (mem_succ.2 (.inr rfl)) (hθ.mem_of_isImR hO.succ h1)
+  exact wrk_mem_theta hθ (AD.isWellOn_ultR h hdc hlO hI) (mem_Ults.2 hμ)
+    (AD.isImR_ultR_below h hdc hlO hI hμ)
 
 /-! ### Measures on finite sequences -/
 
