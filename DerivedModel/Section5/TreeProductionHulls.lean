@@ -9,10 +9,16 @@ public import SetModel.StationaryTower.WoodinCapturing
 
 * `exists_elementary_of_isStat`: a stationary set of countable sets is captured by a countable
   elementary submodel of the universe with a given parameter, in an elementary extension.
+  `exists_countable_elementary` is the version without a stationary set.
 * `Correct.holdsAt_iff`, `correct_of_holdsAt_iff`: let `Y` be a countable elementary submodel of the
   universe that contains `κ`, `M`, `σ` and `a`. Then `σ''(Y ∩ M)` is generically correct if and only if the
   truth of `φ(x, a)` in `Y[G]` and in the universe agree, for all generic filters `G` over the collapse
   of `Y` and all reals `x ∈ Y[G]` with a name in `M`.
+* `Sub.finSeq_mem`, `Sub.colEmb_nat`, `Sub.colEmb_real`: a countable elementary submodel contains the
+  finite sequences of its elements, and its collapse fixes the natural numbers and the reals.
+* `ClubCorrect φ a κ M σ F`: condition (1) of Lemma 5.1 of J. R. Steel, *The derived model theorem*, with
+  the function `F` as a witness. `UP.correct` and `UP.clubCorrect` say that one formula defines
+  generic correctness, and this condition, in all models.
 -/
 
 @[expose] public section
@@ -66,6 +72,16 @@ theorem exists_elementary_of_isStat {V : Type u} [L.Structure V] [Countable V] [
         h.2⟩⟩]
   · have h2 : opair (e S) (e a) ∈ N := by simpa [hc] using hNsk.snd hB hcN
     exact (hNsk.mem_elementary hB hΘs hr).2 ⟨by simpa using hNsk.snd hB h2, haΘ⟩
+
+/-- **Countable elementary submodels.** In an elementary extension, there is a countable elementary
+submodel of the universe with a given parameter. -/
+theorem exists_countable_elementary {V : Type u} [L.Structure V] [Countable V] [IsZFC V] (a : V) :
+    ∃ (W : Type u) (_ : L.Structure W) (_ : Countable W) (_ : IsZFC W) (e : V ↪ₑ[L] W)
+      (Y : L.ElementarySubstructure W) (y : W), (∀ z, z ∈ y ↔ z ∈ Y) ∧ y ≼ᶜ omega ∧ e a ∈ Y := by
+  obtain ⟨ρ, -, hρ, hω, -⟩ := exists_isAlg_mem (omega : V)
+  obtain ⟨-, h1, h2⟩ := mem_condQ.1 (countable_subsets_mem_condQ hρ hω).1
+  obtain ⟨W, i1, i2, i3, e, Y, y, h3, h4, -, h5⟩ := exists_elementary_of_isStat h1 h2 a
+  exact ⟨W, i1, i2, i3, e, Y, y, h3, h4, h5⟩
 
 section Hull
 
@@ -296,5 +312,84 @@ theorem correct_of_holdsAt_iff (hyω : y ≼ᶜ omega) (hφ : IsSigmaF n φ)
     exact h5.trans h6
 
 end Hull
+
+section Submodel
+
+variable {U : Type u} [L.Structure U] [IsZFC U] {Y : L.ElementarySubstructure U} {y : U}
+
+/-- The components of a pair in an elementary submodel. -/
+theorem Sub.of_opair_mem {u v : U} (h : opair u v ∈ Y) : u ∈ Y ∧ v ∈ Y :=
+  ⟨by simpa using Sub.mem_of₁ (M := Y) (F := pfst) (F' := pfst) (by unfold pfst; prove_same) h,
+    by simpa using Sub.mem_of₁ (M := Y) (F := psnd) (F' := psnd) (by unfold psnd; prove_same) h⟩
+
+/-- The collapse of an elementary submodel fixes the natural numbers. -/
+theorem Sub.colEmb_nat (hy : ∀ x, x ∈ y ↔ x ∈ Y) {k : Y} (hk : (k : U) ∈ (omega : U)) :
+    Sub.colEmb y hy k = k :=
+  col_eq_self isOrd_omega.1 (fun x hx => (hy x).2 (Sub.nat_mem hx hy)) (isOrd_omega.1 _ hk)
+
+/-- The finite sequences of elements of a subset of an elementary submodel belong to it. -/
+theorem Sub.finSeq_mem (hy : ∀ x, x ∈ y ↔ x ∈ Y) {X s : U} (hX : X ⊆ y) (hs : s ∈ FinSeq X) :
+    s ∈ Y := by
+  rw [← hy]
+  refine FinSeq_induction (M := X) (Q := fun s => s ∈ y) ((hy _).2 Sub.empty_mem)
+    (fun s x hx ih => (hy _).2 ?_) hs
+  exact Sub.mem_of₂ (F := snoc) (F' := snoc) (by unfold snoc; prove_same) ((hy _).1 ih)
+    ((hy _).1 (hX x hx))
+
+/-- The collapse of an elementary submodel fixes the reals. -/
+theorem Sub.colEmb_real (hy : ∀ x, x ∈ y ↔ x ∈ Y) {x : Y} (hx : IsFunc x omega omega) :
+    Sub.colEmb y hy x = x := by
+  set e := Sub.colEmb y hy with he
+  have hup : ∀ {m : ℕ} {P : ∀ A : ZModel.{u}, (Fin m → A) → Prop} (_ : UP P) (c : Fin m → Y),
+      P ⟨U⟩ (fun i => (c i : U)) ↔ P ⟨Y⟩ c := fun hP c => hP.map_iff (Sub.inc Y) c
+  have hnat : ∀ {k : Y}, k ∈ (omega : Y) → e k = k := fun {k} hk =>
+    Sub.colEmb_nat hy ((hup (P := fun _ c => c 0 ∈ omega) (by prove_up) ![k]).2 hk)
+  have h1 : IsFunc (x : U) omega omega :=
+    (hup (P := fun _ c => IsFunc (c 0) omega omega) (by prove_up) ![x]).2 hx
+  refine (e.isReal_iff.2 hx).ext h1 fun k hk => ?_
+  obtain ⟨k, rfl⟩ : ∃ l : Y, k = l := ⟨⟨k, Sub.nat_mem hk hy⟩, rfl⟩
+  have hk' : k ∈ (omega : Y) := (hup (P := fun _ c => c 0 ∈ omega) (by prove_up) ![k]).1 hk
+  conv_lhs => rw [← hnat hk', ← e.map_app, hnat (hx.app_mem hk')]
+  exact (hup (P := fun _ c => c 0 = app (c 1) (c 2)) (by prove_up) ![app x k, x, k]).2 rfl
+
+end Submodel
+
+section Uniform
+
+/-- One formula defines the truth of `φ` in a transitive set, at two points. -/
+@[defnu] theorem UP.rIn_pair (φ : L.BoundedFormula Empty 2) {m : ℕ}
+    {f g h : ∀ A : ZModel.{u}, (Fin m → A) → A} (hf : UT f) (hg : UT g) (hh : UT h) :
+    UP fun A c => RIn (f A c) φ ![g A c, h A c] :=
+  (UP.rIn φ (v := ![g, h]) hf fun i => by fin_cases i <;> assumption).congr fun A c =>
+    iff_of_eq (congrArg _ (by funext i; fin_cases i <;> rfl))
+
+/-- One formula defines the truth of `φ` in all models, at two points. -/
+@[defnu] theorem UP.realize_pair (φ : L.BoundedFormula Empty 2) {m : ℕ}
+    {f g : ∀ A : ZModel.{u}, (Fin m → A) → A} (hf : UT f) (hg : UT g) :
+    UP fun A c => φ.Realize Empty.elim ![f A c, g A c] :=
+  (UP.subst (P := fun A c => φ.Realize Empty.elim c) ⟨φ, fun _ _ => Iff.rfl⟩ (t := ![f, g])
+    fun i => by fin_cases i <;> assumption).congr fun A c =>
+      iff_of_eq (congrArg _ (by funext i; fin_cases i <;> rfl))
+
+/-- One formula defines generic correctness in all models. -/
+@[defnu] theorem UP.correct (φ : L.BoundedFormula Empty 2) {m : ℕ}
+    {f g h : ∀ A : ZModel.{u}, (Fin m → A) → A} (hf : UT f) (hg : UT g) (hh : UT h) :
+    UP fun A c => Correct φ (f A c) (g A c) (h A c) := by
+  unfold DerivedModel.Correct DerivedModel.IsGenOver
+  prove_up
+
+/-- Closure of a hull under the function `F` gives generic correctness. -/
+def ClubCorrect {V : Type u} [L.Structure V] [IsZF V] (φ : L.BoundedFormula Empty 2)
+    (a κ M σ F : V) : Prop :=
+  IsFunc F (FinSeq M) M ∧ ∀ X, X ⊆ M → X ≼ᶜ omega → κ ∈ X → (∃ b, b ∈ X ∧ app σ b = a) →
+    (∀ s, s ∈ FinSeq X → app F s ∈ X) → Correct φ a κ (repl X (app σ))
+
+@[defnu] theorem UP.clubCorrect (φ : L.BoundedFormula Empty 2) {m : ℕ}
+    {f₁ f₂ f₃ f₄ f₅ : ∀ A : ZModel.{u}, (Fin m → A) → A} (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃)
+    (h₄ : UT f₄) (h₅ : UT f₅) :
+    UP fun A c => ClubCorrect φ (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) (f₅ A c) := by
+  unfold DerivedModel.ClubCorrect; prove_up
+
+end Uniform
 
 end DerivedModel

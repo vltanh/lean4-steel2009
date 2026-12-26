@@ -10,9 +10,8 @@ public import DerivedModel.Section5.TreeProductionTrees
   does not miss a real.
 * `not_isStat_missK`: if there are club many countable `X ⊆ M` such that `σ''X` is generically correct,
   then the sets that miss a real for a poset in `H_κ` are not stationary.
-* `ClubCorrect φ a κ M σ F`: condition (1) of Lemma 5.1 of J. R. Steel, *The derived model theorem*, with
-  the function `F` as a witness.
-* `exists_trees_of_clubCorrect`: this condition gives trees for the posets in `H_κ`, for `κ > ω`.
+* `exists_trees_of_clubCorrect`: condition (1) of Lemma 5.1 of J. R. Steel, *The derived model
+  theorem* (`ClubCorrect`), gives trees for the posets in `H_κ`, for `κ > ω`.
 -/
 
 @[expose] public section
@@ -26,25 +25,6 @@ universe u
 section Hull
 
 variable {U : Type u} [L.Structure U] [IsZFC U] {Y : L.ElementarySubstructure U} {y : U}
-
-/-- The components of a pair in an elementary submodel. -/
-theorem Sub.of_opair_mem {u v : U} (h : opair u v ∈ Y) : u ∈ Y ∧ v ∈ Y :=
-  ⟨by simpa using Sub.mem_of₁ (M := Y) (F := pfst) (F' := pfst) (by unfold pfst; prove_same) h,
-    by simpa using Sub.mem_of₁ (M := Y) (F := psnd) (F' := psnd) (by unfold psnd; prove_same) h⟩
-
-/-- The collapse of an elementary submodel fixes the natural numbers. -/
-theorem Sub.colEmb_nat (hy : ∀ x, x ∈ y ↔ x ∈ Y) {k : Y} (hk : (k : U) ∈ (omega : U)) :
-    Sub.colEmb y hy k = k :=
-  col_eq_self isOrd_omega.1 (fun x hx => (hy x).2 (Sub.nat_mem hx hy)) (isOrd_omega.1 _ hk)
-
-/-- The finite sequences of elements of a subset of an elementary submodel belong to it. -/
-theorem Sub.finSeq_mem (hy : ∀ x, x ∈ y ↔ x ∈ Y) {X s : U} (hX : X ⊆ y) (hs : s ∈ FinSeq X) :
-    s ∈ Y := by
-  rw [← hy]
-  refine FinSeq_induction (M := X) (Q := fun s => s ∈ y) ((hy _).2 Sub.empty_mem)
-    (fun s x hx ih => (hy _).2 ?_) hs
-  exact Sub.mem_of₂ (F := snoc) (F' := snoc) (by unfold snoc; prove_same) ((hy _).1 ih)
-    ((hy _).1 (hX x hx))
 
 variable (hy : ∀ x, x ∈ y ↔ x ∈ Y) {n : ℕ} {κ M σ a b K ρ : Y} (h : HullEmb n κ M σ)
   (hb : b ∈ M) (hba : app σ b = a) {φ ψ : L.BoundedFormula Empty 2}
@@ -137,40 +117,6 @@ section Stat
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {n : ℕ} {κ M σ a b F K ρ : V}
   {φ ψ : L.BoundedFormula Empty 2}
-
-/-- One formula defines the truth of `φ` in a transitive set, at two points. -/
-@[defnu] theorem UP.rIn_pair (φ : L.BoundedFormula Empty 2) {m : ℕ}
-    {f g h : ∀ A : ZModel.{u}, (Fin m → A) → A} (hf : UT f) (hg : UT g) (hh : UT h) :
-    UP fun A c => RIn (f A c) φ ![g A c, h A c] :=
-  (UP.rIn φ (v := ![g, h]) hf fun i => by fin_cases i <;> assumption).congr fun A c =>
-    iff_of_eq (congrArg _ (by funext i; fin_cases i <;> rfl))
-
-/-- One formula defines the truth of `φ` in all models, at two points. -/
-@[defnu] theorem UP.realize_pair (φ : L.BoundedFormula Empty 2) {m : ℕ}
-    {f g : ∀ A : ZModel.{u}, (Fin m → A) → A} (hf : UT f) (hg : UT g) :
-    UP fun A c => φ.Realize Empty.elim ![f A c, g A c] :=
-  (UP.subst (P := fun A c => φ.Realize Empty.elim c) ⟨φ, fun _ _ => Iff.rfl⟩ (t := ![f, g])
-    fun i => by fin_cases i <;> assumption).congr fun A c =>
-      iff_of_eq (congrArg _ (by funext i; fin_cases i <;> rfl))
-
-/-- One formula defines generic correctness in all models. -/
-@[defnu] theorem UP.correct (φ : L.BoundedFormula Empty 2) {m : ℕ}
-    {f g h : ∀ A : ZModel.{u}, (Fin m → A) → A} (hf : UT f) (hg : UT g) (hh : UT h) :
-    UP fun A c => Correct φ (f A c) (g A c) (h A c) := by
-  unfold DerivedModel.Correct DerivedModel.IsGenOver
-  prove_up
-
-/-- Closure of a hull under the function `F` gives generic correctness. -/
-def ClubCorrect {V : Type u} [L.Structure V] [IsZF V] (φ : L.BoundedFormula Empty 2)
-    (a κ M σ F : V) : Prop :=
-  IsFunc F (FinSeq M) M ∧ ∀ X, X ⊆ M → X ≼ᶜ omega → κ ∈ X → (∃ b, b ∈ X ∧ app σ b = a) →
-    (∀ s, s ∈ FinSeq X → app F s ∈ X) → Correct φ a κ (repl X (app σ))
-
-@[defnu] theorem UP.clubCorrect (φ : L.BoundedFormula Empty 2) {m : ℕ}
-    {f₁ f₂ f₃ f₄ f₅ : ∀ A : ZModel.{u}, (Fin m → A) → A} (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃)
-    (h₄ : UT f₄) (h₅ : UT f₅) :
-    UP fun A c => ClubCorrect φ (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) (f₅ A c) := by
-  unfold DerivedModel.ClubCorrect; prove_up
 
 /-- **The sets that miss a real are not stationary.** Suppose that `σ''X` is generically correct for all
 countable `X ⊆ M` closed under a function. Then the countable subsets of `V_{ρ+1}` that miss a
