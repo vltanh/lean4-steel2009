@@ -2,11 +2,15 @@ module
 
 public import DerivedModel.Section5.Homogeneity
 public import DerivedModel.Section5.HomogeneityTrees
+public import DerivedModel.Section5.HomogeneitySupport
+public import DerivedModel.Section3.Closure
 
 /-!
 # Stationary tower correctness for homogeneity systems
 
-Corollary 5.6 of J. R. Steel, *The derived model theorem*.
+Corollary 5.6 of J. R. Steel, *The derived model theorem*. The comparison of the systems `⟨μ_s*⟩`
+and `⟨j(μ_s)⟩` is in `HomogeneityTrees.lean`. `SmallColl.exists_isHomK`: the `κ`-homogeneous sets
+of `V[J]` are `j(κ)`-homogeneous sets of `M`.
 -/
 
 @[expose] public section
@@ -82,13 +86,92 @@ theorem corollary5_6_1_weak (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable 
   exact ⟨d, hdom, hval, fun γ γ' hγ h1 => by rw [← h1]; exact (S.wms_eq H (hord hγ h1)).symm,
     S.whomS_eq H⟩
 
+/-- A `κ`-homogeneous set of `V[J]` belongs to `M`, and it is `j(κ)`-homogeneous there: by
+Proposition 5.4 its homogeneity system consists of measures `μ_s*` with `μ_s ∈ V`, and
+Corollary 5.6(1) applies. -/
+theorem SmallColl.exists_isHomK {ℙ : ForcingNotion V} {hℙ : SetModel.IsTower δ ℙ} {J : Generic ℙ}
+    {π : (J.uf hℙ).Ult → J.Ext} {κ : V} (H : SmallColl J hℙ π κ) (hκ : IsCard κ) {A : J.Ext}
+    (hA : IsHomK (J.chkEmb κ) omega A) : ∃ a, A = π a ∧ IsHomK ((J.uf hℙ).j κ) omega a := by
+  let i := J.chkEmb
+  let e := H.col.emb
+  obtain ⟨Z₁, μ₁, h₁, rfl⟩ := hA
+  obtain ⟨α, μ', hα, h, h2⟩ := h₁.exists_ordinal_support
+  rw [← h2]
+  obtain ⟨Z, rfl⟩ := J.exists_eq_chk_of_isOrd hα
+  -- the measures of the system come from `V`
+  obtain ⟨m, hm, hmv⟩ := exists_fn (R := fun s x => x ∈ i (meas κ Z) ∧
+      app μ' s = ustar (FinSeq (i Z)) x) (FinSeq (omega : J.Ext)) fun s hs => by
+    have h3 := h.isMeas hs
+    rw [← i.map_FinSeq] at h3
+    obtain ⟨μ, hμ, h4⟩ := h3.exists_ustar_eq hκ H.size
+    exact ⟨i μ, i.mem_iff.2 (mem_meas.2 hμ), by rw [h4, i.map_FinSeq]⟩
+  have hs : sysStar (i Z) m = μ' := by
+    have h3 := isFn_sysStar (i Z) m
+    rw [hm.dom_eq] at h3
+    exact h3.ext h.func.isFn fun s hs => by
+      rw [app_sysStar (hm.dom_eq.symm ▸ hs), ← (hmv s hs).2]
+  obtain ⟨d, S⟩ := H.exists_sysMatch hm fun s hs => i.mem_map.1 (hmv s hs).1
+  have hF : ∀ {s}, s ∈ FinSeq (omega : (J.uf hℙ).Ult) → π s ∈ FinSeq (omega : J.Ext) :=
+    fun hs => by rw [← H.map_FinSeq_omega, H.col.mem_iff]; exact hs
+  rw [← hs] at h ⊢
+  refine ⟨homS omega d, S.homS_eq H h, (J.uf hℙ).j Z, d, ⟨S.isFn'.isFunc fun s hs => ?_,
+    fun s hs => ?_, fun s hs => ?_, fun s t hs ht hst => ?_⟩, rfl⟩
+  · obtain ⟨μ, hμ, -, h3⟩ := S.val' H hs
+    rw [h3]; exact mem_meas₁.2 (H.isMeas₁_j hμ)
+  · obtain ⟨μ, hμ, -, h3⟩ := S.val' H hs
+    rw [h3]
+    exact mem_meas.2 ((up_j_iff (P := fun _ c => IsMeas (c 0) (FinSeq (c 1)) (c 2)) (by prove_up)
+      (J.uf hℙ) ![κ, Z, μ]).2 hμ)
+  · obtain ⟨μ, hμ, h3, h4⟩ := S.val' H hs
+    have h5 := h.dim _ (hF hs)
+    obtain ⟨k, hk, h6⟩ := H.exists_omega (dom_mem_omega hs)
+    rw [show dom (π s) = π (dom s) from (e.map_dom s).symm, h3, h6, H.col.j_omega hk,
+      isDim_starM_iff J hμ.ult] at h5
+    rw [h4, h6]; exact (isDim_j_iff J hℙ).2 h5
+  · exact (S.projects_iff H hs ht).1 (h.proj _ _ (hF hs) (hF ht) (e.subset_iff.2 hst))
+
 /-- **Corollary 5.6(2)** (`cor:5.6-2`). Let `l > δ` be a limit of Woodin cardinals. Then `Hom_{<l}` of `V[J]` is an
-initial segment of `j(Hom_{<l})` in the Wadge order. -/
+initial segment of `j(Hom_{<l})` in the Wadge order.
+
+By Theorem 3.7, `Hom_{<l} = Hom_γ` in `V` for some `γ < l`, so that `j(Hom_{<l}) = Hom_{j(γ)}` in
+`M`. A set of `Hom_{<l}` of `V[J]` is `κ`-homogeneous for a Woodin cardinal `κ < l` above `γ` and
+`δ`, and thus `j(κ)`-homogeneous in `M`. It is an initial segment because `l` remains a limit of
+Woodin cardinals in `V[J]`, and Corollary 3.4 applies there. -/
 theorem corollary5_6_2 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π)
     (hlim : IsLimWoodin l) (hδl : δ ∈ l) :
     HomLt (J.chkEmb l) omega ⊆ towJ J π (HomLt l omega) ∧
       ∀ A B, A ∈ HomLt (J.chkEmb l) (omega : J.Ext) → B ∈ towJ J π (HomLt l omega) → WLe B A →
         B ∈ HomLt (J.chkEmb l) omega := by
-  sorry
+  constructor
+  · intro A hA
+    obtain ⟨γ, hγ, hγl⟩ := theorem3_7 hlim
+    obtain ⟨κ, hκl, hγκ, hδκ, hκ⟩ : ∃ κ, κ ∈ l ∧ γ ∈ κ ∧ δ ∈ κ ∧ IsWoodin κ := by
+      obtain ⟨κ₁, h1, h2, h3⟩ := hlim.2 γ hγ
+      obtain ⟨κ₂, h4, h5, h6⟩ := hlim.2 δ hδl
+      rcases (hlim.1.1.mem h1).trichotomy (hlim.1.1.mem h4) with h7 | h7 | h7
+      · exact ⟨κ₂, h4, (hlim.1.1.mem h4).trans h2 h7, h5, h6⟩
+      · exact ⟨κ₂, h4, h7 ▸ h2, h5, h6⟩
+      · exact ⟨κ₁, h1, h2, (hlim.1.1.mem h1).trans h5 h7, h3⟩
+    have H : SmallColl J (.countable hl) π κ :=
+      ⟨hπ, hκ.1.1.1, hκ.1.2.1, ⟨δ, hδκ, (leC_of_subset fun _ ha => (mem_condQ.1 ha).1).trans
+        hδ.1.Vs_leC⟩, isTrans_mem_Vs hκ.1.1.1 (fun _ ha => (mem_condQ.1 ha).1)
+          (Vs_mem_Vs hκ.1.1.1 hδκ), fun _ hg h => hπ.exists_eq_of_isFn hl hδ.hasStrongEmb hg h,
+        fun _ hx h => hπ.exists_eq_of_countable hl hδ.hasStrongEmb hx h⟩
+    obtain ⟨a, rfl, ha⟩ := H.exists_isHomK hκ.1.1.isCard
+      ((mem_HomLt.1 hA).2 _ (J.chkEmb.mem_iff.2 hκl))
+    have h1 : (J.uf (.countable hl)).j (Hom γ omega) = Hom ((J.uf (.countable hl)).j γ) omega :=
+      (up_j_iff (P := fun _ c => c 0 = Hom (c 1) omega) (by prove_up) (J.uf (.countable hl))
+        ![Hom γ omega, γ]).2 rfl
+    refine (hπ.mem_iff _ _).2 ?_
+    rw [← hγl, h1]
+    exact mem_Hom.2 (ha.mono ((up_j_iff (P := fun _ c => c 0 ⊆ c 1) (by prove_up)
+      (J.uf (.countable hl)) ![γ, κ]).2 ((hlim.1.1.mem hκl).1 _ hγκ)))
+  · intro A B hA _ hBA
+    have hP : SizeLt (towerQ δ hl).P l :=
+      ⟨δ, hδl, (leC_of_subset fun _ ha => (mem_condQ.1 ha).1).trans hδ.1.Vs_leC⟩
+    have hl' : IsLimWoodin (J.chkEmb l) := hlim.chkEmb hP J
+    obtain ⟨f, hf, h1 | h1⟩ := hBA
+    · rw [h1]; exact HomLt.pre (V := J.Ext) hA hf
+    · rw [h1]; exact HomLt.pre (V := J.Ext) (HomLt.sdiff (V := J.Ext) hl' hA) hf
 
 end DerivedModel
