@@ -72,6 +72,7 @@ cor:4.6	corollary	1	thm:4.5,text:disjointness
 cor:4.7a	corollary	1	cor:4.6
 cor:4.7b	corollary	1	cor:4.6
 cor:4.7c	corollary	1	cor:4.7a
+cor:4.7c-wf	corollary	1	cor:4.7a
 cor:4.8	corollary	0	
 # Section 5
 lem:5.1	lemma	1	text:disjointness
