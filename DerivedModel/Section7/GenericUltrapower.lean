@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Section7.Capturing
 public import DerivedModel.Section7.Reflection
 
 /-!
@@ -92,6 +93,20 @@ many countable `X ⊆ V_l` with `X ∩ ⋃b ∈ b` that capture every maximal an
 for every successor Woodin cardinal `δ ∈ X` with `⋃b ∈ V_δ`. -/
 theorem sublemma7_7 (hl : IsLimWoodin l) (hb : b ∈ condQ l) :
     IsStat (goodHulls l b) ∧ sUnion (goodHulls l b) = Vs l := by
-  sorry
+  have hP : DP fun c : Fin 1 → V => c 0 ∩ sUnion b ∈ b ∧ ∀ δ A, δ ∈ c 0 → A ∈ c 0 → IsSuccWoodin δ →
+      sUnion b ∈ Vs δ → IsMaxAntichain (condQ δ) (towerRel (condQ δ)) A → CapturesA (c 0) A := by
+    unfold IsSuccWoodin IsLimWoodin IsMaxAntichain CapturesA; prove_def
+  by_contra hcon
+  obtain ⟨E, hE, hE'⟩ := exists_avoid_countable (T := Vs l) (fun X => X ∩ sUnion b ∈ b ∧
+    ∀ δ A, δ ∈ X → A ∈ X → IsSuccWoodin δ → sUnion b ∈ Vs δ →
+      IsMaxAntichain (condQ δ) (towerRel (condQ δ)) A → CapturesA X A) hP hcon
+  obtain ⟨X, hX, hXω, hcl, -, hXb, hcap⟩ :=
+    exists_closed_captureAll hl hb hE (ord_mem_Vs hl.1 (empty_mem_lim hl.1))
+  refine hE' X hX hXω ⟨hXb, fun δ A hδ hA hs hbδ hAm => ?_⟩ hcl
+  have hδl : δ ∈ l := by have := (mem_Vs hl.1.1).1 (hX δ hδ); rwa [rk_ord hs.1.1.1.1.1] at this
+  obtain ⟨a, ha, haX, h⟩ := hcap δ hδ ⟨hδl, hs.1, hs.2, hbδ⟩ A hA ⟨hAm.1, fun p hp => by
+    obtain ⟨a, ha, c, h1, h2⟩ := hAm.2.2 p hp
+    exact ⟨a, ha, c, h1.1, (le_towerRel.1 h2).2.2, (le_towerRel.1 h1).2.2⟩⟩
+  exact ⟨a, haX, ha, h⟩
 
 end DerivedModel
