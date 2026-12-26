@@ -330,45 +330,6 @@ theorem isHC_of_subset_Rl (hs : s ⊆ Rl V) (hc : s ≼ᶜ omega) : IsHC s := by
   · exact mem_union.2 (.inr (Rl_subset_Vs_omega (hs y hy) z hz))
   · exact mem_union.2 (.inr (isTrans_Vs isOrd_omega y hy z hz))
 
-/-- A function between hereditarily countable sets is hereditarily countable. -/
-theorem isHC_of_isFunc (hf : IsFunc F x y) (hx : IsHC x) (hy : IsHC y) : IsHC F := by
-  have hT : IsHC (tc x ∪ tc y) := by
-    refine isHC_of_subset (t := tc x ∪ tc y) (fun a ha b hb => ?_) (Subset.refl _) (union_leC_omega hx hy)
-    rcases mem_union.1 ha with ha | ha
-    · exact mem_union.2 (.inl (isTrans_tc x a ha b hb))
-    · exact mem_union.2 (.inr (isTrans_tc y a ha b hb))
-  set T : V := tc x ∪ tc y
-  have hTt : IsTrans T := fun a ha b hb => by
-    rcases mem_union.1 ha with ha | ha
-    · exact mem_union.2 (.inl (isTrans_tc x a ha b hb))
-    · exact mem_union.2 (.inr (isTrans_tc y a ha b hb))
-  have hTT : prod T T ≼ᶜ omega := (prod_leC hT.leC hT.leC).trans omega_prod_leC
-  set P : V := repl (prod T T) fun p => upair (pfst p) (psnd p) with hPdef
-  set Q : V := repl (prod T T) fun p => opair (pfst p) (psnd p) with hQdef
-  have hP : ∀ {a b}, a ∈ T → b ∈ T → upair a b ∈ P := fun {a b} ha hb =>
-    (mem_repl).2 ⟨opair a b, opair_mem_prod.2 ⟨ha, hb⟩, by rw [pfst_opair, psnd_opair]⟩
-  have hQ : ∀ {a b}, a ∈ T → b ∈ T → opair a b ∈ Q := fun {a b} ha hb =>
-    (mem_repl).2 ⟨opair a b, opair_mem_prod.2 ⟨ha, hb⟩, by rw [pfst_opair, psnd_opair]⟩
-  refine isHC_of_subset (t := T ∪ P ∪ Q) (fun u hu z hz => ?_) (fun p hp => ?_)
-    (union_leC_omega (union_leC_omega hT.leC ((repl_leC_of_leC_ord isOrd_omega hTT (by prove_def)).trans hTT))
-      ((repl_leC_of_leC_ord isOrd_omega hTT (by prove_def)).trans hTT))
-  · rcases mem_union.1 hu with hu | hu
-    · rcases mem_union.1 hu with hu | hu
-      · exact mem_union.2 (.inl (mem_union.2 (.inl (hTt u hu z hz))))
-      · obtain ⟨q, hq, rfl⟩ := (mem_repl).1 hu
-        obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 hq
-        rw [pfst_opair, psnd_opair, mem_upair] at hz
-        exact mem_union.2 (.inl (mem_union.2 (.inl (hz.elim (· ▸ ha) (· ▸ hb)))))
-    · obtain ⟨q, hq, rfl⟩ := (mem_repl).1 hu
-      obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 hq
-      rw [pfst_opair, psnd_opair, SetModel.opair, mem_upair] at hz
-      refine mem_union.2 (.inl (mem_union.2 (.inr ?_)))
-      rcases hz with rfl | rfl
-      · exact hP ha ha
-      · exact hP ha hb
-  · obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 (hf.1 p hp)
-    exact mem_union.2 (.inr (hQ (mem_union.2 (.inl (subset_tc x a ha))) (mem_union.2 (.inr (subset_tc y b hb)))))
-
 /-- The sequences of a sharp of a countable length, for a countable set of reals, are hereditarily
 countable: the ordinals below the elements of the sequence are values of terms. -/
 theorem IsGam.isHC (h : IsGam c s B α i) (hs : s ≼ᶜ omega) (hα : α ≼ᶜ omega) : IsHC i := by

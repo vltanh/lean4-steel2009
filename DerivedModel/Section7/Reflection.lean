@@ -141,11 +141,11 @@ theorem derivedM_theory_independent (hl : IsLimWoodin l) (G H : Generic (levyCol
   rw [h1, h1]
   exact generic_iff hl.1 G H hU ∅ ∅
 
-/-- **The union of the elementary chain.** For `l`-absolutely complemented trees `T_i` of
+/-- **Lemma 7.3 for finitely many sets** (`lem:7.3`). For `l`-absolutely complemented trees `T_i` of
 `V[G ↾ α]`, the structure `(HC, ∈, p[T_i])` of `V[G ↾ α]` is an elementary substructure of
 `(HC*, ∈, p[T_i] ∩ ℝ*)`. The proof is by induction on the formula, for all `α < l` at the same time:
-the structures of the models `V[G ↾ β]` form an elementary chain (`hcSat_step`), and `HC*` is their
-union. -/
+the structures of the models `V[G ↾ β]` form an elementary chain by Theorem 3.6 (`hcSat_step`), and
+`HC*` is their union. -/
 theorem hcSat_star_iff (hl : IsLimWoodin l) {k : ℕ} {B : Fin k → DerivedM G} {n : ℕ}
     (φ : (LP k).BoundedFormula Empty n) : ∀ {α : V} (_ : α ∈ l) {K : Generic (levyCol α)}
       (h : IsRestr G K) {Y T : Fin k → K.Ext} (_ : ∀ i, IsAbsCompl (K.chkEmb l) omega (Y i) (T i))
@@ -203,7 +203,8 @@ theorem hcSat_star_iff (hl : IsLimWoodin l) {k : ℕ} {B : Fin k → DerivedM G}
       exact (ih hα h hT hB _ _ (hs h hc hx)).2 (hcSat_all.1 h1 x')
 
 /-- **Lemma 7.3** (`lem:7.3`). For `α < l` and `A ∈ Hom_{<l}` of `V[G ↾ α]`, the structure
-`(HC, ∈, A)` of `V[G ↾ α]` is an elementary substructure of `(HC*, ∈, A*)`. -/
+`(HC, ∈, A)` of `V[G ↾ α]` is an elementary substructure of `(HC*, ∈, A*)`. This is the case of one
+set of `hcSat_star_iff`. -/
 theorem lemma7_3 (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A : K.Ext}
     (hA : A ∈ HomLt (K.chkEmb l) omega) {A' : DerivedM G} (hA' : IsStar h A A') {n : ℕ}
     (φ : (LP 1).BoundedFormula Empty n) (c : Fin n → HC K.Ext) (c' : Fin n → HC (DerivedM G))

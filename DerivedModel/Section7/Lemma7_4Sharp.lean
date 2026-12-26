@@ -253,10 +253,9 @@ theorem hcSat_isBStar_pair (hl : IsLimWoodin l) {A' B' : DerivedM H} (hA : IsBSt
   have hs := sizeLt_levyCol hl h0
   obtain ⟨A₀, h1, -, h2⟩ := hA.exists_isStar hl h0 h
   obtain ⟨B₀, h3, -, h4⟩ := hB.exists_isStar hl h0 h
-  have h5 : IsExtn l K A A₀ := .of_continues hl hs (mem_HomLt_of_isBStar hl hA) h1
-  have h6 : IsExtn l K B B₀ := .of_continues hl hs (mem_HomLt_of_isBStar hl hB) h3
-  refine (hcSat_iff_ext hl hs (A := ![A, B]) (B := ![A₀, B₀]) (Fin.forall_fin_two.2 ⟨h5, h6⟩) φ
-    ![] ![] fun i => i.elim0).trans ?_
+  refine (hcSat_iff_ext hl hs (A := ![A, B]) (B := ![A₀, B₀])
+    (Fin.forall_fin_two.2 ⟨mem_HomLt_of_isBStar hl hA, mem_HomLt_of_isBStar hl hB⟩)
+    (fun i => by fin_cases i; exacts [h1, h3]) φ ![] ![] fun i => i.elim0).trans ?_
   exact hcSat_isStar_pair hl h0 h h2 h4 φ ![] ![] fun i => i.elim0
 
 /-- A `φ`-witness in `Hom*` for `C*`, `C ∈ Hom_{<l}`, gives a `φ`-witness in `Hom_{<l}` for `C`, by

@@ -34,11 +34,12 @@ theorem hcSat_step (hl : IsLimWoodin l) (hα : α ∈ l) (hβ : β ∈ l) (h : I
       HCSat (fun i => proj (h.step h' hαβ (T i)) (h.step h' hαβ (Y i))) φ d := by
   obtain ⟨𝕋, h𝕋, J, e, he⟩ := h.exists_small hl hβ h' hαβ
   have hl' := hl.ext (sizeLt_levyCol hl hα) K
-  have h1 : ∀ i, IsExtn (K.chkEmb l) J (proj (T i) (Y i)) (proj (J.chkEmb (T i)) (J.chkEmb (Y i))) :=
-    fun i => .of_continues hl' h𝕋 (by rw [homLt_eq_uBk hl']; exact mem_UBk.2 ⟨_, _, hT i, rfl⟩)
-      ⟨_, _, hT i, rfl, rfl⟩
+  have h1 : ∀ i, proj (T i) (Y i) ∈ HomLt (K.chkEmb l) omega := fun i => by
+    rw [homLt_eq_uBk hl']; exact mem_UBk.2 ⟨_, _, hT i, rfl⟩
+  have h1' : ∀ i, Continues (K.chkEmb l) J (proj (T i) (Y i)) (proj (J.chkEmb (T i)) (J.chkEmb (Y i))) :=
+    fun i => ⟨_, _, hT i, rfl, rfl⟩
   have hc : ∀ i, IsHC (J.chkEmb (c i).1) := fun i => J.chkEmb.isHC (c i).2
-  refine (hcSat_iff_ext hl' h𝕋 h1 φ c (fun i => ⟨_, hc i⟩) fun _ => rfl).trans ?_
+  refine (hcSat_iff_ext hl' h𝕋 h1 h1' φ c (fun i => ⟨_, hc i⟩) fun _ => rfl).trans ?_
   refine HCSat.iff_of_emb (equivEmb e) (fun r _ => ⟨e.symm r, e.apply_symm_apply r⟩) (fun i x _ => ?_)
     φ _ d fun i => (hcd i).trans (he _).symm
   have h2 : (h.step h' hαβ).toFun (T i) = e (J.chkEmb (T i)) := (he _).symm
