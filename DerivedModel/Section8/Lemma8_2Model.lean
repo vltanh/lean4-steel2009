@@ -17,7 +17,7 @@ contains the measures of `ν`, and builds from Lemma 8.8 a tree that searches fo
 * `exists_tree_of_scs`: the tree for `φ`, and an ordinal definable witness, if `Θ` is regular.
 * `exists_code_of_isHomog`: under `AD` a homogeneity system with a support below `Θ` belongs to all models `L(F, ℝ)`
   that contain a certain set of reals.
-* `exists_tree_odIn`: the tree and the witness in a model `L(G, ℝ)`, without the assumption that `Θ` is regular.
+* `exists_innerTree`: the tree and the witness in a model `L(G, ℝ)`, without the assumption that `Θ` is regular.
 
 Departure from the paper: the paper takes for `Y` the measures in `L_α(A, ℝ)` for some `α`, which is a set defined from
 `A`. Here `Y` consists of the measures with an index below some ordinal `α < Θ` in the ordinal definable wellorder of the
@@ -436,7 +436,7 @@ code of the set `A` of reals and the parameter `p`. Suppose that `(HC, ∈, A, C
 image `F` of the reals, such that `x ∈ p[T]` and every `y ∈ p[T]` has a set `D ∈ F` of reals with
 `(HC, ∈, A, D) ⊨ φ[y]`. If `x = 0`, then `(HC, ∈, A, D) ⊨ φ[x]` for a set `D` of reals that is ordinal definable from
 `p` in `L(G, ℝ)`. -/
-theorem exists_tree_odIn (hAD : AD W) (hdc : DCon (Rl W)) (hB : IsStgCode A p B)
+theorem exists_innerTree (hAD : AD W) (hdc : DCon (Rl W)) (hB : IsStgCode A p B)
     (φ : (LP 2).BoundedFormula Empty 1) (hC : SCS C) (hx : x ∈ Rl W) (h : HCSatR ![A, C] φ ![x]) :
     ∃ G δ T F : W, G ⊆ Rl W ∧ IsOrd δ ∧ IsTreeOn T δ ∧ ODIn G p T ∧ IsImR F ∧ x ∈ proj T δ ∧
       (∀ y, y ∈ proj T δ → ∃ D, D ∈ F ∧ D ⊆ Rl W ∧ HCSatR ![A, D] φ ![y]) ∧
