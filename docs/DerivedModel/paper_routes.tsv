@@ -28,6 +28,8 @@ text:weakly-homogeneous-iff-tree	text	1	prop:2.12
 text:via-implies-tree	text	0	
 prop:2.13	proposition	1	
 text:tree-projection	text	0	
+text:provably-delta12	text	0	
+text:regularity	text	0	
 text:disjointness	text	1	
 text:ms-projection	text	1	text:complete-iff-wf
 text:ground-functions	text	0	
