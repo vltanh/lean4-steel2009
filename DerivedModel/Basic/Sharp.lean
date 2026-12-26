@@ -2,7 +2,6 @@ module
 
 public import DerivedModel.Basic.SharpExistence
 public import DerivedModel.Basic.SharpFormula
-public import DerivedModel.Basic.SharpExistence
 
 /-!
 # Sharps of the models `L(C, ℝ)`
