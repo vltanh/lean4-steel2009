@@ -6,22 +6,33 @@ public import DerivedModel.Section8.Lemma8_3Scale
 /-!
 # `Δ²₁` members of collections of sets of reals
 
-This file supports Lemma 8.2 of J. R. Steel, *The derived model theorem*: if a projective collection of sets of reals
-has a member that is ordinal definable in some `L(B, ℝ)`, then it has a `Δ²₁` member.
+This file supports Lemma 8.2 of J. R. Steel, *The derived model theorem*: if a projective collection
+of sets of reals has a member that is ordinal definable in some `L(B, ℝ)`, then it has a `Δ²₁`
+member.
 
-* `BasAt ψ R c P v D`: the sequence `v = (δ, η, β, α, ξ, m)` of ordinals defines the set `D` in the level `L_β(X)`,
-  where `X` is the set of the sets of reals of Wadge rank less than `η`, and `D` has the property `ψ`.
+* `BasAt ψ R c P v D`: the sequence `v = (δ, η, β, α, ξ, m)` of ordinals defines the set `D` in the
+  level `L_β(B, ℝ)` for the sets `B` of Wadge rank `η`, where `β ≥ ω`, and `D` has the property `ψ`.
 * `ODIn.exists_basAt`: such data exist below `Θ`, by the reflection argument of Lemma 8.3.
-* `exists_isDelta21_of_basAt`: the set with the lexicographically least data is `Δ²₁`, by the criterion
-  `isSigma21_of_wkOn`: every long enough initial segment of the Wadge order decides membership.
+* `exists_isDelta21_of_basAt`: the set with the lexicographically least data is `Δ²₁`, by the
+  criterion `isSigma21_of_wkOn`: every long enough initial segment of the Wadge order decides
+  membership.
 * `ODIn.exists_isDelta21`: the two together.
-* `IsDelta21.secR`, `exists_isDelta21_of_pair`: the sections of `Δ²₁` sets, and the footnote on `Σ²₁` collections.
+* `IsDelta21.secR`, `exists_isDelta21_of_pair`: the sections of `Δ²₁` sets, and the footnote on
+  `Σ²₁` collections.
 
-Departure from the paper: the paper takes a Wadge minimal set `A` such that `S` has a member that is ordinal definable
-in `L(A, ℝ)`, and the first such member in a natural wellorder of the ordinal definable sets of `L(A, ℝ)`. The
-statement that a set is the first one quantifies over all smaller sets `A'` and all ordinals, and one set of reals has
-to witness it. Here the data are ordinals below `Θ`, and the first ordinal `δ` in the sequence bounds the others, so
-that the smaller data are elements of one `L_γ` over the sets of Wadge rank less than some `γ < Θ`.
+The paper takes a Wadge minimal set `A` such that the collection has a member that is ordinal
+definable in `L(A, ℝ)`, and the first such member in a natural wellorder of the ordinal definable
+sets of `L(A, ℝ)`. The data `(η, β, α, ξ, m)` give this choice: the rank of `A`, and a definition of
+the member in `L(A, ℝ)`.
+
+Departure from the paper: a bound `δ < Θ` of the other data comes first. For a `Σ²₁` definition of
+the member one set of reals has to witness that no smaller data define a member. For the data over a
+set `A'` of smaller rank this is a statement on all levels of `L(A', ℝ)`. If the rank of `A` is
+minimal, then `Θ` of `L(A', ℝ)` is at most this rank, so that the sets of reals of smaller rank
+decide the statement. But they do not decide whether the rank of `A` is minimal: the first data over
+`A'` can lie at a level above all levels that a given set of reals codes. The proof in the paper
+gives no set of reals that excludes this. With `δ` in front, the smaller data are elements of one
+`L_γ` over the sets of Wadge rank less than some `γ < Θ`.
 -/
 
 @[expose] public section
@@ -41,18 +52,20 @@ section Defs
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- The set `D` of reals satisfies the real formula `ψ`, and the sequence `v = (δ, η, β, α, ξ, m)` of ordinals defines
-it: `(α, ξ, m)` defines `D` in `L_β(X)`, where `X` is the set of the elements of `P` with a rank in `η`, and `δ` is a
-bound of the other ordinals. -/
+/-- The set `D` of reals satisfies the real formula `ψ`, and the sequence `v = (δ, η, β, α, ξ, m)` of
+ordinals defines it: `(α, ξ, m)` defines `D` in `L_β(B, R)` for an element `B` of `P` with the rank
+`η`, where `β ≥ ω`, and `δ` is a bound of the other ordinals. -/
 def BasAt (ψ : RF 0) (R c P v D : V) : Prop :=
   (∀ i, i ∈ dom v → i ≠ ∅ → app v i ∈ app v ∅) ∧ D ⊆ R ∧
-    LvDef (lvl c P (app v (num 1))) ∅ (app v (num 2)) (app v (num 3)) (app v (num 4)) (app v (num 5)) D ∧
+    (omega ⊆ app v (num 2) ∧ ∃ B, B ∈ lvE c P (app v (num 1)) ∧
+      LvDef (opair B R) ∅ (app v (num 2)) (app v (num 3)) (app v (num 4)) (app v (num 5)) D) ∧
       ψ.realV R omega D ![]
 
 /-- The sequence `v` is the lexicographically least sequence in `γ` that defines a set as in `BasAt`. -/
 def BasLeast (ψ : RF 0) (γ R c P v D : V) : Prop :=
   (v ∈ FinSeq γ ∧ dom v = num 6) ∧ BasAt ψ R c P v D ∧ ∀ v', v' ∈ FinSeq γ → dom v' = num 6 → LexLt v' v →
-    ∀ D', D' ∈ Lv (lvl c P (app v' (num 1))) (app v' (num 2)) → ¬ BasAt ψ R c P v' D'
+    ∀ B, B ∈ lvE c P (app v' (num 1)) → ∀ D', D' ∈ Lv (opair B R) (app v' (num 2)) →
+      ¬ BasAt ψ R c P v' D'
 
 end Defs
 
@@ -66,7 +79,9 @@ theorem _root_.SetModel.D1.basAt (hf : S1T f) (hg : S1T g) (hh : S1T h) (hk : S1
     unfold BasAt
     have h5 : ∀ k : ℕ, S1T fun (A : ZModel.{u}) (c : Fin 5 → A) => app (c 3) (num k) := fun k => .app (.var _) (.num k)
     refine .and (by prove_s1) (.and (by prove_s1) (.and
-      (.lvDef (.lvl (.var _) (.var _) (h5 1)) .empty (h5 2) (h5 3) (h5 4) (h5 5) (.var _)) ?_))
+      (.and (.subset .omega (h5 2)) (.bex (.lvE (.var _) (.var _) (h5 1)) (.lvDef (.opair (.var _) (.var _)) .empty
+        (.app (.var _) (.num 2)) (.app (.var _) (.num 3)) (.app (.var _) (.num 4)) (.app (.var _) (.num 5))
+        (.var _)))) ?_))
     exact (D1.realV ψ (.var 0) (.var 4) (t := fun i => i.elim0) fun i => i.elim0).congr fun _ _ =>
       iff_of_eq (congrArg _ (funext fun i => i.elim0))
   exact h'.comp (θ := ![f, g, h, k, j]) fun i => by fin_cases i <;> assumption
@@ -78,28 +93,28 @@ theorem _root_.SetModel.D1.basLeast (hf : S1T f) (hg : S1T g) (hh : S1T h) (hk :
     repeat' first
       | refine D1.basAt ψ ?_ ?_ ?_ ?_ ?_
       | refine D1.lexLt ?_ ?_
-      | refine S1T.lvl ?_ ?_ ?_
+      | refine S1T.lvE ?_ ?_ ?_
       | refine S1T.num _
       | s1_step
   exact h'.comp (θ := ![f, g, h, k, j, i]) fun i => by fin_cases i <;> assumption
 
 /-- The real `c 5` is in the set with the least data in `c 0`. -/
 theorem d1_basMem : D1 fun (A : ZModel.{u}) (c : Fin 6 → A) => IsOrd (c 0) ∧ ∃ v, v ∈ FinSeq (c 0) ∧
-    ∃ D, D ∈ Lv (lvl (c 3) (c 4) (app v (num 1))) (app v (num 2)) ∧ BasLeast ψ (c 0) (c 1) (c 3) (c 4) v D ∧
-      c 5 ∈ D := by
+    ∃ B, B ∈ lvE (c 3) (c 4) (app v (num 1)) ∧ ∃ D, D ∈ Lv (opair B (c 1)) (app v (num 2)) ∧
+      BasLeast ψ (c 0) (c 1) (c 3) (c 4) v D ∧ c 5 ∈ D := by
   repeat' first
     | refine D1.basLeast ψ ?_ ?_ ?_ ?_ ?_ ?_
-    | refine S1T.lvl ?_ ?_ ?_
+    | refine S1T.lvE ?_ ?_ ?_
     | refine S1T.num _
     | s1_step
 
 /-- The real `c 5` is not in the set with the least data in `c 0`. -/
 theorem d1_basNotMem : D1 fun (A : ZModel.{u}) (c : Fin 6 → A) => IsOrd (c 0) ∧ ∃ v, v ∈ FinSeq (c 0) ∧
-    ∃ D, D ∈ Lv (lvl (c 3) (c 4) (app v (num 1))) (app v (num 2)) ∧ BasLeast ψ (c 0) (c 1) (c 3) (c 4) v D ∧
-      c 5 ∉ D := by
+    ∃ B, B ∈ lvE (c 3) (c 4) (app v (num 1)) ∧ ∃ D, D ∈ Lv (opair B (c 1)) (app v (num 2)) ∧
+      BasLeast ψ (c 0) (c 1) (c 3) (c 4) v D ∧ c 5 ∉ D := by
   repeat' first
     | refine D1.basLeast ψ ?_ ?_ ?_ ?_ ?_ ?_
-    | refine S1T.lvl ?_ ?_ ?_
+    | refine S1T.lvE ?_ ?_ ?_
     | refine S1T.num _
     | s1_step
 
@@ -110,7 +125,16 @@ section Least
 variable {V : Type u} [L.Structure V] [IsZF V] {ψ : RF 0} {θ γ c P v v' D D' : V}
 
 theorem BasAt.mem_Lv {R : V} (h : BasAt ψ R c P v D) :
-    D ∈ Lv (lvl c P (app v (num 1))) (app v (num 2)) := h.2.2.1.2.2.2.2.2.1
+    ∃ B, B ∈ lvE c P (app v (num 1)) ∧ D ∈ Lv (opair B R) (app v (num 2)) :=
+  let ⟨B, h1, h2⟩ := h.2.2.1.2; ⟨B, h1, h2.2.2.2.2.2.1⟩
+
+/-- The data `v` define at most one set. -/
+theorem BasAt.unique (hw : IsWadgeWo V) (h : BasAt ψ (Rl V) (wrF V) (power (Rl V)) v D)
+    (h' : BasAt ψ (Rl V) (wrF V) (power (Rl V)) v D') : D = D' := by
+  obtain ⟨-, -, ⟨h1, B, hB, h2⟩, -⟩ := h
+  obtain ⟨-, -, ⟨-, B', hB', h3⟩, -⟩ := h'
+  rw [LvDef, Lv_eq_of_mem_lvE hw h2.1 h1 _ hB' _ hB] at h3
+  exact h2.unique h3
 
 /-- **The set with the least data.** Assume `AD` and dependent choice for the reals. If data below `Θ` define a set of
 reals with the property `ψ`, then there is a `Δ²₁` set of reals with the property `ψ`. -/
@@ -138,7 +162,7 @@ theorem exists_isDelta21_of_basAt (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta 
   -- the data below `γ` in terms of an initial segment of the Wadge order
   have hB : ∀ {γ c P v D}, γ ∈ θ → WkOn (Rl V) c P γ → IsFunc v (num 6) γ →
       (BasAt ψ (Rl V) c P v D ↔ BasAt ψ (Rl V) (wrF V) (power (Rl V)) v D) := fun hγ hP hv => by
-    rw [BasAt, BasAt, hP.lvl_eq hw (hθ.1.mem hγ) (hv.app_mem (hn (by decide)))]
+    rw [BasAt, BasAt, hP.lvE_eq hw (hv.app_mem (hn (by decide)))]
   have hFin : ∀ {γ v}, v ∈ FinSeq γ ∧ dom v = num 6 ↔ IsFunc v (num 6) γ := fun {γ v} =>
     ⟨fun ⟨h1, h2⟩ => h2 ▸ (mem_FinSeq_dom h1).2, fun h1 => ⟨mem_FinSeq.2 ⟨_, h6, h1⟩, h1.dom_eq⟩⟩
   have hup : ∀ {γ v}, γ ∈ θ → IsFunc v (num 6) γ → IsFunc v (num 6) θ := fun hγ hv =>
@@ -150,7 +174,7 @@ theorem exists_isDelta21_of_basAt (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta 
       · exact h2 ▸ h1
       · exact (hθ.1.mem hγ).1 _ h1 _ (hE.1 i (hwf.dom_eq.symm ▸ hi) h2)
   have hleast : ∀ {γ c P}, γ ∈ θ → WkOn (Rl V) c P γ → app w ∅ ∈ γ → BasLeast ψ γ (Rl V) c P w E := fun hγ hP h1 => by
-    refine ⟨hFin.2 (hwγ hγ h1), (hB hγ hP (hwγ hγ h1)).2 hE, fun v hv hvd hvw D' _ hD' => ?_⟩
+    refine ⟨hFin.2 (hwγ hγ h1), (hB hγ hP (hwγ hγ h1)).2 hE, fun v hv hvd hvw _ _ D' _ hD' => ?_⟩
     have hv' := hFin.1 ⟨hv, hvd⟩
     have hvθ := hup hγ hv'
     exact hwmin v ((hS v).2 ⟨hvθ, D', (hB hγ hP hv').1 hD'⟩) ((hlex hvθ hwf).2 hvw)
@@ -170,13 +194,14 @@ theorem exists_isDelta21_of_basAt (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta 
       · exact hγo.1 _ (hv'.app_mem h0) _ h5
     have h6 : ¬ LexLt w v := fun h6 => by
       have h7 := (hB hγ hP (hwγ hγ h5)).2 hE
-      exact h2 w (hFin.2 (hwγ hγ h5)).1 hwf.dom_eq h6 E h7.mem_Lv h7
+      obtain ⟨B, hB1, hB2⟩ := h7.mem_Lv
+      exact h2 w (hFin.2 (hwγ hγ h5)).1 hwf.dom_eq h6 B hB1 E hB2 h7
     obtain rfl : v = w := by
       rcases hW.2.1 v (mem_funcs.2 hvθ) w (mem_funcs.2 hwf) with h7 | h7 | h7
       · exact (h4 ((hlex hvθ hwf).1 h7)).elim
       · exact h7
       · exact (h6 ((hlex hwf hvθ).1 h7)).elim
-    exact h3.2.2.1.unique hE.2.2.1
+    exact h3.unique hw hE
   have hER : E ⊆ Rl V := hE.2.1
   have hsub : (∅ : V) ⊆ Rl V := fun _ h => (notMem_empty _ h).elim
   have hγ₀ : succ (app w ∅) ∈ θ := hθ.isLim.2.2 _ (hwf.app_mem h0)
@@ -184,16 +209,18 @@ theorem exists_isDelta21_of_basAt (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta 
   refine ⟨E, hER, (RF.realV_iff (fun _ h => h) ψ fun i => i.elim0).1 hE.2.2.2, ?_, ?_⟩
   · refine isSigma21_of_wkOn h hdc hθ hsub hER (d1_basMem ψ) (fun _ _ h => h.1) ?_ fun x hx =>
       ⟨_, hγ₀, fun γ hγ h1 c P hP => ?_⟩
-    · rintro γ hγ c P x - hP ⟨-, v, -, D, -, h1, h2⟩
+    · rintro γ hγ c P x - hP ⟨-, v, -, _, -, D, -, h1, h2⟩
       exact huniq hγ hP h1 ▸ h2
     · have h2 := hleast hγ hP (hmem h1)
-      exact ⟨hθ.1.mem hγ, w, h2.1.1, E, h2.2.1.mem_Lv, h2, hx⟩
+      obtain ⟨B, hB1, hB2⟩ := h2.2.1.mem_Lv
+      exact ⟨hθ.1.mem hγ, w, h2.1.1, B, hB1, E, hB2, h2, hx⟩
   · refine isSigma21_of_wkOn h hdc hθ hsub (fun x hx => (mem_sdiff.1 hx).1) (d1_basNotMem ψ) (fun _ _ h => h.1) ?_
       fun x hx => ⟨_, hγ₀, fun γ hγ h1 c P hP => ?_⟩
-    · rintro γ hγ c P x hx hP ⟨-, v, -, D, -, h1, h2⟩
+    · rintro γ hγ c P x hx hP ⟨-, v, -, _, -, D, -, h1, h2⟩
       exact mem_sdiff.2 ⟨hx, huniq hγ hP h1 ▸ h2⟩
     · have h2 := hleast hγ hP (hmem h1)
-      exact ⟨hθ.1.mem hγ, w, h2.1.1, E, h2.2.1.mem_Lv, h2, (mem_sdiff.1 hx).2⟩
+      obtain ⟨B, hB1, hB2⟩ := h2.2.1.mem_Lv
+      exact ⟨hθ.1.mem hγ, w, h2.1.1, B, hB1, E, hB2, h2, (mem_sdiff.1 hx).2⟩
 
 end Least
 
@@ -201,15 +228,17 @@ section Exists
 
 variable {V : Type u} [L.Structure V] [IsZF V] {ψ : RF 0} {θ B D : V}
 
-/-- The relation of the reflection argument: the set `c 6` of reals has the property `ψ`, and it is defined by the
-data `c 2` to `c 5` in the hierarchy over the initial segment `c 1` of the Wadge order. -/
+/-- The relation of the reflection argument: the set `c 6` of reals has the property `ψ`, and it is
+defined by the data `c 2` to `c 5` in the hierarchy over the set `c 1` of reals and the reals. -/
 def BasRel (ψ : RF 0) (M : ZModel.{u}) (c : Fin (1 + 6) → M) : Prop :=
-  (LvDef (c 1) ∅ (c 2) (c 3) (c 4) (c 5) (c 6) ∧ c 6 ⊆ c 0) ∧ ψ.realV (c 0) omega (c 6) ![] ∧ WInit (c 0) (c 1)
+  ((omega ⊆ c 2 ∧ LvDef (opair (c 1) (c 0)) ∅ (c 2) (c 3) (c 4) (c 5) (c 6)) ∧ c 6 ⊆ c 0) ∧
+    ψ.realV (c 0) omega (c 6) ![] ∧ c 1 ⊆ c 0
 
 theorem d1_basRel (ψ : RF 0) : D1 (BasRel.{u} ψ) :=
-  .and (.and (.lvDef (.var _) .empty (.var _) (.var _) (.var _) (.var _) (.var _)) (.subset (.var _) (.var _)))
+  .and (.and (.and (.subset .omega (.var _)) (.lvDef (.opair (.var _) (.var _)) .empty (.var _) (.var _)
+    (.var _) (.var _) (.var _))) (.subset (.var _) (.var _)))
     (.and ((D1.realV ψ (.var 0) (.var 6) (t := fun i => i.elim0) fun i => i.elim0).congr fun _ _ =>
-      iff_of_eq (congrArg _ (funext fun i => i.elim0))) (.wInit (.var _) (.var _)))
+      iff_of_eq (congrArg _ (funext fun i => i.elim0))) (.subset (.var _) (.var _)))
 
 /-- **Small data.** Assume `AD` and dependent choice for the reals. If a set of reals that is ordinal definable in some
 `L(B, ℝ)` has the property `ψ`, then data below `Θ` define a set of reals with the property `ψ`. -/
@@ -221,13 +250,13 @@ theorem ODIn.exists_basAt (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hB 
   obtain ⟨q, D, hq, rfl, h2⟩ := h1
   obtain rfl : q = ∅ := e.inj (hq.trans e.map_empty.symm)
   have hsub : ∀ {y}, e y ⊆ Rl V → y ⊆ Rl _ := fun {y} h => e.subset_iff.1 (Eq.mpr (congrArg (e y ⊆ ·) hRl) h)
-  obtain ⟨β, α, ξ, m, h3, -⟩ := exists_lvDef (C := InL.set B) (hsub hB) (InL.forall_set B) h2
+  obtain ⟨β, α, ξ, m, hβl, h3, -⟩ := exists_lvDef_of_inL (InL.forall_set B) h2
   have h4 : ψ.Real D ![] := by
     have h4 := (RF.real_endEmb e (fun y hy => (InL.exists_real B hy).imp fun _ h => h.symm) ψ (E := D) (c := ![])).1
       ((iff_of_eq (congrArg _ (funext fun i => i.elim0))).1 hψ)
     exact h4
-  have h5 : BasRel ψ ⟨classSub (InL (opair B (Rl V)))⟩ (Fin.append ![Rl _] ![power (Rl _), β, α, ξ, m, D]) :=
-    ⟨⟨h3, hsub hD⟩, (RF.realV_iff (fun _ h => h) ψ fun i => i.elim0).2 h4, wInit_power⟩
+  have h5 : BasRel ψ ⟨classSub (InL (opair B (Rl V)))⟩ (Fin.append ![Rl _] ![InL.set B, β, α, ξ, m, D]) :=
+    ⟨⟨⟨omega_subset_of_isLim hβl, h3⟩, hsub hD⟩, (RF.realV_iff (fun _ h => h) ψ fun i => i.elim0).2 h4, hsub hB⟩
   obtain ⟨N, hN, hNR, -, w, hwN, h6⟩ := exists_small_witness (C := InL.set B) (hsub hB) (InL.forall_set B)
     (d1_basRel ψ).pos (c := ![Rl _]) (fun i z hz => mem_union.2 (by fin_cases i; exact .inr hz)) h5
   have hNR' : IsImR (e N) := e.isImR hRl hNR
@@ -236,14 +265,16 @@ theorem ODIn.exists_basAt (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hB 
     refine Eq.mp (congrArg _ (funext fun i => ?_)) ((d1_basRel.{u} ψ).pos.endEmb e h6)
     fin_cases i
     exacts [hRl, rfl, rfl, rfl, rfl, rfl, rfl]
-  obtain ⟨⟨h8, h9⟩, h10, h11⟩ := h7
-  change LvDef (e (w 0)) ∅ (e (w 1)) (e (w 2)) (e (w 3)) (e (w 4)) (e (w 5)) at h8
+  obtain ⟨⟨⟨hω, h8⟩, h9⟩, h10, h11⟩ := h7
+  change omega ⊆ e (w 1) at hω
+  change LvDef (opair (e (w 0)) (Rl V)) ∅ (e (w 1)) (e (w 2)) (e (w 3)) (e (w 4)) (e (w 5)) at h8
   change e (w 5) ⊆ Rl V at h9
   change ψ.realV (Rl V) omega (e (w 5)) ![] at h10
-  change WInit (Rl V) (e (w 0)) at h11
+  change e (w 0) ⊆ Rl V at h11
   have hs : ∀ i, (∃ z, z ∈ e (w i)) → IsImR (e (w i)) := fun i hi =>
     hNR'.of_subset (hNt _ (e.mem_iff.2 (hwN i))) hi
-  obtain ⟨η, hη, h12⟩ := h11.exists_eq_lvl (h.isWadgeWo hdc) hθ (hs 0)
+  obtain ⟨η, h12⟩ : ∃ η, wr (e (w 0)) = η := ⟨_, rfl⟩
+  have hη : η ∈ θ := h12 ▸ (h.isWadgeWo hdc).wr_mem_theta hθ h11
   have hβ : e (w 1) ∈ θ := hθ.mem_of_isImR h8.1 (hs 1 ⟨_, h8.2.1⟩)
   have hβs := hθ.1.1 _ hβ
   have hm : e (w 4) ∈ θ := hθ.1.1 _ hθ.omega_mem _ h8.2.2.2.1
@@ -263,8 +294,8 @@ theorem ODIn.exists_basAt (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hB 
       show app (sq ![δ, η, e (w 1), e (w 2), e (w 3), e (w 4)]) (num 2) = e (w 1) from ha 2,
       show app (sq ![δ, η, e (w 1), e (w 2), e (w 3), e (w 4)]) (num 3) = e (w 2) from ha 3,
       show app (sq ![δ, η, e (w 1), e (w 2), e (w 3), e (w 4)]) (num 4) = e (w 3) from ha 4,
-      show app (sq ![δ, η, e (w 1), e (w 2), e (w 3), e (w 4)]) (num 5) = e (w 4) from ha 5, ← h12]
-    exact h8
+      show app (sq ![δ, η, e (w 1), e (w 2), e (w 3), e (w 4)]) (num 5) = e (w 4) from ha 5]
+    exact ⟨hω, _, mem_lvE_wrF.2 ⟨h11, h12⟩, h8⟩
 
 /-- **The `Δ²₁` basis theorem.** Assume `AD` and dependent choice for the reals. If a set of reals that is ordinal
 definable in some `L(B, ℝ)` has the property `ψ`, then a `Δ²₁` set of reals has the property `ψ`. -/
