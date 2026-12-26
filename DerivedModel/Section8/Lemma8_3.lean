@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Section8.Lemma8_3Levels
+public import DerivedModel.Section8.Lemma8_3ScaleTree
 
 /-!
 # Scales from ordinal definable trees
@@ -19,9 +19,9 @@ universe u
 variable {W : Type u} [L.Structure W] [IsZF W] {A κ : W}
 
 /-- **From trees with bounded witnesses to the scale property of `Σ²₁(A)`** (`lem:8.3-bounded`). Assume `AD`
-and dependent choice for the reals, and let `A` be a set of reals. Suppose that whenever `(HC, ∈, A, C) ⊨ φ[x]` for some set
-`C` of reals, there are a tree `T` on some `ω × κ` with `x ∈ p[T]` that is ordinal definable from `A` in
-some `L(B, ℝ)`, and an image `F` of the reals, such that every `y ∈ p[T]` has a set `C ∈ F` of reals with
+and dependent choice for the reals, and let `A` be a set of reals. Suppose that whenever `(HC, ∈, A, C) ⊨ φ[x]`
+for some set `C` of reals, there are a tree `T` on some `ω × κ` with `x ∈ p[T]` that is ordinal definable from
+`A` in some `L(B, ℝ)`, and an image `F` of the reals, such that every `y ∈ p[T]` has a set `C ∈ F` of reals with
 `(HC, ∈, A, C) ⊨ φ[y]`. Then `Σ²₁(A)` has the scale property.
 
 Departure from the paper: the paper asks only for `p[T] ⊆ U`. The family `F` is what allows one set of
@@ -32,7 +32,17 @@ theorem scaleProperty_of_bounded_trees (h : AD W) (hdc : DCon (Rl W)) (hA : A �
         ∃ κ T B F : W, IsOrd κ ∧ IsTreeOn T κ ∧ x ∈ proj T κ ∧ B ⊆ Rl W ∧ ODIn B A T ∧ IsImR F ∧
           ∀ y, y ∈ proj T κ → ∃ C, C ∈ F ∧ C ⊆ Rl W ∧ HCSatR ![A, C] φ ![y]) :
     ScaleProperty A := by
-  sorry
+  rintro U ⟨φ, hφ⟩
+  obtain ⟨θ, hθ⟩ := exists_isTheta (V := W)
+  have hU : U = proj (scTree φ θ A) θ := SetModel.ext fun x => by
+    rw [hφ x]
+    constructor
+    · rintro ⟨hx, h1⟩
+      obtain ⟨κ, T, B, F, hκ, hT1, hxT, hB, hBT, hF, hw⟩ := hT φ x hx h1
+      obtain ⟨μ, η, β, α, ξ, m, T', hμ, hη, hβ, h2, h3⟩ := exists_isLeaf h hdc hθ hA hκ hT1 hxT hB hBT hF hw
+      exact h3.mem_proj_scTree hθ hμ hη hβ h2
+    · exact exists_of_mem_proj_scTree hA
+  exact hU ▸ hasScale21_proj_scTree h hdc hθ hA
 
 /-- **Lemma 8.3** (`lem:8.3`) (Woodin). Assume `AD` and dependent choice for the reals, and let every function
 from the reals to `Θ` be bounded. The pointclass `Σ²₁` has the scale property if and only if for every
@@ -48,7 +58,27 @@ theorem lemma8_3 (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ)
     ScaleProperty (∅ : W) ↔
       ∀ U : W, IsSigma21 ∅ U → ∀ x, x ∈ U → ∃ κ T A, IsOrd κ ∧ IsTreeOn T κ ∧ x ∈ proj T κ ∧
         proj T κ ⊆ U ∧ A ⊆ Rl W ∧ ODIn A ∅ T := by
-  sorry
+  have h0 : (∅ : W) ⊆ Rl W := fun _ h => (notMem_empty _ h).elim
+  constructor
+  · intro hsp U hU x hx
+    obtain ⟨ψ, hψ, ⟨φ, hφ⟩, -⟩ := hsp U hU
+    obtain ⟨B, hB, h1⟩ := exists_wLe_bound h hdc hθ hreg h0 fun w hw => (hφ w).1 hw
+    have h2 : ODIn B ∅ (leStar ψ U) := odIn_of_wLe (φ := φ) h hdc h0 hB (InL.ord _ isOrd_empty) fun w =>
+      ⟨fun hw => ⟨((hφ w).1 hw).1, h1 w hw⟩, fun ⟨hw, C, hC, _, h3⟩ => (hφ w).2 ⟨hw, C, hC, h3⟩⟩
+    obtain ⟨κ, T, hκ, hT, hTU, hTO⟩ := exists_tree_odIn hdc hψ.toIsSemiscale h2
+    exact ⟨κ, T, B, hκ, hT, hTU ▸ hx, hTU ▸ Subset.refl _, hB, hTO⟩
+  · intro hT
+    refine scaleProperty_of_bounded_trees h hdc h0 fun φ x hx hxφ => ?_
+    let U : W := sep (Rl W) fun x => ∃ C, C ∈ power (Rl W) ∧ HCV φ (Rl W) ∅ C x
+    have hU : ∀ y, y ∈ U ↔ y ∈ Rl W ∧ ∃ C, C ⊆ Rl W ∧ HCSatR ![∅, C] φ ![y] := fun y => by
+      rw [mem_sep]
+      exact and_congr_right fun hy => exists_congr fun C => by
+        rw [mem_power]; exact and_congr_right fun hC => hcV_iff h0 hC hy
+    obtain ⟨κ, T, A, hκ, hT1, hxT, hTU, hA, hAT⟩ := hT U ⟨φ, hU⟩ x ((hU x).2 ⟨hx, hxφ⟩)
+    obtain ⟨B, hB, h1⟩ := exists_wLe_bound (φ := φ) h hdc hθ hreg h0 fun y hy => (hU y).1 (hTU y hy)
+    refine ⟨κ, T, A, _, hκ, hT1, hxT, hA, hAT, isImR_wLe hB, fun y hy => ?_⟩
+    obtain ⟨C, hC, h2, h3⟩ := h1 y hy
+    exact ⟨C, (mem_sep).2 ⟨mem_power.2 hC, h2⟩, hC, h3⟩
 
 /-- The collection of the sets of reals that are ordinal definable in some `L(B, ℝ)` is `Σ²₁`.
 (`text:od-sigma21`) -/

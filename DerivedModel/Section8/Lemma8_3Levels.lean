@@ -235,9 +235,10 @@ section OD
 
 variable {V : Type u} [L.Structure V] [IsZF V] {C P q z : V}
 
-/-- **Ordinal definable sets are defined in a level**, if every set is in `L(C, ℝ)`. -/
+/-- **Ordinal definable sets are defined in a level**, if every set is in `L(C, ℝ)`. The ordinals in the level
+`L_β` are the elements of `β`. -/
 theorem exists_lvDef (hC : C ⊆ Rl V) (hL : ∀ z : V, InL (opair C (Rl V)) z) (h : IsOD q z) :
-    ∃ β α ξ m, LvDef (power (Rl V)) q β α ξ m z := by
+    ∃ β α ξ m, LvDef (power (Rl V)) q β α ξ m z ∧ ∀ ζ, IsOrd ζ → ζ ∈ Lv (power (Rl V)) β → ζ ∈ β := by
   have hP : ∀ z : V, InL (power (Rl V)) z := fun z =>
     InL.trans (InL.opair_mem ((inL_self _).mem (mem_power.2 hC))
       ((inL_self _).mem (mem_power.2 (Subset.refl _)))) (hL z)
@@ -248,7 +249,7 @@ theorem exists_lvDef (hC : C ⊆ Rl V) (hL : ∀ z : V, InL (opair C (Rl V)) z) 
     rw [h1] at h
     have := (mem_Vs hβ.1).1 ((mem_sep).1 h).1
     rwa [rk_ord hα] at this
-  refine ⟨β, α, ξ, m, hβ.1, h4 hα (h2 2), h4 hξ (h2 3), hm, h2 1, h2 0, fun y hy => ?_⟩
+  refine ⟨β, α, ξ, m, ⟨hβ.1, h4 hα (h2 2), h4 hξ (h2 3), hm, h2 1, h2 0, fun y hy => ?_⟩, fun _ => h4⟩
   rw [h3 ![y, q, α, ξ, m] fun i => by
     fin_cases i <;> [exact hy; exact h2 1; exact h2 2; exact h2 3; exact h2 4] ]
   rw [rC_of_forall hP, realize_odcFormula, ← hz]
@@ -285,7 +286,7 @@ theorem lvOD_iff (hC : C ⊆ Rl V) (hL : ∀ z : V, InL (opair C (Rl V)) z) (hAD
   · rintro ⟨T, P, β, α, ξ, m, h, h'⟩
     exact h'.isOD hAD hdc (clFamIn_iff.1 h).2
   · intro h
-    obtain ⟨β, α, ξ, m, h'⟩ := exists_lvDef hC hL h
+    obtain ⟨β, α, ξ, m, h', -⟩ := exists_lvDef hC hL h
     exact ⟨sgc V, _, β, α, ξ, m, clFamIn_iff.2 ⟨isSegC_sgc, isClFam_power⟩, h'⟩
 
 /-- `LvOD` is a `Σ₁` relation. -/
