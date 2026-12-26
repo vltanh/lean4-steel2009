@@ -9,9 +9,8 @@ public import DerivedModel.Section7.Lemma7_4Wadge
 
 The first step of Case 2 in the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*
 (p. 312): "From Case 1 and our proof of the derived model theorem modulo Lemma 7.4, we get
-`∀C ∈ Hom* (L(C, ℝ*) ⊨ AD⁺)`". Claim 1 uses only the axiom of determinacy and dependent choice for
-the reals (`ad_LCD`, `dcon_LCD`), as footnote 15 does. All models `L(C, ℝ*)` are considered as
-submodels of the derived model.
+`∀C ∈ Hom* (L(C, ℝ*) ⊨ AD⁺)`". All models `L(C, ℝ*)` are considered as submodels of the derived
+model.
 
 * `LCD C`: the model `L(C, ℝ*)`, for a set `C` of the derived model.
 * `lemma7_4_case1_derivedM`: Case 1 for a witness in `L(C, ℝ*)`, stated in the derived model.

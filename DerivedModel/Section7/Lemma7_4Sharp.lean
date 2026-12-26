@@ -154,9 +154,9 @@ theorem hcSat_shpF_iff {W : Type u} [L.Structure W] [IsZF W] {C B : W} (hdc : DC
 defines the sharp, which Claim 2 uses.
 
 The proof is the one of the paper. Take `D ∈ Hom*` outside `L(C, ℝ*)`. Then `D` is not Wadge
-reducible to `C`, so `C ≤_w D` and `C ∈ L(D, ℝ*)`. This model satisfies `AD` and dependent choice
-for the reals, so `C^#` exists there. The model has all the ordinals and all the reals of the
-derived model, so it is correct about sharps, and `C^# ≤_w D`.
+reducible to `C`, so `C ≤_w D` and `C ∈ L(D, ℝ*)`. This model satisfies `AD⁺` (`adPlus_LCD`), so
+`C^#` exists there. The model has all the ordinals and all the reals of the derived model, so it is
+correct about sharps, and `C^# ≤_w D`.
 
 Two remarks on the printed proof. It has "let `D ∈ Hom*` be such that `C ∉ L(D, ℝ*)`", which is a
 misprint: the argument needs `D ∉ L(C, ℝ*)`. And it does not say why there is such a set `D`. This
@@ -176,8 +176,7 @@ theorem claim7_4_1 (hl : IsLimWoodin l) (h : Case2 φ A') (hC : (C : G.Ext) ∈ 
     exact h1 h3
   let e := InL.emb (opair D (Rl (DerivedM G)))
   have hR : e (Rl (LCD D)) = Rl (DerivedM G) := emb_Rl_LCD D
-  have hAD := ad_LCD hl hD
-  have hdc := dcon_LCD hl hD
+  obtain ⟨hAD, hdc, -, -⟩ := adPlus_LCD hl hD
   obtain ⟨C₀, hC₀, hCR⟩ : ∃ C₀ : LCD D, e C₀ = C ∧ C₀ ⊆ Rl (LCD D) := by
     obtain ⟨c, hc, -, rfl⟩ := h2.exists_rd
     obtain ⟨c, rfl⟩ := InL.exists_real D hc
@@ -285,8 +284,8 @@ sharps". Here the ground model `V` stands for `V[g]`. By Claim 1 the sharp of `C
 Lemma 7.3 and Theorem 6.1 for the formula that defines the sharp over `(HC, ∈, C, B)` give a sharp
 of `C` in `Hom_{<l}`.
 
-Departure from the paper: the paper says that the relation `X = Y^#` is uniformly `Π¹₁` in `X`, `Y`.
-This is false (see `exists_formula_isSharp`). The proof uses only that one formula over
+The paper says that the relation `X = Y^#` is uniformly `Π¹₁` in `X`, `Y`. Read for all sets of
+reals this is false (see `exists_formula_isSharp`). The proof uses only that one formula over
 `(HC, ∈, C, B)` defines the relation in all models. -/
 theorem claim7_4_2 (hl : IsLimWoodin l) {A' : DerivedM H} (h : Case2 φ A') {C : V} (hC : C ∈ HomLt l omega) :
     ∃ B, B ∈ HomLt l omega ∧ IsSharp C B := by
