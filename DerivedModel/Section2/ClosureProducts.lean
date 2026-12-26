@@ -5,12 +5,12 @@ public import DerivedModel.Section2.ClosureMeasures
 /-!
 # Finite products of measures, and countable intersections of homogeneous sets
 
-The set `Hom^Y_κ` is closed under countable intersections (J. R. Steel, *The derived model theorem*,
-after Definition 2.4; the paper leaves the proof to the reader). Let `A_j = S_{μ^j}` for `j < ω`. The
-measure at `s ∈ Y^k` of a system for the intersection is the product of the measures `μ^0_s`, ...,
-`μ^{k-1}_s`. If the towers `μ^j_x` are countably complete, a thread through given sets of measure one
-for the product tower is found by choosing threads through the towers `μ^0_x`, `μ^1_x`, ... one after
-the other.
+The set `Hom^Y_κ` is closed under countable intersections (J. R. Steel, *The derived model
+theorem*, after Definition 2.4; the paper leaves the proof to the reader). Let `A_j = S_{μ^j}` for
+`j < ω`. The measure at `s ∈ Y^k` of a system for the intersection is the product of the measures
+`μ^0_s`, ..., `μ^{k-1}_s`. If the towers `μ^j_x` are countably complete, a thread through given sets
+of measure one for the product tower is found by choosing threads through the towers `μ^0_x`,
+`μ^1_x`, ... one after the other.
 
 * `exists_seq_of_step`: dependent choices along finite sequences, in a model of ZFC.
 * `prdM X I l k`: the product of the measures `l_j` on `I_j`, `j < k`, on the finite sequences of
@@ -37,8 +37,8 @@ section Choices
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {S : V}
 
-/-- Dependent choices: if every finite sequence with the property `P` can be extended by an element of
-`S`, there is an infinite sequence whose initial segments have the property. -/
+/-- Dependent choices: if every finite sequence with the property `P` can be extended by an element
+of `S`, there is an infinite sequence whose initial segments have the property. -/
 theorem exists_seq_of_step {P : V → Prop} (h0 : P ∅)
     (step : ∀ q, q ∈ FinSeq S → P q → ∃ a, a ∈ S ∧ P (snoc q a))
     (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def) :
@@ -152,8 +152,9 @@ theorem isUltOn_prdM (hk : k ∈ (omega : V)) : IsUltOn (FinSeq X) (prdM X I l k
         fun v hv _ => by rw [mem_upair, or_self] at hv; exact hv ▸ h1⟩
     by_contra hcon
     push Not at hcon
-    have hroot : ∀ B, B ⊆ FinSeq X → B ∉ prdM X I l k → ¬ G B ∅ := fun B hB h1 ⟨S, h2, h3, h4, h5⟩ =>
-      h1 (mem_prdM.2 ⟨hB, S, h2, h3, h4, h5⟩)
+    have hroot : ∀ B, B ⊆ FinSeq X → B ∉ prdM X I l k → ¬ G B ∅ := fun B hB h1 h2 => by
+      obtain ⟨S, h2, h3, h4, h5⟩ := h2
+      exact h1 (mem_prdM.2 ⟨hB, S, h2, h3, h4, h5⟩)
     let S := sep (FinSeq X) fun w => ¬ G A w ∧ ¬ G (FinSeq X \ A) w
     obtain ⟨w, hw, hd⟩ := Splits.exists_dom_eq (S := S) hl hX (fun w hw hd => by
         obtain ⟨hw, h1, h2⟩ := (mem_sep).1 hw
@@ -333,7 +334,8 @@ theorem interSys_data (h : ∀ j, j ∈ (omega : V) → IsHomog κ Y (app Zf j) 
     (hs : s ∈ FinSeq Y) {j : V} (hj : j ∈ dom s) :
     app (lam omega fun j => FinSeq (app Zf j)) j = FinSeq (app Zf j) ∧
       app (lam omega fun j => app (app M j) s) j = app (app M j) s ∧
-      IsMeas₁ (FinSeq (app Zf j)) (app (app M j) s) ∧ IsMeas κ (FinSeq (app Zf j)) (app (app M j) s) ∧
+      IsMeas₁ (FinSeq (app Zf j)) (app (app M j) s) ∧
+      IsMeas κ (FinSeq (app Zf j)) (app (app M j) s) ∧
       FinSeq (app Zf j) ⊆ FinSeq (bigU omega (app Zf)) := by
   have hj' := mem_omega_of_mem (dom_mem_omega hs) hj
   exact ⟨app_lam hj', app_lam hj', (h j hj').app_mem hs, (h j hj').isMeas hs,
@@ -534,7 +536,8 @@ theorem mem_homS_interSys (h : ∀ j, j ∈ (omega : V) → IsHomog κ Y (app Zf
   have hI := isHomog_interSys h
   have hdom : ∀ {n}, n ∈ (omega : V) → dom (rst x n) = n := fun hn => dom_rst_branch hxf hn
   refine (hI.mem_homS_iff hxf).2 fun A hA => ?_
-  obtain ⟨S, -, hS⟩ := exists_fn (R := fun n S => S ⊆ FinSeq (FinSeq (bigU omega (app Zf))) ∧ ∅ ∈ S ∧
+  obtain ⟨S, -, hS⟩ := exists_fn (R := fun n S =>
+    S ⊆ FinSeq (FinSeq (bigU omega (app Zf))) ∧ ∅ ∈ S ∧
       (∀ w, w ∈ S → dom w ∈ n → sep (FinSeq (app Zf (dom w))) (fun u => snoc w u ∈ S) ∈
         app (app M (dom w)) (rst x n)) ∧ ∀ w, w ∈ S → dom w = n → diag n w ∈ app A n) omega
     fun n hn => by
