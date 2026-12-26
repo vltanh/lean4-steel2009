@@ -93,6 +93,18 @@ theorem isImR_Qs (hX : X ≼ᶜ omega) (h0 : ∃ C, C ∈ Qs P X) : IsImR (Qs P 
 
 end Basic
 
+@[defn] protected theorem DP.isCds {f : (Fin n → V) → V} (hf : DT f) : DP fun c => IsCds (f c) := by
+  have h1 : DP fun c => (∀ C, C ∈ f c → ∃ p, p ∈ C) ∧
+      (∀ C, C ∈ f c → ∃ k, k ∈ (omega : V) ∧ C ⊆ pw (Rl V) k) ∧ pw (Rl V) ∅ ∈ f c ∧
+      (∀ p, p ∈ FinSeq (Rl V) → sep (pw (Rl V) (dom p)) (fun q => dgs q = dgs p) ∈ f c) ∧
+      (∀ C C', C ∈ f c → C' ∈ f c → (∃ p, p ∈ C ∧ p ∈ C') → C ∩ C' ∈ f c) ∧
+      (∀ D k, D ∈ f c → k ∈ (omega : V) → D ⊆ pw (Rl V) (succ k) →
+        repl D (fun u => rst u k) ∈ f c) ∧
+      (∀ C k, C ∈ f c → k ∈ (omega : V) → C ⊆ pw (Rl V) k →
+        sep (pw (Rl V) (succ k)) (fun u => rst u k ∈ C) ∈ f c) := by prove_def
+  exact h1.congr fun c => ⟨fun h => ⟨h.ne, h.sub, h.one, h.dig, h.inter, h.proj, h.lift⟩,
+    fun ⟨a, b, d, e, f, g, h⟩ => ⟨a, b, d, e, f, g, h⟩⟩
+
 /-! ### Closure -/
 
 section Closure

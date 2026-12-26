@@ -12,7 +12,7 @@ projection is the set of the runs that a player loses. Let `𝒬` be a set of no
 conditions. The player who moves at the elements of `E` wants to rank the attempts to find a branch of `T`
 along the run.
 
-* `RkStep E T κ Y C t`: the step of the definition. If the opponent moves at `k = dom t`, then for all
+* `RkStep E T κ 𝒬 Y C t`: the step of the definition. If the opponent moves at `k = dom t`, then for all
   conditions `C' ⊆ C` with the digits `s` and `(s, t) ∈ T`, all conditions `D` over `C'` and all `α < κ` the
   pair `(D, t ⌢ α)` is in `Y`. If the player moves at `k`, then such `C'` are dense below `C`, with the
   existence of `D` in place of all `D`.
@@ -374,7 +374,8 @@ theorem Ranked.of_dense (hQ : IsCds 𝒬) (hE : ∀ k, k ∈ (omega : V) → k �
     ⟨u, hu, (hm' u).2 ⟨hDC.1 u (hDD' u hu), hp⟩⟩
   exact ⟨_, h7, fun z hz => (mem_inter.1 hz).1, mem_RkS.1 ((ranked_iff.1 h5).2.1 hk C₁ s _ α h3
     (Subset.refl _) (fun p hp => hs p (h2 p (h4 p hp))) hst h7
-      ⟨fun z hz => hDC.1 z (hDD' z (mem_inter.1 hz).1), fun z hz => ((hm' z).1 (mem_inter.1 hz).2).2⟩ hα)⟩
+      ⟨fun z hz => hDC.1 z (hDD' z (mem_inter.1 hz).1),
+        fun z hz => ((hm' z).1 (mem_inter.1 hz).2).2⟩ hα)⟩
 
 /-- A condition without a rank has a condition below which no condition has a rank. -/
 theorem exists_not_ranked (hQ : IsCds 𝒬) (hE : ∀ k, k ∈ (omega : V) → k ∉ E → succ k ∈ E)
@@ -565,7 +566,8 @@ theorem HasRk.opponent {p y α : V} (hQ : IsCds 𝒬) (hp : p ∈ FinSeq (Rl V))
   have h4 : Over (dom p) (C ∩ sep (pw (Rl V) (dom p)) fun q => dgs q = dgs p) _ :=
     ⟨fun u hu => ((hm' u).1 hu).1, fun u hu => ((hm' u).1 hu).2⟩
   rw [← htp] at h4 h3 hk
-  refine rnk_mem_of_mem_bigU hr h3 (htp.symm ▸ (hm' _).2 ⟨mem_pw.2 ⟨snoc_mem_FinSeq hp hy, dom_snoc hp hy⟩, ?_⟩)
+  refine rnk_mem_of_mem_bigU hr h3
+    (htp.symm ▸ (hm' _).2 ⟨mem_pw.2 ⟨snoc_mem_FinSeq hp hy, dom_snoc hp hy⟩, ?_⟩)
     ((mem_RkL.1 h1).2.1 hk _ (dgs p) _ α (htp.symm ▸ h2) (fun q hq => (mem_inter.1 hq).1)
       (fun q hq => ((hm q).1 (htp ▸ (mem_inter.1 hq).2)).2) hs h3 (htp.symm ▸ h4) hα)
   rw [(isFunc_of_mem_FinSeq hp).rst_snoc hy]
