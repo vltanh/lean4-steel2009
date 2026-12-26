@@ -11,7 +11,8 @@ Let `l` be a limit of Woodin cardinals, `H` a generic filter on `Col(ω, <l)`, a
 `ω × κ` whose projection codes the relations of a norm on a set of reals, for the elements of `ℝ*`
 (`NormTree`). Let `X*` be the subset of `ℝ*` that is given by `T`. If `X*` is not in `Hom*`, then
 every set in `Hom*` is Wadge reducible in `ℝ*` to a proper initial segment of the norm, or to `X*`
-(`homstar_form`).
+(`homstar_form`). Here a set is Wadge reducible to `B` if it is a continuous preimage of `B` or of
+the complement of `B`.
 
 * `gsc_mem_HomLt_of_nRel`: the initial segments of the norm at the elements of `V` are in
   `Hom_{<l}`.
@@ -468,7 +469,9 @@ omit h hl hN
 
 /-- **The sets in `Hom*`.** Let `T` be a tree whose projection codes the relations of a norm on a
 set of reals, with `X*` nonempty and not in `Hom*`. Every set in `Hom*` is Wadge reducible in `ℝ*`
-to a proper initial segment of the norm, or to `X*`. The code of the reduction is a real of `ℝ*`.
+to a proper initial segment of the norm, or to `X*`. The code `c` of the reduction is a real of
+`ℝ*`: the function is given by `odd c`, and `tg c` says whether the set is the preimage of the
+initial segment or of `X*`, or the preimage of the complement.
 
 The ultrapower `Ult(V, G)` has a new element `d₀` in the image of `X*`. The image of `Hom_{<l}`
 contains the initial segments of the norm of the ultrapower, it is linearly ordered by Wadge
@@ -480,9 +483,12 @@ in `Hom*`. Otherwise let `v` be the element of least norm in the ultrapower whos
 not reducible to `A`. The set of the elements of smaller norm has the elements of `X*`, and it is
 comparable with `A`. Since `X*` is not in `Hom*`, the set `A` is reducible to it.
 
-The argument is not taken from a source. The works cited for the other parts of Theorem 7.2 do not
-contain the inclusion of `Hom*` in the set of the Suslin and co-Suslin sets, for which this theorem
-is used. -/
+This gives the inclusion of `Hom*` in the set of the Suslin and co-Suslin sets in the proof of
+Theorem 7.2. The inclusion is stated by J. Steel and N. Trang, *AD⁺, derived models, and
+Σ₁-reflection* (Theorem 3 and Remark 4, for the models with a largest Suslin cardinal with reference
+to unpublished notes of Steel), and it follows from Theorem 8.13 of P. Koellner and W. H. Woodin,
+*Large cardinals from determinacy*. The proofs in the literature use sharps. The argument here is a
+different one. -/
 theorem homstar_form (hl : IsLimWoodin l) (hN : NormTree H T κ) (hne : ∃ z, z ∈ ptStar H T κ)
     (hX : ptStar H T κ ∉ Homstar H) {A : H.Ext} (hA : A ∈ Homstar H) :
     ∃ c, c ∈ Rstar H ∧ ((∃ y, y ∈ ptStar H T κ ∧ ∀ w, w ∈ Rstar H →
