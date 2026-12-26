@@ -45,17 +45,24 @@ theorem scaleProperty_of_bounded_trees (h : AD W) (hdc : DCon (Rl W)) (hA : A �
     · exact exists_of_mem_proj_scTree hA
   exact hU ▸ hasScale21_proj_scTree h hdc hθ hA
 
-/-- **Lemma 8.3** (`lem:8.3`) (Woodin). Assume `AD` and dependent choice for the reals, and let
-every function from the reals to `Θ` be bounded. The pointclass `Σ²₁` has the scale property if and
-only if for every `Σ²₁` set `U` and every `x ∈ U` there is a tree `T` on some `ω × κ` with `x ∈ p[T]
-⊆ U` that is ordinal definable in `L(A, ℝ)` for some set `A` of reals.
+/-- **Lemma 8.3** (`lem:8.3`) (Woodin). Assume `AD` and dependent choice for the reals, and suppose
+that for each formula `φ` one set `B` of reals bounds the witnesses: every real `x` with `(HC, ∈, ∅,
+C) ⊨ φ[x]` for some set `C` of reals has such a set `C` that is at most `B` in the Wadge order. The
+pointclass `Σ²₁` has the scale property if and only if for every `Σ²₁` set `U` and every `x ∈ U`
+there is a tree `T` on some `ω × κ` with `x ∈ p[T] ⊆ U` that is ordinal definable in `L(A, ℝ)` for
+some set `A` of reals.
 
 The paper states the lemma under `AD` and dependent choice for the reals alone. Both directions of
-its proof need one bound below `Θ` for the sets of reals that witness `Σ²₁` facts about the elements
-of a set of reals. The hypothesis `hreg`, that `Θ` is regular, gives this bound. For singular `Θ` no
-argument is known to this formalization, and the statement is neither proved nor refuted here. -/
-theorem lemma8_3 (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ)
-    (hreg : ∀ f, IsFunc f (Rl W) θ → ∃ β, β ∈ θ ∧ ∀ x, x ∈ Rl W → app f x ∈ β) :
+its proof need the bound: the relation of a `Σ²₁` scale has to be ordinal definable in one `L(A,
+ℝ)`, and one set of reals has to witness the inclusion `p[T] ⊆ U`. The bound exists if `Θ` is
+regular (`lemma8_3_of_regular`). Under `AD⁺` the equivalence holds for every `Θ`
+(`lemma8_3_adPlus`). Under `AD` and dependent choice for the reals alone the bound follows if the
+boldface pointclasses `Σ²₁(A)` are closed under quantifiers over the reals. This is open in general:
+it is question (18) at the end of P. B. Larson, *Extensions of the Axiom of Determinacy*. -/
+theorem lemma8_3 (h : AD W) (hdc : DCon (Rl W))
+    (hb : ∀ φ : (LP 2).BoundedFormula Empty 1, ∃ B : W, B ⊆ Rl W ∧ ∀ x, x ∈ Rl W →
+      (∃ C, C ⊆ Rl W ∧ HCSatR ![∅, C] φ ![x]) →
+        ∃ C, C ⊆ Rl W ∧ WLe C B ∧ HCSatR ![∅, C] φ ![x]) :
     ScaleProperty (∅ : W) ↔
       ∀ U : W, IsSigma21 ∅ U → ∀ x, x ∈ U → ∃ κ T A, IsOrd κ ∧ IsTreeOn T κ ∧ x ∈ proj T κ ∧
         proj T κ ⊆ U ∧ A ⊆ Rl W ∧ ODIn A ∅ T := by
@@ -63,9 +70,11 @@ theorem lemma8_3 (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ)
   constructor
   · intro hsp U hU x hx
     obtain ⟨ψ, hψ, ⟨φ, hφ⟩, -⟩ := hsp U hU
-    obtain ⟨B, hB, h1⟩ := exists_wLe_bound h hdc hθ hreg h0 fun w hw => (hφ w).1 hw
-    have h2 : ODIn B ∅ (leStar ψ U) := odIn_of_wLe (φ := φ) h hdc h0 hB (InL.ord _ isOrd_empty) fun w =>
-      ⟨fun hw => ⟨((hφ w).1 hw).1, h1 w hw⟩, fun ⟨hw, C, hC, _, h3⟩ => (hφ w).2 ⟨hw, C, hC, h3⟩⟩
+    obtain ⟨B, hB, h1⟩ := hb φ
+    have h2 : ODIn B ∅ (leStar ψ U) :=
+      odIn_of_wLe (φ := φ) h hdc h0 hB (InL.ord _ isOrd_empty) fun w =>
+        ⟨fun hw => ⟨((hφ w).1 hw).1, h1 w ((hφ w).1 hw).1 ((hφ w).1 hw).2⟩,
+          fun ⟨hw, C, hC, _, h3⟩ => (hφ w).2 ⟨hw, C, hC, h3⟩⟩
     obtain ⟨κ, T, hκ, hT, hTU, hTO⟩ := exists_tree_odIn hdc hψ.toIsSemiscale h2
     exact ⟨κ, T, B, hκ, hT, hTU ▸ hx, hTU ▸ Subset.refl _, hB, hTO⟩
   · intro hT
@@ -76,10 +85,28 @@ theorem lemma8_3 (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ)
       exact and_congr_right fun hy => exists_congr fun C => by
         rw [mem_power]; exact and_congr_right fun hC => hcV_iff h0 hC hy
     obtain ⟨κ, T, A, hκ, hT1, hxT, hTU, hA, hAT⟩ := hT U ⟨φ, hU⟩ x ((hU x).2 ⟨hx, hxφ⟩)
-    obtain ⟨B, hB, h1⟩ := exists_wLe_bound (φ := φ) h hdc hθ hreg h0 fun y hy => (hU y).1 (hTU y hy)
+    obtain ⟨B, hB, h1⟩ := hb φ
     refine ⟨κ, T, A, _, hκ, hT1, hxT, hA, hAT, isImR_wLe hB, fun y hy => ?_⟩
-    obtain ⟨C, hC, h2, h3⟩ := h1 y hy
+    obtain ⟨h4, h5⟩ := (hU y).1 (hTU y hy)
+    obtain ⟨C, hC, h2, h3⟩ := h1 y h4 h5
     exact ⟨C, (mem_sep).2 ⟨mem_power.2 hC, h2⟩, hC, h3⟩
+
+/-- **Lemma 8.3 for regular `Θ`** (`lem:8.3-regular`): the bound for the witnesses in `lemma8_3`
+exists if every function from the reals to `Θ` is bounded. -/
+theorem lemma8_3_of_regular (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ)
+    (hreg : ∀ f, IsFunc f (Rl W) θ → ∃ β, β ∈ θ ∧ ∀ x, x ∈ Rl W → app f x ∈ β) :
+    ScaleProperty (∅ : W) ↔
+      ∀ U : W, IsSigma21 ∅ U → ∀ x, x ∈ U → ∃ κ T A, IsOrd κ ∧ IsTreeOn T κ ∧ x ∈ proj T κ ∧
+        proj T κ ⊆ U ∧ A ⊆ Rl W ∧ ODIn A ∅ T := by
+  have h0 : (∅ : W) ⊆ Rl W := fun _ h => (notMem_empty _ h).elim
+  refine lemma8_3 h hdc fun φ => ?_
+  let U : W := sep (Rl W) fun x => ∃ C, C ∈ power (Rl W) ∧ HCV φ (Rl W) ∅ C x
+  have hU : ∀ y, y ∈ U ↔ y ∈ Rl W ∧ ∃ C, C ⊆ Rl W ∧ HCSatR ![∅, C] φ ![y] := fun y => by
+    rw [mem_sep]
+    exact and_congr_right fun hy => exists_congr fun C => by
+      rw [mem_power]; exact and_congr_right fun hC => hcV_iff h0 hC hy
+  obtain ⟨B, hB, h1⟩ := exists_wLe_bound (φ := φ) h hdc hθ hreg h0 fun y hy => (hU y).1 hy
+  exact ⟨B, hB, fun x hx hxφ => h1 x ((hU x).2 ⟨hx, hxφ⟩)⟩
 
 /-- The collection of the sets of reals that are ordinal definable in some `L(B, ℝ)` is `Σ²₁`.
 (`text:od-sigma21`) -/
