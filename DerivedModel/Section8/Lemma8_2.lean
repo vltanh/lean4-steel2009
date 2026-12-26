@@ -114,20 +114,20 @@ theorem lemma8_2_coded (h : ADPlus W) (hr : SCSReflection W) {A B : W} (hA : SCS
 member.
 
 The paper states this for `Σ²₁(A)` and every Suslin and co-Suslin set `A` of reals. That is false
-(`not_scaleProperty_countable`): under `AD` there is a countable set `A` of reals without an element
-that is ordinal definable from `A`, and both conclusions fail for it. For a set `A` that is given by
-a homogeneity system, `lemma8_2_relative` holds.
+(`not_scaleProperty_countable`): under `AD` and dependent choice for the reals there is a countable
+set `A` of reals without an element that is ordinal definable from `A`, and both conclusions fail
+for it. For a set `A` that is given by a homogeneity system, `lemma8_2_relative` holds.
 
 The proof is the one of the paper. For a Suslin and co-Suslin witness with a homogeneity system `ν`
 in some `L(G, ℝ)`, Lemma 8.8 gives a tree that searches for a real, a homogeneity system and a
 descending sequence in the ultrapowers of the system for the negation (`exists_innerTree`). These
 trees give the scales by Lemma 8.3, and the leftmost branch over `0` gives an ordinal definable
-member of a projective collection.
+member of a projective collection. The `Δ²₁` member is the first one in a wellorder that compares a
+common bound of the Wadge rank and the definition first
+(`DerivedModel/Section8/Lemma8_2Basis.lean`).
 
-Departures from the paper: Lemma 8.3 is used in the form with bounded witnesses,
-`scaleProperty_of_bounded_trees`. The `Δ²₁` member is the one of least Wadge rank and first
-definition below a common bound of the rank and the definition, for the reason in the module
-docstring of `DerivedModel/Section8/Lemma8_2Basis.lean`. -/
+Departure from the paper: Lemma 8.3 is used in the form with bounded witnesses,
+`scaleProperty_of_bounded_trees`. -/
 theorem lemma8_2 (h : ADPlus W) (hr : SCSReflection W) : ScaleProperty (∅ : W) ∧
     ∀ S : W → Prop, Sigma21Coll ∅ S → (∃ B, S B) → ∃ B, S B ∧ IsDelta21 ∅ B := by
   have h0 : SCS (∅ : W) := isOpenR_empty.scs
