@@ -420,7 +420,7 @@ theorem exists_pair {θ : (J.uf hℙ).Ult} (hθ : IsOrd θ) {s a : J.Ext} (hs : 
   exact ⟨s₀, a₀, h1, h2⟩
 
 /-- **The Martin-Solovay trees of the systems `⟨μ_s*⟩`, in `V[J]`, and `⟨j(μ_s)⟩`, in `M`, are
-equal** (`cor:5.6-1`, the first clause). -/
+equal**: the first clause of Corollary 5.6(1) (`cor:5.6-1`). -/
 theorem ms_eq (hp : ∀ s t, s ∈ FinSeq (omega : J.Ext) → t ∈ FinSeq (omega : J.Ext) → s ⊆ t →
       Projects (J.chkEmb Z) (app (sysStar (J.chkEmb Z) m) t) (app (sysStar (J.chkEmb Z) m) s))
     {θ : (J.uf hℙ).Ult} (hθ : IsOrd θ) :
@@ -656,8 +656,8 @@ theorem subTwr_val {x i : (J.uf hℙ).Ult} (hx : IsFunc x omega omega) (hi : IsF
     (H.col.emb.map_rst _ _).trans (congrArg _ (H.col.emb.map_app _ _))] at h1 h2
   exact ⟨μ, hμ, by rw [app_lam hn', h1], by rw [app_subTwr hn', h2], by rw [app_subTwr hn, h3]⟩
 
-/-- **The sets `S_{μ*}`, in `V[J]`, and `S_{j(μ)}`, in `M`, are equal** (`cor:5.6-1`, the second
-clause). -/
+/-- **The sets `S_{μ*}`, in `V[J]`, and `S_{j(μ)}`, in `M`, are equal**: the second clause of
+Corollary 5.6(1) (`cor:5.6-1`). -/
 theorem homS_eq {κ' : J.Ext} (hs : IsHomog κ' omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m)) :
     homS omega (sysStar (J.chkEmb Z) m) = π (homS omega d) := by
   have key : ∀ x, IsFunc x omega omega →

@@ -74,7 +74,8 @@ theorem HomLt.of_isWHomK (hl : IsLimWoodin l) (h : ∀ κ, κ ∈ l → IsWHomK 
   obtain ⟨δ, δ', h1, h2, h3, h4⟩ := hl.exists_isPlus hκ
   exact (h δ' h4).sdiff h2 h3 ⟨omega, h2.1.2.1, .refl _⟩ κ h1⟩
 
-/-- `Hom_{<l}` is closed downward under continuous reducibility (`cor:3.4`, the third part). -/
+/-- `Hom_{<l}` is closed downward under continuous reducibility: the third part of
+Corollary 3.4 (`cor:3.4`). -/
 theorem HomLt.pre (hA : A ∈ HomLt l omega) (hf : IsCts f) : pre (Rl V) f A ∈ HomLt l omega :=
   mem_HomLt.2 ⟨fun _ h => (mem_pre.1 h).1, fun κ hκ =>
     ((mem_HomLt.1 hA).2 κ hκ).preimage ⟨hf.1, fun _ _ hx hk => hf.exists_rst hx hk⟩⟩
@@ -85,7 +86,7 @@ theorem HomLt.sdiff_exR (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) :
   obtain ⟨δ, δ', h1, h2, h3, h4⟩ := hl.exists_isPlus hκ
   exact mem_Hom.1 (corollary3_3 h2 h3 (mem_Hom.2 ((mem_HomLt.1 hA).2 δ' h4)) κ h1)⟩
 
-/-- `Hom_{<l}` is closed under complements (`cor:3.4`, the second part). -/
+/-- `Hom_{<l}` is closed under complements: the second part of Corollary 3.4 (`cor:3.4`). -/
 theorem HomLt.sdiff (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) : Rl V \ A ∈ HomLt l omega := by
   have h := HomLt.sdiff_exR hl (HomLt.pre hA isCts_evn)
   rwa [show exR (SetModel.pre (Rl V) (lam (Rl V) fun x => evn x) A) = A from
@@ -102,7 +103,7 @@ theorem HomLt.sdiff (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) : Rl V \ A �
 
 theorem exR_subset : exR A ⊆ Rl V := fun _ h => ((mem_sep).1 h).1
 
-/-- `Hom_{<l}` is closed under `∃^ℝ` (`cor:3.4`, the first part). -/
+/-- `Hom_{<l}` is closed under `∃^ℝ`: the first part of Corollary 3.4 (`cor:3.4`). -/
 theorem HomLt.exR (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) : exR A ∈ HomLt l omega := by
   have h := HomLt.sdiff hl (HomLt.sdiff_exR hl hA)
   rwa [sdiff_sdiff_of_subset exR_subset] at h

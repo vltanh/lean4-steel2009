@@ -51,7 +51,7 @@ theorem IsExtn.iUnion (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Generic 
       tauto
 
 /-- Finitely many sets and their extensions are the sections of one set and its extension
-(`text:sequences`, for a finite sequence and its extension). -/
+(`text:sequences`). -/
 theorem exists_isExtn_sct (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) {k : ℕ} {A : Fin k → V}
     {B : Fin k → G.Ext} (h : ∀ i, IsExtn l G (A i) (B i)) :
     ∃ E E', IsExtn l G E E' ∧ (∀ i : Fin k, secR E (num i) = A i) ∧
