@@ -17,9 +17,9 @@ J. R. Steel, *The derived model theorem*, states Lemma 8.2 for `Σ²₁(A)`, for
 * `scs_of_enum`: a set of reals that is enumerated by the natural numbers is Suslin and co-Suslin.
 * `IsScale.exists_isOD`: a nonempty set of reals with a scale has an element that is ordinal definable from
   the relation `≤*` of the scale.
-* `not_scaleProperty_countable`: under AD there is a countable Suslin and co-Suslin set `A` of reals such that
-  `Σ²₁(A)` does not have the scale property, and a nonempty `Σ²₁(A)` collection of sets of reals has no
-  `Δ²₁(A)` member.
+* `not_scaleProperty_countable`: under AD there is a countable Suslin and co-Suslin set `A` of reals without an
+  element that is ordinal definable from `A`, such that `Σ²₁(A)` does not have the scale property, and a nonempty
+  `Σ²₁(A)` collection of sets of reals has no `Δ²₁(A)` member.
 -/
 
 @[expose] public section
@@ -437,18 +437,25 @@ theorem sigma21Coll_singletons (hA : A ⊆ Rl W) : Sigma21Coll A fun B => ∃ x,
     rw [mem_upair, or_self]
     exact ⟨fun hy => (h y (isHC_of_real (hB y hy))).1 hy, fun hy => (h y (hy ▸ hx)).2 hy⟩
 
-/-- **The scale property fails for `Σ²₁(A)` for some countable set `A`.** Under `AD` and dependent choice for
-the reals there is a nonempty countable set `A` of reals, hence a Suslin and co-Suslin one, such that
-`Σ²₁(A)` does not have the scale property, and the nonempty `Σ²₁(A)` collection of the sets `{x}`, `x ∈ A`, has no
-`Δ²₁(A)` member: no element of `A` is ordinal definable from `A`. -/
+/-- **The scale property fails for `Σ²₁(A)` for some countable set `A`** (`text:8.2-counterexample`).
+Under `AD` and dependent choice for the reals there is a countable set `A` of reals, hence a Suslin
+and co-Suslin one, without an element that is ordinal definable from `A`, such that `Σ²₁(A)` does
+not have the scale property, and some nonempty `Σ²₁(A)` collection of sets of reals has no `Δ²₁(A)`
+member. The collection consists of the sets `{x}` for `x ∈ A`.
+
+This refutes both conclusions of Lemma 8.2 as it is printed, for Suslin and co-Suslin sets `A`. The
+pointclass `Σ²₁(A)` is the lightface one, as in the paper: `A` is a predicate and there are no real
+parameters. With real parameters a countable set does not refute the statement, because a real that
+enumerates `A` is allowed as a parameter. That form fails for another set in the models in which
+all sets of reals are Suslin (`not_scaleProperty_real_parameters`). -/
 theorem not_scaleProperty_countable (h : AD W) (hdc : DCon (Rl W)) :
-    ∃ A : W, A ⊆ Rl W ∧ A ≼ᶜ omega ∧ SCS A ∧ ¬ ScaleProperty A ∧
+    ∃ A : W, A ⊆ Rl W ∧ A ≼ᶜ omega ∧ SCS A ∧ (∀ x, x ∈ A → ¬ IsOD A x) ∧ ¬ ScaleProperty A ∧
       ∃ S : W → Prop, Sigma21Coll A S ∧ (∃ B, S B) ∧ ∀ B, S B → ¬ IsDelta21 A B := by
   obtain ⟨z, hz, h1⟩ := exists_degree_not_isOD h
   obtain ⟨f, hf, h2⟩ := exists_enum_dgS hz
   have hzz : z ∈ dgS z := mem_dgS.2 ⟨hz, .refl z, .refl z⟩
   have hA : dgS z ⊆ Rl W := fun x hx => (mem_dgS.1 hx).1
-  refine ⟨dgS z, hA, ?_, h2 ▸ scs_of_enum hf, fun hs => ?_, _, sigma21Coll_singletons hA,
+  refine ⟨dgS z, hA, ?_, h2 ▸ scs_of_enum hf, h1, fun hs => ?_, _, sigma21Coll_singletons hA,
     ⟨_, z, hzz, rfl⟩, ?_⟩
   · exact LeC.trans (leC_of_subset fun x hx => (mem_sep).2 ⟨hA x hx, (mem_dgS.1 hx).2.1⟩) (Dg.countable z)
   · obtain ⟨ψ, hψ, h3, -⟩ := hs _ (isSigma21_self hA)
