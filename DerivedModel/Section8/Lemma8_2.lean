@@ -19,6 +19,16 @@ and leaves the generalization to the reader. The general statement is false: see
 `DerivedModel/Section8/Lemma8_2Counterexample.lean`. `lemma8_2` is the case `A = ∅`, and
 `lemma8_2_relative` is the form for `Σ²₁(A)` that the argument gives: definability from ordinals and
 a homogeneity system for `A`, in place of definability from ordinals and `A`.
+
+G. Goldberg and D. Hathaway refute conclusion (2) for a general `A` under `ZF + AD⁺ + AD_ℝ + DC`,
+with `A = ℝ \ HOD` and the collection of its scales. The counterexample in the file above is a
+countable set, needs only `AD` and dependent choice for the reals, and refutes conclusion (1) as
+well.
+
+## References
+
+* G. Goldberg, D. Hathaway, *On (Σ²₁)^uB absoluteness between V and HOD*, arXiv 2505.01393v3, Fact
+  6.1 and Remark 6.2.
 -/
 
 @[expose] public section
@@ -116,7 +126,10 @@ member.
 The paper states this for `Σ²₁(A)` and every Suslin and co-Suslin set `A` of reals. That is false
 (`not_scaleProperty_countable`): under `AD` and dependent choice for the reals there is a countable
 set `A` of reals without an element that is ordinal definable from `A`, and both conclusions fail
-for it. For a set `A` that is given by a homogeneity system, `lemma8_2_relative` holds.
+for it. Conclusion (2) is also refuted in G. Goldberg, D. Hathaway, *On (Σ²₁)^uB absoluteness
+between V and HOD* (arXiv 2505.01393v3, Remark 6.2), under `ZF + AD⁺ + AD_ℝ + DC`, with `ℝ \ HOD` in
+place of the countable set. For a set `A` that is given by a homogeneity system, `lemma8_2_relative`
+holds.
 
 The proof is the one of the paper. For a Suslin and co-Suslin witness with a homogeneity system `ν`
 in some `L(G, ℝ)`, Lemma 8.8 gives a tree that searches for a real, a homogeneity system and a
@@ -146,7 +159,13 @@ projection of a tree on some `ω × γ` that is ordinal definable from `ν`, and
 collection of sets of reals has a member that is ordinal definable from `ν`.
 
 The trees for the elements of the set are those of `lemma8_2`, with `ν` as a parameter, and their
-amalgamation is the tree for the set (`exists_isOD_tree_of_local`). -/
+amalgamation is the tree for the set (`exists_isOD_tree_of_local`).
+
+With `A` alone as the parameter both conclusions of Lemma 8.2 fail for some countable `A`, under
+`AD` and dependent choice for the reals (`not_scaleProperty_countable`). G. Goldberg, D. Hathaway,
+*On (Σ²₁)^uB absoluteness between V and HOD* (arXiv 2505.01393v3), refute conclusion (2) for the set
+`ℝ \ HOD` under `ZF + AD⁺ + AD_ℝ + DC` (Remark 6.2), and state it under `ZF + AD⁺` with scales on
+the set and on its complement as the parameters (Fact 6.1). -/
 theorem lemma8_2_relative (h : ADPlus W) (hr : SCSReflection W) {θ κ ν : W} (hθ : IsTheta θ)
     (hκ : κ ∈ θ) (hν : IsHomog omega omega κ ν) :
     (∀ U, IsSigma21 (homS omega ν) U →

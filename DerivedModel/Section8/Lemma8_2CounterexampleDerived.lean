@@ -9,6 +9,15 @@ public import DerivedModel.Section8.Lemma8_2Counterexample
 After Lemma 8.2 of *The derived model theorem* J. R. Steel states that in a derived model `Σ²₁(A)`
 has the scale property for every `A ∈ Hom*`. This file refutes that statement, in every derived
 model. The case `A = ∅` is `derivedM_scaleProperty`.
+
+G. Goldberg and D. Hathaway refute conclusion (2) of the lemma in models of `AD⁺ + AD_ℝ + DC`, with
+the set `ℝ \ HOD` and the collection of its scales. The theorem in this file is about every derived
+model, without the assumption `AD_ℝ`. Its set is countable, and conclusion (1) fails for it as well.
+
+## References
+
+* G. Goldberg, D. Hathaway, *On (Σ²₁)^uB absoluteness between V and HOD*, arXiv 2505.01393v3, Remark
+  6.2.
 -/
 
 @[expose] public section
@@ -25,7 +34,12 @@ variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V}
 model satisfies all hypotheses of Lemma 8.2, which are `AD⁺` and the reflection hypothesis, and it
 has a countable set `A` of reals in `Hom*`, so that `A` is Suslin and co-Suslin in the derived
 model, for which both conclusions of the lemma for `Σ²₁(A)` fail. No element of `A` is ordinal
-definable from `A` in the derived model. -/
+definable from `A` in the derived model.
+
+Conclusion (2) is refuted in G. Goldberg, D. Hathaway, *On (Σ²₁)^uB absoluteness between V and HOD*
+(arXiv 2505.01393v3, Remark 6.2), under `ZF + AD⁺ + AD_ℝ + DC`, with the set `ℝ \ HOD` and the
+collection of its scales. The theorem here does not assume `AD_ℝ` in the derived model, has a
+countable set, and refutes conclusion (1) as well. -/
 theorem derivedM_not_scaleProperty_countable (hl : IsLimWoodin l) (G : Generic (levyCol l)) :
     ADPlus (DerivedM G) ∧ SCSReflection (DerivedM G) ∧
       ∃ A : DerivedM G, (A : G.Ext) ∈ Homstar G ∧ A ⊆ Rl (DerivedM G) ∧ A ≼ᶜ omega ∧ SCS A ∧
