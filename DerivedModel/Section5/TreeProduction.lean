@@ -3,6 +3,8 @@ module
 public import DerivedModel.Section3.ClosureWoodin
 public import DerivedModel.Section5.Defs
 public import DerivedModel.Section5.TreeProductionBackward
+public import DerivedModel.Section5.TreeProductionCodes
+public import DerivedModel.Section5.TreeProductionReflect
 public import DerivedModel.Section5.TreeProductionTower
 
 /-!
@@ -35,22 +37,23 @@ are club many countable `X ⊆ M` for which `σ''X` is `(φ, a, κ)`-generically
 there are trees `T` and `U` that project to `{x : φ(x, a)}` and to its complement in all generic
 extensions by posets in `H_κ`.
 
-From (1) to (2), the trees search for a countable hull and a generic filter over its collapse. A real of
-`V[G]` with the property gives a branch. Conversely, a branch gives a hull closed under the function of
-(1), which is generically correct, and the property of the real in the extension of the collapse
-passes to the universe because `σ` lifts to generic extensions (`HullEmb.rIn_iff`,
-`not_isStat_missK`). From (2) to (1), a
-hull that contains the trees is generically correct, because the branches through the collapses of the
-trees give branches through the trees (`correct_of_goodTrees`).
+From (1) to (2), let `A(x, y)` say that `y` codes a transitive set `N` with elements `κ̄` and `ā`, and that
+there is a filter `g`, generic over `N` for a poset in `H_κ̄^N`, with `x ∈ N[g]` and `N[g] ⊨ φ[x, ā]`
+(`CodA`). This relation is `Σ¹₂`, and it has a Shoenfield tree `S`, which projects to `A` in all extensions by
+posets of size less than `κ` (`S1.exists_shoenfieldTree`). The nodes of the tree `T` are finite parts of
+`(x, y, r, s)` such that `(x, y, r)` is a node of `S` and `s` enumerates a set `X ⊆ M` with collapse `N`, closed
+under the function of (1) (`srC`). A branch gives a generically correct hull, so `φ(x, a)` holds
+(`holdsAt_of_branch`). If `φ(x, a)` holds in `V[G]`, then `M[G] ⊨ φ[x, σ⁻¹(a)]`, and a countable hull in `V[G]`
+gives a branch (`exists_hullCode`). The tree `U` comes from `¬φ` in the same way (`exists_searchTrees`).
 
-Departure from the paper: the tree of the paper combines the Shoenfield tree of a `Σ¹₂` relation, which
-says that a real codes a model `N` with a generic extension that satisfies `φ(x, ā)`, with the search
-for an enumeration of a hull with collapse `N`. Here the nodes of the tree are finite parts of a hull
-in `V_{ρ+1}`, with a descending sequence of conditions that force `φ(ẋ, a)`. From (2) to (1), the paper
-reflects the trees into `M`, and here the hull is the trace on `M` of an elementary submodel that
-contains the trees. For `κ ≤ ω`, where the Shoenfield tree is not available, the posets in `H_κ` are
-finite, a finite poset adds no set, and trees with constant branches suffice
-(`exists_goodTrees_of_le_omega`). -/
+From (2) to (1), the property of the trees is `Σ_{n+4}`, so there are trees in `M` whose images under `σ`
+have it (`exists_codeGood_mem`). Every countable `X ≺ M` that contains `κ`, `σ⁻¹(a)` and these trees is
+generically correct (`correct_of_elemSub`).
+
+Departures from the paper. The sequence with index `i` in the enumeration of `ω^{<ω}` has its values below
+`i`. The paper asks this of its domain, but clause (c) of the definition of `T` needs the values. For
+`κ ≤ ω`, where there is no Shoenfield tree on `κ`, the posets in `H_κ` are finite, a finite poset adds no
+set, and trees with constant branches suffice (`exists_goodTrees_of_le_omega`). -/
 theorem lemma5_1 {n : ℕ} {φ : L.BoundedFormula Empty 2} (hφ : IsSigmaF n φ) (hκ : IsCard κ)
     (hM : IsTrans M) (hκM : κ ∈ M) (hHM : ∀ x, InHk κ x → x ∈ M) (hσ : SigmaElem (n + 5) M σ)
     (ha : ∃ b, b ∈ M ∧ app σ b = a) (hc : ∀ α, IsOrd α → α ⊆ κ → app σ α = α) :
@@ -62,16 +65,16 @@ theorem lemma5_1 {n : ℕ} {φ : L.BoundedFormula Empty 2} (hφ : IsSigmaF n φ)
   constructor
   · rintro ⟨F, hF⟩
     by_cases hκω : omega ∈ κ
-    · obtain ⟨Y, Z, T, U, hT, hU, h1⟩ := exists_trees_of_clubCorrect h hκω hφ hF hb hba
+    · obtain ⟨Y, Z, T, U, hT, hU, h1⟩ := exists_searchTrees h hκω hφ hF hb hba
       exact ⟨Y, Z, T, U, hT, hU, fun ℙ hℙ G x hx => h1 ℙ hℙ.1 hℙ.2 G x hx⟩
     · obtain ⟨Y, Z, T, U, hT⟩ := exists_goodTrees_of_le_omega hκ hκω φ a
       exact ⟨Y, Z, T, U, hT.left, hT.right, fun ℙ hℙ G x hx => hT.generic ℙ hℙ.1 G x hx⟩
   · rintro ⟨Y, Z, T, U, hT, hU, h1⟩
     by_cases hκω : omega ∈ κ
-    · exact exists_clubCorrect h hφ hb hba
+    · exact exists_clubCorrect_of_trees h hφ hb hba
         (.of_small hκ hκω hT hU fun ℙ hP hR G x hx => h1 ℙ ⟨hP, hR⟩ G x hx)
     · obtain ⟨Y, Z, T, U, hT⟩ := exists_goodTrees_of_le_omega hκ hκω φ a
-      exact exists_clubCorrect h hφ hb hba hT
+      exact exists_clubCorrect_of_trees h hφ hb hba hT
 
 /-- **Theorem 5.2** (`thm:5.2`) (the tree production lemma, Woodin). Let `δ` be a Woodin cardinal, `φ(v₀, v₁)` a
 formula and `a` a parameter, with
