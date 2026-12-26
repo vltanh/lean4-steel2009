@@ -1,0 +1,16 @@
+# label	difference	reason
+# The differences between the results that the paper's proofs cite (paper_routes.tsv) and the results
+# that the Lean proofs use. `-X`: the paper's proof cites X, and the Lean proof does not use it. `+X`:
+# the Lean proof uses X, and the paper's proof does not cite it. The label `*` stands for results that
+# the paper uses in several proofs without citing them.
+# Throughout
+*	+text:disjointness	the paper says after Definition 2.15 that it uses the absoluteness of disjoint projections again and again, and does not cite it each time
+*	+text:hom-eq-ub	the paper states Hom_{<l} = UB_l at the start of Section 3 and uses it without a citation, for example where it speaks of A^{V[G]} for A in Hom_{<l}
+# Section 2
+# Section 3
+# Section 4
+# Section 5
+# Section 6
+# Section 7
+# Section 8
+# Section 9
