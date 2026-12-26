@@ -107,8 +107,8 @@ The paper does not mention the condition `V = L(P(ℝ))`: Remark 8.4 is about th
 `L(P(ℝ))`, and a larger model may define more sets of reals.
 
 A definition of `A` from ordinals in a level of `L(P(ℝ))` is a `Σ₁` statement about `A` and `P(ℝ)`. By Remark 8.4,
-`A` is defined from ordinals in some `L_α(P_β(ℝ))`, which belongs to `L(B, ℝ)` for a set `B` of reals that codes a set
-of rank `β` (`exists_odIn_of_lvDef`). -/
+`A` is defined from ordinals in some `L_α(P_β(ℝ))`. This level belongs to `L(B, ℝ)` for some set `B` of reals, and
+`P_β(ℝ)` is ordinal definable there (`exists_odIn_of_lvDef`). -/
 theorem remark8_4_od (hW : ADPlus W) (hL : ∀ x : W, InL (power (Rl W)) x) {A : W}
     (hA : A ⊆ Rl W) : IsOD ∅ A ↔ ∃ B, B ⊆ Rl W ∧ ODIn B ∅ A := by
   refine ⟨fun h => ?_, fun ⟨B, hB, h⟩ => h.isOD hW.ad hW.dc hB⟩
