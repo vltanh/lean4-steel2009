@@ -11,8 +11,9 @@ reals. The definition is made inside a model `V` of ZF. A proper class of indisc
 initial segments: for each limit ordinal `α` there is a function `i` on `α` that lists the first `α`
 indiscernibles.
 
-* `Sharp.hf k`: the hereditarily finite set with the number `k`. The codes of the formulas are
-  hereditarily finite sets.
+The codes of the formulas are hereditarily finite sets, and `hfe k` is the hereditarily finite set with
+the number `k`.
+
 * `Sharp.Tr X v n k r`: the formula with the number `k` is true in the level `L_{v(n)}(X)` at `X`, the
   real `r` and the finite sequence `v ↾ n`. Here `v` is an increasing sequence of ordinals of the length
   `n + 1`; its last term gives the level.
@@ -52,22 +53,16 @@ namespace Sharp
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
-/-- The hereditarily finite set with the number `k`: the number `0` stands for `∅`, and the number of the
-pair of `a` and `b` stands for `x ∪ {y}`, where `x` and `y` have the numbers `a` and `b`. -/
-noncomputable def hf (k : V) : V :=
-  recV (fun k g => sep (sUnion (ran g) ∪ ran g) fun z =>
-    ∃ a, a ∈ k ∧ ∃ b, b ∈ k ∧ k = pr a b ∧ (z ∈ app g a ∨ z = app g b)) k
-
 /-- The formula with the number `k` is true in `L_{v(n)}(X)` at `X`, `r` and `v ↾ n`. -/
 def Tr (X v n k r : V) : Prop :=
-  snoc (snoc (snoc ∅ X) r) (rst v n) ∈ Sat (Lv X (app v n)) (hf k)
+  snoc (snoc (snoc ∅ X) r) (rst v n) ∈ Sat (Lv X (app v n)) (hfe k)
 
 /-- The value of the term `t` at `v`: the element `z` of `L_{v(n)}(X)` such that `X`, the odd half of `t`,
 `v ↾ n` and `z` satisfy in `L_{v(n)}(X)` the formula whose number is the first digit of `t`, if there is
 only one such element. In the other case the value is `∅`. -/
 noncomputable def Fv (X v n t : V) : V :=
   sUnion (sep (Lv X (app v n)) fun z => ∀ y, y ∈ Lv X (app v n) →
-    (snoc (snoc (snoc (snoc ∅ X) (odd t)) (rst v n)) y ∈ Sat (Lv X (app v n)) (hf (tg t)) ↔ y = z))
+    (snoc (snoc (snoc (snoc ∅ X) (odd t)) (rst v n)) y ∈ Sat (Lv X (app v n)) (hfe (tg t)) ↔ y = z))
 
 /-- `v` is an increasing sequence of the length `n` of elements of `α`. -/
 def IncS (v n α : V) : Prop :=
