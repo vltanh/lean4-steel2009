@@ -253,10 +253,11 @@ theorem exists_trim {W : Type u} [L.Structure W] [IsZF W] {𝕋 : ForcingNotion 
     exact ⟨d, h1, (hle _ _).1 h2⟩
 
 /-- **The collapse over `V[G ↾ α]`.** For the filter `G` on `Col(ω, <l)` over `V` there is a filter `J` on
-`Col(ω, <l)` over `V[G ↾ α]` with the same `ℝ*` and `Hom*`. -/
+`Col(ω, <l)` over `V[G ↾ α]` with the same `ℝ*` and `Hom*`, and with the same embedding of `V[G ↾ α]` in the outer
+model. -/
 theorem IsRestr.exists_symPair (hl : IsLimWoodin l) (hα : α ∈ l) {G : Generic (levyCol l)} {K : Generic (levyCol α)}
     (h : IsRestr G K) : ∃ (ℍ : ForcingNotion G.Ext) (M : Generic ℍ) (J : Generic (levyCol (K.chkEmb l)))
-      (e : EndEmb J.Ext M.Ext), SymPair (g := K) M.chkEmb e := by
+      (e : EndEmb J.Ext M.Ext), SymPair (g := K) M.chkEmb e ∧ ∀ x, e (J.chkEmb x) = M.chkEmb (h.emb x) := by
   have hlO := hl.1.1
   have hlK := hl.ext (sizeLt_levyCol hl hα) K
   have hs : ∀ β, β ∈ K.chkEmb l → SizeLt (Vs β) (K.chkEmb l) := fun β hβ => IsBeth.sizeLt_Vs hlK.isBeth hβ
@@ -386,7 +387,8 @@ theorem IsRestr.exists_symPair (hl : IsLimWoodin l) (hα : α ∈ l) {G : Generi
       have h1 : IsImg.emb hS (gRestr J (K.chkEmb β)) = S ∩ i (colP (K.chkEmb β)) := by
         rw [gRestr, (IsImg.emb hS).map_inter, IsImg.emb_gen hS, IsImg.emb_chk hS]
       rw [← (IsImg.emb hS).eq_iff, (IsImg.emb hS).map_ev, h1, IsImg.emb_chk hS]
-  refine ⟨_, M, J, IsImg.emb hS, fun x => by rw [IsImg.emb_chk hS, hi], fun y => Iff.trans ?_ (Iff.trans (hJS y) ?_)⟩
+  refine ⟨_, M, J, IsImg.emb hS, ⟨fun x => by rw [IsImg.emb_chk hS, hi], fun y => Iff.trans ?_ (Iff.trans (hJS y) ?_)⟩,
+    fun x => IsImg.emb_chk hS x⟩
   · constructor
     · rintro ⟨β, hβ, x, hx, rfl⟩
       obtain ⟨n, hn, γ, hγ, hαγ, hβγ, h1⟩ := hcof β hβ
