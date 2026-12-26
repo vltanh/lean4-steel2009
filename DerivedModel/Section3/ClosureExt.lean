@@ -7,16 +7,17 @@ public import DerivedModel.Section3.ClosureClopen
 /-!
 # The sets of `Hom_{<λ}` in small generic extensions
 
-The induction in the proof of Theorem 3.6 of J. R. Steel, *The derived model theorem*. Let `λ` be a limit
-of Woodin cardinals and `G` a `<λ`-generic filter.
+The sets `A^{V[G]}` in the proof of Theorem 3.6 of J. R. Steel, *The derived model theorem*. Let `λ`
+be a limit of Woodin cardinals and `G` a `<λ`-generic filter.
 
-* `IsExtn l G A B`: `A` belongs to `Hom_{<λ}` and `B` is `A^{V[G]}`. There is exactly one such `B` for
-  `A ∈ Hom_{<λ}` (`IsExtn.unique`, `exists_isExtn`), and `B ∩ V = A` (`IsExtn.mem_iff`).
+* `IsExtn l G A B`: `A` belongs to `Hom_{<λ}` and `B` is `A^{V[G]}`. There is exactly one such `B`
+  for `A ∈ Hom_{<λ}` (`IsExtn.unique`, `exists_isExtn`), and `B ∩ V = A` (`IsExtn.mem_iff`).
 * `IsExtn.of_trees`: a criterion for `B = A^{V[G]}` in terms of trees of `V`.
-* `IsExtn.sdiff`, `IsExtn.inter`, `IsExtn.cps`, `IsClp.isExtn`, `IsExtn.exR`, `IsExtn.allR`: the
-  operation `A ↦ A^{V[G]}` commutes with the Boolean operations, with preimages under `x ↦ x ∘ a`, with
-  clopen conditions, and with the real quantifiers.
-* `isExtn_real`: hence it commutes with real formulas.
+* `IsExtn.sdiff`, `IsExtn.inter`, `IsExtn.cps`, `IsClp.isExtn`, `LCP.isExtn`: the operation
+  `A ↦ A^{V[G]}` commutes with the Boolean operations, with preimages under `x ↦ x ∘ a`, and with
+  clopen conditions.
+* `rfS φ A`: the set of the codes of the finite sequences at which the real formula `φ` holds for
+  `A`.
 -/
 
 @[expose] public section
@@ -49,8 +50,8 @@ theorem IsHomogFor.isAbsCompl {Y μ : V} (hκ : IsCard κ) (h : IsHomogFor κ Y 
   exact ⟨_, _, h.absCompl hκ hO (fun h1 => mem_irrefl θ ((hθ' θ).2 ⟨hθ.1, (leC_of_subset
     fun x hx => mem_union.2 (.inl hx)).trans h1⟩)) fun x hx => mem_union.2 (.inr hx)⟩
 
-/-- A set in `Hom_{<l}` is the projection of a `κ'`-homogeneous tree for cardinals `κ' < l` above every
-`κ < l`. -/
+/-- A set in `Hom_{<l}` is the projection of a `κ'`-homogeneous tree for cardinals `κ' < l` above
+every `κ < l`. -/
 theorem HomLt.exists_tree (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (hκ : κ ∈ l) :
     ∃ κ' Z T μ, κ' ∈ l ∧ κ ∈ κ' ∧ IsCard κ' ∧ IsHomogFor κ' omega Z T μ ∧ A = projM T omega Z := by
   obtain ⟨δ, δ', h1, h2, h3, h4⟩ := hl.exists_isPlus hκ
@@ -91,7 +92,8 @@ theorem IsExtn.eq_projM (h : IsExtn l G A B) (hl : IsLimWoodin l) (hκ : κ ∈ 
   have h8 := projM_eq_ext (h1.mono h7) (h3.mono h6) (h2.symm.trans hA) h5 G
   rwa [G.chkEmb.map_omega] at h8
 
-theorem IsExtn.unique (h : IsExtn l G A B) (h' : IsExtn l G A B') (hl : IsLimWoodin l) : B = B' := by
+theorem IsExtn.unique (h : IsExtn l G A B) (h' : IsExtn l G A B') (hl : IsLimWoodin l) :
+    B = B' := by
   obtain ⟨-, κ, hκ, hℙ, Y, T, h1, h2, rfl⟩ := h
   exact (h'.eq_projM hl hκ hℙ h1 h2).symm
 
@@ -99,8 +101,8 @@ theorem exists_isExtn (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Generic 
     (hA : A ∈ HomLt l omega) : ∃ B, IsExtn l G A B := by
   obtain ⟨κ, hκ, h1⟩ := exists_sizeLt hl hℙ
   obtain ⟨κ', Z, T, μ, h2, h3, h4, h5, h6⟩ := HomLt.exists_tree hl hA hκ
-  exact ⟨_, hA, κ', h2, let ⟨α, h7, h8⟩ := h1; ⟨α, h4.1.1 _ h3 _ h7, h8⟩, Z, T, h5.isAbsCompl h4, h6,
-    rfl⟩
+  exact ⟨_, hA, κ', h2, let ⟨α, h7, h8⟩ := h1; ⟨α, h4.1.1 _ h3 _ h7, h8⟩, Z, T, h5.isAbsCompl h4,
+    h6, rfl⟩
 
 /-- The points of `A^{V[G]}` are on trees of `V` that project into `A`. -/
 theorem IsExtn.exists_tree (h : IsExtn l G A B) (hx : x ∈ B) : ∃ Z T, IsTr omega Z T ∧
@@ -121,8 +123,8 @@ theorem IsExtn.exists_tree_compl (h : IsExtn l G A B) (hx : x ∈ Rl G.Ext) (hx'
     rw [h2]
     exact mem_sdiff.2 ⟨hx, hx'⟩
 
-/-- **A criterion for `B = A^{V[G]}`**: the points of `B` are on trees of `V` that project into `A`, and the
-other points are on trees of `V` that project into the complement of `A`. -/
+/-- **A criterion for `B = A^{V[G]}`**: the points of `B` are on trees of `V` that project into `A`,
+and the other points are on trees of `V` that project into the complement of `A`. -/
 theorem IsExtn.of_trees (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (hA : A ∈ HomLt l omega)
     (hB : B ⊆ Rl G.Ext)
     (h1 : ∀ x, x ∈ B → ∃ Z T, IsTr omega Z T ∧ (∀ y, y ∈ projM T omega Z → y ∈ A) ∧
@@ -164,7 +166,7 @@ theorem IsExtn.mem_iff (h : IsExtn l G A B) {x : V} (hx : x ∈ Rl V) : G.chkEmb
   rw [h6] at h3
   exact (mem_sdiff.1 h3).2 (h2 h5)
 
-/-! ### The operations of real formulas -/
+/-! ### Boolean operations, preimages and clopen sets -/
 
 section Operations
 
@@ -178,13 +180,15 @@ theorem IsExtn.sdiff (h : IsExtn l G A B) : IsExtn l G (Rl V \ A) (Rl G.Ext \ B)
       obtain ⟨Z, T, h3, h4, h5⟩ := h.exists_tree_compl h1 h2
       exact ⟨Z, T, h3, fun y hy => mem_sdiff.2 ⟨projM_subset y hy, h4 y hy⟩, h5⟩)
     fun x hx hx' => by
-      obtain ⟨Z, T, h3, h4, h5⟩ := h.exists_tree (x := x) (by_contra fun h1 => hx' (mem_sdiff.2 ⟨hx, h1⟩))
+      obtain ⟨Z, T, h3, h4, h5⟩ := h.exists_tree (x := x)
+        (by_contra fun h1 => hx' (mem_sdiff.2 ⟨hx, h1⟩))
       exact ⟨Z, T, h3, fun y hy h6 => (mem_sdiff.1 h6).2 (h4 y hy), h5⟩
 
 omit hl hℙ in
 /-- Two trees that contain the points `x ∘ a₁` and `x ∘ a₂` give one tree that contains `x`. -/
-theorem exists_comb {a₁ a₂ Z₁ T₁ Z₂ T₂ : V} (ha₁ : IsFunc a₁ omega omega) (ha₂ : IsFunc a₂ omega omega)
-    (hx : x ∈ Rl G.Ext) (h₁ : cps x (G.chkEmb a₁) ∈ projM (G.chkEmb T₁) omega (G.chkEmb Z₁))
+theorem exists_comb {a₁ a₂ Z₁ T₁ Z₂ T₂ : V} (ha₁ : IsFunc a₁ omega omega)
+    (ha₂ : IsFunc a₂ omega omega) (hx : x ∈ Rl G.Ext)
+    (h₁ : cps x (G.chkEmb a₁) ∈ projM (G.chkEmb T₁) omega (G.chkEmb Z₁))
     (h₂ : cps x (G.chkEmb a₂) ∈ projM (G.chkEmb T₂) omega (G.chkEmb Z₂)) :
     ∃ Z T, IsTr omega Z T ∧ (∀ y, y ∈ projM T omega Z → y ∈ Rl V ∧
       DerivedModel.cps y a₁ ∈ projM T₁ omega Z₁ ∧ DerivedModel.cps y a₂ ∈ projM T₂ omega Z₂) ∧
@@ -208,6 +212,11 @@ theorem cps_idω {W : Type u} [L.Structure W] [IsZF W] {x : W} (hx : x ∈ Rl W)
     DerivedModel.cps x (lam omega fun k => k) = x :=
   (isFunc_cps (mem_Rl.1 hx) isFunc_idω).ext (mem_Rl.1 hx) fun k hk => by
     rw [app_cps hk, app_lam hk]
+
+omit hl hℙ in
+theorem cps_dbl {W : Type u} [L.Structure W] [IsZF W] {x : W} :
+    DerivedModel.cps x (lam omega fun k => dbl k) = evn x := by
+  rw [DerivedModel.cps, evn]; exact lam_congr fun k hk => by rw [app_lam hk]
 
 omit hl hℙ in
 theorem chkEmb_idω : G.chkEmb (lam omega fun k => k) = lam omega fun k => k := by
@@ -285,30 +294,6 @@ theorem IsClp.isExtn (hA : IsClp A) (hB : IsClp B)
     x (mem_sdiff.2 ⟨hx, hx'⟩)
   exact ⟨Z, T, h1, fun y hy => (mem_sdiff.1 (h2 y hy)).2, h3⟩
 
-/-- **The real quantifier.** For a homogeneous tree `T` that projects to `A`, the tree `exT Z T` is weakly
-homogeneous, so by the theorem of Martin and Solovay it has an absolute complement. -/
-theorem IsExtn.exR (h : IsExtn l G A B) : IsExtn l G (exR A) (exR B) := by
-  obtain ⟨κ, hκ, h1⟩ := exists_sizeLt hl hℙ
-  obtain ⟨κ', Z, T, μ, h2, h3, h4, h5, h6⟩ := HomLt.exists_tree hl h.1 hκ
-  have h7 : SizeLt ℙ.P κ' := let ⟨α, h7, h8⟩ := h1; ⟨α, h4.1.1 _ h3 _ h7, h8⟩
-  refine ⟨HomLt.exR hl h.1, κ', h2, h7, _, exT Z T, (isWHTree_exT h4.1 h5).isAbsCompl h4, ?_, ?_⟩
-  · rw [projM_exT, h6]
-  · rw [map_exT, G.chkEmb.map_prod, G.chkEmb.map_omega, projM_exT,
-      ← h.eq_projM hl h2 h7 (h5.isAbsCompl h4) h6]
-
-theorem IsExtn.allR (h : IsExtn l G A B) : IsExtn l G (allR A) (allR B) := by
-  have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {A : W},
-      Rl W \ DerivedModel.exR (Rl W \ A) = DerivedModel.allR A := fun {W} _ _ {A} =>
-    SetModel.ext fun x => by
-      rw [mem_sdiff, DerivedModel.exR, DerivedModel.allR, mem_sep, mem_sep]
-      refine and_congr_right fun hx => ⟨fun h1 y hy => ?_, fun h1 h2 => ?_⟩
-      · by_contra h2
-        exact h1 ⟨hx, y, hy, mem_sdiff.2 ⟨jn_mem hx hy, h2⟩⟩
-      · obtain ⟨-, y, hy, h3⟩ := h2
-        exact (mem_sdiff.1 h3).2 (h1 y hy)
-  have h1 := ((h.sdiff hl hℙ).exR hl hℙ).sdiff hl hℙ
-  rwa [key, key] at h1
-
 end Operations
 
 /-! ### Real formulas -/
@@ -336,144 +321,8 @@ theorem LCP.isExtn {P : V → Prop} {Q : G.Ext → Prop} (hP : LCP P) (hQ : LCP 
     (hQ' : DP fun c : Fin 1 → G.Ext => Q (c 0) := by prove_def) :
     IsExtn l G (sep (Rl V) P) (sep (Rl G.Ext) Q) :=
   (hP.isClp hP').isExtn hl hℙ (hQ.isClp hQ') fun z hz => by
-    rw [mem_sep hP', mem_sep hQ', and_iff_right hz, and_iff_right (G.chkEmb.mem_Rl_iff.2 hz), h z hz]
-
-/-- A quantifier over the reals in front of a locally constant condition on the code `w` of the
-parameters `evn w` and the bound variable `odd w`. -/
-theorem LCP.isExtn_all {P : V → V → Prop} {Q : G.Ext → G.Ext → Prop}
-    (hP : LCP fun w => P (evn w) (odd w)) (hQ : LCP fun w => Q (evn w) (odd w))
-    (h : ∀ z y, z ∈ Rl V → y ∈ Rl V → (Q (G.chkEmb z) (G.chkEmb y) ↔ P z y))
-    (hP' : DP fun c : Fin 2 → V => P (c 0) (c 1) := by prove_def)
-    (hQ' : DP fun c : Fin 2 → G.Ext => Q (c 0) (c 1) := by prove_def) :
-    IsExtn l G (sep (Rl V) fun z => ∀ y, y ∈ Rl V → P z y)
-      (sep (Rl G.Ext) fun z => ∀ y, y ∈ Rl G.Ext → Q z y) := by
-  have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {P : W → W → Prop},
-      (DP fun c : Fin 2 → W => P (c 0) (c 1)) →
-      DerivedModel.allR (sep (Rl W) fun w => P (evn w) (odd w)) =
-        sep (Rl W) fun z => ∀ y, y ∈ Rl W → P z y := fun {W} _ _ {P} hP => SetModel.ext fun x => by
-    have hd : ∀ {n : ℕ} {f g : (Fin n → W) → W}, DT f → DT g → DP fun c => P (f c) (g c) :=
-      fun hf hg => DP.comp₂ hP hf hg
-    rw [DerivedModel.allR, mem_sep, mem_sep]
-    refine and_congr_right fun hx => forall_congr' fun y => imp_congr_right fun hy => ?_
-    rw [mem_sep, and_iff_right (jn_mem hx hy), evn_jn hx hy, odd_jn hx hy]
-  have h1 := (LCP.isExtn hl hℙ hP hQ (fun z hz => by
-    rw [← G.chkEmb.map_evn, ← G.chkEmb.map_odd]; exact h _ _ (evn_mem hz) (odd_mem hz))
-    (DP.comp₂ hP' (by prove_def) (by prove_def)) (DP.comp₂ hQ' (by prove_def) (by prove_def))).allR hl hℙ
-  rwa [key hP', key hQ'] at h1
-
-/-- **The operation `A ↦ A^{V[G]}` commutes with real formulas.** -/
-theorem isExtn_real (h : IsExtn l G A B) : ∀ {n : ℕ} (φ : RF n), IsExtn l G (rfS φ A) (rfS φ B)
-  | n, .falsum => LCP.isExtn hl hℙ (P := fun _ => False) (Q := fun _ => False) (.const _) (.const _)
-      (fun _ _ => Iff.rfl) (.const _) (.const _)
-  | n, .mem i => by
-    have h1 := h.cps hl hℙ (isFunc_vd (V := V) i)
-    rw [map_vd] at h1
-    have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {A : W},
-        (sep (Rl W) fun x => cps x (vd n i) ∈ A) = rfS (.mem i) A := fun {W} _ _ {A} =>
-      SetModel.ext fun x => by
-        rw [mem_rfS, mem_sep]
-        exact and_congr_right fun hx => by rw [cps_vd i hx]; rfl
-    rwa [key, key] at h1
-  | n, .jn i j k => by
-    have hN : ∀ {W : Type u} [L.Structure W] [IsZF W], LCN fun w : W => app (odd w) ∅ :=
-      LCR.id.odd.app (.const empty_mem_omega)
-    have hv : ∀ {W : Type u} [L.Structure W] [IsZF W] (i : Fin n), LCR fun w : W => vals n (evn w) i :=
-      fun i => LCR.id.evn.vals i
-    have hP : ∀ {W : Type u} [L.Structure W] [IsZF W], LCP fun w : W =>
-        app (vals n (evn w) i) (dbl (app (odd w) ∅)) = app (vals n (evn w) j) (app (odd w) ∅) ∧
-          app (vals n (evn w) i) (succ (dbl (app (odd w) ∅))) =
-            app (vals n (evn w) k) (app (odd w) ∅) :=
-      (((hv i).app hN.dbl).eq ((hv j).app hN)).and (((hv i).app hN.dbl.succ).eq ((hv k).app hN))
-    have h1 := LCP.isExtn_all (G := G) hl hℙ (P := fun z y =>
-        app (vals n z i) (dbl (app y ∅)) = app (vals n z j) (app y ∅) ∧
-          app (vals n z i) (succ (dbl (app y ∅))) = app (vals n z k) (app y ∅))
-      (Q := fun z y => app (vals n z i) (dbl (app y ∅)) = app (vals n z j) (app y ∅) ∧
-          app (vals n z i) (succ (dbl (app y ∅))) = app (vals n z k) (app y ∅)) hP hP
-      fun z y _ _ => by
-        simp only [← map_vals, ← G.chkEmb.map_empty, ← G.chkEmb.map_app, ← G.chkEmb.map_dbl,
-          ← G.chkEmb.map_succ, G.chkEmb.eq_iff]
-    have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {A : W}, (sep (Rl W) fun z => ∀ y, y ∈ Rl W →
-        app (vals n z i) (dbl (app y ∅)) = app (vals n z j) (app y ∅) ∧
-          app (vals n z i) (succ (dbl (app y ∅))) = app (vals n z k) (app y ∅)) =
-        rfS (.jn i j k) A := fun {W} _ _ {A} => SetModel.ext fun z => by
-      rw [mem_rfS, mem_sep]
-      refine and_congr_right fun hz => ⟨fun h => ?_, fun h y hy => ?_⟩
-      · have h2 : ∀ m, m ∈ (omega : W) → _ := fun m hm => h _ (cstR_mem hm)
-        simp only [app_cstR empty_mem_omega] at h2
-        refine ⟨(mem_Rl.1 (evn_mem (vals_mem hz i))).ext (mem_Rl.1 (vals_mem hz j)) fun m hm => ?_,
-          (mem_Rl.1 (odd_mem (vals_mem hz i))).ext (mem_Rl.1 (vals_mem hz k)) fun m hm => ?_⟩
-        · rw [evn, app_lam hm]; exact (h2 m hm).1
-        · rw [odd, app_lam hm]; exact (h2 m hm).2
-      · have hm := (mem_Rl.1 hy).app_mem empty_mem_omega
-        obtain ⟨h2, h3⟩ : evn (vals n z i) = vals n z j ∧ odd (vals n z i) = vals n z k := h
-        rw [← h2, ← h3, evn, odd, app_lam hm, app_lam hm]
-        exact ⟨rfl, rfl⟩
-    rwa [key, key] at h1
-  | n, .sec i j k => by
-    have hN : ∀ {W : Type u} [L.Structure W] [IsZF W], LCN fun w : W => app (odd w) ∅ :=
-      LCR.id.odd.app (.const empty_mem_omega)
-    have hv : ∀ {W : Type u} [L.Structure W] [IsZF W] (i : Fin n), LCR fun w : W => vals n (evn w) i :=
-      fun i => LCR.id.evn.vals i
-    have hP : ∀ {W : Type u} [L.Structure W] [IsZF W], LCP fun w : W =>
-        app (vals n (evn w) i) (app (odd w) ∅) =
-          app (sc (vals n (evn w) j) (app (vals n (evn w) k) ∅)) (app (odd w) ∅) :=
-      ((hv i).app hN).eq (((hv j).sc ((hv k).app (.const empty_mem_omega))).app hN)
-    have h1 := LCP.isExtn_all (G := G) hl hℙ (P := fun z y =>
-        app (vals n z i) (app y ∅) = app (sc (vals n z j) (app (vals n z k) ∅)) (app y ∅))
-      (Q := fun z y => app (vals n z i) (app y ∅) = app (sc (vals n z j) (app (vals n z k) ∅)) (app y ∅))
-      hP hP fun z y _ _ => by
-        simp only [sc, ← map_vals, ← G.chkEmb.map_empty, ← G.chkEmb.map_app, ← G.chkEmb.map_row,
-          G.chkEmb.eq_iff]
-    have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {A : W}, (sep (Rl W) fun z => ∀ y, y ∈ Rl W →
-        app (vals n z i) (app y ∅) = app (sc (vals n z j) (app (vals n z k) ∅)) (app y ∅)) =
-        rfS (.sec i j k) A := fun {W} _ _ {A} => SetModel.ext fun z => by
-      rw [mem_rfS, mem_sep]
-      refine and_congr_right fun hz => ⟨fun h => ?_, fun h y hy => ?_⟩
-      · have h2 := (mem_Rl.1 (vals_mem hz k)).app_mem empty_mem_omega
-        refine (mem_Rl.1 (vals_mem hz i)).ext (mem_Rl.1 (sc_mem (vals_mem hz j) h2)) fun m hm => ?_
-        have h3 := h _ (cstR_mem hm)
-        rwa [app_cstR empty_mem_omega] at h3
-      · have h2 : vals n z i = sc (vals n z j) (app (vals n z k) ∅) := h
-        rw [h2]
-    rwa [key, key] at h1
-  | n, .val i j k => by
-    have h0 : ∀ {W : Type u} [L.Structure W] [IsZF W] (i : Fin n), LCN fun w : W => app (vals n w i) ∅ :=
-      fun i => (LCR.id.vals i).app (.const empty_mem_omega)
-    have hP : ∀ {W : Type u} [L.Structure W] [IsZF W], LCP fun w : W =>
-        app (vals n w i) (app (vals n w j) ∅) = app (vals n w k) ∅ :=
-      ((LCR.id.vals i).app (h0 j)).eq (h0 k)
-    exact LCP.isExtn (G := G) hl hℙ
-      (P := fun w => app (vals n w i) (app (vals n w j) ∅) = app (vals n w k) ∅)
-      (Q := fun w => app (vals n w i) (app (vals n w j) ∅) = app (vals n w k) ∅) hP hP (fun z _ => by
-      simp only [← map_vals, ← G.chkEmb.map_empty, ← G.chkEmb.map_app, G.chkEmb.eq_iff])
-      (DP.realVals (.val i j k) A) (DP.realVals (.val i j k) B)
-  | n, .suc i j => by
-    have h0 : ∀ {W : Type u} [L.Structure W] [IsZF W] (i : Fin n), LCN fun w : W => app (vals n w i) ∅ :=
-      fun i => (LCR.id.vals i).app (.const empty_mem_omega)
-    have hP : ∀ {W : Type u} [L.Structure W] [IsZF W], LCP fun w : W =>
-        app (vals n w j) ∅ = succ (app (vals n w i) ∅) := (h0 j).eq (h0 i).succ
-    exact LCP.isExtn (G := G) hl hℙ (P := fun w => app (vals n w j) ∅ = succ (app (vals n w i) ∅))
-      (Q := fun w => app (vals n w j) ∅ = succ (app (vals n w i) ∅)) hP hP (fun z _ => by
-      simp only [← map_vals, ← G.chkEmb.map_empty, ← G.chkEmb.map_app, ← G.chkEmb.map_succ,
-        G.chkEmb.eq_iff])
-      (DP.realVals (.suc i j) A) (DP.realVals (.suc i j) B)
-  | n, .imp φ ψ => by
-    have h1 := ((isExtn_real h φ).inter hl hℙ ((isExtn_real h ψ).sdiff hl hℙ)).sdiff hl hℙ
-    have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {A : W},
-        Rl W \ (rfS φ A ∩ (Rl W \ rfS ψ A)) = rfS (.imp φ ψ) A := fun {W} _ _ {A} =>
-      SetModel.ext fun x => by
-        rw [mem_sdiff, mem_inter, mem_sdiff, mem_rfS, mem_rfS, mem_rfS]
-        change _ ↔ x ∈ Rl W ∧ (φ.Real A (vals n x) → ψ.Real A (vals n x))
-        tauto
-    rwa [key, key] at h1
-  | n, .all φ => by
-    have h1 := (isExtn_real h φ).allR hl hℙ
-    have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {A : W},
-        allR (rfS φ A) = rfS (.all φ) A := fun {W} _ _ {A} => SetModel.ext fun x => by
-      rw [mem_rfS, allR, mem_sep]
-      refine and_congr_right fun hx => forall_congr' fun y => imp_congr_right fun hy => ?_
-      rw [mem_rfS, and_iff_right (jn_mem hx hy), vals_jn hx hy]
-    rwa [key, key] at h1
+    rw [mem_sep hP', mem_sep hQ', and_iff_right hz, and_iff_right (G.chkEmb.mem_Rl_iff.2 hz),
+      h z hz]
 
 end Real
 

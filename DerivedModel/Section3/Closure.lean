@@ -23,20 +23,28 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {δ l γ κ Y Z A B : V}
 
-/-- **Remark 3.2** (`rem:3.2`) (Woodin). Let `δ < γ` with `δ` a Woodin cardinal, and let `Y ⊆ meas_γ(Z)`,
-`|Y| < δ`. The set of the ill-founded towers in `Y^ω` is `κ`-homogeneous for all `κ < δ`.
+/-- **Remark 3.2** (`rem:3.2`) (Woodin). Let `δ < γ` with `δ` a Woodin cardinal, and let
+`Y ⊆ meas_γ(Z)`, `|Y| < δ`. The set of the ill-founded towers in `Y^ω` is `κ`-homogeneous for all
+`κ < δ`.
 
-Departure from the paper: the paper uses the continuity of the construction of Theorem 3.1. The statement
-of the theorem is enough. The measures `s(|s| - 1)` form a weak homogeneity system in the sense of
-footnote 2, for which the well-founded towers in `Y^ω` are the towers in `W_μ`, and the set of all
-towers is closed (footnote 4), so it is `κ`-homogeneous too. -/
+As in the paper, the complement of this set is `γ`-homogeneous (`isHomK_not_illfounded`), and
+Theorem 3.1 gives the homogeneity of the set.
+
+Departure from the paper: the paper refers to the continuity of the construction of Theorem 3.1 in
+the weak homogeneity system of a fixed tree `T` (`remark3_2_continuous`). All weak homogeneity
+systems `μ` of a fixed tree have the same set `W_μ = p[T]`, so the continuity alone does not give
+the homogeneity of a set of towers. Theorem 3.1 is applied here to one weak homogeneity system for
+the complement, which takes its measures from the point of `Y^ω`. -/
 theorem remark3_2 (hδ : IsWoodin δ) (hγ : IsCard γ) (h : δ ∈ γ) (hY : Y ⊆ meas γ Z)
     (hY' : SizeLt Y δ) : ∀ κ, κ ∈ δ →
       IsHomK κ Y (sep (funcs omega Y) fun t => IsTower Z omega t ∧ ¬ CtblComplete t) := fun _ hκ =>
   isHomK_illfounded hδ hγ h hY hY' hκ
 
-/-- **Corollary 3.4** (`cor:3.4`). If `l` is a limit of Woodin cardinals, then `Hom_{<l}` is closed under `∃^ℝ`,
-negation and continuous reducibility. -/
+/-- **Corollary 3.4** (`cor:3.4`). If `l` is a limit of Woodin cardinals, then `Hom_{<l}` is closed
+under `∃^ℝ`, negation and continuous reducibility.
+
+Corollary 3.3 gives closure under negation, because `¬A` is `¬∃^ℝ {(x, y) : x ∈ A}`. The set `∃^ℝ A`
+is the complement of the set in Corollary 3.3. Each `Hom_κ` is closed under continuous preimages. -/
 theorem corollary3_4 (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) :
     exR A ∈ HomLt l omega ∧ Rl V \ A ∈ HomLt l omega ∧
       ∀ f, IsCts f → pre (Rl V) f A ∈ HomLt l omega :=
@@ -52,7 +60,8 @@ theorem pd_ext [Countable V] (hl : IsLimWoodin l) {ℙ : ForcingNotion V} (hℙ 
     (G : Generic ℙ) : PD G.Ext :=
   pd_of_isLimWoodin (hl.ext hℙ G)
 
-/-- A limit of Woodin cardinals remains one in every `<l`-generic extension. (`text:woodin-limits`) -/
+/-- A limit of Woodin cardinals remains one in every `<l`-generic extension.
+(`text:woodin-limits`) -/
 theorem IsLimWoodin.chkEmb [Countable V] (hl : IsLimWoodin l) {ℙ : ForcingNotion V}
     (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) : IsLimWoodin (G.chkEmb l) := hl.ext hℙ G
 
@@ -60,15 +69,16 @@ theorem IsLimWoodin.chkEmb [Countable V] (hl : IsLimWoodin l) {ℙ : ForcingNoti
 theorem singleton_mem_HomLt (hl : IsLimWoodin l) {x : V} (hx : x ∈ Rl V) :
     upair x x ∈ HomLt l omega := HomLt.singleton hl hx
 
-/-- Every sequence `⟨F_n : n < ω⟩` of sets in `Hom_{<l}` is coded by a single one: `x ∈ F_n` if and only
-if `(n, x) ∈ B`, where the constant sequence with value `n` stands for `n`. (`text:sequences`) -/
+/-- Every sequence `⟨F_n : n < ω⟩` of sets in `Hom_{<l}` is coded by a single one: `x ∈ F_n` if and
+only if `(n, x) ∈ B`, where the constant sequence with value `n` stands for `n`.
+(`text:sequences`) -/
 theorem exists_code_HomLt (hl : IsLimWoodin l) {F : V} (hF : IsFunc F omega (HomLt l omega)) :
     ∃ B, B ∈ HomLt l omega ∧ ∀ n x, n ∈ (omega : V) → x ∈ Rl V →
       (x ∈ app F n ↔ jn (lam omega fun _ => n) x ∈ B) :=
   HomLt.exists_code hl hF
 
-/-- **Lemma 3.5** (`lem:3.5`). If `(T, U)` and `(R, S)` are pairs of `κ`-absolute complements and `p[T] = p[R]` in
-`V`, then `p[T] = p[R]` in every `<κ`-generic extension. -/
+/-- **Lemma 3.5** (`lem:3.5`). If `(T, U)` and `(R, S)` are pairs of `κ`-absolute complements and
+`p[T] = p[R]` in `V`, then `p[T] = p[R]` in every `<κ`-generic extension. -/
 theorem lemma3_5 {X Z₁ Z₂ Z₃ Z₄ T U R S : V} (h : AbsCompl κ X Z₁ Z₂ T U)
     (h' : AbsCompl κ X Z₃ Z₄ R S) (hp : projM T X Z₁ = projM R X Z₃) {ℙ : ForcingNotion V}
     (hℙ : SizeLt ℙ.P κ) (G : Generic ℙ) :
@@ -76,34 +86,52 @@ theorem lemma3_5 {X Z₁ Z₂ Z₃ Z₄ T U R S : V} (h : AbsCompl κ X Z₁ Z�
       projM (G.chkEmb R) (G.chkEmb X) (G.chkEmb Z₃) :=
   projM_eq_ext h h' hp hℙ G
 
-/-- The trees `T_{φ,κ}` in the proof of Theorem 3.6: for a formula `φ` over the reals and `κ < l` there
-is a `κ`-homogeneous tree that projects to `{y : φ(y, A^{V[G]})}` in every `<κ`-generic extension `V[G]`.
-(`text:3.6-trees`)
+/-- The trees `T_{φ,κ}` in the proof of Theorem 3.6: for a formula `φ` over the reals and `κ < l`
+there is a `κ`-homogeneous tree that projects to `{y : φ(y, A^{V[G]})}` in every `<κ`-generic
+extension `V[G]`. (`text:3.6-trees`)
 
-Departure from the paper: the paper attaches a homogeneous tree to every formula in the induction, and
-starts with the `Σ¹₁` formulas, for which it takes the given trees for `A`. These trees only settle the
-formula `y ∈ A`. Here the induction runs over the real formulas from the atomic ones (`isExtn_real`):
-the set that `φ` defines from `A` belongs to `Hom_{<l}` and extends to the set that `φ` defines from
-`A^{V[G]}`. The homogeneous tree is chosen at the end, which Lemma 3.5 allows. -/
+The trees are built by induction on `φ` (`hasTrees_real`). For `φ = ¬∃w ψ` let `δ` be a Woodin
+cardinal with `κ < δ < l`, and let `S` be the tree of `ψ` at `δ⁺`, as a tree on `ω × (ω × Z)`. The
+tree of `φ` at `κ` is `ms(μ, θ)` for a `δ⁺`-complete weak homogeneity system `μ` with `W_μ = p[S]`
+(`exists_homTree_compl_exT`, by Theorems 2.20 and 3.1 and Lemma 3.5).
+
+Departure from the paper: the paper starts the induction with the `Σ¹₁` formulas, for which it takes
+the given trees for `A`. These trees only settle the formula `y ∈ A`. Here the induction starts with
+the atomic formulas. For these and for conjunctions, the set that the formula defines in `V` belongs
+to `Hom_{<l}`, and by Lemma 3.5 each of its homogeneous trees has the required projections. -/
 theorem theorem3_6_trees [Countable V] (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (φ : RF 1)
     (hκ : κ ∈ l) : ∃ Z T, IsHomTree κ omega Z T ∧ ∀ ℙ : ForcingNotion V, SizeLt ℙ.P κ →
       ∀ (G : Generic ℙ) (B : G.Ext), Continues l G A B →
         projM (G.chkEmb T) omega (G.chkEmb Z) = sep (Rl G.Ext) fun y => φ.Real B ![y] :=
   exists_homTree_real hl hA φ hκ
 
-/-- **Theorem 3.6** (`thm:3.6`) (Woodin). Let `l` be a limit of Woodin cardinals, `A ∈ Hom_{<l}`, and `G` a
-`<l`-generic filter. Then `(HC^V, ∈, A) ≡ (HC^{V[G]}, ∈, A^{V[G]})`. -/
+/-- **Theorem 3.6** (`thm:3.6`) (Woodin). Let `l` be a limit of Woodin cardinals, `A ∈ Hom_{<l}`,
+and `G` a `<l`-generic filter. Then `(HC^V, ∈, A) ≡ (HC^{V[G]}, ∈, A^{V[G]})`.
+
+The elements of `HC` are coded by reals, and a formula over `(HC, ∈, A)` is equivalent to a real
+formula (`exists_real_of_HCSat`). The trees of `theorem3_6_trees`, the absoluteness of
+well-foundedness and the criterion of Tarski and Vaught show that the real formulas are elementary
+for `(V, A)` and `(V[G], A^{V[G]})` (`exists_real_of_trees`, `real_iff_of_trees`). The atomic
+formula `y ∈ A` is the case `A^{V[G]} ∩ V = A` (`IsExtn.mem_iff`). The departure from the paper is
+described at `theorem3_6_trees`. -/
 theorem theorem3_6 [Countable V] (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega)
     {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {B : G.Ext}
     (hB : Continues l G A B) (φ : (LP 1).BoundedFormula Empty 0) :
-    HCSat ![A] φ ![] ↔ HCSat ![B] φ ![] :=
-  hcSatR_zero.symm.trans ((hcSatR_iff_ext hl hℙ (A := ![A]) (B := ![B])
-    (fun i => by
-      have h : i = 0 := Subsingleton.elim _ _
-      subst h; exact .of_continues hl hℙ hA hB) φ (x := ![]) fun i => i.elim0).trans hcSatR_zero)
+    HCSat ![A] φ ![] ↔ HCSat ![B] φ ![] := by
+  obtain ⟨ψ, hψ⟩ := exists_real_of_HCSat.{u} φ
+  obtain ⟨κ, hκ, hℙ'⟩ := exists_sizeLt hl hℙ
+  have hB' : IsExtn l G A B := .of_continues hl hℙ hA hB
+  have h1 := real_iff_of_trees (A := A) (B := B) (fun χ => by
+    obtain ⟨Z, T, -, h⟩ := theorem3_6_trees hl hA χ hκ
+    exact ⟨Z, T, h ℙ hℙ' G B hB⟩) (fun x hx => hB'.mem_iff hx) ψ (c := ![]) fun i => i.elim0
+  rw [show (fun i => G.chkEmb ((![] : Fin 0 → V) i)) = ![] from funext fun i => i.elim0] at h1
+  exact (hψ ⟨V⟩ A (HomLt.subset hA)).trans (h1.symm.trans (hψ ⟨G.Ext⟩ B hB'.subset).symm)
 
-/-- The stronger form of Theorem 3.6 that the paper derives from it: finitely many sets of `Hom_{<l}`
-and real parameters are allowed. (`text:3.6-parameters`) -/
+/-- The stronger form of Theorem 3.6 that the paper derives from it: finitely many sets of
+`Hom_{<l}` and real parameters are allowed. (`text:3.6-parameters`)
+
+The finitely many sets are the sections of one set in `Hom_{<l}` (`exists_isExtn_sct`). The real
+parameters are allowed because the real formulas are elementary, and not only the sentences. -/
 theorem theorem3_6_params [Countable V] (hl : IsLimWoodin l) {k n : ℕ} {A : Fin k → V}
     (hA : ∀ i, A i ∈ HomLt l omega) {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l) (G : Generic ℙ)
     {B : Fin k → G.Ext} (hB : ∀ i, Continues l G (A i) (B i))
@@ -114,11 +142,15 @@ theorem theorem3_6_params [Countable V] (hl : IsLimWoodin l) {k n : ℕ} {A : Fi
 /-- **Theorem 3.7** (`thm:3.7`) (Woodin, Steel). If `l` is a limit of Woodin cardinals, then
 `Hom_κ = Hom_{<l}` for some `κ < l`.
 
-Departure from the paper: the paper uses the determinacy of all sets projective in the first set `A_0` of
-a descending sequence. The set `A_0` is `κ_0`-homogeneous for some `κ_0 < l`, which gives as many levels
-of the projective hierarchy over `A_0` as there are Woodin cardinals below `κ_0`, and these may be
-finitely many. Here `κ_0` is chosen large enough for the games of the argument
-(`IsLimWoodin.exists_wadge`). -/
+The proof is Martin's proof that the Wadge order is well-founded, for one descending sequence.
+
+Departure from the paper: the paper uses the determinacy of all sets projective in the first set
+`A_0` of the sequence. The set `A_0` is `κ_0`-homogeneous for some `κ_0 < l`, which gives as many
+levels of the projective hierarchy over `A_0` as there are Woodin cardinals below `κ_0`, and these
+may be finitely many. Here `κ_0` is chosen large enough for the games of the argument
+(`IsLimWoodin.exists_wadge`). A set `Hom_κ` need not be closed under complements, so each set `A_n`
+of the sequence is compared with `A_{n+1}` and with the complement of `A_{n+1}`, and it is reducible
+to neither. -/
 theorem theorem3_7 (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ Hom κ omega = HomLt l omega :=
   exists_hom_eq_homLt hl
 

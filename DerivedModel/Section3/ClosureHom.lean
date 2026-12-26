@@ -11,14 +11,15 @@ public import DerivedModel.Section7.Defs
 The proofs of Corollary 3.4 and of projective determinacy from Corollary 3.3 of J. R. Steel, *The
 derived model theorem*.
 
-* `IsWHomK.sdiff`: Theorem 3.1 for sets: the complement of a `δ⁺`-weakly homogeneous subset of `Y^ω` is
-  `κ`-homogeneous for all `κ < δ`, if `δ` is a Woodin cardinal and `|Y| < δ`.
+* `IsWHomK.sdiff`: Theorem 3.1 for sets: the complement of a `δ⁺`-weakly homogeneous subset of `Y^ω`
+  is `κ`-homogeneous for all `κ < δ`, if `δ` is a Woodin cardinal and `|Y| < δ`.
 * `IsLimWoodin.exists_isPlus`: below a limit `λ` of Woodin cardinals there are Woodin cardinals `δ`
   with `δ⁺ < λ` above every ordinal.
-* `HomLt.isDet`, `IsProj.mem_HomLt`: the sets in `Hom_{<λ}` are determined, and the projective sets are
-  among them. `HomLt.exists_code`: a countable sequence of sets in `Hom_{<λ}` is coded by one of them.
-* `HomLt.sdiff`, `HomLt.pre`, `HomLt.exR`, `HomLt.inter`, `HomLt.union`, `HomLt.iInter`, `HomLt.clS`,
-  `IsClp.mem_HomLt`, `HomLt.singleton`: the closure properties of `Hom_{<λ}`.
+* `HomLt.isDet`, `IsProj.mem_HomLt`: the sets in `Hom_{<λ}` are determined, and the projective sets
+  are among them. `HomLt.exists_code`: a countable sequence of sets in `Hom_{<λ}` is coded by one of
+  them.
+* `HomLt.sdiff`, `HomLt.pre`, `HomLt.exR`, `HomLt.inter`, `HomLt.union`, `HomLt.iInter`,
+  `HomLt.clS`, `IsClp.mem_HomLt`, `HomLt.singleton`: the closure properties of `Hom_{<λ}`.
 -/
 
 @[expose] public section
@@ -96,7 +97,8 @@ theorem HomLt.sdiff (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) : Rl V \ A �
     exact h1.2
   · intro hx
     have h1 := HomLt.subset hA x hx
-    exact ⟨h1, x, h1, by rw [mem_pre, app_lam (jn_mem h1 h1), evn_jn h1 h1]; exact ⟨jn_mem h1 h1, hx⟩⟩
+    exact ⟨h1, x, h1, by
+      rw [mem_pre, app_lam (jn_mem h1 h1), evn_jn h1 h1]; exact ⟨jn_mem h1 h1, hx⟩⟩
 
 theorem exR_subset : exR A ⊆ Rl V := fun _ h => ((mem_sep).1 h).1
 
@@ -159,11 +161,9 @@ theorem HomLt.union (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (hB : B ∈ 
 theorem IsClp.mem_HomLt (hA : IsClp A) (hl : IsLimWoodin l) : A ∈ HomLt l omega :=
   clS_segs hA ▸ HomLt.clS hl _
 
-/-- `Hom_{<l}` contains the singletons. -/
-theorem HomLt.singleton (hl : IsLimWoodin l) (hx : x ∈ Rl V) : upair x x ∈ HomLt l omega := by
-  have h := HomLt.clS hl (repl (omega : V) fun n => rst x n)
-  rwa [show DerivedModel.clS (repl (omega : V) fun n => rst x n) = upair x x from
-    SetModel.ext fun y => ?_] at h
+/-- The tree of the initial segments of `x` gives the closed set `{x}`. -/
+theorem clS_rst {W : Type u} [L.Structure W] [IsZF W] {x : W} (hx : x ∈ Rl W) :
+    DerivedModel.clS (repl (omega : W) fun n => rst x n) = upair x x := SetModel.ext fun y => by
   rw [mem_clS, mem_upair, or_self]
   constructor
   · rintro ⟨hy, h⟩
@@ -174,6 +174,10 @@ theorem HomLt.singleton (hl : IsLimWoodin l) (hx : x ∈ Rl V) : upair x x ∈ H
     exact app_eq_of_rst hx hy hk (h2 ▸ h1)
   · rintro rfl
     exact ⟨hx, fun n hn => (mem_repl).2 ⟨n, hn, rfl⟩⟩
+
+/-- `Hom_{<l}` contains the singletons. -/
+theorem HomLt.singleton (hl : IsLimWoodin l) (hx : x ∈ Rl V) : upair x x ∈ HomLt l omega :=
+  clS_rst hx ▸ HomLt.clS hl _
 
 /-- A countable sequence of sets in `Hom_{<l}` is coded by one set in `Hom_{<l}`. -/
 theorem HomLt.exists_code (hl : IsLimWoodin l) {F : V} (hF : IsFunc F omega (HomLt l omega)) :
@@ -213,8 +217,8 @@ theorem HomLt.isDet (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) : IsDet omeg
   have h6 : κ ∈ δ := (h1.isOrd.mem_or_subset h5.isCard.1).resolve_right fun h => by
     obtain ⟨α, hα, h7⟩ := h5.1.2.2 omega h4
     exact not_power_leC omega (h7.trans ((h2 α).1 (h _ hα)).2)
-  refine theorem2_7 (nonempty_iff.2 ⟨∅, empty_mem_omega⟩) ⟨⟨h1.isOrd, fun α hα h => ?_⟩, fun h => ?_,
-    fun α hα => ((h2 α).1 hα).2⟩ ((mem_HomLt.1 hA).2 κ (hl.isOrd.1 _ h3 _ h6))
+  refine theorem2_7 (nonempty_iff.2 ⟨∅, empty_mem_omega⟩) ⟨⟨h1.isOrd, fun α hα h => ?_⟩,
+    fun h => ?_, fun α hα => ((h2 α).1 hα).2⟩ ((mem_HomLt.1 hA).2 κ (hl.isOrd.1 _ h3 _ h6))
   · exact mem_irrefl κ ((h2 κ).2 ⟨h1.isOrd, h.trans ((h2 α).1 hα).2⟩)
   · exact mem_irrefl κ ((h2 κ).2 ⟨h1.isOrd, h⟩)
 
