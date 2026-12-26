@@ -7,9 +7,9 @@ public import SetModel.SetTheory.ReflectingExtension
 # Countable hulls of a model and of its set models
 
 A property of the parameters of a model `V` of ZFC that is given by one formula can be checked in a
-countable elementary submodel of `V` that contains the parameters (`exists_countable_sub`, `UP.map_iff`).
-A set model `N` in the submodel `M` is an elementary submodel of the set model `N` in `V`
-(`setSubInc`).
+countable elementary submodel of `V` that contains the parameters (`exists_countable_sub`,
+`UP.map_iff`). A set model `N` in the submodel `M` is an elementary submodel of the set model `N` in
+`V` (`setSubInc`).
 -/
 
 @[expose] public section
@@ -22,7 +22,8 @@ universe u
 
 variable {V : Type u} [L.Structure V]
 
-/-- Every countable set of elements of a model of ZF is contained in a countable elementary submodel. -/
+/-- Every countable set of elements of a model of ZF is contained in a countable elementary
+submodel. -/
 theorem exists_countable_sub [IsZF V] {s : Set V} (hs : s.Countable) :
     ∃ M : L.ElementarySubstructure V, Countable M ∧ s ⊆ M := by
   have hinf : Infinite V := infinite_of_isZF
@@ -48,7 +49,8 @@ theorem realize_setSub_iff (M : L.ElementarySubstructure V) (N : M) {n : ℕ}
   rw [show M.subtype ∘ (Empty.elim : Empty → M) = Empty.elim from funext fun x => x.elim] at h5
   exact h4.trans (h5.trans h3.symm)
 
-/-- The inclusion of the set model `N` of the elementary submodel `M` in the set model `N` of `V`. -/
+/-- The inclusion of the set model `N` of the elementary submodel `M` in the set model `N` of `V`.
+-/
 noncomputable def setSubInc (M : L.ElementarySubstructure V) (N : M) :
     setSub N ↪ₑ[L] setSub (N : V) :=
   elemOf (fun x => ⟨((x : M) : V), Sub.coe_mem.2 x.2⟩) fun _ φ c => realize_setSub_iff M N φ c

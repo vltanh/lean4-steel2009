@@ -5,14 +5,15 @@ public import DerivedModel.Section7.SymmetricExtensions
 /-!
 # Matching a countable set with a symmetric collapse
 
-Let `e` be an end embedding of a countable model `W` of ZFC in a model `U`, whose range is the set `N`
-of `U`, and let `l` be a beth fixed point of `W`. For a countable set `X ⊆ V_l` of `U`:
+Let `e` be an end embedding of a countable model `W` of ZFC in a model `U`, whose range is the set
+`N` of `U`, and let `l` be a beth fixed point of `W`. For a countable set `X ⊆ V_l` of `U`:
 
-* `hcStar_two`: if `X` is the set of the hereditarily countable sets of the models `W[S ↾ α]`, `α < l`,
-  for a generic filter `S` on `Col(ω, <l)`, then every `y ∈ X` belongs to `N[h]` for a small generic
-  `h ∈ X` with `V_l ∩ N[h] ⊆ X`, and every nonempty `y ∈ X` is countable in `X`.
-* `exists_hcStar`: the converse, for `X` closed under pairs. The filters in `X` form a chain, and the
-  symmetric collapse of the chain (`IsChain.exists_collapse`) has the hereditarily countable sets `X`.
+* `hcStar_two`: if `X` is the set of the hereditarily countable sets of the models `W[S ↾ α]`,
+  `α < l`, for a generic filter `S` on `Col(ω, <l)`, then every `y ∈ X` belongs to `N[h]` for a
+  small generic `h ∈ X` with `V_l ∩ N[h] ⊆ X`, and every nonempty `y ∈ X` is countable in `X`.
+* `exists_hcStar`: the converse, for `X` closed under pairs and with `∅ ∈ X`. A chain of filters in
+  `X` has extensions that contain all the elements of `X`, and `S` is the symmetric collapse of the
+  chain (`IsChain.exists_collapse`).
 -/
 
 @[expose] public section

@@ -9,16 +9,17 @@ public import SetModel.UniversallyBaire.CollapseReduction
 /-!
 # The hereditarily countable sets of a symmetric collapse
 
-Let `e` be an end embedding of a countable model `W` of ZFC in a model `U`, `l` a beth fixed point of `W`
-(`IsBeth`: the sets in `V_l` have size less than `l`), and `S ∈ U` the image of a `W`-generic filter on
-`Col(ω, <l)`. The sets of `U` that belong to `W[S ↾ α]` are given by `InExt e (S ∩ e (colP α))`.
+Let `e` be an end embedding of a countable model `W` of ZFC in a model `U`, `l` a beth fixed point
+of `W` (`IsBeth`: the sets in `V_l` have size less than `l`), and `S ∈ U` the image of a `W`-generic
+filter on `Col(ω, <l)`. The sets of `U` that belong to `W[S ↾ α]` are given by
+`InExt e (S ∩ e (colP α))`.
 
 * `chkEmb_leC_omega`: the generic extension by `Col(ω, <β)` makes the ordinals below `β` countable.
 * `HCExt e x y`: the set `y` is hereditarily countable in `W[x]`.
-* `HCExt.mem_Vs`: if `x` is generic for a poset in `V_l`, then the hereditarily countable sets of `W[x]`
-  belong to `V_l`.
-* `exists_hcExt`: a set in `V_l ∩ W[S ↾ α]`, `α < l`, is hereditarily countable in `W[S ↾ β]` for some
-  `β < l`.
+* `HCExt.mem_Vs`: if `x` is generic for a poset in `V_l`, then the hereditarily countable sets of
+  `W[x]` belong to `V_l`.
+* `exists_hcExt`: a set in `V_l ∩ W[S ↾ α]`, `α < l`, is hereditarily countable in `W[S ↾ β]` for
+  some `β < l`.
 -/
 
 @[expose] public section
@@ -99,8 +100,8 @@ theorem IsBeth.sizeLt_Vs (hb : IsBeth l) (hα : α ∈ l) : SizeLt (Vs α) l := 
   refine (hκ.1.mem_or_subset hb.1.1).elim (fun h => ⟨κ, h, h1⟩) fun h => ?_
   exact (hb.2.2 _ (Vs_mem_Vs hb.1 hα) ((leC_of_subset h).trans h2)).elim
 
-/-- An infinite cardinal `l > ω` such that `V_α` has size less than `l` for all `α < l` is a beth fixed
-point. -/
+/-- An infinite cardinal `l > ω` such that `V_α` has size less than `l` for all `α < l` is a beth
+fixed point. -/
 theorem isBeth_of_sizeLt (hl : IsCard l) (hω : omega ∈ l) (h : ∀ α, α ∈ l → SizeLt (Vs α) l) :
     IsBeth l := by
   have hlO := hl.1
@@ -148,8 +149,8 @@ variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] {e : E
 /-- The set `y` of `U` is hereditarily countable in the extension `W[x]`. -/
 def HCExt (e : EndEmb W U) (x y : U) : Prop := InExt e x y ∧ ∃ f, InExt e x f ∧ IsInj f (tc y) omega
 
-/-- Hereditary countability in `W[x]`, for the image `x` of a generic filter `k`, as a property of the
-elements of the generic extension by `k`. -/
+/-- Hereditary countability in `W[x]`, for the image `x` of a generic filter `k`, as a property of
+the elements of the generic extension by `k`. -/
 theorem hcExt_iff (h : IsImg e k x) : HCExt e x y ↔ ∃ b : k.Ext, y = h.emb b ∧ tc b ≼ᶜ omega := by
   constructor
   · rintro ⟨h1, f, h2, h3⟩
@@ -234,8 +235,8 @@ theorem isImg_restrict (hl : IsOrd l) (hα : α ∈ l) (h : IsImg e H S) :
   · rintro ⟨⟨q, hq, rfl⟩, h3⟩; exact ⟨q, (hk q).2 ⟨hq, e.mem_iff.1 h3⟩, rfl⟩
   · rintro ⟨q, hq, rfl⟩; exact ⟨⟨q, ((hk q).1 hq).1, rfl⟩, e.mem_iff.2 ((hk q).1 hq).2⟩
 
-/-- A set in `V_l` that belongs to `W[S ↾ α]` for some `α < l` is hereditarily countable in `W[S ↾ β]`
-for some `β < l`. -/
+/-- A set in `V_l` that belongs to `W[S ↾ α]` for some `α < l` is hereditarily countable in
+`W[S ↾ β]` for some `β < l`. -/
 theorem exists_hcExt (hl : IsBeth l) (h : IsImg e H S) (hα : α ∈ l)
     (hy : InExt e (S ∩ e (colP α)) y) (hyl : y ∈ Vs (e l)) :
     ∃ β, β ∈ l ∧ HCExt e (S ∩ e (colP β)) y := by

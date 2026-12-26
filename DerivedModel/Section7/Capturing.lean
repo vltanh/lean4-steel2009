@@ -5,25 +5,25 @@ public import DerivedModel.Section7.Defs
 /-!
 # Submodels that capture the antichains of all towers at successor Woodin cardinals
 
-The construction in the proof of Sublemma 7.7 of J. R. Steel, *The derived model theorem*. Let `l` be a
-limit of Woodin cardinals and `b` a condition of the countable tower `ℚ_{<l}`.
+The construction in the proof of Sublemma 7.7 of J. R. Steel, *The derived model theorem*. Let `l`
+be a limit of Woodin cardinals and `b` a condition of the countable tower `ℚ_{<l}`.
 
 * `TowerAlg l Λ g c σ u t w d J`: the structure `(V_Λ, ∈, g, c)` has parameters for all the towers
   `ℚ_{<δ}` at Woodin cardinals `δ < l`. In particular `d(δ)` is a bound below `δ` of the Woodin
   cardinals below a successor Woodin cardinal `δ` (`exists_towerAlg`).
-* `TowerAlg.exists_capture_one`: one predense set `A ∈ X` of `ℚ_{<δ}`, `δ ∈ X`, is captured by a larger
-  submodel with the same trace on `V_γ`, for a given `γ ∈ X ∩ δ`.
+* `TowerAlg.exists_capture_one`: one predense set `A ∈ X` of `ℚ_{<δ}`, `δ ∈ X`, is captured by a
+  larger submodel with the same trace on `V_γ`, for a given `γ ∈ X ∩ δ`.
 * `TowerAlg.exists_capture_tower`: all the predense sets of `ℚ_{<δ}` are captured, again without a
   change of the trace on `V_γ`.
 * `Untreated l b X δ`: the submodel `X` does not capture all the predense sets of `ℚ_{<δ}` that it
   contains, where `δ ∈ X` is a successor Woodin cardinal below `l` with `⋃b ∈ V_δ`.
   `Before l b d X Y`: the relation of an earlier member `X` to a later member `Y` of the chain.
-* `exists_captureAll`: a countable elementary submodel of `V_Λ` with a given parameter whose trace on
-  `⋃b` belongs to `b`, and that captures all the predense sets of `ℚ_{<δ}` in it, for every successor
-  Woodin cardinal `δ` in it with `⋃b ∈ V_δ`.
+* `exists_captureAll`: a countable elementary submodel of `V_Λ` with a given parameter whose trace
+  on `⋃b` belongs to `b`, and that captures all the predense sets of `ℚ_{<δ}` in it, for every
+  successor Woodin cardinal `δ` in it with `⋃b ∈ V_δ`.
 
-The submodel is a member of a continuous chain of length `ω₁`. At a successor stage the least tower that
-is not treated yet is treated, and Fodor's lemma shows that no tower is left at some stage.
+The submodel is a member of a continuous chain of length `ω₁`. At a successor stage the least tower
+that is not treated yet is treated, and Fodor's lemma shows that no tower is left at some stage.
 -/
 
 @[expose] public section
@@ -42,10 +42,10 @@ section Alg
 
 variable [IsZFC V] {l Λ g c c₀ σ u t w d J X A δ γ η b : V}
 
-/-- An algebra on `V_Λ` with the parameters for the towers at the Woodin cardinals below `l`: `σ` is the
-successor of the rank, `u` adds a point to a finite set, `t` is the successor on `ω`, `w` is the function
-`α ↦ V_α`, `d` bounds the Woodin cardinals below a successor Woodin cardinal, and `J` chooses a good `κ`
-for a predense set of the tower at `δ` and an ordinal below `δ`. -/
+/-- An algebra on `V_Λ` with the parameters for the towers at the Woodin cardinals below `l`: `σ` is
+the successor of the rank, `u` adds a point to a finite set, `t` is the successor on `ω`, `w` is the
+function `α ↦ V_α`, `d` bounds the Woodin cardinals below a successor Woodin cardinal, and `J`
+chooses a good `κ` for a predense set of the tower at `δ` and an ordinal below `δ`. -/
 structure TowerAlg (l Λ g c σ u t w d J : V) : Prop where
   lim : IsLim Λ
   alg : IsAlg (Vs Λ) g c
@@ -325,20 +325,24 @@ variable [IsZF V] {n : ℕ} {l b d X Y δ δ' ζ : V}
 /-- The successor Woodin cardinals `δ < l` with `⋃b ∈ V_δ`. -/
 def SuccAbove (l b δ : V) : Prop := δ ∈ l ∧ IsWoodin δ ∧ ¬ IsLimWoodin δ ∧ sUnion b ∈ Vs δ
 
-/-- The submodel `X` contains a predense set of the tower at the successor Woodin cardinal `δ ∈ X` that it
-does not capture. -/
+/-- The submodel `X` contains a predense set of the tower at the successor Woodin cardinal `δ ∈ X`
+that it does not capture. -/
 def Untreated (l b X δ : V) : Prop := δ ∈ X ∧ SuccAbove l b δ ∧ ¬ CapturesAll (condQ δ) X
 
 /-- The least untreated successor Woodin cardinal of `X`. -/
 def LeastUntreated (l b X δ : V) : Prop :=
   Untreated l b X δ ∧ ∀ δ', δ' ∈ δ → ¬ Untreated l b X δ'
 
-/-- An ordinal below `δ` that is above the rank of `b` and the Woodin cardinals below `δ`. -/
+/-- An ordinal below `δ` that is above the rank of `b` and the Woodin cardinals below `δ`. The step
+of the chain that treats `δ` keeps the trace on `V_{lev(δ)}`: then the trace on `⋃b` is the same,
+and no new predense set of a tower at a smaller Woodin cardinal appears. The supremum of the Woodin
+cardinals below `δ`, which is the level of the paper, is not enough for either (see `sublemma7_7`).
+-/
 noncomputable def lev (b d δ : V) : V := app d δ ∪ succ (rk b)
 
-/-- The relation of an earlier member `X` to a later member `Y` of the chain: if `δ` is the least untreated
-successor Woodin cardinal of `X`, then those of `Y` are larger than `δ`, and `X` and `Y` have the same trace
-on `V_{lev(δ)}`. -/
+/-- The relation of an earlier member `X` to a later member `Y` of the chain: if `δ` is the least
+untreated successor Woodin cardinal of `X`, then those of `Y` are larger than `δ`, and `X` and `Y`
+have the same trace on `V_{lev(δ)}`. -/
 def Before (l b d X Y : V) : Prop := X ⊆ Y ∧ ∀ δ, LeastUntreated l b X δ →
   (∀ δ', Untreated l b Y δ' → δ ∈ δ') ∧ Y ∩ Vs (lev b d δ) = X ∩ Vs (lev b d δ)
 
@@ -365,8 +369,8 @@ theorem LeastUntreated.unique (h : LeastUntreated l b X δ) (h' : LeastUntreated
   (h.1.2.1.isLim.1.trichotomy h'.1.2.1.isLim.1).elim (fun h1 => (h'.2 _ h1 h.1).elim) fun h1 =>
     h1.elim id fun h2 => (h.2 _ h2 h'.1).elim
 
-/-- If `X ⊆ Y` have the same trace on `V_ζ`, `δ < ζ`, and `X` captures all the predense sets of `ℚ_{<δ}`
-in it, then so does `Y`. -/
+/-- If `X ⊆ Y` have the same trace on `V_ζ`, `δ < ζ`, and `X` captures all the predense sets of
+`ℚ_{<δ}` in it, then so does `Y`. -/
 theorem capturesAll_of_trace (hζ : IsOrd ζ) (hδ : IsLim δ) (hδζ : δ ∈ ζ) (hXY : X ⊆ Y)
     (htr : Y ∩ Vs ζ = X ∩ Vs ζ) (h : CapturesAll (condQ δ) X) : CapturesAll (condQ δ) Y := by
   have hmem : ∀ z, z ∈ Vs ζ → (z ∈ Y ↔ z ∈ X) := fun z hz => by
@@ -513,10 +517,12 @@ end TowerAlg
 
 variable [IsZFC V] {l Λ c₀ b : V}
 
-/-- **The chain of length `ω₁`.** Let `l` be a limit of Woodin cardinals and `b ∈ ℚ_{<l}`. There is a
-countable elementary submodel `X` of `V_Λ`, with a given parameter `c₀`, such that `X ∩ ⋃b ∈ b` and `X`
-captures all the predense sets of `ℚ_{<δ}` in it, for every successor Woodin cardinal `δ ∈ X` below `l`
-with `⋃b ∈ V_δ`. The natural numbers and the finite subsets of `X ∩ V_l` belong to `X`. -/
+/-- **The chain of length `ω₁`.** Let `l` be a limit of Woodin cardinals and `b ∈ ℚ_{<l}`. There is
+a countable elementary submodel `X` of `V_Λ`, with a given parameter `c₀`, such that `X ∩ ⋃b ∈ b`
+and `X` captures all the predense sets of `ℚ_{<δ}` in it, for every successor Woodin cardinal
+`δ ∈ X` below `l` with `⋃b ∈ V_δ`. The natural numbers and the finite subsets of `X ∩ V_l` belong to
+`X`. The paper takes a submodel of `V_{l+ω}`. The other differences from the paper are described at
+`sublemma7_7`. -/
 theorem exists_captureAll (hl : IsLimWoodin l) (hb : b ∈ condQ l) (hΛ : IsLim Λ) (hlΛ : l ∈ Λ)
     (hc : c₀ ∈ Vs Λ) : ∃ g c X, IsAlg (Vs Λ) g c ∧ IsElem (Vs Λ) g c X ∧ c₀ ∈ X ∧ omega ⊆ X ∧
       fins (X ∩ Vs l) ⊆ X ∧ X ≼ᶜ omega ∧ X ∩ sUnion b ∈ b ∧
@@ -680,9 +686,10 @@ theorem exists_captureAll (hl : IsLimWoodin l) (hb : b ∈ condQ l) (hΛ : IsLim
   exact mem_irrefl α ((hμ.isOrd.mem hαω).trans
     ((mem_bigU (by prove_def)).2 ⟨α, h1, mem_succ.2 (.inr rfl)⟩) h2)
 
-/-- **Capturing in `V_l`.** Every function on the finite subsets of `V_l` has a countable closure point
-that contains a given element of `V_l`, whose trace on `⋃b` belongs to `b`, and that captures all the
-predense sets of `ℚ_{<δ}` in it, for every successor Woodin cardinal `δ` in it with `⋃b ∈ V_δ`. -/
+/-- **Capturing in `V_l`.** Every function on the finite subsets of `V_l` has a countable closure
+point that contains a given element of `V_l`, whose trace on `⋃b` belongs to `b`, and that captures
+all the predense sets of `ℚ_{<δ}` in it, for every successor Woodin cardinal `δ` in it with
+`⋃b ∈ V_δ`. -/
 theorem exists_closed_captureAll (hl : IsLimWoodin l) (hb : b ∈ condQ l) {E z : V}
     (hE : IsFunc E (fins (Vs l)) (fins (Vs l))) (hz : z ∈ Vs l) :
     ∃ X, X ⊆ Vs l ∧ X ≼ᶜ omega ∧ ClosedUnder E X ∧ z ∈ X ∧ X ∩ sUnion b ∈ b ∧

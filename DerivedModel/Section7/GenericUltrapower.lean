@@ -11,13 +11,13 @@ Lemma 7.5, Lemma 7.6 and Sublemma 7.7 of J. R. Steel, *The derived model theorem
 
 * `NExt N g`: the extension `N[g]` of a transitive set `N`, for a set `g`: the values at `g` of the
   names in `N`.
-* `IsHCstar N l g X`: the set `X` is `HC*_g`, the set of the hereditarily countable sets of the models
-  `N[g ↾ α]`, `α < l`.
+* `IsHCstar N l g X`: the set `X` is `HC*_g`, the set of the hereditarily countable sets of the
+  models `N[g ↾ α]`, `α < l`.
 * `CapturesA X A`: the set `X` captures the set `A` of conditions of a stationary tower.
 * `IsSuccWoodin δ`: `δ` is a Woodin cardinal that is not a limit of Woodin cardinals.
-* `IsHCstar.two`, `exists_isHCstar`: the two directions of Lemma 7.5. They are proved for a countable
-  model `V` with the external generic filters over `N`, and pass to every `V` through a countable
-  elementary submodel.
+* `IsHCstar.two`, `exists_isHCstar`: the two directions of Lemma 7.5. They are proved for a
+  countable model `V` with the external generic filters over `N`, and pass to every `V` through a
+  countable elementary submodel.
 -/
 
 @[expose] public section
@@ -92,8 +92,8 @@ section Matching
 
 variable {N X l g : V}
 
-/-- A cardinal `l > ω` of the transitive set `N` with `|V_α| < l` in `N` for all `α < l` is a beth fixed
-point of `N`. -/
+/-- A cardinal `l > ω` of the transitive set `N` with `|V_α| < l` in `N` for all `α < l` is a beth
+fixed point of `N`. -/
 theorem isBeth_setSub (hN : IsTrans N) (hZ : IsZFC (setSub N)) (hl : l ∈ N)
     (hlc : IsCard (V := setSub N) ⟨l, hl⟩) (hls : ∀ α : setSub N, (α : V) ∈ l →
       ∃ β : setSub N, (β : V) ∈ l ∧ Vs α ≼ᶜ β) (hω : omega ∈ l) :
@@ -173,14 +173,13 @@ theorem IsHCstar.two (hN : IsTrans N) (hZ : IsZFC (setSub N)) (hl : l ∈ N)
     (by prove_up) (Sub.inc M) ![N', l', X']).2
       (isHCstar_two_aux h1.1 hZ' hl' hb h1.2.1 h1.2.2)
 
-/-- **Lemma 7.5, from (2) to (1)**. There is a chain of `N`-generic filters in `X` such that `X` consists
-of the elements of `V_l` in the extensions by these filters, and `g` is the symmetric collapse of the
-chain.
+/-- **Lemma 7.5, from (2) to (1)**. If a countable set `X ⊆ V_l` is closed under pairs, contains `∅`
+and satisfies (2), then `X = HC*_g` for some `N`-generic `g` on `Col(ω, <l)`.
 
-Departure from the paper: the paper absorbs the `n`-th element `y` of `X` in the collapse because `y`,
-being generic over `N`, is generic over `N[g ↾ α]`. This does not follow, since two sets that are generic
-over `N` need not belong to one generic extension of `N`. The closure of `X` under pairs replaces this
-step: the pair of `y` and the last filter of the chain belongs to an extension by a filter in `X`. -/
+Proof. The elements of `X` are listed, and a chain of `N`-generic filters in `X` is chosen such that
+the extension by each filter contains the previous filter and the next element of the list. The
+symmetric collapse of this chain (`IsChain.exists_collapse`) is `g`. The departures from the paper
+are listed at `lemma7_5`. -/
 theorem exists_isHCstar (hN : IsTrans N) (hNc : N ≼ᶜ omega) (hZ : IsZFC (setSub N)) (hl : l ∈ N)
     (hlc : IsCard (V := setSub N) ⟨l, hl⟩) (hls : ∀ α : setSub N, (α : V) ∈ l →
       ∃ β : setSub N, (β : V) ∈ l ∧ Vs α ≼ᶜ β) (hω : omega ∈ l) (hX : X ≼ᶜ omega) (hXl : X ⊆ Vs l)
@@ -205,26 +204,49 @@ theorem exists_isHCstar (hN : IsTrans N) (hNc : N ≼ᶜ omega) (hZ : IsZFC (set
 
 end Matching
 
-/-- **Lemma 7.5** (`lem:7.5`). Let `N` be a countable transitive model of ZFC, `l` a cardinal of `N` such that
-`|V_α| < l` in `N` for all `α < l`, and `X ⊆ V_l` a countable set that is closed under pairs. Then
-`X = HC*_g` for some `N`-generic `g` on `Col(ω, <l)` if and only if every `y ∈ X` belongs to `N[h]` for
-some `h ∈ X` that is generic over `N` for a poset in `V_l^N`, with `V_l ∩ N[h] ⊆ X`, and every nonempty
-`y ∈ X` is the range of some `f : ω → y` in `X`.
+/-- **Lemma 7.5** (`lem:7.5`). Let `N` be a countable transitive model of ZFC, `l` a cardinal of `N`
+such that `|V_α| < l` in `N` for all `α < l`, and `X ⊆ V_l` a countable set that is closed under
+pairs. The following are equivalent:
+* (1) `X = HC*_g` for some `N`-generic `g` on `Col(ω, <l)`;
+* (2) every `y ∈ X` belongs to `N[h]` for some `h ∈ X` that is generic over `N` for a poset in
+  `V_l^N`, with `V_l ∩ N[h] ⊆ X`, and every nonempty `y ∈ X` is the range of some `f : ω → y` in
+  `X`.
 
-The paper leaves two conditions implicit: `l` is uncountable in `N` (`Col(ω, <ω)` adds reals, and the
-posets in `V_ω` do not), and `X` is nonempty, here in the form `∅ ∈ X`.
+In the paper the first clause of (2) says that `y` is `<l`-generic over `N` and `V_l ∩ N[y] ⊆ X`. An
+element `y` of `X` need not be a generic filter, so the clause here has a generic `h ∈ X` with
+`y ∈ N[h]`. The two forms are equivalent under the other hypotheses. For `h` as in (2),
+`N[y] ⊆ N[h]`. Conversely, if the elements of `X` satisfy the clause of the paper, then the
+transitive closure of `{y}` belongs to `V_l ∩ N[y] ⊆ X` and has a counting in `X`. This gives a real
+`x ∈ X` with `y ∈ N[x]`, and `N[x] = N[h]` for a filter `h ∈ V_l ∩ N[x] ⊆ X` that is generic for a
+poset in `V_l^N`.
 
-The paper takes a strong limit cardinal `l`. The lemma needs `|V_α| < l` for all `α < l`, because (2)
-speaks of `V_l`. For the strong limit cardinal `l = ℶ_ω` the set `V_{ω+ω}` of `N` belongs to `V_l` and
-has size `l`, so that no poset of size less than `l` makes it countable: (1) does not imply (2), and (2)
-does not imply (1). The limits of Woodin cardinals satisfy the condition.
+The paper leaves two conditions implicit: `l` is uncountable in `N` (`Col(ω, <ω)` adds reals, and
+the posets in `V_ω` do not), and `X` is nonempty, here in the form `∅ ∈ X`.
 
-The paper does not assume that `X` is closed under pairs, nor that `X ⊆ V_l`. Both follow from (1), and
-the implication from (2) to (1) fails without either of them:
-* the union of `HC*_g` and `HC*_h` satisfies (2), also when no generic extension of `N` contains both
-  `g ↾ α` and `h ↾ α`;
-* the set of all `y` that are empty or have a counting in the union of the `N[g ↾ α]` satisfies (2) and
-  contains `{l}`. -/
+The paper takes a strong limit cardinal `l`. The lemma needs `|V_α| < l` for all `α < l`, because
+(2) speaks of `V_l`. For the strong limit cardinal `l = ℶ_ω`, (1) does not imply (2). The set
+`V_{ω+ω}` of `N` belongs to `V_l`, so that a nonempty `X` with (2) contains it. It has size `l` in
+`N`, so that no poset of size less than `l` makes it countable, and it does not belong to `HC*_g`.
+The limits of Woodin cardinals satisfy the condition.
+
+The paper does not assume that `X` is closed under pairs, nor that `X ⊆ V_l`. Both follow from (1),
+and the implication from (2) to (1) fails without either of them:
+* if neither of `HC*_g` and `HC*_h` contains the other, then their union satisfies (2) and is not
+  closed under pairs;
+* the set of all `y` that are empty or have a counting in the union of the `N[g ↾ α]` satisfies (2)
+  and contains `{l}`.
+
+Departures from the paper in the proof from (2) to (1):
+* The paper says that the `n`-th element `y` of `X`, which is generic over `N`, is generic over
+  `N[g ↾ α]`, where `g ↾ α` is the part of `g` that is constructed before. This does not follow,
+  since two sets that are generic over `N` need not belong to one generic extension of `N`. The
+  closure of `X` under pairs replaces this step: the pair of `y` and the last filter belongs to the
+  extension by a filter in `X`.
+* The paper constructs the filters `g ↾ α` in `X` by an induction that also meets the dense sets.
+  Here a chain of filters in `X` is built first, and `IsChain.exists_collapse` constructs `g` by an
+  induction along the chain.
+* The generic filters of the library are external and exist over countable models, so the proof
+  takes place in a countable elementary submodel of `V` that contains `N`, `l` and `X`. -/
 theorem lemma7_5 (hN : IsTrans N) (hNc : N ≼ᶜ omega) (hZ : IsZFC (setSub N)) (hl : l ∈ N)
     (hlc : IsCard (V := setSub N) ⟨l, hl⟩) (hls : ∀ α : setSub N, (α : V) ∈ l →
       ∃ β : setSub N, (β : V) ∈ l ∧ Vs α ≼ᶜ β) (hω : omega ∈ l) (hX : X ≼ᶜ omega) (hXl : X ⊆ Vs l)
@@ -237,9 +259,28 @@ theorem lemma7_5 (hN : IsTrans N) (hNc : N ≼ᶜ omega) (hZ : IsZFC (setSub N))
   ⟨fun ⟨_, hg, h⟩ => (IsHCstar.two hN hZ hl hlc hls hω hg h).2, fun ⟨h1, h2⟩ =>
     exists_isHCstar hN hNc hZ hl hlc hls hω hX hXl h0 hp h1 h2⟩
 
-/-- **Sublemma 7.7** (`lem:7.7`). Let `l` be a limit of Woodin cardinals and `b ∈ ℚ_{<l}`. There are stationarily
-many countable `X ⊆ V_l` with `X ∩ ⋃b ∈ b` that capture every maximal antichain `A ∈ X` of `ℚ_{<δ}`,
-for every successor Woodin cardinal `δ ∈ X` with `⋃b ∈ V_δ`. -/
+/-- **Sublemma 7.7** (`lem:7.7`). Let `l` be a limit of Woodin cardinals and `b ∈ ℚ_{<l}`. There are
+stationarily many countable `X ⊆ V_l` with `X ∩ ⋃b ∈ b` that capture every maximal antichain `A ∈ X`
+of `ℚ_{<δ}`, for every successor Woodin cardinal `δ ∈ X` with `⋃b ∈ V_δ`.
+
+Departure from the paper: in the step of the chain that treats `δ`, the paper keeps the trace of the
+submodel on `V_γ`, where `γ` is the supremum of the Woodin cardinals below `δ`. This level is too
+small, for two reasons:
+* If `γ` is less than the rank of `⋃b`, for instance if `δ` is the least Woodin cardinal and `⋃b` is
+  not empty, then the trace on `⋃b` can change.
+* If there is a largest Woodin cardinal `η < δ`, then `γ = η`. A maximal antichain of `ℚ_{<η}` is a
+  subset of `V_η` and need not belong to `V_η`, so that the larger submodel can contain new ones,
+  which are not captured although `η` has been treated.
+
+The level here is larger than the rank of `b` and than every Woodin cardinal below `δ` (`lev`).
+
+The rest of the argument is carried out as follows. The submodels capture predense sets, and maximal
+antichains are predense. They are elementary submodels of an algebra on some `V_Λ`, `Λ > l`, that
+has a function witnessing the failure of the sublemma as a parameter. The paper leaves to the reader
+that some countable stage of the chain captures all the antichains in it. Here this is an
+application of Fodor's lemma: at a stage of cofinality `ω`, the least cardinal that is not treated
+belongs to an earlier stage, and these cardinals increase strictly along the chain, while each stage
+is countable. -/
 theorem sublemma7_7 (hl : IsLimWoodin l) (hb : b ∈ condQ l) :
     IsStat (goodHulls l b) ∧ sUnion (goodHulls l b) = Vs l := by
   have hP : DP fun c : Fin 1 → V => c 0 ∩ sUnion b ∈ b ∧ ∀ δ A, δ ∈ c 0 → A ∈ c 0 → IsSuccWoodin δ →
