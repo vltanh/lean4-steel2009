@@ -2,6 +2,7 @@ module
 
 public import DerivedModel.Basic.HCStructure
 public import DerivedModel.Section5.Defs
+public import DerivedModel.Section7.ADPlusSuslin
 public import DerivedModel.Section7.ReflectionCodes
 public import DerivedModel.Section7.ReflectionDefinability
 public import DerivedModel.Section7.ReflectionElementary
@@ -32,10 +33,10 @@ universe u
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l α : V} {G : Generic (levyCol l)}
   {K : Generic (levyCol α)}
 
-/-- The set `B` is `A*`, for a set `A` of reals of `V[G ↾ α]`. The paper (p. 305) defines `A*` as the
-union of the sets `A^{V[G ↾ β]}`, `α < β < l`, where `A^{V[G ↾ β]}` is the projection in `V[G ↾ β]` of
-an `l`-absolutely complemented tree `T ∈ V[G ↾ α]` with `p[T] = A`. Here `A*` is described by the
-tree: `A* = p[T] ∩ ℝ*`. The two descriptions agree by `isStar_union`. -/
+/-- The set `B` is `A*`, for a set `A` of reals of `V[G ↾ α]`. The paper (p. 305) defines `A*` as
+the union of the sets `A^{V[G ↾ β]}`, `α < β < l`, where `A^{V[G ↾ β]}` is the projection in
+`V[G ↾ β]` of an `l`-absolutely complemented tree `T ∈ V[G ↾ α]` with `p[T] = A`. Here `A*` is
+described by the tree: `A* = p[T] ∩ ℝ*`. The two descriptions agree by `isStar_union`. -/
 def IsStar (h : IsRestr G K) (A : K.Ext) (B : G.Ext) : Prop :=
   ∃ Y T, IsAbsCompl (K.chkEmb l) omega Y T ∧ A = proj T Y ∧ B = proj (h.emb T) (h.emb Y) ∩ Rstar G
 
@@ -105,8 +106,8 @@ theorem exists_hc_derivedM (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G 
   obtain ⟨y, hy, hy'⟩ := HCode.exists_eq (InL.emb (opair (Rstar G) (Homstar G))) h1
   exact ⟨⟨y, hy'.isHC⟩, hy⟩
 
-/-- Every hereditarily countable set of the derived model belongs to some `V[G ↾ α]`, `α < l`, and is
-hereditarily countable there. -/
+/-- Every hereditarily countable set of the derived model belongs to some `V[G ↾ α]`, `α < l`, and
+is hereditarily countable there. -/
 theorem exists_hc_ext (hl : IsLimWoodin l) (y : HC (DerivedM G)) :
     ∃ α, α ∈ l ∧ ∃ (K : Generic (levyCol α)) (h : IsRestr G K) (x : HC K.Ext),
       (y.1 : G.Ext) = h.emb x.1 := by
@@ -140,8 +141,8 @@ theorem derivedM_theory_independent (hl : IsLimWoodin l) (G H : Generic (levyCol
   rw [h1, h1]
   exact generic_iff hl.1 G H hU ∅ ∅
 
-/-- **The union of the elementary chain.** For `l`-absolutely complemented trees `T_i` of `V[G ↾ α]`,
-the structure `(HC, ∈, p[T_i])` of `V[G ↾ α]` is an elementary substructure of
+/-- **The union of the elementary chain.** For `l`-absolutely complemented trees `T_i` of
+`V[G ↾ α]`, the structure `(HC, ∈, p[T_i])` of `V[G ↾ α]` is an elementary substructure of
 `(HC*, ∈, p[T_i] ∩ ℝ*)`. The proof is by induction on the formula, for all `α < l` at the same time:
 the structures of the models `V[G ↾ β]` form an elementary chain (`hcSat_step`), and `HC*` is their
 union. -/
@@ -217,10 +218,18 @@ theorem lemma7_3 (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A : K.
 
 /-- **`AD⁺` from Suslin sets in a larger model** (`text:adplus-suslin`). Let `W ⊆ N` be models of ZF
 with the same reals, `N` a model of AD. If every set of reals of `W` is Suslin in `N`, then `W`
-satisfies `AD⁺`. The two models need not have the same ordinals. -/
+satisfies `AD⁺`. The two models need not have the same ordinals. The paper states this without
+proof. The clauses of `AD⁺` are proved in `Section7/ADPlusSuslin.lean`, without dependent choice for
+the reals of `N`. -/
 theorem adPlus_of_suslin {W N : Type u} [L.Structure W] [L.Structure N] [IsZF W] [IsZF N]
     (e : EndEmb W N) (hR : e (Rl W) = Rl N) (hN : AD N)
-    (h : ∀ A : W, A ⊆ Rl W → IsSuslin (e A)) : ADPlus W := by
-  sorry
+    (h : ∀ A : W, A ⊆ Rl W → IsSuslin (e A)) : ADPlus W where
+  ad := e.ad (fun x hx => by
+    rw [← hR] at hx
+    obtain ⟨y, -, rfl⟩ := e.mem_map.1 hx
+    exact ⟨y, rfl⟩) hN
+  dc := dcon_of_suslin hR h
+  ordDet := ordDet_of_suslin hR hN h
+  infBorel _ hA := infBorel_of_suslin hR hN h hA
 
 end DerivedModel

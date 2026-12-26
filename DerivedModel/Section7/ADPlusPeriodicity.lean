@@ -330,7 +330,8 @@ open Classical in
 open Classical in
 /-- The second board of the comparison game at the position `t`: here the opponent moves at the places in `E`, and he
 chooses the first move after `t`. -/
-noncomputable def bdY (E t s f : V) : V := lam omega fun k => if k ∈ dom t then app t k else if k = dom t then app s k else
+noncomputable def bdY (E t s f : V) : V := lam omega fun k =>
+  if k ∈ dom t then app t k else if k = dom t then app s k else
   if k ∈ E then app s k else app f k
 
 open Classical in
@@ -480,7 +481,8 @@ theorem _root_.SetModel.AD.exists_gdM (h : AD V) (hM : M ≼ᶜ omega) (h0 : ∃
     change app (fTl E n a₀ _ _ omega) k = _
     rw [fTl, app_lam (mem_omega_subset (succ_mem_omega hn) k hkn), ite_eq_right fun h => h.2 hkn]
   have hft : ∀ {m k}, m ∈ (omega : V) → k ∈ (omega : V) → app (app (app g m)
-      (fTl E n a₀ (app (lam omega fun i => rst (app B i) k) m) (app (lam omega fun i => rst (app B i) k) (succ m)) k)) k =
+      (fTl E n a₀ (app (lam omega fun i => rst (app B i) k) m)
+        (app (lam omega fun i => rst (app B i) k) (succ m)) k)) k =
         app (app (app g m) (f m)) k := fun {m k} hm hk => by
     have hm' := succ_mem_omega hm
     have hkω := mem_omega_subset hk
@@ -609,9 +611,9 @@ theorem exists_isRow (hσ : IsFunc σ (FinSeq M) M) (hg : ∀ m, m ∈ (omega : 
       (hp.app_mem hk)
     exact ⟨r, hr, fun h => (hE h).elim, fun _ => ⟨h2, h3⟩⟩
 
-/-- **Canonical winning strategies** (third periodicity). Let `M` be a countable set of ordinals, and let `P` be a payoff
-with norms as in `IsRefNorm`. If the player on `E` wins the game on `M`, then the strategy `stM M E P Φ`, which is
-defined from `M`, wins. -/
+/-- **Canonical winning strategies** (third periodicity). Let `M` be a countable set of ordinals, and let `P` be a
+payoff with norms as in `IsRefNorm`. If the player on `E` wins the game on `M`, then the strategy `stM M E P Φ`
+wins. -/
 theorem _root_.SetModel.AD.wins_stM (h : AD V) (hM : M ≼ᶜ omega) (hκ : IsOrd κ) (hMκ : M ⊆ κ) (hN : IsRefNorm M P Φ)
     (hσ : Wins M σ E P) : Wins M (stM M E P Φ) E P := by
   classical
