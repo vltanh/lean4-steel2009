@@ -37,7 +37,8 @@ variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V} {ℙ : For
 
 /-- **Theorem 6.1 for real formulas** (`thm:6.1`). For a relation `P` that one real formula
 defines, there is a set `E ∈ Hom_{<l}` with `P(E, c)` in `V` if and only if there is one in
-`V[G]`. -/
+`V[G]`. The reals `c` are coded by one real `z`, and Theorem 6.1 is applied to the set `{z}`, whose
+extension is `{z}`. -/
 theorem exists_UR_iff_ext (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {n : ℕ}
     {P : ∀ A : ZModel.{u}, A → (Fin n → A) → Prop} (hP : UR P) {c : Fin n → V} (hc : ∀ i, c i ∈ Rl V) :
     (∃ E, E ∈ HomLt l omega ∧ P ⟨V⟩ E c) ↔
@@ -68,20 +69,8 @@ theorem exists_UR_iff_ext (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Gene
   have hA : ∀ y, y ∈ upair z z ↔ y = z := fun y => by simp
   have hAl := singleton_mem_HomLt hl hz
   obtain ⟨A', hA'⟩ := exists_continues hl hAl G
-  have hA'' : ∀ y, y ∈ A' ↔ y = G.chkEmb z := by
-    obtain ⟨χ, hχ⟩ : UR.{u} fun A E (d : Fin 1 → A) => ∀ y, y ∈ Rl A → (y ∈ E ↔ y = d 0) := by prove_ur
-    have h1 := (IsExtn.of_continues hl hℙ hAl hA').real_iff hl hℙ χ (c := ![z]) fun i => by
-      fin_cases i; exact hz
-    have hz' : G.chkEmb z ∈ Rl G.Ext := G.chkEmb.mem_Rl_iff.2 hz
-    have h2 : χ.Real A' ![G.chkEmb z] := by
-      rw [show (![G.chkEmb z] : Fin 1 → G.Ext) = fun i => G.chkEmb (![z] i) from
-        funext fun i => by fin_cases i; rfl]
-      exact h1.2 ((hχ ⟨V⟩ (upair z z) ![z] fun i => by fin_cases i; exact hz).1 fun y _ => hA y)
-    have h3 := (hχ ⟨G.Ext⟩ A' ![G.chkEmb z] fun i => by fin_cases i; exact hz').2 h2
-    intro y
-    refine ⟨fun hy => (h3 y ?_).1 hy, fun hy => ?_⟩
-    · exact (IsExtn.of_continues hl hℙ hAl hA').subset y hy
-    · subst hy; exact (h3 _ hz').2 rfl
+  have hA'' : ∀ y, y ∈ A' ↔ y = G.chkEmb z := fun y => by
+    rw [(IsExtn.of_continues hl hℙ hAl hA').unique (.singleton hl hℙ G hz) hl]; simp
   have h1 := sigHom_iff_ext hl hAl hℙ G hA' Φ
   refine Iff.trans ?_ (h1.trans ?_)
   · exact exists_congr fun E => and_congr_right fun _ => (key hz hA).symm

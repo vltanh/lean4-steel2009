@@ -135,10 +135,13 @@ of `V[J]` is an initial segment of `j(Hom_{<l})` in the Wadge order.
 
 By Theorem 3.7, `Hom_{<l} = Hom_γ` in `V` for some `γ < l`, so that `j(Hom_{<l}) = Hom_{j(γ)}` in
 `M`. A set of `Hom_{<l}` of `V[J]` is `κ`-homogeneous for a Woodin cardinal `κ < l` above `γ` and
-`δ`, and thus `j(κ)`-homogeneous in `M`. It is an initial segment because `Hom_{<l}` of `V[J]` is
-closed under continuous preimages. In the Wadge order `WLe` a set may also be a continuous preimage
-of the complement of the other set, so that closure under complements is needed as well: `l`
-remains a limit of Woodin cardinals in `V[J]`, and Corollary 3.4 applies there. -/
+`δ`, and thus `j(κ)`-homogeneous in `M`. Theorem 3.7 is needed because `j` may be discontinuous at
+`l`, and then the cardinals `j(κ)` for `κ < l` are bounded below `j(l)`.
+
+It is an initial segment because `Hom_{<l}` of `V[J]` is closed under continuous preimages. In the
+Wadge order `WLe` a set may also be a continuous preimage of the complement of the other set, so
+that closure under complements is needed as well: `l` remains a limit of Woodin cardinals in `V[J]`,
+and Corollary 3.4 applies there. -/
 theorem corollary5_6_2 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π)
     (hlim : IsLimWoodin l) (hδl : δ ∈ l) :
     HomLt (J.chkEmb l) omega ⊆ towJ J π (HomLt l omega) ∧
