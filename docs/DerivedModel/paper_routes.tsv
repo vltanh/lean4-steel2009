@@ -62,6 +62,7 @@ text:3.6-parameters	text	1	thm:3.6
 thm:3.7	theorem	1	cor:3.4,thm:2.7
 # Section 4
 thm:4.1	theorem	1	text:disjointness
+rem:4.2	remark	1	
 rem:4.3	remark	0	
 # The equality of the two classes is the summary at the start of Section 3.
 text:hom-eq-ub	text	1	cor:2.21,thm:4.1,thm:3.1
