@@ -84,6 +84,24 @@ theorem scs_of_isHomog (h : AD W) (hdc : DCon (Rl W)) {θ κ ν : W} (hθ : IsTh
       exact ⟨hxR, fun h3 => (mem_SS_flipS hF hν hβs hb h hxR).1 h3 hx⟩
     · exact fun ⟨hxR, h3⟩ => by_contra fun h4 => h3 ((mem_SS_flipS hF hν hβs hb h hxR).2 h4)
 
+/-- **The scale property of `Σ²₁(A)` for a set that defines a homogeneity system of its own**
+(`lem:8.2-coded`). Assume `AD⁺` and the reflection hypothesis, and let `A` be Suslin and co-Suslin.
+Suppose that some set `B` of reals codes `A` as in `IsStgCode A A B`: in every model `L(F, ℝ)` that
+contains `B`, the set `A` can be used in the induction of Lemma 8.8 with `A` as the only parameter.
+This holds, for example, if `A = S_ν` in these models for a homogeneity system `ν` with a support
+below `Θ` that is ordinal definable from `A` there. Then `Σ²₁(A)` has the scale property.
+
+This is conclusion (1) of Lemma 8.2 as it is printed, for these sets `A`. For a general Suslin and
+co-Suslin set `A` the hypothesis can fail, because a homogeneity system for `A` need not be ordinal
+definable from `A`. The form `lemma8_2_relative` takes the system as a parameter. -/
+theorem lemma8_2_coded (h : ADPlus W) (hr : SCSReflection W) {A B : W} (hA : SCS A)
+    (hc : IsStgCode A A B) : ScaleProperty A := by
+  refine scaleProperty_of_bounded_trees h.ad h.dc hA.subset fun φ x hx ⟨C, hC, h1⟩ => ?_
+  obtain ⟨D, hD, h2⟩ := hr.at_real φ hA hC hx h1
+  obtain ⟨G, δ, T, F, hG, hδ, hT, hTo, hF, hxT, h3, -⟩ :=
+    exists_innerTree h.ad h.dc hc φ hD hx h2
+  exact ⟨δ, T, G, F, hδ, hT, hxT, hG, hTo, hF, h3⟩
+
 /-- **Lemma 8.2** (`lem:8.2`) (Woodin). Assume `AD⁺` and the reflection hypothesis. The pointclass `Σ²₁` has the
 scale property, and every nonempty `Σ²₁` collection of sets of reals has a `Δ²₁` member.
 
@@ -104,16 +122,13 @@ theorem lemma8_2 (h : ADPlus W) (hr : SCSReflection W) : ScaleProperty (∅ : W)
     ∀ S : W → Prop, Sigma21Coll ∅ S → (∃ B, S B) → ∃ B, S B ∧ IsDelta21 ∅ B := by
   have h0 : SCS (∅ : W) := isOpenR_empty.scs
   have hc := isStgCode_empty h.ad h.dc
-  refine ⟨scaleProperty_of_bounded_trees h.ad h.dc h0.subset fun φ x hx ⟨C, hC, h1⟩ => ?_, fun S hS ⟨B, hB⟩ => ?_⟩
-  · obtain ⟨D, hD, h2⟩ := hr.at_real φ h0 hC hx h1
-    obtain ⟨G, δ, T, F, hG, hδ, hT, hTo, hF, hxT, h3, -⟩ := exists_innerTree h.ad h.dc hc φ hD hx h2
-    exact ⟨δ, T, G, F, hδ, hT, hxT, hG, hTo, hF, h3⟩
-  · obtain ⟨φ, hφ⟩ := hS
-    obtain ⟨hBR, C, hC, h1⟩ := (hφ B).1 hB
-    obtain ⟨G, D, hG, hD, hDo, h2⟩ := exists_odIn_pair h hr h0 hc φ hBR hC h1
-    obtain ⟨ψ, hψ⟩ := exists_real_pair.{u} φ
-    obtain ⟨E, hE, h3, h4⟩ := hDo.exists_isDelta21 h.ad h.dc hG hD ((hψ ⟨W⟩ D hD).2 h2)
-    exact exists_isDelta21_of_pair hφ h4 ((hψ ⟨W⟩ E hE).1 h3)
+  refine ⟨lemma8_2_coded h hr h0 hc, fun S hS ⟨B, hB⟩ => ?_⟩
+  obtain ⟨φ, hφ⟩ := hS
+  obtain ⟨hBR, C, hC, h1⟩ := (hφ B).1 hB
+  obtain ⟨G, D, hG, hD, hDo, h2⟩ := exists_odIn_pair h hr h0 hc φ hBR hC h1
+  obtain ⟨ψ, hψ⟩ := exists_real_pair.{u} φ
+  obtain ⟨E, hE, h3, h4⟩ := hDo.exists_isDelta21 h.ad h.dc hG hD ((hψ ⟨W⟩ D hD).2 h2)
+  exact exists_isDelta21_of_pair hφ h4 ((hψ ⟨W⟩ E hE).1 h3)
 
 /-- **Lemma 8.2 for `Σ²₁(A)`** (`lem:8.2-relative`). Assume `AD⁺` and the reflection hypothesis, and let `A = S_ν`
 for a homogeneity system `ν` with support `κ < Θ`. Every `Σ²₁(A)` set of reals is the projection of a tree on

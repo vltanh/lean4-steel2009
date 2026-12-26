@@ -13,11 +13,13 @@ with `P μ x`, and that `E` can be chosen ordinal definable from `p` if `Y` is o
 * `StgF.base`: the given set `S_μ`. `StgF.full`: the set of all reals.
 * `StgF.not`: the complement, by the function `F` of Lemma 8.7. One `β` serves for all `μ`, because the
   values of the systems `E(μ)` form a set of size less than `Θ`.
-* `StgF.all`: the quantifier over the reals. For a closed relation `R`, the set of the `x` such that `P μ y` holds
-  for all `y` with `R(x, y)`. The operator `nex` gives a system for `{x : there is no y ∈ S_ν with R(x, y)}`, and it is
-  applied to the systems `ν` for the complement of the set for `P`. This is the construction of the paper:
-  there the measure `μ_s` concentrates on the sequences of ordinals that descend along the measures
-  `F(π(μ))_t`, for the sequences `t` with a code below the length of `s`.
+* `StgF.nex`: the step for the quantifier over the reals. For a closed relation `R` it gives the set
+  of the reals `x` for which there is no real `y` with `P μ y` and `R(x, y)`. The operator `nex` of
+  the library defines the system for this set from the system for `P`. For a formula `∀ y ψ` the
+  step is applied to the complement of the set for `ψ`, which `StgF.not` gives (the case `all` of
+  `StgF.real`). This is the construction of the paper: there the measure `μ_s` concentrates on the
+  sequences of ordinals that descend along the measures `F(π(μ))_t`, for the sequences `t` with a
+  code below the length of `s`.
 * `StgF.glue`: two systems side by side, for conjunctions.
 * `StgF.const`: a fixed set that is given by a homogeneity system.
 * `StgF.real`: the induction on the real formula, for a set of reals that is itself given by a stage.

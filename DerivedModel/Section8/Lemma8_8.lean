@@ -144,9 +144,13 @@ Departures from the paper.
 * The induction runs over systems on `ω`, and the free variables of `φ` are the first sections of one real. The
   passage from `x` to the `n`-tuple of its sections is a last step. So one closed relation, the equality of
   the first sections, serves for the quantifier.
-* The atomic formulas of `RF` other than `x_i ∈ E` define closed relations. The system for such a formula
-  is given by the operator `nex` for the closed relation and by a negation, instead of a homogeneous tree
-  for a recursive set.
+* The atomic formulas of `RF` other than `x_i ∈ E` define closed relations. The function for such a
+  formula is constant, as in the paper for a recursive relation. Its value, a system for the closed
+  relation, is given by the operator `nex` and a negation, instead of a homogeneous tree for a
+  recursive set.
+* For the atomic formula `x_i ∈ E` the paper perturbs the identity. Here the system comes from the
+  given one by a negation and the operator `nex` for the closed relation "`y` is the section `i` of
+  `x`", so that one operator serves for all formulas.
 * The paper leaves the conjunction to the reader and remarks that it can be subsumed under the quantifier.
   The latter is done here: `ψ ∧ ρ` is a quantifier over a real whose first digit chooses `ψ` or `ρ`.
 * The function `π` is built last, from a function `E` on `H^1_Y` for which each value `E(μ)_s` depends on
