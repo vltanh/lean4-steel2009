@@ -102,7 +102,7 @@ the odd half gives the length and the places in `W` of the indices. -/
 noncomputable def Zv (X x W : V) : V :=
   Fv X (cmp W (hfe (tg (odd (odd x))))) (tg (evn (odd x))) (evn x)
 
-@[defn] protected theorem _root_.SetModel.DP.incS {k : ℕ} {f₁ f₂ f₃ : (Fin k → V) → V} (h₁ : DT f₁)
+@[defn] protected theorem _root_.SetModel.DP.sharpIncS {k : ℕ} {f₁ f₂ f₃ : (Fin k → V) → V} (h₁ : DT f₁)
     (h₂ : DT f₂) (h₃ : DT f₃) : DP fun c => IncS (f₁ c) (f₂ c) (f₃ c) := by
   unfold IncS; prove_def
 
