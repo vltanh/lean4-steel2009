@@ -133,14 +133,15 @@ theorem collapse_j (hα : IsLim α) (hω : omega ∈ α) {u : V} (hu : u ∈ Rl 
   have h1 : RealOf G i (d : G.Ult) (i u) := hd ▸ realOf_j hu
   exact (h.collapse_real he hα hω h1.1).unique h1
 
-/-- **The formula `θ` in the ultrapower.** Suppose that the outer model has a canonical witness `B` for parameters that
-are the images of elements `j(A), j(X), j(q)` of the well-founded part, and that the level of `B` is in the
-well-founded part. Then `u ∈ B` if and only if `θ` holds at `u` in `V`. Since the ultrapower computes the levels up to
-the level of `B` correctly, this holds in `Ult(V, G)`, and `j` is elementary. -/
-theorem theta_iff (hg : ∀ a, a ∈ G.J ↔ a ∈ Pc ∧ i a ∈ g) (hα : IsLim α) (hω : omega ∈ α) {A X q u β : V} {B : E}
+/-- **The canonical witness in the ultrapower.** Suppose that the outer model has a canonical witness `B` for parameters
+that are the images of elements `j(A), j(X), j(q)` of the well-founded part, and that the level of `B` is in the
+well-founded part. Since the ultrapower computes the levels up to the level of `B` correctly, `B` is the image of its
+canonical witness. -/
+theorem exists_canWit_ult (hg : ∀ a, a ∈ G.J ↔ a ∈ Pc ∧ i a ∈ g) (hα : IsLim α) (hω : omega ∈ α) {A X q β : V} {B : E}
     {dR dA dX dq : setSub (Vs (F α))} (hR : (dR : G.Ult) = Rl G.Ult) (hA : (dA : G.Ult) = G.j A)
     (hX : (dX : G.Ult) = G.j X) (hq : (dq : G.Ult) = G.j q) (hβ : β ∈ α) (hL : rk (Lv (e dX) (i β)) ∈ i α)
-    (hB : CanWit φ (e dR) (e dA) (e dX) (e dq) (i β) B) (hu : u ∈ Rl V) : Theta φ A X q u ↔ i u ∈ B := by
+    (hB : CanWit φ (e dR) (e dA) (e dX) (e dq) (i β) B) : ∃ B' : setSub (Vs (F α)), e B' = B ∧
+      CanWit φ (Rl G.Ult) (G.j A) (G.j X) (G.j q) (F β) (B' : G.Ult) := by
   have hαα : α ∈ succ α := mem_succ.2 (.inr rfl)
   have hFl := h.isLim_F hα hαα hα
   have hVt : IsTrans (Vs (F α)) := isTrans_Vs hFl.1
@@ -174,8 +175,27 @@ theorem theta_iff (hg : ∀ a, a ∈ G.J ↔ a ∈ Pc ∧ i a ∈ g) (hα : IsLi
       refine ⟨⟨_, h.lv_mem hg he hα hω hβ hL hc⟩, congrArg (Lv (dX : G.Ult)) h2.symm, ?_⟩
       rw [h.collapse_lv hg he hα hω hβ hL hc rfl, he c (hsα hc) b' h2]
   rw [hR, hA, hX, hq] at h1
+  exact ⟨B', rfl, h1⟩
+
+/-- There is a canonical witness in `V`, since there is one in `Ult(V, G)` and `j` is elementary. -/
+theorem hasWit (hg : ∀ a, a ∈ G.J ↔ a ∈ Pc ∧ i a ∈ g) (hα : IsLim α) (hω : omega ∈ α) {A X q β : V} {B : E}
+    {dR dA dX dq : setSub (Vs (F α))} (hR : (dR : G.Ult) = Rl G.Ult) (hA : (dA : G.Ult) = G.j A)
+    (hX : (dX : G.Ult) = G.j X) (hq : (dq : G.Ult) = G.j q) (hβ : β ∈ α) (hL : rk (Lv (e dX) (i β)) ∈ i α)
+    (hB : CanWit φ (e dR) (e dA) (e dX) (e dq) (i β) B) : HasWit φ (Rl V) A X q := by
+  obtain ⟨B', -, h1⟩ := h.exists_canWit_ult he hg hα hω hR hA hX hq hβ hL hB
+  exact (up_j_iff (P := fun _ c => HasWit φ (Rl _) (c 0) (c 1) (c 2))
+    (.hasWit φ (by prove_up) (.var _) (.var _) (.var _)) G ![A, X, q]).1 ⟨_, _, h1⟩
+
+/-- **The formula `θ` in the ultrapower.** In the situation of `exists_canWit_ult`, a real `u` of `V` belongs to `B` if
+and only if `θ` holds at `u` in `V`: this holds in `Ult(V, G)`, and `j` is elementary. -/
+theorem theta_iff (hg : ∀ a, a ∈ G.J ↔ a ∈ Pc ∧ i a ∈ g) (hα : IsLim α) (hω : omega ∈ α) {A X q u β : V} {B : E}
+    {dR dA dX dq : setSub (Vs (F α))} (hR : (dR : G.Ult) = Rl G.Ult) (hA : (dA : G.Ult) = G.j A)
+    (hX : (dX : G.Ult) = G.j X) (hq : (dq : G.Ult) = G.j q) (hβ : β ∈ α) (hL : rk (Lv (e dX) (i β)) ∈ i α)
+    (hB : CanWit φ (e dR) (e dA) (e dX) (e dq) (i β) B) (hu : u ∈ Rl V) : Theta φ A X q u ↔ i u ∈ B := by
+  obtain ⟨B', rfl, h1⟩ := h.exists_canWit_ult he hg hα hω hR hA hX hq hβ hL hB
+  have hFl := h.isLim_F hα (mem_succ.2 (.inr rfl)) hα
   have hju := (realOf_j (G := G) (i := i) hu).1
-  let d : setSub (Vs (F α)) := ⟨G.j u, hVt _ hRV _ hju⟩
+  let d : setSub (Vs (F α)) := ⟨G.j u, isTrans_Vs hFl.1 _ (h.Rl_mem_Vs hα hω) _ hju⟩
   rw [← h.collapse_j he hα hω hu (d := d) rfl, e.mem_iff, ← SetModel.coe_mem_coe]
   exact (up_j_iff (up_theta φ) G ![A, X, q, u]).symm.trans h1.theta_iff
 
@@ -230,20 +250,21 @@ theorem exists_towerReals (hl : IsLimWoodin l) (H : Generic (levyCol l)) (x : H.
 
 /-- **The claim of Case 1 of Lemma 7.4.** Let `A = p[T]` and `C = p[S]` for `l`-absolutely complemented trees, and let
 `x₀` be a real. Suppose that `V[H]` has a canonical witness `B` for `A*` in the hierarchy over `(C*, ℝ*)`, with the
-parameters `C*` and `x₀`. Then for all reals `u` of `V`, the formula `θ` holds in `V` for `(x₀, A, C)` and `u` if and
-only if `u ∈ B`.
+parameters `C*` and `x₀`. Then `V` has a canonical witness for `A` with the parameters `C` and `x₀`, and for all reals
+`u` of `V`, the formula `θ` holds in `V` for `(x₀, A, C)` and `u` if and only if `u ∈ B`.
 
 The paper states the claim for the models `N[g]`, `g ∈ HC*`; here `V` is this model. The derived models of `N` and `N[g]`
 are compared in `lemma7_4_case1_claim_collapse`. -/
-theorem lemma7_4_case1_claim (hl : IsLimWoodin l) (H : Generic (levyCol l)) {T Y S Z x₀ u : V}
-    (hT : IsAbsCompl l omega Y T) (hS : IsAbsCompl l omega Z S) (hx : x₀ ∈ Rl V) (hu : u ∈ Rl V)
+theorem lemma7_4_case1_claim (hl : IsLimWoodin l) (H : Generic (levyCol l)) {T Y S Z x₀ : V}
+    (hT : IsAbsCompl l omega Y T) (hS : IsAbsCompl l omega Z S) (hx : x₀ ∈ Rl V)
     (hw : HasWit φ (Rstar H) (projM (H.chkEmb T) omega (H.chkEmb Y) ∩ Rstar H)
       (opair (projM (H.chkEmb S) omega (H.chkEmb Z) ∩ Rstar H) (Rstar H))
       (opair (projM (H.chkEmb S) omega (H.chkEmb Z) ∩ Rstar H) (H.chkEmb x₀))) :
-    Theta φ (projM T omega Y) (opair (projM S omega Z) (Rl V)) (opair (projM S omega Z) x₀) u ↔
-      InWit φ (Rstar H) (projM (H.chkEmb T) omega (H.chkEmb Y) ∩ Rstar H)
+    HasWit φ (Rl V) (projM T omega Y) (opair (projM S omega Z) (Rl V)) (opair (projM S omega Z) x₀) ∧ ∀ u, u ∈ Rl V →
+      (Theta φ (projM T omega Y) (opair (projM S omega Z) (Rl V)) (opair (projM S omega Z) x₀) u ↔
+        InWit φ (Rstar H) (projM (H.chkEmb T) omega (H.chkEmb Y) ∩ Rstar H)
         (opair (projM (H.chkEmb S) omega (H.chkEmb Z) ∩ Rstar H) (Rstar H))
-        (opair (projM (H.chkEmb S) omega (H.chkEmb Z) ∩ Rstar H) (H.chkEmb x₀)) (H.chkEmb u) := by
+        (opair (projM (H.chkEmb S) omega (H.chkEmb Z) ∩ Rstar H) (H.chkEmb x₀)) (H.chkEmb u)) := by
   obtain ⟨β, B, hB⟩ := hw
   obtain ⟨ℍ, K, g, G, α, β₀, F, ht, h, hα, hω, hβ₀, rfl, hρ⟩ := exists_towerReals hl H
     (opair (projM (H.chkEmb S) omega (H.chkEmb Z) ∩ Rstar H) (Rstar H)) hB.isOrd
@@ -277,16 +298,19 @@ theorem lemma7_4_case1_claim (hl : IsLimWoodin l) (H : Generic (levyCol l)) {T Y
   have hjR : G.j (Rl V) = Rl G.Ult := (up_j_iff (P := fun _ c => c 0 = Rl _) (by prove_up) G ![Rl V]).2 rfl
   have hjo : ∀ a b : V, G.j (opair a b) = opair (G.j a) (G.j b) := fun a b =>
     (up_j_iff (P := fun _ c => c 0 = opair (c 1) (c 2)) (by prove_up) G ![opair a b, a, b]).2 rfl
-  refine (h.theta_iff he ht.mem_iff hα hω (dR := dR) (dA := dA) (dX := dX) (dq := dq) (B := K.chkEmb B) rfl hA
-    (hX.trans (by rw [hC, hjo, hjR])) (hq.trans (by rw [hC, hjo])) hβ₀ ?_ ?_ hu).trans ?_
-  · rw [hX']
+  have hXA := hX.trans (show opair (dC : G.Ult) (dR : G.Ult) = G.j (opair (projM S omega Z) (Rl V)) by rw [hC, hjo, hjR])
+  have hqA := hq.trans (show opair (dC : G.Ult) (dx : G.Ult) = G.j (opair (projM S omega Z) x₀) by rw [hC, hjo])
+  have hL : rk (Lv (e dX) (K.chkEmb.comp H.chkEmb β₀)) ∈ K.chkEmb.comp H.chkEmb α := by
+    rw [hX']
     change rk (Lv (K.chkEmb _) (K.chkEmb (H.chkEmb β₀))) ∈ K.chkEmb (H.chkEmb α)
     rw [← K.chkEmb.map_Lv, ← K.chkEmb.map_rk]
     exact K.chkEmb.mem_iff.2 hρ
-  · rw [hR', hA', hX', hq']
+  have hB' : CanWit φ (e dR) (e dA) (e dX) (e dq) (K.chkEmb.comp H.chkEmb β₀) (K.chkEmb B) := by
+    rw [hR', hA', hX', hq']
     exact (canWit_iff K.chkEmb).2 hB
-  · refine K.chkEmb.mem_iff.trans ?_
-    exact ⟨fun h1 => ⟨_, _, hB, h1⟩, fun ⟨_, _, h1, h2⟩ => (h1.unique hB).2 ▸ h2⟩
+  refine ⟨h.hasWit he ht.mem_iff hα hω rfl hA hXA hqA hβ₀ hL hB', fun u hu =>
+    (h.theta_iff he ht.mem_iff hα hω rfl hA hXA hqA hβ₀ hL hB' hu).trans (K.chkEmb.mem_iff.trans ?_)⟩
+  exact ⟨fun h1 => ⟨_, _, hB, h1⟩, fun ⟨_, _, h1, h2⟩ => (h1.unique hB).2 ▸ h2⟩
 
 end Claim
 
