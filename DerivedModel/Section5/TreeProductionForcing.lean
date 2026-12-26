@@ -535,11 +535,12 @@ theorem isTrans_sExt (h : SigmaElem n M σ) (hn : 1 ≤ n) (hM : IsTrans M) {ℙ
     fun i => by fin_cases i; exact ha).1
   exact G.mem_sExt.2 ⟨c, hM _ h2 _ (mem_el h1), rfl⟩
 
-/-- **The lift.** Let `σ : M → V` be `Σ_n`-elementary, `ℙ ∈ M` a poset with `σ(ℙ) = ℙ` whose elements
-are fixed by `σ`, and `G` a `V`-generic filter on `ℙ`. The map `a_G ↦ σ(a)_G` from `M[G]` to `V[G]`
+/-- **The lift.** Let `σ : M → V` be `Σ_n`-elementary, `ℙ ∈ M` a poset whose set of conditions and
+whose conditions are fixed by `σ`, such that `σ` preserves its order, and `G` a `V`-generic filter on
+`ℙ`. The map `a_G ↦ σ(a)_G` from `M[G]` to `V[G]`
 preserves `Σ_k` formulas for `k < n`. -/
 theorem lift (h : SigmaElem n M σ) (hM : IsTrans M) {ℙ : ForcingNotion V} (G : Generic ℙ)
-    (hP : ℙ.P ∈ M) (hR : ℙ.R ∈ M) (hσP : app σ ℙ.P = ℙ.P) (hσR : app σ ℙ.R = ℙ.R)
+    (hP : ℙ.P ∈ M) (hR : ℙ.R ∈ M) (hσP : app σ ℙ.P = ℙ.P) (hσR : Le ℙ.P (app σ ℙ.R) = Le ℙ.P ℙ.R)
     (hσp : ∀ p, p ∈ ℙ.P → app σ p = p) {φ : L.BoundedFormula Empty m} (hφ : IsSigmaF k φ)
     (hk : k + 1 ≤ n) {v : Fin m → V} (hv : ∀ i, v i ∈ M) :
     RIn (G.sExt M) φ (fun i => G.val (v i)) ↔
@@ -555,11 +556,11 @@ theorem lift (h : SigmaElem n M σ) (hM : IsTrans M) {ℙ : ForcingNotion V} (G 
     · exact hM _ hP _ hp
   have hσc : ∀ {m : ℕ} {v : Fin m → V} {p : V}, p ∈ ℙ.P →
       (fun i => app σ ((Fin.append ![ℙ.P, ℙ.R, p] v : Fin (3 + m) → V) i)) =
-        Fin.append ![ℙ.P, ℙ.R, p] fun i => app σ (v i) := fun hp => by
+        Fin.append ![ℙ.P, app σ ℙ.R, p] fun i => app σ (v i) := fun hp => by
     refine funext (Fin.addCases (fun i => ?_) fun i => by simp only [Fin.append_right])
     simp only [Fin.append_left]; fin_cases i
     · exact hσP
-    · exact hσR
+    · rfl
     · exact hσp _ hp
   induction hφ with
   | @zero m φ hφ =>
@@ -573,7 +574,7 @@ theorem lift (h : SigmaElem n M σ) (hM : IsTrans M) {ℙ : ForcingNotion V} (G 
           (hc hv (G.mem_P hp))
     rw [hσc (G.mem_P hp)] at h2
     simp only [Fin.append_left, Fin.append_right] at h2
-    exact h2.symm
+    exact h2.symm.trans (hQ.congr (A := ⟨V⟩) hσR)
   | @neg k m φ _ ih =>
     exact not_congr (ih (by omega) hv)
   | @ex k m φ hφ ih =>
@@ -596,20 +597,20 @@ theorem lift (h : SigmaElem n M σ) (hM : IsTrans M) {ℙ : ForcingNotion V} (G 
       rw [snoc_val] at hx
       obtain ⟨(p : V), hp, h2⟩ := (hQ.truth (A := ⟨V⟩) G _).1 hx
       have hp' := G.mem_P hp
-      have hψQ : ∀ (w : Fin m → V) (b : V), Q ⟨V⟩ ℙ.P ℙ.R p (Fin.snoc w b) ↔
-          ψ.Realize Empty.elim (Fin.snoc (Fin.append ![ℙ.P, ℙ.R, p] w) b : Fin (3 + m + 1) → V) :=
-            fun w b => by
+      have hψQ : ∀ (R : V) (w : Fin m → V) (b : V), Q ⟨V⟩ ℙ.P R p (Fin.snoc w b) ↔
+          ψ.Realize Empty.elim (Fin.snoc (Fin.append ![ℙ.P, R, p] w) b : Fin (3 + m + 1) → V) :=
+            fun R w b => by
         refine Iff.trans (iff_of_eq ?_)
-          (h1 ⟨V⟩ (Fin.snoc (Fin.append ![ℙ.P, ℙ.R, p] w) b : Fin (3 + m + 1) → V))
-        have h3 : ∀ j : Fin 3, (Fin.snoc (Fin.append ![ℙ.P, ℙ.R, p] w) b : Fin (3 + m + 1) → V)
-            (Fin.castAdd (m + 1) j) = ![ℙ.P, ℙ.R, p] j := fun j =>
+          (h1 ⟨V⟩ (Fin.snoc (Fin.append ![ℙ.P, R, p] w) b : Fin (3 + m + 1) → V))
+        have h3 : ∀ j : Fin 3, (Fin.snoc (Fin.append ![ℙ.P, R, p] w) b : Fin (3 + m + 1) → V)
+            (Fin.castAdd (m + 1) j) = ![ℙ.P, R, p] j := fun j =>
           (Fin.snoc_castSucc (α := fun _ => V) _ _ (Fin.castAdd m j)).trans (Fin.append_left _ _ j)
-        have h4 : (fun i : Fin (m + 1) => (Fin.snoc (Fin.append ![ℙ.P, ℙ.R, p] w) b :
+        have h4 : (fun i : Fin (m + 1) => (Fin.snoc (Fin.append ![ℙ.P, R, p] w) b :
             Fin (3 + m + 1) → V) (Fin.natAdd 3 i)) = Fin.snoc w b := funext (Fin.lastCases
           ((Fin.snoc_last (α := fun _ => V) _ _).trans (Fin.snoc_last (α := fun _ => V) _ _).symm)
             fun i => ((Fin.snoc_castSucc (α := fun _ => V) _ _ (Fin.natAdd 3 i)).trans
               (Fin.append_right _ _ i)).trans (Fin.snoc_castSucc (α := fun _ => V) _ _ i).symm)
-        change _ = Q ⟨V⟩ ((Fin.snoc (Fin.append ![ℙ.P, ℙ.R, p] w) b : Fin (3 + m + 1) → V)
+        change _ = Q ⟨V⟩ ((Fin.snoc (Fin.append ![ℙ.P, R, p] w) b : Fin (3 + m + 1) → V)
           (Fin.castAdd (m + 1) 0)) _ _ _
         rw [h3 0, h3 1, h3 2, h4]; rfl
       -- a name for a witness in `M`
@@ -618,7 +619,7 @@ theorem lift (h : SigmaElem n M σ) (hM : IsTrans M) {ℙ : ForcingNotion V} (G 
         rw [BoundedFormula.realize_ex]
         refine ⟨a, ?_⟩
         refine (iff_of_eq (congrArg (fun w => ψ.Realize Empty.elim (Fin.snoc w a : Fin (3 + m + 1) → V))
-          (hσc (v := v) hp'))).2 ((hψQ _ _).1 h2)
+          (hσc (v := v) hp'))).2 ((hψQ _ _ _).1 ((hQ.congr (A := ⟨V⟩) hσR).2 h2))
       obtain ⟨b, hb, h4⟩ := rIn_ex.1 ((h.realize hk (.ex hψ) (hc hv hp')).2 h3)
       have h5 := ((h.realize hk hψ (Fin.lastCases (by simpa using hb) fun i => by
         simpa using hc hv hp' i)).1 h4)
@@ -628,11 +629,11 @@ theorem lift (h : SigmaElem n M σ) (hM : IsTrans M) {ℙ : ForcingNotion V} (G 
       refine (iff_of_eq (congrArg (fun w : Fin (m + 1) → V => φ.Realize Empty.elim fun i => G.val (w i))
         (hσs b))).2 ((hQ.truth (A := ⟨V⟩) G _).2 ⟨p, hp, ?_⟩)
       have h6 : (fun i => app σ ((Fin.snoc (Fin.append ![ℙ.P, ℙ.R, p] v) b :
-          Fin (3 + m + 1) → V) i)) = Fin.snoc (Fin.append ![ℙ.P, ℙ.R, p] fun i => app σ (v i))
+          Fin (3 + m + 1) → V) i)) = Fin.snoc (Fin.append ![ℙ.P, app σ ℙ.R, p] fun i => app σ (v i))
             (app σ b) := by
         rw [← hσc (v := v) hp']
         exact funext (Fin.lastCases (by simp) fun i => by simp)
-      exact (hψQ _ _).2 (h6 ▸ h5)
+      exact (hQ.congr (A := ⟨V⟩) hσR).1 ((hψQ _ _ _).2 (h6 ▸ h5))
 
 end SigmaElem
 
