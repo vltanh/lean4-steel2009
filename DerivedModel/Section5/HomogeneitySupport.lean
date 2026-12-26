@@ -22,8 +22,8 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {κ Y Z Z' e e' μ : V}
 
-/-- The image of `μ` under `u ↦ e ∘ u`, and then under `u ↦ e' ∘ u`, is `μ`, if `e'` is a left inverse
-of `e`. -/
+/-- The image of `μ` under `u ↦ e ∘ u`, and then under `u ↦ e' ∘ u`, is `μ`, if `e'` is a left
+inverse of `e`. -/
 theorem cimg_cimg (he : ∀ y, y ∈ Z → app e y ∈ Z') (he' : ∀ y, y ∈ Z' → app e' y ∈ Z)
     (h : ∀ y, y ∈ Z → app e' (app e y) = y) (hμ : IsUltOn (FinSeq Z) μ) :
     cimg Z' Z e' (cimg Z Z' e μ) = μ := by
