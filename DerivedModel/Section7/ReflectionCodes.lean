@@ -15,7 +15,8 @@ collapsing theorem. The relation is given by three reals `z`, `p`, `q`: it is th
 * `exists_hCode`: every hereditarily countable set has a code. `HCode.unique`, `HCode.isHC`.
 * `HCode.map`: codes are preserved by end embeddings.
 * `HCode.exists_eq`: a transitive submodel that contains the code of a set contains the set.
-* `d0_hCode₀`: the relation is given by a `Δ₀` formula with witnesses in the hereditarily countable sets.
+* `d0_hCode₀`: the relation is given by a `Δ₀` formula with witnesses in the hereditarily countable
+  sets.
 -/
 
 @[expose] public section
@@ -28,8 +29,8 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZF V] {z p q u u' f t : V}
 
-/-- The function `f` maps `ω` onto the transitive set `t`, `f(0) = u`, and the reals `z`, `p`, `q` give the
-relation `{(m, n) : f(m) ∈ f(n)}`. -/
+/-- The function `f` maps `ω` onto the transitive set `t`, `f(0) = u`, and the reals `z`, `p`, `q`
+give the relation `{(m, n) : f(m) ∈ f(n)}`. -/
 def HCode₀ (z p q u f t : V) : Prop := IsFunc f omega t ∧ IsTrans t ∧
   (∀ a, a ∈ t → ∃ n, n ∈ (omega : V) ∧ a = app f n) ∧ u = app f ∅ ∧
     ∀ m, m ∈ (omega : V) → ∀ n, n ∈ (omega : V) → (app f m ∈ app f n ↔
@@ -173,7 +174,8 @@ theorem exists_hCode (hu : IsHC u) : ∃ z p q, HCode z p q u := by
       simp only [F, ite_eq_right h] at h1
       exact succ_ne_empty _ h1.symm
 
-/-- **Decoding in a submodel.** A transitive submodel that contains the code of a set contains the set. -/
+/-- **Decoding in a submodel.** A transitive submodel that contains the code of a set contains the
+set. -/
 theorem HCode.exists_eq {B U : Type u} [L.Structure B] [L.Structure U] [IsZF B] [IsZF U]
     (e : EndEmb B U) {z p q : B} {u : U} (h : HCode (e z) (e p) (e q) u) :
     ∃ y, e y = u ∧ HCode z p q y := by

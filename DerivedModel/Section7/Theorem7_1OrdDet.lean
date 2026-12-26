@@ -6,18 +6,18 @@ public import DerivedModel.Section7.Theorem7_1Codes
 /-!
 # Ordinal Determinacy by reflection
 
-The part of the proof of Theorem 7.1 of J. R. Steel, *The derived model theorem*, on Ordinal Determinacy. Let
-`W` be a model of ZF, `AD` and dependent choice for the reals in which the true statements `∃ E ⊆ ℝ, ψ(E)`,
-`ψ` a real formula, are witnessed by Suslin and co-Suslin sets. Then `W` satisfies Ordinal Determinacy
-(`ReflectsGood.ordDet`).
+The part of the proof of Theorem 7.1 of J. R. Steel, *The derived model theorem*, on Ordinal
+Determinacy. Let `W` be a model of ZF, `AD` and dependent choice for the reals in which the true
+statements `∃ E ⊆ ℝ, ψ(E)`, `ψ` a real formula, are witnessed by Suslin and co-Suslin sets. Then `W`
+satisfies Ordinal Determinacy (`ReflectsGood.ordDet`).
 
-A counterexample is a game on an ordinal `l < Θ` with a payoff `f⁻¹(A)`. Elements of `l` are coded by reals
-through a prewellorder of length `l`, plays by reals `z` through their sections `sc z k`, and strategies
-by reals through the Coding Lemma, applied to a prewellorder of the pairs of a position and a move. So
-the statement that a set of reals codes a counterexample has only quantifiers over the reals (`CtrOD`).
-There is no counterexample with a Suslin and co-Suslin set, by the theorem of Moschovakis and Woodin on
-the determinacy of games on ordinals (`AD.isDet_of_scs` of the library). This is the part of
-footnote 11 (`fn:11-ordinal-determinacy`) that concerns Ordinal Determinacy.
+A counterexample is a game on an ordinal `l < Θ` with a payoff `f⁻¹(A)`. Elements of `l` are coded
+by reals through a prewellorder of length `l`, plays by reals `z` through their sections `sc z k`,
+and strategies by reals through the Coding Lemma, applied to a prewellorder of the pairs of a
+position and a move. So the statement that a set of reals codes a counterexample has only
+quantifiers over the reals (`CtrOD`). There is no counterexample with a Suslin and co-Suslin set, by
+the theorem of Moschovakis and Woodin on the determinacy of games on ordinals (`AD.isDet_of_scs` of
+the library). This is the part of footnote 11 that concerns Ordinal Determinacy.
 -/
 
 @[expose] public section
@@ -207,10 +207,11 @@ section
 
 variable {W : Type u} [L.Structure W] [IsZF W]
 
-/-- The set `E` of reals codes a counterexample to Ordinal Determinacy. Its sections are a prewellorder `R`, of
-length `l`, a prewellorder of the codes of pairs of a position and a move, a set `A` of reals, and
-the graph of a continuous function `f` from the plays to the reals. No code of a strategy, relative to the
-second prewellorder, wins the game with the payoff `f⁻¹(A)` for one of the players. -/
+/-- The set `E` of reals codes a counterexample to Ordinal Determinacy. Its sections are a
+prewellorder `R`, of length `l`, a prewellorder of the codes of pairs of a position and a move, a
+set `A` of reals, and the graph of a continuous function `f` from the plays to the reals. No code of
+a strategy, relative to the second prewellorder, wins the game with the payoff `f⁻¹(A)` for one of
+the players. -/
 def CtrOD (E : W) : Prop :=
   IsSPw (tsec 0 E) ∧ IsSPw (tsec 1 E) ∧
   (∀ w, w ∈ Rl W → ∀ w', w' ∈ Rl W → (EqvR (tsec 1 E) w w' ↔ SameP (tsec 0 E) w w')) ∧
@@ -444,8 +445,8 @@ theorem _root_.SetModel.AD.not_ctrOD (hW : AD W) (hD : DCon (Rl W)) {E : W} (hE 
     · exact ((mem_sdiff.1 hkM).2 (dbl_mem_evs hj)).elim
     · exact h12 j hj
 
-/-- **Ordinal Determinacy by reflection.** If real formulas reflect to Suslin and co-Suslin sets, then
-Ordinal Determinacy holds. -/
+/-- **Ordinal Determinacy by reflection.** If real formulas reflect to Suslin and co-Suslin sets,
+then Ordinal Determinacy holds. -/
 theorem _root_.SetModel.ReflectsGood.ordDet (hW : AD W) (hD : DCon (Rl W))
     (hr : ReflectsGood (SCS (V := W))) : OrdDet W := by
   intro θ l f A hθ hl h0 hf hA

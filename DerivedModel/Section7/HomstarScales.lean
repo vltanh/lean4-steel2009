@@ -19,8 +19,8 @@ the structures `(HC, ∈, A)` of these models are elementary substructures of `(
 * `isDet_of_mem_Homstar`, `cDcn_of_mem_Homstar`: determinacy of the sets in `Hom*`, and dependent
   choice for the relations in `Hom*`.
 * `RScl C E`: the set `C` of reals codes a scale on `E`, with quantifiers over the reals.
-* `exists_rScl_of_mem_Homstar`: every set in `Hom*` is a section of a set in `Hom*` that codes a scale
-  on it, by Theorem 5.3.
+* `exists_rScl_of_mem_Homstar`: every set in `Hom*` is a section of a set in `Hom*` that codes a
+  scale on it, by Theorem 5.3.
 -/
 
 @[expose] public section
@@ -37,8 +37,8 @@ section Formulas
 
 variable {k n : ℕ}
 
-/-- The statement that a hereditarily countable set is a real with a property given by a real formula, for one of
-the predicates. -/
+/-- The statement that a hereditarily countable set is a real with a property given by a real
+formula, for one of the predicates. -/
 theorem HP.real₁ (p : Fin k) (ψ : RF 1) (j : Fin n) : HP fun A (E : Fin k → A) (c : Fin n → HC A) =>
     (c j).1 ∈ Rl A ∧ ψ.Real (E p) ![(c j).1] := by
   refine HP.congr (P := fun A E c => ∃ w : HC A, w.1 = omega ∧ IsFunc (c j).1 w.1 w.1 ∧
@@ -56,7 +56,8 @@ theorem HP.real₁ (p : Fin k) (ψ : RF 1) (j : Fin n) : HP fun A (E : Fin k →
     rw [hw] at h2 h3
     exact ⟨mem_Rl.2 h2, (h1 (mem_Rl.2 h2)).1 h3⟩
 
-/-- One formula expresses that the second predicate is the section with the number `i` of the first. -/
+/-- One formula expresses that the second predicate is the section with the number `i` of the
+first. -/
 theorem exists_formula_tsec (i : ℕ) : ∃ φ : (LP 2).BoundedFormula Empty 0,
     ∀ (A : ZModel.{u}) (E : Fin 2 → A), HCSat E φ ![] ↔ ∀ x, x ∈ Rl A → (x ∈ E 1 ↔ x ∈ tsec i (E 0)) := by
   have h0 : UR fun A E (c : Fin 1 → A) => c 0 ∈ tsec i E := by prove_ur
@@ -90,8 +91,8 @@ section Scales
 
 variable {W : Type u} [L.Structure W] [IsZF W]
 
-/-- The set `C` of reals codes a scale on `E`, with quantifiers over the reals: the norms have no descending
-sequence, and sequences of reals are given by the sections of one real. -/
+/-- The set `C` of reals codes a scale on `E`, with quantifiers over the reals: the norms have no
+descending sequence, and sequences of reals are given by the sections of one real. -/
 def RScl (C E : W) : Prop :=
   (∀ m, m ∈ (omega : W) → ∀ a, a ∈ Rl W → ∀ b, b ∈ Rl W → ScLe C m a b → a ∈ E ∧ b ∈ E) ∧
   (∀ m, m ∈ (omega : W) → ∀ a, a ∈ Rl W → ∀ b, b ∈ Rl W → ∀ c, c ∈ Rl W → a ∈ E → b ∈ E → c ∈ E →
@@ -224,8 +225,9 @@ theorem subset_Rl_of_mem_Homstar (hl : IsLimWoodin l) (hA : (A' : G.Ext) ∈ Hom
   rw [h1] at h2
   exact (mem_Rl_derivedM_iff hl.1 G x).2 (mem_inter.1 h2).2
 
-/-- **The transfer of real formulas.** A statement with quantifiers over the reals is true of `A ∈ Hom_{<l}` in
-`V[G ↾ α]` if and only if it is true of `A*` in the derived model. This is Lemma 7.3 for these statements. -/
+/-- **The transfer of real formulas.** A statement with quantifiers over the reals is true of
+`A ∈ Hom_{<l}` in `V[G ↾ α]` if and only if it is true of `A*` in the derived model. This is Lemma
+7.3 for these statements. -/
 theorem UR.isStar_iff {P : ∀ A : ZModel.{u}, A → (Fin n → A) → Prop} (hP : UR P) (hl : IsLimWoodin l) (hα : α ∈ l)
     (h : IsRestr G K) (hA : A ∈ HomLt (K.chkEmb l) omega) (hA' : IsStar h A A') {x : Fin n → K.Ext}
     (hx : ∀ i, x i ∈ Rl K.Ext) {x' : Fin n → DerivedM G} (hx' : ∀ i, (x' i : G.Ext) = h.emb (x i)) :
@@ -277,9 +279,9 @@ theorem IsStar.singleton (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K)
   exact ⟨fun hz => h2 z hz.2 hz.1, fun hz => hz ▸ ⟨h1, h3⟩⟩
 
 /-- **Scales in `Hom*`.** Every set `A' ∈ Hom*` is a section of a set `D' ∈ Hom*` of which another
-section codes a scale on `A'`. The set `A'` is `A*` for some `A ∈ Hom_{<l}` of `V[G ↾ α]`, and `A` has a
-scale in `Hom_{<l}` by Theorem 5.3. The statement that a set of reals codes a scale on `A` has only
-quantifiers over the reals, so it passes to the derived model. -/
+section codes a scale on `A'`. The set `A'` is `A*` for some `A ∈ Hom_{<l}` of `V[G ↾ α]`, and `A`
+has a scale in `Hom_{<l}` by Theorem 5.3. The statement that a set of reals codes a scale on `A` has
+only quantifiers over the reals, so it passes to the derived model. -/
 theorem exists_rScl_of_mem_Homstar (hl : IsLimWoodin l) (hA : (A' : G.Ext) ∈ Homstar G) :
     ∃ D' : DerivedM G, (D' : G.Ext) ∈ Homstar G ∧ tsec 1 D' = A' ∧ RScl (tsec 0 D') (tsec 1 D') := by
   obtain ⟨α, hα, K, h, A, hA₀, h1⟩ := (mem_Homstar_iff_exists_isStar hl _).1 hA

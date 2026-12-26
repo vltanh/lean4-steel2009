@@ -5,18 +5,20 @@ public import DerivedModel.Section7.ADPlusPeriodicity
 /-!
 # Winning strategies on an ordinal from winning strategies on countable subsets
 
-Let `V` be a model of ZF and AD, and let `l` be an ordinal with a map `π` of the reals onto `l`. A game on `l` with
-a payoff that has norms as in `IsRefNorm` is determined, if a function `F` on the reals uniformizes the relation of
-the Coding Lemma for `π` (`IsUnifC l π F`).
+Let `V` be a model of ZF and AD, and let `l` be an ordinal with a map `π` of the reals onto `l`. A
+game on `l` with a payoff that has norms as in `IsRefNorm` is determined, if a function `F` on the
+reals uniformizes the relation of the Coding Lemma for `π` (`IsUnifC l π F`).
 
 * `AD.isDet_of_leC_omega`: the games on a countable set are determined.
-* `DgF F x y`: the real `x` is in the closure of `{y}` under the operations of the degree `Dg` and the
-  function `F`. It is a notion of degree with countably many predecessors (`isDegree_DgF`, `DgF.countable`).
+* `DgF F x y`: the real `x` is in the closure of `{y}` under the operations of the degree `Dg` and
+  the function `F`. It is a notion of degree with countably many predecessors (`isDegree_DgF`,
+  `DgF.countable`).
 * `aS l π F z`: the countable set of the values of `π` at the reals below `z`.
-* `AD.cn_normal`: **normality of the cone measure**. An invariant function `g` with `g z ∈ aS l π F z` on a cone is
-  constant on a cone. By the Coding Lemma one real codes the bases of the cones on which `g` avoids a value.
-* `AD.exists_wins_of_cn`: if a player wins on `aS l π F z` for the `z` of a cone, then the canonical strategies
-  `stM` agree on cones and give a winning strategy on `l`.
+* `AD.cn_normal`: **normality of the cone measure**. An invariant function `g` with
+  `g z ∈ aS l π F z` on a cone is constant on a cone. By the Coding Lemma one real codes the bases
+  of the cones on which `g` avoids a value.
+* `AD.exists_wins_of_cn`: if a player wins on `aS l π F z` for the `z` of a cone, then the canonical
+  strategies `stM` agree on cones and give a winning strategy on `l`.
 * `AD.isDet_of_isRefNorm`: the determinacy of the games on `l`.
 -/
 
@@ -57,7 +59,8 @@ open Classical in
     DT fun c => evT (f c) (g c) := by unfold DerivedModel.evT; prove_def
 
 open Classical in
-/-- The digits of the finite sequence `t` at the places `dbl j + 1`, followed by the constant `a`. -/
+/-- The digits of the finite sequence `t` at the places `dbl j + 1`, followed by the constant
+`a`. -/
 noncomputable def odT (t a : V) : V := lam omega fun j => if succ (dbl j) ∈ dom t then app t (succ (dbl j)) else a
 
 open Classical in
@@ -145,7 +148,8 @@ open Classical in
 @[defn] protected theorem DT.tvF {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
     DT fun c => tvF (f c) (g c) (h c) := by unfold DerivedModel.tvF; prove_def
 
-/-- The real `x` is in the closure of `{y}` under the operations of the degree `Dg` and the function `F`. -/
+/-- The real `x` is in the closure of `{y}` under the operations of the degree `Dg` and the function
+`F`. -/
 def DgF (F x y : V) : Prop := ∃ t, t ∈ (omega : V) ∧ x = tvF F y t
 
 @[defn] protected theorem DP.dgF {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
@@ -242,8 +246,9 @@ end Degree
 
 /-! ### The normal measure -/
 
-/-- The function `F` uniformizes the relation of the Coding Lemma for the map `π` of the reals to `l`: from a real
-`r` and a code `c` it finds a member of the set with the code `c` at the value `app π r`, if there is one. -/
+/-- The function `F` uniformizes the relation of the Coding Lemma for the map `π` of the reals to
+`l`: from a real `r` and a code `c` it finds a member of the set with the code `c` at the value
+`app π r`, if there is one. -/
 def IsUnifC (l π F : V) : Prop := ∀ r c, r ∈ Rl V → c ∈ Rl V → app π r ∈ l →
   (∃ q, q ∈ Uc (fib (Rl V) π (app π r)) (abv (Rl V) π (app π r)) c) →
     app F (jn r c) ∈ Uc (fib (Rl V) π (app π r)) (abv (Rl V) π (app π r)) c
@@ -323,8 +328,8 @@ section Integral
 
 variable {l π F E P Φ : V}
 
-/-- **Integration.** If a player wins the game on `aS l π F z` for the `z` of a cone, then the player wins the game on
-`l`: the canonical strategies agree on cones. -/
+/-- **Integration.** If a player wins the game on `aS l π F z` for the `z` of a cone, then the
+player wins the game on `l`: the canonical strategies agree on cones. -/
 theorem _root_.SetModel.AD.exists_wins_of_cn (h : AD V) (hl : IsOrd l)
     (hs : ∀ ξ, ξ ∈ l → ∃ r, r ∈ Rl V ∧ app π r = ξ) (hF : IsUnifC l π F) (hN : IsRefNorm l P Φ)
     (hw : Cn (DgF F) fun z => ∃ σ, Wins (aS l π F z) σ E P) : ∃ σ, Wins l σ E P := by
@@ -365,8 +370,8 @@ theorem _root_.SetModel.AD.exists_wins_of_cn (h : AD V) (hl : IsOrd l)
   obtain ⟨z, -, h2, h3⟩ := Cn.exists hD (hw'.and hD h1)
   exact h2.2 p (hp.isFn.isFunc fun k hk => (h3 k hk).1) fun k hk hE => (h3 k hk).2 hE
 
-/-- **Determinacy of games on an ordinal** under AD, for a payoff `P` such that `P` and its complement have
-norms as in `IsRefNorm`. -/
+/-- **Determinacy of games on an ordinal** under AD, for a payoff `P` such that `P` and its
+complement have norms as in `IsRefNorm`. -/
 theorem _root_.SetModel.AD.isDet_of_isRefNorm (h : AD V) (hl : IsOrd l) (hπ : IsFunc π (Rl V) l)
     (hs : ∀ ξ, ξ ∈ l → ∃ r, r ∈ Rl V ∧ app π r = ξ) (hF : IsUnifC l π F) (hN : IsRefNorm l P Φ) {Φ' : V}
     (hN' : IsRefNorm l (funcs omega l \ P) Φ') : IsDet l evs P := by

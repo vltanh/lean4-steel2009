@@ -5,13 +5,13 @@ public import DerivedModel.Section7.Defs
 /-!
 # Games on ordinals in a transitive submodel with the same reals
 
-Let `W ⊆ V` be models of ZF with the same reals, `V` a model of AD, and let `l` be an ordinal of `W` that is an
-image of the reals in `W`.
+Let `W ⊆ V` be models of ZF with the same reals, `V` a model of AD, and let `l` be an ordinal of `W`
+that is an image of the reals in `W`.
 
 * `isCtsM_of_submodel`: a continuous function on `l^ω` in `W` is continuous in `V`.
-* `isDet_of_submodel`: if a game on `l` with a payoff `f⁻¹(A)` is determined in `V`, then it is determined in `W`. By
-  the Coding Lemma the plays and the strategies on `l` are the same in both models. The two models need not have
-  the same ordinals.
+* `isDet_of_submodel`: if a game on `l` with a payoff `f⁻¹(A)` is determined in `V`, then it is
+  determined in `W`. By the Coding Lemma the plays and the strategies on `l` are the same in both
+  models. The two models need not have the same ordinals.
 -/
 
 @[expose] public section

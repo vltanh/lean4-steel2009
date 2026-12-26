@@ -6,9 +6,9 @@ public import DerivedModel.Section7.Homstar
 /-!
 # The models `V[G ↾ α]`
 
-Let `l` be a limit of Woodin cardinals and `G` a generic filter on `Col(ω, <l)`. The models `V[G ↾ α]`,
-`α < l`, form an increasing chain, and each of them is a generic extension of the earlier ones by a small
-poset.
+Let `l` be a limit of Woodin cardinals and `G` a generic filter on `Col(ω, <l)`. The models
+`V[G ↾ α]`, `α < l`, form an increasing chain, and each of them is a generic extension of the
+earlier ones by a small poset.
 
 * `sizeLt_colP`, `sizeLt_levyCol`: `Col(ω, <α)` has size less than `l`, for `α < l`.
 * `IsRestr.step`: the embedding of `V[G ↾ α]` in `V[G ↾ β]`, for `α ⊆ β`. It commutes with the
@@ -74,8 +74,8 @@ theorem IsRestr.emb_step (h : IsRestr G K) (h' : IsRestr G K') (hαβ : α ⊆ �
     exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, G.chkEmb.subset_iff.2 (colP_mono hαβ) _ h.2⟩, h.2⟩⟩
   rw [IsRestr.step, IsImg.emb_val, h'.emb.map_ev, h1, h'.emb_chk, h.emb_val]
 
-/-- **The quotient.** The model `V[G ↾ β]` is an extension of `V[G ↾ α]` by a poset of size less than
-`l`. -/
+/-- **The quotient.** The model `V[G ↾ β]` is an extension of `V[G ↾ α]` by a poset of size less
+than `l`. -/
 theorem IsRestr.exists_small (hl : IsLimWoodin l) (hβ : β ∈ l) (h : IsRestr G K) (h' : IsRestr G K')
     (hαβ : α ⊆ β) : ∃ 𝕋 : ForcingNotion K.Ext, SizeLt 𝕋.P (K.chkEmb l) ∧
       ∃ (J : Generic 𝕋) (e : J.Ext ≃[L] K'.Ext), ∀ x, e (J.chkEmb x) = h.step h' hαβ x := by

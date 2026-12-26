@@ -8,10 +8,11 @@ public import DerivedModel.Section7.SymmetricHull
 
 Footnote 7 of J. R. Steel, *The derived model theorem*.
 
-The paper gives the statement as a special case of the sentence that `AD⁺` holds in a model `W` if all
-sets of reals of `W` are Suslin in a model of AD with the same reals. A model of ZFC is not a model of
-AD, so the proof here is another one. A failure of `AD⁺` in `M` is coded by a set in `Hom_{<l}`, and by
-Theorem 2.7, the axiom of choice and the claim in the proof of Theorem 7.1 there are no such sets.
+The paper gives the statement as a special case of the sentence that `AD⁺` holds in a model `W` if
+all sets of reals of `W` are Suslin in a model of AD with the same reals. A model of ZFC is not a
+model of AD, so the proof here is another one. A failure of `AD⁺` in `M` is coded by a set in
+`Hom_{<l}`, and by Theorem 2.7, the axiom of choice and the claim in the proof of Theorem 7.1 there
+are no such sets.
 -/
 
 @[expose] public section
@@ -40,8 +41,9 @@ theorem noCtr_of_mem_HomLt (hl : IsLimWoodin l) {E : V} (hE : E ∈ HomLt l omeg
     fun i => i.elim0).map_iff M.subtype ![E']
   exact (hφ ⟨V⟩ E _ fun i => i.elim0).2 (h3.2 ((hφ ⟨M⟩ E' _ fun i => i.elim0).1 h2))
 
-/-- **Footnote 7** (`fn:7`). Let `M ⊆ V` be a model of ZF with the reals of `V`, and let `l` be a limit of Woodin
-cardinals of `V`. If every set of reals of `M` is in `Hom_{<l}`, then `M` satisfies `AD⁺`. -/
+/-- **Footnote 7** (`fn:7`). Let `M ⊆ V` be a model of ZF with the reals of `V`, and let `l` be a
+limit of Woodin cardinals of `V`. If every set of reals of `M` is in `Hom_{<l}`, then `M` satisfies
+`AD⁺`. -/
 theorem footnote7 {M : Type u} [L.Structure M] [IsZF M] (hl : IsLimWoodin l) (e : EndEmb M V)
     (hR : e (Rl M) = Rl V) (h : ∀ A : M, A ⊆ Rl M → e A ∈ HomLt l omega) : ADPlus M :=
   adPlus_of_noCtr fun E hE => (noCtr_iff_of_emb e hR).1 (noCtr_of_mem_HomLt hl (h E hE))

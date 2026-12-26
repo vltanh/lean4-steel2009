@@ -5,21 +5,22 @@ public import SetModel
 /-!
 # Real formulas for the axioms of `AD⁺`
 
-The proof of Theorem 7.1 of J. R. Steel, *The derived model theorem*, expresses the failure of an axiom of
-`AD⁺` by a statement about a set of reals in which all quantifiers range over the reals. This file has the
-tools for this step, in a model of ZF.
+The proof of Theorem 7.1 of J. R. Steel, *The derived model theorem*, expresses the failure of one
+of the axioms of `AD⁺` by a statement about a set of reals in which all quantifiers range over the
+reals.
+This file has the tools for this step, in a model of ZF.
 
 * `UR.subst₀`: a real formula remains one if the predicate is replaced by a set that a real formula
   defines.
 * `SDet E`: the game with the payoff `E` is determined, with strategies that are coded by reals
   (`isDet_iff_sDet`). `UR.sDet`: this is given by a real formula.
 * `CDcn E`: dependent choice for the relation `jn x y ∈ E` on the reals.
-* `ReflectsGood.ad`, `ReflectsGood.dcon`: if real formulas reflect to a class of determined sets, then `AD`
-  holds, and similarly for dependent choice for relations on the reals.
-* `IsSPw R`: the set `R` of reals codes a strict prewellorder of the reals, `jn x y ∈ R` for `x < y`. It is
-  given by a norm (`IsSPw.exists_isNm`).
-* `Cdd R e p`: the real `p` belongs to the set with the code `e` relative to `R`. By the Coding Lemma every
-  set of reals that is invariant under the equivalence relation of `R` has a code
+* `ReflectsGood.ad`, `ReflectsGood.dcon`: if real formulas reflect to a class of determined sets,
+  then `AD` holds, and similarly for dependent choice for relations on the reals.
+* `IsSPw R`: the set `R` of reals codes a strict prewellorder of the reals, `jn x y ∈ R` for
+  `x < y`. It is given by a norm (`IsSPw.exists_isNm`).
+* `Cdd R e p`: the real `p` belongs to the set with the code `e` relative to `R`. By the Coding
+  Lemma every set of reals that is invariant under the equivalence relation of `R` has a code
   (`AD.exists_cdd`).
 -/
 
@@ -35,7 +36,8 @@ variable {n : ℕ}
 
 /-! ### Substitution of a definable set for the predicate -/
 
-/-- A real formula remains one if the predicate is replaced by the set that a real formula defines. -/
+/-- A real formula remains one if the predicate is replaced by the set that a real formula
+defines. -/
 theorem UR.subst₀ {P : ∀ A : ZModel.{u}, A → (Fin n → A) → Prop} {Q : ∀ A : ZModel.{u}, A → A → Prop}
     (hP : UR P) (hQ : UR fun A E (c : Fin 1 → A) => Q A E (c 0))
     (hd : ∀ (A : ZModel.{u}) (E : A), DP fun d : Fin 1 → A => Q A E (d 0)) :
@@ -149,8 +151,8 @@ theorem follows_iff_flwO {σ s x : W} (h : ∀ m, m ∈ (omega : W) → app s (e
     · exact ((mem_sdiff.1 hme).2 (dbl_mem_evs hk)).elim
     · rw [← h _ hm]; exact h1 k hk
 
-/-- A game on `ω` is determined if and only if one of the players has a winning strategy that is coded by a
-real. -/
+/-- A game on `ω` is determined if and only if one of the players has a winning strategy that is
+coded by a real. -/
 theorem isDet_iff_sDet {E : W} : IsDet omega evs E ↔ SDet E := by
   constructor
   · rintro (⟨σ, hσ, h⟩ | ⟨σ, hσ, h⟩)
@@ -180,8 +182,8 @@ theorem _root_.SetModel.ReflectsGood.exists_of_UR {𝒟 : W → Prop} (hr : Refl
   obtain ⟨E', h2, h3⟩ := hr φ _ hx ⟨E, hE, (h1 ⟨W⟩ E _ hc).1 h⟩
   exact ⟨E', h2, (h1 ⟨W⟩ E' _ hc).2 h3⟩
 
-/-- **`AD` by reflection.** If the statements about sets of reals reflect to a class of determined sets,
-then all sets of reals are determined. -/
+/-- **`AD` by reflection.** If the statements about sets of reals reflect to a class of determined
+sets, then all sets of reals are determined. -/
 theorem _root_.SetModel.ReflectsGood.ad {𝒟 : W → Prop} (hr : ReflectsGood 𝒟) (hd : ∀ E, 𝒟 E → IsDet omega evs E) :
     AD W := fun A hA => by
   by_contra h
@@ -189,8 +191,8 @@ theorem _root_.SetModel.ReflectsGood.ad {𝒟 : W → Prop} (hr : ReflectsGood �
     fun h1 => h (isDet_iff_sDet.2 h1)
   exact h1 (isDet_iff_sDet.1 (hd E hE))
 
-/-- Dependent choice for the relation `jn x y ∈ E` on the reals, where the sequence is given by the sections of
-a real. -/
+/-- Dependent choice for the relation `jn x y ∈ E` on the reals, where the sequence is given by the
+sections of a real. -/
 def CDcn (E : W) : Prop := (∀ x, x ∈ Rl W → ∃ y, y ∈ Rl W ∧ jn x y ∈ E) → ∀ x, x ∈ Rl W →
   ∃ z, z ∈ Rl W ∧ sc z ∅ = x ∧ ∀ k, k ∈ (omega : W) → jn (sc z k) (sc z (succ k)) ∈ E
 
@@ -227,8 +229,8 @@ theorem _root_.SetModel.ReflectsGood.dcon {𝒟 : W → Prop} (hr : ReflectsGood
 
 /-! ### Prewellorders and codes -/
 
-/-- The set `R` of reals codes a strict prewellorder of the reals: `jn x y ∈ R` says that `x` is below
-`y`, and there is no descending sequence. -/
+/-- The set `R` of reals codes a strict prewellorder of the reals: `jn x y ∈ R` says that `x` is
+below `y`, and there is no descending sequence. -/
 structure IsSPw (R : W) : Prop where
   irr : ∀ x, x ∈ Rl W → jn x x ∉ R
   tr : ∀ x y z, x ∈ Rl W → y ∈ Rl W → z ∈ Rl W → jn x y ∈ R → jn y z ∈ R → jn x z ∈ R

@@ -5,11 +5,11 @@ public import DerivedModel.Section7.Theorem7_1Borel
 /-!
 # `AD⁺` as a property of the single sets of reals
 
-The failures of `AD⁺` in a model `W` of ZF are coded by sets of reals, through statements that have only
-quantifiers over the reals (`SDet`, `CDcn`, `CtrOD`, `CtrBo`).
+The failures of `AD⁺` in a model `W` of ZF are coded by sets of reals, through statements that have
+only quantifiers over the reals (`SDet`, `CDcn`, `CtrOD`, `CtrBo`).
 
-* `NoCtr E`: the set `E` of reals does not code a failure of `AD⁺`. `UR.noCtr`: this is expressed by one formula
-  with quantifiers over the reals.
+* `NoCtr E`: the set `E` of reals does not code a failure of `AD⁺`. `UR.noCtr`: this is expressed by
+  one formula with quantifiers over the reals.
 * `adPlus_of_noCtr`: if no set of reals codes a failure, then `AD⁺` holds.
 * `noCtr_iff_of_emb`: the property is the same in two models with the same reals.
 * `ADPlus.noCtr`: in a model of `AD⁺`, a Suslin and co-Suslin set does not code a failure.
@@ -23,9 +23,9 @@ namespace DerivedModel
 
 universe u
 
-/-- The set `E` of reals does not code a failure of `AD⁺`: the game with the payoff `E` is determined,
-dependent choice holds for the relation that `E` codes, and `E` codes neither a counterexample to Ordinal
-Determinacy nor a set of reals that is not `∞`-Borel. -/
+/-- The set `E` of reals does not code a failure of `AD⁺`: the game with the payoff `E` is
+determined, dependent choice holds for the relation that `E` codes, and `E` codes neither a
+counterexample to Ordinal Determinacy nor a set of reals that is not `∞`-Borel. -/
 def NoCtr {W : Type u} [L.Structure W] [IsZF W] (E : W) : Prop :=
   SDet E ∧ CDcn E ∧ ¬ CtrOD E ∧ ¬ CtrBo E
 

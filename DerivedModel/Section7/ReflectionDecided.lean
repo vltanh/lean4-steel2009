@@ -5,17 +5,17 @@ public import DerivedModel.Section7.Homstar
 /-!
 # Relations between names that are decided by conditions
 
-Let `ℙ` be a forcing notion of a model `V` of ZF. A relation `P G c` between generic filters `G` on `ℙ`
-and finite sequences `c` of elements of `V` is *decided by conditions* (`Decided ℙ P`) if there is a
-definable relation `S` of `V` such that for all `G` and `c` the relation `P G c` holds if and only if
-`S c p` for some `p ∈ G`. An example is the truth in `V[G]` of a formula at the values of the names `c`.
-In contrast to formulas over `V[G]`, the class contains the relations that speak about `V` as a subclass
-of `V[G]`.
+Let `ℙ` be a forcing notion of a model `V` of ZF. A relation `P G c` between generic filters `G` on
+`ℙ` and finite sequences `c` of elements of `V` is *decided by conditions* (`Decided ℙ P`) if there
+is a definable relation `S` of `V` such that for all `G` and `c` the relation `P G c` holds if and
+only if `S c p` for some `p ∈ G`. An example is the truth in `V[G]` of a formula at the values of
+the names `c`. In contrast to formulas over `V[G]`, the class contains the relations that speak
+about `V` as a subclass of `V[G]`.
 
 * The class contains the definable relations of `V` (`Decided.dp`), the relation `f c ∈ G`
   (`Decided.mem`) and the truth of formulas and of uniformly definable predicates at values of names
-  (`Decided.realize`, `Decided.up`). It is closed under propositional connectives and under quantifiers
-  over `V`.
+  (`Decided.realize`, `Decided.up`). It is closed under propositional connectives and under
+  quantifiers over `V`.
 * For the Levy collapse, `G.val ρ = ℝ*` and `G.val η = Hom*` are decided by conditions
   (`Decided.eq_Rstar`, `Decided.eq_Homstar`).
 -/

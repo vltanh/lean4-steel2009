@@ -7,14 +7,14 @@ public import DerivedModel.Section6.Absorption
 # Homogeneity of the Levy collapse
 
 Let `s ∈ V` be an involution of `ω` and `α ⊆ l`. The map `swC α s` on `Col(ω, <l)` replaces each
-coordinate `(β, n)` with `β ∉ α` by `(β, s(n))`. It is an automorphism of `Col(ω, <l)` that fixes the
-conditions of `Col(ω, <α)`.
+coordinate `(β, n)` with `β ∉ α` by `(β, s(n))`. It is an automorphism of `Col(ω, <l)` that fixes
+the conditions of `Col(ω, <α)`.
 
 * `swG G`: the generic filter `{p : swC α s p ∈ G}`.
 * `exists_swG_equiv`: `V[swG G]` and `V[G]` are isomorphic over `V`. The isomorphism maps
   `swG G ↾ α` to `G ↾ α`, `ℝ*` to `ℝ*` and `Hom*` to `Hom*`.
-* `exists_swap_mem`: if `p` is a condition whose restriction to `α` is in `G`, then `p` belongs to some
-  filter `swG G`.
+* `exists_swap_mem`: if `p` is a condition whose restriction to `α` is in `G`, then `p` belongs to
+  some filter `swG G`.
 * `exists_equiv_of_range`: two end embeddings with the same range have isomorphic domains.
 -/
 
@@ -34,8 +34,8 @@ variable {V : Type u} [L.Structure V] [IsZF V] {s k n z p q α δ : V}
 def IsInvol (s : V) : Prop :=
   IsFunc s omega omega ∧ ∀ n, n ∈ (omega : V) → app s (app s n) = n
 
-/-- For each natural number `k` there is an involution of `ω` that maps the numbers below `k` to numbers
-that are not below `k`. -/
+/-- For each natural number `k` there is an involution of `ω` that maps the numbers below `k` to
+numbers that are not below `k`. -/
 theorem exists_isInvol (hk : k ∈ (omega : V)) : ∃ s : V, IsInvol s ∧ ∀ n, n ∈ k → app s n ∉ k := by
   have hkO : IsOrd k := isOrd_omega.mem hk
   have hsub : ∀ {n}, n ∈ k → n ∈ (omega : V) := fun h => isOrd_omega.trans h hk

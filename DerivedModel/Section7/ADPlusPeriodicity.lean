@@ -5,23 +5,26 @@ public import SetModel
 /-!
 # Canonical winning strategies on countable sets of ordinals
 
-The third periodicity theorem of Moschovakis for games on a countable set `M` of ordinals, under AD and without
-dependent choice. The payoff `P ⊆ M^ω` has a sequence of norms such that the limit of a convergent sequence
-in `P` along which every norm is eventually constant is in `P`.
+The third periodicity theorem of Moschovakis for games on a countable set `M` of ordinals, under AD
+and without dependent choice. The payoff `P ⊆ M^ω` has a sequence of norms such that the limit of a
+convergent sequence in `P` along which every norm is eventually constant is in `P`.
 
-* `ConM M g`, `LipM M g`: `g` is a function on `M^ω` such that the digit `k` of a value depends on the first `k` digits
-  of the argument, or on the first `k + 1`. They are the strategies of the first and of the second player in
-  the games in which the players choose sequences digit by digit.
-* `AD.exists_conM_or_lipM`: these games are determined. `AD.exists_seq_lipM`: countable choice for these functions.
+* `ConM M g`, `LipM M g`: `g` is a function on `M^ω` such that the digit `k` of a value depends on
+  the first `k` digits of the argument, or on the first `k + 1`. They are the strategies of the
+  first and of the second player in the games in which the players choose sequences digit by digit.
+* `AD.exists_conM_or_lipM`: these games are determined. `AD.exists_seq_lipM`: countable choice for
+  these functions.
 * `IsRefNorm M P Φ`: the condition on the norms `Φ i` of `P`.
-* `AD.exists_gdM`: among the moves in a position there is a best one, for the comparison of the move `ξ` with the move
-  `η` by the game in which both continuations are played at the same time.
-* `stM M E P Φ`: the strategy that chooses the least best move. `AD.wins_stM`: if the player on `E` has a winning
-  strategy for `P`, then `stM M E P Φ` is one. It is defined from `M`, `E`, `P` and `Φ`.
+* `AD.exists_gdM`: among the moves in a position there is a best one, for the comparison of the move
+  `ξ` with the move `η` by the game in which both continuations are played at the same time.
+* `stM M E P Φ`: the strategy that chooses the least best move. `AD.wins_stM`: if the player on `E`
+  has a winning strategy for `P`, then `stM M E P Φ` is one. It is defined from `M`, `E`, `P` and
+  `Φ`.
 
-`SetModel.Suslin.SecondPeriodicity` compares two reals by a game and gives a semiscale on `∀ℝ Q`, under dependent choice
-for the reals. The theorem here is about strategies instead of semiscales, for moves in any countable set of ordinals.
-It uses countable choice only: the boards of an infinite sequence of games are filled row by row (`exists_net`).
+`SetModel.Suslin.SecondPeriodicity` compares two reals by a game and gives a semiscale on `∀ℝ Q`,
+under dependent choice for the reals. The theorem here is about strategies instead of semiscales,
+for moves in any countable set of ordinals. It uses countable choice only: the boards of an infinite
+sequence of games are filled row by row (`exists_net`).
 
 ## Reference
 
@@ -89,8 +92,8 @@ theorem exists_enum_inv (hM : M ≼ᶜ omega) (h0 : ∃ a, a ∈ M) :
   · rw [app_lam ha]; exact (h3 a ha).2.1.1
   · rw [app_lam ha]; exact (h3 a ha).2.1.2
 
-/-- **The games on a countable set are determined** under AD: two players choose the sequences `s` and `f` digit by
-digit, and the first player wins if `B s f`. -/
+/-- **The games on a countable set are determined** under AD: two players choose the sequences `s`
+and `f` digit by digit, and the first player wins if `B s f`. -/
 theorem _root_.SetModel.AD.exists_conM_or_lipM (h : AD V) (hM : M ≼ᶜ omega) (h0 : ∃ a, a ∈ M) {B : V → V → Prop}
     (hB : DP fun c : Fin 2 → V => B (c 0) (c 1) := by prove_def) :
     (∃ g, ConM M g ∧ ∀ f, f ∈ funcs omega M → B (app g f) f) ∨
@@ -183,8 +186,8 @@ section Boards
 
 variable {M k : V}
 
-/-- **Boards that are filled row by row.** A rule for the entry `k` of the board `m`, from the entries below `k` of
-all boards, determines a sequence of boards. -/
+/-- **Boards that are filled row by row.** A rule for the entry `k` of the board `m`, from the
+entries below `k` of all boards, determines a sequence of boards. -/
 theorem exists_net {G : V → V → V → V} (hG : DT fun c : Fin 3 → V => G (c 0) (c 1) (c 2))
     (h : ∀ Q k m, k ∈ (omega : V) → m ∈ (omega : V) → (∀ i, i ∈ (omega : V) → IsFunc (app Q i) k M) → G Q k m ∈ M) :
     ∃ B : V, IsFunc B omega (funcs omega M) ∧ ∀ k m, k ∈ (omega : V) → m ∈ (omega : V) →
@@ -305,8 +308,8 @@ end Boards
 
 /-! ### The comparison games -/
 
-/-- The norms `Φ_i` on the set `P` refine each other, and the limit of a convergent sequence in `P ∩ M^ω` on which
-each norm is eventually constant is in `P`. -/
+/-- The norms `Φ_i` on the set `P` refine each other, and the limit of a convergent sequence in
+`P ∩ M^ω` on which each norm is eventually constant is in `P`. -/
 structure IsRefNorm (M P Φ : V) : Prop where
   isOrd : ∀ i x, i ∈ (omega : V) → x ∈ funcs omega M → x ∈ P → IsOrd (app (app Φ i) x)
   mono : ∀ i j x y, i ∈ (omega : V) → j ∈ (omega : V) → i ⊆ j → x ∈ funcs omega M → y ∈ funcs omega M → x ∈ P →
@@ -317,8 +320,9 @@ structure IsRefNorm (M P Φ : V) : Prop where
       app (app Φ i) (app B m) = app (app Φ i) (app B N)) → p ∈ P
 
 open Classical in
-/-- The first board of the comparison game at the position `t` with the move `ξ`. The opponent chooses the digits
-of `s` and the player the digits of `f`; on this board the player moves at the places in `E`. -/
+/-- The first board of the comparison game at the position `t` with the move `ξ`. The opponent
+chooses the digits of `s` and the player the digits of `f`; on this board the player moves at the
+places in `E`. -/
 noncomputable def bdX (E t ξ s f : V) : V := lam omega fun k => if k ∈ dom t then app t k else if k = dom t then ξ else
   if k ∈ E then app f k else app s k
 
@@ -328,8 +332,8 @@ open Classical in
   unfold DerivedModel.bdX; prove_def
 
 open Classical in
-/-- The second board of the comparison game at the position `t`: here the opponent moves at the places in `E`, and he
-chooses the first move after `t`. -/
+/-- The second board of the comparison game at the position `t`: here the opponent moves at the
+places in `E`, and he chooses the first move after `t`. -/
 noncomputable def bdY (E t s f : V) : V := lam omega fun k =>
   if k ∈ dom t then app t k else if k = dom t then app s k else
   if k ∈ E then app s k else app f k
@@ -338,9 +342,9 @@ open Classical in
 @[defn] protected theorem DT.bdY {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃)
     (h₄ : DT f₄) : DT fun c => bdY (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by unfold DerivedModel.bdY; prove_def
 
-/-- The move `ξ` at the position `t` is at least as good as every other move: the player wins the game in which he
-has to reach the payoff `P` with this move, with a value of the norm that is not larger, if the opponent
-reaches it with a move of his choice. -/
+/-- The move `ξ` at the position `t` is at least as good as every other move: the player wins the
+game in which he has to reach the payoff `P` with this move, with a value of the norm that is not
+larger, if the opponent reaches it with a move of his choice. -/
 def GdM (M E P Φ t ξ : V) : Prop := ∃ g, LipM M g ∧ ∀ s, s ∈ funcs omega M → bdY E t s (app g s) ∈ P →
   bdX E t ξ s (app g s) ∈ P ∧
     app (app Φ (dom t)) (bdX E t ξ s (app g s)) ⊆ app (app Φ (dom t)) (bdY E t s (app g s))
@@ -402,8 +406,9 @@ theorem fTl_mem {n : V} (ha : a₀ ∈ M) (hu : ∀ j, j ∈ k → app u j ∈ M
   split_ifs with h1 h2
   exacts [hu j h1.1, hv j h1.1, ha]
 
-/-- **A best move exists.** Otherwise the opponent wins the comparison game for every move. His strategies, played
-against each other on a sequence of boards, give a sequence in `P` with descending values of a norm. -/
+/-- **A best move exists.** Otherwise the opponent wins the comparison game for every move. His
+strategies, played against each other on a sequence of boards, give a sequence in `P` with
+descending values of a norm. -/
 theorem _root_.SetModel.AD.exists_gdM (h : AD V) (hM : M ≼ᶜ omega) (h0 : ∃ a, a ∈ M) (hN : IsRefNorm M P Φ)
     (ht : t ∈ FinSeq M) : ∃ ξ, ξ ∈ M ∧ GdM M E P Φ t ξ := by
   classical
@@ -548,7 +553,8 @@ noncomputable def stM (M E P Φ : V) : V :=
     (h₄ : DT f₄) : DT fun c => stM (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by unfold DerivedModel.stM; prove_def
 
 open Classical in
-/-- The digits up to `k` that the opponent has chosen, on the boards `u` and `v`; the last one is `a`. -/
+/-- The digits up to `k` that the opponent has chosen, on the boards `u` and `v`; the last one is
+`a`. -/
 noncomputable def sTl (E u v k a : V) : V := lam omega fun j => if j ∈ k then if j ∈ E then app u j else app v j else a
 
 open Classical in
@@ -556,15 +562,17 @@ open Classical in
     (h₄ : DT f₄) (h₅ : DT f₅) : DT fun c => sTl (f₁ c) (f₂ c) (f₃ c) (f₄ c) (f₅ c) := by
   unfold DerivedModel.sTl; prove_def
 
-/-- The answer at the place `k` of the strategy `app g m` on the boards `m` and `m + 1`, if the opponent plays `a`. -/
+/-- The answer at the place `k` of the strategy `app g m` on the boards `m` and `m + 1`, if the
+opponent plays `a`. -/
 noncomputable def ansB (E g Q k m a : V) : V := app (app (app g m) (sTl E (app Q m) (app Q (succ m)) k a)) k
 
 @[defn] protected theorem DT.ansB {f₁ f₂ f₃ f₄ f₅ f₆ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃)
     (h₄ : DT f₄) (h₅ : DT f₅) (h₆ : DT f₆) :
     DT fun c => ansB (f₁ c) (f₂ c) (f₃ c) (f₄ c) (f₅ c) (f₆ c) := by unfold DerivedModel.ansB; prove_def
 
-/-- The entries `k` of the boards `0, …, k`. For `k ∈ E` they are computed from the first board on, which follows
-`σ`; for `k ∉ E` they are computed from the board `k` down, where the play `p` is copied. -/
+/-- The entries `k` of the boards `0, …, k`. For `k ∈ E` they are computed from the first board on,
+which follows `σ`; for `k ∉ E` they are computed from the board `k` down, where the play `p` is
+copied. -/
 def IsRow (M E σ g p Q k r : V) : Prop := IsFunc r (succ k) M ∧
   (k ∈ E → app r ∅ = app σ (app Q ∅) ∧ ∀ m, m ∈ k → app r (succ m) = ansB E g Q k m (app r m)) ∧
   (k ∉ E → app r k = app p k ∧ ∀ m, m ∈ k → app r m = ansB E g Q k m (app r (succ m)))
@@ -611,9 +619,9 @@ theorem exists_isRow (hσ : IsFunc σ (FinSeq M) M) (hg : ∀ m, m ∈ (omega : 
       (hp.app_mem hk)
     exact ⟨r, hr, fun h => (hE h).elim, fun _ => ⟨h2, h3⟩⟩
 
-/-- **Canonical winning strategies** (third periodicity). Let `M` be a countable set of ordinals, and let `P` be a
-payoff with norms as in `IsRefNorm`. If the player on `E` wins the game on `M`, then the strategy `stM M E P Φ`
-wins. -/
+/-- **Canonical winning strategies** (third periodicity). Let `M` be a countable set of ordinals,
+and let `P` be a payoff with norms as in `IsRefNorm`. If the player on `E` wins the game on `M`,
+then the strategy `stM M E P Φ` wins. -/
 theorem _root_.SetModel.AD.wins_stM (h : AD V) (hM : M ≼ᶜ omega) (hκ : IsOrd κ) (hMκ : M ⊆ κ) (hN : IsRefNorm M P Φ)
     (hσ : Wins M σ E P) : Wins M (stM M E P Φ) E P := by
   classical

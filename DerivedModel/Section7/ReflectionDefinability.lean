@@ -7,10 +7,10 @@ public import DerivedModel.Section7.ReflectionHomogeneity
 
 Let `G` be a generic filter on `Col(ω, <l)`, `l` a limit ordinal, and `X = (ℝ*, Hom*)`.
 
-* `IsStg G z`: the set `z` is ordinal definable in `V[G]` from `X` and an element of some `V[G ↾ α]`,
-  `α < l`. Every element of `L(ℝ*, Hom*)` has this property (`isStg_of_inL`).
-* `exists_inter_stage`: for every `z ∈ L(ℝ*, Hom*)` there is `α < l` such that `z ∩ b ∈ V[G ↾ β]` for all
-  `b ∈ V[G ↾ β]` and `α ≤ β < l`, by the homogeneity of the collapse.
+* `IsStg G z`: the set `z` is ordinal definable in `V[G]` from `X` and an element of some
+  `V[G ↾ α]`, `α < l`. Every element of `L(ℝ*, Hom*)` has this property (`isStg_of_inL`).
+* `exists_inter_stage`: for every `z ∈ L(ℝ*, Hom*)` there is `α < l` such that `z ∩ b ∈ V[G ↾ β]`
+  for all `b ∈ V[G ↾ β]` and `α ≤ β < l`, by the homogeneity of the collapse.
 * `mem_Rstar_iff_inL`, `mem_Rl_derivedM_iff`: the reals of `L(ℝ*, Hom*)` are the elements of `ℝ*`.
 -/
 
@@ -139,8 +139,8 @@ theorem of_mem_FinSeq (hl : IsLim l) {M s : G.Ext} (hM : ∀ x, x ∈ M → IsSt
 
 end IsStg
 
-/-- **Every element of `L(ℝ*, Hom*)`** is ordinal definable in `V[G]` from `(ℝ*, Hom*)` and an element of
-some `V[G ↾ α]`, `α < l`. -/
+/-- **Every element of `L(ℝ*, Hom*)`** is ordinal definable in `V[G]` from `(ℝ*, Hom*)` and an
+element of some `V[G ↾ α]`, `α < l`. -/
 theorem isStg_of_inL (hl : IsLim l) (G : Generic (levyCol l)) {z : G.Ext}
     (h : InL (opair (Rstar G) (Homstar G)) z) : IsStg G z := by
   let R : G.Ext := Rstar G
@@ -214,8 +214,8 @@ theorem isStg_of_inL (hl : IsLim l) (G : Generic (levyCol l)) {z : G.Ext}
       · exact .of_isOD hl (.of_mem_Vs_omega hc)
   exact ((hd z).1 (key (Subset.refl _) z hz)).2
 
-/-- **The derived model in the models `V[G ↾ β]`.** For every `z ∈ L(ℝ*, Hom*)` there is `α < l` such that
-the intersection of `z` with a set of `V[G ↾ β]`, `α ≤ β < l`, belongs to `V[G ↾ β]`. -/
+/-- **The derived model in the models `V[G ↾ β]`.** For every `z ∈ L(ℝ*, Hom*)` there is `α < l`
+such that the intersection of `z` with a set of `V[G ↾ β]`, `α ≤ β < l`, belongs to `V[G ↾ β]`. -/
 theorem exists_inter_stage (hl : IsLim l) (G : Generic (levyCol l)) {z : G.Ext}
     (hz : InL (opair (Rstar G) (Homstar G)) z) : ∃ α, α ∈ l ∧ ∀ β, β ∈ l → α ⊆ β →
       ∀ (K : Generic (levyCol β)) (h : IsRestr G K) (b : K.Ext),

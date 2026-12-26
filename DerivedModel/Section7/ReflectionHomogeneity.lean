@@ -6,12 +6,12 @@ public import DerivedModel.Section7.ReflectionSwaps
 /-!
 # Truth in `V[G]` about `ℝ*`, `Hom*` and elements of `V[G ↾ α]`
 
-Let `G` be a generic filter on `Col(ω, <l)` and `α < l`. The Levy collapse is homogeneous, so a statement
-that is true in `V[G]` about `ℝ*`, `Hom*` and elements of `V[G ↾ α]` is decided by the conditions in
-`G ↾ α`.
+Let `G` be a generic filter on `Col(ω, <l)` and `α < l`. The Levy collapse is homogeneous, so a
+statement that is true in `V[G]` about `ℝ*`, `Hom*` and elements of `V[G ↾ α]` is decided by the
+conditions in `G ↾ α`.
 
-* `exists_decided_gRestr`: the statement is true if and only if a definable relation of `V` holds between
-  the names of the elements and a condition in `G ↾ α`.
+* `exists_decided_gRestr`: the statement is true if and only if a definable relation of `V` holds
+  between the names of the elements and a condition in `G ↾ α`.
 * `exists_sep_stage`: hence such statements define subsets of the sets of `V[G ↾ α]` that belong to
   `V[G ↾ α]`.
 * `generic_iff`: for elements of `V`, the truth does not depend on `G`.
@@ -27,8 +27,8 @@ universe u
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l α : V}
 
-/-- **Homogeneity.** A statement about `ℝ*`, `Hom*` and two elements of `V[G ↾ α]` that is true in `V[G]`
-is decided by a condition in `G ↾ α`. -/
+/-- **Homogeneity.** A statement about `ℝ*`, `Hom*` and two elements of `V[G ↾ α]` that is true in
+`V[G]` is decided by a condition in `G ↾ α`. -/
 theorem exists_decided_gRestr (hl : IsOrd l) (hα : α ∈ l) {Q : ∀ A : ZModel.{u}, (Fin 4 → A) → Prop}
     (hQ : UP.{u} Q) : ∃ S : V → V → V → Prop, (DP fun c : Fin 3 → V => S (c 0) (c 1) (c 2)) ∧
       ∀ (G : Generic (levyCol l)) (w a : V), Q ⟨G.Ext⟩ ![ev (gRestr G α) (G.chkEmb w),
@@ -93,8 +93,9 @@ theorem exists_decided_gRestr (hl : IsOrd l) (hα : α ∈ l) {Q : ∀ A : ZMode
       · exact hR
       · exact hH
 
-/-- **Subsets of sets of `V[G ↾ α]`.** A statement about `ℝ*`, `Hom*` and an element of `V[G ↾ α]` that is
-interpreted in `V[G]` defines a subset of each set of `V[G ↾ α]` that belongs to `V[G ↾ α]`. -/
+/-- **Subsets of sets of `V[G ↾ α]`.** A statement about `ℝ*`, `Hom*` and an element of `V[G ↾ α]`
+that is interpreted in `V[G]` defines a subset of each set of `V[G ↾ α]` that belongs to
+`V[G ↾ α]`. -/
 theorem exists_sep_stage (hl : IsOrd l) (hα : α ∈ l) {G : Generic (levyCol l)}
     {K : Generic (levyCol α)} (h : IsRestr G K) {Q : ∀ A : ZModel.{u}, (Fin 4 → A) → Prop}
     (hQ : UP.{u} Q) (b a : K.Ext) : ∃ d : K.Ext, ∀ w, w ∈ d ↔ w ∈ b ∧

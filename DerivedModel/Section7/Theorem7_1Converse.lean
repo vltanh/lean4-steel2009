@@ -8,15 +8,15 @@ public import DerivedModel.Section7.SymmetricExtensions
 /-!
 # Suslin and co-Suslin sets of the derived model
 
-The second half of the last part of Theorem 7.1 of J. R. Steel, *The derived model theorem*: a set `A ⊆ ℝ*` that
-is Suslin and co-Suslin in `L(ℝ*, Hom*)` belongs to `Hom*`.
+The second half of the last part of Theorem 7.1 of J. R. Steel, *The derived model theorem*: a set
+`A ⊆ ℝ*` that is Suslin and co-Suslin in `L(ℝ*, Hom*)` belongs to `Hom*`.
 
-* `exists_trees_stage`: a tree on `ω × κ` of the derived model, `κ` an ordinal, belongs to `V[G ↾ α]` for some
-  `α < l`.
-* `ctblLevels_derivedM`: the levels `V_ξ`, `ξ < l`, of `V[G ↾ α]` are countable sets of the derived model. So each
-  poset of size less than `l` in `V[G ↾ α]` has generic filters in the derived model.
-* `absCompl_of_derivedM`: trees of `V[G ↾ α]` whose projections are complements in `ℝ*` are `l`-absolute
-  complements in `V[G ↾ α]`.
+* `exists_tree_stage`: a tree on `ω × κ` of the derived model, `κ` an ordinal, belongs to `V[G ↾ α]`
+  for some `α < l`.
+* `ctblLevels_derivedM`: the levels `V_ξ`, `ξ < l`, of `V[G ↾ α]` are countable sets of the derived
+  model. So each poset of size less than `l` in `V[G ↾ α]` has generic filters in the derived model.
+* `absCompl_of_derivedM`: trees of `V[G ↾ α]` whose projections are complements in `ℝ*` are
+  `l`-absolute complements in `V[G ↾ α]`.
 * `mem_Homstar_of_scs`: the statement.
 -/
 
@@ -31,7 +31,8 @@ universe u
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l α κ : V} {G : Generic (levyCol l)}
   {K : Generic (levyCol α)}
 
-/-- A tree on `ω × κ` of the derived model, `κ` an ordinal, belongs to one of the models `V[G ↾ α]`. -/
+/-- A tree on `ω × κ` of the derived model, `κ` an ordinal, belongs to one of the models
+`V[G ↾ α]`. -/
 theorem exists_tree_stage (hl : IsLim l) {T : G.Ext}
     (hT : InL (opair (Rstar G) (Homstar G)) T) (h : IsTreeOn T (G.chkEmb κ)) :
     ∃ α, α ∈ l ∧ InExt G.chkEmb (gRestr G α) T := by
@@ -40,7 +41,8 @@ theorem exists_tree_stage (hl : IsLim l) {T : G.Ext}
   rw [G.chkEmb.map_prod, G.chkEmb.map_FinSeq, G.chkEmb.map_FinSeq, G.chkEmb.map_omega]
   exact opair_mem_prod.2 ⟨mem_FinSeq.2 ⟨n, hn, hs⟩, mem_FinSeq.2 ⟨n, hn, ht⟩⟩
 
-/-- The levels of the cumulative hierarchy of `V[G ↾ α]` below `l` are countable sets of the derived model. -/
+/-- The levels of the cumulative hierarchy of `V[G ↾ α]` below `l` are countable sets of the derived
+model. -/
 theorem ctblLevels_derivedM (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) :
     CtblLevels h.emb (InL.emb (opair (Rstar G) (Homstar G))) (K.chkEmb l) := by
   have hl' := hl.ext (sizeLt_levyCol hl hα) K
@@ -57,10 +59,10 @@ theorem ctblLevels_derivedM (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G
   obtain ⟨y, hy⟩ := exists_hc_derivedM hl hβ h' ⟨_, h4⟩
   exact ⟨y.1, y.2.leC, hy.trans (h.emb_step h' hαβ _)⟩
 
-/-- **Trees whose projections are complements in `ℝ*`.** If the trees `T` and `U` of `V[G ↾ α]` have disjoint
-projections in `V[G ↾ α]`, and every element of `ℝ*` is in the projection of one of them, then they are `l`-absolute complements in
-`V[G ↾ α]`: a poset of size less than `l` has generic filters in the derived model below any condition, and the
-reals of the extension are in `ℝ*`. -/
+/-- **Trees whose projections are complements in `ℝ*`.** If the trees `T` and `U` of `V[G ↾ α]` have
+disjoint projections in `V[G ↾ α]`, and every element of `ℝ*` is in the projection of one of them,
+then they are `l`-absolute complements in `V[G ↾ α]`: a poset of size less than `l` has generic
+filters in the derived model below any condition, and the reals of the extension are in `ℝ*`. -/
 theorem absCompl_of_derivedM (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {κ T U : K.Ext} (hκ : IsOrd κ)
     (hT : IsTreeOn T κ) (hU : IsTreeOn U κ) (hd : ∀ x, x ∈ proj T κ → x ∉ proj U κ)
     (hc : ∀ x, x ∈ Rstar G → x ∈ proj (h.emb T) (h.emb κ) ∨ x ∈ proj (h.emb U) (h.emb κ)) :
@@ -82,9 +84,9 @@ theorem absCompl_of_derivedM (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr 
   rw [J.chkEmb.map_omega]
   exact h7
 
-/-- **The converse half of the last part of Theorem 7.1.** A set of reals that is Suslin and co-Suslin in the
-derived model belongs to `Hom*`. Trees `T` and `U` that witness this belong to some `V[G ↾ α]`, by the homogeneity
-of the collapse, and they are `l`-absolute complements there. -/
+/-- **The converse half of the last part of Theorem 7.1.** A set of reals that is Suslin and
+co-Suslin in the derived model belongs to `Hom*`. Trees `T` and `U` that witness this belong to some
+`V[G ↾ α]`, by the homogeneity of the collapse, and they are `l`-absolute complements there. -/
 theorem mem_Homstar_of_scs (hl : IsLimWoodin l) {B : DerivedM G} (hB : B ⊆ Rl (DerivedM G)) (h : SCS B) :
     (B : G.Ext) ∈ Homstar G := by
   let i := InL.emb (opair (Rstar G) (Homstar G))

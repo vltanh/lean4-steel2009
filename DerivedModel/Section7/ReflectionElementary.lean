@@ -6,10 +6,11 @@ public import DerivedModel.Section7.ReflectionStages
 /-!
 # The elementary chain of the structures of the hereditarily countable sets
 
-Let `l` be a limit of Woodin cardinals, `G` a generic filter on `Col(ω, <l)`, and `α ⊆ β` elements of `l`. For
-`l`-absolutely complemented trees `T_i` of `V[G ↾ α]`, the structure `(HC, ∈, p[T_i])` of `V[G ↾ α]` is an
-elementary substructure of the structure `(HC, ∈, p[T_i])` of `V[G ↾ β]` (`hcSat_step`). This is the step of the
-elementary chain in the proof of Lemma 7.3 of J. R. Steel, *The derived model theorem*.
+Let `l` be a limit of Woodin cardinals, `G` a generic filter on `Col(ω, <l)`, and `α ⊆ β` elements
+of `l`. For `l`-absolutely complemented trees `T_i` of `V[G ↾ α]`, the structure `(HC, ∈, p[T_i])`
+of `V[G ↾ α]` is an elementary substructure of the structure `(HC, ∈, p[T_i])` of `V[G ↾ β]`
+(`hcSat_step`). This is the step of the elementary chain in the proof of Lemma 7.3 of J. R. Steel,
+*The derived model theorem*.
 -/
 
 @[expose] public section
@@ -23,8 +24,8 @@ universe u
 variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {l α β : V} {G : Generic (levyCol l)}
   {K : Generic (levyCol α)} {K' : Generic (levyCol β)}
 
-/-- The step from `V[G ↾ α]` to `V[G ↾ β]` is elementary for the hereditarily countable sets with the
-projections of absolutely complemented trees. -/
+/-- The step from `V[G ↾ α]` to `V[G ↾ β]` is elementary for the hereditarily countable sets with
+the projections of absolutely complemented trees. -/
 theorem hcSat_step (hl : IsLimWoodin l) (hα : α ∈ l) (hβ : β ∈ l) (h : IsRestr G K) (h' : IsRestr G K')
     (hαβ : α ⊆ β) {k n : ℕ} {Y T : Fin k → K.Ext}
     (hT : ∀ i, IsAbsCompl (K.chkEmb l) omega (Y i) (T i)) (φ : (LP k).BoundedFormula Empty n)

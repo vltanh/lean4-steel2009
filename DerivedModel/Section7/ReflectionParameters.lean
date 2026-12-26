@@ -5,13 +5,14 @@ public import DerivedModel.Section3.ClosureTransfer
 /-!
 # Theorem 3.6 with hereditarily countable parameters
 
-Theorem 3.6 of J. R. Steel, *The derived model theorem*, for formulas whose parameters are hereditarily
-countable sets. The parameters are replaced by reals that code them.
+Theorem 3.6 of J. R. Steel, *The derived model theorem*, for formulas whose parameters are
+hereditarily countable sets. The parameters are replaced by reals that code them.
 
-* `IsCo.wfr`, `NodeCode.map`: a code of a hereditarily countable set in the sense of `NodeCode` codes the
-  same set in larger models.
-* `hcSat_iff_ext`: if `B` is the extension `A^{V[G]}` of `A ∈ Hom_{<l}` in a `<l`-generic extension `V[G]`,
-  then `(HC, ∈, A)` is an elementary substructure of `(HC^{V[G]}, ∈, B)`, for finitely many sets `A`.
+* `IsCo.wfr`, `NodeCode.map`: a code of a hereditarily countable set in the sense of `NodeCode`
+  codes the same set in larger models.
+* `hcSat_iff_ext`: if `B` is the extension `A^{V[G]}` of `A ∈ Hom_{<l}` in a `<l`-generic extension
+  `V[G]`, then `(HC, ∈, A)` is an elementary substructure of `(HC^{V[G]}, ∈, B)`, for finitely many
+  sets `A`.
 -/
 
 @[expose] public section
@@ -57,8 +58,9 @@ theorem NodeCode.map {W N : Type u} [L.Structure W] [L.Structure N] [IsZF W] [Is
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {l : V}
 
-/-- **Theorem 3.6 with hereditarily countable parameters.** If `B_i = A_i^{V[G]}` for `A_i ∈ Hom_{<l}` and a
-`<l`-generic extension `V[G]`, then `(HC, ∈, A)` is an elementary substructure of `(HC^{V[G]}, ∈, B)`. -/
+/-- **Theorem 3.6 with hereditarily countable parameters.** If `B_i = A_i^{V[G]}` for
+`A_i ∈ Hom_{<l}` and a `<l`-generic extension `V[G]`, then `(HC, ∈, A)` is an elementary
+substructure of `(HC^{V[G]}, ∈, B)`. -/
 theorem hcSat_iff_ext (hl : IsLimWoodin l) {ℙ : ForcingNotion V} {G : Generic ℙ} (hℙ : SizeLt ℙ.P l)
     {k n : ℕ} {A : Fin k → V} {B : Fin k → G.Ext} (h : ∀ i, IsExtn l G (A i) (B i))
     (φ : (LP k).BoundedFormula Empty n) (c : Fin n → HC V) (d : Fin n → HC G.Ext)

@@ -36,16 +36,17 @@ cardinals, and let `L(ℝ*, Hom*)` be a derived model at `l`. Then `L(ℝ*, Hom*
 
 The proof is the paper's. The failure of an axiom of `AD⁺` for a set of reals is a statement about
 `(HC*, ∈, B)`. By Lemma 7.4 a failure in `L(ℝ*, Hom*)` gives one in `V = V[G ↾ 0]` for a set `B` in
-`Hom_{<l}`, and there is none (`ad_derivedM`, `dcon_derivedM`, `adPlus_derivedM`). The sets in `Hom*`
-are Suslin and co-Suslin in `L(ℝ*, Hom*)` by Theorem 5.3 and Lemma 7.3 (`scs_of_mem_Homstar`), and the
-converse holds by the homogeneity and the universality of the collapse (`mem_Homstar_of_scs`).
+`Hom_{<l}`, and there is none (`ad_derivedM`, `dcon_derivedM`, `adPlus_derivedM`). The sets in
+`Hom*` are Suslin and co-Suslin in `L(ℝ*, Hom*)` by Theorem 5.3 and Lemma 7.3
+(`scs_of_mem_Homstar`), and the converse holds by the homogeneity and the universality of the
+collapse (`mem_Homstar_of_scs`).
 
-Departure from the paper: the paper derives from `Hom_{<l}`-determinacy and the scales of Theorem 5.3
-that no set in `Hom_{<l}` codes a counterexample to Ordinal Determinacy or to the existence of
-`∞`-Borel codes. The theorem on games on ordinals to which it refers in footnote 11, and the locality
-of the codes (footnote 10), are about models of AD, and `V` is a model of choice. Here they are applied
-in `L(ℝ*, Hom*)`, which satisfies AD and dependent choice for the reals by the first two steps, to the
-set `B*`, which is Suslin and co-Suslin there, and Lemma 7.3 gives the claim for `B`
+Departure from the paper: the paper derives from `Hom_{<l}`-determinacy and the scales of Theorem
+5.3 that no set in `Hom_{<l}` codes a counterexample to Ordinal Determinacy or to the existence of
+`∞`-Borel codes. The theorem on games on ordinals to which it refers in footnote 11, and the
+locality of the codes (footnote 10), are about models of AD, and `V` is a model of choice. Here they
+are applied in `L(ℝ*, Hom*)`, which satisfies AD and dependent choice for the reals by the first two
+steps, to the set `B*`, which is Suslin and co-Suslin there, and Lemma 7.3 gives the claim for `B`
 (`not_ctr_of_mem_HomLt`). -/
 theorem theorem7_1 (hl : IsLimWoodin l) (G : Generic (levyCol l)) :
     ADPlus (DerivedM G) ∧ ∀ A : G.Ext, A ∈ Homstar G ↔

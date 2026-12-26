@@ -27,8 +27,8 @@ universe u
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l α : V} {G : Generic (levyCol l)}
   {K : Generic (levyCol α)}
 
-/-- **Lemma 7.4 for statements with quantifiers over the reals.** If the statement `P` is true of some
-set of reals of the derived model, then it is true in `V[G ↾ α]` of a set in `Hom_{<l}`. -/
+/-- **Lemma 7.4 for statements with quantifiers over the reals.** If the statement `P` is true of
+some set of reals of the derived model, then it is true in `V[G ↾ α]` of a set in `Hom_{<l}`. -/
 theorem UR.exists_mem_HomLt {P : ∀ A : ZModel.{u}, A → Prop}
     (hP : UR fun A E (_ : Fin 0 → A) => P A E) (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K)
     {E : DerivedM G} (hE : E ⊆ Rl (DerivedM G)) (h1 : P ⟨DerivedM G⟩ E) :
@@ -46,9 +46,9 @@ theorem UR.exists_mem_HomLt {P : ∀ A : ZModel.{u}, A → Prop}
   exact ⟨B, hB, (hψ ⟨K.Ext⟩ B ![] fun i => i.elim0).2
     ((hφ ⟨K.Ext⟩ ![_, B] ![] fun i => i.elim0).1 ⟨![], fun i => i.elim0, h2⟩)⟩
 
-/-- **The axiom of determinacy in the derived model.** If the game with the payoff `E` is not determined
-in the derived model, then by Lemma 7.4 there is a set in `Hom_{<l}` with a game that is not
-determined, against Theorem 2.7. -/
+/-- **The axiom of determinacy in the derived model.** If the game with the payoff `E` is not
+determined in the derived model, then by Lemma 7.4 there is a set in `Hom_{<l}` with a game that is
+not determined, against Theorem 2.7. -/
 theorem ad_derivedM (hl : IsLimWoodin l) (G : Generic (levyCol l)) : AD (DerivedM G) := fun E hE => by
   by_contra h1
   have h0 := empty_mem_lim hl.1
@@ -57,8 +57,8 @@ theorem ad_derivedM (hl : IsLimWoodin l) (G : Generic (levyCol l)) : AD (Derived
     (mt isDet_iff_sDet.2 h1)
   exact h2 (isDet_iff_sDet.1 (HomLt.isDet (hl.ext (sizeLt_levyCol hl h0) K) hB))
 
-/-- **Dependent choice for the reals of the derived model.** A relation without a sequence would give one
-in `Hom_{<l}` by Lemma 7.4, against the axiom of choice. -/
+/-- **Dependent choice for the reals of the derived model.** A relation without a sequence would
+give one in `Hom_{<l}` by Lemma 7.4, against the axiom of choice. -/
 theorem dcon_derivedM (hl : IsLimWoodin l) (G : Generic (levyCol l)) : DCon (Rl (DerivedM G)) :=
   dcon_iff_cDcn.2 fun E hE => by
     by_contra h1

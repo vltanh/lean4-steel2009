@@ -8,19 +8,22 @@ public import DerivedModel.Section7.Theorem7_2Inner
 /-!
 # The clauses of `AD⁺` from Suslin sets in a larger model
 
-Let `W ⊆ N` be models of ZF with the same reals, `N` a model of AD, and suppose that every set of reals of `W` is
-Suslin in `N`. This file proves for `W` dependent choice for relations on the reals (`dcon_of_suslin`),
-Ordinal Determinacy (`ordDet_of_suslin`) and that all sets of reals are `∞`-Borel (`infBorel_of_suslin`).
-The two models need not have the same ordinals. Dependent choice for the reals of `N` is not a hypothesis. The
-determinacy theorem `AD.isDet_of_scs` of the library has it as one, so the games on ordinals are treated here by
-the canonical strategies of the third periodicity theorem and a normal cone measure (`Section7/ADPlusMeasure`).
+Let `W ⊆ N` be models of ZF with the same reals, `N` a model of AD, and suppose that every set of
+reals of `W` is Suslin in `N`. This file proves for `W` dependent choice for relations on the reals
+(`dcon_of_suslin`), Ordinal Determinacy (`ordDet_of_suslin`) and that all sets of reals are
+`∞`-Borel (`infBorel_of_suslin`). The two models need not have the same ordinals. Dependent choice
+for the reals of `N` is not a hypothesis. The determinacy theorem `AD.isDet_of_scs` of the library
+has it as one, so the games on ordinals are treated here by the canonical strategies of the third
+periodicity theorem and a normal cone measure (`Section7/ADPlusMeasure`).
 
-* `cDcn_of_isSuslin`: a Suslin relation on the reals has a uniformizing function, and its iterates give the
-  sequence that dependent choice asks for.
+* `cDcn_of_isSuslin`: a Suslin relation on the reals has a uniformizing function, and its iterates
+  give the sequence that dependent choice asks for.
 * `exists_isRefNorm`: the semiscale of a tree gives norms on the continuous preimages in `l^ω`.
-* `AD.isDet_of_isSuslin`: the games on `l` with a payoff `f⁻¹(A)`, `A` Suslin and co-Suslin, are determined if the
-  relation `unC l π` of the Coding Lemma for a map `π` of the reals onto `l` is Suslin.
-* `exists_ord_eq_of_leC`: an ordinal of `N` that injects into an ordinal below the `Θ` of `W` belongs to `W`.
+* `AD.isDet_of_isSuslin`: the games on `l` with a payoff `f⁻¹(A)`, `A` Suslin and co-Suslin, are
+  determined if the relation `unC l π` of the Coding Lemma for a map `π` of the reals onto `l` is
+  Suslin.
+* `exists_ord_eq_of_leC`: an ordinal of `N` that injects into an ordinal below the `Θ` of `W`
+  belongs to `W`.
 -/
 
 @[expose] public section
@@ -88,7 +91,8 @@ theorem cDcn_of_isSuslin (hE : IsSuslin E) : CDcn E := by
 
 /-! ### Ordinal Determinacy -/
 
-/-- The semiscale of a tree for `A` gives norms on the preimage of `A` under a continuous function on `l^ω`. -/
+/-- The semiscale of a tree for `A` gives norms on the preimage of `A` under a continuous function
+on `l^ω`. -/
 theorem exists_isRefNorm (hf : IsCtsM l f) (hA : IsSuslin A) :
     ∃ Φ, IsRefNorm l (sep (funcs omega l) fun p => app f p ∈ A) Φ := by
   obtain ⟨T, κ, hκ, -, rfl⟩ := hA
@@ -119,8 +123,8 @@ theorem exists_isRefNorm (hf : IsCtsM l f) (hA : IsSuslin A) :
       rw [hΦa hi (hB.app_mem hm'), hΦa hi (hB.app_mem hN)] at h2
       rw [app_lam hm', app_lam hN]; exact h2
 
-/-- The relation of the Coding Lemma for the map `π` of the reals to `l`: the real `odd w` belongs to the set with the
-code `odd (evn w)` at the value of `π` at `evn (evn w)`. -/
+/-- The relation of the Coding Lemma for the map `π` of the reals to `l`: the real `odd w` belongs
+to the set with the code `odd (evn w)` at the value of `π` at `evn (evn w)`. -/
 noncomputable def unC (l π : V) : V := sep (Rl V) fun w => app π (evn (evn w)) ∈ l ∧
   odd w ∈ Uc (fib (Rl V) π (app π (evn (evn w)))) (abv (Rl V) π (app π (evn (evn w)))) (odd (evn w))
 
@@ -146,9 +150,9 @@ theorem exists_isUnifC (hU : IsSuslin (unC l π)) : ∃ F, IsUnifC l π F := by
   rw [h5]
   exact ((jn_mem_unC hr hc hz).1 (hF _ h3)).2
 
-/-- **Determinacy of games on an ordinal** under AD. The payoff is the preimage of a Suslin and co-Suslin set
-of reals under a continuous function, and the relation of the Coding Lemma for a map of the reals onto the
-ordinal is Suslin. -/
+/-- **Determinacy of games on an ordinal** under AD. The payoff is the preimage of a Suslin and
+co-Suslin set of reals under a continuous function, and the relation of the Coding Lemma for a map
+of the reals onto the ordinal is Suslin. -/
 theorem _root_.SetModel.AD.isDet_of_isSuslin (h : AD V) (hl : IsOrd l) (hπ : IsFunc π (Rl V) l)
     (hs : ∀ ξ, ξ ∈ l → ∃ r, r ∈ Rl V ∧ app π r = ξ) (hU : IsSuslin (unC l π)) (hf : IsCtsM l f) (hA : SCS A) :
     IsDet l evs (sep (funcs omega l) fun p => app f p ∈ A) := by
@@ -208,8 +212,8 @@ theorem ordDet_of_suslin : OrdDet W := by
 /-! ### Codes of sets of reals -/
 
 omit h in
-/-- An ordinal of the larger model that injects into an ordinal below the `Θ` of the submodel belongs to the
-submodel, and it is below the `Θ` of the submodel. -/
+/-- An ordinal of the larger model that injects into an ordinal below the `Θ` of the submodel
+belongs to the submodel, and it is below the `Θ` of the submodel. -/
 theorem exists_ord_eq_of_leC {κ : W} (hκ : IsOrd κ) (hω : omega ⊆ κ) (hI : IsImR κ) {l : N} (hl : IsOrd l)
     (h0 : ∃ i, i ∈ l) (hlκ : l ≼ᶜ e κ) : ∃ l' : W, IsOrd l' ∧ IsImR l' ∧ e l' = l := by
   obtain ⟨g₀, hg₀, hs₀⟩ := id hI
