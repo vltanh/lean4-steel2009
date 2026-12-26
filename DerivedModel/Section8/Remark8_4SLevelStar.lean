@@ -80,8 +80,8 @@ of Lemma 7.6. The ultrapower has the reals of `V`, and it contains the set `C = 
 Let `r` be a real of `N` that reduces `p[S]` to `p[T]`. By elementarity, `LevelRd χ` holds in `N` at
 `p[T]` and `r` if and only if it holds in the ultrapower at `C` and `j(r)`. In the ultrapower and in
 `V` this property is absolute to `L(C, ℝ)` (`relP_levelRd_iff`), where it is expressed by one
-formula over `(HC, ∈, C, C^#)` (`exists_formula_inL_of_sharp`). The ultrapower and `V` satisfy the same
-formulas over this structure. -/
+formula over `(HC, ∈, C, C^#)` (`exists_formula_inL_of_sharp`). The ultrapower and `V` satisfy the
+same formulas over this structure. -/
 theorem level_star_iff_of (M : HomModel V) (hV : ADPlus V) (hL : ∀ x : V, InL (power (Rl V)) x)
     (hS : ∀ E, E ⊆ Rl V → IsSuslin E) {Y Z S T : M.N} {A C : V} (hA : M.Star Y S A)
     (hC : M.Star Z T C) (hAC : proj S Y ∈ wlow (proj T Z)) (χ : L.BoundedFormula Empty 2) :
