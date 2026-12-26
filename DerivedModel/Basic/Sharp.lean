@@ -1,14 +1,15 @@
 module
 
-public import DerivedModel.Basic.SharpUnique
+public import DerivedModel.Basic.SharpAbsolute
 
 /-!
 # Sharps of the models `L(C, ℝ)`
 
 The theorems about the sharp `C^#` of a set `C` of reals (`IsSharp C B` says that `B` is `C^#`; the
 definition is in `DerivedModel.Basic.SharpDefs`, the theorems on the Wadge order are in
-`DerivedModel.Basic.SharpWadge`, and the uniqueness is in `DerivedModel.Basic.SharpUnique`). All statements are about a model `V` of ZF, which need
-not be well-founded.
+`DerivedModel.Basic.SharpWadge`, the uniqueness is in `DerivedModel.Basic.SharpUnique`, and the passage from
+a submodel to a larger model is in `DerivedModel.Basic.SharpAbsolute`). All statements are about a model `V`
+of ZF, which need not be well-founded.
 
 * `IsSharp.unique`: there is at most one sharp.
 * `exists_isSharp`: under `AD` and dependent choice for the reals, `C^#` exists if some set of reals is not
@@ -21,7 +22,10 @@ not be well-founded.
 * `IsSharp.not_inL`: `C^#` is not in `L(C, ℝ)`.
 * `exists_formula_isSharp`: one formula over `(HC, ∈, C, B)` says that `B` is `C^#` in all models of ZF and
   dependent choice for the reals.
-* `EndEmb.isSharp_iff`: two transitive models with the same reals agree about sharps.
+* `EndEmb.isSharp_of_isSharp`: if a transitive submodel `W` of `V` has all the reals and all the ordinals of
+  `V`, then a sharp in the sense of `W` is a sharp in `V`. Dependent choice is not used.
+* `EndEmb.isSharp_iff`: two transitive models with the same reals agree about sharps, if dependent choice for
+  the reals holds in the larger one.
 -/
 
 @[expose] public section
