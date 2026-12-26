@@ -3,6 +3,7 @@ module
 public import DerivedModel.Section3.ClosureHom
 public import DerivedModel.Section3.ClosureWoodin
 public import DerivedModel.Section3.ClosureTransfer
+public import DerivedModel.Section3.ClosureWadge
 
 /-!
 # The sets of `Hom_{<λ}` for a limit `λ` of Woodin cardinals
@@ -100,7 +101,7 @@ theorem theorem3_6_params [Countable V] (hl : IsLimWoodin l) {k n : ℕ} {A : Fi
 
 /-- **Theorem 3.7** (`thm:3.7`) (Woodin, Steel). If `l` is a limit of Woodin cardinals, then
 `Hom_κ = Hom_{<l}` for some `κ < l`. -/
-theorem theorem3_7 (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ Hom κ omega = HomLt l omega := by
-  sorry
+theorem theorem3_7 (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ Hom κ omega = HomLt l omega :=
+  exists_hom_eq_homLt hl
 
 end DerivedModel
