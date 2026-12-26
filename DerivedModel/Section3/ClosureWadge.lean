@@ -114,7 +114,8 @@ theorem bp_eq_of_rst {x y k : V} (hx : x ∈ Rl V) (hk : k ∈ (omega : V))
   · have h2 := hK.1 _ h1 _ (bp_lt hx (succ_mem_omega hm) (mem_succ.2 (.inr rfl) : m ∈ succ m))
     have h3 : succ m ∈ succ k := by
       rcases ((isOrd_of_mem_omega (succ_mem_omega hm)).subset_iff
-        (isOrd_of_mem_omega (bp_mem hx (succ_mem_omega hm)))).1 (subset_bp hx (succ_mem_omega hm)) with h4 | h4
+        (isOrd_of_mem_omega (bp_mem hx (succ_mem_omega hm)))).1
+          (subset_bp hx (succ_mem_omega hm)) with h4 | h4
       · exact hK.1 _ h1 _ h4
       · exact h4 ▸ h1
     rw [bp_succ _ hm, bp_succ _ hm, ih h2, h _ h3]
@@ -143,8 +144,9 @@ section ZFC
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
-/-- **Martin's argument** for one sequence `⟨A_n⟩` of sets of reals: the first player does not win all Wadge
-games of `A_n` with `A_{n+1}` and with its complement, if no continuous preimage of `A_0` is a flip set. -/
+/-- **Martin's argument** for one sequence `⟨A_n⟩` of sets of reals: the first player does not win all
+Wadge games of `A_n` with `A_{n+1}` and with its complement, if no continuous preimage of `A_0` is a
+flip set. -/
 theorem not_descending_of_games {A : V}
     (hg₀ : ∀ n, n ∈ (omega : V) → ∃ f, IsContr f ∧
       ∀ y, y ∈ Rl V → (y ∈ app A (succ n) ↔ app f y ∉ app A n))
@@ -317,7 +319,13 @@ theorem IsLimWoodin.exists_wadge (hl : IsLimWoodin l) : ∃ κ₀, κ₀ ∈ l �
       SetModel.ext fun w => by
         rw [mem_pre, mem_sep]; exact and_congr_right fun hw => by rw [app_lam hw] ] at h6
 
-/-- **Theorem 3.7.** The sets `Hom_κ` for `κ < l` are eventually constant. -/
+/-- **Theorem 3.7.** The sets `Hom_κ` for `κ < l` are eventually constant.
+
+Departure from the paper: the paper uses the determinacy of all sets projective in the first set `A_0` of
+a descending sequence. The set `A_0` is `κ_0`-homogeneous for some `κ_0 < l`, which gives as many levels
+of the projective hierarchy over `A_0` as there are Woodin cardinals below `κ_0`, and these may be
+finitely many. Here `κ_0` is chosen large enough for the games of the argument
+(`IsLimWoodin.exists_wadge`). -/
 theorem exists_hom_eq_homLt (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ Hom κ omega = HomLt l omega := by
   by_contra hne
   obtain ⟨κ₀, hκ₀, hw, hz⟩ := hl.exists_wadge
@@ -336,7 +344,8 @@ theorem exists_hom_eq_homLt (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ Hom κ o
       · exact (hA' (hA.mono ((hl.isOrd.mem hκ).1 _ h))).elim
       · exact h
     obtain ⟨κ₂, hκ₂, h1, h2⟩ := hl.exists_sdiff hκ₁
-    refine ⟨κ₂, hκ₂, fun x hx => h1 x (hκκ x hx), A, hA, fun B hB f hf => ⟨fun h => hA' ?_, fun h => hA' ?_⟩⟩
+    refine ⟨κ₂, hκ₂, fun x hx => h1 x (hκκ x hx), A, hA, fun B hB f hf =>
+      ⟨fun h => hA' ?_, fun h => hA' ?_⟩⟩
     · rw [h]; exact (hB.mono h1).preRl hf
     · rw [h]; exact (h2 B hB).preRl hf
   obtain ⟨K, -, hK⟩ := exists_fn (R := fun κ κ' => κ' ∈ l ∧ κ ⊆ κ' ∧ ∃ A, IsHomK κ omega A ∧

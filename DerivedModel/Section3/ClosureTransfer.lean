@@ -40,8 +40,8 @@ theorem mem_real₁ {W : Type u} [L.Structure W] [IsZF W] {φ : RF 1} {A y : W} 
 of `A`. -/
 theorem isExtn_real₁ (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (h : IsExtn l G A B) (φ : RF 1) :
     IsExtn l G (sep (Rl V) fun y => φ.Real A ![y]) (sep (Rl G.Ext) fun y => φ.Real B ![y]) := by
-  have hid : ∀ {W : Type u} [L.Structure W] [IsZF W], (lam omega fun k => k : W) ∈ Rl W := fun {W} _ _ =>
-    mem_Rl.2 ((isFn_lam _ (.var 0)).isFunc fun n hn => by rwa [app_lam hn (.var 0)])
+  have hid : ∀ {W : Type u} [L.Structure W] [IsZF W], (lam omega fun k => k : W) ∈ Rl W :=
+    fun {W} _ _ => mem_Rl.2 ((isFn_lam _ (.var 0)).isFunc fun n hn => by rwa [app_lam hn (.var 0)])
   have ha : ∀ {W : Type u} [L.Structure W] [IsZF W],
       (jn (cstR ∅) (lam omega fun k => k) : W) ∈ Rl W := jn_mem (cstR_mem empty_mem_omega) hid
   have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {A : W},
@@ -64,7 +64,8 @@ theorem isExtn_real₁ (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (h : IsExtn 
     rw [mem_rfS, h2]
     exact and_iff_right h1
   have h1 := (isExtn_real hl hℙ h φ).cps hl hℙ (mem_Rl.1 (ha (W := V)))
-  rwa [G.chkEmb.map_jn (cstR_mem empty_mem_omega) hid, G.chkEmb.map_cstR, G.chkEmb.map_empty, chkEmb_idω, key, key] at h1
+  rwa [G.chkEmb.map_jn (cstR_mem empty_mem_omega) hid, G.chkEmb.map_cstR, G.chkEmb.map_empty,
+    chkEmb_idω, key, key] at h1
 
 /-- Real formulas are elementary for `(V, A)` and `(V[G], A^{V[G]})`. -/
 theorem IsExtn.real_iff (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (h : IsExtn l G A B) {n : ℕ}
@@ -149,7 +150,13 @@ theorem hcSatR_zero {W : Type u} [L.Structure W] [IsZF W] {k : ℕ} {A : Fin k �
     HCSatR A φ x ↔ HCSat A φ c :=
   ⟨fun ⟨d, _, h⟩ => Subsingleton.elim d c ▸ h, fun h => ⟨c, fun i => i.elim0, h⟩⟩
 
-/-- The trees `T_{φ,κ}` of the proof of Theorem 3.6. -/
+/-- The trees `T_{φ,κ}` of the proof of Theorem 3.6.
+
+Departure from the paper: the paper attaches a homogeneous tree to every formula in the induction, and
+starts with the `Σ¹₁` formulas, for which it takes the given trees for `A`. These trees only settle the
+formula `y ∈ A`. Here the induction runs over the real formulas from the atomic ones (`isExtn_real`):
+the set that `φ` defines from `A` belongs to `Hom_{<l}` and extends to the set that `φ` defines from
+`A^{V[G]}`. The homogeneous tree is chosen at the end, which Lemma 3.5 allows. -/
 theorem exists_homTree_real [Countable V] (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (φ : RF 1)
     (hκ : κ ∈ l) : ∃ Z T, IsHomTree κ omega Z T ∧ ∀ ℙ : ForcingNotion V, SizeLt ℙ.P κ →
       ∀ (G : Generic ℙ) (B : G.Ext), Continues l G A B →

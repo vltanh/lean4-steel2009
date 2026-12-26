@@ -2,6 +2,7 @@ module
 
 public import DerivedModel.Section3.ClosureHom
 public import DerivedModel.Section3.ClosureWoodin
+public import DerivedModel.Section3.ClosureRemark
 public import DerivedModel.Section3.ClosureTransfer
 public import DerivedModel.Section3.ClosureWadge
 
@@ -23,11 +24,16 @@ universe u
 variable {V : Type u} [L.Structure V] [IsZFC V] {δ l γ κ Y Z A B : V}
 
 /-- **Remark 3.2** (`rem:3.2`) (Woodin). Let `δ < γ` with `δ` a Woodin cardinal, and let `Y ⊆ meas_γ(Z)`,
-`|Y| < δ`. The set of the ill-founded towers in `Y^ω` is `κ`-homogeneous for all `κ < δ`. -/
+`|Y| < δ`. The set of the ill-founded towers in `Y^ω` is `κ`-homogeneous for all `κ < δ`.
+
+Departure from the paper: the paper uses the continuity of the construction of Theorem 3.1. The statement
+of the theorem is enough. The measures `s(|s| - 1)` form a weak homogeneity system in the sense of
+footnote 2, for which the well-founded towers in `Y^ω` are the towers in `W_μ`, and the set of all
+towers is closed (footnote 4), so it is `κ`-homogeneous too. -/
 theorem remark3_2 (hδ : IsWoodin δ) (hγ : IsCard γ) (h : δ ∈ γ) (hY : Y ⊆ meas γ Z)
     (hY' : SizeLt Y δ) : ∀ κ, κ ∈ δ →
-      IsHomK κ Y (sep (funcs omega Y) fun t => IsTower Z omega t ∧ ¬ CtblComplete t) := by
-  sorry
+      IsHomK κ Y (sep (funcs omega Y) fun t => IsTower Z omega t ∧ ¬ CtblComplete t) := fun _ hκ =>
+  isHomK_illfounded hδ hγ h hY hY' hκ
 
 /-- **Corollary 3.4** (`cor:3.4`). If `l` is a limit of Woodin cardinals, then `Hom_{<l}` is closed under `∃^ℝ`,
 negation and continuous reducibility. -/
@@ -72,7 +78,13 @@ theorem lemma3_5 {X Z₁ Z₂ Z₃ Z₄ T U R S : V} (h : AbsCompl κ X Z₁ Z�
 
 /-- The trees `T_{φ,κ}` in the proof of Theorem 3.6: for a formula `φ` over the reals and `κ < l` there
 is a `κ`-homogeneous tree that projects to `{y : φ(y, A^{V[G]})}` in every `<κ`-generic extension `V[G]`.
-(`text:3.6-trees`) -/
+(`text:3.6-trees`)
+
+Departure from the paper: the paper attaches a homogeneous tree to every formula in the induction, and
+starts with the `Σ¹₁` formulas, for which it takes the given trees for `A`. These trees only settle the
+formula `y ∈ A`. Here the induction runs over the real formulas from the atomic ones (`isExtn_real`):
+the set that `φ` defines from `A` belongs to `Hom_{<l}` and extends to the set that `φ` defines from
+`A^{V[G]}`. The homogeneous tree is chosen at the end, which Lemma 3.5 allows. -/
 theorem theorem3_6_trees [Countable V] (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (φ : RF 1)
     (hκ : κ ∈ l) : ∃ Z T, IsHomTree κ omega Z T ∧ ∀ ℙ : ForcingNotion V, SizeLt ℙ.P κ →
       ∀ (G : Generic ℙ) (B : G.Ext), Continues l G A B →
@@ -100,7 +112,13 @@ theorem theorem3_6_params [Countable V] (hl : IsLimWoodin l) {k n : ℕ} {A : Fi
   hcSatR_iff_ext hl hℙ (fun i => .of_continues hl hℙ (hA i) (hB i)) φ hx
 
 /-- **Theorem 3.7** (`thm:3.7`) (Woodin, Steel). If `l` is a limit of Woodin cardinals, then
-`Hom_κ = Hom_{<l}` for some `κ < l`. -/
+`Hom_κ = Hom_{<l}` for some `κ < l`.
+
+Departure from the paper: the paper uses the determinacy of all sets projective in the first set `A_0` of
+a descending sequence. The set `A_0` is `κ_0`-homogeneous for some `κ_0 < l`, which gives as many levels
+of the projective hierarchy over `A_0` as there are Woodin cardinals below `κ_0`, and these may be
+finitely many. Here `κ_0` is chosen large enough for the games of the argument
+(`IsLimWoodin.exists_wadge`). -/
 theorem theorem3_7 (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ Hom κ omega = HomLt l omega :=
   exists_hom_eq_homLt hl
 

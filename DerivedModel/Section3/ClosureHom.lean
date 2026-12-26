@@ -48,22 +48,7 @@ theorem IsPlus.mem_of_isInacc (h : IsPlus δ δ') (hl : IsInacc l) (hδ : δ ∈
 
 /-- Theorem 3.1 for sets: the complement of a `δ⁺`-weakly homogeneous set is `<δ`-homogeneous. -/
 theorem IsWHomK.sdiff (h : IsWHomK δ' Y W) (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt Y δ) :
-    ∀ κ, κ ∈ δ → IsHomK κ Y (funcs omega Y \ W) := by
-  have hY' : SizeLt Y δ' := let ⟨α, h1, h2⟩ := hY; ⟨α, hδ'.subset _ h1, h2⟩
-  obtain ⟨Z, T, μ, h1, rfl⟩ := (isWHomK_iff_exists_tree hδ'.1 hY').1 h
-  obtain ⟨θ₀, hθ₀, h2⟩ := theorem3_1 hδ hδ' hY h1.sys
-  obtain ⟨θ₁, hθ₁, hθ₁'⟩ := exists_hartogs T
-  have hO : IsOrd (θ₀ ∪ (θ₁ ∪ δ')) := hθ₀.union (hθ₁.1.union hδ'.1.1)
-  have hT : ¬ (θ₀ ∪ (θ₁ ∪ δ')) ≼ᶜ T := fun h => mem_irrefl θ₁ ((hθ₁' θ₁).2 ⟨hθ₁.1, (leC_of_subset
-    fun x hx => mem_union.2 (.inr (mem_union.2 (.inl hx)))).trans h⟩)
-  have h3 := theorem2_20 hδ'.1 h1 hO hT fun x hx =>
-    mem_union.2 (.inr (mem_union.2 (.inr hx)))
-  have h4 := h3.symm.ground
-    ⟨succ ∅, hδ'.subset _ (hδ.1.1.1.2.2 _ (hδ.1.1.1.1.1 _ hδ.1.2.1 _ empty_mem_omega)),
-      leC_of_subset fun x hx => mem_succ.2 (.inr (by simpa using hx))⟩
-  intro κ hκ
-  obtain ⟨ν, h5⟩ := h2 _ hO (fun x hx => mem_union.2 (.inl hx)) κ hκ
-  exact ⟨_, ν, h5.sys, by rw [← h5.proj_eq, h4]⟩
+    ∀ κ, κ ∈ δ → IsHomK κ Y (funcs omega Y \ W) := fun _ hκ => h.isHomK_compl hδ hδ' hY hκ
 
 theorem IsLimWoodin.isOrd (hl : IsLimWoodin l) : IsOrd l := hl.1.1
 
