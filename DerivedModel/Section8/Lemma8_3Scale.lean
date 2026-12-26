@@ -9,9 +9,11 @@ public import DerivedModel.Section8.Lemma8_3Wadge
 
 The construction of the scale in the proof of Lemma 8.3 of J. R. Steel, *The derived model theorem*.
 
-* `IsLeaf φ R A X Y β α ξ m T`: the tree `T` on `ω × β` is defined from `A` by `(α, ξ, m)` in
-  `L_β(X)`, and every real in `p[T]` has a witness for `φ` in `Y`. For the scale, `X` and `Y` are
-  the sets of the sets of reals of Wadge rank less than `η` and less than `μ`.
+* `IsLeaf φ R A Z Y β α ξ m T`: the tree `T` on `ω × β` is defined from `A` by `(α, ξ, m)` in the
+  level `L_β(D, ℝ)` for some `D ∈ Z`, where `β ≥ ω`, and every real in `p[T]` has a witness for `φ`
+  in `Y`. For the scale, `Z` is the set of the sets of reals of Wadge rank `η`, so the level is the
+  same for all `D ∈ Z` (`Lv_eq_of_mem_lvE`), and `Y` is the set of the sets of reals of Wadge rank
+  less than `μ`.
 * `am6`: the amalgamation of these trees over all `(μ, η, β, α, ξ, m)`. `scTree φ θ A`: the tree of
   the scale, whose branches start with a bound of all their elements.
 * `isSigma21_of_wkOn`: a set of reals is `Σ²₁(A)` if membership is decided by a `Δ₁` relation of
@@ -20,6 +22,14 @@ The construction of the scale in the proof of Lemma 8.3 of J. R. Steel, *The der
   scale.
 * `exists_isLeaf`: a tree with bounded witnesses that is ordinal definable from `A` in some `L(B,
   ℝ)` can be replaced by a tree that belongs to the amalgamation.
+
+The first norm of the paper compares tuples of ordinals `(η, β, γ, φ)`, where `φ` defines a tree
+from `γ` over `L_β(D, ℝ)` for some (equivalently all) `D` of Wadge rank `η`. The two forms are
+equivalent if `β ≥ ω`. For `β < ω` they are not: the set `D` can be definable in `L_β(D, ℝ)`,
+because there it can be the only set of reals. So the data here have `β ≥ ω`.
+
+Departure from the paper: bounds of the witnesses and of the data come before these tuples, see
+`am6`.
 -/
 
 @[expose] public section
@@ -43,40 +53,53 @@ def HCV (φ : (LP 2).BoundedFormula Empty 1) (R A C y : V) : Prop :=
 /-- The set of the elements of `P` with a rank in `η`. -/
 noncomputable def lvl (c P η : V) : V := sep P fun B => app c B ∈ η
 
-/-- The tree `T` on `ω × β` is defined from `A` by `(α, ξ, m)` in `L_β(X)`, and every real in its
-projection has a witness for `φ` in `Y`. -/
-def IsLeaf (φ : (LP 2).BoundedFormula Empty 1) (R A X Y β α ξ m T : V) : Prop :=
-  LvDef X A β α ξ m T ∧ IsTreeOn T β ∧ ∀ y, y ∈ R → InProj T β y → ∃ C, C ∈ Y ∧ HCV φ R A C y
+/-- The set of the elements of `P` with the rank `η`. -/
+noncomputable def lvE (c P η : V) : V := sep P fun B => app c B = η
 
-/-- The tree `T` with `IsLeaf φ R A X Y β α ξ m T` if there is one, and the empty tree if not. -/
-noncomputable def leaf (φ : (LP 2).BoundedFormula Empty 1) (R A X Y β α ξ m : V) : V :=
-  sep (sUnion (Lv X β)) fun z => ∃ T, T ∈ Lv X β ∧ IsLeaf φ R A X Y β α ξ m T ∧ z ∈ T
+/-- The tree `T` on `ω × β` is defined from `A` by `(α, ξ, m)` in the level `L_β(D, R)` for some
+`D ∈ Z`, where `β ≥ ω`, and every real in its projection has a witness for `φ` in `Y`. -/
+def IsLeaf (φ : (LP 2).BoundedFormula Empty 1) (R A Z Y β α ξ m T : V) : Prop :=
+  (omega ⊆ β ∧ ∃ D, D ∈ Z ∧ LvDef (opair D R) A β α ξ m T) ∧ IsTreeOn T β ∧
+    ∀ y, y ∈ R → InProj T β y → ∃ C, C ∈ Y ∧ HCV φ R A C y
+
+/-- The tree `T` with `IsLeaf φ R A Z Y β α ξ m T` if there is one, and the empty tree if not. -/
+noncomputable def leaf (φ : (LP 2).BoundedFormula Empty 1) (R A Z Y β α ξ m : V) : V :=
+  sep (bigU Z fun D => sUnion (Lv (opair D R) β)) fun z =>
+    ∃ D, D ∈ Z ∧ ∃ T, T ∈ Lv (opair D R) β ∧ IsLeaf φ R A Z Y β α ξ m T ∧ z ∈ T
 
 /-- The amalgamation of the trees `leaf` over `m`, `ξ`, `α` and `β`. -/
-noncomputable def am1 (φ : (LP 2).BoundedFormula Empty 1) (l R A X Y β α ξ : V) : V :=
-  amalg l fun m => leaf φ R A X Y β α ξ m
+noncomputable def am1 (φ : (LP 2).BoundedFormula Empty 1) (l R A Z Y β α ξ : V) : V :=
+  amalg l fun m => leaf φ R A Z Y β α ξ m
 
 @[inherit_doc am1]
-noncomputable def am2 (φ : (LP 2).BoundedFormula Empty 1) (l R A X Y β α : V) : V :=
-  amalg l fun ξ => am1 φ l R A X Y β α ξ
+noncomputable def am2 (φ : (LP 2).BoundedFormula Empty 1) (l R A Z Y β α : V) : V :=
+  amalg l fun ξ => am1 φ l R A Z Y β α ξ
 
 @[inherit_doc am1]
-noncomputable def am3 (φ : (LP 2).BoundedFormula Empty 1) (l R A X Y β : V) : V :=
-  amalg l fun α => am2 φ l R A X Y β α
+noncomputable def am3 (φ : (LP 2).BoundedFormula Empty 1) (l R A Z Y β : V) : V :=
+  amalg l fun α => am2 φ l R A Z Y β α
 
 @[inherit_doc am1]
-noncomputable def am4 (φ : (LP 2).BoundedFormula Empty 1) (l R A X Y : V) : V :=
-  amalg l fun β => am3 φ l R A X Y β
+noncomputable def am4 (φ : (LP 2).BoundedFormula Empty 1) (l R A Z Y : V) : V :=
+  amalg l fun β => am3 φ l R A Z Y β
 
-/-- The amalgamation over `η` of the trees that are defined over the initial segment of rank `η` of
-the Wadge order. -/
+/-- The amalgamation over `η` of the trees that are defined in the levels over the sets of rank `η`.
+-/
 noncomputable def am5 (φ : (LP 2).BoundedFormula Empty 1) (l R A c P Y : V) : V :=
-  amalg l fun η => am4 φ l R A (lvl c P η) Y
+  amalg l fun η => am4 φ l R A (lvE c P η) Y
 
 /-- **The amalgamation of the trees with bounded witnesses.** The first elements of a branch are
 `μ`, `η`, `β`, `α`, `ξ` and `m`. The rest is a branch of the tree that `(α, ξ, m)` defines from `A`
-in `L_β(P_η)`, where `P_η` is the set of the sets of reals of Wadge rank less than `η`, if all reals
-in the projection of this tree have witnesses of Wadge rank less than `μ`. -/
+in `L_β(D, ℝ)` for the sets `D` of Wadge rank `η`, if all reals in the projection of this tree have
+witnesses of Wadge rank less than `μ`.
+
+Departure from the paper: the first norm of the paper compares `η`, `β` and the definition, for the
+trees `T` with `p[T] ⊆ U`. To compare two reals one has to verify that the smaller tuples do not
+work for the second real `y`. A smaller tuple can define a tree with `y` in its projection that is
+not contained in `U`, and the statement that `p[T]` is not contained in `U` is `Π²₁`, not `Σ²₁`.
+With `μ` first, the condition on a tree is that the reals in its projection have witnesses of rank
+less than `μ`, and one set of reals decides this condition for all smaller tuples. The levels of the
+smaller tuples need a bound for the same reason. `scTree` puts it in front of `μ`. -/
 noncomputable def am6 (φ : (LP 2).BoundedFormula Empty 1) (l R A c P : V) : V :=
   amalg l fun μ => am5 φ l R A c P (lvl c P μ)
 
@@ -97,6 +120,12 @@ theorem _root_.SetModel.S1T.lvl (h₁ : S1T f₁) (h₂ : S1T f₂) (h₃ : S1T 
   have h1 := h₁.comp_init
   have h3 := h₃.comp_init
   unfold DerivedModel.lvl; prove_s1
+
+theorem _root_.SetModel.S1T.lvE (h₁ : S1T f₁) (h₂ : S1T f₂) (h₃ : S1T f₃) :
+    S1T fun A c => lvE (f₁ A c) (f₂ A c) (f₃ A c) := by
+  have h1 := h₁.comp_init
+  have h3 := h₃.comp_init
+  unfold DerivedModel.lvE; prove_s1
 
 theorem s1t_leaf : S1T fun (A : ZModel.{u}) (c : Fin 8 → A) =>
     leaf φ (c 0) (c 1) (c 2) (c 3) (c 4) (c 5) (c 6) (c 7) := by
@@ -135,9 +164,9 @@ theorem s1t_am4 : S1T fun (A : ZModel.{u}) (c : Fin 5 → A) => am4 φ (c 0) (c 
   .amalg (F := fun _ c β => am3 φ (c 0) (c 1) (c 2) (c 3) (c 4) β) (.var _) (s1t_am3 φ)
 
 theorem s1t_am5 : S1T fun (A : ZModel.{u}) (c : Fin 6 → A) => am5 φ (c 0) (c 1) (c 2) (c 3) (c 4) (c 5) :=
-  .amalg (F := fun A c η => am4 φ (c 0) (c 1) (c 2) (lvl (c 3) (c 4) η) (c 5)) (.var _) <|
-    (s1t_am4 φ).comp (θ := ![fun _ c => c 0, fun _ c => c 1, fun _ c => c 2, fun _ c => lvl (c 3) (c 4) (c 6),
-      fun _ c => c 5]) fun i => by fin_cases i <;> first | exact .var _ | exact .lvl (.var _) (.var _) (.var _)
+  .amalg (F := fun A c η => am4 φ (c 0) (c 1) (c 2) (lvE (c 3) (c 4) η) (c 5)) (.var _) <|
+    (s1t_am4 φ).comp (θ := ![fun _ c => c 0, fun _ c => c 1, fun _ c => c 2, fun _ c => lvE (c 3) (c 4) (c 6),
+      fun _ c => c 5]) fun i => by fin_cases i <;> first | exact .var _ | exact .lvE (.var _) (.var _) (.var _)
 
 theorem s1t_am6 : S1T fun (A : ZModel.{u}) (c : Fin 5 → A) => am6 φ (c 0) (c 1) (c 2) (c 3) (c 4) :=
   .amalg (F := fun A c μ => am5 φ (c 0) (c 1) (c 2) (c 3) (c 4) (lvl (c 3) (c 4) μ)) (.var _) <|
@@ -150,28 +179,30 @@ end S1
 section Tree
 
 variable {V : Type u} [L.Structure V] [IsZF V] (φ : (LP 2).BoundedFormula Empty 1)
-  {l γ δ R A X Y T c P c' P' β α ξ m η μ x s t : V}
+  {l γ δ R A Z Y T c P c' P' β α ξ m η μ x s t : V}
 
 /-- `Σ₁` functions of parameters and one more variable are definable. -/
-theorem dt_leaf : DT fun d : Fin 1 → V => leaf φ R A X Y β α ξ (d 0) :=
+theorem dt_leaf : DT fun d : Fin 1 → V => leaf φ R A Z Y β α ξ (d 0) :=
   (s1t_leaf φ).dt₁ (F := fun _ c d => leaf φ (c 0) (c 1) (c 2) (c 3) (c 4) (c 5) (c 6) d) ⟨V⟩
-    ![R, A, X, Y, β, α, ξ]
+    ![R, A, Z, Y, β, α, ξ]
 
-theorem dt_am1 : DT fun d : Fin 1 → V => am1 φ l R A X Y β α (d 0) :=
+theorem dt_am1 : DT fun d : Fin 1 → V => am1 φ l R A Z Y β α (d 0) :=
   (s1t_am1 φ).dt₁ (F := fun _ c d => am1 φ (c 0) (c 1) (c 2) (c 3) (c 4) (c 5) (c 6) d) ⟨V⟩
-    ![l, R, A, X, Y, β, α]
+    ![l, R, A, Z, Y, β, α]
 
-theorem dt_am2 : DT fun d : Fin 1 → V => am2 φ l R A X Y β (d 0) :=
-  (s1t_am2 φ).dt₁ (F := fun _ c d => am2 φ (c 0) (c 1) (c 2) (c 3) (c 4) (c 5) d) ⟨V⟩ ![l, R, A, X, Y, β]
+theorem dt_am2 : DT fun d : Fin 1 → V => am2 φ l R A Z Y β (d 0) :=
+  (s1t_am2 φ).dt₁ (F := fun _ c d => am2 φ (c 0) (c 1) (c 2) (c 3) (c 4) (c 5) d) ⟨V⟩ ![l, R, A, Z, Y, β]
 
-theorem dt_am3 : DT fun d : Fin 1 → V => am3 φ l R A X Y (d 0) :=
-  (s1t_am3 φ).dt₁ (F := fun _ c d => am3 φ (c 0) (c 1) (c 2) (c 3) (c 4) d) ⟨V⟩ ![l, R, A, X, Y]
+theorem dt_am3 : DT fun d : Fin 1 → V => am3 φ l R A Z Y (d 0) :=
+  (s1t_am3 φ).dt₁ (F := fun _ c d => am3 φ (c 0) (c 1) (c 2) (c 3) (c 4) d) ⟨V⟩ ![l, R, A, Z, Y]
 
 theorem dt_lvl : DT fun d : Fin 1 → V => lvl c P (d 0) := by unfold lvl; prove_def
 
-theorem dt_am4 : DT fun d : Fin 1 → V => am4 φ l R A (lvl c P (d 0)) Y :=
-  ((s1t_am4 φ).ut.dt ⟨V⟩).subst (t := ![fun _ => l, fun _ => R, fun _ => A, fun d => lvl c P (d 0), fun _ => Y])
-    fun i => by fin_cases i <;> first | exact .const _ | exact dt_lvl
+theorem dt_lvE : DT fun d : Fin 1 → V => lvE c P (d 0) := by unfold lvE; prove_def
+
+theorem dt_am4 : DT fun d : Fin 1 → V => am4 φ l R A (lvE c P (d 0)) Y :=
+  ((s1t_am4 φ).ut.dt ⟨V⟩).subst (t := ![fun _ => l, fun _ => R, fun _ => A, fun d => lvE c P (d 0), fun _ => Y])
+    fun i => by fin_cases i <;> first | exact .const _ | exact dt_lvE
 
 theorem dt_am5 : DT fun d : Fin 1 → V => am5 φ l R A c P (lvl c P (d 0)) :=
   ((s1t_am5 φ).ut.dt ⟨V⟩).subst (t := ![fun _ => l, fun _ => R, fun _ => A, fun _ => c, fun _ => P,
@@ -181,7 +212,7 @@ variable {φ}
 
 /-- **The projection of the amalgamation.** -/
 theorem mem_proj_am6 : x ∈ proj (am6 φ l R A c P) l ↔ ∃ μ, μ ∈ l ∧ ∃ η, η ∈ l ∧ ∃ β, β ∈ l ∧ ∃ α, α ∈ l ∧
-    ∃ ξ, ξ ∈ l ∧ ∃ m, m ∈ l ∧ x ∈ proj (leaf φ R A (lvl c P η) (lvl c P μ) β α ξ m) l := by
+    ∃ ξ, ξ ∈ l ∧ ∃ m, m ∈ l ∧ x ∈ proj (leaf φ R A (lvE c P η) (lvl c P μ) β α ξ m) l := by
   rw [am6, mem_proj_amalg (dt_am5 φ)]
   refine exists_congr fun μ => and_congr_right fun _ => ?_
   rw [am5, mem_proj_amalg (dt_am4 φ)]
@@ -196,30 +227,39 @@ theorem mem_proj_am6 : x ∈ proj (am6 φ l R A c P) l ↔ ∃ μ, μ ∈ l ∧ 
 
 /-- The part of the amalgamation with sequences of elements of `γ` depends only on the levels below
 `γ`. -/
-theorem opair_mem_am6_congr (hγ : γ ⊆ l) (h : ∀ i, i ∈ γ → lvl c P i = lvl c' P' i) (ht : t ∈ FinSeq γ) :
+theorem opair_mem_am6_congr (hγ : γ ⊆ l) (h : ∀ i, i ∈ γ → lvl c P i = lvl c' P' i)
+    (h' : ∀ i, i ∈ γ → lvE c P i = lvE c' P' i) (ht : t ∈ FinSeq γ) :
     opair s t ∈ am6 φ l R A c P ↔ opair s t ∈ am6 φ γ R A c' P' := by
   refine opair_mem_amalg_congr (dt_am5 φ) (dt_am5 φ) hγ (fun μ hμ s t ht => ?_) ht
   rw [h μ hμ]
   refine opair_mem_amalg_congr (dt_am4 φ) (dt_am4 φ) hγ (fun η hη s t ht => ?_) ht
-  rw [h η hη]
+  rw [h' η hη]
   refine opair_mem_amalg_congr (dt_am3 φ) (dt_am3 φ) hγ (fun β _ s t ht => ?_) ht
   refine opair_mem_amalg_congr (dt_am2 φ) (dt_am2 φ) hγ (fun α _ s t ht => ?_) ht
   refine opair_mem_amalg_congr (dt_am1 φ) (dt_am1 φ) hγ (fun ξ _ s t ht => ?_) ht
   exact opair_mem_amalg_congr (dt_leaf φ) (dt_leaf φ) hγ (fun m _ s t _ => Iff.rfl) ht
 
 variable (φ) in
-theorem dp_leaf : DP fun d : Fin 1 → V => ∃ T, T ∈ Lv X β ∧ IsLeaf φ R A X Y β α ξ m T ∧ d 0 ∈ T := by
-  have h2 : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DP fun c => IsLeaf φ R A X Y β α ξ m (f c) := fun {_ f} hf =>
-    ((d1_isLeaf φ).pos.up.dp ⟨V⟩).subst (t := ![fun _ => R, fun _ => A, fun _ => X, fun _ => Y, fun _ => β,
+theorem dp_leaf : DP fun d : Fin 1 → V => ∃ D, D ∈ Z ∧ ∃ T, T ∈ Lv (opair D R) β ∧
+    IsLeaf φ R A Z Y β α ξ m T ∧ d 0 ∈ T := by
+  have h2 : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DP fun c => IsLeaf φ R A Z Y β α ξ m (f c) := fun {_ f} hf =>
+    ((d1_isLeaf φ).pos.up.dp ⟨V⟩).subst (t := ![fun _ => R, fun _ => A, fun _ => Z, fun _ => Y, fun _ => β,
       fun _ => α, fun _ => ξ, fun _ => m, f]) fun i => by
         fin_cases i <;> first | exact .const _ | exact hf
   prove_def
 
-theorem IsLeaf.leaf_eq (h : IsLeaf φ R A X Y β α ξ m T) : leaf φ R A X Y β α ξ m = T := by
-  have h1 := h.1.2.2.2.2.2.1
-  refine SetModel.ext fun z => (mem_sep (dp_leaf φ)).trans ⟨?_, fun hz => ⟨mem_sUnion.2 ⟨T, h1, hz⟩, T, h1, h, hz⟩⟩
-  rintro ⟨-, T', -, h2, hz⟩
-  rwa [h.1.unique h2.1]
+/-- If the levels over the elements of `Z` are the same, then the data determine the tree. -/
+theorem IsLeaf.leaf_eq (h : IsLeaf φ R A Z Y β α ξ m T)
+    (hZ : ∀ D, D ∈ Z → ∀ D', D' ∈ Z → Lv (opair D R) β = Lv (opair D' R) β) : leaf φ R A Z Y β α ξ m = T := by
+  obtain ⟨D, hD, h0⟩ := h.1.2
+  have h1 := h0.2.2.2.2.2.1
+  refine SetModel.ext fun z => (mem_sep (dp_leaf φ)).trans ⟨?_, fun hz => ⟨(mem_bigU).2 ⟨D, hD,
+    mem_sUnion.2 ⟨T, h1, hz⟩⟩, D, hD, T, h1, h, hz⟩⟩
+  rintro ⟨-, _, -, T', -, h2, hz⟩
+  obtain ⟨D', hD', h3⟩ := h2.1.2
+  have h4 : LvDef (opair D R) A β α ξ m T' := by
+    rw [LvDef, hZ D hD D' hD']; exact h3
+  rwa [h0.unique h4]
 
 end Tree
 
@@ -309,6 +349,19 @@ theorem mem_lvl_wrF : B ∈ lvl (wrF V) (power (Rl V)) η ↔ B ⊆ Rl V ∧ wr 
   rw [lvl, mem_sep, mem_power]
   exact and_congr_right fun hB => by rw [wrF, app_lam (mem_power.2 hB)]
 
+theorem mem_lvE_wrF : B ∈ lvE (wrF V) (power (Rl V)) η ↔ B ⊆ Rl V ∧ wr B = η := by
+  rw [lvE, mem_sep, mem_power]
+  exact and_congr_right fun hB => by rw [wrF, app_lam (mem_power.2 hB)]
+
+/-- The level `L_β(D, ℝ)` is the same for all sets `D` of reals of Wadge rank `η`, if `β ≥ ω`. -/
+theorem Lv_eq_of_mem_lvE (h : IsWadgeWo V) {β : V} (hβ : IsOrd β) (hω : omega ⊆ β) :
+    ∀ D, D ∈ lvE (wrF V) (power (Rl V)) η → ∀ D', D' ∈ lvE (wrF V) (power (Rl V)) η →
+      Lv (opair D (Rl V)) β = Lv (opair D' (Rl V)) β := fun D hD D' hD' => by
+  obtain ⟨h1, h2⟩ := mem_lvE_wrF.1 hD
+  obtain ⟨h3, h4⟩ := mem_lvE_wrF.1 hD'
+  obtain ⟨h5, h6⟩ := (h.wr_eq_iff h1 h3).1 (h2.trans h4.symm)
+  exact Lv_eq_of_wLe h1 h3 h5 h6 hβ hω
+
 /-- The levels of an initial segment of the Wadge order. -/
 theorem WkOn.lvl_eq (hW : WkOn (Rl V) c P γ) (h : IsWadgeWo V) (hγ : IsOrd γ) (hi : i ∈ γ) :
     lvl (wrF V) (power (Rl V)) i = lvl c P i := SetModel.ext fun B => by
@@ -321,6 +374,17 @@ theorem WkOn.lvl_eq (hW : WkOn (Rl V) c P γ) (h : IsWadgeWo V) (hγ : IsOrd γ)
     rw [hW.app_eq h h2] at h1
     exact ⟨hW.1.2.1 _ h2, h1⟩
 
+@[inherit_doc WkOn.lvl_eq]
+theorem WkOn.lvE_eq (hW : WkOn (Rl V) c P γ) (h : IsWadgeWo V) (hi : i ∈ γ) :
+    lvE (wrF V) (power (Rl V)) i = lvE c P i := SetModel.ext fun B => by
+  rw [mem_lvE_wrF, lvE, mem_sep]
+  constructor
+  · rintro ⟨hB, rfl⟩
+    have h2 := (hW.mem_iff h hB).2 hi
+    exact ⟨h2, hW.app_eq h h2⟩
+  · rintro ⟨h2, h1⟩
+    exact ⟨hW.1.2.1 _ h2, hW.app_eq h h2 ▸ h1⟩
+
 variable (φ) in
 /-- **The tree of the scale**, on `ω × θ`: the tree with bounds of the amalgamation of the trees
 with bounded witnesses. -/
@@ -332,7 +396,7 @@ theorem isTreeOn_scTree : IsTreeOn (scTree φ θ A) θ := isTreeOn_treeSc
 order. -/
 theorem trT_scTree (h : IsWadgeWo V) (hγ : γ ⊆ θ) (hγo : IsOrd γ) (hW : WkOn (Rl V) c P γ) :
     trT (scTree φ θ A) γ = treeSc (am6 φ γ (Rl V) A c P) γ :=
-  trT_treeSc hγ fun _ _ => opair_mem_am6_congr hγ fun _ hi => hW.lvl_eq h hγo hi
+  trT_treeSc hγ fun _ _ => opair_mem_am6_congr hγ (fun _ hi => hW.lvl_eq h hγo hi) fun _ hi => hW.lvE_eq h hi
 
 end Scale
 
@@ -509,7 +573,7 @@ theorem _root_.SetModel.IsTreeOn.proj_subset (hT : IsTreeOn T Y') : proj T Y ⊆
   exact Leftmost.projM_subset_of_isTr hT x hx
 
 /-- **The reals in the projection of the tree of the scale have witnesses.** -/
-theorem exists_of_mem_proj_scTree (hA : A ⊆ Rl V) (hx : x ∈ proj (scTree φ θ A) θ) :
+theorem exists_of_mem_proj_scTree (h : IsWadgeWo V) (hA : A ⊆ Rl V) (hx : x ∈ proj (scTree φ θ A) θ) :
     x ∈ Rl V ∧ ∃ C, C ⊆ Rl V ∧ HCSatR ![A, C] φ ![x] := by
   obtain ⟨hxf, b, hb, -, h1⟩ := mem_proj_treeSc.1 hx
   have hxR := mem_Rl.2 hxf
@@ -522,9 +586,10 @@ theorem exists_of_mem_proj_scTree (hA : A ⊆ Rl V) (hx : x ∈ proj (scTree φ 
     exact h1 k hk⟩
   obtain ⟨μ, -, η, -, β, -, α, -, ξ, -, m, -, h4⟩ := mem_proj_am6.1 h3
   obtain ⟨-, b', hb'⟩ := mem_proj.1 h4
-  obtain ⟨-, T, -, h5, -⟩ := (mem_sep (dp_leaf φ)).1 (hb'.2 ∅ empty_mem_omega)
-  rw [h5.leaf_eq] at h4
-  obtain ⟨C, hC, h6⟩ := h5.2.2 x hxR ⟨h5.1.1, h5.2.1, h5.2.1.proj_subset x h4⟩
+  obtain ⟨-, _, -, T, -, h5, -⟩ := (mem_sep (dp_leaf φ)).1 (hb'.2 ∅ empty_mem_omega)
+  obtain ⟨D, -, hD⟩ := h5.1.2
+  rw [h5.leaf_eq (Lv_eq_of_mem_lvE h hD.1 h5.1.1)] at h4
+  obtain ⟨C, hC, h6⟩ := h5.2.2 x hxR ⟨hD.1, h5.2.1, h5.2.1.proj_subset x h4⟩
   have hCR := (mem_lvl_wrF.1 hC).1
   exact ⟨hxR, C, hCR, (hcV_iff hA hCR hxR).1 h6⟩
 
@@ -544,12 +609,13 @@ theorem exists_common_bound (hθ : IsLim θ) : ∀ {n : ℕ} (c : Fin n → V), 
 
 /-- The projections of the trees in the amalgamation are contained in the projection of the tree of
 the scale. -/
-theorem IsLeaf.mem_proj_scTree (hθ : IsTheta θ) (hμ : μ ∈ θ) (hη : η ∈ θ) (hβ : β ∈ θ)
-    (h : IsLeaf φ (Rl V) A (lvl (wrF V) (power (Rl V)) η) (lvl (wrF V) (power (Rl V)) μ) β α ξ m T)
+theorem IsLeaf.mem_proj_scTree (hw : IsWadgeWo V) (hθ : IsTheta θ) (hμ : μ ∈ θ) (hη : η ∈ θ) (hβ : β ∈ θ)
+    (h : IsLeaf φ (Rl V) A (lvE (wrF V) (power (Rl V)) η) (lvl (wrF V) (power (Rl V)) μ) β α ξ m T)
     (hx : x ∈ proj T β) : x ∈ proj (scTree φ θ A) θ := by
-  have hα := h.1.2.1
-  have hξ := h.1.2.2.1
-  have hm := h.1.2.2.2.1
+  obtain ⟨D, -, hD⟩ := h.1.2
+  have hα := hD.2.1
+  have hξ := hD.2.2.1
+  have hm := hD.2.2.2.1
   have hβs := hθ.1.1 _ hβ
   obtain ⟨δ, hδ, h1⟩ := exists_common_bound hθ.isLim ![μ, η, β, α, ξ, m] fun i => by
     fin_cases i
@@ -557,7 +623,7 @@ theorem IsLeaf.mem_proj_scTree (hθ : IsTheta θ) (hμ : μ ∈ θ) (hη : η �
   have hδs := hθ.1.1 _ hδ
   have h2 : x ∈ proj (am6 φ δ (Rl V) A (wrF V) (power (Rl V))) δ := mem_proj_am6.2
     ⟨μ, h1 0, η, h1 1, β, h1 2, α, h1 3, ξ, h1 4, m, h1 5, by
-      rw [h.leaf_eq]
+      rw [h.leaf_eq (Lv_eq_of_mem_lvE hw hD.1 h.1.1)]
       obtain ⟨hxf, b, hb⟩ := mem_proj.1 hx
       exact mem_proj.2 ⟨hxf, b, hb.1.isFn.isFunc fun i hi => (hθ.1.mem hδ).1 _ (h1 2) _ (hb.1.app_mem hi), hb.2⟩⟩
   obtain ⟨hxf, b, hb⟩ := mem_proj.1 h2
@@ -565,7 +631,7 @@ theorem IsLeaf.mem_proj_scTree (hθ : IsTheta θ) (hμ : μ ∈ θ) (hη : η �
   refine mem_proj_treeSc.2 ⟨hxf, cns δ b, isFunc_cns hδ (hb.1.isFn.isFunc fun i hi => hδs _ (hb.1.app_mem hi)),
     fun i hi => by rw [h3 hi, app_cns_empty]; exact hb.1.app_mem hi, fun k hk => ?_⟩
   rw [show (lam k fun i => app (cns δ b) (succ i)) = rst b k from ?_]
-  · exact (opair_mem_am6_congr hδs (fun _ _ => rfl)
+  · exact (opair_mem_am6_congr hδs (fun _ _ => rfl) (fun _ _ => rfl)
       (mem_FinSeq.2 ⟨k, hk, hb.1.rst (mem_omega_subset hk)⟩)).2 (hb.2 k hk)
   · rw [rst_eq_lam hb.1 hk]
     exact (isFn_lam _).ext (isFn_lam _) fun j hj => by
@@ -624,24 +690,23 @@ theorem WInit.exists_eq_lvl (hW : WInit (Rl V) X) (h : IsWadgeWo V) (hθ : IsThe
       obtain ⟨B', hB', h2⟩ := (hm _).1 h1
       exact hd B' B hB' hB ((h.wr_eq_iff hB (hW.1 _ hB')).1 h2).1
 
-/-- A set that is ordinal definable from `A` in `L(B, ℝ)` is defined from `A` in a level of the
-hierarchy over an initial segment of the Wadge order that belongs to `L(B, ℝ)`. -/
-theorem ODIn.exists_level (hB : B ⊆ Rl V) (h : ODIn B A T) : ∃ X β α ξ m, InL (opair B (Rl V)) X ∧
-    LvDef X A β α ξ m T ∧ WInit (Rl V) X ∧ ∀ ζ, IsOrd ζ → ζ ∈ Lv X β → ζ ∈ β := by
+/-- A set that is ordinal definable from `A` in `L(B, ℝ)` is defined from `A` in a level `L_β(B, ℝ)`
+with `β ≥ ω`. -/
+theorem ODIn.exists_level (h : ODIn B A T) : ∃ β α ξ m, omega ⊆ β ∧ LvDef (opair B (Rl V)) A β α ξ m T ∧
+    ∀ ζ, IsOrd ζ → ζ ∈ Lv (opair B (Rl V)) β → ζ ∈ β := by
   obtain ⟨A', T', rfl, rfl, h1⟩ := h
   let e := InL.emb (opair B (Rl V))
   have hRl : e (Rl _) = Rl V := InL.coe_Rl B
-  obtain ⟨β, α, ξ, m, h2, h3⟩ := exists_lvDef (C := InL.set B)
-    (e.subset_iff.1 (Eq.mpr (congrArg (e (InL.set B) ⊆ ·) hRl) hB)) (InL.forall_set B) h1
-  refine ⟨e (power (Rl _)), e β, e α, e ξ, e m, (power (Rl _) : classSub (InL (opair B (Rl V)))).2, ?_, ?_, ?_⟩
-  · exact (D1.lvDef (n := 7) (.var 0) (.var 1) (.var 2) (.var 3) (.var 4) (.var 5) (.var 6)).pos.endEmb e
-      (c := ![power (Rl _), A', β, α, ξ, m, T']) h2
-  · have h4 := (D1.wInit (n := 2) (.var 0) (.var 1)).pos.endEmb e (c := ![Rl _, power (Rl _)]) wInit_power
-    change WInit (e (Rl _)) (e (power (Rl _))) at h4
-    exact Eq.mp (congrArg (fun z => WInit z (e (power (Rl _)))) hRl) h4
-  · intro ζ hζ h4
-    rw [← e.map_Lv] at h4
-    obtain ⟨ζ', h5, rfl⟩ := e.mem_map.1 h4
+  have hX : e (opair (InL.set B) (Rl _)) = opair B (Rl V) := (e.map_opair _ _).trans (congrArg (opair B) hRl)
+  obtain ⟨β, α, ξ, m, hβ, h2, h3⟩ := exists_lvDef_of_inL (InL.forall_set B) h1
+  refine ⟨e β, e α, e ξ, e m, ?_, ?_, fun ζ hζ h4 => ?_⟩
+  · have h4 := e.subset_iff.2 (omega_subset_of_isLim hβ)
+    rwa [e.map_omega] at h4
+  · have h4 := (D1.lvDef (n := 7) (.var 0) (.var 1) (.var 2) (.var 3) (.var 4) (.var 5) (.var 6)).pos.endEmb e
+      (c := ![opair (InL.set B) (Rl _), A', β, α, ξ, m, T']) h2
+    exact Eq.mp (congrArg (fun X => LvDef X (e A') (e β) (e α) (e ξ) (e m) (e T')) hX) h4
+  · obtain ⟨ζ', h5, rfl⟩ := e.mem_map.1 (Eq.mpr (congrArg (ζ ∈ ·) (e.map_Lv _ β)) (Eq.mpr
+      (congrArg (fun X => ζ ∈ Lv X (e β)) hX) h4))
     exact e.mem_iff.2 (h3 ζ' (e.isOrd_iff.1 hζ) h5)
 
 /-- The set of the reals `y` with `jn a y ∈ D` belongs to `L(D, ℝ)`. -/
@@ -693,43 +758,42 @@ variable {V : Type u} [L.Structure V] [IsZF V] {φ : (LP 2).BoundedFormula Empty
   {θ A B F T κ x : V}
 
 /-- The relation of the reflection argument: the tree `c 9` is defined from `c 1` by the data `c 3`
-to `c 8`, its projection contains `c 0`, and `c 3` and `c 4` are initial segments of the Wadge
-order. -/
+to `c 8`, its projection contains `c 0`, `c 3` is a set of sets of reals, and `c 4` is an initial
+segment of the Wadge order. -/
 def SmallRel (φ : (LP 2).BoundedFormula Empty 1) (M : ZModel.{u}) (c : Fin (3 + 7) → M) : Prop :=
   (IsLeaf φ (c 2) (c 1) (c 3) (c 4) (c 5) (c 6) (c 7) (c 8) (c 9) ∧ InProj (c 9) (c 5) (c 0)) ∧
-    WInit (c 2) (c 3) ∧ WInit (c 2) (c 4)
+    (∀ D, D ∈ c 3 → D ⊆ c 2) ∧ WInit (c 2) (c 4)
 
 theorem d1_smallRel : D1 (SmallRel.{u} φ) :=
   .and (.and ((d1_isLeaf φ).comp (θ := ![fun _ c => c 2, fun _ c => c 1, fun _ c => c 3, fun _ c => c 4,
     fun _ c => c 5, fun _ c => c 6, fun _ c => c 7, fun _ c => c 8, fun _ c => c 9]) fun i => by
       fin_cases i <;> exact .var _) (.inProj (.var _) (.var _) (.var _)))
-    (.and (.wInit (.var _) (.var _)) (.wInit (.var _) (.var _)))
+    (.and (.ball (.var 3) (.subset (.var (Fin.last _)) (.var 2))) (.wInit (.var _) (.var _)))
 
 /-- **Trees with bounded witnesses have small definitions.** Let `T` be a tree that is ordinal
 definable from `A` in some `L(B, ℝ)`, such that the reals in its projection have witnesses for `φ`
 in an image `F` of the reals. For every real `x` in the projection there is a tree with the same
-properties and with `x` in its projection that is defined from `A` in a level `L_β(P)`, where `β <
-Θ` and `P` is the set of the sets of reals of Wadge rank less than some `η < Θ`.
+properties and with `x` in its projection that is defined from `A` in a level `L_β(D, ℝ)`, where
+`ω ≤ β < Θ` and the Wadge rank of `D` is below `Θ`. The witnesses have their Wadge ranks below some
+`μ < Θ`.
 
-Departure from the paper: the paper compares the levels only after the Wadge ranks. The bounds of
-`β` and `η` below `Θ` are needed for the comparison of two reals, because the statement that no
-smaller data work for the second real quantifies over all smaller data, and one set of reals has to
-witness it. -/
+The bounds of `μ`, `η` and `β` below `Θ` are the reason for the bound in front of the comparison
+of the reals in `am6`: one set of reals decides which data below a common bound are good. -/
 theorem exists_isLeaf (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hA : A ⊆ Rl V) (hκ : IsOrd κ)
     (hT : IsTreeOn T κ) (hx : x ∈ proj T κ) (hB : B ⊆ Rl V) (hBT : ODIn B A T) (hF : IsImR F)
     (hw : ∀ y, y ∈ proj T κ → ∃ C, C ∈ F ∧ C ⊆ Rl V ∧ HCSatR ![A, C] φ ![y]) :
     ∃ μ η β α ξ m T', μ ∈ θ ∧ η ∈ θ ∧ β ∈ θ ∧ x ∈ proj T' β ∧
-      IsLeaf φ (Rl V) A (lvl (wrF V) (power (Rl V)) η) (lvl (wrF V) (power (Rl V)) μ) β α ξ m T' := by
+      IsLeaf φ (Rl V) A (lvE (wrF V) (power (Rl V)) η) (lvl (wrF V) (power (Rl V)) μ) β α ξ m T' := by
   have hAT : InL (opair B (Rl V)) A ∧ InL (opair B (Rl V)) T := by
     obtain ⟨A', T', rfl, rfl, -⟩ := hBT
     exact ⟨A'.2, T'.2⟩
-  obtain ⟨X, β, α, ξ, m, hX, h1, h2, h3⟩ := hBT.exists_level hB
+  obtain ⟨β, α, ξ, m, hω, h1, h3⟩ := hBT.exists_level
   -- `T` is a tree on `ω × β`
   have hTβ : IsTreeOn T β := by
     refine ⟨fun z hz => ?_, hT.2⟩
     obtain ⟨n, hn, s, t, hs, ht, rfl⟩ := hT.1 z hz
     refine ⟨n, hn, s, t, hs, ht.isFn.isFunc fun i hi => h3 _ (hκ.mem (ht.app_mem hi)) ?_, rfl⟩
-    have htr := isTrans_Lv X β
+    have htr := isTrans_Lv (opair B (Rl V)) β
     have h4 := htr _ (htr _ h1.2.2.2.2.2.1 _ hz) (upair s t) (by simp [opair])
     have h5 := htr _ (htr _ h4 t (by simp)) _ (ht.opair_app_mem hi)
     exact htr _ (htr _ h5 (upair i (app t i)) (by simp [opair])) _ (by simp)
@@ -744,7 +808,9 @@ theorem exists_isLeaf (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hA : A 
   have hRe : ∀ y, y ∈ Rl V → ∃ y', e y' = y := fun y hy => InL.exists_real D hy
   obtain ⟨A', rfl⟩ : ∃ z, e z = A := ⟨⟨A, hsub hAT.1⟩, rfl⟩
   obtain ⟨T', rfl⟩ : ∃ z, e z = T := ⟨⟨T, hsub hAT.2⟩, rfl⟩
-  obtain ⟨X', rfl⟩ : ∃ z, e z = X := ⟨⟨X, hsub hX⟩, rfl⟩
+  obtain ⟨B', rfl⟩ : ∃ z, e z = B := ⟨⟨B, hBD⟩, rfl⟩
+  have hX : e (opair B' (Rl _)) = opair (e B') (Rl V) :=
+    (e.map_opair _ _).trans (congrArg (opair (e B')) hRl)
   obtain ⟨β', rfl⟩ : ∃ z, e z = β := ⟨⟨β, InL.ord _ h1.1⟩, rfl⟩
   obtain ⟨α', rfl⟩ : ∃ z, e z = α := ⟨⟨α, InL.ord _ (h1.1.mem h1.2.1)⟩, rfl⟩
   obtain ⟨ξ', rfl⟩ : ∃ z, e z = ξ := ⟨⟨ξ, InL.ord _ (h1.1.mem h1.2.2.1)⟩, rfl⟩
@@ -754,10 +820,12 @@ theorem exists_isLeaf (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hA : A 
   have hR' : ∀ {y}, e y ∈ Rl V → y ∈ Rl _ := fun {y} hy => e.mem_iff.1 (Eq.mpr (congrArg (e y ∈ ·) hRl) hy)
   -- the relation holds in the model
   have h4 : SmallRel φ ⟨classSub (InL (opair D (Rl V)))⟩
-      (Fin.append ![x', A', Rl _] ![X', power (Rl _), β', α', ξ', m', T']) := by
-    refine ⟨⟨⟨?_, ?_, fun y hy hy' => ?_⟩, ?_⟩, ?_, wInit_power⟩
+      (Fin.append ![x', A', Rl _] ![upair B' B', power (Rl _), β', α', ξ', m', T']) := by
+    refine ⟨⟨⟨⟨?_, B', (mem_upair).2 (.inl rfl), ?_⟩, ?_, fun y hy hy' => ?_⟩, ?_⟩, fun D' hD' => ?_, wInit_power⟩
+    · exact e.subset_iff.1 (by rwa [e.map_omega])
     · exact ((D1.lvDef (n := 7) (.var 0) (.var 1) (.var 2) (.var 3) (.var 4) (.var 5) (.var 6)).endEmb_iff e
-        ![X', A', β', α', ξ', m', T']).1 h1
+        ![opair B' (Rl _), A', β', α', ξ', m', T']).1
+        (Eq.mpr (congrArg (fun X => LvDef X (e A') (e β') (e α') (e ξ') (e m') (e T')) hX) h1)
     · exact ((D1.isTreeOn (n := 2) (.var 0) (.var 1)).endEmb_iff e ![T', β']).1 hTβ
     · have h5 : InProj (e T') (e β') (e y) :=
         ((D1.inProj (n := 3) (.var 0) (.var 1) (.var 2)).endEmb_iff e ![T', β', y]).2 hy'
@@ -769,8 +837,8 @@ theorem exists_isLeaf (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hA : A 
       exact ((D1.hcV (n := 4) φ (.var 0) (.var 1) (.var 2) (.var 3)).endEmb_iff e ![Rl _, A', C', y]).1
         (Eq.mpr (congrArg (fun r => HCV φ r (e A') (e C') (e y)) hRl) h7)
     · exact ((D1.inProj (n := 3) (.var 0) (.var 1) (.var 2)).endEmb_iff e ![T', β', x']).1 hxβ
-    · exact ((D1.wInit (n := 2) (.var 0) (.var 1)).endEmb_iff e ![Rl _, X']).1
-        (Eq.mpr (congrArg (fun r => WInit r (e X')) hRl) h2)
+    · obtain rfl : D' = B' := ((mem_upair).1 hD').elim id id
+      exact e.subset_iff.1 (Eq.mpr (congrArg (e D' ⊆ ·) hRl) hB)
   obtain ⟨N, hN, hNR, -, w, hwN, h5⟩ := exists_small_witness (C := InL.set D)
     (e.subset_iff.1 (Eq.mpr (congrArg (e (InL.set D) ⊆ ·) hRl) hD)) (InL.forall_set D) d1_smallRel.pos
       (c := ![x', A', Rl _]) (fun i z hz => mem_union.2 (by
@@ -790,18 +858,19 @@ theorem exists_isLeaf (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hA : A 
   have h7 : IsLeaf φ (e (Rl _)) (e A') (e (w 0)) (e (w 1)) (e (w 2)) (e (w 3)) (e (w 4)) (e (w 5)) (e (w 6)) :=
     h6.1.1
   have h8 : InProj (e (w 6)) (e (w 2)) (e x') := h6.1.2
-  have h9 : WInit (e (Rl _)) (e (w 0)) := h6.2.1
+  have h9 : ∀ D', D' ∈ e (w 0) → D' ⊆ e (Rl _) := h6.2.1
   have h10 : WInit (e (Rl _)) (e (w 1)) := h6.2.2
   have hs : ∀ i, (∃ z, z ∈ e (w i)) → IsImR (e (w i)) := fun i hi =>
     hNR'.of_subset (hNt _ (e.mem_iff.2 (hwN i))) hi
   have hwd := h.isWadgeWo hdc
-  obtain ⟨η, hη, h11⟩ := (Eq.mp (congrArg (fun r => WInit r (e (w 0))) hRl) h9).exists_eq_lvl hwd hθ (hs 0)
+  obtain ⟨⟨h13, D₁, hD₁, h14⟩, h15⟩ := Eq.mp (congrArg (fun r => IsLeaf φ r (e A') (e (w 0)) (e (w 1))
+    (e (w 2)) (e (w 3)) (e (w 4)) (e (w 5)) (e (w 6))) hRl) h7
+  have hD₂ : D₁ ⊆ Rl V := Eq.mp (congrArg (D₁ ⊆ ·) hRl) (h9 D₁ hD₁)
   obtain ⟨μ, hμ, h12⟩ := (Eq.mp (congrArg (fun r => WInit r (e (w 1))) hRl) h10).exists_eq_lvl hwd hθ (hs 1)
-  refine ⟨μ, η, e (w 2), e (w 3), e (w 4), e (w 5), e (w 6), hμ, hη,
-    hθ.mem_of_isImR h7.1.1 (hs 2 ⟨_, h7.1.2.1⟩), h8.2.2, ?_⟩
-  rw [← h11, ← h12]
-  exact Eq.mp (congrArg (fun r => IsLeaf φ r (e A') (e (w 0)) (e (w 1)) (e (w 2)) (e (w 3)) (e (w 4)) (e (w 5))
-    (e (w 6))) hRl) h7
+  refine ⟨μ, wr D₁, e (w 2), e (w 3), e (w 4), e (w 5), e (w 6), hμ, hwd.wr_mem_theta hθ hD₂,
+    hθ.mem_of_isImR h14.1 (hs 2 ⟨_, h14.2.1⟩), h8.2.2, ?_⟩
+  rw [← h12]
+  exact ⟨⟨h13, D₁, mem_lvE_wrF.2 ⟨hD₂, rfl⟩, h14⟩, h15⟩
 
 end Exists
 

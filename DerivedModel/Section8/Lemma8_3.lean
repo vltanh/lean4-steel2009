@@ -41,8 +41,8 @@ theorem scaleProperty_of_bounded_trees (h : AD W) (hdc : DCon (Rl W)) (hA : A �
     · rintro ⟨hx, h1⟩
       obtain ⟨κ, T, B, F, hκ, hT1, hxT, hB, hBT, hF, hw⟩ := hT φ x hx h1
       obtain ⟨μ, η, β, α, ξ, m, T', hμ, hη, hβ, h2, h3⟩ := exists_isLeaf h hdc hθ hA hκ hT1 hxT hB hBT hF hw
-      exact h3.mem_proj_scTree hθ hμ hη hβ h2
-    · exact exists_of_mem_proj_scTree hA
+      exact h3.mem_proj_scTree (h.isWadgeWo hdc) hθ hμ hη hβ h2
+    · exact exists_of_mem_proj_scTree (h.isWadgeWo hdc) hA
   exact hU ▸ hasScale21_proj_scTree h hdc hθ hA
 
 /-- **Lemma 8.3** (`lem:8.3`) (Woodin). Assume `AD` and dependent choice for the reals, and suppose
