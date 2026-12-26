@@ -199,7 +199,7 @@ theorem exists_unionTrees (hφ : IsSigmaF n φ) (h : ∀ κ, κ ∈ I → ∃ Y 
   -- the projections are disjoint
   have hd : x ∈ proj (G.chkEmb (unionT I ST)) (G.chkEmb (unionY I YT)) →
       x ∉ proj (G.chkEmb (unionT I SU)) (G.chkEmb (unionY I YU)) := fun h1 h2 => by
-    obtain ⟨y, h3, h4⟩ := (G.chkEmb.disjoint_proj hT' hU').1 ⟨x, h1, h2⟩
+    obtain ⟨y, h3, h4⟩ := (MS.exists_mem_proj_iff G.chkEmb hT' hU').1 ⟨x, h1, h2⟩
     obtain ⟨α, hα, h5⟩ := mem_proj_unionT hT h3
     obtain ⟨β, hβ, h6⟩ := mem_proj_unionT hU h4
     rw [hST hα, hYT hα] at h5

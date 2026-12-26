@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Section2.MartinSolovayTrees
 public import DerivedModel.Section5.Defs
 public import SetModel.UniversallyBaire.MissedNames
 public import SetModel.StationaryTower.WoodinCapturing
@@ -262,7 +263,7 @@ theorem exists_trees_missK [Countable V] {ρ : V} (hρ : IsLim ρ)
   refine ⟨Y, Z, T, U, hT, hU, fun ℙ hℙ G x hx => ?_⟩
   have h5 : ∀ y, y ∈ proj (G.chkEmb T) (G.chkEmb Y) → y ∉ proj (G.chkEmb U) (G.chkEmb Z) :=
       fun y hy hy' => by
-    obtain ⟨z, hz, hz'⟩ := (G.chkEmb.disjoint_proj hT hU).1 ⟨y, hy, hy'⟩
+    obtain ⟨z, hz, hz'⟩ := (MS.exists_mem_proj_iff G.chkEmb hT hU).1 ⟨y, hy, hy'⟩
     exact holdsAt_not.1 (h3 z hz') (h1 z hz)
   constructor
   · exact ⟨fun h => by_contra fun h' => h5 x h (h4 ℙ hℙ G x hx (holdsAt_not.2 h')), h2 ℙ hℙ G x hx⟩

@@ -115,7 +115,7 @@ theorem theorem5_2_missed (hδ : IsWoodin δ) (hl : IsLim δ) (φ : L.BoundedFor
   have hR : ℙ'.R ∈ Vs ρ := isTrans_mem_Vs hρl h9 (prod_mem_Vs hρl h11 h11)
   have h12 : ∀ y, y ∈ proj (G.chkEmb T) (G.chkEmb Y) → y ∉ proj (G.chkEmb U) (G.chkEmb Z) :=
       fun y hy hy' => by
-    obtain ⟨z, hz, hz'⟩ := (G.chkEmb.disjoint_proj hT hU).1 ⟨y, hy, hy'⟩
+    obtain ⟨z, hz, hz'⟩ := (MS.exists_mem_proj_iff G.chkEmb hT hU).1 ⟨y, hy, hy'⟩
     exact holdsAt_not.1 (h5 z hz') (h3 z hz)
   -- the reals of the extension with and without the property are in the projections
   have key : ∀ {S X : V} {ψ : L.BoundedFormula Empty 2},

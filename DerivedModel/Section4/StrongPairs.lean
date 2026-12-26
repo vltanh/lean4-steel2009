@@ -131,9 +131,9 @@ theorem mem_proj_J_iff [Countable V] (h : StrongAt κ l i J) (hl : IsLim l) (hω
 theorem emb_exTree (J : V ↪ₑ[L] W) (T Y : V) : J (exTree T Y) = exTree (J T) (J Y) :=
   UT.map_eq (f := fun _ c => exTree (c 0) (c 1)) (by unfold exTree imgTree; prove_up) J ![T, Y]
 
-/-- **The step of Corollary 4.6.** Let `T` and `U` be `η`-absolute complements in `V`, for an
-`η ⊇ κ` that is greater than the sizes of the elements of `V_l`. Then the tree for `∃^ℝ p[T]` has an
-`l`-absolute complement in `V[G]`. -/
+/-- **The step of Corollary 4.6** (`cor:4.6`). Let `T` and `U` be `η`-absolute complements in `V`,
+for an `η ⊇ κ` that is greater than the sizes of the elements of `V_l`. Then the tree for `∃^ℝ p[T]`
+has an `l`-absolute complement in `V[G]`. -/
 theorem exists_exTree_compl [Countable V] (h : StrongAt κ l i J) (hl : IsLim l) (hκ : κ ∈ l) {η : V}
     (hκη : κ ⊆ η) (hsz : ∀ X, X ∈ Vs l → SizeLt X η) {ℚ : ForcingNotion V} (hQ : ℚ.P ∈ Vs l)
     (G : Generic ℚ) (hc : G.chkEmb (power (power κ)) ≼ᶜ omega) {Y Z T U : V}

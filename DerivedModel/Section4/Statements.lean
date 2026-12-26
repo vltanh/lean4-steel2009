@@ -162,7 +162,7 @@ theorem remark4_3 [Countable V] (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY :
 /-- If `l` is a limit of Woodin cardinals, then `Hom_{<l}` is the set of the `l`-universally Baire
 sets of reals. (`text:hom-eq-ub`)
 
-A set in `Hom_{<l}` is `κ`-universally Baire for all `κ < l` by Theorem 2.20, and the sums of the
+A set in `Hom_{<l}` is `κ`-universally Baire for all `κ < l` by Corollary 2.21, and the sums of the
 trees for all `κ < l` are `l`-absolute complements (`isUBk_of_forall`). For the other direction let
 `T` and `U` be `l`-absolute complements and `κ < δ₀ < δ₁ < l` for Woodin cardinals `δ₀` and `δ₁`. By
 Theorem 4.1 the tree `U` is `δ₀⁺`-weakly homogeneous, and by Theorem 3.1 the complement `p[T]` of
@@ -170,9 +170,10 @@ Theorem 4.1 the tree `U` is `δ₀⁺`-weakly homogeneous, and by Theorem 3.1 th
 theorem homLt_eq_uBk [Countable V] (hl : IsLimWoodin l) : HomLt l omega = UBk l := by
   refine SetModel.ext fun A => ⟨fun hA => mem_UBk.2 ?_, fun hA => ?_⟩
   · refine isUBk_of_forall hl.1 fun κ hκ => ?_
-    obtain ⟨κ', Z, T, μ, h1, h2, h3, h4, h5⟩ := HomLt.exists_tree hl hA hκ
-    obtain ⟨Z', U, h6⟩ := h4.isAbsCompl h3
-    exact ⟨Z, T, ⟨Z', U, h6.mono (h3.1.1 _ h2)⟩, h5⟩
+    obtain ⟨δ, h1, h2, h3⟩ := hl.2 _ hκ
+    obtain ⟨Z, T, ⟨Z', U, h4⟩, h5⟩ :=
+      corollary2_21 h3.isCard h3.1.2.1 ((mem_HomLt.1 hA).2 δ h1).isWHomK
+    exact ⟨Z, T, ⟨Z', U, h4.mono (h3.isCard.1.1 _ h2)⟩, h5⟩
   · obtain ⟨Z, T, ⟨Z', U, h⟩, rfl⟩ := mem_UBk.1 hA
     refine mem_HomLt.2 ⟨projM_subset, fun κ hκ => ?_⟩
     obtain ⟨δ₀, δ₀', h1, h2, h3, h4⟩ := hl.exists_isPlus hκ

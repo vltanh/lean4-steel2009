@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Section2.MartinSolovayTrees
 public import DerivedModel.Section4.StrongAt
 public import DerivedModel.Section4.StrongHull
 public import DerivedModel.Section4.StrongIter
@@ -450,7 +451,8 @@ theorem exists_msFun_ext {χ : W} (hχ : SmallCard χ) (hκχ : SizeLt (Vs (J κ
 
 end Ext
 
-/-- **The complement of the image of a tree.** -/
+/-- **The complement of the image of a tree** (`thm:4.5`). The proof is described at the start of
+the file, with the departure from the paper. -/
 theorem exists_compl [Countable V] (h : StrongAt κ l i J) (hl : IsLim l) (hω : omega ∈ l)
     {ℚ : ForcingNotion V} (hQ : ℚ.P ∈ Vs l) (G : Generic ℚ)
     (hc : G.chkEmb (power (power κ)) ≼ᶜ omega) {T Z : V} (hT : IsTreeOn T Z) :
@@ -524,7 +526,8 @@ theorem exists_compl [Countable V] (h : StrongAt κ l i J) (hl : IsLim l) (hω :
       exact h.mem_proj_iff_hull K hl hω hP hR hT₀ hT hE
     rw [key] at hxT
   · -- the projections are disjoint
-    obtain ⟨z, hz1, hz2⟩ := (H.chkEmb.disjoint_proj (isTreeOn_msT _ _ _ _) hbr).1 ⟨x, hxS, hxT⟩
+    obtain ⟨z, hz1, hz2⟩ := (MS.exists_mem_proj_iff H.chkEmb (isTreeOn_msT _ _ _ _) hbr).1
+      ⟨x, hxS, hxT⟩
     obtain ⟨hz, y, hy, hyb⟩ := mem_proj.1 hz2
     let u : G.Ext := lam omega fun n => app (G.chkEmb D) (rst y n)
     have hu : ∀ n, n ∈ (omega : G.Ext) → app u n = app (G.chkEmb D) (rst y n) :=

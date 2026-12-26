@@ -57,7 +57,8 @@ theorem IsNrm.exists_msCompl {V : Type u} [L.Structure V] [IsZFC V] {κ U T : V}
   refine ⟨msT m (lkS κ T) (rjS κ χ) θ, θ, isTreeOn_msT _ _ _ _, fun ℙ hP G x hx =>
     ⟨fun hxS hxT => ?_, fun hxT => ?_⟩⟩
   · -- the projections are disjoint
-    obtain ⟨z, hz1, hz2⟩ := (G.chkEmb.disjoint_proj (isTreeOn_msT _ _ _ _) hT).1 ⟨x, hxS, hxT⟩
+    obtain ⟨z, hz1, hz2⟩ := (MS.exists_mem_proj_iff G.chkEmb (isTreeOn_msT _ _ _ _) hT).1
+      ⟨x, hxS, hxT⟩
     obtain ⟨hz, y, hy, hyb⟩ := mem_proj.1 hz2
     let u : V := lam omega fun n => tyD κ U (rst y n)
     have hu : ∀ n, n ∈ (omega : V) → app u n = tyD κ U (rst y n) := fun n hn => app_lam hn

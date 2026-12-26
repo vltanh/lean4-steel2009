@@ -1,6 +1,6 @@
 module
 
-public import SetModel
+public import DerivedModel.Section2.MartinSolovaySmall
 
 /-!
 # Martin-Solovay trees for countable sets of measures
@@ -26,7 +26,7 @@ Results:
   complete tower.
 * `exists_msFun`: let `ℙ ∈ V_κ`, and let `x` be a real of a `ℙ`-generic extension that is not in the
   projection of `T`. The rank function of the tree `T_x` agrees, on sets of measure one, with
-  functions of the ground model (`Generic.exists_mem_agree_on`), and these functions represent
+  functions of the ground model (`MS.exists_agree_of_interCl`), and these functions represent
   ordinals that descend along the projections between all the measures that concentrate on `T_x`.
 * `mem_proj_msT`: these ordinals give a branch of `msT` over `x`, if `m` is one to one.
 * `exists_desc_of_msT`: a branch of `msT` over `x` gives a descending sequence of ordinals along a
@@ -456,7 +456,9 @@ theorem exists_msFun {A : Type u} [L.Structure A] [IsZFC A] {ℙ : ForcingNotion
     rw [pfst_opair, psnd_opair]
     let f : G.Ext := lam (i (Vs κ)) fun v => rk (app (app r n) v)
     have hf : ∀ v, v ∈ i (Vs κ) → app f v = rk (app (app r n) v) := fun v hv => app_lam hv
-    obtain ⟨X, f', hX, hf'⟩ := G.exists_mem_agree_on hκ hP (mem_cms.1 hU) (f := f) fun v hv => by
+    have hU' := mem_cms.1 hU
+    obtain ⟨f', X, -, hX, hf'⟩ := MS.exists_agree_of_interCl G (hU'.isUltOn hκ hω)
+        (fun F hF => hU'.inter _ F hP hF) (f := f) fun v hv => by
       have h1 := hrχ n (i v) hn (i.mem_iff.2 hv)
       obtain ⟨w, -, h2⟩ := i.mem_map.1 h1
       exact ⟨w, (hf _ (i.mem_iff.2 hv)).trans h2⟩

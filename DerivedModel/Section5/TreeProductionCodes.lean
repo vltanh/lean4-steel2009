@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Section2.MartinSolovayTrees
 public import DerivedModel.Section5.TreeProductionSearch
 
 /-!
@@ -355,7 +356,7 @@ theorem exists_searchTrees (h : HullEmb n κ M σ) (hκω : omega ∈ κ) (hφ :
   obtain ⟨Z, U, hU, hU1, hU2⟩ := exists_searchTree h hκω hφ (.inr rfl) hF hb hba
   refine ⟨Y, Z, T, U, hT, hU, fun ℙ hP hR G x hx => ?_⟩
   have h1 : ¬ (x ∈ proj (G.chkEmb T) (G.chkEmb Y) ∧ x ∈ proj (G.chkEmb U) (G.chkEmb Z)) := fun h1 => by
-    obtain ⟨y, hy, hy'⟩ := (G.chkEmb.disjoint_proj hT hU).1 ⟨x, h1⟩
+    obtain ⟨y, hy, hy'⟩ := (MS.exists_mem_proj_iff G.chkEmb hT hU).1 ⟨x, h1⟩
     exact holdsAt_not.1 (hU1 y hy') (hT1 y hy)
   have h2 := hT2 ℙ hP hR G x hx
   have h3 := fun h => hU2 ℙ hP hR G x hx (holdsAt_not.2 h)
