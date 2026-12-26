@@ -2,6 +2,7 @@ module
 
 public import DerivedModel.Section4.Strong
 public import DerivedModel.Section4.StrongSig
+public import DerivedModel.Section4.StrongFormulas
 public import Mathlib.Data.Finset.Sort
 
 /-!
@@ -16,6 +17,13 @@ Corollaries 4.7 and 4.8 of J. R. Steel, *The derived model theorem*.
   that are closed under `ω`-sequences.
 * `HasStrongs n κ`: there are `n` strong cardinals that are at most `κ`.
 * `IsInfUB A`: the set `A` of reals is `κ`-universally Baire for all `κ`.
+
+The proofs follow the induction of the paper. The Shoenfield tree and the Martin-Solovay tree of a
+strong cardinal give a pair of trees for the universal `Σ¹₂` set and all small extensions (`HasTr.sig`).
+Each strong cardinal, in increasing order, adds one real quantifier (`HasTr.of_prj`), so there are pairs
+of trees for the universal `Σ¹_{n+3}` set in the extension (`HasStrongs.hasTr`), and trees for the
+universal `Σ¹_{n+4}` set. Projections of trees are absolute between models with a common inner model
+that contains the tree and the real.
 -/
 
 @[expose] public section
@@ -349,6 +357,34 @@ theorem corollary4_8 (hl : IsCard l)
     (G : Generic (colOm l)) {ℙ : ForcingNotion G.Ext} (H : Generic ℙ) {n : ℕ} (φ : RF n)
     (x : Fin n → G.Ext) (hx : ∀ i, x i ∈ Rl G.Ext) :
     φ.Real ∅ x ↔ φ.Real ∅ fun i => H.chkEmb (x i) := by
-  sorry
+  obtain ⟨N, D, hD, hDφ⟩ := exists_prj.{u} φ
+  -- the strong cardinals
+  obtain ⟨f, hf, h1⟩ := h (N + 2)
+  obtain ⟨g, hg, hlt⟩ := exists_sorted f hf fun i => (h1 i).1.1.1
+  have hg1 : ∀ i, i < N + 2 → IsStrongCard (g i) ∧ g i ∈ l := fun i hi => by
+    obtain ⟨k, hk⟩ := hg i hi
+    rw [hk]; exact h1 k
+  have hT : HasTr G.Ext D := by
+    refine hasTr_of_strongs (n := N) g (fun i hi => (hg1 i (hi.trans (Nat.lt_succ_self _))).1)
+      (fun i j hij hj => hlt i j hij (hj.trans (Nat.lt_succ_self _))) G (fun i hi => ?_)
+        (fun D hD => hD) hD.mono
+    have hi' : i + 1 < N + 2 := Nat.succ_lt_succ hi
+    obtain ⟨h2, h3⟩ := hg1 (i + 1) hi'
+    have hin := h2.isStr.isInacc h2.1.1
+    have hl' := hin.isLim
+    have h4 : power (power (g i)) ≼ᶜ l := ((leC_of_subset (isTrans_Vs hl'.1 _
+      (power_mem_Vs hl' (power_mem_Vs hl' (ord_mem_Vs hl' (hlt i _ (Nat.lt_succ_self i) hi')))))).trans
+        hin.Vs_leC).trans (leC_of_subset (hl.1.1 _ h3))
+    exact (G.chkEmb.leC h4).trans (countable_of_colOm G)
+  -- the truth of the formula is given by a tree
+  obtain ⟨z, hz, rfl⟩ := exists_vals x hx
+  obtain ⟨η, hη, hP, h1η⟩ := exists_smallCard_above ℙ.P (upair ∅ ∅)
+  obtain ⟨Y, Z, T, U, h2⟩ := hT η hη.isOrd
+  have h3 : φ.Real ∅ (vals n z) ↔ z ∈ D.S ⟨G.Ext⟩ := by
+    rw [hDφ G.Ext, mem_rfS, and_iff_right hz]
+  have h4 : (φ.Real ∅ fun i => H.chkEmb (vals n z i)) ↔ H.chkEmb z ∈ D.S ⟨H.Ext⟩ := by
+    rw [hDφ H.Ext, mem_rfS, and_iff_right (H.chkEmb.mem_Rl_iff.2 hz)]
+    simp only [map_vals]
+  rw [h3, h4, ← h2.ground h1η, ← (h2.gen ℙ hP H).1, H.chkEmb.mem_proj_iff h2.left]
 
 end DerivedModel
