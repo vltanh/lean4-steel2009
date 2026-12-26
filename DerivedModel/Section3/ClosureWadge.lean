@@ -11,9 +11,9 @@ Martin's proof that the Wadge order is well-founded, for one descending sequence
 determined, and the proof of Theorem 3.7 of J. R. Steel, *The derived model theorem*.
 
 * `exists_contr_of_isDet`: the Wadge lemma for one determined game.
-* `not_descending_of_games`: there is no sequence `⟨A_n⟩` of sets of reals such that the first player
-  wins the Wadge games of `A_n` with `A_{n+1}` and with its complement, if no continuous preimage of
-  `A_0` is a flip set.
+* `not_descending_of_games`: there is no sequence `⟨A_n⟩` of sets of reals such that the first
+  player wins the Wadge games of `A_n` with `A_{n+1}` and with its complement, if no continuous
+  preimage of `A_0` is a flip set.
 * `false_of_flip_of_isDet`, `isCts_Zb`: a set is no flip set if one game with a payoff set that
   is continuously reducible to it is determined.
 * `exists_hom_eq_homLt`: Theorem 3.7.
@@ -31,9 +31,9 @@ section ZF
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- **The Wadge lemma** for one determined game: the payoff set `P` of the first player is the set of the
-plays `w` such that the digits of `w` with even numbers form an element of `A` and those with odd numbers
-do not form an element of `B`, or conversely. -/
+/-- **The Wadge lemma** for one determined game: the payoff set `P` of the first player is the set
+of the plays `w` such that the digits of `w` with even numbers form an element of `A` and those with
+odd numbers do not form an element of `B`, or conversely. -/
 theorem exists_contr_of_isDet {A B P : V} (hA : A ⊆ Rl V) (hP : IsDet omega evs P)
     (hPm : ∀ w, w ∈ Rl V → (w ∈ P ↔ ¬ (evn w ∈ A ↔ odd w ∈ B))) :
     (∃ f, IsCts f ∧ A = pre (Rl V) f B) ∨
@@ -62,8 +62,8 @@ theorem exists_contr_of_isDet {A B P : V} (hA : A ⊆ Rl V) (hP : IsDet omega ev
       rwa [h6, h7, not_not] at h8
     exact ⟨fun h => ⟨hA x h, (key x (hA x h)).1 h⟩, fun h => (key x h.1).2 h.2⟩
 
-/-- A set is not a flip set if the game in which the first player wins the plays `w` with `Zb w ∈ S` is
-determined. -/
+/-- A set is not a flip set if the game in which the first player wins the plays `w` with `Zb w ∈ S`
+is determined. -/
 theorem false_of_flip_of_isDet {S : V} (h : IsDet omega evs (sep (Rl V) fun w => Zb w ∈ S))
     (hS : ∀ n, n ∈ (omega : V) → ∀ z, IsFunc z omega omega → app z n = ∅ → (z ∈ S ↔ flp n z ∉ S)) :
     False := by
@@ -144,9 +144,9 @@ section ZFC
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
-/-- **Martin's argument** for one sequence `⟨A_n⟩` of sets of reals: the first player does not win all
-Wadge games of `A_n` with `A_{n+1}` and with its complement, if no continuous preimage of `A_0` is a
-flip set. -/
+/-- **Martin's argument** for one sequence `⟨A_n⟩` of sets of reals: the first player does not win
+all Wadge games of `A_n` with `A_{n+1}` and with its complement, if no continuous preimage of `A_0`
+is a flip set. -/
 theorem not_descending_of_games {A : V}
     (hg₀ : ∀ n, n ∈ (omega : V) → ∃ f, IsContr f ∧
       ∀ y, y ∈ Rl V → (y ∈ app A (succ n) ↔ app f y ∉ app A n))
@@ -260,7 +260,8 @@ theorem IsHomK.subset {Y : V} (h : IsHomK κ Y A) : A ⊆ funcs omega Y :=
   let ⟨_, _, _, h⟩ := h; h ▸ homS_subset
 
 /-- A continuous preimage of a `κ`-homogeneous set of reals is `κ`-homogeneous. -/
-theorem IsHomK.preRl {f : V} (h : IsHomK κ omega A) (hf : IsCts f) : IsHomK κ omega (pre (Rl V) f A) :=
+theorem IsHomK.preRl {f : V} (h : IsHomK κ omega A) (hf : IsCts f) :
+    IsHomK κ omega (pre (Rl V) f A) :=
   h.preimage ⟨hf.1, fun _ _ hx hk => hf.exists_rst hx hk⟩
 
 /-- For every `κ < l` there is `κ' < l` such that the complements of the sets in `Hom_{κ'}` are in
@@ -282,8 +283,8 @@ theorem IsLimWoodin.exists_isPlusOf (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ 
   · exact mem_irrefl κ ((h2 κ).2 ⟨h1.isOrd, h.trans ((h2 α).1 hα).2⟩)
   · exact mem_irrefl κ ((h2 κ).2 ⟨h1.isOrd, h⟩)
 
-/-- There is `κ₀ < l` such that the Wadge games of the sets in `Hom_{κ₀}` with each other and with the
-complements, and the games for flip sets, are determined. -/
+/-- There is `κ₀ < l` such that the Wadge games of the sets in `Hom_{κ₀}` with each other and with
+the complements, and the games for flip sets, are determined. -/
 theorem IsLimWoodin.exists_wadge (hl : IsLimWoodin l) : ∃ κ₀, κ₀ ∈ l ∧
     (∀ A B, IsHomK κ₀ omega A → IsHomK κ₀ omega B →
       ((∃ f, IsCts f ∧ A = pre (Rl V) f B) ∨
@@ -301,7 +302,8 @@ theorem IsLimWoodin.exists_wadge (hl : IsLimWoodin l) : ∃ κ₀, κ₀ ∈ l �
   have key : ∀ A B, IsHomK κ₄ omega A → IsHomK κ₄ omega B →
       (∃ f, IsCts f ∧ A = pre (Rl V) f B) ∨
         ∃ f, IsContr f ∧ ∀ y, y ∈ Rl V → (y ∈ B ↔ app f y ∉ A) := fun A B hA hB => by
-    have a1 := h2s _ ((h3s _ ((hA.mono h4').preRl isCts_evn |>.inter ((h4s B hB).preRl isCts_odd))).inter
+    have a1 := h2s _ ((h3s _ ((hA.mono h4').preRl isCts_evn |>.inter
+      ((h4s B hB).preRl isCts_odd))).inter
       (h3s _ (((h4s A hA).preRl isCts_evn).inter ((hB.mono h4').preRl isCts_odd))))
     refine exists_contr_of_isDet hA.subset (theorem2_7 hY hp a1) fun w hw => ?_
     have h6 : app (lam (Rl V) fun x => evn x) w = evn w := app_lam hw
@@ -319,13 +321,9 @@ theorem IsLimWoodin.exists_wadge (hl : IsLimWoodin l) : ∃ κ₀, κ₀ ∈ l �
       SetModel.ext fun w => by
         rw [mem_pre, mem_sep]; exact and_congr_right fun hw => by rw [app_lam hw] ] at h6
 
-/-- **Theorem 3.7.** The sets `Hom_κ` for `κ < l` are eventually constant.
-
-Departure from the paper: the paper uses the determinacy of all sets projective in the first set `A_0` of
-a descending sequence. The set `A_0` is `κ_0`-homogeneous for some `κ_0 < l`, which gives as many levels
-of the projective hierarchy over `A_0` as there are Woodin cardinals below `κ_0`, and these may be
-finitely many. Here `κ_0` is chosen large enough for the games of the argument
-(`IsLimWoodin.exists_wadge`). -/
+/-- The proof of Theorem 3.7 (`theorem3_7`): the sets `Hom_κ` for `κ < l` are eventually constant.
+Otherwise there is a sequence of sets `A_n` such that `A_n` is reducible neither to `A_{n+1}` nor to
+the complement of `A_{n+1}`, and `not_descending_of_games` excludes such a sequence. -/
 theorem exists_hom_eq_homLt (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ Hom κ omega = HomLt l omega := by
   by_contra hne
   obtain ⟨κ₀, hκ₀, hw, hz⟩ := hl.exists_wadge
@@ -349,12 +347,13 @@ theorem exists_hom_eq_homLt (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ Hom κ o
     · rw [h]; exact (hB.mono h1).preRl hf
     · rw [h]; exact (h2 B hB).preRl hf
   obtain ⟨K, -, hK⟩ := exists_fn (R := fun κ κ' => κ' ∈ l ∧ κ ⊆ κ' ∧ ∃ A, IsHomK κ omega A ∧
-    ∀ B, IsHomK κ' omega B → ∀ f, IsCts f → A ≠ pre (Rl V) f B ∧ A ≠ pre (Rl V) f (Rl V \ B)) l hstep
-    (by prove_def)
+    ∀ B, IsHomK κ' omega B → ∀ f, IsCts f → A ≠ pre (Rl V) f B ∧ A ≠ pre (Rl V) f (Rl V \ B)) l
+    hstep (by prove_def)
   obtain ⟨a, -, ha⟩ := exists_fn (R := fun κ A => IsHomK κ omega A ∧ ∀ B, IsHomK (app K κ) omega B →
     ∀ f, IsCts f → A ≠ pre (Rl V) f B ∧ A ≠ pre (Rl V) f (Rl V \ B)) l (fun κ hκ => (hK κ hκ).2.2)
     (by prove_def)
-  obtain ⟨c, hc0, hcs⟩ : ∃ c : V, app c ∅ = κ₀ ∧ ∀ n, n ∈ (omega : V) → app c (succ n) = app K (app c n) := by
+  obtain ⟨c, hc0, hcs⟩ : ∃ c : V, app c ∅ = κ₀ ∧
+      ∀ n, n ∈ (omega : V) → app c (succ n) = app K (app c n) := by
     refine ⟨lam omega fun n => natRec κ₀ (fun _ r => app K r) n, ?_, fun n hn => ?_⟩
     · rw [app_lam empty_mem_omega]; exact natRec_empty (by prove_def)
     · rw [app_lam (succ_mem_omega hn), app_lam hn]
@@ -381,8 +380,8 @@ theorem exists_hom_eq_homLt (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ Hom κ o
   · rw [happ n hn, happ _ (succ_mem_omega hn)]
     exact (hG n hn).2.resolve_left fun ⟨f, hf, h⟩ => (hN n hn f hf).2 h
   · rw [happ _ empty_mem_omega] at hflip
-    exact false_of_flip_of_isDet (hz _ (((hH _ empty_mem_omega).mono (hc _ empty_mem_omega).2).preRl hf))
-      hflip
+    exact false_of_flip_of_isDet (hz _ (((hH _ empty_mem_omega).mono (hc _ empty_mem_omega).2).preRl
+      hf)) hflip
 
 end ZFC
 

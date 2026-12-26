@@ -7,17 +7,18 @@ public import DerivedModel.Section3.Defs
 /-!
 # Operations on trees that project to sets of reals
 
-Lemmas for the proofs of Corollary 3.4 and Theorem 3.6 of J. R. Steel, *The derived model theorem*. The
-trees are defined by absolute formulas, so an end embedding maps each of them to the tree that the same
-operation gives from the images (`map_comb`, `map_clT`, `map_opT`, `map_exT`).
+Lemmas for the proofs of Corollary 3.4 and Theorem 3.6 of J. R. Steel, *The derived model theorem*.
+The trees are defined by absolute formulas, so an end embedding maps each of them to the tree that
+the same operation gives from the images (`map_comb`, `map_clT`, `map_opT`, `map_exT`).
 
 * `cps x a`: the sequence `k ↦ x(a(k))`; `pr₁ t`, `pr₂ t`: the components of a sequence of pairs.
-* `comb a₁ Z₁ T₁ a₂ Z₂ T₂`: a tree that projects to the set of the reals `x` with `x ∘ a₁ ∈ p[T₁]` and
-  `x ∘ a₂ ∈ p[T₂]` (`mem_projM_comb`).
+* `comb a₁ Z₁ T₁ a₂ Z₂ T₂`: a tree that projects to the set of the reals `x` with `x ∘ a₁ ∈ p[T₁]`
+  and `x ∘ a₂ ∈ p[T₂]` (`mem_projM_comb`).
 * `clS S`: the closed set of the reals whose finite restrictions belong to `S`. `clT S` and `opT S`:
   trees that project to it and to its complement (`projM_clT`, `projM_opT`).
-* `IsClp A`: the set `A` of reals is clopen; then `A = clS (segs A)` (`clS_segs`), and in a larger model
-  `clS (e (segs A))` is the clopen set with the same condition on the digits (`IsClp.clS_map`).
+* `IsClp A`: the set `A` of reals is clopen; then `A = clS (segs A)` (`clS_segs`), and in a larger
+  model `clS (e (segs A))` is the clopen set with the same condition on the digits
+  (`IsClp.clS_map`).
 * `exT Z T`: a tree that projects to `∃^ℝ p[T]` (`projM_exT`).
 -/
 
@@ -303,7 +304,8 @@ variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 noncomputable def clT (S : V) : V := sep (prod (FinSeq omega) (FinSeq omega)) fun p =>
   pfst p = psnd p ∧ ∀ k, k ∈ (omega : V) → rst (pfst p) k ∈ S
 
-/-- The tree of the pairs `(s, t)` such that `s ↾ t(0) ∉ S` if `t(0)` is at most the length of `s`. -/
+/-- The tree of the pairs `(s, t)` such that `s ↾ t(0) ∉ S` if `t(0)` is at most the length of
+`s`. -/
 noncomputable def opT (S : V) : V := sep (prod (FinSeq omega) (FinSeq omega)) fun p =>
   dom (pfst p) = dom (psnd p) ∧ (∅ ∈ dom (psnd p) → app (psnd p) ∅ ⊆ dom (pfst p) →
     rst (pfst p) (app (psnd p) ∅) ∉ S)
@@ -418,8 +420,8 @@ section ExT
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
-/-- The tree on `ω × (ω × Z)` that searches for a real `w` with even half `x` and for a branch of the
-tree `T` over `w`. -/
+/-- The tree on `ω × (ω × Z)` that searches for a real `w` with even half `x` and for a branch of
+the tree `T` over `w`. -/
 noncomputable def exT (Z T : V) : V := sep (prod (FinSeq omega) (FinSeq (prod omega Z))) fun p =>
   dom (pfst p) = dom (psnd p) ∧ opair (pr₁ (psnd p)) (pr₂ (psnd p)) ∈ T ∧
     ∀ i, i ∈ dom (pfst p) → dbl i ∈ dom (pfst p) →
@@ -613,6 +615,7 @@ theorem IsClp.clS_map {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] 
       rw [← rst_rst hi, h7, rst_rst hi]
     obtain ⟨i, hi, rfl⟩ := e.exists_omega hn
     rw [← h8 _ hnN, ← e.map_rst, e.mem_iff]
-    exact rst_mem_segs hA ((h _ h5).1 ((h2 _ (hz _ h5) (h8 k ((isOrd_of_mem_omega hN).1 k hkN))).2 hxB)) hi
+    exact rst_mem_segs hA ((h _ h5).1
+      ((h2 _ (hz _ h5) (h8 k ((isOrd_of_mem_omega hN).1 k hkN))).2 hxB)) hi
 
 end DerivedModel

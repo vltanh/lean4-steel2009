@@ -7,9 +7,9 @@ public import DerivedModel.Section2.WeakHomogeneity
 # The projection of a homogeneous tree along a real coordinate
 
 For a `κ`-homogeneous tree `T` on `ω × Z` the tree `exT Z T`, which projects to `∃^ℝ p[T]`, is
-`κ`-weakly homogeneous (`isWHTree_exT`). The measures are the images `pshT Z s μ_s` of the measures of a
-homogeneity system for `T` under `u ↦ ⟨(s_i, u_i) : i < dom s⟩`. This is used in the proof of Theorem 3.6
-of J. R. Steel, *The derived model theorem*.
+`κ`-weakly homogeneous (`isWHTree_exT`). The measures are the images `pshT Z s μ_s` of the measures
+of a homogeneity system for `T` under `u ↦ ⟨(s_i, u_i) : i < dom s⟩`. This is used in the proof of
+Theorem 3.6 of J. R. Steel, *The derived model theorem*.
 -/
 
 @[expose] public section
@@ -32,7 +32,7 @@ noncomputable def pshT (Z s μ : V) : V := sep (power (FinSeq (prod omega Z))) f
 theorem mem_pshT : X ∈ pshT Z s μ ↔ X ⊆ FinSeq (prod omega Z) ∧
     sep (FinSeq Z) (fun u => dom u = dom s ∧ zp s u ∈ X) ∈ μ := by rw [pshT, mem_sep, mem_power]
 
-theorem zp_mem_FinSeq {u : V} (hs : s ∈ FinSeq (omega : V)) (hu : u ∈ FinSeq Z)
+theorem zp_mem_pw {u : V} (hs : s ∈ FinSeq (omega : V)) (hu : u ∈ FinSeq Z)
     (h : dom u = dom s) : zp s u ∈ pw (prod omega Z) (dom s) := by
   have h1 := isFunc_zp (isFunc_of_mem_FinSeq hs) (h ▸ isFunc_of_mem_FinSeq hu)
   exact mem_pw.2 ⟨mem_FinSeq.2 ⟨_, dom_mem_omega hs, h1⟩, h1.dom_eq⟩
@@ -52,7 +52,7 @@ theorem isUltOn_pshT (hμ : IsUltOn (FinSeq Z) μ) (hd : IsDim Z μ (dom s)) :
     · exact .inl (mem_pshT.2 ⟨hA, h⟩)
     · refine .inr (mem_pshT.2 ⟨fun z hz => (mem_sdiff.1 hz).1, ?_⟩)
       refine ae_mono hμ (ae_and hμ hd.ae_dom ((ae_not_iff hμ).2 h)) fun u hu h1 =>
-        ⟨h1.1, mem_sdiff.2 ⟨(mem_pw.1 (zp_mem_FinSeq hs hu h1.1)).1, fun h2 => h1.2 ⟨h1.1, h2⟩⟩⟩
+        ⟨h1.1, mem_sdiff.2 ⟨(mem_pw.1 (zp_mem_pw hs hu h1.1)).1, fun h2 => h1.2 ⟨h1.1, h2⟩⟩⟩
   ne h := by
     obtain ⟨u, -, -, h1⟩ := ae_exists hμ (mem_pshT.1 h).2
     exact notMem_empty _ h1
@@ -61,22 +61,24 @@ theorem pshT_add {F : V} (hμ : IsUltOn (FinSeq Z) μ) (hd : IsDim Z μ (dom s))
     (h : sep (FinSeq Z) (fun u => ∀ A, A ∈ F → dom u = dom s ∧ zp s u ∈ A) ∈ μ) :
     sep (FinSeq (prod omega Z)) (fun u => ∀ A, A ∈ F → u ∈ A) ∈ pshT Z s μ :=
   mem_pshT.2 ⟨fun _ hz => ((mem_sep).1 hz).1, ae_mono hμ (ae_and hμ hd.ae_dom h) fun _ hu h1 =>
-    ⟨h1.1, (mem_sep).2 ⟨(mem_pw.1 (zp_mem_FinSeq hs hu h1.1)).1, fun A hA => (h1.2 A hA).2⟩⟩⟩
+    ⟨h1.1, (mem_sep).2 ⟨(mem_pw.1 (zp_mem_pw hs hu h1.1)).1, fun A hA => (h1.2 A hA).2⟩⟩⟩
 
 theorem isMeas_pshT (h : IsMeas κ (FinSeq Z) μ) (hκ : IsOrd κ) (hd : IsDim Z μ (dom s)) :
     IsMeas κ (FinSeq (prod omega Z)) (pshT Z s μ) :=
   ⟨isUltOn_pshT hs h.ult hd, fun F hF h1 => pshT_add hs h.ult hd <|
-    h.ae_ball hκ h1 (P := fun A u => dom u = dom s ∧ zp s u ∈ A) fun A hA => (mem_pshT.1 (hF A hA)).2⟩
+    h.ae_ball hκ h1 (P := fun A u => dom u = dom s ∧ zp s u ∈ A) fun A hA =>
+      (mem_pshT.1 (hF A hA)).2⟩
 
 theorem isMeas₁_pshT (h : IsMeas₁ (FinSeq Z) μ) (hd : IsDim Z μ (dom s)) :
     IsMeas₁ (FinSeq (prod omega Z)) (pshT Z s μ) :=
   ⟨isUltOn_pshT hs h.ult hd, fun F hF h1 => pshT_add hs h.ult hd <|
-    h.ae_ball h1 (P := fun A u => dom u = dom s ∧ zp s u ∈ A) fun A hA => (mem_pshT.1 (hF A hA)).2⟩
+    h.ae_ball h1 (P := fun A u => dom u = dom s ∧ zp s u ∈ A) fun A hA =>
+      (mem_pshT.1 (hF A hA)).2⟩
 
 theorem isDim_pshT (hμ : IsUltOn (FinSeq Z) μ) (hd : IsDim Z μ (dom s)) :
     IsDim (prod omega Z) (pshT Z s μ) (dom s) :=
   ⟨dom_mem_omega hs, mem_pshT.2 ⟨pw_subset, ae_mono hμ hd.ae_dom fun _ hu h =>
-    ⟨h, zp_mem_FinSeq hs hu h⟩⟩⟩
+    ⟨h, zp_mem_pw hs hu h⟩⟩⟩
 
 theorem projects_pshT (hμ : IsUltOn (FinSeq Z) μ) (hν : IsUltOn (FinSeq Z) ν)
     (hd : IsDim Z μ (dom s)) (hm : m ⊆ dom s) (hm' : m ∈ (omega : V)) (hd' : IsDim Z ν m)
@@ -91,7 +93,7 @@ theorem projects_pshT (hμ : IsUltOn (FinSeq Z) μ) (hν : IsUltOn (FinSeq Z) ν
   have h3 := (h.ae_iff hμ hν hd' (P := fun u => dom u = dom (rst s m) ∧ zp (rst s m) u ∈ A)).1
     (mem_pshT.1 hA).2
   refine ae_mono hμ (ae_and hμ hd.ae_dom h3) fun u hu h4 => ⟨h4.1, (mem_sep).2
-    ⟨(mem_pw.1 (zp_mem_FinSeq hs hu h4.1)).1, ?_⟩⟩
+    ⟨(mem_pw.1 (zp_mem_pw hs hu h4.1)).1, ?_⟩⟩
   rw [rst_zp (isFunc_of_mem_FinSeq hs) (h4.1 ▸ isFunc_of_mem_FinSeq hu) hm]
   exact h4.2.2
 
@@ -116,7 +118,8 @@ theorem isWHTree_exT (hκ : IsOrd κ) (h : IsHomogFor κ omega Z T μ) :
   · obtain ⟨w, hw, rfl⟩ := mem_projM_exT.1 h1
     obtain ⟨hwf, -⟩ := mem_projM.1 hw
     rw [h.proj_eq, mem_homS] at hw
-    have hs : ∀ {n}, n ∈ (omega : V) → rst w n ∈ FinSeq (omega : V) := fun hn => hwf.rst_mem_FinSeq hn
+    have hs : ∀ {n}, n ∈ (omega : V) → rst w n ∈ FinSeq (omega : V) := fun hn =>
+      hwf.rst_mem_FinSeq hn
     have hdom : ∀ {n}, n ∈ (omega : V) → dom (rst w n) = n := fun hn => dom_rst_branch hwf hn
     have hdim : ∀ {n}, n ∈ (omega : V) → IsDim Z (app μ (rst w n)) n := fun {n} hn => by
       have := h.sys.dim _ (hs hn); rwa [hdom hn] at this
@@ -138,7 +141,8 @@ theorem isWHTree_exT (hκ : IsOrd κ) (h : IsHomogFor κ omega Z T μ) :
             rwa [app_twr hn, app_twr hm'] at h3)
         rwa [rst_rst hm] at h2
     · obtain ⟨f, hf, h2⟩ := ((h.sys.isTower hwf).ctblComplete_iff.1 hw.2)
-        (lam omega fun n => sep (FinSeq Z) fun u => dom u = dom (rst w n) ∧ zp (rst w n) u ∈ app A n)
+        (lam omega fun n => sep (FinSeq Z) fun u =>
+          dom u = dom (rst w n) ∧ zp (rst w n) u ∈ app A n)
         fun n hn => by
           rw [app_lam hn, app_twr hn]
           have := hA n hn
@@ -154,7 +158,7 @@ theorem isWHTree_exT (hκ : IsOrd κ) (h : IsHomogFor κ omega Z T μ) :
         (hdim hn).ae_dom (ae_of_mem (hμ (hs hn)).ult (h.large _ (hs hn)) fun u hu =>
           (mem_sect.1 hu).2)) fun u hu h2 => ?_⟩
       have h4 : dom u = dom (rst w n) := by rw [h2.1, hdom hn]
-      have h5 := zp_mem_FinSeq (hs hn) hu h4
+      have h5 := zp_mem_pw (hs hn) hu h4
       have h6 := hwf.rst (mem_omega_subset hn)
       have h7 : IsFunc u n Z := h2.1 ▸ isFunc_of_mem_FinSeq hu
       have h8 := isFunc_evn hwf

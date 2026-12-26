@@ -7,13 +7,13 @@ public import SetModel.HODWoodin.BoundedWoodin
 /-!
 # Small forcing preserves Woodin cardinals
 
-The proof that a limit `λ` of Woodin cardinals remains one in a `<λ`-generic extension, for Section 3 of
-J. R. Steel, *The derived model theorem*.
+The proof that a limit `λ` of Woodin cardinals remains one in a `<λ`-generic extension, for Section
+3 of J. R. Steel, *The derived model theorem*.
 
-* `HasStrongEmb.isWoodinB`: an inaccessible cardinal with the strong embeddings `HasStrongEmb` of the
-  library is a Woodin cardinal.
-* `exists_small_copy`: an extension by a poset that injects into the ordinal `α` is an extension by a
-  poset whose conditions are ordinals below `α`.
+* `HasStrongEmb.isWoodinB`: an inaccessible cardinal with the strong embeddings `HasStrongEmb` of
+  the library is a Woodin cardinal.
+* `exists_small_copy`: an extension by a poset that injects into the ordinal `α` is an extension by
+  a poset whose conditions are ordinals below `α`.
 * `Generic.isWoodin_chk`, `IsLimWoodin.ext`.
 -/
 
@@ -27,8 +27,8 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {δ l α : V}
 
-/-- An inaccessible cardinal with the strong embeddings of a Woodin cardinal is a Woodin cardinal: the
-extenders of the embeddings have ultrapowers that are bounded in `V_δ`. -/
+/-- An inaccessible cardinal with the strong embeddings of a Woodin cardinal is a Woodin cardinal:
+the extenders of the embeddings have ultrapowers that are bounded in `V_δ`. -/
 theorem _root_.SetModel.HasStrongEmb.isWoodinB (hδ : HasStrongEmb δ) : IsWoodinB δ := by
   have hl : IsLim δ := hδ.1.1.1
   refine ⟨hδ.1, fun A hA => ?_⟩
@@ -40,10 +40,10 @@ theorem _root_.SetModel.HasStrongEmb.isWoodinB (hδ : HasStrongEmb δ) : IsWoodi
   obtain ⟨Λ, hΛδ, hΛ, h2, -⟩ := hδ.1.exists_succCard (κ := κ ∪ l) (hl.1.union_mem hκ hlδ)
     fun x hx => mem_union.2 (.inl (h₀.omega_sub x hx))
   have hΛO := hΛ.isOrd
-  have h3 : κ ∈ Λ := (hκl.1.subset_iff (hκl.1.union hlO)).1 (fun x hx => mem_union.2 (.inl hx)) |>.elim
-    (fun h => hΛO.trans h h2) fun h => h ▸ h2
-  have h4 : l ∈ Λ := (hlO.subset_iff (hκl.1.union hlO)).1 (fun x hx => mem_union.2 (.inr hx)) |>.elim
-    (fun h => hΛO.trans h h2) fun h => h ▸ h2
+  have h3 : κ ∈ Λ := (hκl.1.subset_iff (hκl.1.union hlO)).1 (fun x hx => mem_union.2 (.inl hx))
+    |>.elim (fun h => hΛO.trans h h2) fun h => h ▸ h2
+  have h4 : l ∈ Λ := (hlO.subset_iff (hκl.1.union hlO)).1 (fun x hx => mem_union.2 (.inr hx))
+    |>.elim (fun h => hΛO.trans h h2) fun h => h ▸ h2
   obtain ⟨μ, N, j, h⟩ := h1 Λ hΛδ
   have hω := h₀.omega_mem
   refine isWoodinB_witness (E := extOf j κ Λ) hδ.1 hκl hω (h₀.isReg.2 _ hω) hΛ.1.1 h3 hΛδ

@@ -6,15 +6,15 @@ public import SetModel.Determinacy.RealFormulas
 /-!
 # Finite sequences of reals in one real, and local constancy
 
-Lemmas for the induction on real formulas in the proof of Theorem 3.6 of J. R. Steel, *The derived model
-theorem*.
+Lemmas for the induction on real formulas in the proof of Theorem 3.6 of J. R. Steel, *The derived
+model theorem*.
 
-* `vals n z : Fin n → V`: the reals `c_0, …, c_{n-1}` that the real `z` codes, by repeated halving; every
-  sequence of reals has a code (`exists_vals`), and `vals n z i = cps z (vd n i)` for a function
-  `vd n i` on `ω`.
-* `LCN f`, `LCR F`, `LCP P`: the function `f` from the reals to `ω` is locally constant, every digit of
-  the function `F` from the reals to the reals is locally constant, and the property `P` of reals is
-  locally constant. `LCP.isClp`: such a property defines a clopen set.
+* `vals n z : Fin n → V`: the reals `c_0, …, c_{n-1}` that the real `z` codes, by repeated halving;
+  every sequence of reals has a code (`exists_vals`), and `vals n z i = cps z (vd n i)` for a
+  function `vd n i` on `ω`.
+* `LCN f`, `LCR F`, `LCP P`: the function `f` from the reals to `ω` is locally constant, every digit
+  of the function `F` from the reals to the reals is locally constant, and the property `P` of reals
+  is locally constant. `LCP.isClp`: such a property defines a clopen set.
 -/
 
 @[expose] public section
@@ -136,15 +136,17 @@ def LCR (F : V → V) : Prop := ∀ x, x ∈ Rl V → F x ∈ Rl V ∧ ∀ m, m 
 def LCP (P : V → Prop) : Prop := ∀ x, x ∈ Rl V → ∃ k, k ∈ (omega : V) ∧
   ∀ y, y ∈ Rl V → rst y k = rst x k → (P y ↔ P x)
 
-theorem LCP.isClp {P : V → Prop} (h : LCP P) (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def) :
-    IsClp (sep (Rl V) P) := isClp_sep h hP
+theorem LCP.isClp {P : V → Prop} (h : LCP P)
+    (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def) : IsClp (sep (Rl V) P) := isClp_sep h hP
 
 /-- Two moduli of local constancy have a common one. -/
 theorem exists_common {x k₁ k₂ : V} (h₁ : k₁ ∈ (omega : V)) (h₂ : k₂ ∈ (omega : V)) :
-    ∃ k, k ∈ (omega : V) ∧ ∀ y : V, rst y k = rst x k → rst y k₁ = rst x k₁ ∧ rst y k₂ = rst x k₂ := by
+    ∃ k, k ∈ (omega : V) ∧
+      ∀ y : V, rst y k = rst x k → rst y k₁ = rst x k₁ ∧ rst y k₂ = rst x k₂ := by
   obtain ⟨k, hk, h3, h4⟩ := exists_omega_max h₁ h₂
   have h4 := (isOrd_of_mem_omega hk).1 _ h4
-  exact ⟨k, hk, fun y h => ⟨by rw [← rst_rst h3, h, rst_rst h3], by rw [← rst_rst h4, h, rst_rst h4]⟩⟩
+  exact ⟨k, hk, fun y h => ⟨by rw [← rst_rst h3, h, rst_rst h3],
+    by rw [← rst_rst h4, h, rst_rst h4]⟩⟩
 
 theorem LCR.id : LCR fun x : V => x := fun _ hx => ⟨hx, fun m hm =>
   ⟨succ m, succ_mem_omega hm, fun _ hy h => app_eq_of_rst hx hy hm h⟩⟩
@@ -162,15 +164,16 @@ theorem LCR.app {F g : V → V} (hF : LCR F) (hg : LCN g) : LCN fun x => app (F 
 theorem LCN.const {a : V} (ha : a ∈ (omega : V)) : LCN fun _ : V => a :=
   fun _ _ => ⟨ha, ∅, empty_mem_omega, fun _ _ _ => rfl⟩
 
-theorem LCN.map {f : V → V} (hf : LCN f) {g : V → V} (hg : ∀ m, m ∈ (omega : V) → g m ∈ (omega : V)) :
-    LCN fun x => g (f x) := fun x hx => by
+theorem LCN.map {f : V → V} (hf : LCN f) {g : V → V}
+    (hg : ∀ m, m ∈ (omega : V) → g m ∈ (omega : V)) : LCN fun x => g (f x) := fun x hx => by
   obtain ⟨h1, k, hk, h2⟩ := hf x hx
   exact ⟨hg _ h1, k, hk, fun y hy h => congrArg g (h2 y hy h)⟩
 
 theorem LCN.succ {f : V → V} (hf : LCN f) : LCN fun x => SetModel.succ (f x) :=
   hf.map fun _ => succ_mem_omega
 
-theorem LCN.dbl {f : V → V} (hf : LCN f) : LCN fun x => SetModel.dbl (f x) := hf.map fun _ => dbl_mem
+theorem LCN.dbl {f : V → V} (hf : LCN f) : LCN fun x => SetModel.dbl (f x) :=
+  hf.map fun _ => dbl_mem
 
 theorem LCR.evn {F : V → V} (hF : LCR F) : LCR fun x => evn (F x) := fun x hx => by
   obtain ⟨h1, h2⟩ := hF x hx
@@ -195,7 +198,8 @@ theorem LCR.vals {F : V → V} (hF : LCR F) : ∀ {n : ℕ} (i : Fin n), LCR fun
     · simpa using hF.odd
     · simpa using hF.evn.vals i
 
-theorem LCR.sc {F g : V → V} (hF : LCR F) (hg : LCN g) : LCR fun x => sc (F x) (g x) := fun x hx => by
+theorem LCR.sc {F g : V → V} (hF : LCR F) (hg : LCN g) : LCR fun x => sc (F x) (g x) :=
+    fun x hx => by
   obtain ⟨h1, k₁, hk₁, h2⟩ := hg x hx
   obtain ⟨h3, h4⟩ := hF x hx
   refine ⟨sc_mem h3 h1, fun m hm => ?_⟩
@@ -215,7 +219,8 @@ theorem LCN.eq {f g : V → V} (hf : LCN f) (hg : LCN g) : LCP fun x => f x = g 
     change f y = g y ↔ f x = g x
     rw [h1 y hy (h3 y h).1, h2 y hy (h3 y h).2]⟩
 
-theorem LCP.and {P Q : V → Prop} (hP : LCP P) (hQ : LCP Q) : LCP fun x => P x ∧ Q x := fun x hx => by
+theorem LCP.and {P Q : V → Prop} (hP : LCP P) (hQ : LCP Q) : LCP fun x => P x ∧ Q x :=
+    fun x hx => by
   obtain ⟨k₁, hk₁, h1⟩ := hP x hx
   obtain ⟨k₂, hk₂, h2⟩ := hQ x hx
   obtain ⟨k, hk, h3⟩ := exists_common (x := x) hk₁ hk₂
