@@ -133,7 +133,8 @@ theorem exists_common_index (h : StrongAt κ l i J) : ∀ {n : ℕ} (x : Fin n �
       have h3 := (UP.map_iff (P := fun _ c => ∀ u, u ∈ c 0 → app (c 1) u = app (c 2) (psnd u)) (by prove_up)
         J ![Vs κ, lam (Vs κ) fun u => app f (psnd u), f]).2 fun u hu => app_lam hu
       exact (h3 _ hab).trans (by simp)
-    refine ⟨_, hab, Fin.snoc (fun k => lam (Vs κ) fun u => app (f k) (pfst u)) (lam (Vs κ) fun u => app g (psnd u)),
+    refine ⟨_, hab, Fin.snoc (fun k => lam (Vs κ) fun u => app (f k) (pfst u))
+      (lam (Vs κ) fun u => app g (psnd u)),
       Fin.lastCases ?_ fun k => ?_⟩
     · rw [Fin.snoc_last, key', h2]
     · rw [Fin.snoc_castSucc, key, ← h1 k]; rfl

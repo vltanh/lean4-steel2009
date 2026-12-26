@@ -2,6 +2,7 @@ module
 
 public import DerivedModel.Section9.Theorem9_1
 public import DerivedModel.Section9.Theorem9_3Definable
+public import DerivedModel.Section9.Theorem9_3Stages
 
 /-!
 # Derived models of `AD_ℝ`
@@ -64,19 +65,91 @@ theorem corollary9_5 (hl : IsLimWoodin l) (G : Generic (levyCol l)) :
       ∀ A U : DerivedM G, (A : G.Ext) ∈ Homstar G → IsSigma21 A U → (U : G.Ext) ∈ Homstar G :=
   scs_iff_sigma21 (mem_homstarM hl G) (theorem7_1 hl G).1.ad (theorem7_1 hl G).1.dc (inL_homstarM hl G)
 
+/-- **The main part of the proof of Theorem 9.3.** Let `l` be a limit of Woodin cardinals and of
+`<l`-strong cardinals, and let `A ∈ Hom*`. Every `Σ²₁(A)` set `U` of reals of the derived model is
+in `Hom*`.
+
+The proof is the one of the paper. The set `U` is the projection of a tree `T` in the derived model,
+by Lemma 8.2. The tree is in `V[G ↾ α]` for some `α < l` for which `V[G ↾ α]` has an `l`-absolutely
+complemented tree for `A`, and `V[G ↾ α]` is taken as the ground model. By `mem_Homstar_of_sigTree`
+the tree `T` is `l`-absolutely complemented in `V[G ↾ α][g]`, for a filter `g` on `Col(ω, 2^(2^κ))`
+in the derived model, where `κ` is `<l`-strong.
+
+The paper proves the case `A = ∅`, and it says that the general case is a relativization in which
+`V` is replaced by an intermediate extension that has a tree for `A`. For this it needs two facts
+that it does not state:
+* `<l`-strong cardinals of `V` above `α` are `<l`-strong in `V[G ↾ α]` (`IsLtStrong.ext`).
+* The set `U` has a tree that is definable from parameters in `V[G ↾ α]`. Lemma 8.2 gives this for
+  `A = ∅`, and for general `A ∈ Hom*` it is false.
+
+Departure from the paper: Lemma 8.2 is used in the form `lemma8_2_relative`, for a homogeneity
+system `ν` with `A = S_ν` in the derived model, which exists by Theorem 8.5. The tree need not be
+ordinal definable: every tree on an ordinal in the derived model belongs to some `V[G ↾ α]`
+(`exists_tree_stage`). -/
+theorem mem_Homstar_of_isSigma21 (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ)
+    (G : Generic (levyCol l)) {A U : DerivedM G} (hA : (A : G.Ext) ∈ Homstar G) (hU : IsSigma21 A U) :
+    (U : G.Ext) ∈ Homstar G := by
+  let i := InL.emb (opair (Rstar G) (Homstar G))
+  obtain ⟨hD, h71⟩ := theorem7_1 hl G
+  have hAs : SCS A := by
+    obtain ⟨A', h1, -, h2⟩ := (h71 _).1 hA
+    obtain rfl : A' = A := Subtype.ext h1
+    exact h2
+  -- a tree for `U`, on an ordinal
+  obtain ⟨θ, hθ⟩ := exists_isTheta (V := DerivedM G)
+  obtain ⟨κ, TA, hκ, ⟨ν, hν⟩, hAν⟩ := (theorem8_5 hD.ad hD.dc hθ hAs.subset).2 hAs
+  have hAν' : A = homS omega ν := hAν.trans hν.proj_eq
+  obtain ⟨φ, hφ⟩ := id hU
+  obtain ⟨γ, T, hγ, hT, hUT, -⟩ :=
+    (lemma8_2_relative hD (scsReflection_derivedM hl G) hθ hκ hν.sys).1 U (hAν' ▸ hU)
+  obtain ⟨γ', h1⟩ := G.exists_eq_chk_of_isOrd (i.isOrd_iff.2 hγ)
+  obtain ⟨α₁, hα₁, h2⟩ := exists_tree_stage hl.1 T.property (h1 ▸ i.isTreeOn hT)
+  obtain ⟨K₁, hK₁⟩ := exists_isRestr G (hl.1.1.mem hα₁) (hl.1.1.1 _ hα₁)
+  obtain ⟨T₁, hT₁⟩ := (IsImg.inExt_iff hK₁).1 h2
+  -- a tree for `A`, and one model `V[G ↾ α]` that contains both trees
+  obtain ⟨α₂, hα₂, K₂, hK₂, Y₂, S₂, hS₂, hAS⟩ := (mem_Homstar hl.1.1 G).1 hA
+  obtain ⟨α, hα, h₁, h₂, K, hK⟩ := exists_later G hl.1.1 hα₁ hα₂
+  have hT₂ : hK.emb (hK₁.step hK h₁ T₁) = i T := (hK₁.emb_step hK h₁ T₁).trans hT₁.symm
+  have hγ₂ : hK.emb (K.chkEmb γ') = i γ := (hK.emb_chk γ').trans h1
+  have hUT' : (U : G.Ext) = proj (hK.emb (hK₁.step hK h₁ T₁)) (hK.emb (K.chkEmb γ')) ∩ Rstar G := by
+    refine SetModel.ext fun x => ?_
+    rw [hT₂, hγ₂, mem_inter]
+    constructor
+    · intro hx
+      obtain ⟨y, hy, rfl⟩ := i.mem_map.1 hx
+      have hy' := hUT ▸ hy
+      exact ⟨(i.mem_proj_iff_of_ord hT (.of_ord hγ)).2 hy',
+        (mem_Rl_derivedM_iff hl.1 G y).1 (mem_Rl.2 (mem_proj.1 hy').1)⟩
+    · rintro ⟨h3, h4⟩
+      obtain ⟨y, rfl⟩ : ∃ y, i y = x := ⟨⟨x, (inL_left _ _).mem h4⟩, rfl⟩
+      exact i.mem_iff.2 (hUT ▸ (i.mem_proj_iff_of_ord hT (.of_ord hγ)).1 h3)
+  have hT₃ : IsTreeOn (hK₁.step hK h₁ T₁) (K.chkEmb γ') :=
+    hK.emb.isTreeOn_iff.1 (by rw [hT₂, hγ₂]; exact i.isTreeOn hT)
+  have hS := hS₂.step hl hα₂ hα hK₂ hK h₂
+  rw [hUT']
+  refine mem_Homstar_of_sigTree hl hs hα hK hS hT₃ (sigTree_of_derivedM hl hα hK hS ?_ hφ hT₃ hUT')
+  rw [hK₂.emb_step hK h₂, hK₂.emb_step hK h₂]; exact hAS
+
 /-- **Theorem 9.3** (`thm:9.3`) (Woodin). Let `l` be a limit of Woodin cardinals and of `<l`-strong
 cardinals. In a derived model `L(ℝ*, Hom*)` at `l` every set of reals is in `Hom*`, so `L(ℝ*, Hom*)`
-satisfies `AD_ℝ`. -/
+satisfies `AD_ℝ`.
+
+By Corollary 9.5 it is enough that every `Σ²₁(A)` set of reals is in `Hom*`, for `A ∈ Hom*`
+(`mem_Homstar_of_isSigma21`). `AD_ℝ` follows by Theorem 9.1 (`adr_derivedM_iff`). The departure from
+the paper for `A ≠ ∅` is described at `mem_Homstar_of_isSigma21`. -/
 theorem theorem9_3 (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ)
     (G : Generic (levyCol l)) :
-    (∀ A : DerivedM G, A ⊆ Rl (DerivedM G) → (A : G.Ext) ∈ Homstar G) ∧ ADR (DerivedM G) := by
-  sorry
+    (∀ A : DerivedM G, A ⊆ Rl (DerivedM G) → (A : G.Ext) ∈ Homstar G) ∧ ADR (DerivedM G) :=
+  have h := (corollary9_5 hl G).2 fun _ _ hA hU => mem_Homstar_of_isSigma21 hl hs G hA hU
+  ⟨h, (adr_derivedM_iff hl G).2 h⟩
 
 /-- The consistency consequence of Theorem 9.3: a countable model of ZFC with a limit of Woodin
 cardinals and of `<l`-strong cardinals gives a countable model of `ZF + AD_ℝ`.
 (`text:consistency-adr`) -/
 theorem exists_model_adr (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ) :
     ∃ (W : Type u) (_ : L.Structure W) (_ : IsZF W), Countable W ∧ ADR W := by
-  sorry
+  obtain ⟨p, hp⟩ := (levyCol l).isPoset.1
+  obtain ⟨G, -⟩ := exists_generic (levyCol l) hp
+  exact ⟨DerivedM G, inferInstance, inferInstance, inferInstance, (theorem9_3 hl hs G).2⟩
 
 end DerivedModel
