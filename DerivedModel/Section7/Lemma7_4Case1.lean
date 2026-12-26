@@ -303,7 +303,7 @@ theorem exists_lvDef_LCstar (hl : IsLimWoodin l) {C B : G.Ext} (hC : InL (opair 
   have hall : ∀ z : LCstar G C, InL (opair c (Rl _)) z := fun z => hX ▸ InL.forall_base _ z
   have hc : c ⊆ Rl (LCstar G C) := e.subset_iff.1 (by change C ⊆ ((Rl (LCstar G C) : LCstar G C) : G.Ext); rwa [hR])
   obtain ⟨r, hr, hOD⟩ := isODR_of_inL hc (hall ⟨B, hB⟩)
-  obtain ⟨β, α, ξ, m, h1⟩ := exists_lvDef_of_inL hall hOD
+  obtain ⟨β, α, ξ, m, h1⟩ := exists_lvDef_of_isOD hall hOD
   have hd : D1 fun (A : ZModel.{u}) (c : Fin 7 → A) => LvDef (c 0) (c 1) (c 2) (c 3) (c 4) (c 5) (c 6) :=
     .lvDef (.var _) (.var _) (.var _) (.var _) (.var _) (.var _) (.var _)
   have h2 := (hd.endEmb_iff e ![opair c (Rl _), opair c r, β, α, ξ, m, ⟨B, hB⟩]).2 h1

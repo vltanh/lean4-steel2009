@@ -207,7 +207,7 @@ theorem exists_canWit (h : WitAt φ R A X q β α ξ m B) : ∃ β B, CanWit φ 
 
 /-- **Definability in the levels.** If every set is in `L(X)`, then a set that is ordinal definable from `q` is ordinal
 definable from `q` in some level of the hierarchy over `X`. -/
-theorem exists_lvDef_of_inL {z : V} (hX : ∀ z, InL X z) (h : IsOD q z) : ∃ β α ξ m, LvDef X q β α ξ m z := by
+theorem exists_lvDef_of_isOD {z : V} (hX : ∀ z, InL X z) (h : IsOD q z) : ∃ β α ξ m, LvDef X q β α ξ m z := by
   obtain ⟨α, ξ, m, hα, hξ, hm, hz⟩ := h.exists_odc
   obtain ⟨β, hβ, h1, h2, h3⟩ := InL.exists_stage (X := X) odcFormula.{u} ![z, q, α, ξ, m] fun _ => hX _
   have h4 : ∀ {α : V}, IsOrd α → α ∈ Lv X β → α ∈ β := fun hα h => by
@@ -222,7 +222,7 @@ theorem exists_lvDef_of_inL {z : V} (hX : ∀ z, InL X z) (h : IsOD q z) : ∃ �
 /-- If every set is in `L(X)`, then a `φ`-witness that is ordinal definable from `q` gives a canonical witness. -/
 theorem exists_canWit_of_isOD (hX : ∀ z, InL X z) (hA : A ⊆ Rl V) (hB : B ⊆ Rl V) (h : IsOD q B)
     (hφ : HCSat ![A, B] φ ![]) : ∃ β B, CanWit φ (Rl V) A X q β B :=
-  let ⟨_, _, _, _, h1⟩ := exists_lvDef_of_inL hX h
+  let ⟨_, _, _, _, h1⟩ := exists_lvDef_of_isOD hX h
   exists_canWit ⟨h1, hB, (witV_iff hA hB).2 hφ⟩
 
 end Basic
