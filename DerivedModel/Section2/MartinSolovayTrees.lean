@@ -1,6 +1,7 @@
 module
 
 public import DerivedModel.Section2.MartinSolovaySmall
+public import DerivedModel.Section2.ClosureSystems
 
 /-!
 # The Martin-Solovay trees in one model and in extensions
@@ -26,7 +27,6 @@ theorem*, on which the results of `Section2/MartinSolovay.lean` rest.
 
 * `IsHomog.notMem_projM_ms`, `IsHomog.mem_projM_ms_of_notMem`: the two directions of
   `p[ms(μ, θ)] = Y^ω \ S_μ`. The first one holds for every ordinal `θ`.
-* `IsTower.ctblComplete_of_prin`: a tower of principal measures is countably complete.
 * `IsHomog.projM_ms_chk`: `p[ms(μ, θ)] = Y^ω \ S_{μ*}` in a small extension, if `θ` does not inject
   into `Z` in `V`.
 -/
@@ -193,31 +193,6 @@ theorem IsHomog.mem_projM_ms_of_notMem (h : IsHomog κ Y Z μ) (hθ : IsOrd θ) 
     ⟨rst x n, hx.rst_mem_FinSeq hn, ?_⟩), h0, ha⟩
   have h2 := h1 n hn
   rwa [app_twr hn] at h2
-
-/-- A tower of principal measures is countably complete: the points at which the measures
-concentrate form a thread. -/
-theorem IsTower.ctblComplete_of_prin (h : IsTower Z omega μ)
-    (hp : ∀ n, n ∈ (omega : V) → ∃ u, u ∈ FinSeq Z ∧ app μ n = prin (FinSeq Z) u) :
-    CtblComplete μ := by
-  obtain ⟨c, -, hc⟩ :=
-    exists_fn (R := fun n u => u ∈ FinSeq Z ∧ app μ n = prin (FinSeq Z) u) omega hp
-  have hc1 : ∀ n, n ∈ (omega : V) → app c n ∈ pw Z n := fun n hn => by
-    have h1 := (h.isDim hn).2
-    rw [(hc n hn).2, mem_prin] at h1; exact h1.2
-  obtain ⟨y, hy, h1⟩ := exists_branch_of_chain (c := c) (Z := Z) fun n hn => by
-    have hn' := succ_mem_omega hn
-    refine ⟨hc1 n hn, ?_⟩
-    have h2 := (h.projects hn' (subset_succ n) hn).mem_iff (h.isUltOn hn') (h.isUltOn hn)
-      (h.isDim hn) (A := upair (app c n) (app c n)) fun z hz => by
-        rw [mem_upair, or_self] at hz; exact hz ▸ (hc n hn).1
-    rw [(hc n hn).2, (hc _ hn').2] at h2
-    have h3 := (mem_prin.1 (h2.1 (singleton_mem_prin (hc n hn).1))).2
-    have h4 := ((mem_sep).1 h3).2
-    rw [mem_upair, or_self] at h4; exact h4.symm
-  refine h.ctblComplete_iff.2 fun A hA => ⟨y, hy, fun n hn => ?_⟩
-  have h2 := hA n hn
-  rw [(hc n hn).2] at h2
-  rw [h1 n hn]; exact (mem_prin.1 h2).2
 
 end Homogeneous
 
