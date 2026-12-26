@@ -47,6 +47,7 @@ in `V`.
   of reals, trees for `B` and its complement are definable from a sequence of ordinals below `Θ` of
   length `ω` (Theorem 8.5). The subset of `Θ` in some term of the generic sequence contains the
   values of this sequence, so both trees belong to an extension of `N` by a small generic filter.
+* `Section8/Remark8_4SClass.lean`: the model `N` is a class `L(X)`.
 * `Section8/Remark8_4SDerived.lean`: every set in `Hom*` belongs to `V`. Otherwise `P(ℝ)` of `V` is
   a proper initial segment of `Hom*` in the Wadge order. Then an ultrapower of `V` by an ultrafilter
   of the derived model gives an elementary embedding of `V` into `V`, which is impossible.
@@ -60,8 +61,8 @@ The model `N` and the symmetric collapse are from P. Koellner and W. H. Woodin, 
 from determinacy*: Theorems 6.2 and 6.20 for the Prikry forcing through the degrees and the Woodin
 cardinals, and the proof of Theorem 6.21 for the supremum `ω₁` of the Woodin cardinals and for the
 symmetric extension. Their Theorem 8.13 states the converse of the derived model theorem for the
-models of `AD⁺` and `V = L(P(ℝ))`, as a generalization of Theorem 6.20. The proof here differs from
-theirs in the following points. The model `N` is a class `L(X)`, where they have a class HOD. The
+models of `AD⁺` and `V = L(P(ℝ))`, with a proof that generalizes the one of Theorem 6.20. The proof
+here differs from theirs in the following points. The model `N` is a class `L(X)`, where they have a class HOD. The
 forcing is a forcing of the inner model `W`. The derived model is `L(ℝ, Γ)`, where they have
 `L(P(ℝ))`.
 
@@ -76,9 +77,12 @@ this model in a generic extension of it. The argument here, by tree production, 
 comparison in the Wadge order, is a different one.
 
 The case that all sets of reals are Suslin and `Θ` is singular is proved by Steel and Trang (Theorem
-3, with Lemma 25 for cofinality `ω`, and the text after Lemma 29). The forcing notion here has
-countable sets of ordinals where theirs has countable subsets of `P(κ)`, and `ω`-sequences of
-degrees where theirs has models of `AD_ℝ`.
+3, with Lemma 25 for cofinality `ω`, and the text after Lemma 29). Their generic sequences consist of
+countable sets `σ` of subsets of a cardinal `κ < Θ` for cofinality `ω`, and of bounded subsets of an
+ordinal `Θ_α` for uncountable cofinality. The Woodin cardinals come from `Θ` of the models
+`HOD_{σ ∪ {σ}}`, which satisfy `AD⁺` and not `AD_ℝ` in the first case, and `AD_ℝ` in the second one.
+The forcing notion here serves for both cases. It has countable sets of ordinals in place of the sets
+`σ`, and `ω`-sequences of degrees in place of these models.
 -/
 
 @[expose] public section
@@ -100,8 +104,8 @@ is isomorphic to the class `L(X)` of `M[K]`. The isomorphism sends `l` to `ω₁
 The forcing notion is a Prikry forcing of an inner model `W` of `M`. A filter that is generic over
 `M` is generic over `W`, so it gives the model `N` by the construction over `W`.
 
-If all sets of reals of `M` are Suslin and `Θ` is singular in `L(P(ℝ))`, then `N` is a transitive
-class of a generic extension of `M` as well (`theorem7_2_extension_singular`). -/
+The same holds if all sets of reals of `M` are Suslin and `Θ` is singular in `L(P(ℝ))`
+(`theorem7_2_extension_singular`). -/
 theorem theorem7_2_extension [Countable M] (h : ADPlus M) (hS : ∃ A : M, A ⊆ Rl M ∧ ¬ IsSuslin A) {Γ : M}
     (hΓ : ∀ A, A ∈ Γ ↔ A ⊆ Rl M ∧ SCS A) :
     ∃ (N : Type u) (_ : L.Structure N) (_ : IsZFC N) (_ : Countable N) (l : N) (G : Generic (levyCol l)),
@@ -152,10 +156,19 @@ then these filters exist.
 The paper states the theorem for every model `M` of `AD⁺`. The case that all sets of reals of `M`
 are Suslin and `Θ` is regular in `L(P(ℝ))` is left out. For this case the converse of the derived
 model theorem is stated without a proof by P. Koellner and W. H. Woodin, *Large cardinals from
-determinacy* (Theorem 8.13), and by P. B. Larson, *An introduction to AD⁺* (Theorem 3.15), but J.
-Steel and N. Trang, *AD⁺, derived models, and Σ₁-reflection* (Remark 4), say that it is not known
-whether such a model is a derived model. The proof for singular `Θ` uses an unbounded function from
-the reals to `Θ`.
+determinacy* (Theorem 8.13), by P. B. Larson, *An introduction to AD⁺* (Theorem 3.15), by R.
+Ketchersid, *More structural consequences of AD* (section 7), and by D. Levinson, N. Trang and T.
+Wilson, *More derived models in PFA* (introduction), but J. Steel and N. Trang, *AD⁺, derived models,
+and Σ₁-reflection* (Remark 4), say that it is not known whether such a model is a derived model. The
+proof for singular `Θ` uses an unbounded function from the reals to `Θ`. Under `AD⁺` all sets of reals
+are Suslin if and only if `AD_ℝ` holds (`theorem9_1`, `theorem9_2`), so the case left out is `AD_ℝ`
+with `Θ` regular.
+
+The derived model of Koellner and Woodin and of Larson is `L(𝒜, ℝ*)`, where `𝒜` is the set of the
+`A ⊆ ℝ*` in the symmetric extension with `L(A, ℝ*) ⊨ AD⁺`. The sets in `Hom*` are those that are
+Suslin and co-Suslin in this model (Y. Zhu, *Realizing an AD⁺ model as a derived model of a
+premouse*, Theorem 1.1), so their statements imply the one about `Γ` and `Hom*`. Ketchersid states
+the equality of `Γ` and `Hom*` (item (4)).
 
 If all sets of reals of `M` are Suslin, then `L(ℝ, Γ)` is `L(P(ℝ))`, so the theorem is about this
 class, and the condition on `Θ` refers to it. For `M = L(P(ℝ))` this is the condition that `Θ` is

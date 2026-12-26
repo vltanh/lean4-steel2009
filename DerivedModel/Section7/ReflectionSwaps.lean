@@ -11,8 +11,10 @@ coordinate `(β, n)` with `β ∉ α` by `(β, s(n))`. It is an automorphism of 
 the conditions of `Col(ω, <α)`.
 
 * `swG G`: the generic filter `{p : swC α s p ∈ G}`.
-* `exists_swG_equiv`: `V[swG G]` and `V[G]` are isomorphic over `V`. The isomorphism maps
-  `swG G ↾ α` to `G ↾ α`, `ℝ*` to `ℝ*` and `Hom*` to `Hom*`.
+* `exists_swG_stage`: `V[swG G]` and `V[G]` are isomorphic over `V`. The isomorphism maps
+  `swG G ↾ α` to `G ↾ α`, and the sets of `V[swG G ↾ β]` to the sets of `V[G ↾ β]`.
+* `map_homSym_of_stage`: such an isomorphism maps `ℝ*` to `ℝ*` and `HomSym l` to `HomSym l`.
+  `exists_swG_equiv`: so it maps `Hom*` to `Hom*`.
 * `exists_swap_mem`: if `p` is a condition whose restriction to `α` is in `G`, then `p` belongs to
   some filter `swG G`.
 * `exists_equiv_of_range`: two end embeddings with the same range have isomorphic domains.
@@ -312,7 +314,7 @@ theorem IsAbsCompl.equiv {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W]
 
 section Iso
 
-variable {V : Type u} [L.Structure V] [IsZFC V] {l α β s : V}
+variable {V : Type u} [L.Structure V] [IsZFC V] {κ l α β s : V}
 
 /-- The models `V[G ↾ β]` are closed under values of names. -/
 theorem inExt_trans (hβ : IsOrd β) (hβl : β ⊆ l) {G : Generic (levyCol l)} {x y : G.Ext}
@@ -334,17 +336,19 @@ theorem gRestr_self (G : Generic (levyCol l)) : gRestr G l = G.gen := by
   rw [mem_gRestr, G.mem_gen]
   exact ⟨fun ⟨p, h, _, h'⟩ => ⟨p, h, h'⟩, fun ⟨p, h, h'⟩ => ⟨p, h, G.mem_P h, h'⟩⟩
 
-/-- **The isomorphism of the extensions by `swG G` and by `G`.** -/
-theorem exists_swG_equiv [Countable V] (hl : IsOrd l) (hαl : α ⊆ l) (G : Generic (levyCol l))
-    (hs : IsInvol s) : ∃ E : (swG G α hs).Ext ≃[L] G.Ext,
-      (∀ x, E ((swG G α hs).chkEmb x) = G.chkEmb x) ∧ E (gRestr (swG G α hs) α) = gRestr G α ∧
-        E (Rstar (swG G α hs)) = Rstar G ∧ E (Homstar (swG G α hs)) = Homstar G := by
-  let H : Generic (levyCol l) := swG G α hs
-  let f : V := lam (colP l) (swC α s)
-  have happ : ∀ (M : Generic (levyCol l)) {p}, p ∈ colP l →
+/-- **The isomorphism of the extensions by `swG G` and by `G`.** It maps `swG G ↾ α` to `G ↾ α`, and
+the sets of `V[swG G ↾ β]` to the sets of `V[G ↾ β]`, for all `β`. -/
+theorem exists_swG_stage (hκ : IsOrd κ) (G : Generic (levyCol κ)) (hs : IsInvol s) :
+    ∃ E : (swG G α hs).Ext ≃[L] G.Ext, (∀ x, E ((swG G α hs).chkEmb x) = G.chkEmb x) ∧
+      (α ⊆ κ → E (gRestr (swG G α hs) α) = gRestr G α) ∧
+      ∀ β, IsOrd β → β ⊆ κ → ∀ y, InExt G.chkEmb (gRestr G β) (E y) ↔
+        InExt (swG G α hs).chkEmb (gRestr (swG G α hs) β) y := by
+  let H : Generic (levyCol κ) := swG G α hs
+  let f : V := lam (colP κ) (swC α s)
+  have happ : ∀ (M : Generic (levyCol κ)) {p}, p ∈ colP κ →
       app (M.chkEmb f) (M.chkEmb p) = M.chkEmb (swC α s p) := fun M p hp => by
     rw [← M.chkEmb.map_app, app_lam hp]
-  have hsw : ∀ {p}, p ∈ colP l → swC α s (swC α s p) = p := fun hp => swC_swC hs (colP_subset' hp)
+  have hsw : ∀ {p}, p ∈ colP κ → swC α s (swC α s p) = p := fun hp => swC_swC hs (colP_subset' hp)
   have hHG : ∀ {p}, p ∈ G → swC α s p ∈ H := fun {p} hp =>
     ⟨swC_mem_colP hs (G.mem_P hp), by rw [hsw (G.mem_P hp)]; exact hp⟩
   have hx : IsImg G.chkEmb H (repl G.gen (app (G.chkEmb f))) := fun u => by
@@ -359,7 +363,7 @@ theorem exists_swG_equiv [Countable V] (hl : IsOrd l) (hαl : α ⊆ l) (G : Gen
         rw [happ G (swC_mem_colP hs hq.1), hsw hq.1]⟩
   let e : EndEmb H.Ext G.Ext := IsImg.emb hx
   have hchk : ∀ x, e (H.chkEmb x) = G.chkEmb x := fun x => IsImg.emb_chk hx x
-  have hmem : ∀ {β}, β ⊆ l → ∀ u, u ∈ e (gRestr H β) ↔ ∃ q, q ∈ H ∧ q ∈ colP β ∧ u = G.chkEmb q := by
+  have hmem : ∀ {β}, β ⊆ κ → ∀ u, u ∈ e (gRestr H β) ↔ ∃ q, q ∈ H ∧ q ∈ colP β ∧ u = G.chkEmb q := by
     intro β _ u
     rw [e.mem_map]
     constructor
@@ -369,7 +373,7 @@ theorem exists_swG_equiv [Countable V] (hl : IsOrd l) (hαl : α ⊆ l) (G : Gen
     · rintro ⟨q, h1, h2, rfl⟩
       exact ⟨_, (mem_gRestr H).2 ⟨q, h1, h2, rfl⟩, (hchk q).symm⟩
   -- the images of the restrictions
-  have h1 : ∀ {β}, β ⊆ l → e (gRestr H β) = repl (gRestr G β) (app (G.chkEmb f)) := fun {β} hβ => by
+  have h1 : ∀ {β}, β ⊆ κ → e (gRestr H β) = repl (gRestr G β) (app (G.chkEmb f)) := fun {β} hβ => by
     refine SetModel.ext fun u => (hmem hβ u).trans (Iff.trans ?_ (mem_repl).symm)
     constructor
     · rintro ⟨q, hq, h2, rfl⟩
@@ -378,7 +382,7 @@ theorem exists_swG_equiv [Countable V] (hl : IsOrd l) (hαl : α ⊆ l) (G : Gen
     · rintro ⟨w, hw, rfl⟩
       obtain ⟨p, hp, h2, rfl⟩ := (mem_gRestr G).1 hw
       exact ⟨_, hHG hp, swC_mem_colP hs h2, happ G (G.mem_P hp)⟩
-  have h2 : ∀ {β}, β ⊆ l → e (repl (gRestr H β) (app (H.chkEmb f))) = gRestr G β := fun {β} hβ => by
+  have h2 : ∀ {β}, β ⊆ κ → e (repl (gRestr H β) (app (H.chkEmb f))) = gRestr G β := fun {β} hβ => by
     rw [e.map_repl (F' := app (G.chkEmb f)) (fun w _ => by rw [e.map_app, hchk])]
     refine SetModel.ext fun u => (mem_repl).trans (Iff.trans ?_ (mem_gRestr G).symm)
     constructor
@@ -389,7 +393,7 @@ theorem exists_swG_equiv [Countable V] (hl : IsOrd l) (hαl : α ⊆ l) (G : Gen
       exact ⟨_, (hmem hβ _).2 ⟨_, hHG hp, swC_mem_colP hs h2, rfl⟩, by
         rw [happ G (swC_mem_colP hs (G.mem_P hp)), hsw (G.mem_P hp)]⟩
   -- the extensions by the restrictions
-  have h3 : ∀ {β}, IsOrd β → β ⊆ l → ∀ u : G.Ext, InExt G.chkEmb (gRestr G β) u ↔
+  have h3 : ∀ {β}, IsOrd β → β ⊆ κ → ∀ u : G.Ext, InExt G.chkEmb (gRestr G β) u ↔
       ∃ y, InExt H.chkEmb (gRestr H β) y ∧ e y = u := fun {β} hβ hβl u => by
     constructor
     · rintro ⟨a, rfl⟩
@@ -400,69 +404,82 @@ theorem exists_swG_equiv [Countable V] (hl : IsOrd l) (hαl : α ⊆ l) (G : Gen
       exact inExt_trans hβ hβl (h1 hβl ▸ inExt_repl_gRestr hβ hβl G f) ⟨a, rfl⟩
   have hsurj : ∀ u : G.Ext, ∃ y, e y = u := fun u => by
     obtain ⟨a, rfl⟩ := G.val_surjective u
-    obtain ⟨y, -, hy⟩ := (h3 hl (Subset.refl _) (G.val a)).1 ⟨a, by rw [gRestr_self, G.ev_gen]⟩
+    obtain ⟨y, -, hy⟩ := (h3 hκ (Subset.refl _) (G.val a)).1 ⟨a, by rw [gRestr_self, G.ev_gen]⟩
     exact ⟨y, hy⟩
-  have h3' : ∀ {β}, IsOrd β → β ⊆ l → ∀ y : H.Ext,
+  have h3' : ∀ {β}, IsOrd β → β ⊆ κ → ∀ y : H.Ext,
       InExt G.chkEmb (gRestr G β) (e y) ↔ InExt H.chkEmb (gRestr H β) y := fun hβ hβl y =>
     (h3 hβ hβl _).trans ⟨fun ⟨y', h, h'⟩ => e.inj h' ▸ h, fun h => ⟨y, h, rfl⟩⟩
+  refine ⟨equivOfMem (Equiv.ofBijective e ⟨e.inj, hsurj⟩) fun _ _ => e.mem_iff, hchk, fun hα => ?_,
+    fun β hβ hβl y => h3' hβ hβl y⟩
+  refine SetModel.ext fun u => (hmem hα u).trans (Iff.trans ?_ (mem_gRestr G).symm)
+  exact exists_congr fun q => ⟨fun ⟨h, h4, h5⟩ => ⟨(mem_swG_of_mem_colP h4 hα).1 h, h4, h5⟩,
+    fun ⟨h, h4, h5⟩ => ⟨(mem_swG_of_mem_colP h4 hα).2 h, h4, h5⟩⟩
+
+/-- An isomorphism over `V` of the extensions by two filters on `Col(ω, <κ)` that respects the
+models `V[G ↾ β]` maps `ℝ*` to `ℝ*` and `HomSym l` to `HomSym l`. -/
+theorem map_homSym_of_stage [Countable V] (hκ : IsOrd κ) {H G : Generic (levyCol κ)} (E : H.Ext ≃[L] G.Ext)
+    (hchk : ∀ x, E (H.chkEmb x) = G.chkEmb x) (hst : ∀ β, IsOrd β → β ⊆ κ → ∀ y,
+      InExt G.chkEmb (gRestr G β) (E y) ↔ InExt H.chkEmb (gRestr H β) y) (l : V) :
+    E (Rstar H) = Rstar G ∧ E (HomSym l H) = HomSym l G := by
+  let e : EndEmb H.Ext G.Ext := equivEmb E
   have hR : e (Rstar H) = Rstar G := by
     refine SetModel.ext fun u => ?_
-    obtain ⟨y, rfl⟩ := hsurj u
-    rw [e.mem_iff, mem_Rstar hl, mem_Rstar hl, e.mem_Rl_iff]
+    obtain ⟨y, rfl⟩ := E.surjective u
+    change e y ∈ _ ↔ e y ∈ _
+    rw [e.mem_iff, mem_Rstar hκ, mem_Rstar hκ, e.mem_Rl_iff]
     exact and_congr_right fun _ => exists_congr fun β => and_congr_right fun hβ =>
-      (h3' (hl.mem hβ) (hl.1 _ hβ) y).symm
-  have hH : e (Homstar H) = Homstar G := by
-    refine SetModel.ext fun u => ?_
-    obtain ⟨y, rfl⟩ := hsurj u
-    rw [e.mem_iff, mem_Homstar hl, mem_Homstar hl]
-    refine exists_congr fun β => and_congr_right fun hβ => ?_
-    have hβO := hl.mem hβ
-    have hβl := hl.1 _ hβ
-    -- the two extensions by the restrictions are isomorphic
-    have key : ∀ (K : Generic (levyCol β)) (h : IsRestr H K) (K₁ : Generic (levyCol β))
-        (h' : IsRestr G K₁), ∃ i : K.Ext ≃[L] K₁.Ext, (∀ x, h'.emb (i x) = e (h.emb x)) ∧
-          (∀ x, i (K.chkEmb x) = K₁.chkEmb x) := fun K h K₁ h' => by
-      obtain ⟨i, hi⟩ := exists_equiv_of_range (e.comp h.emb) h'.emb fun u => by
-        have h4 := h3 hβO hβl u
-        constructor
-        · rintro ⟨a, rfl⟩
-          obtain ⟨b, hb⟩ := (IsImg.inExt_iff h').1 (h4.2 ⟨h.emb a, (IsImg.inExt_iff h).2 ⟨a, rfl⟩, by
-            rw [EndEmb.comp_apply]⟩)
-          exact ⟨b, hb.symm⟩
-        · rintro ⟨b, rfl⟩
-          obtain ⟨y, hy, h5⟩ := h4.1 ((IsImg.inExt_iff h').2 ⟨b, rfl⟩)
-          obtain ⟨a, rfl⟩ := (IsImg.inExt_iff h).1 hy
-          exact ⟨a, by rw [EndEmb.comp_apply]; exact h5⟩
-      refine ⟨i, fun x => (hi x).trans (EndEmb.comp_apply _ _ _), fun x => h'.emb.inj ?_⟩
-      rw [hi, EndEmb.comp_apply]
-      exact (congrArg e (IsImg.emb_chk h x)).trans ((hchk x).trans (IsImg.emb_chk h' x).symm)
-    have hproj : ∀ T Y : H.Ext, e (proj T Y) = proj (e T) (e Y) := fun T Y => by
-      have h4 : UP.{u} fun _ (c : Fin 3 → _) => c 0 = proj (c 1) (c 2) := by prove_up
-      let E : H.Ext ≃[L] G.Ext := equivOfMem (Equiv.ofBijective e ⟨e.inj, hsurj⟩) fun _ _ => e.mem_iff
-      exact (UP.iff_equiv h4 E ![proj T Y, T, Y]).2 rfl
-    have hom : ∀ {κ β : V} (K : Generic (levyCol β)) (K₁ : Generic (levyCol β)) (i : K.Ext ≃[L] K₁.Ext),
-        (∀ x, i (K.chkEmb x) = K₁.chkEmb x) → i (omega : K.Ext) = omega := fun K K₁ i hi => by
-      rw [← K.chkEmb.map_omega, hi, K₁.chkEmb.map_omega]
-    constructor
-    · rintro ⟨K, h, Y, T, h4, h5⟩
-      obtain ⟨K₁, h'⟩ := exists_isRestr G hβO hβl
-      obtain ⟨i, hi, hi'⟩ := key K h K₁ h'
-      refine ⟨K₁, h', i Y, i T, ?_, ?_⟩
-      · have := (IsAbsCompl.equiv i).2 h4
-        rwa [hi', hom (κ := l) K K₁ i hi'] at this
-      · rw [hi, hi, ← hproj, ← hR, ← e.map_inter, ← h5]
-    · rintro ⟨K₁, h', Y, T, h4, h5⟩
-      obtain ⟨K, h⟩ := exists_isRestr H hβO hβl
-      obtain ⟨i, hi, hi'⟩ := key K h K₁ h'
-      obtain ⟨Y, rfl⟩ := i.surjective Y
-      obtain ⟨T, rfl⟩ := i.surjective T
-      refine ⟨K, h, Y, T, (IsAbsCompl.equiv i).1 ?_, e.inj ?_⟩
-      · rwa [hi', hom (κ := l) K K₁ i hi']
-      · rw [h5, hi, hi, ← hproj, ← hR, ← e.map_inter]
-  refine ⟨equivOfMem (Equiv.ofBijective e ⟨e.inj, hsurj⟩) fun _ _ => e.mem_iff, hchk, ?_, hR, hH⟩
-  refine SetModel.ext fun u => (hmem hαl u).trans (Iff.trans ?_ (mem_gRestr G).symm)
-  exact exists_congr fun q => ⟨fun ⟨h, h4, h5⟩ => ⟨(mem_swG_of_mem_colP h4 hαl).1 h, h4, h5⟩,
-    fun ⟨h, h4, h5⟩ => ⟨(mem_swG_of_mem_colP h4 hαl).2 h, h4, h5⟩⟩
+      (hst β (hκ.mem hβ) (hκ.1 _ hβ) y).symm
+  refine ⟨hR, SetModel.ext fun u => ?_⟩
+  obtain ⟨y, rfl⟩ := E.surjective u
+  change e y ∈ e _ ↔ e y ∈ _
+  rw [e.mem_iff, mem_homSym hκ, mem_homSym hκ]
+  refine exists_congr fun β => and_congr_right fun hβ => ?_
+  have hβO := hκ.mem hβ
+  have hβl := hκ.1 _ hβ
+  -- the two extensions by the restrictions are isomorphic
+  have key : ∀ (K : Generic (levyCol β)) (h : IsRestr H K) (K₁ : Generic (levyCol β))
+      (h' : IsRestr G K₁), ∃ i : K.Ext ≃[L] K₁.Ext, (∀ x, h'.emb (i x) = e (h.emb x)) ∧
+        (∀ x, i (K.chkEmb x) = K₁.chkEmb x) := fun K h K₁ h' => by
+    obtain ⟨i, hi⟩ := exists_equiv_of_range (e.comp h.emb) h'.emb fun u => by
+      constructor
+      · rintro ⟨a, rfl⟩
+        obtain ⟨b, hb⟩ := (IsImg.inExt_iff h').1 ((hst β hβO hβl _).2 ((IsImg.inExt_iff h).2 ⟨a, rfl⟩))
+        exact ⟨b, hb.symm⟩
+      · rintro ⟨b, rfl⟩
+        obtain ⟨y, hy⟩ := E.surjective (h'.emb b)
+        obtain ⟨a, rfl⟩ := (IsImg.inExt_iff h).1 ((hst β hβO hβl y).1 (hy ▸ (IsImg.inExt_iff h').2 ⟨b, rfl⟩))
+        exact ⟨a, hy⟩
+    refine ⟨i, hi, fun x => h'.emb.inj ?_⟩
+    rw [hi, EndEmb.comp_apply]
+    exact (congrArg e (IsImg.emb_chk h x)).trans ((hchk x).trans (IsImg.emb_chk h' x).symm)
+  have hproj : ∀ T Y : H.Ext, e (proj T Y) = proj (e T) (e Y) := fun T Y =>
+    (UP.iff_equiv (P := fun _ (c : Fin 3 → _) => c 0 = proj (c 1) (c 2)) (by prove_up) E ![proj T Y, T, Y]).2 rfl
+  have hom : ∀ (K K₁ : Generic (levyCol β)) (i : K.Ext ≃[L] K₁.Ext), i (omega : K.Ext) = omega :=
+    fun _ _ i => (equivEmb i).map_omega
+  constructor
+  · rintro ⟨K, h, Y, T, h4, h5⟩
+    obtain ⟨K₁, h'⟩ := exists_isRestr G hβO hβl
+    obtain ⟨i, hi, hi'⟩ := key K h K₁ h'
+    refine ⟨K₁, h', i Y, i T, ?_, ?_⟩
+    · have := (IsAbsCompl.equiv i).2 h4
+      rwa [hi', hom K K₁ i] at this
+    · rw [hi, hi, ← hproj, ← hR, ← e.map_inter, ← h5]
+  · rintro ⟨K₁, h', Y, T, h4, h5⟩
+    obtain ⟨K, h⟩ := exists_isRestr H hβO hβl
+    obtain ⟨i, hi, hi'⟩ := key K h K₁ h'
+    obtain ⟨Y, rfl⟩ := i.surjective Y
+    obtain ⟨T, rfl⟩ := i.surjective T
+    refine ⟨K, h, Y, T, (IsAbsCompl.equiv i).1 ?_, e.inj ?_⟩
+    · rwa [hi', hom K K₁ i]
+    · rw [h5, hi, hi, ← hproj, ← hR, ← e.map_inter]
+
+/-- The isomorphism of the extensions by `swG G` and by `G` maps `Hom*` to `Hom*`. -/
+theorem exists_swG_equiv [Countable V] (hl : IsOrd l) (hαl : α ⊆ l) (G : Generic (levyCol l))
+    (hs : IsInvol s) : ∃ E : (swG G α hs).Ext ≃[L] G.Ext,
+      (∀ x, E ((swG G α hs).chkEmb x) = G.chkEmb x) ∧ E (gRestr (swG G α hs) α) = gRestr G α ∧
+        E (Rstar (swG G α hs)) = Rstar G ∧ E (Homstar (swG G α hs)) = Homstar G :=
+  let ⟨E, hE, hα, hst⟩ := exists_swG_stage hl G hs
+  ⟨E, hE, hα hαl, map_homSym_of_stage hl E hE hst l⟩
 
 end Iso
 

@@ -16,6 +16,11 @@ Two players choose reals `x_0, x_1, …`. The `n`-th degree of the play is the `
 * `exists_degree_function`: for a strategy `σ` of one of the players there is a function `Φ`, with values in the cone
   ultrafilter, such that each sequence `x` of degrees with `x(k) ∈ Φ(x ↾ k)` for all `k` is the sequence of the degrees
   of a play that follows `σ`.
+
+## References
+
+The degrees are those of P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Section 6.2. The
+theorem on strategies is not taken from a source. Its use is explained in `Remark8_4SDegrees`.
 -/
 
 @[expose] public section

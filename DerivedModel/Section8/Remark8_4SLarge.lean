@@ -13,8 +13,8 @@ have the properties from which the model with Woodin cardinals is constructed.
 
 * `trf_of_cn`: a property that holds for a cone of degrees after each finite sequence of degrees
   holds at all terms of almost all sequences.
-* `StR Y q d`: the ordinal `Θ_d` is a Woodin cardinal of the model of `Y` and `q ⌢ d`, and it is
-  above the height of the set `RP Y q`.
+* `StR Y q d`: the ordinal `Θ_d` is a Woodin cardinal of the model of `Y` and `q ⌢ d`, and if `q` is
+  not empty, then it is above the height of the set `RP Y q`.
 * `GdE E s v x`: the property `StR` holds at all terms of `x`, and the subsets of `thP Y (x ↾ n)`
   that are ordinal definable from `Y` and `x` are ordinal definable from `Y` and `x ↾ n`.
 * `mem_entU_of_trf`, `mem_entU_of_lg`: sets of entries that are large by a property of the second or
@@ -24,6 +24,15 @@ have the properties from which the model with Woodin cardinals is constructed.
   degree of almost all entries.
 * `ran_mem_entU`: the range of a given `ω`-sequence of ordinals below `E(s)` is a subset of the
   first component of almost all entries.
+
+## References
+
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Lemmas 15, 19 and 27.
+* P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Theorem 5.43 and Lemma 6.16.
+
+The Woodin cardinals are the ordinals `Θ_d` for the degrees `d` of the entry, by Theorem 5.43 of Koellner
+and Woodin, where Steel and Trang have the ordinal `Θ` of the model `HOD_{σ ∪ {σ}}` (see
+`Remark8_4SModel.lean`).
 -/
 
 @[expose] public section
@@ -52,7 +61,7 @@ theorem trf_of_cn {R : V → V → Prop} (hR : DP fun c : Fin 2 → V => R (c 0)
   exact ((mem_app_cnF hR (hx.rst_mem_FinSeq hn)).1 (h2 n hn)).2
 
 /-- The ordinal `Θ_d` is a Woodin cardinal of the model of `Y` and `q ⌢ d`, and it is above the
-height of `RP Y q`. -/
+height of `RP Y q` if `q` is not empty. -/
 def StR (Y q d : V) : Prop :=
   relP (HD (opair Y (snoc q d))) (fun _ (c : Fin 1 → _) => IsWoodinB (c 0)) ![ThD Y d] ∧
     (q ≠ ∅ → etP Y q ∈ ThD Y d)

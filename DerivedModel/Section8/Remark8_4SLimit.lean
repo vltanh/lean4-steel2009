@@ -31,7 +31,9 @@ The proof. Let `M` be `N` or `N[G]`, and let `κ < l` be a limit of Woodin cardi
 
 ## References
 
-* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, statement (16.1).
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, statement (16.1) in the proof of Lemma 32. The
+  differences are listed at `SealedLt.relP_iff`.
+* J. R. Steel, *The derived model theorem*, Sublemma 7.7.
 -/
 
 @[expose] public section
@@ -191,8 +193,18 @@ of `Hom_{<l}` is the set `HomSym l H` of the sets `p[T] ∩ ℝ*_κ`, where `T` 
 `M[H ↾ α]`, `α < κ`. The truth in `L(HomSym l H)` does not depend on the filter `H`, and it is the same for `N` and
 `N[G]` (`relP_homSym_ext`).
 
-Departure from the paper: the generic filters are given by one filter for the tower between `κ` and `l`, and they are
-generic at the successor Woodin cardinals below `κ` only. These are cofinal in `κ`. -/
+Steel and Trang argue in this way, with one filter for the tower at a Woodin cardinal above `κ` whose restrictions to
+the towers at Woodin cardinals `δ_i` with supremum `κ` are generic. The proof here differs in the following points.
+
+* The filter is given by Sublemma 7.7 of Steel's paper, for the successor Woodin cardinals below `κ`
+  (`exists_limitTower`). Steel and Trang do not discuss its existence.
+* They use one symmetric set of reals for `N` and for `N[G]`. Here the two filters are compared by homogeneity
+  (`relP_homSym_ext`).
+* They state that there is an elementary embedding of `L(Hom_{<l})` of `N` in `L(Hom_{<l})` of `N[G]` that sends
+  `Hom_{<l}` to `Hom_{<l}`. The statement here is an equivalence with the parameters `p[T]` and a real, since the
+  definition in the proof of Lemma 32 has such parameters.
+* They write `Hom_{<l}` for a set of the symmetric extension, which is a model without choice. Here this set is
+  `HomSym l H`. -/
 theorem SealedLt.relP_iff {N : Type u} [L.Structure N] [IsZFC N] [Countable N] {l : N} (hl : IsLimLimWoodin l)
     (hs : SealedLt l) {Φ : ∀ A : ZModel.{u}, (Fin 3 → A) → Prop} (hΦ : UP Φ) {Y T r : N}
     (hT : IsAbsCompl l omega Y T) (hr : r ∈ Rl N) {ℙ : ForcingNotion N} (hℙ : ℙ.P ∈ Vs l) (G : Generic ℙ) :

@@ -17,6 +17,13 @@ in `W`, and the reals of the extensions belong to `W`.
   `W` as well, if the forcing notion is in `V_l`.
 * `CtblLevels.absCompl_ext`: if two trees of such an extension give a set of reals of `W` and its
   complement in the reals of `W`, then they are `l`-absolute complements in the extension.
+
+## References
+
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, the end of the proof of Lemma 25.
+
+There the trees `T`, `U` have the projections `B ∩ ℝ` and `ℝ \ B` in a small extension that belongs to
+`V`, and the conclusion is that `B` is in `Hom*`. The lemmas here are the argument for this step.
 -/
 
 @[expose] public section

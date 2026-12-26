@@ -19,6 +19,16 @@ new subset for the sequence `ovt q x`. The first one in the order of the definit
 for almost all `x`, since the ultrafilter is countably complete. So this set is ordinal definable
 from `Y` and `q`, which is a contradiction. The operation `ovt` takes the place of sequences that
 extend `q`, so that one ultrafilter is enough and no induction on `n` is needed.
+
+## References
+
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Lemma 19, the preservation of the subsets of `θ_σ`.
+* P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Lemma 6.16.
+
+Both sources show that one further term adds no new subset of a countable ordinal: the least new subset
+is the same one for almost all terms, since the measure is countably complete, so it is definable
+without the further term. The theorem here is about all further terms of a sequence at once, for the
+ultrafilter `trf`. The argument with the operation `ovt` is not taken from a source.
 -/
 
 @[expose] public section
@@ -141,7 +151,7 @@ end Overwrite
 /-- **No new subsets from the further terms.** Let `F` be a function on the finite sequences of
 degrees whose values are countable sets, ordinal definable from `Y`. For almost all sequences `D` of
 degrees and all `n`, each subset of `F(D ↾ n)` that is ordinal definable from `Y` and `D` is ordinal
-definable from `Y` and `D ↾ n`. -/
+definable from `Y` and `D ↾ n`. The argument with the operation `ovt` is not taken from a source. -/
 theorem trf_isOD_rst (h : AD V) (hdc : DCon (Rl V)) (hR : ADR V) (hF : IsOD Y F)
     (hc : ∀ s, s ∈ FinSeq (𝔻 Y) → app F s ≼ᶜ omega) :
     sep (funcs omega (𝔻 Y)) (fun D => ∀ n, n ∈ (omega : V) → ∀ a, a ⊆ app F (rst D n) →

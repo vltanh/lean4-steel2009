@@ -16,8 +16,8 @@ about `V` as a subclass of `V[G]`.
   (`Decided.mem`) and the truth of formulas and of uniformly definable predicates at values of names
   (`Decided.realize`, `Decided.up`). It is closed under propositional connectives and under
   quantifiers over `V`.
-* For the Levy collapse, `G.val ρ = ℝ*` and `G.val η = Hom*` are decided by conditions
-  (`Decided.eq_Rstar`, `Decided.eq_Homstar`).
+* For the Levy collapse, `G.val ρ = ℝ*`, `G.val η = HomSym l G` and `G.val η = Hom*` are decided by
+  conditions (`Decided.eq_Rstar`, `Decided.eq_HomSym`, `Decided.eq_Homstar`).
 -/
 
 @[expose] public section
@@ -204,19 +204,20 @@ theorem Decided.eq_Rstar (hl : IsOrd l) {f : (Fin n → V) → V} (hf : DT f) :
     obtain ⟨σ, rfl⟩ := G.val_surjective x
     rw [h, mem_Rstar hl]; rfl
 
-theorem Decided.eq_Homstar [Countable V] (hl : IsOrd l) {f : (Fin n → V) → V} (hf : DT f) :
-    Decided (levyCol l) fun G c => G.val (f c) = Homstar G := by
+/-- The relation `G.val η = HomSym l G` is decided by conditions. -/
+theorem Decided.eq_HomSym [Countable V] {κ : V} (hκ : IsOrd κ) (l : V) {f : (Fin n → V) → V} (hf : DT f) :
+    Decided (levyCol κ) fun G c => G.val (f c) = HomSym l G := by
   obtain ⟨χ, hχ⟩ := exists_formula_isAbsCompl.{u}
   have h1 : UP.{u} fun M (c : Fin 2 → M) => c 0 ∈ c 1 := by prove_up
   have h3 : UP.{u} fun M (c : Fin 6 → M) => c 0 =
       proj (ev (c 1 ∩ c 2) (c 3)) (ev (c 1 ∩ c 2) (c 4)) ∩ c 5 := by prove_up
-  have hQ : Decided (levyCol l) fun G (c : Fin n → V) => ∀ σ, G.val σ ∈ G.val (f c) ↔
-      ∃ α, α ∈ l ∧ ∃ p, p ∈ G ∧ p ∈ colP α ∧ ∃ t y ρ,
+  have hQ : Decided (levyCol κ) fun G (c : Fin n → V) => ∀ σ, G.val σ ∈ G.val (f c) ↔
+      ∃ α, α ∈ κ ∧ ∃ p, p ∈ G ∧ p ∈ colP α ∧ ∃ t y ρ,
         Forces (colP α) (colR α) χ p ![chk l, chk omega, y, t] ∧ G.val ρ = Rstar G ∧ G.val σ =
-          proj (ev (G.val (genN (colP l)) ∩ G.val (chk (colP α))) (G.val (chk t)))
-            (ev (G.val (genN (colP l)) ∩ G.val (chk (colP α))) (G.val (chk y))) ∩ G.val ρ := by
+          proj (ev (G.val (genN (colP κ)) ∩ G.val (chk (colP α))) (G.val (chk t)))
+            (ev (G.val (genN (colP κ)) ∩ G.val (chk (colP α))) (G.val (chk y))) ∩ G.val ρ := by
     refine .all (.iff ?_ (.ex (.and (.dp ?_) (.ex (.and (.mem ?_) (.and (.dp ?_)
-      (.ex (.ex (.ex (.and (.dp ?_) (.and (.eq_Rstar hl ?_) ?_)))))))))))
+      (.ex (.ex (.ex (.and (.dp ?_) (.and (.eq_Rstar hκ ?_) ?_)))))))))))
     · exact .up h1 (t := ![_, _]) fun i => by fin_cases i; exacts [.var _, hf.comp_init]
     · prove_def
     · exact .var _
@@ -233,11 +234,11 @@ theorem Decided.eq_Homstar [Countable V] (hl : IsOrd l) {f : (Fin n → V) → V
       · exact .chk (.var (Fin.last _).castSucc)
       · exact .var _
   refine hQ.congr fun G c => ?_
-  have key : ∀ A : G.Ext, A ∈ Homstar G ↔ ∃ α, α ∈ l ∧ ∃ p, p ∈ G ∧ p ∈ colP α ∧ ∃ t y ρ,
+  have key : ∀ A : G.Ext, A ∈ HomSym l G ↔ ∃ α, α ∈ κ ∧ ∃ p, p ∈ G ∧ p ∈ colP α ∧ ∃ t y ρ,
         Forces (colP α) (colR α) χ p ![chk l, chk omega, y, t] ∧ G.val ρ = Rstar G ∧ A =
-          proj (ev (G.val (genN (colP l)) ∩ G.val (chk (colP α))) (G.val (chk t)))
-            (ev (G.val (genN (colP l)) ∩ G.val (chk (colP α))) (G.val (chk y))) ∩ G.val ρ := fun A => by
-    rw [mem_Homstar hl, isHomstar_iff hl hχ]
+          proj (ev (G.val (genN (colP κ)) ∩ G.val (chk (colP α))) (G.val (chk t)))
+            (ev (G.val (genN (colP κ)) ∩ G.val (chk (colP α))) (G.val (chk y))) ∩ G.val ρ := fun A => by
+    rw [mem_homSym hκ, isHomSym_iff hκ hχ]
     refine exists_congr fun α => and_congr_right fun _ => exists_congr fun p => and_congr_right fun _ =>
       and_congr_right fun _ => exists_congr fun t => exists_congr fun y => ?_
     constructor
@@ -253,6 +254,9 @@ theorem Decided.eq_Homstar [Countable V] (hl : IsOrd l) {f : (Fin n → V) → V
     refine SetModel.ext fun x => ?_
     obtain ⟨σ, rfl⟩ := G.val_surjective x
     rw [h, key]
+
+theorem Decided.eq_Homstar [Countable V] (hl : IsOrd l) {f : (Fin n → V) → V} (hf : DT f) :
+    Decided (levyCol l) fun G c => G.val (f c) = Homstar G := .eq_HomSym hl l hf
 
 end Collapse
 

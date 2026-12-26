@@ -15,17 +15,27 @@ the forcing of `SetModel.Forcing.Prikry`.
   intersections.
 * `npk hU`: the forcing notion. `IsNodeFn D U Φ`: the condition on the function `Φ`.
 * `npkD D U φ v`: a function `Φ`, defined from `D`, `U` and `v`, such that all conditions `(p, Φ)`
-  decide `φ(v)` (`npk_decide`). `npk_decide_prkF`: one function for countably many statements.
-* `npk_decide_family`: countably many statements are decided without an extension of the finite
-  sequence. The proof needs no choice, because the new function is defined from the statements and
-  the old function.
-* `NPrikry.isFunc_seq`, `NPrikry.app_seq_mem`, `NPrikry.exists_segment`: the generic sequence.
+  decide `φ(v)` (`npk_decide`). `npk_decide_prkF`: one function for countably many statements. The
+  proofs need no choice, because the functions are defined from the statements.
+* `NPrikry.isFunc_seq`, `NPrikry.exists_segment`: the generic sequence.
   `NPrikry.mem_of_segment`: conditions that belong to the generic filter.
 * `NPrikry.exists_segment_of_ae`: the generic sequence has an initial segment from which on a
   property holds that holds for almost all one-point extensions of every finite sequence.
 
 The library proves these facts for one ultrafilter, with the closure operator `prkZ`, and the proofs
 carry over.
+
+## References
+
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, the forcing notions of the two cases, and Lemmas 21 and 28.
+* P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Definition 6.17 and Lemma 6.18.
+
+Lemmas 21 and 28 say that a condition can be strengthened without a change of the finite sequence so
+that it decides countably many statements, with a proof that does not use dependent choice. Steel and
+Trang divide the finite sequences into positive, negative and ambiguous ones. Here the sequences with a
+condition that forces the statement are closed under the operation `npkZ`, as in the proof of Lemma 6.18
+of Koellner and Woodin, where all `U_s` are the cone ultrafilter. The ultrafilters for which the forcing
+is used are compared with the measures of Steel and Trang in `Remark8_4SModel.lean`.
 -/
 
 @[expose] public section
@@ -133,9 +143,6 @@ theorem isNodeFn_lam {F : V → V} (h : ∀ s, s ∈ FinSeq D → F s ∈ app U 
     (hF : DT fun c : Fin 1 → V => F (c 0) := by prove_def) : IsNodeFn D U (lam (FinSeq D) F) :=
   ⟨(isFn_lam _).isFunc fun s hs => by rw [app_lam hs]; exact mem_power.2 ((hU s hs).sub _ (h s hs)),
     fun s hs => by rw [app_lam hs]; exact h s hs⟩
-
-theorem isNodeFn_top : IsNodeFn D U (lam (FinSeq D) fun _ => D) :=
-  isNodeFn_lam hU fun s hs => (hU s hs).top_mem
 
 theorem IsNodeFn.prkI (hΦ : IsNodeFn D U Φ) (hΨ : IsNodeFn D U Ψ) : IsNodeFn D U (prkI D Φ Ψ) :=
   isNodeFn_lam hU fun s hs => (hU s hs).inter _ _ (hΦ.2 s hs) (hΨ.2 s hs)
@@ -396,17 +403,6 @@ theorem npk_decide_prkF (hI : I ≼ᶜ omega) (φ : L.BoundedFormula Empty n) {v
     fun p Φ hp hΦ h i hi => ?_⟩
   exact npk_decide hU φ (fun j => v j i) hp hΦ fun s hs hps d hds =>
     hF' i ▸ app_prkF_subset hi hs hFd d (h s hs hps d hds)
-
-/-- **Countably many statements are decided without an extension of the finite sequence.** -/
-theorem npk_decide_family (hI : I ≼ᶜ omega) (φ : L.BoundedFormula Empty n)
-    {v : Fin n → V → V} (hv : ∀ j, DT fun c : Fin 1 → V => v j (c 0)) (hp : opair p Φ ∈ npkP D U) :
-    ∃ Ψ, Le (npkP D U) (npkR D U) (opair p Ψ) (opair p Φ) ∧ ∀ i, i ∈ I →
-      Forces (npkP D U) (npkR D U) φ (opair p Ψ) (fun j => v j i) ∨
-        Forces (npkP D U) (npkR D U) ∼φ (opair p Ψ) fun j => v j i := by
-  obtain ⟨hp, hΦ⟩ := opair_mem_npkP.1 hp
-  obtain ⟨h1, h2⟩ := npk_decide_prkF hU hc hI φ hv
-  obtain ⟨h3, h4⟩ := le_npkI hU hp hΦ h1
-  exact ⟨_, h3, h2 p _ hp (hΦ.prkI hU h1) fun s hs _ => (le_npk.1 h4).2.2.2.2 s hs⟩
 
 end Family
 

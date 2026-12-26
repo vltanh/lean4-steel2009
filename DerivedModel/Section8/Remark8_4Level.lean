@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Section8.Lemma8_3Coding
 public import DerivedModel.Section8.Remark8_4Hull
 public import SetModel.Determinacy.CodingStep
 public import SetModel.Determinacy.ElementaryHulls
@@ -13,6 +14,8 @@ public import SetModel.SetTheory.ConstructibleChoice
 * `InL.closed_induction`: a class that contains the ordinals, the hereditarily finite sets and the transitive
   closure of `{X}`, and is closed under uniformly definable functions, contains `L(X)`.
 * `exists_isOD_of_inL_power`: every element of `L(P(ℝ))` is definable from a set of reals and ordinals.
+* `exists_level_collapse`: a formula that holds in a level `L_ζ(X)` holds in a level `L_ζ(Y)` with `ζ < Θ`, where `Y` is
+  the image of `X` in the collapse of a hull that is an image of the reals.
 * `sigma1_reflection_of_bounded`: assume that the Wadge order is a prewellorder and that every function
   from the reals to `Θ` is bounded. A `Σ₁` formula that holds at a set `A` of reals and `P(ℝ)` in
   `L(P(ℝ))` holds at `A` and `P_β(ℝ)` in `L_α(P_β(ℝ))` for some `α, β < Θ`. The level is the collapse of
@@ -189,12 +192,6 @@ section Main
 
 variable {A θ : V}
 
-theorem isTrans_Vs_omega_union_Rl : IsTrans (Vs (omega : V) ∪ Rl V) := fun y hy z hz =>
-  mem_union.2 (.inl (by
-    rcases mem_union.1 hy with hy | hy
-    · exact isTrans_Vs isOrd_omega y hy z hz
-    · exact Rl_subset_Vs_omega hy z hz))
-
 /-- Finitely many elements of `L(X)` are in one level. -/
 theorem _root_.SetModel.InL.exists_level_of_fin {X : V} : ∀ {k : ℕ} (c : Fin k → V), (∀ i, InL X (c i)) →
     ∃ γ, IsOrd γ ∧ ∀ i, c i ∈ Lv X γ
@@ -204,6 +201,62 @@ theorem _root_.SetModel.InL.exists_level_of_fin {X : V} : ∀ {k : ℕ} (c : Fin
     obtain ⟨β, hβ, h2⟩ := h (Fin.last k)
     exact ⟨α ∪ β, hα.union hβ, Fin.lastCases (Lv_mono (fun z hz => mem_union.2 (.inr hz)) _ h2)
       fun i => Lv_mono (fun z hz => mem_union.2 (.inl hz)) _ (h1 i)⟩
+
+/-- **The collapse of a hull of a level.** Let a level `L_ζ(X)` satisfy `χ` at `A` and `X`. Then there are a transitive
+set `N ⊆ L(X)`, which contains `A`, `X` and a given element `E` of `L(X)`, and `γ ∈ N` as follows. If `H ⊆ N` is an image
+of the reals that contains `A`, `X` and `γ` and satisfies the same formulas as `N`, and `Y` is the image of `X` in the
+collapse of `H`, then `L_ζ(Y)` satisfies `χ` at the images of `A` and `X` for some `ζ < Θ`. -/
+theorem exists_level_collapse {X A E : V} {χ : L.BoundedFormula Empty 2} (hA : InL X A) (hE : InL X E)
+    (h : ∃ ζ, IsOrd ζ ∧ RIn (Lv X ζ) χ ![A, X]) :
+    ∃ N γ : V, IsTrans N ∧ (∀ y : V, y ∈ N → InL X y) ∧ A ∈ N ∧ X ∈ N ∧ E ∈ N ∧ γ ∈ N ∧
+      ∀ θ : V, IsTheta θ → ∀ H : V, H ⊆ N → IsImR H →
+        (∀ c, c ∈ Vs (omega : V) → ∀ s, s ∈ FinSeq H → (s ∈ Sat H c ↔ s ∈ Sat N c)) → A ∈ H → X ∈ H → γ ∈ H →
+          ∃ ζ, ζ ∈ θ ∧ RIn (Lv (col H X) ζ) χ ![col H A, col H X] := by
+  let e := InL.emb X
+  have hL := InL.forall_base X
+  obtain ⟨a, ha⟩ : ∃ a, e a = A := ⟨⟨A, hA⟩, rfl⟩
+  obtain ⟨b, hb⟩ : ∃ b, e b = E := ⟨⟨E, hE⟩, rfl⟩
+  obtain ⟨γ, hγ, h1⟩ : ∃ γ, IsOrd γ ∧ RIn (Lv (InL.base X) γ) χ ![a, InL.base X] := by
+    obtain ⟨ζ, hζ, h1⟩ := h
+    obtain ⟨γ, rfl⟩ := InL.exists_ord X hζ
+    refine ⟨γ, e.isOrd_iff.1 hζ, (e.rIn_iff χ _).1 ?_⟩
+    rw [e.map_Lv]
+    change RIn (Lv X (e γ)) χ _
+    convert h1 using 1
+    funext i; fin_cases i <;> [exact ha; rfl]
+  -- a level `N` in which this is expressed by a formula `ψ`
+  obtain ⟨ψ, -, -, hψ, hψ'⟩ := (s1_level χ).exists_rIn
+  obtain ⟨t, ht⟩ := hψ' ⟨classSub (InL X)⟩ ![a, InL.base X, γ] ⟨hγ, h1⟩
+  obtain ⟨ν, hν, h3⟩ := InL.exists_level_of_fin (X := InL.base X) ![a, InL.base X, γ, t, b] fun i => hL _
+  have h4 := ht _ (isTrans_Lv (InL.base X) ν)
+    (fun i => by fin_cases i <;> [exact h3 0; exact h3 1; exact h3 2]) (h3 3)
+  obtain ⟨N, hNe⟩ : ∃ N : V, N = Lv X (e ν) := ⟨_, rfl⟩
+  have he : e (Lv (InL.base X) ν) = N := by rw [EndEmb.map_Lv, hNe]; rfl
+  have hN : IsTrans N := hNe ▸ isTrans_Lv _ _
+  have h5 : RIn N ψ ![A, X, e γ] := by
+    have h6 := (e.rIn_iff ψ _).2 h4
+    rw [he] at h6
+    convert h6 using 1
+    funext i; fin_cases i <;> [exact ha.symm; rfl; rfl]
+  have hm : ∀ {x : classSub (InL X)}, x ∈ Lv (InL.base X) ν → e x ∈ N :=
+    fun {x} hx => by rw [← he]; exact e.mem_iff.2 hx
+  refine ⟨N, e γ, hN, fun y hy => ⟨e ν, e.isOrd_iff.2 hν, hNe ▸ hy⟩, ha ▸ hm (h3 0), hm (h3 1), hb ▸ hm (h3 4),
+    hm (h3 2), fun θ hθ H hHN hHI hS hAH hXH hγH => ?_⟩
+  -- the collapse
+  have h6 : RIn (clp H) ψ ![col H A, col H X, col H (e γ)] := by
+    have h7 := ((TV.of_sat hHN hHI.nonempty hS).rIn hN ψ (c := ![A, X, e γ])
+      fun i => by fin_cases i <;> [exact hAH; exact hXH; exact hγH]).2 h5
+    convert h7 using 1
+    funext i; fin_cases i <;> rfl
+  have hc : ∀ {x}, x ∈ H → col H x ∈ clp H := fun hx => mem_clp.2 ⟨_, hx, rfl⟩
+  obtain ⟨h7, h8⟩ := hψ ⟨V⟩ (clp H) ![col H A, col H X, col H (e γ)] (isTrans_clp H)
+    (fun i => by fin_cases i <;> [exact hc hAH; exact hc hXH; exact hc hγH]) h6
+  have hcI : IsImR (clp H) := hHI.image (F := col H) (fun z hz => mem_clp.2 ⟨z, hz, rfl⟩)
+    fun y hy => let ⟨z, hz, h⟩ := mem_clp.1 hy; ⟨z, hz, h.symm⟩
+  refine ⟨col H (e γ), (hθ.2 _).2 ⟨h7, ?_⟩, h8⟩
+  by_cases h9 : col H (e γ) = ∅
+  · exact .inl h9
+  · exact .inr (hcI.of_subset (isTrans_clp H _ (hc hγH)) (nonempty_iff.1 h9))
 
 /-- **Reflection of `Σ₁` statements if `Θ` is regular for functions on the reals.** If the Wadge order is
 a prewellorder and every function from the reals to `Θ` is bounded, then a `Σ₁` formula that holds at a
@@ -223,50 +276,32 @@ theorem sigma1_reflection_of_bounded (hW : IsWadgeWo V) (hθ : IsTheta θ)
   -- a level `L_γ(P(ℝ))` in which the formula holds
   obtain ⟨t, ht⟩ := hφ.exists_rIn _ h
   obtain ⟨γ, hγ, h1⟩ := InL.exists_level_of_fin ![a, InL.base (power (Rl V)), t] fun i => hL _
-  have h2 : RIn (Lv (InL.base (power (Rl V))) γ) φ ![a, InL.base (power (Rl V))] :=
-    ht _ (isTrans_Lv _ _) (fun i => by fin_cases i <;> [exact h1 0; exact h1 1]) (h1 2)
-  -- a level `N` in which this is expressed by a formula `χ`
-  obtain ⟨χ, -, -, hχ, hχ'⟩ := (s1_level φ).exists_rIn
-  obtain ⟨t', ht'⟩ := hχ' ⟨classSub (InL (power (Rl V)))⟩ ![a, InL.base (power (Rl V)), γ] ⟨hγ, h2⟩
-  obtain ⟨ν, hν, h3⟩ := InL.exists_level_of_fin (X := InL.base (power (Rl V)))
-    ![a, InL.base (power (Rl V)), γ, t', Vs omega] fun i => hL _
-  have h4 := ht' _ (isTrans_Lv (InL.base (power (Rl V))) ν)
-    (fun i => by fin_cases i <;> [exact h3 0; exact h3 1; exact h3 2]) (h3 3)
-  obtain ⟨N, hNe⟩ : ∃ N : V, N = Lv (power (Rl V)) (e ν) := ⟨_, rfl⟩
-  have he : e (Lv (InL.base (power (Rl V))) ν) = N := by rw [EndEmb.map_Lv, hNe]; rfl
-  have hN : IsTrans N := hNe ▸ isTrans_Lv _ _
-  have h5 : RIn N χ ![(a : V), power (Rl V), e γ] := by
-    have h6 := (e.rIn_iff χ _).2 h4
-    rw [he] at h6
-    convert h6 using 1
-    funext i; fin_cases i <;> rfl
-  have hm : ∀ {x : classSub (InL (power (Rl V)))}, x ∈ Lv (InL.base (power (Rl V))) ν → e x ∈ N :=
-    fun {x} hx => by rw [← he]; exact e.mem_iff.2 hx
-  have haN : (a : V) ∈ N := hm (h3 0)
-  have hYN : power (Rl V) ∈ N := hm (h3 1)
-  have hγN : e γ ∈ N := hm (h3 2)
-  have hωN : Vs omega ∈ N := by
-    have h6 : e (Vs omega) ∈ N := hm (h3 4)
-    rwa [e.map_Vs_omega] at h6
+  have h2 := (e.rIn_iff φ _).2 (ht (Lv (InL.base (power (Rl V))) γ) (isTrans_Lv _ _)
+    (fun i => by fin_cases i <;> [exact h1 0; exact h1 1]) (h1 2))
+  obtain ⟨N, δ, hN, hNL, haN, hYN, hωN, hδN, h3⟩ := exists_level_collapse (E := Vs omega) (χ := φ) a.property
+    (e.map_Vs_omega ▸ (Vs omega : classSub (InL (power (Rl V)))).property) ⟨e γ, e.isOrd_iff.2 hγ, by
+      rw [e.map_Lv] at h2
+      change RIn (Lv (power (Rl V)) (e γ)) φ _ at h2
+      convert h2 using 1
+      funext i; fin_cases i <;> rfl⟩
   have hRN : Rl V ∈ N := hN _ hYN _ (mem_power.2 (Subset.refl _))
-  have h0N : (∅ : V) ∈ N := hN _ hωN _ (ord_mem_Vs isLim_omega empty_mem_omega)
-  -- the hull and its collapse
-  let D : V := (Vs omega ∪ Rl V) ∪ (upair (a : V) (power (Rl V)) ∪ upair (e γ) (e γ))
-  have hD : ∀ z, z ∈ D ↔ (z ∈ Vs (omega : V) ∨ z ∈ Rl V) ∨ (z = a ∨ z = power (Rl V)) ∨ z = e γ :=
+  -- the hull
+  let D : V := (Vs omega ∪ Rl V) ∪ (upair (a : V) (power (Rl V)) ∪ upair δ δ)
+  have hD : ∀ z, z ∈ D ↔ (z ∈ Vs (omega : V) ∨ z ∈ Rl V) ∨ (z = a ∨ z = power (Rl V)) ∨ z = δ :=
     fun z => by simp only [D, mem_union, mem_upair, or_self]
   obtain ⟨β, H, hβ, hDH, hHN, hHI, hHr, hS⟩ := exists_hull_of_bounded (P := D) hW hθ hb
-    (fun x hx => exists_isOD_of_inL_power ⟨e ν, e.isOrd_iff.2 hν, hNe ▸ hx⟩)
+    (fun x hx => exists_isOD_of_inL_power (hNL x hx))
     ((isImR_Vs_omega.union isImR_Rl).union ((isImR_upair _ _).union (isImR_singleton _)))
     (fun z hz => by
       rcases (hD z).1 hz with (h | h) | (rfl | rfl) | rfl
-      exacts [hN _ hωN z h, hN _ hRN z h, haN, hYN, hγN]) (hN _ hYN) h0N
-  have hTV : TV H N := .of_sat hHN hHI.nonempty hS
+      exacts [hN _ hωN z h, hN _ hRN z h, haN, hYN, hδN]) (hN _ hYN)
+    (hN _ hωN _ (ord_mem_Vs isLim_omega empty_mem_omega))
   have haH : (a : V) ∈ H := hDH _ ((hD _).2 (.inr (.inl (.inl rfl))))
-  have hYH : power (Rl V) ∈ H := hDH _ ((hD _).2 (.inr (.inl (.inr rfl))))
-  have hγH : e γ ∈ H := hDH _ ((hD _).2 (.inr (.inr rfl)))
+  obtain ⟨α, hα, h4⟩ := h3 θ hθ H hHN hHI hS haH (hDH _ ((hD _).2 (.inr (.inl (.inr rfl)))))
+    (hDH _ ((hD _).2 (.inr (.inr rfl))))
   have hTH : Vs (omega : V) ∪ Rl V ⊆ H := fun z hz => hDH _ ((hD _).2 (.inl (mem_union.1 hz)))
   have hcol : ∀ B, B ⊆ Rl V → col H B = B := fun B hB =>
-    col_eq_self isTrans_Vs_omega_union_Rl hTH fun z hz => mem_union.2 (.inr (hB z hz))
+    col_eq_self isTrans_HF_union_Rl hTH fun z hz => mem_union.2 (.inr (hB z hz))
   let P : V := sep (power (Rl V)) fun B => wr B ∈ β
   have hP : ∀ B, B ∈ P ↔ B ⊆ Rl V ∧ wr B ∈ β := fun B => by rw [mem_sep, mem_power]
   have hcY : col H (power (Rl V)) = P := SetModel.ext fun z => by
@@ -277,27 +312,9 @@ theorem sigma1_reflection_of_bounded (hW : IsWadgeWo V) (hθ : IsTheta θ)
       rw [hcol B hB]; exact ⟨hB, (hHr B hB).1 hBH⟩
     · rintro ⟨h6, h7⟩
       exact ⟨z, mem_power.2 h6, (hHr z h6).2 h7, (hcol z h6).symm⟩
-  have h6 : RIn (clp H) χ ![(a : V), P, col H (e γ)] := by
-    have h7 := (hTV.rIn hN χ (c := ![(a : V), power (Rl V), e γ])
-      fun i => by fin_cases i <;> [exact haH; exact hYH; exact hγH]).2 h5
-    convert h7 using 1
-    funext i; fin_cases i
-    · exact (hcol _ hA).symm
-    · exact hcY.symm
-    · rfl
-  have hγc : col H (e γ) ∈ clp H := mem_clp.2 ⟨_, hγH, rfl⟩
-  obtain ⟨h7, h8⟩ := hχ ⟨V⟩ (clp H) ![(a : V), P, col H (e γ)] (isTrans_clp H) (fun i => by
-    fin_cases i
-    · exact mem_clp.2 ⟨_, haH, (hcol _ hA).symm⟩
-    · exact mem_clp.2 ⟨_, hYH, hcY.symm⟩
-    · exact hγc) h6
-  have hcI : IsImR (clp H) := hHI.image (F := col H) (fun z hz => mem_clp.2 ⟨z, hz, rfl⟩)
-    fun y hy => let ⟨z, hz, h⟩ := mem_clp.1 hy; ⟨z, hz, h.symm⟩
-  refine ⟨col H (e γ), P, (hθ.2 _).2 ⟨h7, ?_⟩, fun B hB => mem_power.2 ((hP B).1 hB).1, fun h9 => ?_,
-    fun B C hC hB hBC => (hP B).2 ⟨hB, ?_⟩, (hP _).2 ⟨hA, (hHr _ hA).1 haH⟩, h8⟩
-  · by_cases h9 : col H (e γ) = ∅
-    · exact .inl h9
-    · exact .inr (hcI.of_subset (isTrans_clp H _ hγc) (nonempty_iff.1 h9))
+  rw [hcY, hcol _ hA] at h4
+  refine ⟨α, P, hα, fun B hB => mem_power.2 ((hP B).1 hB).1, fun h9 => ?_,
+    fun B C hC hB hBC => (hP B).2 ⟨hB, ?_⟩, (hP _).2 ⟨hA, (hHr _ hA).1 haH⟩, h4⟩
   · obtain ⟨B, hB, rfl⟩ := (hW.range_wr hθ).1 hβ
     exact mem_irrefl _ ((hP B).1 (h9 ▸ mem_power.2 hB)).2
   · exact (isOrd_wr B).mem_of_subset_of_mem (hθ.1.mem hβ)

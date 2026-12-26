@@ -21,6 +21,14 @@ below `Θ`.
   `F`.
 * `AD.exists_wr_bound`: one set of reals bounds the Wadge ranks for a set of ultrafilters.
 * `AD.exists_measIx_bound`: the bound for the indices.
+
+## References
+
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, the proof of Lemma 25.
+
+There the bound is stated without a proof. For uncountable cofinality of `Θ` it is immediate for a
+countable set of measures. For cofinality `ω` it needs an argument, and the one here is not taken from
+a source.
 -/
 
 @[expose] public section

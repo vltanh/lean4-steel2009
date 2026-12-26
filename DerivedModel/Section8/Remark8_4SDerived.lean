@@ -19,7 +19,6 @@ from the reals to `Θ` be unbounded.
 * `HomModel.homstar_eq`: so `Hom*` is the set of the sets of reals of `V`.
 * `HomModel.exists_equiv_outer`, `HomModel.exists_equiv_derivedM`: `V` is isomorphic to the derived model, by a map that
   sends `ℝ` to `ℝ*` and `P(ℝ)` to `Hom*`.
-* `exists_derivedM_of_singular`: the statement without `HomModel`, for Theorem 7.2.
 
 ## References
 
@@ -75,11 +74,11 @@ theorem exists_chkEmb_eq_of_wadgeClosed [Countable V] (hL : ∀ x : V, InL (powe
   have hmin : ∀ D : W, D ⊆ Rl W → wr D ∈ wr C → e D ∈ G.chkEmb (power (Rl V)) := fun D hD h5 => by
     by_contra h6
     exact h4 (e (wr D)) (h3 ▸ e.mem_iff.2 h5) ⟨e D, e.mem_iff.2 (mem_power.2 hD), h6, hrD D hD⟩
-  refine not_genericExt_of_wadgeClosed hL G e hO hADW hdcW (P := wlow C) (D := C) hR
-    (SetModel.ext fun E => ⟨fun hE => ?_, fun hE => ?_⟩) hC fun h => (mem_wlow.1 h).2.2 (.refl hC)
+  refine not_genericExt_of_wadgeClosed hL G e hO hADW hdcW (P := segW C) (D := C) hR
+    (SetModel.ext fun E => ⟨fun hE => ?_, fun hE => ?_⟩) hC fun h => (mem_segW.1 h).2 (.refl hC)
   · obtain ⟨D, hD, rfl⟩ := e.mem_map.1 hE
-    obtain ⟨h5, h6, h7⟩ := mem_wlow.1 hD
-    exact hmin D h5 ((hw.wr_mem_iff h5 hC).2 h7)
+    obtain ⟨h6, h7⟩ := mem_segW.1 hD
+    exact hmin D h6.subset ((hw.wr_mem_iff h6.subset hC).2 h7)
   · obtain ⟨E, hE', rfl⟩ := G.chkEmb.mem_map.1 hE
     obtain ⟨D, hD⟩ := hP E (mem_power.1 hE')
     have hDR : D ⊆ Rl W := e.subset_iff.1 (by rw [hD, hR]; exact G.chkEmb.subset_iff.2 (mem_power.1 hE'))
@@ -90,7 +89,7 @@ theorem exists_chkEmb_eq_of_wadgeClosed [Countable V] (hL : ∀ x : V, InL (powe
         rw [h6, map_rd_sep, map_rd_sep, hR, hD, h7]
       rw [h8]; exact G.chkEmb.mem_iff.2 (mem_power.2 (rd_subset _ _)))
     rw [← hD]
-    exact e.mem_iff.2 (mem_wlow.2 ⟨hDR, (hw.1 D C hDR hC).resolve_right h5, h5⟩)
+    exact e.mem_iff.2 (mem_segW.2 ⟨(hw.1 D C hDR hC).resolve_right h5, h5⟩)
 
 namespace HomModel
 
@@ -115,7 +114,11 @@ theorem dm_ord (α : M.G.Ext) (hα : IsOrd α) : ∃ β, M.dm β = α := by
   obtain ⟨γ, rfl⟩ := InL.exists_ord (opair (Rstar M.H) (Homstar M.H)) (M.f.isOrd_iff.1 hα)
   exact ⟨γ, rfl⟩
 
-/-- **`Hom*` is the set of the sets of reals of `V`** (Steel, Trang, Lemma 25). -/
+/-- **`Hom*` is the set of the sets of reals of `V`** (Steel, Trang, Lemma 25). By the hypotheses of a `HomModel` every set
+of reals of `V` is in `Hom*`. The other inclusion is `exists_chkEmb_eq_of_wadgeClosed` for the derived model.
+
+Departure from Steel and Trang: they derive from a further set in `Hom*` that a sharp for `V` exists in a generic
+extension of `V`. Here such a set gives an elementary embedding of `V` into `V`. -/
 theorem homstar_eq (hL : ∀ x : V, InL (power (Rl V)) x) :
     M.f (Homstar M.H) = M.G.chkEmb (power (Rl V)) := by
   have h71 := (theorem7_1 M.lim M.H).1
@@ -150,16 +153,5 @@ theorem exists_equiv_derivedM (hL : ∀ x : V, InL (power (Rl V)) x) :
   exact ⟨F, M.f.inj ((hF _).trans M.real_eq.symm), M.f.inj ((hF _).trans (M.homstar_eq hL).symm)⟩
 
 end HomModel
-
-/-- **A model of `AD⁺` in which all sets of reals are Suslin and `Θ` is singular is a derived model** (Woodin; Steel,
-Trang, Theorem 3). -/
-theorem exists_derivedM_of_singular [Countable V] (hV : ADPlus V) (hL : ∀ x : V, InL (power (Rl V)) x)
-    (hS : ∀ E, E ⊆ Rl V → IsSuslin E) {θ f : V} (hθ : IsTheta θ) (hf : IsFunc f (Rl V) θ)
-    (hfu : ∀ β, β ∈ θ → ∃ x, x ∈ Rl V ∧ app f x ∉ β) :
-    ∃ (N : Type u) (_ : L.Structure N) (_ : IsZFC N) (_ : Countable N) (l : N) (H : Generic (levyCol l)),
-      IsLimWoodin l ∧ ∃ F : V ≃[L] DerivedM H, ((F (Rl V) : DerivedM H) : H.Ext) = Rstar H ∧
-        ((F (power (Rl V)) : DerivedM H) : H.Ext) = Homstar H := by
-  obtain ⟨M⟩ := hV.exists_homModel hL hS hθ hf hfu
-  exact ⟨M.N, inferInstance, inferInstance, inferInstance, M.l, M.H, M.lim, M.exists_equiv_derivedM hL⟩
 
 end DerivedModel

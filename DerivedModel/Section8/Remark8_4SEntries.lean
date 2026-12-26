@@ -29,6 +29,15 @@ so it depends on the length of `s` only. Otherwise `E(s)` is above the values of
 countably many reals, so the values are bounded in `Θ`. For `β < Θ` let `f(r)` be at least `β`. For
 all `z` in the cone of `r` the real `r` is the odd part of an element of the degree of `z`. So
 `f(r) < E(s ⌢ e)` for almost all entries `e`.
+
+## References
+
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, the sets `T` of finite sequences in the two cases, and
+  Lemma 19.
+
+The entries take the place of the countable sets of sets of ordinals of Steel and Trang, and the function
+`E` gives the ordinal for the next entry for both cofinalities of `Θ` (see `Remark8_4SModel.lean`). The
+function for uncountable cofinality is not taken from a source.
 -/
 
 @[expose] public section
@@ -228,10 +237,9 @@ theorem _root_.SetModel.AD.countable_dgr (h : AD V) {Y d : V} (hd : d ∈ 𝔻 Y
   exact (leC_of_subset fun z hz => (mem_Rd_dgr hx).2 ⟨(mem_dgr.1 hz).1, (mem_dgr.1 hz).2.1⟩).trans
     (h.countable_Rd Y _)
 
-set_option linter.unusedVariables false in
 /-- **The function `E` exists**, if `Θ` is singular in the sense that a function from the reals to
 `Θ` is unbounded. -/
-theorem exists_isStemFn (h : AD V) (hdc : DCon (Rl V)) (hS : ∀ E : V, E ⊆ Rl V → IsSuslin E)
+theorem exists_isStemFn (h : AD V) (hS : ∀ E : V, E ⊆ Rl V → IsSuslin E)
     (hθ : IsTheta θ) (hf : IsFunc f (Rl V) θ) (hfu : ∀ β, β ∈ θ → ∃ x, x ∈ Rl V ∧ app f x ∉ β) :
     ∃ E, IsStemFn θ E := by
   by_cases hc : ∃ g, IsFunc g omega θ ∧ ∀ β, β ∈ θ → ∃ k, k ∈ (omega : V) ∧ app g k ∉ β

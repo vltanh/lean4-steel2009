@@ -28,6 +28,25 @@ the ultrafilters `entU θ E`, and let `P` be the triple of the generic sequence,
   trees that are ordinal definable from an `ω`-sequence of ordinals below `Θ`. The range of the
   sequence is a subset of `v` for some entry, and a real of the model of `x(0)` defines the sequence
   from `v`.
+
+## References
+
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, the constructions of `N`, before Lemma 21 and after
+  Lemma 27, and Lemmas 24, 25 and 29.
+* P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Theorem 5.43, Lemma 6.19 and Theorem 6.20.
+
+Steel and Trang have one forcing notion for the case that the cofinality of `Θ` is `ω`, and one for
+uncountable cofinality. The terms of the generic sequence are countable sets `σ` of sets of
+ordinals, and they are measured by supercompactness measures. For cofinality `ω` the `n`-th term
+consists of subsets of `κ_n`, where the cardinals `κ_n` are cofinal in `Θ`. For uncountable
+cofinality it consists of bounded subsets of an ordinal `Θ_α`, which is chosen by a measure on the
+ordinals of cofinality `ω`. The Woodin cardinals come from the ordinal `Θ` of the model
+`HOD_{σ ∪ {σ}}`, which satisfies `AD⁺` and not `AD_ℝ` in the first case, and `AD_ℝ` in the second one. Here
+one forcing notion serves for both cases. A term `(v, x)` is a countable set `v` of ordinals and an
+`ω`-sequence `x` of degrees, and the Woodin cardinals are those that Theorem 5.43 of Koellner and
+Woodin gives for the degrees `x(n)`. Steel and Trang define `N` with a predicate for `V`. Here
+`P(ℝ)` of `V` is a parameter, which is enough because `V = L(P(ℝ))` (`HD.chk`).
+That `N` is a class `L(X)` is proved in `Remark8_4SClass.lean`.
 -/
 
 @[expose] public section
@@ -493,7 +512,7 @@ theorem ADPlus.exists_homModel [Countable V] (hV : ADPlus V) (hL : ∀ x : V, In
     (hfu : ∀ β, β ∈ θ → ∃ x, x ∈ Rl V ∧ app f x ∉ β) : Nonempty (HomModel V) := by
   obtain ⟨l, hl⟩ := exists_omega1 (V := V)
   have hR := theorem9_1 hV.ad hS
-  obtain ⟨E, hE⟩ := exists_isStemFn hV.ad hV.dc hS hθ hf hfu
+  obtain ⟨E, hE⟩ := exists_isStemFn hV.ad hS hθ hf hfu
   have hU := isNodeUlt_entU hV.ad hV.dc hR hS hθ hE
   obtain ⟨p, hp⟩ := (npk hU).isPoset.1
   obtain ⟨G, -⟩ := exists_generic (npk hU) hp

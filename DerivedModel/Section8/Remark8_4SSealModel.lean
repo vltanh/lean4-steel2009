@@ -20,7 +20,14 @@ Let `V` be a counterexample to the reflection theorem, and let `N` be the model 
 
 ## References
 
+* J. R. Steel, *The derived model theorem*, Claim 4 in the proof of Lemma 7.4.
 * J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Lemma 31.
+
+Lemma 31 is the alternative that `L(A, ℝ)` of `N[x]` satisfies the formula for some `A ∈ Hom_{<l}` and a real `x`, or
+`Hom_{<l}` is sealed. In a counterexample the first case is excluded. This is a part of `HomModel.leastFor_of_rflCtr`,
+for the levels over the sets below some `C ∈ Hom_{<l}` in place of `L(A, ℝ)`. The proof for one tower is that of Claim 4
+(`towJ_homLt_eq_of_leastFor`). Steel and Trang choose the embedding of `N[x]` for a filter that
+contains a given condition. Here `HomModel.exists_ext` gives such a filter for which `N[J]` is again a model for `V`.
 -/
 
 @[expose] public section
@@ -131,7 +138,11 @@ variable {V : Type u} [L.Structure V] [IsZF V] {φ : L.BoundedFormula Empty 2} [
 
 /-- **Sealing for the towers of the model.** Suppose that a condition of the countable tower at `δ` forces the failure.
 By `exists_ext` it belongs to a filter `J` such that `N[J]` is the model of a `HomModel` for `V`. So `LeastFor` holds in
-`N` and in `N[J]` by `leastFor_of_rflCtr`, and the equality holds for `J` by `towJ_homLt_eq_of_leastFor`. -/
+`N` and in `N[J]` by `leastFor_of_rflCtr`, and the equality holds for `J` by `towJ_homLt_eq_of_leastFor`.
+
+Departure from Steel and Trang, Lemma 31: they derive the equality for `J` from an inclusion for which they give no
+argument and which is equivalent to the equality (see `Remark8_4SSeal.lean`). Here it follows from `LeastFor` in `N` and
+in `N[J]`, as in Claim 4 of the proof of Lemma 7.4. -/
 theorem sealedTow_of_rflCtr (M : HomModel V) (hφ : IsSigma1 φ) (h : RflCtr φ V) {A : V}
     (h1 : φ.Realize Empty.elim ![A, power (Rl V)]) (h2 : ∀ θ, IsTheta θ → ¬ Rfl8 θ A φ) {Y T : M.N}
     (hT : M.Star Y T A) : SealedTow M.l := by
@@ -161,7 +172,7 @@ theorem sealedTow_of_rflCtr (M : HomModel V) (hφ : IsSigma1 φ) (h : RflCtr φ 
 The failure of `SealedTow` in an extension by a forcing notion in `V_l` is forced by a condition, because one formula
 defines it. By `exists_ext` the condition belongs to a filter `g` such that `N[g]` is the model of a `HomModel` for `V`,
 and there `SealedTow` holds by `sealedTow_of_rflCtr`. -/
-theorem sealedLt_of_rflCtr (M : HomModel V) (hφ : IsSigma1 φ) (h : RflCtr φ V) {A : V} (_hA : A ⊆ Rl V)
+theorem sealedLt_of_rflCtr (M : HomModel V) (hφ : IsSigma1 φ) (h : RflCtr φ V) {A : V}
     (h1 : φ.Realize Empty.elim ![A, power (Rl V)]) (h2 : ∀ θ, IsTheta θ → ¬ Rfl8 θ A φ) {Y T : M.N}
     (hT : M.Star Y T A) : SealedLt M.l := by
   intro ℙ hℙ G

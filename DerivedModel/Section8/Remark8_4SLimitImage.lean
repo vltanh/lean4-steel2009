@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Section8.Remark8_4SLimitDefs
+public import DerivedModel.Section7.Homstar
 public import DerivedModel.Section8.Remark8_4SLimitTower
 public import DerivedModel.Section8.Remark8_4SSealed
 

@@ -24,6 +24,9 @@ of `V`, so there is no minimal counterexample (`not_rflCtr`).
 
 * J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, the proof of Theorem 1 if all sets of reals are Suslin
   and `Θ` is singular: Lemmas 15 to 26 for `Θ` of cofinality `ω`, Lemmas 27 to 32 for uncountable cofinality.
+
+The proof here does not distinguish the cofinalities. It follows Lemmas 27 to 32 for both, where Steel and Trang use a
+sequence that is cofinal in `Hom_{<l}` for cofinality `ω` (Lemma 26).
 -/
 
 @[expose] public section
@@ -46,7 +49,7 @@ theorem not_rflCtr_of_countable (hφ : IsSigma1 φ) : ¬ RflCtr φ V := fun h0 =
   obtain ⟨A, hA, h1, h2⟩ := h.ctr
   obtain ⟨M, Y, T, hT⟩ := M₀.exists_star hA
   obtain ⟨P, hP, ⟨e⟩⟩ := M.exists_isHC_homLt
-  exact hmin P hP ((M.rflCtr_inL_homLt hφ h hA h1 h2 hT).of_equiv e)
+  exact hmin P hP ((M.rflCtr_inL_homLt hφ h h1 h2 hT).of_equiv e)
 
 /-- **There is no counterexample.** A counterexample has a countable elementary submodel, which is a counterexample. -/
 theorem not_rflCtr {W : Type u} [L.Structure W] [IsZF W] (hφ : IsSigma1 φ) : ¬ RflCtr φ W := fun h => by

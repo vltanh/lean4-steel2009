@@ -15,8 +15,8 @@ countable `X ⊆ V_κ` that capture the maximal antichains `A ∈ X` of the towe
 * `exists_limitTower`: such a filter exists, and `V[K]` contains the collapse `ρ` of `Ult(V, G)`, which has the ordinals
   of `V[K]` and is the identity on the reals.
 
-The paper takes the direct limit of the ultrapowers at the Woodin cardinals below `κ`. The construction shows that it is
-well-founded: it embeds in the ultrapower by the tower at `θ`.
+The direct limit is well-founded because it embeds in the ultrapower by the tower at `θ`. This is the argument of Steel
+and Trang, who take a filter like `K` without a proof that it exists.
 
 ## References
 

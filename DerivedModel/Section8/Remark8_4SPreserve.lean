@@ -28,7 +28,14 @@ be the set of the `η` that this condition forces into it, which is an element o
 
 ## References
 
-* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Lemma 24.
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Lemmas 24 and 29 (a).
+* P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Lemma 6.19.
+
+In both sources the class `V` can be used in the definitions in the extension, so that the sets of
+`V` that are definable in `V` are definable in the extension. Here the set `X` with `V = L(X)` is a
+parameter, and `HD.chk` gives this inclusion. Steel and Trang fix one initial segment and find a
+condition of the generic filter that decides the elements of a subset. Koellner and Woodin have one
+function that serves for all initial segments, and the function `prvD` is of this kind.
 -/
 
 @[expose] public section

@@ -163,13 +163,13 @@ end LHom
 satisfies `AD⁺` (`adPlus_inL_homLt`). The formula holds in `L(Hom_{<l})` because it holds in a level. If it held in a
 level over a proper initial segment of the Wadge order, then this would be the set of the sets below some
 `C ∈ Hom_{<l}`, against `HomModel.leastFor_of_rflCtr`. -/
-theorem HomModel.rflCtr_inL_homLt (M : HomModel V) (hφ : IsSigma1 φ) (h : RflCtr φ V) {A : V} (hA : A ⊆ Rl V)
+theorem HomModel.rflCtr_inL_homLt (M : HomModel V) (hφ : IsSigma1 φ) (h : RflCtr φ V) {A : V}
     (h1 : φ.Realize Empty.elim ![A, power (Rl V)]) (h2 : ∀ θ, IsTheta θ → ¬ Rfl8 θ A φ) {Y T : M.N}
     (hT : M.Star Y T A) : RflCtr φ (classSub (InL (HomLt M.l omega))) := by
   obtain ⟨θ, hθ⟩ := exists_isTheta (V := V)
   obtain ⟨h3, ⟨ζ, hζ, h4⟩, h5⟩ := M.leastFor_of_rflCtr h.adPlus h.inL h.sus hφ hθ h1 (h2 θ hθ) hT
   have hs : ∀ E : M.N, E ⊆ Rl M.N → InL (HomLt M.l omega) E → E ∈ HomLt M.l omega := fun E hE hi =>
-    (M.sealedLt_of_rflCtr hφ h hA h1 h2 hT).mem_homLt_of_inL M.limlim hE hi
+    (M.sealedLt_of_rflCtr hφ h h1 h2 hT).mem_homLt_of_inL M.limlim hE hi
   let e := InL.emb (HomLt M.l omega)
   have hR : e (Rl _) = Rl M.N := map_Rl_inL_homLt M.lim
   have hP : e (power (Rl _)) = HomLt M.l omega := map_power_inL_homLt M.lim hs
@@ -196,16 +196,16 @@ theorem HomModel.rflCtr_inL_homLt (M : HomModel V) (hφ : IsSigma1 φ) (h : RflC
       push Not at hn
       exact hPn (Subset.antisymm hPs fun D hD => by_contra fun h => hn D (mem_sdiff.2 ⟨hD, h⟩)))
     obtain ⟨hCR, hCP⟩ := mem_sdiff.1 hC
-    have hPC : P = wlow C := SetModel.ext fun D => by
-      rw [mem_wlow]
+    have hPC : P = segW C := SetModel.ext fun D => by
+      rw [mem_segW]
       constructor
       · intro hD
         have hDR := mem_power.1 (hPs D hD)
         have h7 : ¬ WLe C D := fun h => hCP (hc C D hD (mem_power.1 hCR) h)
-        exact ⟨hDR, (hw.1 D C hDR (mem_power.1 hCR)).resolve_right h7, h7⟩
-      · rintro ⟨hDR, -, h7⟩
-        exact by_contra fun h => h7 (hCm D (mem_sdiff.2 ⟨mem_power.2 hDR, h⟩))
-    have hPe : e P = wlow (e C) := (congrArg e hPC).trans (e.map_wlow hR C)
+        exact ⟨(hw.1 D C hDR (mem_power.1 hCR)).resolve_right h7, h7⟩
+      · rintro ⟨h6, h7⟩
+        exact by_contra fun h => h7 (hCm D (mem_sdiff.2 ⟨mem_power.2 h6.subset, h⟩))
+    have hPe : e P = segW (e C) := (congrArg e hPC).trans (map_segW e hR)
     refine h5 (e C) ((congrArg (e C ∈ ·) hP).mp (e.mem_iff.2 hCR)) (by rw [← hPe, ← hB]; exact e.mem_iff.2 hBP) (e α)
       (e.isOrd_iff.2 (ht.isOrd.mem hα)) ?_
     rw [← hPe]

@@ -8,10 +8,10 @@ public import DerivedModel.Section8.PartitionFlip
 The direction from left to right of Theorem 8.5 of J. R. Steel, *The derived model theorem*: a homogeneous
 set of reals is Suslin and co-Suslin.
 
-* `msT κ l θ μ`: the Martin-Solovay tree of a homogeneity system `μ` over `ω` with support `κ`. The second
+* `msolT κ l θ μ`: the Martin-Solovay tree of a homogeneity system `μ` over `ω` with support `κ`. The second
   coordinates of a node over `s` are ordinals `α_0, …, α_n`, with `α_i` in the ultrapower of `l` by
   `μ_{s ↾ i}`, and with `α_{i+1}` below the image of `α_i` in the ultrapower by `μ_{s ↾ (i+1)}`.
-* `proj_msT`: the projection of this tree is the complement of the set `S_μ` of the system. `AD.proj_msT`:
+* `proj_msolT`: the projection of this tree is the complement of the set `S_μ` of the system. `AD.proj_msolT`:
   this holds under `AD` and dependent choice for the reals for every cardinal `l` with `κ < l < Θ`.
 * `isTreeOn_of_isTr`, `isTr_of_isTreeOn`: trees on `ω × κ` in the two senses.
 * `AD.isSuslin_compl_homS`: under `AD` and dependent choice for the reals, the complement of the set `S_μ`
@@ -44,14 +44,14 @@ def MsC (κ l μ k s t : V) : Prop :=
       jj (FinSeq κ) l (app μ (rst s i)) (app μ (rst s k)) i (app t i)
 
 /-- **The Martin-Solovay tree** of the homogeneity system `μ` over `ω` with support `κ`. -/
-noncomputable def msT (κ l θ μ : V) : V := iniTree θ (MsC κ l μ)
+noncomputable def msolT (κ l θ μ : V) : V := iniTree θ (MsC κ l μ)
 
 theorem dp_msC : DP fun c : Fin 3 → V => MsC κ l μ (c 0) (c 1) (c 2) := by
   unfold DerivedModel.MsC; prove_def
 
-theorem isTreeOn_msT : IsTreeOn (msT κ l θ μ) θ := isTreeOn_iniTree dp_msC
+theorem isTreeOn_msolT : IsTreeOn (msolT κ l θ μ) θ := isTreeOn_iniTree dp_msC
 
-theorem mem_proj_msT : x ∈ proj (msT κ l θ μ) θ ↔ IsFunc x omega omega ∧ ∃ y, IsFunc y omega θ ∧
+theorem mem_proj_msolT : x ∈ proj (msolT κ l θ μ) θ ↔ IsFunc x omega omega ∧ ∃ y, IsFunc y omega θ ∧
     ∀ i, i ∈ (omega : V) → app y i ∈ jO (FinSeq κ) l (app μ (rst x i)) ∧
       app y (succ i) ∈ jj (FinSeq κ) l (app μ (rst x i)) (app μ (rst x (succ i))) i (app y i) := by
   constructor
@@ -90,12 +90,12 @@ theorem mem_proj_msT : x ∈ proj (msT κ l θ μ) θ ↔ IsFunc x omega omega �
 /-- **The projection of the Martin-Solovay tree** is the complement of the set of the system. The hypotheses
 on the cardinal `l > κ` are that the functions from `κ^{<ω}` to `l` are prewellordered modulo every ultrafilter
 on `κ^{<ω}`, that the ordinals that they represent are in `θ`, and dependent choice for these functions. -/
-theorem proj_msT (hu : ∀ U, IsUltOn (FinSeq κ) U → IsUlp (FinSeq κ) l U)
+theorem proj_msolT (hu : ∀ U, IsUltOn (FinSeq κ) U → IsUlp (FinSeq κ) l U)
     (hbd : ∀ U, IsUltOn (FinSeq κ) U → jO (FinSeq κ) l U ⊆ θ) (hdF : DCon (prod omega (funcs (FinSeq κ) l)))
     (hκ : IsOrd κ) (hl : IsCard l) (hκl : κ ∈ l) (hω : omega ⊆ κ) (hμ : IsHomog k omega κ μ) :
-    proj (msT κ l θ μ) θ = Rl V \ homS omega μ := by
+    proj (msolT κ l θ μ) θ = Rl V \ homS omega μ := by
   refine SetModel.ext fun x => ?_
-  rw [mem_proj_msT, mem_sdiff, mem_Rl, mem_homS]
+  rw [mem_proj_msolT, mem_sdiff, mem_Rl, mem_homS]
   refine and_congr_right fun hx => ?_
   rw [and_iff_right hx]
   have ht := hμ.isTower hx
@@ -114,17 +114,13 @@ theorem proj_msT (hu : ∀ U, IsUltOn (FinSeq κ) U → IsUlp (FinSeq κ) l U)
     have h2 := h1 i hi
     rwa [hat i hi, hat _ (succ_mem_omega hi)] at h2
 
-theorem FlipHyp.proj_msT (h : FlipHyp κ l θ) (hκ : IsOrd κ) (hω : omega ⊆ κ) (hμ : IsHomog k omega κ μ) :
-    proj (msT κ l θ μ) θ = Rl V \ homS omega μ :=
-  DerivedModel.proj_msT h.ulp h.bd h.dcF hκ h.pc.2.2.1 h.mem hω hμ
-
 /-- **The projection of the Martin-Solovay tree** under `AD` and dependent choice for the reals, for a cardinal
 `l` with `κ < l < Θ`. -/
-theorem AD.proj_msT (hA : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hκ : κ ∈ θ) (hω : omega ⊆ κ)
+theorem AD.proj_msolT (hA : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hκ : κ ∈ θ) (hω : omega ⊆ κ)
     (hl : IsCard l) (hκl : κ ∈ l) (hlθ : l ∈ θ) (hμ : IsHomog k omega κ μ) :
-    proj (msT κ l θ μ) θ = Rl V \ homS omega μ := by
+    proj (msolT κ l θ μ) θ = Rl V \ homS omega μ := by
   have h0 : ∅ ∈ l := hl.1.trans (hω _ empty_mem_omega) hκl
-  exact DerivedModel.proj_msT (fun U hU => AD.isUlp_of_mem_theta hA hdc hθ hκ hlθ h0 hU)
+  exact DerivedModel.proj_msolT (fun U hU => AD.isUlp_of_mem_theta hA hdc hθ hκ hlθ h0 hU)
     (fun U hU => AD.jO_subset_theta hA hdc hθ hκ hlθ h0 hU)
     ((isImR_omega.prod (AD.isImR_funcs_of_mem_theta hA hθ hκ hlθ h0)).dcon hdc) (hθ.isOrd.mem hκ) hl hκl hω hμ
 
@@ -141,7 +137,7 @@ theorem AD.isSuslin_compl_homS (hA : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ
   have hκO := hθ.isOrd.mem hκ
   by_cases hω : omega ⊆ κ
   · obtain ⟨l, hl, hm⟩ := exists_hartogs κ
-    exact ⟨_, θ, hθ.isOrd, isTreeOn_msT, (AD.proj_msT hA hdc hθ hκ hω hl ((hm κ).2 ⟨hκO, .refl _⟩)
+    exact ⟨_, θ, hθ.isOrd, isTreeOn_msolT, (AD.proj_msolT hA hdc hθ hκ hω hl ((hm κ).2 ⟨hκO, .refl _⟩)
       (hA.hartogs_mem_theta hθ hκ hω hl.1 hm) hμ).symm⟩
   · have h1 : κ ≼ᶜ omega := leC_of_subset ((isOrd_omega.trichotomy hκO).elim
       (fun h => (hω (hκO.1 _ h)).elim) fun h => h.elim (fun h => h ▸ Subset.refl _) (isOrd_omega.1 _))

@@ -32,30 +32,6 @@ namespace DerivedModel
 
 universe u
 
-/-! ### Limits of limits of Woodin cardinals -/
-
-/-- A limit of limits of Woodin cardinals remains one in every extension by a smaller poset. -/
-theorem IsLimLimWoodin.chkEmb {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {l : V} (hl : IsLimLimWoodin l)
-    {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) : IsLimLimWoodin (G.chkEmb l) := by
-  refine ⟨G.chkEmb.isLim_iff.2 hl.1, fun α' hα' => ?_⟩
-  obtain ⟨α, hα, rfl⟩ := G.chkEmb.mem_map.1 hα'
-  obtain ⟨β, hβ, h1⟩ := hℙ
-  have hO := hl.1.1
-  obtain ⟨δ, h2, h3, h4⟩ := hl.2 _ (hO.union_mem hα hβ)
-  have hδ := h4.1.1
-  have hsub : ∀ {γ}, γ ∈ l → γ ⊆ α ∪ β → γ ∈ δ := fun hγ h =>
-    (((hO.mem hγ).subset_iff (hO.mem (hO.union_mem hα hβ))).1 h).elim (fun h => hδ.trans h h3)
-      fun h => h ▸ h3
-  exact ⟨_, G.chkEmb.mem_iff.2 h2, G.chkEmb.mem_iff.2 (hsub hα fun x hx => mem_union.2 (.inl hx)),
-    h4.ext ⟨β, hsub hβ fun x hx => mem_union.2 (.inr hx), h1⟩ G⟩
-
-/-- The sets in `V_l` have size less than `l`. -/
-theorem IsLimLimWoodin.sizeLt {V : Type u} [L.Structure V] [IsZFC V] {l X : V} (hl : IsLimLimWoodin l)
-    (hX : X ∈ Vs l) : SizeLt X l := by
-  obtain ⟨ξ, hξ, h1⟩ := mem_Vs'.1 hX
-  obtain ⟨α, hα, h2⟩ := IsBeth.sizeLt_Vs hl.lim.isBeth hξ
-  exact ⟨α, hα, (leC_of_subset h1).trans h2⟩
-
 /-! ### Extensions in an outer model -/
 
 section Outer
@@ -180,7 +156,7 @@ theorem exists_common {r r' : W} (hr : r ∈ Rl W) (hr' : r' ∈ Rl W) {y y' : U
 `V_l`, then `N[k]` has the property as well. -/
 theorem ext {ℚ : ForcingNotion N} (hQ : ℚ.P ∈ Vs l) {k : Generic ℚ} {s : W} (hk : IsImg e k (i s)) :
     HomLevels hk.emb i (k.chkEmb l) := by
-  have hlim := h.limlim.chkEmb (h.limlim.sizeLt hQ) k
+  have hlim := h.limlim.chkEmb (sizeLt_of_mem_Vs_lim h.limlim.lim hQ) k
   have hlO := h.isLim.1
   obtain ⟨r, hr, hrs⟩ := h.exists_yields_img hQ hk
   -- an extension that contains `N[k]` is an extension of `N[k]`
@@ -228,7 +204,8 @@ theorem ext {ℚ : ForcingNotion N} (hQ : ℚ.P ∈ Vs l) {k : Generic ℚ} {s :
     obtain ⟨r₁, hr₁, hrs₁⟩ := h.exists_yields_img hQ₁ hk₁
     obtain ⟨ℙ, hP, k', s', hk', h1, h2⟩ := h.exists_common hr hr₁ hrs hrs₁
     obtain ⟨𝕋, h𝕋, J, hJ, F, hF⟩ := key hP hk' h1
-    obtain ⟨Y', T', -, -, h3⟩ := hT.push h.limlim.lim (h.limlim.sizeLt hQ₁) (h.limlim.sizeLt hP) hk' h2
+    obtain ⟨Y', T', -, -, h3⟩ := hT.push h.limlim.lim (sizeLt_of_mem_Vs_lim h.limlim.lim hQ₁)
+      (sizeLt_of_mem_Vs_lim h.limlim.lim hP) hk' h2
     have h4 := h3.equiv F hF
     have h5 : F (k'.chkEmb l) = J.chkEmb (k.chkEmb l) := hJ.emb.inj (by
       rw [hF, hk'.emb_chk, hJ.emb_chk, hk.emb_chk])
@@ -341,8 +318,8 @@ theorem HomLevels.exists_homModel {V N : Type u} [L.Structure V] [IsZF V] [Count
       exact iff_of_eq (congrArg _ (h4 q))
     have h7 : InExt e (G.chkEmb s₁) (G.chkEmb r) := ⟨a, j.inj (by
       rw [j.map_ev, h6, show j (G.chkEmb r) = G'.chkEmb r from hE r, hrr, f'.map_ev, h4]; rfl)⟩
-    obtain ⟨Y', T', -, -, hT'⟩ := hT.push hlim (h.limlim.sizeLt hQ)
-      (h.limlim.sizeLt (colP_mem_Vs hlim.1 h.omega_mem hα)) hk₁ (hrs _ K₁ _ hk₁ h7)
+    obtain ⟨Y', T', -, -, hT'⟩ := hT.push hlim (sizeLt_of_mem_Vs_lim h.limlim.lim hQ)
+      (sizeLt_of_mem_Vs_lim h.limlim.lim (colP_mem_Vs hlim.1 h.omega_mem hα)) hk₁ (hrs _ K₁ _ hk₁ h7)
     have h8 : ∀ w, j (hk₁.emb w) = f' (hK₁.emb w) := fun w => by
       obtain ⟨b, rfl⟩ := K₁.val_surjective w
       rw [hk₁.emb_val, show hK₁.emb (K₁.val b) = _ from IsImg.emb_val hK₁ b, j.map_ev, h6, f'.map_ev, h4]; rfl
@@ -366,10 +343,7 @@ theorem HomLevels.exists_homModel {V N : Type u} [L.Structure V] [IsZF V] [Count
       ord_f := fun α hα => by
         obtain ⟨β, rfl⟩ := G'.exists_eq_chk_of_isOrd hα
         obtain ⟨γ, hγ⟩ := hO (G.chkEmb β) (G.chkEmb.isOrd_iff.2 (G'.chkEmb.isOrd_iff.1 hα))
-        exact ⟨H.chkEmb γ, by rw [h4, hγ, hE]⟩
-      level := ⟨h.isLim, h.omega_mem, fun ξ hξ => by
-        obtain ⟨R, hR, h6⟩ := h.level ξ hξ
-        exact ⟨R, hR, by rw [← hE, h6]; exact (h4 _).symm⟩⟩ }
+        exact ⟨H.chkEmb γ, by rw [h4, hγ, hE]⟩ }
   refine ⟨M, .refl L N, rfl, fun Y T A hT => ⟨hT.1, fun x hx => ?_⟩⟩
   have h6 : IsTr omega Y T := let ⟨_, _, h⟩ := hT.1; h.left
   have h8 : ∀ a : N, M.emb a = E (K.chkEmb (e a)) := h4
@@ -432,7 +406,7 @@ theorem exists_ext {ℙ : ForcingNotion M.N} (hℙ : ℙ.P ∈ Vs M.l) {p : M.N}
     exact ⟨g.chkEmb β, by rw [hg.emb_chk, hβ]⟩
   refine ⟨g, M', F, hpg, hF, fun Y T A hT => ?_⟩
   obtain ⟨h2, h3⟩ := M.star_iff.1 hT
-  exact M'.star_iff.2 ⟨h1 _ _ _ (h2.ext M.lim (M.limlim.sizeLt hℙ) hg), h3⟩
+  exact M'.star_iff.2 ⟨h1 _ _ _ (h2.ext M.lim (sizeLt_of_mem_Vs_lim M.limlim.lim hℙ) hg), h3⟩
 
 include M in
 /-- Every set of reals of `V` is given by a tree of the model of some `HomModel`. -/

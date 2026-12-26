@@ -27,6 +27,16 @@ of rank below `etP Y p`. For the last statement, `S` is defined by a code `c` fr
 function sends `t ∈ W` to the index `voX`, in the enumeration `voI`, of the set of the reals `z'`
 such that `t` is in the set with the code `c` that is defined from `z'` and `u`. The filter is the
 one of `z` (`SmEq.genIn_voG`).
+
+## References
+
+* P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Lemma 6.19 and Theorem 6.20, for the Woodin cardinals.
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Lemmas 20, 25 and 29 (b).
+
+Steel and Trang add a subset of `κ_σ`, or a bounded subset of `Θ_σ`, to the model by the algebra of
+Vopěnka in `HOD_{σ ∪ {σ}}` (see `Remark8_4SModel.lean`). Here only a real is added, by the algebra for the
+reals of the model of a degree, and `SmEq.exists_capture` gives the sets that are definable from this
+real, in particular the sequences of ordinals that are needed for the trees.
 -/
 
 @[expose] public section

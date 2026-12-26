@@ -12,7 +12,8 @@ The proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*, uses that th
 
 * `SymPair g e₁ e₂`: the filters `H` over `V` and `J` over `V[g]` have the same sets in their models
   `V[H ↾ α]` and `V[g][J ↾ α]`, `α < l`, inside an outer model.
-* `SymPair.rstar`, `SymPair.homstar`: then `ℝ*` and `Hom*` are the same for `H` and `J`.
+* `SymPair.rstar`, `SymPair.homSym`, `SymPair.homstar`: then `ℝ*`, `HomSym l` for a bound `l` on the forcing notions, and
+  `Hom*` are the same for `H` and `J`.
 * `exists_symPair`: for every `J` there is such an `H`.
 * `IsRestr.exists_symPair`: for `V[g] = V[G ↾ α]` and `H = G` there is such a `J`.
 -/
@@ -107,9 +108,29 @@ theorem exists_stage_right (hl : IsOrd l) {α : V} (hα : α ∈ l) {K : Generic
 
 end SymPair
 
-/-- The image of the set `p[T] ∩ ℝ*` of `Hom*` in an outer model. -/
-theorem map_homstar {V U : Type u} [L.Structure V] [Countable V] [IsZFC V] [L.Structure U] [IsZF U] {l β : V}
-    {H : Generic (levyCol l)} (e : EndEmb H.Ext U) {K : Generic (levyCol β)} (hK : IsRestr H K) {Y T : K.Ext}
+/-- A set of size less than `κ` has size less than every ordinal `l ⊇ κ`. -/
+theorem _root_.SetModel.SizeLt.of_bound {V : Type u} [L.Structure V] [IsZF V] {κ l x : V} (h : SizeLt x κ) (hκ : κ ⊆ l) :
+    SizeLt x l := let ⟨α, hα, h1⟩ := h; ⟨α, hκ _ hα, h1⟩
+
+/-- An embedding of `M[k]` that extends an embedding `e` of `M` is given by the image of the filter `k`. -/
+theorem exists_isImg_of_chk {M U : Type u} [L.Structure M] [IsZF M] [L.Structure U] [IsZF U] {ℚ : ForcingNotion M}
+    {k : Generic ℚ} (e : EndEmb M U) (f : EndEmb k.Ext U) (hf : ∀ x, f (k.chkEmb x) = e x) :
+    ∃ h : IsImg e k (f k.gen), ∀ w, IsImg.emb h w = f w := by
+  have h : IsImg e k (f k.gen) := fun u => by
+    rw [f.mem_map]
+    constructor
+    · rintro ⟨w, hw, rfl⟩
+      obtain ⟨p, hp, rfl⟩ := k.mem_gen.1 hw
+      exact ⟨p, hp, hf p⟩
+    · rintro ⟨p, hp, rfl⟩
+      exact ⟨_, k.chk_mem_gen.2 hp, (hf p).symm⟩
+  refine ⟨h, fun w => ?_⟩
+  obtain ⟨a, rfl⟩ := k.val_surjective w
+  rw [IsImg.emb_val, ← k.ev_gen, f.map_ev, hf]
+
+/-- The image of the set `p[T] ∩ ℝ*` of `HomSym l H` in an outer model. -/
+theorem map_homSym {V U : Type u} [L.Structure V] [Countable V] [IsZFC V] [L.Structure U] [IsZF U] {κ β l : V}
+    {H : Generic (levyCol κ)} (e : EndEmb H.Ext U) {K : Generic (levyCol β)} (hK : IsRestr H K) {Y T : K.Ext}
     (hT : IsAbsCompl (K.chkEmb l) omega Y T) : e (proj (hK.emb T) (hK.emb Y) ∩ Rstar H) =
       projM (e (hK.emb T)) omega (e (hK.emb Y)) ∩ e (Rstar H) := by
   obtain ⟨_, _, h1⟩ := hT
@@ -118,94 +139,88 @@ theorem map_homstar {V U : Type u} [L.Structure V] [Countable V] [IsZFC V] [L.St
   rw [← projM_omega]
   exact map_projM_inter e h2 _
 
-/-- **The filters have the same `Hom*`.** A tree of `V[H ↾ α]` belongs to some `V[g][J ↾ β]`, and it
-remains `l`-absolutely complemented there, because both models are small extensions of `V[g]` for
-`α` large enough. -/
-theorem SymPair.homstar {U : Type u} [L.Structure U] [IsZF U] {g : Generic ℙ} {H : Generic (levyCol l)}
-    {J : Generic (levyCol (g.chkEmb l))} {e₁ : EndEmb H.Ext U} {e₂ : EndEmb J.Ext U} (h : SymPair e₁ e₂)
-    (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) : e₁ (Homstar H) = e₂ (Homstar J) := by
-  have hlO := hl.1.1
-  have hlg := hl.ext hℙ g
-  have h0 : ∅ ∈ l := empty_mem_lim hl.1
-  have hR := h.rstar hlO
-  obtain ⟨J₀, hJ₀⟩ := exists_isRestr J (g.chkEmb.isOrd_iff.2 (hlO.mem h0)) (g.chkEmb.subset_iff.2 (hlO.1 _ h0))
+/-- **The filters have the same `HomSym l`.** A tree of `V[H ↾ α]` belongs to some `V[g][J ↾ β]`,
+and it remains `l`-absolutely complemented there, because both models are small extensions of `V[g]`
+for `α` large enough. -/
+theorem SymPair.homSym {κ : V} {U : Type u} [L.Structure U] [IsZF U] {g : Generic ℙ} {H : Generic (levyCol κ)}
+    {J : Generic (levyCol (g.chkEmb κ))} {e₁ : EndEmb H.Ext U} {e₂ : EndEmb J.Ext U} (h : SymPair e₁ e₂)
+    (hκ : IsLimWoodin κ) (hl : IsLimWoodin l) (hκl : κ ⊆ l) (hℙ : SizeLt ℙ.P κ) :
+    e₁ (HomSym l H) = e₂ (HomSym (g.chkEmb l) J) := by
+  have hκO := hκ.1.1
+  have hκg := hκ.ext hℙ g
+  have hlg := hl.ext (hℙ.of_bound hκl) g
+  have h0 : ∅ ∈ κ := empty_mem_lim hκ.1
+  have hκl' : g.chkEmb κ ⊆ g.chkEmb l := g.chkEmb.subset_iff.2 hκl
+  have hsm : ∀ {α}, α ∈ κ → SizeLt (levyCol α).P l := fun hα => (sizeLt_levyCol hκ hα).of_bound hκl
+  have hup : ∀ {x : g.Ext}, SizeLt x (g.chkEmb κ) → SizeLt x (g.chkEmb l) := fun h => h.of_bound hκl'
+  have hR := h.rstar hκO
+  obtain ⟨J₀, hJ₀⟩ := exists_isRestr J (g.chkEmb.isOrd_iff.2 (hκO.mem h0)) (g.chkEmb.subset_iff.2 (hκO.1 _ h0))
   -- the filter `g` belongs to the models `V[H ↾ η]` for `η` large enough
-  obtain ⟨δ₀, hδ₀, -, hg⟩ := h.exists_stage_left hlO h0 h0
+  obtain ⟨δ₀, hδ₀, -, hg⟩ := h.exists_stage_left hκO h0 h0
     ((IsImg.inExt_iff hJ₀).2 ⟨J₀.chkEmb g.gen, (hJ₀.emb_chk _).symm⟩)
   refine SetModel.ext fun u => ?_
   rw [e₁.mem_map, e₂.mem_map]
   constructor
   · rintro ⟨A, hA, rfl⟩
-    obtain ⟨α, hα, K₀, hK₀, Y, T, hT, rfl⟩ := (mem_Homstar hlO H).1 hA
-    obtain ⟨β, hβ, hαβ, hδβ, K, hK⟩ := exists_later H hlO hα hδ₀
-    have hT' := hT.step hl hα hβ hK₀ hK hαβ
+    obtain ⟨α, hα, K₀, hK₀, Y, T, hT, rfl⟩ := (mem_homSym hκO l H).1 hA
+    obtain ⟨β, hβ, hαβ, hδβ, K, hK⟩ := exists_later H hκO hα hδ₀
+    have hT' : IsAbsCompl (K.chkEmb l) omega (hK₀.step hK hαβ Y) (hK₀.step hK hαβ T) :=
+      hT.push hl (hsm hα) (hsm hβ) _
     rw [← hK₀.emb_step hK hαβ, ← hK₀.emb_step hK hαβ Y]
     generalize hK₀.step hK hαβ T = T at hT'
     generalize hK₀.step hK hαβ Y = Y at hT'
     obtain ⟨t, ht⟩ := hg β hβ hδβ K hK
-    obtain ⟨𝕋, h𝕋, J', E, h1, h2⟩ := h.exists_quotient hl hβ hK ht
+    obtain ⟨𝕋, h𝕋, J', E, -, h2⟩ := h.exists_quotient hκ hβ hK ht
+    have h1 : E (J'.chkEmb (g.chkEmb l)) = K.chkEmb l := hK.emb.inj (e₁.inj (by rw [h2, hK.emb_chk, h.chk]))
     obtain ⟨T, rfl⟩ := E.surjective T
     obtain ⟨Y, rfl⟩ := E.surjective Y
     have hT₁ : IsAbsCompl (J'.chkEmb (g.chkEmb l)) omega Y T := by
       rw [← IsAbsCompl.equiv E, h1]
       rwa [show E omega = omega from (equivEmb E).map_omega]
     -- the filter `J'` belongs to some `V[g][J ↾ γ]`
-    obtain ⟨γ, hγ, J₁, hJ₁, y, hy⟩ := h.exists_stage_right hlO hβ hK (E J'.gen)
+    obtain ⟨γ, hγ, J₁, hJ₁, y, hy⟩ := h.exists_stage_right hκO hβ hK (E J'.gen)
     let f : EndEmb J'.Ext U := e₁.comp (hK.emb.comp (equivEmb E))
     have hf : ∀ x, f (J'.chkEmb x) = e₂ (J.chkEmb x) := h2
     have h3 : IsImg (e₂.comp J.chkEmb) J₁ (e₂ (gRestr J (g.chkEmb γ))) := isImg_comp hJ₁ e₂
     have h4 : ∀ w, IsImg.emb h3 w = e₂ (hJ₁.emb w) := emb_isImg_comp hJ₁ e₂
-    have h5 : IsImg (e₂.comp J.chkEmb) J' (f J'.gen) := fun u => by
-      rw [f.mem_map]
-      constructor
-      · rintro ⟨w, hw, rfl⟩
-        obtain ⟨p, hp, rfl⟩ := J'.mem_gen.1 hw
-        exact ⟨p, hp, hf p⟩
-      · rintro ⟨p, hp, rfl⟩
-        exact ⟨_, J'.chk_mem_gen.2 hp, (hf p).symm⟩
-    have h6 : ∀ w, IsImg.emb h5 w = f w := fun w => by
-      obtain ⟨a, rfl⟩ := J'.val_surjective w
-      rw [IsImg.emb_val, ← J'.ev_gen, f.map_ev, hf]; rfl
+    obtain ⟨h5, h6⟩ := exists_isImg_of_chk (e₂.comp J.chkEmb) f hf
     have h7 : IsImg J₁.chkEmb J' y := IsImg.pull h3 (by rw [h4, hy]; exact h5)
     have h8 : ∀ w, e₂ (hJ₁.emb (IsImg.emb h7 w)) = f w := fun w =>
       ((h4 _).symm.trans (emb_emb_isImg h5 h3 h7 ((h4 _).trans hy) w)).trans (h6 w)
-    have h9 := hT₁.push hlg h𝕋 (sizeLt_levyCol hlg (g.chkEmb.mem_iff.2 hγ)) h7
-    refine ⟨_, (mem_Homstar hlg.1.1 J).2 ⟨_, g.chkEmb.mem_iff.2 hγ, J₁, hJ₁, _, _, h9, rfl⟩, ?_⟩
-    rw [map_homstar e₂ hJ₁ h9, h8, h8, map_homstar e₁ hK hT', hR]; rfl
+    have h9 := hT₁.push hlg (hup h𝕋) (hup (sizeLt_levyCol hκg (g.chkEmb.mem_iff.2 hγ))) h7
+    refine ⟨_, (mem_homSym hκg.1.1 _ J).2 ⟨_, g.chkEmb.mem_iff.2 hγ, J₁, hJ₁, _, _, h9, rfl⟩, ?_⟩
+    rw [map_homSym e₂ hJ₁ h9, h8, h8, map_homSym e₁ hK hT', hR]; rfl
   · rintro ⟨A, hA, rfl⟩
-    obtain ⟨γ, hγ, J₁, hJ₁, Y, T, hT, rfl⟩ := (mem_Homstar hlg.1.1 J).1 hA
+    obtain ⟨γ, hγ, J₁, hJ₁, Y, T, hT, rfl⟩ := (mem_homSym hκg.1.1 _ J).1 hA
     obtain ⟨γ, hγ', rfl⟩ := g.chkEmb.mem_map.1 hγ
-    obtain ⟨β, hβ, hδβ, hx⟩ := h.exists_stage_left hlO hγ' hδ₀ (x := gRestr J (g.chkEmb γ))
+    obtain ⟨β, hβ, hδβ, hx⟩ := h.exists_stage_left hκO hγ' hδ₀ (x := gRestr J (g.chkEmb γ))
       ((IsImg.inExt_iff hJ₁).2 ⟨J₁.gen, hJ₁.emb_gen.symm⟩)
-    obtain ⟨K, hK⟩ := exists_isRestr H (hlO.mem hβ) (hlO.1 _ hβ)
+    obtain ⟨K, hK⟩ := exists_isRestr H (hκO.mem hβ) (hκO.1 _ hβ)
     obtain ⟨t, ht⟩ := hg β hβ hδβ K hK
     obtain ⟨x, hx⟩ := hx β hβ (Subset.refl _) K hK
-    obtain ⟨𝕋, h𝕋, J', E, h1, h2⟩ := h.exists_quotient hl hβ hK ht
+    obtain ⟨𝕋, h𝕋, J', E, -, h2⟩ := h.exists_quotient hκ hβ hK ht
+    have h1 : E (J'.chkEmb (g.chkEmb l)) = K.chkEmb l := hK.emb.inj (e₁.inj (by rw [h2, hK.emb_chk, h.chk]))
     obtain ⟨x, rfl⟩ := E.surjective x
     let f : EndEmb J'.Ext U := e₁.comp (hK.emb.comp (equivEmb E))
     have hf : ∀ x, f (J'.chkEmb x) = e₂ (J.chkEmb x) := h2
     have h3 : IsImg (e₂.comp J.chkEmb) J₁ (e₂ (gRestr J (g.chkEmb γ))) := isImg_comp hJ₁ e₂
     have h4 : ∀ w, IsImg.emb h3 w = e₂ (hJ₁.emb w) := emb_isImg_comp hJ₁ e₂
-    have h5 : IsImg (e₂.comp J.chkEmb) J' (f J'.gen) := fun u => by
-      rw [f.mem_map]
-      constructor
-      · rintro ⟨w, hw, rfl⟩
-        obtain ⟨p, hp, rfl⟩ := J'.mem_gen.1 hw
-        exact ⟨p, hp, hf p⟩
-      · rintro ⟨p, hp, rfl⟩
-        exact ⟨_, J'.chk_mem_gen.2 hp, (hf p).symm⟩
-    have h6 : ∀ w, IsImg.emb h5 w = f w := fun w => by
-      obtain ⟨a, rfl⟩ := J'.val_surjective w
-      rw [IsImg.emb_val, ← J'.ev_gen, f.map_ev, hf]; rfl
+    obtain ⟨h5, h6⟩ := exists_isImg_of_chk (e₂.comp J.chkEmb) f hf
     have hxf : f x = e₂ (gRestr J (g.chkEmb γ)) := hx
     have h7 : IsImg J'.chkEmb J₁ x := IsImg.pull h5 (by rw [h6, hxf]; exact h3)
     have h8 : ∀ w, f (IsImg.emb h7 w) = e₂ (hJ₁.emb w) := fun w =>
       ((h6 _).symm.trans (emb_emb_isImg h3 h5 h7 ((h6 _).trans hxf) w)).trans (h4 w)
-    have h9 := hT.push hlg (sizeLt_levyCol hlg hγ) h𝕋 h7
+    have h9 := hT.push hlg (hup (sizeLt_levyCol hκg hγ)) (hup h𝕋) h7
     have h10 := (IsAbsCompl.equiv E).2 h9
     rw [h1, show E omega = omega from (equivEmb E).map_omega] at h10
-    refine ⟨_, (mem_Homstar hlO H).2 ⟨β, hβ, K, hK, _, _, h10, rfl⟩, ?_⟩
-    rw [map_homstar e₁ hK h10, map_homstar e₂ hJ₁ hT, hR, ← h8, ← h8]; rfl
+    refine ⟨_, (mem_homSym hκO l H).2 ⟨β, hβ, K, hK, _, _, h10, rfl⟩, ?_⟩
+    rw [map_homSym e₁ hK h10, map_homSym e₂ hJ₁ hT, hR, ← h8, ← h8]; rfl
+
+/-- **The filters have the same `Hom*`.** -/
+theorem SymPair.homstar {U : Type u} [L.Structure U] [IsZF U] {g : Generic ℙ} {H : Generic (levyCol l)}
+    {J : Generic (levyCol (g.chkEmb l))} {e₁ : EndEmb H.Ext U} {e₂ : EndEmb J.Ext U} (h : SymPair e₁ e₂)
+    (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) : e₁ (Homstar H) = e₂ (Homstar J) :=
+  h.homSym hl hl (Subset.refl _) hℙ
 
 end Pair
 

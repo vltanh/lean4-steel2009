@@ -20,6 +20,16 @@ The model with Woodin cardinals is `HM P`, computed in the extension.
   preservation theorem such a subset is ordinal definable from `E`, `s` and `(v, x)`, and by `GdE`
   it is ordinal definable from the initial segment of `x`.
 * `exists_isEnt`: some entry of the generic sequence has a property that almost all entries have.
+
+## References
+
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Lemmas 24 and 29 (a).
+* P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Lemma 6.19.
+
+The two lemmas of Steel and Trang compare the subsets of one ordinal in `N` and in the model of an
+initial segment of the generic sequence. Here an entry contains a sequence of degrees (see
+`Remark8_4SModel.lean`), so the comparison has a second step, from the entry to the initial segments
+of its sequence of degrees (`GdE`).
 -/
 
 @[expose] public section

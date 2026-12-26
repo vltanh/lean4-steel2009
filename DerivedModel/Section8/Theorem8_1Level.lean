@@ -49,8 +49,6 @@ noncomputable def inLEquiv (X : W) : classSub (InL X) ≃[L] classSub (InL (e X)
       exact ⟨⟨x, (e.inL_iff hO).1 (hx ▸ y.property)⟩, Subtype.ext hx.symm⟩⟩) fun x y => by
     rw [← SetModel.coe_mem_coe, ← SetModel.coe_mem_coe]; exact e.mem_iff
 
-theorem coe_inLEquiv (X : W) (x : classSub (InL X)) : (inLEquiv e hO X x : U) = e x := rfl
-
 include hO
 
 /-- A property that is given by one formula holds in `L(X)` of `W` if and only if it holds in `L(X)` of `U`. -/
