@@ -2,6 +2,7 @@ module
 
 public import DerivedModel.Section3.ClosureHom
 public import DerivedModel.Section3.ClosureWoodin
+public import DerivedModel.Section3.ClosureTransfer
 
 /-!
 # The sets of `Hom_{<λ}` for a limit `λ` of Woodin cardinals
@@ -74,16 +75,19 @@ is a `κ`-homogeneous tree that projects to `{y : φ(y, A^{V[G]})}` in every `<�
 theorem theorem3_6_trees [Countable V] (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (φ : RF 1)
     (hκ : κ ∈ l) : ∃ Z T, IsHomTree κ omega Z T ∧ ∀ ℙ : ForcingNotion V, SizeLt ℙ.P κ →
       ∀ (G : Generic ℙ) (B : G.Ext), Continues l G A B →
-        projM (G.chkEmb T) omega (G.chkEmb Z) = sep (Rl G.Ext) fun y => φ.Real B ![y] := by
-  sorry
+        projM (G.chkEmb T) omega (G.chkEmb Z) = sep (Rl G.Ext) fun y => φ.Real B ![y] :=
+  exists_homTree_real hl hA φ hκ
 
 /-- **Theorem 3.6** (`thm:3.6`) (Woodin). Let `l` be a limit of Woodin cardinals, `A ∈ Hom_{<l}`, and `G` a
 `<l`-generic filter. Then `(HC^V, ∈, A) ≡ (HC^{V[G]}, ∈, A^{V[G]})`. -/
 theorem theorem3_6 [Countable V] (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega)
     {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {B : G.Ext}
     (hB : Continues l G A B) (φ : (LP 1).BoundedFormula Empty 0) :
-    HCSat ![A] φ ![] ↔ HCSat ![B] φ ![] := by
-  sorry
+    HCSat ![A] φ ![] ↔ HCSat ![B] φ ![] :=
+  hcSatR_zero.symm.trans ((hcSatR_iff_ext hl hℙ (A := ![A]) (B := ![B])
+    (fun i => by
+      have h : i = 0 := Subsingleton.elim _ _
+      subst h; exact .of_continues hl hℙ hA hB) φ (x := ![]) fun i => i.elim0).trans hcSatR_zero)
 
 /-- The stronger form of Theorem 3.6 that the paper derives from it: finitely many sets of `Hom_{<l}`
 and real parameters are allowed. (`text:3.6-parameters`) -/
@@ -91,8 +95,8 @@ theorem theorem3_6_params [Countable V] (hl : IsLimWoodin l) {k n : ℕ} {A : Fi
     (hA : ∀ i, A i ∈ HomLt l omega) {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l) (G : Generic ℙ)
     {B : Fin k → G.Ext} (hB : ∀ i, Continues l G (A i) (B i))
     (φ : (LP k).BoundedFormula Empty n) (x : Fin n → V) (hx : ∀ i, x i ∈ Rl V) :
-    HCSatR A φ x ↔ HCSatR B φ fun i => G.chkEmb (x i) := by
-  sorry
+    HCSatR A φ x ↔ HCSatR B φ fun i => G.chkEmb (x i) :=
+  hcSatR_iff_ext hl hℙ (fun i => .of_continues hl hℙ (hA i) (hB i)) φ hx
 
 /-- **Theorem 3.7** (`thm:3.7`) (Woodin, Steel). If `l` is a limit of Woodin cardinals, then
 `Hom_κ = Hom_{<l}` for some `κ < l`. -/
