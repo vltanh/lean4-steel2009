@@ -32,7 +32,7 @@ def IsStar (h : IsRestr G K) (A : K.Ext) (B : G.Ext) : Prop :=
   ∃ Y T, IsAbsCompl (K.chkEmb l) omega Y T ∧ A = proj T Y ∧ B = proj (h.emb T) (h.emb Y) ∩ Rstar G
 
 /-- The second description of `Hom*`: it is the set of the sets `A*`, for `A ∈ Hom_{<l}` of some
-`V[G ↾ α]`, `α < l`. -/
+`V[G ↾ α]`, `α < l`. (`text:hom-star-sets`) -/
 theorem mem_Homstar_iff_exists_isStar (hl : IsLimWoodin l) (B : G.Ext) : B ∈ Homstar G ↔
     ∃ α, α ∈ l ∧ ∃ (K : Generic (levyCol α)) (h : IsRestr G K) (A : K.Ext),
       A ∈ HomLt (K.chkEmb l) omega ∧ IsStar h A B := by
@@ -51,13 +51,13 @@ theorem exists_hc_ext (hl : IsLimWoodin l) (y : HC (DerivedM G)) :
       (y.1 : G.Ext) = h.emb x.1 := by
   sorry
 
-/-- The first order theory of the derived model does not depend on the generic filter. -/
+/-- The first order theory of the derived model does not depend on the generic filter. (`text:theory-independent`) -/
 theorem derivedM_theory_independent (hl : IsLimWoodin l) (G H : Generic (levyCol l))
     (φ : L.BoundedFormula Empty 0) :
     φ.Realize (M := DerivedM G) Empty.elim ![] ↔ φ.Realize (M := DerivedM H) Empty.elim ![] := by
   sorry
 
-/-- **Lemma 7.3.** For `α < l` and `A ∈ Hom_{<l}` of `V[G ↾ α]`, the structure `(HC, ∈, A)` of
+/-- **Lemma 7.3** (`lem:7.3`). For `α < l` and `A ∈ Hom_{<l}` of `V[G ↾ α]`, the structure `(HC, ∈, A)` of
 `V[G ↾ α]` is an elementary substructure of `(HC*, ∈, A*)`. -/
 theorem lemma7_3 (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A : K.Ext}
     (hA : A ∈ HomLt (K.chkEmb l) omega) {A' : DerivedM G} (hA' : IsStar h A A') {n : ℕ}
@@ -65,7 +65,7 @@ theorem lemma7_3 (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A : K.
     (hc : ∀ i, ((c' i).1 : G.Ext) = h.emb (c i).1) : HCSat ![A] φ c ↔ HCSat ![A'] φ c' := by
   sorry
 
-/-- **Lemma 7.4.** Let `A ∈ Hom_{<l}` of `V[G ↾ α]`, `α < l`, and let `φ` be a sentence with two
+/-- **Lemma 7.4** (`lem:7.4`). Let `A ∈ Hom_{<l}` of `V[G ↾ α]`, `α < l`, and let `φ` be a sentence with two
 additional predicate symbols. If `(HC*, ∈, A*, B) ⊨ φ` for some `B ⊆ ℝ*` in `L(ℝ*, Hom*)`, then
 `(HC, ∈, A, B) ⊨ φ` in `V[G ↾ α]` for some `B ∈ Hom_{<l}` of `V[G ↾ α]`. -/
 theorem lemma7_4 (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A : K.Ext}
@@ -75,7 +75,7 @@ theorem lemma7_4 (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A : K.
     ∃ B, B ∈ HomLt (K.chkEmb l) (omega : K.Ext) ∧ HCSat ![A, B] φ ![] := by
   sorry
 
-/-- **Corollary 7.8.** If `A ∈ Hom*` and there is a `B ⊆ ℝ*` in `L(ℝ*, Hom*)` with
+/-- **Corollary 7.8** (`cor:7.8`). If `A ∈ Hom*` and there is a `B ⊆ ℝ*` in `L(ℝ*, Hom*)` with
 `(HC*, ∈, A, B) ⊨ φ`, then there is such a set in `Hom*`. -/
 theorem corollary7_8 (hl : IsLimWoodin l) (G : Generic (levyCol l)) {A : DerivedM G}
     (hA : (A : G.Ext) ∈ Homstar G) (φ : (LP 2).BoundedFormula Empty 0)
@@ -83,7 +83,7 @@ theorem corollary7_8 (hl : IsLimWoodin l) (G : Generic (levyCol l)) {A : Derived
     ∃ B : DerivedM G, (B : G.Ext) ∈ Homstar G ∧ HCSat ![A, B] φ ![] := by
   sorry
 
-/-- **`AD⁺` from Suslin sets in a larger model.** Let `W ⊆ N` be models of ZF with the same reals, `N`
+/-- **`AD⁺` from Suslin sets in a larger model** (`fn:7`). Let `W ⊆ N` be models of ZF with the same reals, `N`
 a model of AD and dependent choice for the reals. If every set of reals of `W` is Suslin in `N`, then
 `W` satisfies `AD⁺`. -/
 theorem adPlus_of_suslin {W N : Type u} [L.Structure W] [L.Structure N] [IsZF W] [IsZF N]

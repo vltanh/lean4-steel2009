@@ -60,7 +60,7 @@ end Defs
 
 variable [IsZFC V] {κ l μ Y Z T U : V} {M : V → Prop} {J : V → V}
 
-/-- **Theorem 4.5** (Woodin). Let `l = |V_l|`, let `J : V → M` witness that `κ` is `l`-strong, with `M`
+/-- **Theorem 4.5** (`thm:4.5`) (Woodin). Let `l = |V_l|`, let `J : V → M` witness that `κ` is `l`-strong, with `M`
 closed under `ω`-sequences, and let `T` be a tree on `ω × Z`. If `G` is generic for `Col(ω, 2^(2^κ))`,
 then `J(T)` has an `l`-absolute complement in `V[G]`. -/
 theorem theorem4_5 [Countable V] (hl : IsCardOf (Vs l) l) (hJ : WitnessesStrong κ l M J)
@@ -69,7 +69,7 @@ theorem theorem4_5 [Countable V] (hl : IsCardOf (Vs l) l) (hJ : WitnessesStrong 
     IsAbsCompl (G.chkEmb l) omega (G.chkEmb (J Z)) (G.chkEmb (J T)) := by
   sorry
 
-/-- **Corollary 4.6.** Let `κ` be `l`-strong, `l = |V_l|`, and let `T` and `U` be `l`-absolute
+/-- **Corollary 4.6** (`cor:4.6`). Let `κ` be `l`-strong, `l = |V_l|`, and let `T` and `U` be `l`-absolute
 complements, where `p[T]` is regarded as a set of pairs of reals. If `G` is generic for
 `Col(ω, 2^(2^κ))`, then there are in `V[G]` `l`-absolute complements `S` and `R` such that
 `p[S] = ∃^ℝ p[T]` in all `<l`-generic extensions of `V[G]`. -/

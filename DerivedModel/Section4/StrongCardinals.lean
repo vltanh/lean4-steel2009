@@ -55,7 +55,7 @@ end Defs
 
 variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {κ l μ : V}
 
-/-- **Corollary 4.7(a)** (Woodin). Let there be `n + 1` strong cardinals that are at most `κ`. In
+/-- **Corollary 4.7(a)** (`cor:4.7a`) (Woodin). Let there be `n + 1` strong cardinals that are at most `κ`. In
 `V^{Col(ω, 2^(2^κ))}` there is for every `η` a tree `T` that projects to the universal `Σ¹_{n+4}` set
 in every `<η`-generic extension. -/
 theorem corollary4_7a {n : ℕ} (hκ : IsCard κ) (h : HasStrongs (n + 1) κ)
@@ -64,14 +64,14 @@ theorem corollary4_7a {n : ℕ} (hκ : IsCard κ) (h : HasStrongs (n + 1) κ)
       ∀ H : Generic ℙ, projM (H.chkEmb T) omega (H.chkEmb Y) = sigU H.Ext (n + 3) := by
   sorry
 
-/-- **Corollary 4.7(b)** (Woodin). In `V^{Col(ω, 2^(2^κ))}` all `Σ¹_{n+3}` sets are `∞`-universally
+/-- **Corollary 4.7(b)** (`cor:4.7b`) (Woodin). In `V^{Col(ω, 2^(2^κ))}` all `Σ¹_{n+3}` sets are `∞`-universally
 Baire, if there are `n + 1` strong cardinals that are at most `κ`. -/
 theorem corollary4_7b {n : ℕ} (hκ : IsCard κ) (h : HasStrongs (n + 1) κ)
     (hμ : IsCardOf (power (power κ)) μ) (G : Generic (colOm μ)) (A : G.Ext)
     (hA : IsSig (n + 2) A) : IsInfUB A := by
   sorry
 
-/-- **Corollary 4.7(c)** (Woodin). Two generic extensions of `V^{Col(ω, 2^(2^κ))}` satisfy the same
+/-- **Corollary 4.7(c)** (`cor:4.7c`) (Woodin). Two generic extensions of `V^{Col(ω, 2^(2^κ))}` satisfy the same
 `Σ¹_{n+4}` formulas at their common reals, if there are `n + 1` strong cardinals that are at most `κ`.
 The extensions are given with embeddings in a model `U`, and `x` and `y` are the same real of `U`. -/
 theorem corollary4_7c {n : ℕ} (hκ : IsCard κ) (h : HasStrongs (n + 1) κ)
@@ -81,7 +81,7 @@ theorem corollary4_7c {n : ℕ} (hκ : IsCard κ) (h : HasStrongs (n + 1) κ)
     (hxy : i x = j y) (hx : x ∈ Rl H.Ext) : x ∈ sigU H.Ext (n + 3) ↔ y ∈ sigU K.Ext (n + 3) := by
   sorry
 
-/-- **Corollary 4.8.** If there are infinitely many strong cardinals below `l`, then in
+/-- **Corollary 4.8** (`cor:4.8`). If there are infinitely many strong cardinals below `l`, then in
 `V^{Col(ω, l)}` projective formulas are absolute for all further set forcing. -/
 theorem corollary4_8 (hl : IsCard l)
     (h : ∀ n : ℕ, ∃ f : Fin n → V, Function.Injective f ∧ ∀ i, IsStrongCard (f i) ∧ f i ∈ l)

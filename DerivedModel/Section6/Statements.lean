@@ -43,7 +43,7 @@ end Defs
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l A : V}
 
-/-- **Theorem 6.1** (Woodin). Let `l` be a limit of Woodin cardinals, `A ∈ Hom_{<l}`, and `G` a
+/-- **Theorem 6.1** (`thm:6.1`) (Woodin). Let `l` be a limit of Woodin cardinals, `A ∈ Hom_{<l}`, and `G` a
 `<l`-generic filter. For every sentence `φ` with two additional predicate symbols, there is a
 `B ∈ Hom_{<l}` with `(HC, ∈, A, B) ⊨ φ` in `V` if and only if there is one for `A^{V[G]}` in `V[G]`. -/
 theorem theorem6_1 (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) {ℙ : ForcingNotion V}
@@ -53,7 +53,7 @@ theorem theorem6_1 (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) {ℙ : Forcin
       ∃ B, B ∈ HomLt (G.chkEmb l) omega ∧ HCSat ![A', B] φ ![] := by
   sorry
 
-/-- **Remark 6.2**, for a model with the property that the remark takes from `M_ω`: the statement
+/-- **Remark 6.2** (`rem:6.2`), for a model with the property that the remark takes from `M_ω`: the statement
 "every real is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal" fails in every `<l`-generic extension that
 adds a real by a homogeneous forcing, as for one Cohen real: here `ℙ = Col(ω, κ)`, `κ < l`. So
 statements of the form `∀ x ∈ ℝ, ψ(x)`, `ψ` a `(Σ²₁)^{Hom_{<l}}` formula, are not absolute for
@@ -63,7 +63,7 @@ theorem remark6_2 (hl : IsLimWoodin l) (h : RealsSigHom l) {κ : V} (hκ : κ �
     ¬ RealsSigHom (G.chkEmb l) := by
   sorry
 
-/-- **Remark 6.3.** In a model as in Remark 6.2, let `J` be generic for `ℚ_{<δ}`, `δ < l` a Woodin
+/-- **Remark 6.3** (`rem:6.3`). In a model as in Remark 6.2, let `J` be generic for `ℚ_{<δ}`, `δ < l` a Woodin
 cardinal, with the generic embedding `j : V → N`. Then `Hom_{<l}` of `V[J]` is not
 `j(Hom_{<l})`. -/
 theorem remark6_3 (hl : IsLimWoodin l) (h : RealsSigHom l) {δ : V} (hδ : IsWoodin δ) (hδl : δ ∈ l)
@@ -72,7 +72,7 @@ theorem remark6_3 (hl : IsLimWoodin l) (h : RealsSigHom l) {δ : V} (hδ : IsWoo
     HomLt (J.chkEmb l) omega ≠ towJ J π (HomLt l omega) := by
   sorry
 
-/-- **Remark 6.4.** In a model as in Remark 6.2 there is a wellorder of the reals that is
+/-- **Remark 6.4** (`rem:6.4`). In a model as in Remark 6.2 there is a wellorder of the reals that is
 `(Σ²₁)^{Hom_{<l}}`. It does not belong to `Hom_{<l}`. -/
 theorem remark6_4 (hl : IsLimWoodin l) (h : RealsSigHom l) :
     ∃ φ : (LP 1).BoundedFormula Empty 2,
@@ -84,7 +84,7 @@ theorem remark6_4 (hl : IsLimWoodin l) (h : RealsSigHom l) :
           ¬ ∀ x y : HC V, x.1 ∈ Rl V → y.1 ∈ Rl V → (jn x.1 y.1 ∈ B ↔ R x y) := by
   sorry
 
-/-- **Remark 6.6.** If `l` is a limit of Woodin cardinals and there is a measurable cardinal above `l`,
+/-- **Remark 6.6** (`rem:6.6`). If `l` is a limit of Woodin cardinals and there is a measurable cardinal above `l`,
 then the first order theory of `L(ℝ)`, with real parameters, is `<l`-generically absolute. -/
 theorem remark6_6 (hl : IsLimWoodin l) {κ : V} (hκ : l ∈ κ) (hm : IsMeasurable κ)
     {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {n : ℕ}

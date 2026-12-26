@@ -1,0 +1,19 @@
+{
+  "challenge_module": "DerivedModel.Challenge",
+  "solution_module": "DerivedModel.Solution",
+  "theorem_names": [
+    "DerivedModelChallenge.exists_genExt",
+    "DerivedModelChallenge.genExt_unique",
+    "DerivedModelChallenge.exists_star",
+    "DerivedModelChallenge.theorem7_1",
+    "DerivedModelChallenge.theorem9_3",
+    "DerivedModelChallenge.theorem5_3"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

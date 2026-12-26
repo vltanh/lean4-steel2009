@@ -1,0 +1,118 @@
+# label	environment	proved	cited statements
+# The paper has no public TeX source: the labels are assigned here, from the published numbering, and
+# are used in the Lean docstrings. Rows marked "text" are claims that the paper makes in running text
+# or in a footnote. "proved" is 0 for a result that the paper cites, omits or leaves to the reader.
+# Section 2
+text:dimension	text	0	
+text:pi-unique	text	0	
+text:pi-commute	text	0	
+text:pi-embedding	text	0	
+text:ult-zero	text	0	
+text:complete-iff-wf	text	0	
+text:wadge	text	0	
+text:intersections	text	0	
+text:no-complement	text	0	
+text:no-measurables	text	0	
+prop:2.5	proposition	1	text:complete-iff-wf
+text:2.5-countable	text	0	
+rem:2.6	remark	1	prop:2.5
+thm:2.7	theorem	0	
+fn:2	text	0	
+fn:2-increasing	text	0	
+prop:2.10	proposition	0	
+text:closed-projection	text	0	
+prop:2.12	proposition	0	
+text:homogeneous-iff-tree	text	1	prop:2.5
+text:weakly-homogeneous-iff-tree	text	1	prop:2.12
+text:via-implies-tree	text	0	
+prop:2.13	proposition	1	
+text:tree-projection	text	0	
+text:disjointness	text	1	
+text:ms-projection	text	1	text:complete-iff-wf
+text:ground-functions	text	0	
+text:homogeneity-star	text	1	text:ground-functions
+text:ms-star	text	1	text:ground-functions
+fn:3	text	1	text:homogeneity-star,text:ms-star,text:ms-projection,text:disjointness
+text:homogeneous-complement	text	1	text:homogeneity-star,text:ms-star,text:ms-projection,text:disjointness
+lem:2.19	lemma	1	text:complete-iff-wf,text:ground-functions
+# The proof of Theorem 2.20 is "just as it was for homogeneity systems".
+thm:2.20	theorem	1	lem:2.19,text:disjointness
+text:via-star	text	1	thm:2.20
+cor:2.21	corollary	1	thm:2.20,prop:2.12
+text:homogeneous-weakly	text	1	prop:2.10
+# Section 3
+thm:3.1	theorem	0	
+rem:3.2	remark	1	rem:2.6,thm:3.1
+cor:3.3	corollary	1	prop:2.10,thm:3.1
+cor:3.4	corollary	1	cor:3.3,text:wadge
+text:pd	text	1	cor:3.4,thm:2.7
+text:pd-extensions	text	1	text:pd
+lem:3.5	lemma	1	text:disjointness
+thm:3.6	theorem	1	thm:2.20,thm:3.1
+text:3.6-parameters	text	1	thm:3.6
+thm:3.7	theorem	1	cor:3.4,thm:2.7
+# Section 4
+thm:4.1	theorem	1	text:disjointness
+rem:4.3	remark	0	
+# The equality of the two classes is the summary at the start of Section 3.
+text:hom-eq-ub	text	1	cor:2.21,thm:4.1,thm:3.1
+thm:4.4	theorem	1	text:ground-functions
+thm:4.5	theorem	1	text:ground-functions
+cor:4.6	corollary	1	thm:4.5,text:disjointness
+cor:4.7a	corollary	1	cor:4.6
+cor:4.7b	corollary	1	cor:4.6
+cor:4.7c	corollary	1	cor:4.7a
+cor:4.8	corollary	0	
+# Section 5
+lem:5.1	lemma	1	text:disjointness
+thm:5.2	theorem	1	lem:5.1
+text:5.2-baire	text	1	thm:5.2
+thm:5.3	theorem	1	thm:3.7,thm:5.2,cor:5.6-1,thm:4.1,thm:3.1
+text:star-measure	text	0	
+prop:5.4	proposition	1	
+lem:5.5-1	lemma	1	
+lem:5.5-claim	text	1	
+lem:5.5-2	lemma	1	lem:5.5-1,lem:5.5-claim
+lem:5.5-2-ground	text	0	
+lem:5.5-3	lemma	1	lem:5.5-2,lem:5.5-claim
+cor:5.6-1	corollary	1	lem:5.5-2,lem:5.5-3
+cor:5.6-2	corollary	1	cor:5.6-1,prop:5.4
+# Section 6
+thm:6.1	theorem	1	thm:3.6,cor:5.6-2
+rem:6.2	remark	1	
+rem:6.3	remark	1	rem:6.2,thm:6.1
+rem:6.4	remark	1	
+rem:6.6	remark	0	
+# Section 7
+text:hom-star-sets	text	0	
+text:theory-independent	text	0	
+fn:7	text	0	
+lem:7.3	lemma	1	thm:3.6
+thm:7.1	theorem	1	lem:7.4,lem:7.3,thm:2.7,thm:5.3,cor:3.4
+thm:7.2	theorem	0	
+lem:7.5	lemma	1	
+lem:7.7	sublemma	1	
+lem:7.6	lemma	1	lem:7.7,lem:7.5,cor:5.6-1,cor:5.6-2
+# Case 2 of the proof of Lemma 7.4 also uses the derived model theorem for the models L(C, R*), from
+# Case 1 and the proof of Theorem 7.1 from Lemma 7.4.
+lem:7.4	lemma	1	thm:6.1,lem:7.5,lem:7.6,lem:7.3,thm:5.2
+cor:7.8	corollary	1	lem:7.4,lem:7.3
+# Section 8
+thm:8.1	theorem	0	
+lem:8.2	lemma	1	lem:8.3,thm:8.5,thm:8.6,lem:8.8
+text:derived-scale	text	1	lem:8.2,cor:7.8,thm:7.1
+lem:8.3	lemma	1	
+rem:8.4	remark	0	
+rem:8.4-od	text	1	rem:8.4
+thm:8.5	theorem	0	
+thm:8.6	theorem	1	
+lem:8.7	lemma	1	
+lem:8.8	lemma	1	lem:8.7
+# Section 9
+thm:9.1	theorem	0	
+thm:9.2	theorem	0	
+lem:9.4	lemma	1	
+text:adr-iff	text	1	thm:9.1,thm:9.2,thm:7.1
+cor:9.5	corollary	1	lem:9.4,thm:7.1
+thm:9.3	theorem	1	cor:9.5,thm:9.1,lem:8.2,cor:7.8,thm:4.5,lem:7.4,lem:7.3
+text:consistency-adr	text	1	thm:9.3

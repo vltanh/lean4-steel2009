@@ -20,31 +20,31 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {δ l γ κ Y Z A B : V}
 
-/-- **Remark 3.2** (Woodin). Let `δ < γ` with `δ` a Woodin cardinal, and let `Y ⊆ meas_γ(Z)`,
+/-- **Remark 3.2** (`rem:3.2`) (Woodin). Let `δ < γ` with `δ` a Woodin cardinal, and let `Y ⊆ meas_γ(Z)`,
 `|Y| < δ`. The set of the ill-founded towers in `Y^ω` is `κ`-homogeneous for all `κ < δ`. -/
 theorem remark3_2 (hδ : IsWoodin δ) (hγ : IsCard γ) (h : δ ∈ γ) (hY : Y ⊆ meas γ Z)
     (hY' : SizeLt Y δ) : ∀ κ, κ ∈ δ →
       IsHomK κ Y (sep (funcs omega Y) fun t => IsTower Z omega t ∧ ¬ CtblComplete t) := by
   sorry
 
-/-- **Corollary 3.4.** If `l` is a limit of Woodin cardinals, then `Hom_{<l}` is closed under `∃^ℝ`,
+/-- **Corollary 3.4** (`cor:3.4`). If `l` is a limit of Woodin cardinals, then `Hom_{<l}` is closed under `∃^ℝ`,
 negation and continuous reducibility. -/
 theorem corollary3_4 (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) :
     exR A ∈ HomLt l omega ∧ Rl V \ A ∈ HomLt l omega ∧
       ∀ f, IsCts f → pre (Rl V) f A ∈ HomLt l omega := by
   sorry
 
-/-- If there is a limit of Woodin cardinals, then projective determinacy holds. -/
+/-- If there is a limit of Woodin cardinals, then projective determinacy holds. (`text:pd`) -/
 theorem pd_of_isLimWoodin (hl : IsLimWoodin l) : PD V := by
   sorry
 
 /-- If `l` is a limit of Woodin cardinals, then projective determinacy holds in all `<l`-generic
-extensions. -/
+extensions. (`text:pd-extensions`) -/
 theorem pd_ext [Countable V] (hl : IsLimWoodin l) {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l)
     (G : Generic ℙ) : PD G.Ext := by
   sorry
 
-/-- **Lemma 3.5.** If `(T, U)` and `(R, S)` are pairs of `κ`-absolute complements and `p[T] = p[R]` in
+/-- **Lemma 3.5** (`lem:3.5`). If `(T, U)` and `(R, S)` are pairs of `κ`-absolute complements and `p[T] = p[R]` in
 `V`, then `p[T] = p[R]` in every `<κ`-generic extension. -/
 theorem lemma3_5 {X Z₁ Z₂ Z₃ Z₄ T U R S : V} (h : AbsCompl κ X Z₁ Z₂ T U)
     (h' : AbsCompl κ X Z₃ Z₄ R S) (hp : projM T X Z₁ = projM R X Z₃) {ℙ : ForcingNotion V}
@@ -53,7 +53,7 @@ theorem lemma3_5 {X Z₁ Z₂ Z₃ Z₄ T U R S : V} (h : AbsCompl κ X Z₁ Z�
       projM (G.chkEmb R) (G.chkEmb X) (G.chkEmb Z₃) := by
   sorry
 
-/-- **Theorem 3.6** (Woodin). Let `l` be a limit of Woodin cardinals, `A ∈ Hom_{<l}`, and `G` a
+/-- **Theorem 3.6** (`thm:3.6`) (Woodin). Let `l` be a limit of Woodin cardinals, `A ∈ Hom_{<l}`, and `G` a
 `<l`-generic filter. Then `(HC^V, ∈, A) ≡ (HC^{V[G]}, ∈, A^{V[G]})`. -/
 theorem theorem3_6 [Countable V] (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega)
     {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {B : G.Ext}
@@ -62,7 +62,7 @@ theorem theorem3_6 [Countable V] (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega)
   sorry
 
 /-- The stronger form of Theorem 3.6 that the paper derives from it: finitely many sets of `Hom_{<l}`
-and real parameters are allowed. -/
+and real parameters are allowed. (`text:3.6-parameters`) -/
 theorem theorem3_6_params [Countable V] (hl : IsLimWoodin l) {k n : ℕ} {A : Fin k → V}
     (hA : ∀ i, A i ∈ HomLt l omega) {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l) (G : Generic ℙ)
     {B : Fin k → G.Ext} (hB : ∀ i, Continues l G (A i) (B i))
@@ -70,7 +70,7 @@ theorem theorem3_6_params [Countable V] (hl : IsLimWoodin l) {k n : ℕ} {A : Fi
     HCSatR A φ x ↔ HCSatR B φ fun i => G.chkEmb (x i) := by
   sorry
 
-/-- **Theorem 3.7** (Woodin, Steel). If `l` is a limit of Woodin cardinals, then
+/-- **Theorem 3.7** (`thm:3.7`) (Woodin, Steel). If `l` is a limit of Woodin cardinals, then
 `Hom_κ = Hom_{<l}` for some `κ < l`. -/
 theorem theorem3_7 (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ Hom κ omega = HomLt l omega := by
   sorry

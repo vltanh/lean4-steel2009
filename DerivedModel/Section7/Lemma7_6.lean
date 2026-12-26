@@ -47,7 +47,7 @@ end Defs
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l α b : V}
 
-/-- **Lemma 7.6** (Woodin). Let `l` be a limit of Woodin cardinals, `H` generic for `Col(ω, <l)`, `α` an
+/-- **Lemma 7.6** (`lem:7.6`) (Woodin). Let `l` be a limit of Woodin cardinals, `H` generic for `Col(ω, <l)`, `α` an
 ordinal and `b ∈ ℚ_{<l}`. In a generic extension of `V[H]` there is an ultrafilter `g ∋ b` on the
 tower `ℚ_{<l}` such that
 (a) `g ∩ ℚ_{<δ}` is `V`-generic for every successor Woodin cardinal `δ < l` with `⋃b ∈ V_δ`,
@@ -67,7 +67,7 @@ theorem lemma7_6 (hl : IsLimWoodin l) (H : Generic (levyCol l)) (hα : IsOrd α)
         ∃ A', A' ∈ Homstar H ∧ SetOf G i D' (K.chkEmb A') := by
   sorry
 
-/-- **Theorem 7.2** (Woodin). Let `M` be a countable model of `AD⁺`, and let `Γ` be the set of the sets
+/-- **Theorem 7.2** (`thm:7.2`) (Woodin). Let `M` be a countable model of `AD⁺`, and let `Γ` be the set of the sets
 of reals that are Suslin and co-Suslin in `M`. Then `L(ℝ, Γ)` of `M` is a derived model of a model `N`:
 there are a model `N` of ZFC, a limit `l` of Woodin cardinals of `N`, a generic filter `G` on
 `Col(ω, <l)`, and an isomorphism of `L(ℝ, Γ)` with the derived model of `N` given by `G`. -/

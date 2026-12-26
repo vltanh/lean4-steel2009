@@ -23,7 +23,7 @@ theorem coe_mem_Rl_derivedM (hl : IsLimWoodin l) (G : Generic (levyCol l)) (x : 
     x ∈ Rl (DerivedM G) ↔ (x : G.Ext) ∈ Rstar G := by
   sorry
 
-/-- **Theorem 7.1** (Woodin, the derived model theorem). Let `l` be a limit of Woodin cardinals, and
+/-- **Theorem 7.1** (`thm:7.1`) (Woodin, the derived model theorem). Let `l` be a limit of Woodin cardinals, and
 let `L(ℝ*, Hom*)` be a derived model at `l`. Then `L(ℝ*, Hom*)` satisfies `AD⁺`, and `Hom*` is the set
 of the sets `A ⊆ ℝ*` that are Suslin and co-Suslin in `L(ℝ*, Hom*)`. -/
 theorem theorem7_1 (hl : IsLimWoodin l) (G : Generic (levyCol l)) :

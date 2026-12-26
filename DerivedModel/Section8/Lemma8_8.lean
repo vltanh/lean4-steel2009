@@ -59,7 +59,7 @@ end Defs
 
 variable {W : Type u} [L.Structure W] [IsZF W] {κ Y : W}
 
-/-- **Lemma 8.8** (Steel). Assume `AD` and dependent choice for the reals. Let `φ` be a formula of `L*`
+/-- **Lemma 8.8** (`lem:8.8`) (Steel). Assume `AD` and dependent choice for the reals. Let `φ` be a formula of `L*`
 with `n` free variables, and let `Y` be a set of measures on `κ^{<ω}`, `κ < Θ`, `|Y| < Θ`, for which
 `H^1_Y` is nonempty. There are `β < Θ`, a set `Z` of measures on `β^{<ω}` with `|Z| < Θ`, and a good
 `π : h^1_Y → h^n_Z` such that `φ^{S_μ} = S_{π*(μ)}` for all `μ ∈ H^1_Y`. If `Y` is ordinal definable,
@@ -73,7 +73,7 @@ theorem lemma8_8 (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ) {n :
       (IsOD ∅ Y → IsOD ∅ Z ∧ IsOD ∅ π ∧ IsOD ∅ (starFn (num 1) κ Y π)) := by
   sorry
 
-/-- **Remark 8.4** (Woodin). Under `AD⁺`, let `A` be a set of reals and let `φ(v₀, v₁)` be a `Σ₁`
+/-- **Remark 8.4** (`rem:8.4`) (Woodin). Under `AD⁺`, let `A` be a set of reals and let `φ(v₀, v₁)` be a `Σ₁`
 formula that holds at `A` and `P(ℝ)` in `L(P(ℝ))`. Then it holds at `A` and `P_β(ℝ)`, the set of the sets
 of reals of Wadge rank less than `β`, in `L_α(P_β(ℝ))` for some `α, β < Θ`. The set `P_β(ℝ)` is given
 as a set `P` of sets of reals that is closed under Wadge reducibility and is not all of `P(ℝ)`. -/
@@ -86,7 +86,7 @@ theorem remark8_4 (hW : ADPlus W) {θ A : W} (hθ : IsTheta θ) (hA : A ⊆ Rl W
   sorry
 
 /-- The consequence of Remark 8.4: under `AD⁺` and `V = L(P(ℝ))`, a set `A` of reals is ordinal
-definable if and only if it is ordinal definable in `L(B, ℝ)` for some set `B` of reals. -/
+definable if and only if it is ordinal definable in `L(B, ℝ)` for some set `B` of reals. (`rem:8.4-od`) -/
 theorem remark8_4_od (hW : ADPlus W) (hL : ∀ x : W, InL (power (Rl W)) x) {A : W}
     (hA : A ⊆ Rl W) : IsOD ∅ A ↔ ∃ B, B ⊆ Rl W ∧ ODIn B ∅ A := by
   sorry

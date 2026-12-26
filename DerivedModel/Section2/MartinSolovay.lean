@@ -19,7 +19,7 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {κ X Y Z μ T U θ A : V}
 
-/-- **Absoluteness of disjointness.** If `p[T] ∩ p[U] = ∅` in `V`, then the same holds in every generic
+/-- **Absoluteness of disjointness** (`text:disjointness`). If `p[T] ∩ p[U] = ∅` in `V`, then the same holds in every generic
 extension. -/
 theorem projM_disjoint_ext {Z' : V} (hT : IsTr X Z T) (hU : IsTr X Z' U)
     (h : ∀ x, x ∈ projM T X Z → x ∉ projM U X Z') {ℙ : ForcingNotion V} (G : Generic ℙ) :
@@ -27,7 +27,7 @@ theorem projM_disjoint_ext {Z' : V} (hT : IsTr X Z T) (hU : IsTr X Z' U)
       x ∉ projM (G.chkEmb U) (G.chkEmb X) (G.chkEmb Z') := by
   sorry
 
-/-- For `θ ≥ |Z|⁺`, `p[ms(μ, θ)] = Y^ω \ S_μ`. -/
+/-- For `θ ≥ |Z|⁺`, `p[ms(μ, θ)] = Y^ω \ S_μ`. (`text:ms-projection`) -/
 theorem projM_ms (h : IsHomog κ Y Z μ) (hθ : IsOrd θ) (hZ : ¬ θ ≼ᶜ Z) (hω : omega ⊆ θ) :
     projM (ms Y Z μ θ) Y (msB Y Z μ θ) = funcs omega Y \ homS Y μ := by
   sorry
@@ -37,7 +37,7 @@ section Generic
 variable {ℙ : ForcingNotion V} (G : Generic ℙ)
 
 /-- If `μ` is a `κ`-complete measure and `f : Z^{<ω} → V` is a function of a `<κ`-generic extension,
-then `f` agrees `μ*`-almost everywhere with a function of `V`. -/
+then `f` agrees `μ*`-almost everywhere with a function of `V`. (`text:ground-functions`) -/
 theorem exists_ground_fn (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) {I : V} (hμ : IsMeas κ I μ)
     {f : G.Ext} (hf : IsFn f (G.chkEmb I))
     (hV : ∀ u, u ∈ I → ∃ v, app f (G.chkEmb u) = G.chkEmb v) :
@@ -45,25 +45,25 @@ theorem exists_ground_fn (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) {I : V} (hμ
   sorry
 
 /-- A `κ`-complete homogeneity system `μ` extends to a homogeneity system `μ*` in a `<κ`-generic
-extension. -/
+extension. (`text:homogeneity-star`) -/
 theorem IsHomog.star (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsHomog κ Y Z μ) :
     IsHomog (G.chkEmb κ) (G.chkEmb Y) (G.chkEmb Z) (sysStar (G.chkEmb Z) (G.chkEmb μ)) := by
   sorry
 
-/-- `ms(μ, θ)` is the same tree in `V` and, for `μ*`, in a `<κ`-generic extension. -/
+/-- `ms(μ, θ)` is the same tree in `V` and, for `μ*`, in a `<κ`-generic extension. (`text:ms-star`) -/
 theorem ms_star (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsHomog κ Y Z μ) (hθ : IsOrd θ) :
     G.chkEmb (ms Y Z μ θ) =
       ms (G.chkEmb Y) (G.chkEmb Z) (sysStar (G.chkEmb Z) (G.chkEmb μ)) (G.chkEmb θ) := by
   sorry
 
-/-- **Footnote 3.** If `μ` is a homogeneity system for `T`, then `μ*` is one in a `<κ`-generic
+/-- **Footnote 3** (`fn:3`). If `μ` is a homogeneity system for `T`, then `μ*` is one in a `<κ`-generic
 extension. -/
 theorem footnote3 (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsHomogFor κ Y Z T μ) :
     IsHomogFor (G.chkEmb κ) (G.chkEmb Y) (G.chkEmb Z) (G.chkEmb T)
       (sysStar (G.chkEmb Z) (G.chkEmb μ)) := by
   sorry
 
-/-- **Lemma 2.19.** Let `μ` be a `κ`-complete weak homogeneity system over `Y` with support `Z`, and
+/-- **Lemma 2.19** (`lem:2.19`). Let `μ` be a `κ`-complete weak homogeneity system over `Y` with support `Z`, and
 `θ ≥ |Z|⁺`. In a `<κ`-generic extension the tree `ms(μ, θ)` is `ms(μ*, θ)`, and its projection is
 `Y^ω \ W_{μ*}`. -/
 theorem lemma2_19 (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsWHomog κ Y Z μ) (hθ : IsOrd θ)
@@ -76,7 +76,7 @@ theorem lemma2_19 (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsWHomog κ Y 
   sorry
 
 /-- The remark after Theorem 2.20: in a `<κ`-generic extension the tree `T` remains weakly
-homogeneous via `μ*`. -/
+homogeneous via `μ*`. (`text:via-star`) -/
 theorem IsWHVia.star (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsWHVia κ Y Z T μ) :
     IsWHVia (G.chkEmb κ) (G.chkEmb Y) (G.chkEmb Z) (G.chkEmb T)
       (sysStar (G.chkEmb Z) (G.chkEmb μ)) := by
@@ -85,23 +85,23 @@ theorem IsWHVia.star (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsWHVia κ 
 end Generic
 
 /-- For a homogeneity system `μ` for `T`, the trees `T` and `ms(μ, θ)` are `κ`-absolute
-complements. -/
+complements. (`text:homogeneous-complement`) -/
 theorem IsHomogFor.absCompl (hκ : IsCard κ) (h : IsHomogFor κ Y Z T μ) (hθ : IsOrd θ)
     (hZ : ¬ θ ≼ᶜ Z) (hω : omega ⊆ θ) : AbsCompl κ Y Z (msB Y Z μ θ) T (ms Y Z μ θ) := by
   sorry
 
-/-- **Theorem 2.20** (Martin, Solovay). If `T` is `κ`-weakly homogeneous via `μ` and `θ > |T|⁺`, then
+/-- **Theorem 2.20** (`thm:2.20`) (Martin, Solovay). If `T` is `κ`-weakly homogeneous via `μ` and `θ > |T|⁺`, then
 `T` and `ms(μ, θ)` are `κ`-absolute complements. -/
 theorem theorem2_20 (hκ : IsCard κ) (h : IsWHVia κ Y Z T μ) (hθ : IsOrd θ) (hZ : ¬ θ ≼ᶜ Z)
     (hω : omega ⊆ θ) : AbsCompl κ Y Z (msB Y Z μ θ) T (wms Y Z μ θ) := by
   sorry
 
-/-- **Corollary 2.21.** Every `κ`-weakly homogeneous set of reals is `κ`-universally Baire. -/
+/-- **Corollary 2.21** (`cor:2.21`). Every `κ`-weakly homogeneous set of reals is `κ`-universally Baire. -/
 theorem corollary2_21 (hκ : IsCard κ) (hω : omega ∈ κ) (h : IsWHomK κ omega A) :
     IsUBk κ omega A := by
   sorry
 
-/-- Every `κ`-homogeneous set of reals is `κ`-weakly homogeneous. -/
+/-- Every `κ`-homogeneous set of reals is `κ`-weakly homogeneous. (`text:homogeneous-weakly`) -/
 theorem IsHomK.isWHomK (h : IsHomK κ Y A) : IsWHomK κ Y A := by
   sorry
 

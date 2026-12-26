@@ -49,16 +49,16 @@ section AD
 
 variable {W : Type u} [L.Structure W] [IsZF W]
 
-/-- **Theorem 9.1** (Martin, Woodin). Assume `AD`. If every set of reals is Suslin, then `AD_ℝ`
+/-- **Theorem 9.1** (`thm:9.1`) (Martin, Woodin). Assume `AD`. If every set of reals is Suslin, then `AD_ℝ`
 holds. -/
 theorem theorem9_1 (h : AD W) (hS : ∀ A : W, A ⊆ Rl W → IsSuslin A) : ADR W := by
   sorry
 
-/-- **Theorem 9.2** (Woodin). If `AD_ℝ` holds, then every set of reals is Suslin. -/
+/-- **Theorem 9.2** (`thm:9.2`) (Woodin). If `AD_ℝ` holds, then every set of reals is Suslin. -/
 theorem theorem9_2 (h : ADR W) : ∀ A : W, A ⊆ Rl W → IsSuslin A := by
   sorry
 
-/-- **Lemma 9.4** (Kechris, Solovay). Assume `AD` and dependent choice for the reals, and let `A` be a
+/-- **Lemma 9.4** (`lem:9.4`) (Kechris, Solovay). Assume `AD` and dependent choice for the reals, and let `A` be a
 set of reals. The relation `R(x, y)`: "`y` is not ordinal definable from `A` and `x` in any `L(B, ℝ)`"
 (a) is `Π²₁(A)`, (b) is total, and (c) has no uniformization that is ordinal definable from `A` and a
 real in some `L(B, ℝ)`. -/
@@ -73,19 +73,19 @@ end AD
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V}
 
-/-- The derived model satisfies `AD_ℝ` if and only if all its sets of reals are in `Hom*`. -/
+/-- The derived model satisfies `AD_ℝ` if and only if all its sets of reals are in `Hom*`. (`text:adr-iff`) -/
 theorem adr_derivedM_iff (hl : IsLimWoodin l) (G : Generic (levyCol l)) : ADR (DerivedM G) ↔
     ∀ A : DerivedM G, A ⊆ Rl (DerivedM G) → (A : G.Ext) ∈ Homstar G := by
   sorry
 
-/-- **Corollary 9.5.** In a derived model `L(ℝ*, Hom*)` every set of reals is in `Hom*` if and only if
+/-- **Corollary 9.5** (`cor:9.5`). In a derived model `L(ℝ*, Hom*)` every set of reals is in `Hom*` if and only if
 for every `A ∈ Hom*`, every `Σ²₁(A)` set of reals is in `Hom*`. -/
 theorem corollary9_5 (hl : IsLimWoodin l) (G : Generic (levyCol l)) :
     (∀ A : DerivedM G, A ⊆ Rl (DerivedM G) → (A : G.Ext) ∈ Homstar G) ↔
       ∀ A U : DerivedM G, (A : G.Ext) ∈ Homstar G → IsSigma21 A U → (U : G.Ext) ∈ Homstar G := by
   sorry
 
-/-- **Theorem 9.3** (Woodin). Let `l` be a limit of Woodin cardinals and of `<l`-strong cardinals. In a
+/-- **Theorem 9.3** (`thm:9.3`) (Woodin). Let `l` be a limit of Woodin cardinals and of `<l`-strong cardinals. In a
 derived model `L(ℝ*, Hom*)` at `l` every set of reals is in `Hom*`, so `L(ℝ*, Hom*)` satisfies
 `AD_ℝ`. -/
 theorem theorem9_3 (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ)
@@ -94,7 +94,7 @@ theorem theorem9_3 (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α �
   sorry
 
 /-- The consistency consequence of Theorem 9.3: a countable model of ZFC with a limit of Woodin
-cardinals and of `<l`-strong cardinals gives a model of `ZF + AD_ℝ`. -/
+cardinals and of `<l`-strong cardinals gives a model of `ZF + AD_ℝ`. (`text:consistency-adr`) -/
 theorem exists_model_adr (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ) :
     ∃ (W : Type u) (_ : L.Structure W) (_ : IsZF W), ADR W := by
   sorry

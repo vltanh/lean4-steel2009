@@ -61,7 +61,7 @@ end Defs
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {N X l b : V}
 
-/-- **Lemma 7.5.** Let `N` be a countable transitive model of ZFC, `l` a strong limit cardinal of `N`,
+/-- **Lemma 7.5** (`lem:7.5`). Let `N` be a countable transitive model of ZFC, `l` a strong limit cardinal of `N`,
 and `X` a countable set that is closed under pairs. Then `X = HC*_g` for some `N`-generic `g` on
 `Col(ω, <l)` if and only if every `y ∈ X` belongs to `N[h]` for some `h ∈ X` that is generic over `N`
 for a poset in `V_l^N`, with `V_l ∩ N[h] ⊆ X`, and every nonempty `y ∈ X` is the range of some
@@ -81,7 +81,7 @@ theorem lemma7_5 (hN : IsTrans N) (hNc : N ≼ᶜ omega) (hZ : IsZFC (setSub N))
         app f n = z := by
   sorry
 
-/-- **Sublemma 7.7.** Let `l` be a limit of Woodin cardinals and `b ∈ ℚ_{<l}`. There are stationarily
+/-- **Sublemma 7.7** (`lem:7.7`). Let `l` be a limit of Woodin cardinals and `b ∈ ℚ_{<l}`. There are stationarily
 many countable `X ⊆ V_l` with `X ∩ ⋃b ∈ b` that capture every maximal antichain `A ∈ X` of `ℚ_{<δ}`,
 for every successor Woodin cardinal `δ ∈ X` with `⋃b ∈ V_δ`. -/
 theorem sublemma7_7 (hl : IsLimWoodin l) (hb : b ∈ condQ l) :
