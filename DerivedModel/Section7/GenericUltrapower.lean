@@ -62,7 +62,7 @@ end Defs
 variable {V : Type u} [L.Structure V] [IsZFC V] {N X l b : V}
 
 /-- **Lemma 7.5** (`lem:7.5`). Let `N` be a countable transitive model of ZFC, `l` a strong limit cardinal of `N`,
-and `X` a countable set that is closed under pairs. Then `X = HC*_g` for some `N`-generic `g` on
+and `X ⊆ V_l` a countable set that is closed under pairs. Then `X = HC*_g` for some `N`-generic `g` on
 `Col(ω, <l)` if and only if every `y ∈ X` belongs to `N[h]` for some `h ∈ X` that is generic over `N`
 for a poset in `V_l^N`, with `V_l ∩ N[h] ⊆ X`, and every nonempty `y ∈ X` is the range of some
 `f : ω → y` in `X`.
@@ -70,13 +70,16 @@ for a poset in `V_l^N`, with `V_l ∩ N[h] ⊆ X`, and every nonempty `y ∈ X` 
 The paper leaves two conditions implicit: `l` is uncountable in `N` (`Col(ω, <ω)` adds reals, and the
 posets in `V_ω` do not), and `X` is nonempty, here in the form `∅ ∈ X`.
 
-The paper does not assume that `X` is closed under pairs. The implication from (2) to (1) fails without
-this hypothesis: the union of `HC*_g` and `HC*_h` satisfies (2), also when no generic extension of `N`
-contains both `g ↾ α` and `h ↾ α`. -/
+The paper does not assume that `X` is closed under pairs, nor that `X ⊆ V_l`. Both follow from (1), and
+the implication from (2) to (1) fails without either of them:
+* the union of `HC*_g` and `HC*_h` satisfies (2), also when no generic extension of `N` contains both
+  `g ↾ α` and `h ↾ α`;
+* the set of all `y` that are empty or have a counting in the union of the `N[g ↾ α]` satisfies (2) and
+  contains `{l}`. -/
 theorem lemma7_5 (hN : IsTrans N) (hNc : N ≼ᶜ omega) (hZ : IsZFC (setSub N)) (hl : l ∈ N)
     (hlc : IsCard (V := setSub N) ⟨l, hl⟩) (hls : ∀ α : setSub N, (α : V) ∈ l →
-      ∃ β : setSub N, (β : V) ∈ l ∧ power α ≼ᶜ β) (hω : omega ∈ l) (hX : X ≼ᶜ omega) (h0 : ∅ ∈ X)
-    (hp : ∀ x y, x ∈ X → y ∈ X → upair x y ∈ X) :
+      ∃ β : setSub N, (β : V) ∈ l ∧ power α ≼ᶜ β) (hω : omega ∈ l) (hX : X ≼ᶜ omega) (hXl : X ⊆ Vs l)
+    (h0 : ∅ ∈ X) (hp : ∀ x y, x ∈ X → y ∈ X → upair x y ∈ X) :
     (∃ g, IsGenOver N (colP l) (colR l) g ∧ IsHCstar N l g X) ↔
       (∀ y, y ∈ X → ∃ P R h, h ∈ X ∧ P ∈ N ∩ Vs l ∧ R ∈ N ∩ Vs l ∧ IsPoset P R ∧
         IsGenOver N P R h ∧ y ∈ NExt N h ∧ NExt N h ∩ Vs l ⊆ X) ∧
