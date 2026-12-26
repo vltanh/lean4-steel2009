@@ -3,6 +3,7 @@ module
 public import DerivedModel.Section2.Defs
 public import DerivedModel.Section8.Defs
 public import DerivedModel.Section8.MeasuresOrder
+public import DerivedModel.Section8.PartitionFlip
 
 /-!
 # Measures under `AD`
@@ -53,7 +54,10 @@ partition cardinal is ordinal definable. It sends each measure on `κ^{<ω}` to 
 concentrates on `β^{<ω}` for some `β < Θ`, and one `β` serves for all measures in a set `Y` of size less
 than `Θ`: this is the bound that the proof of Lemma 8.8 uses. The function preserves the dimension. If `μ`
 projects to `ν`, then `F(μ)` projects to `F(ν)`, which is the direction of clause (b) that the paper
-proves. A tower `⟨μ_n⟩` is countably complete if and only if `⟨F(μ_n)⟩` is not. -/
+proves. A tower `⟨μ_n⟩` is countably complete if and only if `⟨F(μ_n)⟩` is not.
+
+The function is `flF κ l θ` for a partition cardinal `l` with `κ < l < Θ`. The partition relation is used
+for the exponents below `l`. -/
 theorem lemma8_7_bounded (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ) (hκ : κ ∈ θ) :
     ∃ F, IsOD ∅ F ∧ IsFunc F (meas₁ κ) (meas₁ θ) ∧
       (∀ Y, Y ⊆ meas₁ κ → SizeLt Y θ → ∃ β, β ∈ θ ∧ ∀ μ, μ ∈ Y → FinSeq β ∈ app F μ) ∧
@@ -61,7 +65,19 @@ theorem lemma8_7_bounded (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta 
       (∀ μ ν, μ ∈ meas₁ κ → ν ∈ meas₁ κ → Projects κ μ ν → Projects θ (app F μ) (app F ν)) ∧
       ∀ t, IsFunc t omega (meas₁ κ) → IsTower κ omega t →
         (CtblComplete t ↔ ¬ CtblComplete (lam omega fun n => app F (app t n))) := by
-  sorry
+  obtain ⟨l, hl, hκl, hpc, -⟩ := h.exists_isPC hθ hκ
+  have hF := AD.flipHyp h hdc hθ hκ hl hpc hκl
+  refine ⟨flF κ l θ, IsOD.op₃ (F := fun _ => flF) (by prove_up) (.ord (hθ.isOrd.mem hκ))
+    (.ord (hθ.isOrd.mem hl)) (.ord hθ.isOrd), (isFn_lam _).isFunc fun μ hμ => ?_, fun Y hY hYs => ?_,
+    fun μ n hμ => ?_, fun μ ν hμ hν hp => ?_, fun t ht ht' => ?_⟩
+  · change app (flF κ l θ) μ ∈ meas₁ θ
+    rw [app_flF hμ]; exact mem_meas₁.2 (hF.isMeas₁_flM (mem_meas₁.1 hμ))
+  · obtain ⟨β, hβ, h1⟩ := AD.exists_flM_bound h hdc hθ hκ hl hpc hκl hY hYs
+    exact ⟨β, hβ, fun μ hμ => by rw [app_flF (hY μ hμ)]; exact h1 μ hμ⟩
+  · rw [app_flF hμ]; exact hF.isDim_flM_iff (mem_meas₁.1 hμ)
+  · rw [app_flF hμ, app_flF hν]
+    exact hF.projects_flM (mem_meas₁.1 hμ) (mem_meas₁.1 hν) hp
+  · rw [lam_congr fun n hn => app_flF (ht.app_mem hn)]; exact hF.ctblComplete_iff ht'
 
 /-- **Lemma 8.7** (`lem:8.7`) (Steel, after Martin). Assume `AD` and dependent choice for the reals. For every
 `κ < Θ` there is an ordinal definable function `F` that sends each measure `μ` on `κ^{<ω}` to a measure on
