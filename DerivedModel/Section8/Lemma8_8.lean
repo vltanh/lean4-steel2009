@@ -15,7 +15,8 @@ Lemma 8.8 and Remark 8.4 of J. R. Steel, *The derived model theorem*.
 * `starF k κ Y π μ` is `π*(μ) = ⋃ {π(h) : h ∈ h^k_Y, h ⊆ μ}`. The function `π` is good if `π*` maps
   `H^k_Y` to `H^n_Z`. The map `π*` is then continuous, because each value of `π*(μ)` is a value of some
   `π(h)`.
-* The language `L*` is given by the real formulas `RF n`.
+* The language `L*` is given by the real formulas `RF n`. The recursive relations, for which `L*` has
+  symbols, are definable with quantifiers over the reals.
 -/
 
 @[expose] public section
@@ -86,7 +87,10 @@ theorem remark8_4 (hW : ADPlus W) {θ A : W} (hθ : IsTheta θ) (hA : A ⊆ Rl W
   sorry
 
 /-- The consequence of Remark 8.4: under `AD⁺` and `V = L(P(ℝ))`, a set `A` of reals is ordinal
-definable if and only if it is ordinal definable in `L(B, ℝ)` for some set `B` of reals. (`rem:8.4-od`) -/
+definable if and only if it is ordinal definable in `L(B, ℝ)` for some set `B` of reals. (`rem:8.4-od`)
+
+The paper does not mention the condition `V = L(P(ℝ))`: Remark 8.4 is about the definability in
+`L(P(ℝ))`, and a larger model may define more sets of reals. -/
 theorem remark8_4_od (hW : ADPlus W) (hL : ∀ x : W, InL (power (Rl W)) x) {A : W}
     (hA : A ⊆ Rl W) : IsOD ∅ A ↔ ∃ B, B ⊆ Rl W ∧ ODIn B ∅ A := by
   sorry

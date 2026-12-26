@@ -67,6 +67,9 @@ and `X` a countable set that is closed under pairs. Then `X = HC*_g` for some `N
 for a poset in `V_l^N`, with `V_l ∩ N[h] ⊆ X`, and every nonempty `y ∈ X` is the range of some
 `f : ω → y` in `X`.
 
+The paper leaves two conditions implicit: `l` is uncountable in `N` (`Col(ω, <ω)` adds reals, and the
+posets in `V_ω` do not), and `X` is nonempty, here in the form `∅ ∈ X`.
+
 The paper does not assume that `X` is closed under pairs. The implication from (2) to (1) fails without
 this hypothesis: the union of `HC*_g` and `HC*_h` satisfies (2), also when no generic extension of `N`
 contains both `g ↾ α` and `h ↾ α`. -/

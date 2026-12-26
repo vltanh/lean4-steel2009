@@ -38,6 +38,11 @@ theorem mem_Homstar_iff_exists_isStar (hl : IsLimWoodin l) (B : G.Ext) : B ∈ H
       A ∈ HomLt (K.chkEmb l) omega ∧ IsStar h A B := by
   sorry
 
+/-- The set `Hom*` is closed under complements in `ℝ*`. (`text:homstar-compl`) -/
+theorem compl_mem_Homstar (hl : IsLimWoodin l) {A : G.Ext} (hA : A ∈ Homstar G) :
+    Rstar G \ A ∈ Homstar G := by
+  sorry
+
 /-- The hereditarily countable sets of `V[G ↾ α]`, `α < l`, are those of the derived model that
 belong to `V[G ↾ α]`. -/
 theorem exists_hc_derivedM (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) (x : HC K.Ext) :
@@ -83,12 +88,19 @@ theorem corollary7_8 (hl : IsLimWoodin l) (G : Generic (levyCol l)) {A : Derived
     ∃ B : DerivedM G, (B : G.Ext) ∈ Homstar G ∧ HCSat ![A, B] φ ![] := by
   sorry
 
-/-- **`AD⁺` from Suslin sets in a larger model** (`fn:7`). Let `W ⊆ N` be models of ZF with the same reals, `N`
-a model of AD and dependent choice for the reals. If every set of reals of `W` is Suslin in `N`, then
-`W` satisfies `AD⁺`. -/
+/-- **`AD⁺` from Suslin sets in a larger model** (`text:adplus-suslin`). Let `W ⊆ N` be models of ZF with the same
+reals, `N` a model of AD. If every set of reals of `W` is Suslin in `N`, then `W` satisfies `AD⁺`. The
+two models need not have the same ordinals. -/
 theorem adPlus_of_suslin {W N : Type u} [L.Structure W] [L.Structure N] [IsZF W] [IsZF N]
     (e : EndEmb W N) (hR : e (Rl W) = Rl N) (hN : AD N)
-    (hdc : DCon (Rl N)) (h : ∀ A : W, A ⊆ Rl W → IsSuslin (e A)) : ADPlus W := by
+    (h : ∀ A : W, A ⊆ Rl W → IsSuslin (e A)) : ADPlus W := by
+  sorry
+
+omit [Countable V] in
+/-- **Footnote 7** (`fn:7`). Let `M ⊆ V` be a model of ZF with the reals of `V`, and let `l` be a limit of Woodin
+cardinals of `V`. If every set of reals of `M` is in `Hom_{<l}`, then `M` satisfies `AD⁺`. -/
+theorem footnote7 {M : Type u} [L.Structure M] [IsZF M] (hl : IsLimWoodin l) (e : EndEmb M V)
+    (hR : e (Rl M) = Rl V) (h : ∀ A : M, A ⊆ Rl M → e A ∈ HomLt l omega) : ADPlus M := by
   sorry
 
 end DerivedModel

@@ -54,6 +54,12 @@ theorem lemma8_3 (h : AD W) (hdc : DCon (Rl W)) : ScaleProperty (∅ : W) ↔
       proj T κ ⊆ U ∧ A ⊆ Rl W ∧ ODIn A ∅ T := by
   sorry
 
+/-- The collection of the sets of reals that are ordinal definable in some `L(B, ℝ)` is `Σ²₁`.
+(`text:od-sigma21`) -/
+theorem sigma21Coll_odIn (h : AD W) (hdc : DCon (Rl W)) :
+    Sigma21Coll (∅ : W) fun A => A ⊆ Rl W ∧ ∃ B, B ⊆ Rl W ∧ ODIn B ∅ A := by
+  sorry
+
 /-- The tree `T` on `ω × κ` is homogeneous: it is `ω₁`-homogeneous. -/
 def IsHomogeneousTree (κ T : W) : Prop := ∃ μ, IsHomogFor omega omega κ T μ
 
@@ -71,14 +77,16 @@ theorem theorem8_6 (h : AD W) (hdc : DCon (Rl W)) {θ μ : W} (hθ : IsTheta θ)
   sorry
 
 /-- **Lemma 8.7** (`lem:8.7`) (Steel, after Martin). Assume `AD` and dependent choice for the reals. For every
-`κ < Θ` there are a `β < Θ` and an ordinal definable function `F` from the measures on `κ^{<ω}` to the
-measures on `β^{<ω}` that preserves the dimension and the projections, in both directions, and such
-that a tower `⟨μ_n⟩` is well-founded if and only if `⟨F(μ_n)⟩` is ill-founded. -/
+`κ < Θ` there is an ordinal definable function `F` that sends each measure `μ` on `κ^{<ω}` to a measure on
+`β^{<ω}` for some `β < Θ` that depends on `μ`, given as a measure on `Θ^{<ω}` that concentrates on
+`β^{<ω}`. The function preserves the dimension and the projections, in both directions, and a tower
+`⟨μ_n⟩` is countably complete if and only if `⟨F(μ_n)⟩` is not. -/
 theorem lemma8_7 (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ) (hκ : κ ∈ θ) :
-    ∃ F β, β ∈ θ ∧ IsOD ∅ F ∧ IsFunc F (meas₁ κ) (meas₁ β) ∧
-      (∀ μ n, μ ∈ meas₁ κ → (IsDim κ μ n ↔ IsDim β (app F μ) n)) ∧
+    ∃ F, IsOD ∅ F ∧ IsFunc F (meas₁ κ) (meas₁ θ) ∧
+      (∀ μ, μ ∈ meas₁ κ → ∃ β, β ∈ θ ∧ FinSeq β ∈ app F μ) ∧
+      (∀ μ n, μ ∈ meas₁ κ → (IsDim κ μ n ↔ IsDim θ (app F μ) n)) ∧
       (∀ μ ν, μ ∈ meas₁ κ → ν ∈ meas₁ κ →
-        (Projects κ μ ν ↔ Projects β (app F μ) (app F ν))) ∧
+        (Projects κ μ ν ↔ Projects θ (app F μ) (app F ν))) ∧
       ∀ t, IsFunc t omega (meas₁ κ) → IsTower κ omega t →
         (CtblComplete t ↔ ¬ CtblComplete (lam omega fun n => app F (app t n))) := by
   sorry

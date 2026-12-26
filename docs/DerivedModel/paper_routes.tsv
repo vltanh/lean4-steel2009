@@ -95,6 +95,8 @@ rem:6.6	remark	0
 # Section 7
 text:hom-star-sets	text	0	
 text:theory-independent	text	0	
+text:homstar-compl	text	0	
+text:adplus-suslin	text	0	
 fn:7	text	0	
 lem:7.3	lemma	1	thm:3.6
 thm:7.1	theorem	1	lem:7.4,lem:7.3,thm:2.7,thm:5.3,cor:3.4
@@ -111,6 +113,7 @@ thm:8.1	theorem	0
 lem:8.2	lemma	1	lem:8.3,thm:8.5,thm:8.6,lem:8.8
 text:derived-scale	text	1	lem:8.2,cor:7.8,thm:7.1
 lem:8.3	lemma	1	
+text:od-sigma21	text	0	
 rem:8.4	remark	0	
 rem:8.4-od	text	1	rem:8.4
 thm:8.5	theorem	0	
@@ -120,8 +123,11 @@ lem:8.8	lemma	1	lem:8.7
 # Section 9
 thm:9.1	theorem	0	
 thm:9.2	theorem	0	
+text:adr-suslin	text	1	thm:9.1,thm:9.2
 lem:9.4	lemma	1	
+text:no-od-scale	text	1	lem:9.4
 text:adr-iff	text	1	thm:9.1,thm:9.2,thm:7.1
-cor:9.5	corollary	1	lem:9.4,thm:7.1
+text:homstar-initial	text	0	
+cor:9.5	corollary	1	lem:9.4,thm:7.1,text:homstar-initial
 thm:9.3	theorem	1	cor:9.5,thm:9.1,lem:8.2,cor:7.8,thm:4.5,lem:7.4,lem:7.3
 text:consistency-adr	text	1	thm:9.3
