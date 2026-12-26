@@ -4,6 +4,7 @@ public import DerivedModel.Basic.CollapseOmega
 public import DerivedModel.Section2.Closure
 public import DerivedModel.Section3.Defs
 public import DerivedModel.Section5.Defs
+public import DerivedModel.Section6.Correctness
 public import DerivedModel.Section7.Defs
 
 /-!
@@ -51,7 +52,19 @@ theorem theorem6_1 (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) {ℙ : Forcin
     (φ : (LP 2).BoundedFormula Empty 0) :
     (∃ B, B ∈ HomLt l omega ∧ HCSat ![A, B] φ ![]) ↔
       ∃ B, B ∈ HomLt (G.chkEmb l) omega ∧ HCSat ![A', B] φ ![] := by
-  sorry
+  refine ⟨sigHom_ext hl hA hℙ G hA' φ, fun h => ?_⟩
+  -- replace the poset by a copy whose conditions are ordinals
+  obtain ⟨α, hα, h1⟩ := hℙ
+  obtain ⟨ℙ', G', e, hP, -, he⟩ := exists_small_copy h1 G
+  obtain ⟨δ, hδl, hαδ, -, hδ⟩ := hl.exists_above hα hα
+  have hlim : IsLim δ := hδ.1.1.1
+  have hℙ' : SizeLt ℙ'.P l := ⟨α, hα, leC_of_subset hP⟩
+  refine sigHom_of_ext hl hδ hδl (isTrans_mem_Vs hlim hP (ord_mem_Vs hlim hαδ)) hℙ' G'
+    (hA'.of_equiv e he) φ ?_
+  obtain ⟨B, hB, h2⟩ := h
+  refine ⟨e.symm B, (mem_HomLt_equiv e).1 ?_, (hcSat_equiv e).2 ?_⟩
+  · rwa [e.apply_symm_apply, he]
+  · rwa [e.apply_symm_apply, e.apply_symm_apply]
 
 /-- **Remark 6.2** (`rem:6.2`). Let `l` be a limit of Woodin cardinals and let `κ < l` have at least two
 elements. In every generic extension by `Col(ω, κ)` the statement "every real is
