@@ -9,6 +9,9 @@ public import DerivedModel.Section5.TreeProductionHulls
   function on the finite sequences of elements of `M`.
 * `Sub.elemSub`: the trace on `M` of an elementary submodel of the universe is an elementary submodel
   of `M` (`ElemSub`).
+* `incH φ a κ M σ`: the set of the countable `x ⊆ M` for which `σ''x` is not generically correct.
+  `exists_clubCorrect_of_not_isStat`: if it is not stationary, then there are club many countable
+  `X ⊆ M` such that `σ''X` is generically correct.
 * `exists_clubCorrect_of_hull`: if the traces on `M` of the countable elementary submodels with a given
   parameter are generically correct, then there are club many countable `X ⊆ M` such that `σ''X` is
   generically correct.
@@ -158,6 +161,46 @@ section Stat
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {n : ℕ} {κ M σ a : V}
   {φ : L.BoundedFormula Empty 2}
 
+/-- The set of the countable `x ⊆ M` with `κ ∈ x` for which `σ''x` is not generically correct. -/
+noncomputable def incH {V : Type u} [L.Structure V] [IsZF V] (φ : L.BoundedFormula Empty 2)
+    (a κ M σ : V) : V :=
+  sep (power M) fun x => x ≼ᶜ omega ∧ κ ∈ x ∧ ¬ Correct φ a κ (repl x (app σ))
+
+@[defnu] theorem UT.incH (φ : L.BoundedFormula Empty 2) {m : ℕ}
+    {f₁ f₂ f₃ f₄ : ∀ A : ZModel.{u}, (Fin m → A) → A} (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃)
+    (h₄ : UT f₄) : UT fun A c => incH φ (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) := by
+  unfold DerivedModel.incH; prove_up
+
+omit [Countable V] in
+theorem dp_incH : DP fun c : Fin 1 → V => κ ∈ c 0 ∧ ¬ Correct φ a κ (repl (c 0) (app σ)) :=
+  ((show UP fun (A : ZModel.{u}) (c : Fin 4 → A) => c 1 ∈ c 0 ∧
+    ¬ Correct φ (c 2) (c 1) (repl (c 0) (app (c 3))) by prove_up).dp ⟨V⟩).subst
+      (t := fun i c => (![c 0, κ, a, σ] : Fin 4 → V) i) fun i => by
+        fin_cases i
+        exacts [.var 0, .const κ, .const a, .const σ]
+
+omit [Countable V] in
+theorem mem_incH {x : V} : x ∈ incH φ a κ M σ ↔
+    x ⊆ M ∧ x ≼ᶜ omega ∧ κ ∈ x ∧ ¬ Correct φ a κ (repl x (app σ)) := by
+  have hP' : DP fun c : Fin 1 → V => c 0 ≼ᶜ omega ∧ κ ∈ c 0 ∧ ¬ Correct φ a κ (repl (c 0) (app σ)) := by
+    have hP'' : ∀ {m : ℕ} {f : (Fin m → V) → V}, DT f →
+        DP fun c => κ ∈ f c ∧ ¬ Correct φ a κ (repl (f c) (app σ)) := fun hf =>
+      DP.comp₁ (P := fun x => κ ∈ x ∧ ¬ Correct φ a κ (repl x (app σ))) dp_incH hf
+    exact .and (by prove_def) (hP'' (.var 0))
+  rw [incH, mem_sep hP', mem_power]
+
+omit [Countable V] in
+/-- If the set of the hulls that are not generically correct is not stationary, then there are club many
+countable `X ⊆ M` for which `σ''X` is generically correct. -/
+theorem exists_clubCorrect_of_not_isStat (h : HullEmb n κ M σ)
+    (hn : ¬ (IsStat (incH φ a κ M σ) ∧ sUnion (incH φ a κ M σ) = M)) :
+    ∃ F, ClubCorrect φ a κ M σ F := by
+  obtain ⟨E, hE, h1⟩ := exists_avoid_countable
+    (fun x => κ ∈ x ∧ ¬ Correct φ a κ (repl x (app σ))) dp_incH hn
+  obtain ⟨F, hF, h2⟩ := exists_fn_finSeq (fun k hk => (h.app_nat hk).1) h.mem hE
+  exact ⟨F, hF, fun X hX hXω hκX _ hcl => by_contra fun h3 =>
+    h1 X hX hXω ⟨hκX, h3⟩ (h2 X hX hκX hcl)⟩
+
 /-- **Clubs of generically correct hulls.** Suppose that, in every elementary extension, the image under
 `σ` of the trace on `M` of a countable elementary submodel is generically correct if the submodel
 contains `κ`, `M`, `σ` and the parameter `q`. Then there are club many countable `X ⊆ M` for which
@@ -167,41 +210,21 @@ theorem exists_clubCorrect_of_hull (h : HullEmb n κ M σ) (q : V)
       (Y : L.ElementarySubstructure W) (y : W), (∀ z, z ∈ y ↔ z ∈ Y) → y ≼ᶜ omega → e κ ∈ Y → e M ∈ Y →
         e σ ∈ Y → e q ∈ Y → Correct φ (e a) (e κ) (repl (y ∩ e M) (app (e σ)))) :
     ∃ F, ClubCorrect φ a κ M σ F := by
-  -- the hulls that are not generically correct
-  let P : V → Prop := fun X => κ ∈ X ∧ ¬ Correct φ a κ (repl X (app σ))
-  have hP : DP fun c : Fin 1 → V => P (c 0) :=
-    ((show UP fun (A : ZModel.{u}) (c : Fin 4 → A) => c 1 ∈ c 0 ∧
-      ¬ Correct φ (c 2) (c 1) (repl (c 0) (app (c 3))) by prove_up).dp ⟨V⟩).subst
-        (t := fun i c => (![c 0, κ, a, σ] : Fin 4 → V) i) fun i => by
-          fin_cases i
-          exacts [.var 0, .const κ, .const a, .const σ]
-  suffices hn : ¬ (IsStat (sep (power M) fun x => x ≼ᶜ omega ∧ P x) ∧
-      sUnion (sep (power M) fun x => x ≼ᶜ omega ∧ P x) = M) by
-    obtain ⟨E, hE, h1⟩ := exists_avoid_countable P hP hn
-    obtain ⟨F, hF, h2⟩ := exists_fn_finSeq (fun k hk => (h.app_nat hk).1) h.mem hE
-    exact ⟨F, hF, fun X hX hXω hκX _ hcl => by_contra fun h3 =>
-      h1 X hX hXω ⟨hκX, h3⟩ (h2 X hX hκX hcl)⟩
+  refine exists_clubCorrect_of_not_isStat h ?_
   rintro ⟨hst, hU⟩
-  have hP' : DP fun c : Fin 1 → V => c 0 ≼ᶜ omega ∧ P (c 0) := by
-    have hP'' : ∀ {m : ℕ} {f : (Fin m → V) → V}, DT f → DP fun c => P (f c) := fun hf =>
-      DP.comp₁ hP hf
-    prove_def
-  have hS : ∀ x, x ∈ sep (power M) (fun x => x ≼ᶜ omega ∧ P x) ↔
-      x ⊆ M ∧ x ≼ᶜ omega ∧ κ ∈ x ∧ ¬ Correct φ a κ (repl x (app σ)) := fun x => by
-    rw [mem_sep hP', mem_power]
-  generalize hSS : sep (power M) (fun x => x ≼ᶜ omega ∧ P x) = S at hst hU hS
   obtain ⟨W, _, _, _, e, Y, y, hy, hyω, hyS, ht⟩ := exists_elementary_of_isStat hst
-    (fun x hx => ((hS x).1 hx).2.1) (opair κ (opair M (opair σ q)))
+    (fun x hx => (mem_incH.1 hx).2.1) (opair κ (opair M (opair σ q)))
   have hop : ∀ x z : V, e (opair x z) = opair (e x) (e z) := fun x z =>
     (UP.map_iff (P := fun _ c => c 0 = opair (c 1) (c 2)) (by prove_up) e ![opair x z, x, z]).2 rfl
   simp only [hop] at ht
   obtain ⟨hκY, ht⟩ := Sub.of_opair_mem ht
   obtain ⟨hMY, ht⟩ := Sub.of_opair_mem ht
   obtain ⟨hσY, hqY⟩ := Sub.of_opair_mem ht
-  rw [hU] at hyS
-  exact ((UP.map_iff (P := fun _ c => ∀ x, x ∈ c 0 → ¬ Correct φ (c 1) (c 2) (repl x (app (c 3))))
-    (by prove_up) e ![S, a, κ, σ]).2 fun x hx => ((hS x).1 hx).2.2.2) _ hyS
-      (H W e Y y hy hyω hκY hMY hσY hqY)
+  have hE : e (incH φ a κ M σ) = incH φ (e a) (e κ) (e M) (e σ) :=
+    (UP.map_iff (P := fun _ c => c 0 = incH φ (c 1) (c 2) (c 3) (c 4)) (by prove_up) e
+      ![incH φ a κ M σ, a, κ, M, σ]).2 rfl
+  rw [hU, hE] at hyS
+  exact (mem_incH.1 hyS).2.2.2 (H W e Y y hy hyω hκY hMY hσY hqY)
 
 end Stat
 
