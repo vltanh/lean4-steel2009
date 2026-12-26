@@ -11,8 +11,6 @@ The case of Remark 8.4 in which all sets of reals are Suslin and `Θ` is singula
 counterexample `V` and a model `N` of ZFC such that `V` is a derived model of `N`.
 
 * `RflCtr φ V`: the model `V` is a counterexample for the `Σ₁` formula `φ`.
-* `exists_minimal_rflCtr`: a counterexample such that no hereditarily countable set `P` gives a
-  counterexample `L(P)`.
 * `IsLimLimWoodin l`: `l` is a limit of limits of Woodin cardinals.
 * `HomModel V`: a model `N` of ZFC with a limit `l` of limits of Woodin cardinals and a generic filter `H` on
   `Col(ω, <l)`, such that the elements of `ℝ*` are the reals of `V` and each set of reals of `V` is in `Hom*`.
@@ -43,14 +41,6 @@ structure RflCtr (φ : L.BoundedFormula Empty 2) (V : Type u) [L.Structure V] [I
   inL : ∀ x : V, InL (power (Rl V)) x
   sus : ∀ E : V, E ⊆ Rl V → IsSuslin E
   ctr : ∃ A : V, A ⊆ Rl V ∧ φ.Realize Empty.elim ![A, power (Rl V)] ∧ ∀ θ, IsTheta θ → ¬ Rfl8 θ A φ
-
-/-- **A minimal counterexample.** If there is a countable counterexample, then there is one, `W`, such that for no
-hereditarily countable set `P` of `W` the class `L(P)` is a counterexample. One takes `P` such that `ω₁` of `L(P)` is
-least. -/
-theorem exists_minimal_rflCtr {φ : L.BoundedFormula Empty 2} {V : Type u} [L.Structure V] [IsZF V] [Countable V]
-    (h : RflCtr φ V) : ∃ (W : Type u) (_ : L.Structure W) (_ : IsZF W) (_ : Countable W),
-      RflCtr φ W ∧ ∀ P : W, IsHC P → ¬ RflCtr φ (classSub (InL P)) := by
-  sorry
 
 /-! ### The model with Woodin cardinals -/
 

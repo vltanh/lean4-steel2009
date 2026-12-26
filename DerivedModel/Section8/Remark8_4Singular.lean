@@ -1,10 +1,13 @@
 module
 
+public import DerivedModel.Section8.Remark8_4SMinimal
 public import DerivedModel.Section8.Remark8_4SReduction
 
 /-!
 # Reflection of `Σ₁` statements if all sets of reals are Suslin
 
+* `not_rflCtr_of_countable`, `not_rflCtr`: there is no counterexample `RflCtr`. In a countable one `Hom_{<l}` belongs to
+  `HC` of `V`, so a minimal counterexample is impossible.
 * `rfl8_of_forall_isSuslin_of_inL`: the reflection theorem of Woodin for models of `AD⁺` and `V = L(P(ℝ))` in which
   every set of reals is Suslin.
 
@@ -30,6 +33,27 @@ open FirstOrder FirstOrder.Language SetModel
 namespace DerivedModel
 
 universe u
+
+section Reduction
+
+variable {V : Type u} [L.Structure V] [IsZF V] [Countable V] {φ : L.BoundedFormula Empty 2}
+
+/-- **There is no countable counterexample.** -/
+theorem not_rflCtr_of_countable (hφ : IsSigma1 φ) : ¬ RflCtr φ V := fun h0 => by
+  obtain ⟨W, _, _, _, h, hmin⟩ := exists_minimal_rflCtr_of h0
+  obtain ⟨θ, f, hθ, hf, hfu⟩ := h.exists_unbounded hφ
+  obtain ⟨M₀⟩ := exists_homModel h.adPlus h.inL h.sus hθ hf hfu
+  obtain ⟨A, hA, h1, h2⟩ := h.ctr
+  obtain ⟨M, Y, T, hT⟩ := M₀.exists_star hA
+  obtain ⟨P, hP, ⟨e⟩⟩ := M.exists_isHC_homLt
+  exact hmin P hP ((M.rflCtr_inL_homLt hφ h hA h1 h2 hT).of_equiv e)
+
+/-- **There is no counterexample.** A counterexample has a countable elementary submodel, which is a counterexample. -/
+theorem not_rflCtr {W : Type u} [L.Structure W] [IsZF W] (hφ : IsSigma1 φ) : ¬ RflCtr φ W := fun h => by
+  obtain ⟨M, hM, -⟩ := exists_countable_sub (s := (∅ : Set W)) (by simp)
+  exact not_rflCtr_of_countable (V := M) hφ (((UP.rflCtr.{u} φ).map_iff M.subtype ![]).1 h)
+
+end Reduction
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 

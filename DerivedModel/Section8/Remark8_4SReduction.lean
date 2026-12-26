@@ -4,16 +4,16 @@ public import DerivedModel.Section8.Remark8_4SLevels
 public import DerivedModel.Section8.Remark8_4SSealing
 
 /-!
-# There is no counterexample to the reflection theorem
+# A counterexample to the reflection theorem gives a smaller one
 
 * `rfl8_of_forall_bounded`: the reflection theorem for a model of `V = L(P(ℝ))` in which every function from the reals
   to `Θ` is bounded.
 * `RflCtr.exists_unbounded`: so in a counterexample some function from the reals to `Θ` is unbounded.
 * `HomModel.sealedLt`: if `V` is a counterexample, then `Hom_{<l}` is sealed in the model of a `HomModel` for `V`.
-* `rflCtr_inL_homLt`: then `L(Hom_{<l})` of this model is a counterexample.
+* `HomModel.rflCtr_inL_homLt`: then `L(Hom_{<l})` of this model is a counterexample.
 * `UP.rflCtr`: one formula says in all models that the model is a counterexample.
-* `not_rflCtr_of_countable`, `not_rflCtr`: there is no counterexample. In a countable one `Hom_{<l}` belongs to `HC` of
-  `V`, so a minimal counterexample is impossible.
+* `HomModel.exists_isHC_homLt`: the set `Hom_{<l}` belongs to `HC` of `V`, so `L(Hom_{<l})` is a class `L(P)` of `V` for
+  a hereditarily countable set `P`.
 
 ## References
 
@@ -122,20 +122,5 @@ theorem HomModel.exists_isHC_homLt (M : HomModel V) :
     obtain ⟨γ, rfl⟩ := M.H.exists_eq_chk_of_isOrd (M.f.isOrd_iff.1 hα)
     exact ⟨γ, rfl⟩) (fun α hα => M.G.exists_eq_chk_of_isOrd hα) hPe
   exact ⟨P, (leC_of_subset (tc_subset hRt (hRt P hP))).trans hR, ⟨F⟩⟩
-
-/-- **There is no countable counterexample.** -/
-theorem not_rflCtr_of_countable (hφ : IsSigma1 φ) : ¬ RflCtr φ V := fun h0 => by
-  obtain ⟨W, _, _, _, h, hmin⟩ := exists_minimal_rflCtr h0
-  obtain ⟨θ, f, hθ, hf, hfu⟩ := h.exists_unbounded hφ
-  obtain ⟨M₀⟩ := exists_homModel h.adPlus h.inL h.sus hθ hf hfu
-  obtain ⟨A, hA, h1, h2⟩ := h.ctr
-  obtain ⟨M, Y, T, hT⟩ := M₀.exists_star hA
-  obtain ⟨P, hP, ⟨e⟩⟩ := M.exists_isHC_homLt
-  exact hmin P hP ((M.rflCtr_inL_homLt hφ h hA h1 h2 hT).of_equiv e)
-
-/-- **There is no counterexample.** A counterexample has a countable elementary submodel, which is a counterexample. -/
-theorem not_rflCtr {W : Type u} [L.Structure W] [IsZF W] (hφ : IsSigma1 φ) : ¬ RflCtr φ W := fun h => by
-  obtain ⟨M, hM, -⟩ := exists_countable_sub (s := (∅ : Set W)) (by simp)
-  exact not_rflCtr_of_countable (V := M) hφ (((UP.rflCtr.{u} φ).map_iff M.subtype ![]).1 h)
 
 end DerivedModel
