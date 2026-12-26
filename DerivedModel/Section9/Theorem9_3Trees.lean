@@ -6,9 +6,11 @@ public import DerivedModel.Section4.StrongPairs
 public import DerivedModel.Section4.WoodinSums
 public import DerivedModel.Section5.Theorem5_3
 public import DerivedModel.Section6.Correctness
+public import DerivedModel.Section6.Homogeneous
 public import DerivedModel.Section7.Theorem7_1Converse
 public import DerivedModel.Section8.Lemma8_2Formulas
 public import DerivedModel.Section9.Defs
+public import SetModel.Reflection.WoodinModelTrees
 
 /-!
 # Complements for trees of `Σ²₁` sets, from strong cardinals
@@ -21,8 +23,9 @@ complemented in `V[g]`, for `g` generic on `Col(ω, 2^(2^κ))` (`SigTree.isAbsCo
 
 * `IsAbsCompl.of_forall_mem`: the amalgamation of the `η`-absolute complements `S_η` of `T`, `η <
   l`.
-* `CtblLevels.absCompl`: trees that complement each other on the reals of a model in which the
-  levels `V_ξ`, `ξ < l`, are countable are `l`-absolute complements.
+* `exists_hom_eq_homLt_colOm`: one `γ < l` such that every condition of `Col(ω, η)` forces
+  `Hom_γ = Hom_{<l}`.
+* `exists_isImg_colOm`: a small extension is contained in an extension by `Col(ω, η)`.
 * `sigHom_iff_ext_real`: Theorem 6.1 with a real parameter.
 * `AbsCompl.of_endEmb`: absolute complements of an inner model that agrees with the universe up to
   `δ`.
@@ -75,49 +78,51 @@ theorem IsAbsCompl.of_forall_mem (hl : IsLim l) (h : ∀ η, η ∈ l → IsAbsC
 
 end Amalgamation
 
-section Levels
+section Collapse
 
-variable {N W U : Type u} [L.Structure N] [L.Structure W] [L.Structure U] [IsZFC N] [IsZF W] [IsZF U]
-  [Countable N] {e : EndEmb N U} {i : EndEmb W U} {l : N}
+variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l η : V}
 
-/-- **Trees that complement each other on the reals of a larger model.** Let the levels of `N` below
-`l` be countable sets of `W`. Trees of `N` with disjoint projections that cover the reals of `W` are
-`l`-absolute complements in `N`: a poset of size less than `l` has generic filters in `W` below any
-condition. -/
-theorem _root_.SetModel.CtblLevels.absCompl (h : CtblLevels e i l) {Y Z T S : N} (hT : IsTreeOn T Y)
-    (hS : IsTreeOn S Z) (hd : ∀ x, x ∈ proj T Y → x ∉ proj S Z)
-    (hc : ∀ z, z ∈ Rl W → i z ∈ proj (e T) (e Y) ∨ i z ∈ proj (e S) (e Z)) : AbsCompl l omega Y Z T S := by
-  have hcov : ∀ {ℚ : ForcingNotion N}, ℚ.P ∈ Vs l → ∀ (G : Generic ℚ) (x : G.Ext), IsFunc x omega omega →
-      x ∈ proj (G.chkEmb T) (G.chkEmb Y) ∨ x ∈ proj (G.chkEmb S) (G.chkEmb Z) := fun {ℚ} hQ G x hx => by
-    by_contra hcon
-    obtain ⟨a, rfl⟩ := G.val_surjective x
-    have hU : UP.{u} fun _ (c : Fin 5 → _) =>
-        IsFunc (c 0) omega omega ∧ ¬ (c 0 ∈ proj (c 1) (c 2) ∨ c 0 ∈ proj (c 3) (c 4)) := by prove_up
-    obtain ⟨q, hq, h1⟩ := hU.exists_forced G ![a, chk T, chk Y, chk S, chk Z] ⟨hx, hcon⟩
-    obtain ⟨k, s, hk, hs⟩ := h.exists_generic hQ (G.mem_P hq)
-    obtain ⟨h2, h3⟩ : IsFunc (k.val a) omega omega ∧
-      ¬ (k.val a ∈ proj (k.chkEmb T) (k.chkEmb Y) ∨ k.val a ∈ proj (k.chkEmb S) (k.chkEmb Z)) := h1 k hk
-    obtain ⟨z, hz, h4⟩ :=
-      h.exists_real_of_inExt hQ hs (hs.emb.mem_Rl_iff.2 (mem_Rl.2 h2)) (hs.inExt_iff.2 ⟨_, rfl⟩)
-    refine h3 ((hc z hz).imp ?_ ?_) <;> rw [← h4, ← hs.emb_chk, ← hs.emb_chk]
-    · exact (hs.emb.mem_proj_iff (k.chkEmb.isTreeOn hT)).1
-    · exact (hs.emb.mem_proj_iff (k.chkEmb.isTreeOn hS)).1
-  refine ⟨hT, hS, fun ℙ ⟨γ, hγ, hℙ⟩ J => ?_⟩
-  obtain ⟨ℙ', J', e', h1, -, h2⟩ := exists_small_copy hℙ J
-  have h3 : ℙ'.P ∈ Vs l := isTrans_mem_Vs h.isLim h1 (ord_mem_Vs h.isLim hγ)
-  let i' := equivEmb e'
-  have h6 : ∀ x, i' (J'.chkEmb x) = J.chkEmb x := h2
-  refine SetModel.ext fun x => ⟨fun hx => mem_sdiff.2 ⟨projM_subset _ hx, projM_disjoint_ext hT hS hd J x hx⟩,
-    fun hx => ?_⟩
-  obtain ⟨hx, hx'⟩ := mem_sdiff.1 hx
-  obtain ⟨y, rfl⟩ : ∃ y, i' y = x := e'.surjective x
-  rw [J.chkEmb.map_omega] at hx hx' ⊢
-  rw [projM_omega, ← h6, ← h6] at hx' ⊢
-  rw [i'.mem_proj_iff (J'.chkEmb.isTreeOn hS)] at hx'
-  rw [i'.mem_proj_iff (J'.chkEmb.isTreeOn hT)]
-  exact (hcov h3 J' y (i'.isReal_iff.1 (mem_funcs.1 hx))).resolve_right hx'
+omit [Countable V] in
+theorem IsLimWoodin.sizeLt_of_mem_Vs {l X : V} (hl : IsLimWoodin l) (hX : X ∈ Vs l) : SizeLt X l := by
+  obtain ⟨ξ, hξ, h1⟩ := mem_Vs'.1 hX
+  obtain ⟨α, hα, h2⟩ := IsBeth.sizeLt_Vs (IsLimWoodin.isBeth hl) hξ
+  exact ⟨α, hα, (leC_of_subset h1).trans h2⟩
 
-end Levels
+/-- **The choice of `γ` in the proof of Theorem 9.3.** Let `l` be a limit of Woodin cardinals and let
+`η < l`. There is a `γ < l` such that every condition of `Col(ω, η)` forces `Hom_γ = Hom_{<l}`. One
+extension has such a `γ` by Theorem 3.7, and `Col(ω, η)` is homogeneous. -/
+theorem exists_hom_eq_homLt_colOm (hl : IsLimWoodin l) (hη : η ∈ l) : ∃ γ, γ ∈ l ∧ ∀ H : Generic (colOm η),
+    Hom (H.chkEmb γ) omega = HomLt (H.chkEmb l) omega := by
+  obtain ⟨H₀, -⟩ := exists_generic (colOm η) (colOm η).isPoset.1.choose_spec
+  have hP : (colOm η).P ∈ Vs l := omP_mem_Vs hl.1 hl.omega_mem hη
+  obtain ⟨γ, hγ, h0⟩ := theorem3_7 (hl.ext (hl.sizeLt_of_mem_Vs hP) H₀)
+  obtain ⟨γ, hγl, rfl⟩ := H₀.chkEmb.mem_map.1 hγ
+  refine ⟨γ, hγl, fun H => ?_⟩
+  by_contra h1
+  have hU : UP.{u} fun _ (c : Fin 2 → _) => Hom (c 0) omega = HomLt (c 1) omega := by prove_up
+  obtain ⟨p, hp, h2⟩ := hU.not.exists_forced H ![chk γ, chk l] h1
+  obtain ⟨H', e, hp', he⟩ := isHomogP_colOm η H₀ p (H.mem_P hp)
+  refine h2 H' hp' ((UP.iff_equiv hU e ![H'.chkEmb γ, H'.chkEmb l]).1 ?_)
+  change Hom (e (H'.chkEmb γ)) omega = HomLt (e (H'.chkEmb l)) omega
+  rw [he, he]; exact h0
+
+/-- **Small extensions are absorbed by a collapse.** Let `η` be a Woodin cardinal. Every generic
+filter on a poset in `V_η` belongs to an extension by `Col(ω, η)`. -/
+theorem exists_isImg_colOm (hη : IsWoodin η) {ℙ : ForcingNotion V} (hP : ℙ.P ∈ Vs η) (G : Generic ℙ) :
+    ∃ (H : Generic (colOm η)) (s : H.Ext), IsImg H.chkEmb G s := by
+  have hlim : IsLim η := hη.1.1.1
+  refine exists_isImg_of_dense (fun p hp => ?_) G
+  obtain ⟨H, -⟩ := exists_generic (colOm η) (colOm η).isPoset.1.choose_spec
+  have hc : ∀ x, x ∈ Vs η → H.chkEmb x ≼ᶜ omega := fun x hx => by
+    obtain ⟨α, hα, h5⟩ := sizeLt_of_mem_Vs hlim hη.1.Vs_leC hx
+    exact (H.chkEmb.leC (h5.trans (leC_of_subset (hlim.1.1 _ hα)))).trans (countable_of_colOm H)
+  obtain ⟨s, hps, hs⟩ := exists_genIn (P := H.chkEmb ℙ.P) (R := H.chkEmb ℙ.R)
+    (𝒟 := H.chkEmb (power ℙ.P)) (q := H.chkEmb p) (H.chkEmb.isPoset_iff.2 ℙ.isPoset)
+    (hc _ hP) (hc _ (power_mem_Vs hlim hP)) (H.chkEmb.mem_iff.2 hp)
+  obtain ⟨G', hG'⟩ := H.chkEmb.genIn_iff.1 hs
+  exact ⟨H, G', s, (IsImg.mem_iff (e := H.chkEmb) hG').1 hps, hG'⟩
+
+end Collapse
 
 section Correctness
 
@@ -302,12 +307,6 @@ section Main
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V]
 
-omit [Countable V] in
-theorem IsLimWoodin.sizeLt_of_mem_Vs {l X : V} (hl : IsLimWoodin l) (hX : X ∈ Vs l) : SizeLt X l := by
-  obtain ⟨ξ, hξ, h1⟩ := mem_Vs'.1 hX
-  obtain ⟨α, hα, h2⟩ := IsBeth.sizeLt_Vs (IsLimWoodin.isBeth hl) hξ
-  exact ⟨α, hα, (leC_of_subset h1).trans h2⟩
-
 /-- **The main claim in the proof of Theorem 9.3.** Let `J : V → W` witness that `κ` is `δ`-strong,
 `κ < δ < l`, and let the tree `T` satisfy `SigTree φ`. Let `V[K]` be an extension by a forcing
 notion in `V_δ` in which `Hom_{γ₀} = Hom_{<l}`, and let there be Woodin cardinals `γ₀ < δ₀ < δ₁ <
@@ -386,14 +385,12 @@ Woodin cardinals and let `κ < l` be `<l`-strong. A tree `T` that satisfies `Sig
 `l`-absolutely complemented tree `S` is `l`-absolutely complemented in `V[g]`, for every generic
 filter `g` on `Col(ω, 2^(2^κ))`.
 
-For each Woodin cardinal `η < l` above `κ` the `η`-absolute complement of `T` is the `δ`-absolute
-complement `S_η` of `J(T)` of Theorem 4.5, where `J : V → M` witnesses that `κ` is `δ`-strong for a
-large `δ < l`. The trees `S_η` are amalgamated (`IsAbsCompl.of_forall_mem`).
-
-Departure from the paper: the paper chooses `γ` such that every condition of `Col(ω, η)` forces
-`Hom_γ = Hom_{<l}` over `V[g]`. Here `γ` is chosen for one extension `V[g][H]`, for a filter `H` on
-`Col(ω, η)`. That is enough, since the posets of size less than `η` have generic filters in
-`V[g][H]` below any condition (`CtblLevels.absCompl`). -/
+For each Woodin cardinal `η < l` above `κ` choose `γ < l` such that every condition of `Col(ω, η)`
+forces `Hom_γ = Hom_{<l}` over `V[g]`, and Woodin cardinals `δ₀ < δ₁ < δ` above `γ` and `η`. The
+`η`-absolute complement of `T` is the `δ`-absolute complement `S_η` of `J(T)` of Theorem 4.5, where
+`J : V → M` witnesses that `κ` is `δ`-strong: a real `x ∉ p[S_η]` of a small extension of `V[g]`
+belongs to `V[g][H]` for a filter `H` on `Col(ω, η)`, and there `x ∈ p[J(T)]`, so `x ∈ p[T]` by
+`StrongAt.mem_proj_of_sigTree`. The trees `S_η` are amalgamated (`IsAbsCompl.of_forall_mem`). -/
 theorem SigTree.isAbsCompl {φ : (LP 2).BoundedFormula Empty 1} {l κ μ Y S γ T : V} (h : SigTree φ l Y S γ T)
     (hl : IsLimWoodin l) (hκ : IsLtStrong l κ) (hμ : IsCardOf (power (power κ)) μ) (hS : IsAbsCompl l omega Y S)
     (hT : IsTreeOn T γ) (g : Generic (colOm μ)) :
@@ -410,16 +407,14 @@ theorem SigTree.isAbsCompl {φ : (LP 2).BoundedFormula Empty 1} {l κ μ Y S γ 
   have hηg : IsWoodin (g.chkEmb η) := hη.chkEmb (sizeLt_of_mem_Vs hlimη hη.1.Vs_leC hgη) g
   suffices h1 : IsAbsCompl (g.chkEmb η) omega (g.chkEmb γ) (g.chkEmb T) from
     let ⟨_, _, h2⟩ := h1; ⟨_, _, h2.mono (g.chkEmb.subset_iff.2 (hlimη.1.1 _ h0η))⟩
-  -- a filter `H` on `Col(ω, η)` that is generic over `V[g]`, and the forcing notion of the two steps
+  -- the ordinal `γ₀` for the filters on `Col(ω, η)`, and the forcing notion of the two steps
   have hgl : (colOm μ).P ∈ Vs l := Vs_mono hlimη.1 hlO (hlO.1 _ hηl) _ hgη
   have hl' : IsLimWoodin (g.chkEmb l) := hl.ext (hl.sizeLt_of_mem_Vs hgl) g
+  obtain ⟨γ₀, hγ₀, h2⟩ := exists_hom_eq_homLt_colOm hl' (g.chkEmb.mem_iff.2 hηl)
+  obtain ⟨γ₀, hγ₀l, rfl⟩ := g.chkEmb.mem_map.1 hγ₀
   have hHl : (colOm (g.chkEmb η)).P ∈ Vs (g.chkEmb l) :=
     omP_mem_Vs hl'.1 hl'.omega_mem (g.chkEmb.mem_iff.2 hηl)
   obtain ⟨ℙ, hP, hR, hℙ⟩ := Generic.exists_iteration_small g hl.1 hgl (hl'.sizeLt_of_mem_Vs hHl)
-  obtain ⟨H, -⟩ := exists_generic (colOm (g.chkEmb η)) (colOm (g.chkEmb η)).isPoset.1.choose_spec
-  obtain ⟨K, E, hE, hEs⟩ := hℙ H
-  obtain ⟨γ₀, hγ₀, h2⟩ := theorem3_7 (hl.ext (hl.sizeLt_of_mem_Vs hP) K)
-  obtain ⟨γ₀, hγ₀l, rfl⟩ := K.chkEmb.mem_map.1 hγ₀
   -- the Woodin cardinals `δ₀ < δ₁ < δ`
   obtain ⟨ξ₁, hξ₁, h3⟩ := mem_Vs'.1 hP
   obtain ⟨ξ₂, hξ₂, h4⟩ := mem_Vs'.1 hR
@@ -440,41 +435,39 @@ theorem SigTree.isAbsCompl {φ : (LP 2).BoundedFormula Empty 1} {l κ μ Y S γ 
   have hs := hJ.strongAt
   obtain ⟨Z, U, hU⟩ := theorem4_5 ⟨hδ.1.1.isCard, hδ.1.Vs_leC, leC_of_subset fun α hα => ord_mem_Vs hlim hα⟩
     hκδ hJ hT hμ g
-  have hlimg : IsLim (g.chkEmb δ) := g.chkEmb.isLim_iff.2 hlim
-  have hωg : omega ∈ g.chkEmb δ := by rw [← g.chkEmb.map_omega]; exact g.chkEmb.mem_iff.2 hδ.1.2.1
-  -- the levels of `V[g]` below `η` are countable in `V[g][H]`
-  let e : EndEmb g.Ext K.Ext := E.comp H.chkEmb
-  have he : ∀ x, e (g.chkEmb x) = K.chkEmb x := hE
-  have hlev : CtblLevels e (EndEmb.id K.Ext) (g.chkEmb η) := by
-    refine ⟨hηg.1.1.1, hηg.1.2.1, fun ξ hξ => ⟨e (Vs ξ), ?_, rfl⟩⟩
-    obtain ⟨α, hα, h5⟩ := sizeLt_of_mem_Vs hηg.1.1.1 hηg.1.Vs_leC (Vs_mem_Vs hηg.1.1.1 hξ)
-    have h6 : H.chkEmb (Vs ξ) ≼ᶜ omega := (H.chkEmb.leC (h5.trans (leC_of_subset
-      (hηg.1.1.1.1.1 _ hα)))).trans (countable_of_colOm H)
-    have h7 := E.leC h6
-    rwa [E.map_omega] at h7
-  refine ⟨Z, U, hlev.absCompl (g.chkEmb.isTreeOn hT) hU.right (fun x hx hx' => ?_) fun z hz => ?_⟩
-  · have h5 : x ∈ projM (g.chkEmb (J T)) omega (g.chkEmb (J γ)) := hs.proj_subset hT g.chkEmb hx
-    rw [hU.ground ⟨omega, hωg, leC_of_subset fun z hz => by
-      rw [mem_upair, or_self] at hz; exact hz ▸ empty_mem_omega⟩] at h5
-    exact (mem_sdiff.1 h5).2 hx'
-  · refine or_iff_not_imp_right.2 fun h5 => ?_
-    change z ∈ proj (e (g.chkEmb T)) (e (g.chkEmb γ))
-    rw [he, he]
-    refine hs.mem_proj_of_sigTree hl hδ hκδ hδl hS hT h hP' hR' K h2 hδ₀ hγδ₀
-      (sizeLt_of_mem_Vs hδ₀.1.1.1 hδ₀.1.Vs_leC hPδ₀) hδ₁ hδ₀₁ hδ₁δ ?_
-    obtain ⟨y, rfl⟩ := hEs z
-    have hδg : IsWoodin (g.chkEmb δ) := hδ.chkEmb (sizeLt_of_mem_Vs hlim hδ.1.Vs_leC
-      (Vs_mono hlimη.1 hlim.1 (hlim.1.1 _ hηδ) _ hgη)) g
-    have h6 := hU.generic (colOm (g.chkEmb η)) (sizeLt_of_mem_Vs hlimg hδg.1.Vs_leC
-      (omP_mem_Vs hlimg hωg (g.chkEmb.mem_iff.2 hηδ))) H
-    rw [H.chkEmb.map_omega, projM_omega, projM_omega] at h6
-    have hTJ : IsTreeOn (H.chkEmb (g.chkEmb (J T))) (H.chkEmb (g.chkEmb (J γ))) := H.chkEmb.isTreeOn hU.left
-    change E y ∈ proj (K.chkEmb (J T)) (K.chkEmb (J γ))
-    rw [← he, ← he]
-    refine (E.mem_proj_iff hTJ).2 ?_
-    rw [h6]
-    exact mem_sdiff.2 ⟨mem_funcs.2 (E.isReal_iff.1 (mem_Rl.1 hz)), fun h7 => h5
-      ((E.mem_proj_iff (H.chkEmb.isTreeOn hU.right)).2 h7)⟩
+  refine ⟨Z, U, by rw [← g.chkEmb.map_omega]; exact g.chkEmb.isTr hT, hU.right, fun 𝕊 ⟨ξ, hξ, h𝕊⟩ F => ?_⟩
+  have hTg : IsTreeOn (g.chkEmb T) (g.chkEmb γ) := g.chkEmb.isTreeOn hT
+  have hTJ : IsTreeOn (g.chkEmb (J T)) (g.chkEmb (J γ)) := hU.left
+  have h5 := hU.generic 𝕊 ⟨ξ, (g.chkEmb.isLim_iff.2 hlim).1.trans hξ (g.chkEmb.mem_iff.2 hηδ), h𝕊⟩ F
+  rw [F.chkEmb.map_omega, projM_omega, projM_omega] at h5
+  rw [F.chkEmb.map_omega, projM_omega, projM_omega]
+  refine SetModel.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩
+  · have h6 : x ∈ proj (F.chkEmb (g.chkEmb (J T))) (F.chkEmb (g.chkEmb (J γ))) :=
+      hs.proj_subset hT (F.chkEmb.comp g.chkEmb) hx
+    rwa [h5] at h6
+  rw [← h5] at hx
+  -- the real `x` belongs to `V[g][H]` for a filter `H` on `Col(ω, η)`
+  obtain ⟨𝕊', F', e', h7, -, h8⟩ := exists_small_copy h𝕊 F
+  obtain ⟨H, s, hH⟩ := exists_isImg_colOm hηg
+    (isTrans_mem_Vs hηg.1.1.1 h7 (ord_mem_Vs hηg.1.1.1 hξ)) F'
+  obtain ⟨K, E, hE, hEs⟩ := hℙ H
+  have h9 : ∀ x, equivEmb e' (F'.chkEmb x) = F.chkEmb x := h8
+  obtain ⟨y, rfl⟩ : ∃ y, equivEmb e' y = x := e'.surjective x
+  let f : EndEmb F'.Ext K.Ext := E.comp (IsImg.emb hH)
+  have hf : ∀ x, f (F'.chkEmb (g.chkEmb x)) = K.chkEmb x := fun x => by
+    rw [← hE]; exact congrArg E (IsImg.emb_chk hH _)
+  rw [← h9, ← h9, (equivEmb e').mem_proj_iff (F'.chkEmb.isTreeOn hTJ),
+    ← f.mem_proj_iff (F'.chkEmb.isTreeOn hTJ), hf, hf] at hx
+  rw [← h9, ← h9, (equivEmb e').mem_proj_iff (F'.chkEmb.isTreeOn hTg),
+    ← f.mem_proj_iff (F'.chkEmb.isTreeOn hTg), hf, hf]
+  refine hs.mem_proj_of_sigTree hl hδ hκδ hδl hS hT h hP' hR' K ?_ hδ₀ hγδ₀
+    (sizeLt_of_mem_Vs hδ₀.1.1.1 hδ₀.1.Vs_leC hPδ₀) hδ₁ hδ₀₁ hδ₁δ hx
+  -- `Hom_γ₀ = Hom_{<l}` in `V[K]`, which is `V[g][H]`
+  have hh := (UP.iff_equiv (P := fun _ (c : Fin 2 → _) => Hom (c 0) omega = HomLt (c 1) omega) (by prove_up)
+    (equivOfMem (Equiv.ofBijective E ⟨E.inj, hEs⟩) fun _ _ => E.mem_iff)
+      ![H.chkEmb (g.chkEmb γ₀), H.chkEmb (g.chkEmb l)]).2 (h2 H)
+  change Hom (E (H.chkEmb (g.chkEmb γ₀))) omega = HomLt (E (H.chkEmb (g.chkEmb l))) omega at hh
+  rwa [hE, hE] at hh
 
 end Main
 
