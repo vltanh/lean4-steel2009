@@ -2,6 +2,7 @@ module
 
 public import DerivedModel.Section2.Defs
 public import DerivedModel.Section8.Defs
+public import DerivedModel.Section8.MeasuresOrder
 
 /-!
 # Measures under `AD`
@@ -31,11 +32,20 @@ theorem theorem8_5 (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ) (h
     (∃ κ T, κ ∈ θ ∧ IsHomogeneousTree κ T ∧ A = proj T κ) ↔ SCS A := by
   sorry
 
-/-- **Theorem 8.6** (`thm:8.6`) (Kunen). Assume `AD` and dependent choice for the reals. Every countably complete
-ultrafilter on an ordinal `κ < Θ` is ordinal definable. -/
+/-- **Theorem 8.6** (`thm:8.6`) (Kunen). Assume `AD` and dependent choice for the reals. Every countably
+complete ultrafilter on an ordinal `κ < Θ` is ordinal definable.
+
+The proof is the one of the paper: by the Coding Lemma a function `f` on the degrees generates `μ`, and `μ`
+is defined from the ordinal of `f` in the ultrapower by Martin's cone measure.
+
+Departure from the paper: the paper takes the ordinal `[f]` of the ultrapower of `κ` by the cone measure.
+Dependent choice for the reals gives the well-foundedness of this order on a set of functions that is an
+image of the reals, and the functions from the degrees to `κ` need not form such a set. So the ordinal of
+`f` is computed among the functions whose prewellorder has the same Wadge rank, and the Wadge rank comes
+first in the order (`FLt`, `AD.isWellOn_ultR`). -/
 theorem theorem8_6 (h : AD W) (hdc : DCon (Rl W)) {θ μ : W} (hθ : IsTheta θ) (hκ : κ ∈ θ)
-    (hμ : IsMeas₁ κ μ) : IsOD ∅ μ := by
-  sorry
+    (hμ : IsMeas₁ κ μ) : IsOD ∅ μ :=
+  AD.isOD_ultrafilter h hdc (hθ.isOrd.mem hκ) (hθ.isImR_of_isUltOn hκ hμ.ult) hμ.ult ∅
 
 /-- **Lemma 8.7, the function of the paper** (`lem:8.7-bounded`) (Steel, after Martin). Assume `AD` and
 dependent choice for the reals. For every `κ < Θ` the function `F` that the paper constructs from a strong
