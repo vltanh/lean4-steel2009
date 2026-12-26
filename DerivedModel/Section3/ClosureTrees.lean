@@ -87,8 +87,8 @@ theorem sizeLt_one {ℙ : ForcingNotion V} (h : SizeLt ℙ.P κ) : SizeLt (upair
   exact .mono (leC_of (F := fun _ => p) (fun _ _ => hp) fun a b ha hb _ => by
     rw [mem_upair, or_self] at ha hb; rw [ha, hb]) h
 
-/-- **Lemma 3.5.** Two `κ`-absolutely complemented trees with the same projection in `V` have the
-same projection in every `<κ`-generic extension. -/
+/-- **Lemma 3.5** (`lem:3.5`). Two `κ`-absolutely complemented trees with the same projection in `V`
+have the same projection in every `<κ`-generic extension. -/
 theorem projM_eq_ext {Z₃ Z₄ R S : V} (h : AbsCompl κ X Z₁ Z₂ T U) (h' : AbsCompl κ X Z₃ Z₄ R S)
     (hp : projM T X Z₁ = projM R X Z₃) {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P κ) (G : Generic ℙ) :
     projM (G.chkEmb T) (G.chkEmb X) (G.chkEmb Z₁) =

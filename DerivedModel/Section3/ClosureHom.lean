@@ -74,7 +74,7 @@ theorem HomLt.of_isWHomK (hl : IsLimWoodin l) (h : ∀ κ, κ ∈ l → IsWHomK 
   obtain ⟨δ, δ', h1, h2, h3, h4⟩ := hl.exists_isPlus hκ
   exact (h δ' h4).sdiff h2 h3 ⟨omega, h2.1.2.1, .refl _⟩ κ h1⟩
 
-/-- `Hom_{<l}` is closed downward under continuous reducibility. -/
+/-- `Hom_{<l}` is closed downward under continuous reducibility (`cor:3.4`, the third part). -/
 theorem HomLt.pre (hA : A ∈ HomLt l omega) (hf : IsCts f) : pre (Rl V) f A ∈ HomLt l omega :=
   mem_HomLt.2 ⟨fun _ h => (mem_pre.1 h).1, fun κ hκ =>
     ((mem_HomLt.1 hA).2 κ hκ).preimage ⟨hf.1, fun _ _ hx hk => hf.exists_rst hx hk⟩⟩
@@ -85,7 +85,7 @@ theorem HomLt.sdiff_exR (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) :
   obtain ⟨δ, δ', h1, h2, h3, h4⟩ := hl.exists_isPlus hκ
   exact mem_Hom.1 (corollary3_3 h2 h3 (mem_Hom.2 ((mem_HomLt.1 hA).2 δ' h4)) κ h1)⟩
 
-/-- `Hom_{<l}` is closed under complements. -/
+/-- `Hom_{<l}` is closed under complements (`cor:3.4`, the second part). -/
 theorem HomLt.sdiff (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) : Rl V \ A ∈ HomLt l omega := by
   have h := HomLt.sdiff_exR hl (HomLt.pre hA isCts_evn)
   rwa [show exR (SetModel.pre (Rl V) (lam (Rl V) fun x => evn x) A) = A from
@@ -102,7 +102,7 @@ theorem HomLt.sdiff (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) : Rl V \ A �
 
 theorem exR_subset : exR A ⊆ Rl V := fun _ h => ((mem_sep).1 h).1
 
-/-- `Hom_{<l}` is closed under `∃^ℝ`. -/
+/-- `Hom_{<l}` is closed under `∃^ℝ` (`cor:3.4`, the first part). -/
 theorem HomLt.exR (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) : exR A ∈ HomLt l omega := by
   have h := HomLt.sdiff hl (HomLt.sdiff_exR hl hA)
   rwa [sdiff_sdiff_of_subset exR_subset] at h
@@ -175,11 +175,12 @@ theorem clS_rst {W : Type u} [L.Structure W] [IsZF W] {x : W} (hx : x ∈ Rl W) 
   · rintro rfl
     exact ⟨hx, fun n hn => (mem_repl).2 ⟨n, hn, rfl⟩⟩
 
-/-- `Hom_{<l}` contains the singletons. -/
+/-- `Hom_{<l}` contains the singletons (`text:singletons`). -/
 theorem HomLt.singleton (hl : IsLimWoodin l) (hx : x ∈ Rl V) : upair x x ∈ HomLt l omega :=
   clS_rst hx ▸ HomLt.clS hl _
 
-/-- A countable sequence of sets in `Hom_{<l}` is coded by one set in `Hom_{<l}`. -/
+/-- A countable sequence of sets in `Hom_{<l}` is coded by one set in `Hom_{<l}`
+(`text:sequences`). -/
 theorem HomLt.exists_code (hl : IsLimWoodin l) {F : V} (hF : IsFunc F omega (HomLt l omega)) :
     ∃ B, B ∈ HomLt l omega ∧ ∀ n x, n ∈ (omega : V) → x ∈ Rl V →
       (x ∈ app F n ↔ jn (cstR n) x ∈ B) := by

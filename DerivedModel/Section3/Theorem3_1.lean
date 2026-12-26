@@ -5,8 +5,8 @@ public import DerivedModel.Section3.Theorem3_1Family
 /-!
 # From weak homogeneity to homogeneity
 
-Theorem 3.1 of J. R. Steel, *The derived model theorem*, with the continuity claim of Remark 3.2, and
-Corollary 3.3.
+Theorem 3.1 of J. R. Steel, *The derived model theorem*, with the continuity claim of Remark 3.2,
+and Corollary 3.3.
 
 * `theorem3_1_proj`: Theorem 3.1 together with `p[ms(μ, θ)] = Y^ω \ W_μ`.
 * `IsWHomK.isHomK_compl`: the complement of a `δ⁺`-weakly homogeneous set is `κ`-homogeneous for all
@@ -36,13 +36,14 @@ theorem IsPlusOf.subset_isPlus (h : IsPlusOf Y κ) (hδ : IsCard δ) (hδ' : IsP
   exact hδ'.1.2 δ hδ'.2.1 (((leC_of_subset h1).trans (h.2.2 α hα)).trans
     (hYβ.trans (leC_of_subset (hδ.1.1 _ hβ))))
 
-/-- **Remark 3.2** (`rem:3.2-continuous`), the claim that the construction of Theorem 3.1 is continuous
-in `μ`: "Given `T` in advance, the construction of [6] produces a homogeneity system for some
-`ms(μ, θ)` in a way which is continuous in `μ`, in that finite bits `μ ↾ i` are needed to determine the
-next measure in the homogeneity system for `ms(μ, θ)`." There is one function `Φ` that assigns to each
-`δ⁺`-complete system `μ`, such that `T` is weakly homogeneous via `μ`, a `κ`-complete homogeneity system
-`Φ(μ)` for `ms(μ, θ)`, and `Φ(μ)_s` depends only on the finitely many measures `μ_{s ↾ i}`, `i ≤ dom s`.
-The systems `Φ(μ)` have a common support `β`, which contains the ordinals of all the trees. -/
+/-- **Remark 3.2** (`rem:3.2-continuous`), the claim that the construction of Theorem 3.1 is
+continuous in `μ`: "Given `T` in advance, the construction of [6] produces a homogeneity system for
+some `ms(μ, θ)` in a way which is continuous in `μ`, in that finite bits `μ ↾ i` are needed to
+determine the next measure in the homogeneity system for `ms(μ, θ)`." There is one function `Φ` that
+assigns to each `δ⁺`-complete system `μ`, such that `T` is weakly homogeneous via `μ`, a
+`κ`-complete homogeneity system `Φ(μ)` for `ms(μ, θ)`, and `Φ(μ)_s` depends only on the finitely
+many measures `μ_{s ↾ i}`, `i ≤ dom s`. The systems `Φ(μ)` have a common support `β`, which contains
+the ordinals of all the trees. -/
 theorem remark3_2_continuous (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt Y δ) (Z T : V) :
     ∃ θ₀, IsOrd θ₀ ∧ ∀ θ, IsOrd θ → θ₀ ⊆ θ → ∀ κ, κ ∈ δ → ∃ β Φ : V,
       (∀ μ, IsWHVia δ' Y Z T μ → msB Y Z μ θ ⊆ β ∧ IsHomogFor κ Y β (wms Y Z μ θ) (app Φ μ)) ∧
@@ -61,9 +62,9 @@ theorem remark3_2_continuous (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : Si
   exact ⟨_, Φ, fun μ hμ => ⟨hβ (hM.2 hμ), (hΦ μ (hM.2 hμ)).1⟩,
     fun μ μ' s hμ hμ' hs h2 => (hΦ μ (hM.2 hμ)).2 μ' (hM.2 hμ') s hs h2⟩
 
-/-- Theorem 3.1 together with the projection of the tree: for all sufficiently large `θ`,
-`p[ms(μ, θ)] = Y^ω \ W_μ` (`IsWHomog.projM_wms`), and `ms(μ, θ)` is `κ`-homogeneous for all
-`κ < δ`. -/
+/-- Theorem 3.1 (`thm:3.1`) together with the projection of the tree: for all sufficiently large
+`θ`, `p[ms(μ, θ)] = Y^ω \ W_μ` (`IsWHomog.projM_wms`), and `ms(μ, θ)` is `κ`-homogeneous for all
+`κ < δ`. The construction is described at `theorem3_1`. -/
 theorem theorem3_1_proj (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt Y δ)
     (hμ : IsWHomog δ' Y Z μ) : ∃ θ₀, IsOrd θ₀ ∧ ∀ θ, IsOrd θ → θ₀ ⊆ θ →
       projM (wms Y Z μ θ) Y (msB Y Z μ θ) = funcs omega Y \ whomS Y Z μ ∧
@@ -80,25 +81,25 @@ theorem theorem3_1_proj (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt 
     exact ⟨hT, Subset.refl _⟩
   exact ⟨_, (hΦ μ (by simp)).1⟩
 
-/-- **Theorem 3.1** (`thm:3.1`) (Martin, Steel). Let `δ` be a Woodin cardinal and `μ` a `δ⁺`-complete weak
-homogeneity system over `Y`, `|Y| < δ`. For all sufficiently large `θ`, the tree `ms(μ, θ)` is
-`κ`-homogeneous for all `κ < δ`.
+/-- **Theorem 3.1** (`thm:3.1`) (Martin, Steel). Let `δ` be a Woodin cardinal and `μ` a
+`δ⁺`-complete weak homogeneity system over `Y`, `|Y| < δ`. For all sufficiently large `θ`, the tree
+`ms(μ, θ)` is `κ`-homogeneous for all `κ < δ`.
 
-The paper cites D. A. Martin, J. R. Steel, *A proof of projective determinacy*, J. Amer. Math. Soc. 2
-(1989). The proof here follows Remark 3.2. By Proposition 2.12 there is a tree `T` that is weakly
+The paper cites D. A. Martin, J. R. Steel, *A proof of projective determinacy*, J. Amer. Math. Soc.
+2 (1989). The proof here follows Remark 3.2. By Proposition 2.12 there is a tree `T` that is weakly
 homogeneous via `μ`. The construction of Martin and Steel, in the form of I. Neeman, *Determinacy in
 L(ℝ)*, Handbook of Set Theory, gives homogeneity systems for the tree of the attempts to build
-functions `u_i` that descend almost everywhere along the measures `μ_{s ↾ i}`. The classes `[rk ∘ u_i]` of
-these functions are the ordinals of the tree `ms(μ, θ)`, and the images of the measures are
-homogeneity systems for it (Exercise 5.28 of Neeman's chapter). -/
+functions `u_i` that descend almost everywhere along the measures `μ_{s ↾ i}`. The classes
+`[rk ∘ u_i]` of these functions are the ordinals of the tree `ms(μ, θ)`, and the images of the
+measures are homogeneity systems for it (Exercise 5.28 of Neeman's chapter). -/
 theorem theorem3_1 (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt Y δ)
     (hμ : IsWHomog δ' Y Z μ) : ∃ θ₀, IsOrd θ₀ ∧ ∀ θ, IsOrd θ → θ₀ ⊆ θ →
       ∀ κ, κ ∈ δ → IsHomTree κ Y (msB Y Z μ θ) (wms Y Z μ θ) := by
   obtain ⟨θ₀, hθ₀, h⟩ := theorem3_1_proj hδ hδ' hY hμ
   exact ⟨θ₀, hθ₀, fun θ hθ hθθ => (h θ hθ hθθ).2⟩
 
-/-- The complement of a `δ⁺`-weakly homogeneous subset of `Y^ω`, `|Y| < δ`, is `κ`-homogeneous for all
-`κ < δ`, if `δ` is a Woodin cardinal. -/
+/-- The complement of a `δ⁺`-weakly homogeneous subset of `Y^ω`, `|Y| < δ`, is `κ`-homogeneous for
+all `κ < δ`, if `δ` is a Woodin cardinal. -/
 theorem IsWHomK.isHomK_compl (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt Y δ)
     (hA : IsWHomK δ' Y A) (hκ : κ ∈ δ) : IsHomK κ Y (funcs omega Y \ A) := by
   obtain ⟨Z, μ, hμ, rfl⟩ := hA
@@ -110,9 +111,9 @@ theorem IsWHomK.isHomK_compl (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : Si
 /-- The real `(x, y)` for a sequence of pairs `z = ⟨(x_n, y_n)⟩`. -/
 noncomputable def jnP (z : V) : V := jn (fstS z) (lam omega fun n => psnd (app z n))
 
-/-- For a `κ`-homogeneous set `A ⊆ ℝ²` the set `∃^ℝ A` is `κ`-weakly homogeneous. This is the direction
-from right to left of Proposition 2.10, for the set of the sequences of pairs that code elements of
-`A`. It does not need the measurable cardinal of `proposition2_10`. -/
+/-- For a `κ`-homogeneous set `A ⊆ ℝ²` the set `∃^ℝ A` is `κ`-weakly homogeneous. This is the
+direction from right to left of Proposition 2.10, for the set of the sequences of pairs that code
+elements of `A`. It does not need the measurable cardinal of `proposition2_10`. -/
 theorem IsHomK.isWHomK_exR (hA : IsHomK κ omega A) : IsWHomK κ omega (exR A) := by
   have hex : ∀ {x}, x ∈ exR A ↔ x ∈ Rl V ∧ ∃ y, y ∈ Rl V ∧ jn x y ∈ A := mem_sep
   -- the map from the sequences of pairs to the codes of pairs of reals
@@ -176,9 +177,10 @@ theorem IsHomK.isWHomK_exR (hA : IsHomK κ omega A) : IsWHomK κ omega (exR A) :
     rw [hf hz] at h1
     exact ⟨hfst (mem_funcs.1 hz), _, hsnd (mem_funcs.1 hz), h1⟩
 
-/-- **Corollary 3.3** (`cor:3.3`). If `A ⊆ ℝ²` is `δ⁺`-homogeneous, `δ` a Woodin cardinal, then `¬∃^ℝ A` is
-`κ`-homogeneous for all `κ < δ`. The quantifier `∃^ℝ` acts on the second real of the pair. By Proposition 2.10 the set `∃^ℝ A` is `δ⁺`-weakly homogeneous
-(`IsHomK.isWHomK_exR`), and Theorem 3.1 gives the homogeneity of its complement. -/
+/-- **Corollary 3.3** (`cor:3.3`). If `A ⊆ ℝ²` is `δ⁺`-homogeneous, `δ` a Woodin cardinal, then
+`¬∃^ℝ A` is `κ`-homogeneous for all `κ < δ`. The quantifier `∃^ℝ` acts on the second real of the
+pair. By Proposition 2.10 the set `∃^ℝ A` is `δ⁺`-weakly homogeneous (`IsHomK.isWHomK_exR`), and
+Theorem 3.1 gives the homogeneity of its complement. -/
 theorem corollary3_3 (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hA : A ∈ Hom δ' omega) :
     ∀ κ, κ ∈ δ → Rl V \ exR A ∈ Hom κ omega := fun _ hκ =>
   mem_Hom.2 ((mem_Hom.1 hA).isWHomK_exR.isHomK_compl hδ hδ' ⟨omega, hδ.1.2.1, .refl _⟩ hκ)

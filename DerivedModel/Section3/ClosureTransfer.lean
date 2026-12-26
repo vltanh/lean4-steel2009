@@ -13,8 +13,8 @@ The end of the proof of Theorem 3.6 of J. R. Steel, *The derived model theorem*.
 * `IsExtn.iUnion`, `exists_isExtn_sct`: finitely many sets are the sections of one.
 * `exists_sentence_of_params`: parameters `x` of formulas over `HC` are eliminated by the predicates
   `{x}`.
-* `hcSat_sentence_iff_ext`, `hcSatR_iff_ext`: sentences over `HC` with finitely many predicates, and
-  formulas with real parameters, are absolute.
+* `IsExtn.hcSat_iff`: Theorem 3.6. `hcSat_sentence_iff_ext`, `hcSatR_iff_ext`: its forms with
+  finitely many predicates and with real parameters.
 -/
 
 @[expose] public section
@@ -50,7 +50,8 @@ theorem IsExtn.iUnion (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Generic 
       have h5 : (∃ i : Fin m, x ∈ g i.succ) → x ∈ Rl G.Ext := fun ⟨i, hi⟩ => (h i.succ).subset x hi
       tauto
 
-/-- Finitely many sets and their extensions are the sections of one set and its extension. -/
+/-- Finitely many sets and their extensions are the sections of one set and its extension
+(`text:sequences`, for a finite sequence and its extension). -/
 theorem exists_isExtn_sct (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) {k : ℕ} {A : Fin k → V}
     {B : Fin k → G.Ext} (h : ∀ i, IsExtn l G (A i) (B i)) :
     ∃ E E', IsExtn l G E E' ∧ (∀ i : Fin k, secR E (num i) = A i) ∧
@@ -130,33 +131,6 @@ theorem exists_sentence_of_params {k n : ℕ} (φ : (LP k).BoundedFormula Empty 
   rw [BoundedFormula.realize_rel₁]
   exact h1 j c
 
-/-- Sentences over `HC` with finitely many predicates from `Hom_{<l}` are absolute for generic
-extensions by posets of size `< l`. One set codes the predicates. -/
-theorem hcSat_sentence_iff_ext (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) {k : ℕ} {A : Fin k → V}
-    {B : Fin k → G.Ext} (h : ∀ i, IsExtn l G (A i) (B i)) (φ : (LP k).BoundedFormula Empty 0) :
-    HCSat A φ ![] ↔ HCSat B φ ![] := by
-  obtain ⟨E, E', h1, h2, h3⟩ := exists_isExtn_sct hl hℙ h
-  obtain ⟨ψ, hψ⟩ := exists_real_of_HCSatR.{u} φ
-  have h4 := hψ ⟨V⟩ E ![] (HomLt.subset h1.1) fun i => i.elim0
-  have h5 := hψ ⟨G.Ext⟩ E' (fun i => G.chkEmb (![] i)) h1.subset fun i => i.elim0
-  rw [show (fun i : Fin k => secR E (num i)) = A from funext h2] at h4
-  rw [show (fun i : Fin k => secR E' (num i)) = B from funext h3] at h5
-  exact hcSatR_zero.symm.trans (h4.trans
-    ((h1.real_iff hl hℙ ψ fun i => i.elim0).symm.trans (h5.symm.trans hcSatR_zero)))
-
-/-- Formulas over `HC` with finitely many predicates from `Hom_{<l}` and with real parameters are
-absolute for generic extensions by posets of size `< l`. The parameters `x` are among the
-predicates, as the sets `{x}`. -/
-theorem hcSatR_iff_ext (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) {k n : ℕ} {A : Fin k → V}
-    {B : Fin k → G.Ext} (h : ∀ i, IsExtn l G (A i) (B i)) (φ : (LP k).BoundedFormula Empty n)
-    {x : Fin n → V} (hx : ∀ i, x i ∈ Rl V) :
-    HCSatR A φ x ↔ HCSatR B φ fun i => G.chkEmb (x i) := by
-  obtain ⟨χ, hχ⟩ := exists_sentence_of_params.{u} φ
-  refine (hχ V A x).symm.trans (Iff.trans ?_ (hχ G.Ext B fun i => G.chkEmb (x i)))
-  refine hcSat_sentence_iff_ext hl hℙ (Fin.addCases (fun i => ?_) fun j => ?_) χ
-  · rw [Fin.append_left, Fin.append_left]; exact h i
-  · rw [Fin.append_right, Fin.append_right]; exact .singleton hl hℙ G (hx j)
-
 /-- For every sentence `φ` over `(HC, ∈, A)` there is a real sentence `ψ` that is true for a set `A`
 of reals if and only if `φ` holds in `(HC, ∈, A)`. -/
 theorem exists_real_of_HCSat (φ : (LP 1).BoundedFormula Empty 0) : ∃ ψ : RF 0,
@@ -189,6 +163,48 @@ theorem exists_real_of_HCSat (φ : (LP 1).BoundedFormula Empty 0) : ∃ ψ : RF 
   have h3 := hψ W _ ![] (fun x hx => ((h1 x).1 hx).1) fun i => i.elim0
   rw [h2] at h3
   exact hcSatR_zero.symm.trans (h3.trans (RF.real_subst θ ψ _ fun i => i.elim0).symm)
+
+/-- **Theorem 3.6** (`thm:3.6`) for `B = A^{V[G]}`, where the tree for `A` is `κ`-absolutely
+complemented for some `κ < l` with `|ℙ| < κ`. A sentence over `(HC, ∈, A)` is equivalent to a real
+sentence, and real sentences are absolute by the trees `T_{φ,κ}` (`IsExtn.real_iff`). -/
+theorem IsExtn.hcSat_iff (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (h : IsExtn l G A B)
+    (φ : (LP 1).BoundedFormula Empty 0) : HCSat ![A] φ ![] ↔ HCSat ![B] φ ![] := by
+  obtain ⟨ψ, hψ⟩ := exists_real_of_HCSat.{u} φ
+  have h1 := h.real_iff hl hℙ ψ (c := ![]) fun i => i.elim0
+  rw [show (fun i => G.chkEmb ((![] : Fin 0 → V) i)) = ![] from funext fun i => i.elim0] at h1
+  exact (hψ ⟨V⟩ A (HomLt.subset h.1)).trans (h1.symm.trans (hψ ⟨G.Ext⟩ B h.subset).symm)
+
+/-- Theorem 3.6 for finitely many predicates `A_0, …, A_{k-1}`. They are the sections of one set
+`E ∈ Hom_{<l}` (`exists_isExtn_sct`), and a sentence over `(HC, ∈, A_0, …, A_{k-1})` is equivalent
+to a sentence over `(HC, ∈, E)` (`exists_real_of_HCSatR`, `exists_HCSatR_of_real`), to which
+Theorem 3.6 applies. -/
+theorem hcSat_sentence_iff_ext (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) {k : ℕ} {A : Fin k → V}
+    {B : Fin k → G.Ext} (h : ∀ i, IsExtn l G (A i) (B i)) (φ : (LP k).BoundedFormula Empty 0) :
+    HCSat A φ ![] ↔ HCSat B φ ![] := by
+  obtain ⟨E, E', h1, h2, h3⟩ := exists_isExtn_sct hl hℙ h
+  obtain ⟨ψ, hψ⟩ := exists_real_of_HCSatR.{u} φ
+  obtain ⟨χ, hχ⟩ := exists_HCSatR_of_real.{u} ψ
+  have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {E : W} {A : Fin k → W}, E ⊆ Rl W →
+      (∀ i : Fin k, secR E (num i) = A i) → (HCSat A φ ![] ↔ HCSat ![E] χ ![]) :=
+      fun {W} _ _ {E A} hE hA => by
+    have h4 := hψ ⟨W⟩ E ![] hE fun i => i.elim0
+    rw [show (fun i : Fin k => secR E (num i)) = A from funext hA] at h4
+    exact hcSatR_zero.symm.trans (h4.trans ((hχ ⟨W⟩ E ![] hE fun i => i.elim0).symm.trans
+      hcSatR_zero))
+  exact (key (HomLt.subset h1.1) h2).trans ((h1.hcSat_iff hl hℙ χ).trans (key h1.subset h3).symm)
+
+/-- Formulas over `HC` with finitely many predicates from `Hom_{<l}` and with real parameters are
+absolute for generic extensions by posets of size `< l`. The parameters `x` are among the
+predicates, as the sets `{x}`. -/
+theorem hcSatR_iff_ext (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) {k n : ℕ} {A : Fin k → V}
+    {B : Fin k → G.Ext} (h : ∀ i, IsExtn l G (A i) (B i)) (φ : (LP k).BoundedFormula Empty n)
+    {x : Fin n → V} (hx : ∀ i, x i ∈ Rl V) :
+    HCSatR A φ x ↔ HCSatR B φ fun i => G.chkEmb (x i) := by
+  obtain ⟨χ, hχ⟩ := exists_sentence_of_params.{u} φ
+  refine (hχ V A x).symm.trans (Iff.trans ?_ (hχ G.Ext B fun i => G.chkEmb (x i)))
+  refine hcSat_sentence_iff_ext hl hℙ (Fin.addCases (fun i => ?_) fun j => ?_) χ
+  · rw [Fin.append_left, Fin.append_left]; exact h i
+  · rw [Fin.append_right, Fin.append_right]; exact .singleton hl hℙ G (hx j)
 
 /-- The trees `T_{φ,κ}` of the proof of Theorem 3.6 (`theorem3_6_trees`), from the induction on
 formulas in `hasTrees_real`. -/

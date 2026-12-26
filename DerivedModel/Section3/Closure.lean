@@ -113,23 +113,18 @@ theorem theorem3_6_trees [Countable V] (hl : IsLimWoodin l) (hA : A ∈ HomLt l 
 and `G` a `<l`-generic filter. Then `(HC^V, ∈, A) ≡ (HC^{V[G]}, ∈, A^{V[G]})`.
 
 The elements of `HC` are coded by reals, and a formula over `(HC, ∈, A)` is equivalent to a real
-formula (`exists_real_of_HCSat`). The trees of `theorem3_6_trees`, the absoluteness of
-well-foundedness and the criterion of Tarski and Vaught show that the real formulas are elementary
-for `(V, A)` and `(V[G], A^{V[G]})` (`exists_real_of_trees`, `real_iff_of_trees`). The atomic
-formula `y ∈ A` is the case `A^{V[G]} ∩ V = A` (`IsExtn.mem_iff`). The departure from the paper is
-described at `theorem3_6_trees`. -/
+formula (`exists_real_of_HCSat`). The trees `T_{φ,κ}` (`hasTrees_real`, `theorem3_6_trees`), the
+absoluteness of well-foundedness and the criterion of Tarski and Vaught show that the real formulas
+are elementary for `(V, A)` and `(V[G], A^{V[G]})` (`exists_real_of_trees`, `real_iff_of_trees`).
+The atomic formula `y ∈ A` is the case `A^{V[G]} ∩ V = A` (`IsExtn.mem_iff`). The set `A^{V[G]}`
+does not depend on the tree, so the proof is given for a tree that is `κ`-absolutely complemented
+for one `κ < l` with `|ℙ| < κ` (`IsExtn.hcSat_iff`). The departure from the paper is described at
+`theorem3_6_trees`. -/
 theorem theorem3_6 [Countable V] (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega)
     {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {B : G.Ext}
     (hB : Continues l G A B) (φ : (LP 1).BoundedFormula Empty 0) :
-    HCSat ![A] φ ![] ↔ HCSat ![B] φ ![] := by
-  obtain ⟨ψ, hψ⟩ := exists_real_of_HCSat.{u} φ
-  obtain ⟨κ, hκ, hℙ'⟩ := exists_sizeLt hl hℙ
-  have hB' : IsExtn l G A B := .of_continues hl hℙ hA hB
-  have h1 := real_iff_of_trees (A := A) (B := B) (fun χ => by
-    obtain ⟨Z, T, -, h⟩ := theorem3_6_trees hl hA χ hκ
-    exact ⟨Z, T, h ℙ hℙ' G B hB⟩) (fun x hx => hB'.mem_iff hx) ψ (c := ![]) fun i => i.elim0
-  rw [show (fun i => G.chkEmb ((![] : Fin 0 → V) i)) = ![] from funext fun i => i.elim0] at h1
-  exact (hψ ⟨V⟩ A (HomLt.subset hA)).trans (h1.symm.trans (hψ ⟨G.Ext⟩ B hB'.subset).symm)
+    HCSat ![A] φ ![] ↔ HCSat ![B] φ ![] :=
+  (IsExtn.of_continues hl hℙ hA hB).hcSat_iff hl hℙ φ
 
 /-- The stronger form of Theorem 3.6 that the paper derives from it: finitely many sets of
 `Hom_{<l}` and real parameters are allowed. (`text:3.6-parameters`)
@@ -137,8 +132,8 @@ theorem theorem3_6 [Countable V] (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega)
 As in the paper, a real parameter `x` is given by the set `{x} ∈ Hom_{<l}` (`singleton_mem_HomLt`)
 as one of the finitely many sets: the extension of `{x}` is `{x}` (`IsExtn.singleton`), and `x` is
 definable from the predicate `{x}` (`exists_sentence_of_params`). The finitely many sets are the
-sections of one set in `Hom_{<l}` (`exists_isExtn_sct`), and the trees for this set give the claim
-as in Theorem 3.6. -/
+sections of one set in `Hom_{<l}`, and Theorem 3.6 for this set gives the claim
+(`hcSat_sentence_iff_ext`). -/
 theorem theorem3_6_params [Countable V] (hl : IsLimWoodin l) {k n : ℕ} {A : Fin k → V}
     (hA : ∀ i, A i ∈ HomLt l omega) {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l) (G : Generic ℙ)
     {B : Fin k → G.Ext} (hB : ∀ i, Continues l G (A i) (B i))

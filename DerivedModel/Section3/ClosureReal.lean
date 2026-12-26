@@ -9,7 +9,7 @@ The induction in the proof of Theorem 3.6 of J. R. Steel, *The derived model the
 limit of Woodin cardinals and `A ∈ Hom_{<λ}`.
 
 * `exists_homTree_compl_exT`: the step from the tree of `ψ` at `δ⁺` to the tree `ms(μ, θ)` of
-  `¬∃w ψ` at `κ < δ`, for a Woodin cardinal `δ`.
+  `¬∃w ψ` at `κ < δ`, for a Woodin cardinal `δ`, by Theorems 2.20 and 3.1.
 * `HasTrees l A D E`: for every `κ < λ` there is a `κ`-homogeneous tree that projects to `D` in `V`
   and to the set `E G A^{V[G]}` in every `<κ`-generic extension `V[G]`. `HasTrees.compl_exR`,
   `HasTrees.compl`, `HasTrees.inter`, `HasTrees.allR`, `HasTrees.cps`: the operations of formulas.
@@ -35,13 +35,16 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {l κ δ δ' A D D₁ D₂ Z T U
 
 /-- **The step `φ = ¬∃w ψ` in the proof of Theorem 3.6.** Let `T` be the tree of `ψ` at `δ⁺`, for a
 Woodin cardinal `δ > κ`. The tree `S = exT Z T`, which projects to `∃^ℝ p[T]`, is `δ⁺`-weakly
-homogeneous. Let `μ` be a `δ⁺`-complete weak homogeneity system for the set `p[S]`, and let `θ` be
-sufficiently large. The tree `ms(μ, θ)` is `κ`-homogeneous (Theorem 3.1). It projects to the
-complement of `p[S]` in every `<κ`-generic extension by Lemma 3.5, because both `S` and `ms(μ, θ)`
-have absolute complements (`IsWHTree.isAbsCompl`, which is Theorem 2.20 for the trees of Proposition
-2.13, and `IsHomogFor.isAbsCompl`). -/
-theorem exists_homTree_compl_exT (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hκc : IsCard κ)
-    (hκ : κ ∈ δ) (h : IsHomogFor δ' omega Z T μ) : ∃ Z' T', IsHomTree κ omega Z' T' ∧
+homogeneous. Let `μ` be a `δ⁺`-complete weak homogeneity system with `W_μ = p[S]`, and let `θ` be
+sufficiently large. The tree `ms(μ, θ)` is `κ`-homogeneous by Theorem 3.1. By Theorem 2.20 it
+projects to the complement of `p[S]` in every `<κ`-generic extension.
+
+The tree `S` has the condition of Proposition 2.13, and `μ` is a system for the set `p[S]`. So
+Theorem 2.20 is applied to a tree `S₁` that is weakly homogeneous via `μ` (Proposition 2.12). The
+trees `S` and `S₁` have absolute complements and the same projection in `V`, hence the same
+projection in the extension (Lemma 3.5). -/
+theorem exists_homTree_compl_exT (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hκ : κ ∈ δ)
+    (h : IsHomogFor δ' omega Z T μ) : ∃ Z' T', IsHomTree κ omega Z' T' ∧
       projM T' omega Z' = Rl V \ exR (projM T omega Z) ∧
         ∀ ℙ : ForcingNotion V, SizeLt ℙ.P κ → ∀ G : Generic ℙ,
           projM (G.chkEmb T') omega (G.chkEmb Z') =
@@ -49,19 +52,27 @@ theorem exists_homTree_compl_exT (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hκ
   have hκδ : κ ⊆ δ' := hδ'.1.1.1 _ (hδ'.subset _ hκ)
   have hS := isWHTree_exT hδ'.1.1 h
   obtain ⟨Z₁, μ₁, hμ₁, hW⟩ := hS.isWHomK
-  obtain ⟨θ, hθ, h1⟩ := theorem3_1_proj hδ hδ' ⟨omega, hδ.1.2.1, .refl _⟩ hμ₁
-  obtain ⟨hp, hh⟩ := h1 θ hθ (Subset.refl _)
-  obtain ⟨ν, hν⟩ := hh κ hκ
+  have hω : SizeLt omega δ := ⟨omega, hδ.1.2.1, .refl _⟩
+  have hωδ : omega ∈ δ' := hδ'.subset _ hδ.1.2.1
+  -- a tree `S₁` that is weakly homogeneous via `μ₁`
+  obtain ⟨κ', hκ', hsub⟩ := exists_isPlusOf_subset hδ'.1 ⟨omega, hωδ, .refl _⟩
+  obtain ⟨S₁, -, h1⟩ := proposition2_12 hκ' (hμ₁.mono hsub)
+  have hS₁ := h1 δ' hμ₁
+  -- the ordinal `θ` is large enough for Theorem 2.20 and for Theorem 3.1
+  obtain ⟨θ₀, hθ₀, h2⟩ := theorem3_1 hδ hδ' hω hμ₁
+  obtain ⟨θ, hθ, h01, -, hθS⟩ := MS.exists_ord_not_leC (hθ₀.union hδ'.1.1) S₁
+  have hν := h2 θ hθ (fun x hx => h01 x (mem_union.2 (.inl hx))) κ hκ
+  have hU₁ := theorem2_20 hδ'.1 hS₁ hθ hθS fun x hx => h01 x (mem_union.2 (.inr hx))
+  have hp : projM S₁ omega Z₁ = projM (exT Z T) omega (prod omega Z) := by rw [hS₁.proj_eq, hW]
+  have h1δ : SizeLt (upair (∅ : V) ∅) δ' := ⟨omega, hωδ, leC_of_subset fun z hz => by
+    obtain rfl : z = ∅ := by simpa using hz
+    exact empty_mem_omega⟩
+  refine ⟨_, _, hν, by rw [hU₁.symm.ground h1δ, hp, projM_exT]; rfl, fun ℙ hℙ G => ?_⟩
   obtain ⟨Z₂, U, hU⟩ := hS.isAbsCompl hδ'.1
-  have hp' : projM (wms omega Z₁ μ₁ θ) omega (msB omega Z₁ μ₁ θ) =
-      Rl V \ projM (exT Z T) omega (prod omega Z) := by rw [hp, ← hW]; rfl
-  refine ⟨_, _, ⟨ν, hν⟩, by rw [hp', projM_exT], fun ℙ hℙ G => ?_⟩
-  obtain ⟨Z₃, U', hU'⟩ := hν.isAbsCompl hκc
-  have hU₁ := (hU.mono hκδ).symm
-  have h2 := projM_eq_ext hU' hU₁ (by rw [hp', hU₁.ground (sizeLt_one hℙ)]; rfl) hℙ G
-  have h3 := hU₁.generic ℙ hℙ G
-  rw [G.chkEmb.map_omega] at h2 h3
-  rw [h2, h3, map_exT, G.chkEmb.map_prod, G.chkEmb.map_omega, projM_exT]; rfl
+  have h3 := (hU₁.mono hκδ).symm.generic ℙ hℙ G
+  have h4 := projM_eq_ext (hU₁.mono hκδ) (hU.mono hκδ) hp hℙ G
+  rw [G.chkEmb.map_omega] at h3 h4
+  rw [h3, h4, map_exT, G.chkEmb.map_prod, G.chkEmb.map_omega, projM_exT]; rfl
 
 /-- **The induction hypothesis in the proof of Theorem 3.6**, for the set `D` that a formula defines
 from `A` in `V` and the sets `E G A^{V[G]}` that it defines from `A^{V[G]}` in `V[G]`: for every
@@ -127,7 +138,7 @@ theorem compl_exR (hl : IsLimWoodin l) (h : HasTrees l A D E) :
   obtain ⟨κ', h1, h2, h3⟩ := hl.2 κ hκ
   obtain ⟨δ, δ', h4, h5, h6, h7⟩ := hl.exists_isPlus h1
   obtain ⟨Z, T, ⟨μ, h8⟩, rfl, h9⟩ := h δ' h7
-  obtain ⟨Z', T', ⟨ν, h10⟩, h11, h12⟩ := exists_homTree_compl_exT h5 h6 h3.isCard h4 h8
+  obtain ⟨Z', T', ⟨ν, h10⟩, h11, h12⟩ := exists_homTree_compl_exT h5 h6 h4 h8
   refine ⟨Z', T', ⟨ν, h10.mono (h3.isCard.1.1 _ h2)⟩, h11, fun ℙ hℙ G B hB => ?_⟩
   obtain ⟨α, hα, h13⟩ := hℙ
   have h14 := h3.isCard.1.1 _ h2 _ hα
@@ -221,11 +232,12 @@ theorem LCP.hasTrees_all (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) {P : V 
   exact ⟨Z, T, h2, h3.trans (key hP'), fun ℙ hℙ G B hB =>
     (h4 ℙ hℙ G B hB).trans (key (hQ' G))⟩
 
-/-- **The trees `T_{φ,κ}`.** Let `D` be the set of the codes of the finite sequences at which the
-real formula `φ` holds for `A`. For every `κ < l` there is a `κ`-homogeneous tree that projects to
-`D` in `V` and to the set defined by `φ` from `A^{V[G]}` in every `<κ`-generic extension `V[G]`. The
-induction starts from the atomic formulas. The formula `∀w ψ` is `¬∃w ¬ψ`, with the trees `ms(μ, θ)`
-of `exists_homTree_compl_exT`. -/
+/-- **The trees `T_{φ,κ}`** (`text:3.6-trees`). Let `D` be the set of the codes of the finite
+sequences at which the real formula `φ` holds for `A`. For every `κ < l` there is a `κ`-homogeneous
+tree that projects to `D` in `V` and to the set defined by `φ` from `A^{V[G]}` in every `<κ`-generic
+extension `V[G]`. The induction starts from the atomic formulas. The formula `∀w ψ` is `¬∃w ¬ψ`,
+with the trees `ms(μ, θ)` of `exists_homTree_compl_exT`. The departure from the paper is described
+at `theorem3_6_trees`. -/
 theorem hasTrees_real (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) : ∀ {n : ℕ} (φ : RF n),
     HasTrees l A (rfS φ A) fun _ B => rfS φ B
   | n, .falsum => .of_isExtn hl hA fun ℙ hℙ G B _ => LCP.isExtn hl hℙ (P := fun _ => False)
