@@ -40,43 +40,43 @@ section Transfer
 variable {M l E A A' σ b b' f B κ θ : V}
 
 /-- The composition of the sequence `p` with the function `b`. -/
-noncomputable def cmpS (b p : V) : V := lam (dom p) fun i => app b (app p i)
+noncomputable def seqMap (b p : V) : V := lam (dom p) fun i => app b (app p i)
 
-@[defn] protected theorem DT.cmpS {n : ℕ} {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
-    DT fun c => cmpS (f c) (g c) := by unfold DerivedModel.cmpS; prove_def
+@[defn] protected theorem DT.seqMap {n : ℕ} {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DT fun c => seqMap (f c) (g c) := by unfold DerivedModel.seqMap; prove_def
 
-theorem isFunc_cmpS {p m N : V} (hb : IsFunc b M N) (hp : IsFunc p m M) : IsFunc (cmpS b p) m N := by
-  rw [cmpS, hp.dom_eq]
+theorem isFunc_seqMap {p m N : V} (hb : IsFunc b M N) (hp : IsFunc p m M) : IsFunc (seqMap b p) m N := by
+  rw [seqMap, hp.dom_eq]
   refine (isFn_lam _).isFunc fun i hi => ?_
   rw [app_lam hi]
   exact hb.app_mem (hp.app_mem hi)
 
-theorem app_cmpS {p m i : V} (hp : IsFunc p m M) (hi : i ∈ m) : app (cmpS b p) i = app b (app p i) := by
-  rw [cmpS, hp.dom_eq, app_lam hi]
+theorem app_seqMap {p m i : V} (hp : IsFunc p m M) (hi : i ∈ m) : app (seqMap b p) i = app b (app p i) := by
+  rw [seqMap, hp.dom_eq, app_lam hi]
 
-theorem cmpS_cmpS {p m : V} (hb : IsFunc b l M) (hb' : IsFunc b' M l)
-    (h : ∀ a, a ∈ M → app b (app b' a) = a) (hp : IsFunc p m M) : cmpS b (cmpS b' p) = p :=
-  (isFunc_cmpS hb (isFunc_cmpS hb' hp)).ext hp fun i hi => by
-    rw [app_cmpS (isFunc_cmpS hb' hp) hi, app_cmpS hp hi, h _ (hp.app_mem hi)]
+theorem seqMap_seqMap {p m : V} (hb : IsFunc b l M) (hb' : IsFunc b' M l)
+    (h : ∀ a, a ∈ M → app b (app b' a) = a) (hp : IsFunc p m M) : seqMap b (seqMap b' p) = p :=
+  (isFunc_seqMap hb (isFunc_seqMap hb' hp)).ext hp fun i hi => by
+    rw [app_seqMap (isFunc_seqMap hb' hp) hi, app_seqMap hp hi, h _ (hp.app_mem hi)]
 
 /-- A winning strategy for a game on `l` gives one for the game on a set `M` in bijection with `l`. -/
 theorem exists_wins_of_bij (hb : IsFunc b l M) (hb' : IsFunc b' M l)
     (h' : ∀ a, a ∈ l → app b' (app b a) = a) (h : Wins l σ E A')
-    (hA : ∀ x, IsFunc x omega M → cmpS b' x ∈ A' → x ∈ A) : ∃ τ, Wins M τ E A := by
-  have h1 : ∀ s, s ∈ FinSeq M → cmpS b' s ∈ FinSeq l := fun s hs => by
+    (hA : ∀ x, IsFunc x omega M → seqMap b' x ∈ A' → x ∈ A) : ∃ τ, Wins M τ E A := by
+  have h1 : ∀ s, s ∈ FinSeq M → seqMap b' s ∈ FinSeq l := fun s hs => by
     obtain ⟨m, hm, hs⟩ := mem_FinSeq.1 hs
-    exact mem_FinSeq.2 ⟨m, hm, isFunc_cmpS hb' hs⟩
-  refine ⟨lam (FinSeq M) fun s => app b (app σ (cmpS b' s)), (isFn_lam _).isFunc fun s hs => ?_,
-    fun x hx hf => hA x hx (h.2 _ (isFunc_cmpS hb' hx) fun n hn hnE => ?_)⟩
+    exact mem_FinSeq.2 ⟨m, hm, isFunc_seqMap hb' hs⟩
+  refine ⟨lam (FinSeq M) fun s => app b (app σ (seqMap b' s)), (isFn_lam _).isFunc fun s hs => ?_,
+    fun x hx hf => hA x hx (h.2 _ (isFunc_seqMap hb' hx) fun n hn hnE => ?_)⟩
   · rw [app_lam hs]
     exact hb.app_mem (h.1.app_mem (h1 s hs))
   · have h2 := hx.rst (mem_omega_subset hn)
     have h3 : rst x n ∈ FinSeq M := mem_FinSeq.2 ⟨n, hn, h2⟩
-    rw [app_cmpS hx hn, hf n hn hnE, app_lam h3, h' _ (h.1.app_mem (h1 _ h3))]
+    rw [app_seqMap hx hn, hf n hn hnE, app_lam h3, h' _ (h.1.app_mem (h1 _ h3))]
     congr 1
-    refine (isFunc_cmpS hb' h2).ext ((isFunc_cmpS hb' hx).rst (mem_omega_subset hn)) fun i hi => ?_
-    rw [app_cmpS h2 hi, hx.app_rst (mem_omega_subset hn) hi,
-      (isFunc_cmpS hb' hx).app_rst (mem_omega_subset hn) hi, app_cmpS hx (mem_omega_subset hn i hi)]
+    refine (isFunc_seqMap hb' h2).ext ((isFunc_seqMap hb' hx).rst (mem_omega_subset hn)) fun i hi => ?_
+    rw [app_seqMap h2 hi, hx.app_rst (mem_omega_subset hn) hi,
+      (isFunc_seqMap hb' hx).app_rst (mem_omega_subset hn) hi, app_seqMap hx (mem_omega_subset hn i hi)]
 
 /-- A set that injects into an ordinal is in bijection with an ordinal that is not larger. -/
 theorem exists_bij_ord (hκ : IsOrd κ) (hM : M ≼ᶜ κ) : ∃ l b b', IsOrd l ∧ l ⊆ κ ∧ IsFunc b l M ∧
@@ -126,27 +126,27 @@ theorem OrdDet.isDet (hO : OrdDet V) (hθ : IsTheta θ) (hκ : κ ∈ θ) (hM : 
   have hl0 : l ≠ ∅ := by
     obtain ⟨a, ha⟩ := h0
     exact fun h => notMem_empty _ (h ▸ hb'.app_mem ha)
-  have hc : ∀ {q}, q ∈ funcs omega l → cmpS b q ∈ funcs omega M := fun hq =>
-    mem_funcs.2 (isFunc_cmpS hb (mem_funcs.1 hq))
-  obtain ⟨f', hf'⟩ : ∃ f', f' = lam (funcs omega l) fun q => app f (cmpS b q) := ⟨_, rfl⟩
-  have hfa : ∀ {q}, q ∈ funcs omega l → app f' q = app f (cmpS b q) := fun hq => by
+  have hc : ∀ {q}, q ∈ funcs omega l → seqMap b q ∈ funcs omega M := fun hq =>
+    mem_funcs.2 (isFunc_seqMap hb (mem_funcs.1 hq))
+  obtain ⟨f', hf'⟩ : ∃ f', f' = lam (funcs omega l) fun q => app f (seqMap b q) := ⟨_, rfl⟩
+  have hfa : ∀ {q}, q ∈ funcs omega l → app f' q = app f (seqMap b q) := fun hq => by
     rw [hf', app_lam hq]
   have hcts : IsCtsM l f' := by
     refine ⟨hf' ▸ (isFn_lam _).isFunc fun q hq => ?_, fun p k hp hk => ?_⟩
     · rw [app_lam hq]; exact hf.1.app_mem (hc hq)
-    · obtain ⟨m, hm, h3⟩ := hf.2 (cmpS b p) k (hc hp) hk
+    · obtain ⟨m, hm, h3⟩ := hf.2 (seqMap b p) k (hc hp) hk
       refine ⟨m, hm, fun q hq h4 => ?_⟩
       rw [hfa hp, hfa hq]
       have hp' := mem_funcs.1 hp
       have hq' := mem_funcs.1 hq
-      refine h3 _ (hc hq) (((isFunc_cmpS hb hq').rst (mem_omega_subset hm)).ext
-        ((isFunc_cmpS hb hp').rst (mem_omega_subset hm)) fun i hi => ?_)
+      refine h3 _ (hc hq) (((isFunc_seqMap hb hq').rst (mem_omega_subset hm)).ext
+        ((isFunc_seqMap hb hp').rst (mem_omega_subset hm)) fun i hi => ?_)
       have hi' := mem_omega_subset hm i hi
-      rw [(isFunc_cmpS hb hq').app_rst (mem_omega_subset hm) hi,
-        (isFunc_cmpS hb hp').app_rst (mem_omega_subset hm) hi, app_cmpS hq' hi', app_cmpS hp' hi',
+      rw [(isFunc_seqMap hb hq').app_rst (mem_omega_subset hm) hi,
+        (isFunc_seqMap hb hp').app_rst (mem_omega_subset hm) hi, app_seqMap hq' hi', app_seqMap hp' hi',
         ← hq'.app_rst (mem_omega_subset hm) hi, h4, hp'.app_rst (mem_omega_subset hm) hi]
-  have hval : ∀ {x}, IsFunc x omega M → app f' (cmpS b' x) = app f x := fun hx => by
-    rw [hfa (mem_funcs.2 (isFunc_cmpS hb' hx)), cmpS_cmpS hb hb' h1 hx]
+  have hval : ∀ {x}, IsFunc x omega M → app f' (seqMap b' x) = app f x := fun hx => by
+    rw [hfa (mem_funcs.2 (isFunc_seqMap hb' hx)), seqMap_seqMap hb hb' h1 hx]
   rcases hO θ l f' B hθ hlθ hl0 hcts hB with ⟨σ, hσ⟩ | ⟨σ, hσ⟩
   · refine .inl (exists_wins_of_bij hb hb' h2 hσ fun x hx h3 => ?_)
     rw [mem_sep, hval hx] at h3
