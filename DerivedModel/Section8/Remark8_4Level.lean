@@ -10,6 +10,8 @@ public import SetModel.SetTheory.ConstructibleChoice
 /-!
 # Reflection of `Σ₁` statements if `Θ` is regular for functions on the reals
 
+* `InL.closed_induction`: a class that contains the ordinals, the hereditarily finite sets and the transitive
+  closure of `{X}`, and is closed under uniformly definable functions, contains `L(X)`.
 * `exists_isOD_of_inL_power`: every element of `L(P(ℝ))` is definable from a set of reals and ordinals.
 * `sigma1_reflection_of_bounded`: assume that the Wadge order is a prewellorder and that every function
   from the reals to `Θ` is bounded. A `Σ₁` formula that holds at a set `A` of reals and `P(ℝ)` in
@@ -92,60 +94,64 @@ theorem of_UT {k : ℕ} {f : ∀ A : ZModel.{u}, (Fin k → A) → A} (hf : UT f
     (hc : ∀ i, ODSet (c i)) : ODSet (f ⟨V⟩ c) :=
   let ⟨C, hC, h⟩ := exists_common hc; ⟨C, hC, .of_UT hf h⟩
 
-theorem op₂ {F : ∀ A : ZModel.{u}, A → A → A} (hF : UT fun A (c : Fin 2 → A) => F A (c 0) (c 1))
-    {x y : V} (hx : ODSet x) (hy : ODSet y) : ODSet (F ⟨V⟩ x y) :=
-  of_UT hF (c := ![x, y]) fun i => by fin_cases i <;> [exact hx; exact hy]
-
-theorem of_mem_FinSeq {M s : V} (hM : ∀ x, x ∈ M → ODSet x) (hs : s ∈ FinSeq M) : ODSet s :=
-  FinSeq_induction (of_empty .empty)
-    (fun _ _ hx ih => op₂ (F := fun _ s x => snoc s x) (by prove_up) ih (hM _ hx)) hs
-
 end ODSet
+
+/-- Let `D` be a class that is closed under uniformly definable functions and contains the ordinals and the
+hereditarily finite sets. If `D` contains the transitive closure of `{X}`, then it contains `L(X)`. -/
+theorem _root_.SetModel.InL.closed_induction {X : V} {D : V → Prop}
+    (hf : ∀ {k : ℕ} {f : ∀ A : ZModel.{u}, (Fin k → A) → A}, UT f → ∀ {c : Fin k → V},
+      (∀ i, D (c i)) → D (f ⟨V⟩ c)) (ho : ∀ α, IsOrd α → D α) (hω : ∀ z, z ∈ Vs (omega : V) → D z)
+    (hX : ∀ z, z ∈ tc (upair X X) → D z) {z : V} (h : InL X z)
+    (hD : DP fun c : Fin 1 → V => D (c 0) := by prove_def) : D z := by
+  have hD' : ∀ {m : ℕ} {f : (Fin m → V) → V}, DT f → DP fun c => D (f c) := fun hf => DP.comp₁ hD hf
+  have hs : ∀ {M s : V}, (∀ x, x ∈ M → D x) → s ∈ FinSeq M → D s := fun hM hs =>
+    FinSeq_induction (Q := D) (ho _ isOrd_empty) (fun s x hx ih => by
+      have h1 := hf (f := fun _ (d : Fin 2 → _) => snoc (d 0) (d 1)) (by prove_up) (c := ![s, x])
+        fun i => by fin_cases i <;> [exact ih; exact hM x hx]
+      exact h1) hs
+  have hX0 : D X := hX X (subset_tc _ _ (by simp))
+  obtain ⟨α, hα, hz⟩ := h
+  refine IsOrd.induction (P := fun α => ∀ z, z ∈ Lv X α → D z) (fun α hα ih z hz => ?_) hα
+    (by prove_def) z hz
+  rcases mem_Lv.1 hz with hz | ⟨β, hβ, hz⟩
+  · exact hX z hz
+  · obtain ⟨hzM, c, hc, s, hs', h1⟩ := mem_PDef.1 hz
+    have h2 : z = sep (Lv X β) fun x => snoc s x ∈ Sat (Lv X β) c := SetModel.ext fun x => by
+      rw [mem_sep]
+      exact ⟨fun hx => ⟨hzM x hx, (h1 x (hzM x hx)).1 hx⟩, fun hx => (h1 x hx.1).2 hx.2⟩
+    rw [h2]
+    refine hf (f := fun _ d =>
+      sep (Lv (d 0) (d 1)) fun x => snoc (d 2) x ∈ Sat (Lv (d 0) (d 1)) (d 3)) (by prove_up)
+      (c := ![X, β, s, c]) fun i => ?_
+    fin_cases i
+    · exact hX0
+    · exact ho _ (hα.mem hβ)
+    · exact hs (ih β hβ) hs'
+    · exact hω _ hc
 
 /-- **Every element of `L(P(ℝ))` is definable from a set of reals and ordinals.** -/
 theorem exists_isOD_of_inL_power {z : V} (h : InL (power (Rl V)) z) : ODSet z := by
   have hX : ODSet (power (Rl V)) :=
     .of_empty (IsOD.of_UT (f := fun A (_ : Fin 0 → A) => power (Rl A)) (by prove_up)
       (c := Fin.elim0) fun i => i.elim0)
-  -- the transitive closure of `{P(ℝ)}`
-  have hbase : ∀ z, z ∈ tc (upair (power (Rl V)) (power (Rl V))) → ODSet z := fun z hz => by
-    let T : V := upair (power (Rl V)) (power (Rl V)) ∪ (power (Rl V) ∪ (Rl V ∪ Vs omega))
-    have hT : ∀ z, z ∈ T ↔ z = power (Rl V) ∨ z ⊆ Rl V ∨ z ∈ Rl V ∨ z ∈ Vs (omega : V) :=
-      fun z => by simp only [T, mem_union, mem_upair, or_self, mem_power]
-    have h1 : z ∈ T := tc_subset (fun y hy w hw => ?_)
-      (fun w hw => (hT w).2 (.inl (by simpa using hw))) z hz
-    · rcases (hT z).1 h1 with rfl | h | h | h
-      · exact hX
-      · exact .self h
-      · exact .real h
-      · exact .of_empty (.of_mem_Vs_omega h)
-    · rw [hT] at hy ⊢
-      rcases hy with rfl | hy | hy | hy
-      · exact .inr (.inl (mem_power.1 hw))
-      · exact .inr (.inr (.inl (hy w hw)))
-      · obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 ((mem_Rl.1 hy).1 w hw)
-        exact .inr (.inr (.inr (opair_mem_Vs isLim_omega (ord_mem_Vs isLim_omega ha)
-          (ord_mem_Vs isLim_omega hb))))
-      · exact .inr (.inr (.inr (isTrans_Vs isOrd_omega y hy w hw)))
-  obtain ⟨α, hα, hz⟩ := h
-  refine IsOrd.induction (P := fun α => ∀ z, z ∈ Lv (power (Rl V)) α → ODSet z)
-    (fun α hα ih z hz => ?_) hα (by prove_def) z hz
-  rcases mem_Lv.1 hz with hz | ⟨β, hβ, hz⟩
-  · exact hbase z hz
-  · obtain ⟨hzM, c, hc, s, hs, h1⟩ := mem_PDef.1 hz
-    have h2 : z = sep (Lv (power (Rl V)) β) fun x => snoc s x ∈ Sat (Lv (power (Rl V)) β) c :=
-      SetModel.ext fun x => by
-      rw [mem_sep]
-      exact ⟨fun hx => ⟨hzM x hx, (h1 x (hzM x hx)).1 hx⟩, fun hx => (h1 x hx.1).2 hx.2⟩
-    rw [h2]
-    refine ODSet.of_UT (f := fun _ d =>
-      sep (Lv (d 0) (d 1)) fun x => snoc (d 2) x ∈ Sat (Lv (d 0) (d 1)) (d 3)) (by prove_up)
-      (c := ![power (Rl V), β, s, c]) fun i => ?_
-    fin_cases i
+  refine InL.closed_induction (D := ODSet) (fun hf _ hc => .of_UT hf hc) (fun α hα => .of_empty (.ord hα))
+    (fun z hz => .of_empty (.of_mem_Vs_omega hz)) (fun z hz => ?_) h
+  let T : V := upair (power (Rl V)) (power (Rl V)) ∪ (power (Rl V) ∪ (Rl V ∪ Vs omega))
+  have hT : ∀ z, z ∈ T ↔ z = power (Rl V) ∨ z ⊆ Rl V ∨ z ∈ Rl V ∨ z ∈ Vs (omega : V) :=
+    fun z => by simp only [T, mem_union, mem_upair, or_self, mem_power]
+  have h1 : z ∈ T := tc_subset (fun y hy w hw => ?_)
+    (fun w hw => (hT w).2 (.inl (by simpa using hw))) z hz
+  · rcases (hT z).1 h1 with rfl | h | h | h
     · exact hX
-    · exact .of_empty (.ord (hα.mem hβ))
-    · exact .of_mem_FinSeq (ih β hβ) hs
-    · exact .of_empty (.of_mem_Vs_omega hc)
+    · exact .self h
+    · exact .real h
+    · exact .of_empty (.of_mem_Vs_omega h)
+  · rw [hT] at hy ⊢
+    rcases hy with rfl | hy | hy | hy
+    · exact .inr (.inl (mem_power.1 hw))
+    · exact .inr (.inr (.inl (hy w hw)))
+    · exact .inr (.inr (.inr (Rl_subset_Vs_omega hy w hw)))
+    · exact .inr (.inr (.inr (isTrans_Vs isOrd_omega y hy w hw)))
 
 /-! ### `Σ₁` formulas in large transitive sets -/
 
