@@ -2,6 +2,7 @@ module
 
 public import DerivedModel.Section2.Ultrapowers
 public import DerivedModel.Section5.Defs
+public import DerivedModel.Section5.HomogeneitySmall
 public import DerivedModel.Section7.Defs
 
 /-!
@@ -25,15 +26,15 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {δ δ' l κ I μ : V}
 `μ* = {A ⊆ I : ∃ B ∈ μ, B ⊆ A}` is a `κ`-complete ultrafilter on `I` in `V[G]`. (`text:star-measure`) -/
 theorem isMeas_ustar (hκ : IsCard κ) (h : IsMeas κ I μ) {ℙ : ForcingNotion V}
     (hℙ : SizeLt ℙ.P κ) (G : Generic ℙ) :
-    IsMeas (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) := by
-  sorry
+    IsMeas (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) :=
+  h.ustar_chk hκ.1 hℙ G
 
 /-- **Proposition 5.4** (`prop:5.4`). Every `κ`-complete ultrafilter on a set `I ∈ V` in a `<κ`-generic extension
 is `μ*` for some `μ ∈ V`. -/
 theorem proposition5_4 (hκ : IsCard κ) {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P κ) (G : Generic ℙ)
     {ν : G.Ext} (h : IsMeas (G.chkEmb κ) (G.chkEmb I) ν) :
-    ∃ μ, IsMeas κ I μ ∧ ν = ustar (G.chkEmb I) (G.chkEmb μ) := by
-  sorry
+    ∃ μ, IsMeas κ I μ ∧ ν = ustar (G.chkEmb I) (G.chkEmb μ) :=
+  h.exists_ustar_eq hκ hℙ
 
 section Tower
 
