@@ -25,7 +25,7 @@ complemented in `V[g]`, for `g` generic on `Col(ω, 2^(2^κ))` (`SigTree.isAbsCo
   l`.
 * `exists_hom_eq_homLt_colOm`: one `γ < l` such that every condition of `Col(ω, η)` forces
   `Hom_γ = Hom_{<l}`.
-* `exists_isImg_colOm`: a small extension is contained in an extension by `Col(ω, η)`.
+* `exists_isImg_colOm_of_isWoodin`: a small extension is contained in an extension by `Col(ω, η)`.
 * `sigHom_iff_ext_real`: Theorem 6.1 with a real parameter.
 * `AbsCompl.of_endEmb`: absolute complements of an inner model that agrees with the universe up to
   `δ`.
@@ -108,7 +108,7 @@ theorem exists_hom_eq_homLt_colOm (hl : IsLimWoodin l) (hη : η ∈ l) : ∃ γ
 
 /-- **Small extensions are absorbed by a collapse.** Let `η` be a Woodin cardinal. Every generic
 filter on a poset in `V_η` belongs to an extension by `Col(ω, η)`. -/
-theorem exists_isImg_colOm (hη : IsWoodin η) {ℙ : ForcingNotion V} (hP : ℙ.P ∈ Vs η) (G : Generic ℙ) :
+theorem exists_isImg_colOm_of_isWoodin (hη : IsWoodin η) {ℙ : ForcingNotion V} (hP : ℙ.P ∈ Vs η) (G : Generic ℙ) :
     ∃ (H : Generic (colOm η)) (s : H.Ext), IsImg H.chkEmb G s := by
   have hlim : IsLim η := hη.1.1.1
   refine exists_isImg_of_dense (fun p hp => ?_) G
@@ -448,7 +448,7 @@ theorem SigTree.isAbsCompl {φ : (LP 2).BoundedFormula Empty 1} {l κ μ Y S γ 
   rw [← h5] at hx
   -- the real `x` belongs to `V[g][H]` for a filter `H` on `Col(ω, η)`
   obtain ⟨𝕊', F', e', h7, -, h8⟩ := exists_small_copy h𝕊 F
-  obtain ⟨H, s, hH⟩ := exists_isImg_colOm hηg
+  obtain ⟨H, s, hH⟩ := exists_isImg_colOm_of_isWoodin hηg
     (isTrans_mem_Vs hηg.1.1.1 h7 (ord_mem_Vs hηg.1.1.1 hξ)) F'
   obtain ⟨K, E, hE, hEs⟩ := hℙ H
   have h9 : ∀ x, equivEmb e' (F'.chkEmb x) = F.chkEmb x := h8
