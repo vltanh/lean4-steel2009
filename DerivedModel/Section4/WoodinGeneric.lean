@@ -135,9 +135,6 @@ def GoodT {V : Type u} [L.Structure V] [IsZF V] (κ α δ S T a : V) : Prop :=
   ∀ x, IsFunc x omega α → (∀ n, n ∈ (omega : V) → app x n ∈ a) → x ∈ projM T α δ →
     ∃ t, CTw κ T S x t ∧ ∀ n, n ∈ (omega : V) → app t n ∈ a
 
-theorem UP.goodT : UP.{u} fun M (c : Fin 6 → M) =>
-    GoodT (c 0) (c 1) (c 2) (c 3) (c 4) (c 5) := by unfold GoodT; prove_up
-
 section Tree
 
 variable {V : Type u} [L.Structure V] [IsZF V] {α δ b e T Y Z s t : V}

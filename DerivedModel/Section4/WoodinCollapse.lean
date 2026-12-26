@@ -1,6 +1,7 @@
 module
 
 public import DerivedModel.Section4.StrongCol
+public import DerivedModel.Section4.WoodinReflecting
 public import DerivedModel.Section4.WoodinSubmodel
 
 /-!
@@ -20,8 +21,11 @@ one cardinal less than `δ`.
 * `exists_sigSys_avgS`: the measures `ν(μ)` in the proof of Theorem 4.4. For an embedding `j` with
   critical point `κ` the measure `ν(μ)` is the average, with respect to `j(μ)`, of a system of
   measures in the target of `j`, and the measures `ν(Σ_{l,j}(u))` satisfy `SigSys`.
-* `exists_avgS_systems`: the systems for a tree on `ω × δ`. Their measures are `ξ`-additive, for
-  arbitrarily large `ξ < δ`, and they belong to sets of one bounded size.
+* `mem_avgS_sig`: for the system `Σ_{κ,k}` of an embedding `k` the average is the measure `ν(μ)` as
+  it is printed, `X ∈ ν(μ)` if and only if `k(X) ∩ κ^{<ω} ∈ μ`.
+* `exists_avgS_systems`: the systems for a tree `T` on `ω × δ`, from the set `S` of the
+  `T`-reflecting cardinals. Their measures are `ξ`-additive, for arbitrarily large `ξ < δ`, and they
+  belong to sets of one bounded size.
 * `SigSys.isWHTree_chk`: a system with the properties `SigSys` gives weak homogeneity in the small
   generic extensions in which the set of its measures is countable.
 * `SmallT.exists_bound`: a uniform bound for the branches in a small extension.
@@ -121,6 +125,20 @@ theorem exists_of_avgS (hE : ∀ f, IsFunc f omega κ → CtblComplete (twr E f)
 theorem sect_mem_avgS (hE : SigSys ξ κ Z T' T E) (hμ : IsUltOn (FinSeq κ) μ) {a : V} (ha : a ∈ μ)
     (h : ∀ u, u ∈ a → opair s u ∈ T') : sect Z T s ∈ avgS κ Z E μ :=
   mem_avgS.2 ⟨sect_subset, ae_of_mem hμ ha fun u hu => hE.2.2 s u (h u hu) (hμ.sub a ha u hu)⟩
+
+/-- **The printed measure `ν(μ)`.** For the system `Σ_{κ,k}` of an embedding `k` with critical point
+`ξ` a set `X ⊆ ξ^{<ω}` has measure one in the average if and only if `k(X) ∩ κ^{<ω}` has measure one
+for `μ`. -/
+theorem mem_avgS_sig {k : V} : X ∈ avgS κ ξ (sig k ξ κ) μ ↔
+    X ⊆ FinSeq ξ ∧ app k X ∩ FinSeq κ ∈ μ := by
+  rw [mem_avgS]
+  refine and_congr_right fun hX => ?_
+  rw [show sep (FinSeq κ) (fun u => X ∈ app (sig k ξ κ) u) = app k X ∩ FinSeq κ from
+    SetModel.ext fun u => by
+      rw [mem_sep, mem_inter, and_comm]
+      refine and_congr_left fun hu => ?_
+      rw [sig, app_lam hu, mem_der]
+      exact and_iff_right hX]
 
 end Average
 
@@ -482,17 +500,30 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {δ T : V}
 and arbitrarily large `ξ < δ` such that for all `l < δ` there is a system over `l` with the
 properties `SigSys` whose measures are `ξ`-additive and belong to a set of size at most `κ'`.
 
-Let `S` be the set of the `ξ < δ` that have systems of `ξ`-additive measures over all `l < δ`. It
-contains the `T`-reflecting cardinals. Let `κ` be reflecting for `T` and for `S`, and let `κ'` be
-the size of `meas_κ(κ)`. For a `T`-reflecting `ξ` the measures are the averages `ν(μ)`, for
-`μ ∈ meas_κ(κ)`. -/
-theorem exists_avgS_systems (hS : HasStrongEmb δ) (hT : IsTr omega δ T) :
+Let `S` be the set of the `ξ < δ` that are `T`-reflecting in `δ`, let `κ` be reflecting for `T` and
+`S` together, and let `κ'` be the size of `meas_κ(κ)`. For `ξ ∈ S` the measures are the averages
+`ν(μ)`, for `μ ∈ meas_κ(κ)`.
+
+The paper takes an embedding `k` with critical point `ξ` in the target of `j`. Here `j` is a set
+whose domain does not contain `δ`. So the statement that is transferred by `j` is that for each
+`ξ' ∈ S ∩ κ` the function `μ ↦ {X : k(X) ∩ κ^{<ω} ∈ μ}`, for an embedding `k` with critical point
+`ξ'`, has the properties `AvgIn` (`avgIn_of`, `mem_avgS_sig`). -/
+theorem exists_avgS_systems (hW : IsWoodin δ) (hT : IsTr omega δ T) :
     ∃ κ', κ' ∈ δ ∧ ∀ α, α ∈ δ → ∃ ξ, ξ ∈ δ ∧ α ∈ ξ ∧ omega ∈ ξ ∧ ∀ l, l ∈ δ →
       ∃ E 𝓜, SigSys ξ l ξ T T E ∧ (∀ u, u ∈ FinSeq l → app E u ∈ 𝓜) ∧ 𝓜 ≼ᶜ κ' := by
+  have hS := hW.hasStrongEmb
   have hδ := hS.1
   have hl : IsLim δ := hδ.1.1
-  let S : V := sep δ fun ξ => omega ∈ ξ ∧ ∀ l, l ∈ δ → ∃ E, SigSys ξ l ξ T T E
-  have hS' : ∀ {ξ}, ξ ∈ S ↔ ξ ∈ δ ∧ omega ∈ ξ ∧ ∀ l, l ∈ δ → ∃ E, SigSys ξ l ξ T T E := (mem_sep)
+  -- the set of the `T`-reflecting cardinals, as printed
+  let S : V := sep δ fun ξ => omega ∈ ξ ∧ Refl δ T ξ
+  have hS' : ∀ {ξ}, ξ ∈ S ↔ ξ ∈ δ ∧ omega ∈ ξ ∧ Refl δ T ξ := (mem_sep)
+  -- the system `Σ_{l,k}` of an embedding `k` with critical point `ξ`
+  have hsysS : ∀ {ξ}, ξ ∈ S → ∀ l, l ∈ δ → ∃ k, SigSys ξ l ξ T T (sig k ξ l) :=
+      fun {ξ} h l hl0 => by
+    obtain ⟨hξ, -, hrξ⟩ := hS'.1 h
+    obtain ⟨l', hl', hlim, hll', hξl', hωl'⟩ := WT.exists_lim hδ.smallCard hδ.2.1 hl0 hξ
+    obtain ⟨_, _, k, hk⟩ := hrξ.strong hl.1 hξ l' hl'
+    exact ⟨_, sigSys_sig hk hlim hωl' hll' (hlim.1.1 _ hξl') hT hk.omega_sub⟩
   obtain ⟨κ, hκ, hωκ, hr⟩ := hS.2 (T ∪ S) omega hδ.2.1
   have hκl : IsLim κ := let ⟨_, _, _, hj⟩ := hr κ hκ; hj.lim
   have hM : meas κ κ ∈ Vs δ := isTrans_mem_Vs hl (fun z hz => by
@@ -501,16 +532,13 @@ theorem exists_avgS_systems (hS : HasStrongEmb δ) (hT : IsTr omega δ T) :
   obtain ⟨κ', hκ', hMκ⟩ := hδ.sizeLt_of_mem hM
   refine ⟨κ', hκ', fun α hα => ?_⟩
   obtain ⟨m, hm, hm1, hm2⟩ := WT.exists_sup hl.1 hα hδ.2.1
-  obtain ⟨ξ, hξ, hmξ, hrξ⟩ := hS.2 T (succ m) (hl.2.2 m hm)
+  obtain ⟨ξ, hξ, hmξ, hrξ⟩ := exists_refl (A := T) hW (hl.2.2 m hm)
   have hξO := hl.1.mem hξ
   have hmξ' : m ∈ ξ := hξO.1 _ hmξ m (mem_succ.2 (.inr rfl))
   have key : ∀ {β}, β ∈ δ → β ⊆ m → β ∈ ξ := fun hβ h =>
     ((hl.1.mem hβ).mem_or_subset hξO).resolve_right fun h' => mem_irrefl m (h _ (h' _ hmξ'))
   have hωξ := key hδ.2.1 hm2
-  have hξS : ξ ∈ S := hS'.2 ⟨hξ, hωξ, fun l hl => by
-    obtain ⟨l', hl', hlim, hll', hξl', hωl'⟩ := WT.exists_lim hδ.smallCard hδ.2.1 hl hξ
-    obtain ⟨_, _, k, hk⟩ := hrξ l' hl'
-    exact ⟨_, sigSys_sig hk hlim hωl' hll' (hlim.1.1 _ hξl') hT hk.omega_sub⟩⟩
+  have hξS : ξ ∈ S := hS'.2 ⟨hξ, hωξ, hrξ⟩
   refine ⟨ξ, hξ, key hα hm1, hωξ, fun l hlδ => ?_⟩
   -- the embedding that is strong for `T` and for `S`
   obtain ⟨m, hm, h1, h2⟩ := WT.exists_sup hl.1 hlδ hξ
@@ -526,11 +554,11 @@ theorem exists_avgS_systems (hS : HasStrongEmb δ) (hT : IsTr omega δ T) :
   obtain ⟨p, hp⟩ := exists_sigSys_avgS hj hlim hωl (key' hlδ h1) (hlim.1.1 _ hκl') hT
     (fun z hz => (mem_inter.1 hz).2) (fun ξ' hξ' => by
       obtain ⟨h3, h4⟩ := mem_inter.1 hξ'
-      obtain ⟨h5, h6, h7⟩ := hS'.1 h3
+      have h5 := (hS'.1 h3).1
       have hξκ : ξ' ∈ κ := by
         have := (mem_Vs hκl.1).1 h4; rwa [rk_ord (hl.1.mem h5)] at this
-      obtain ⟨E, hE⟩ := h7 κ hκ
-      exact ⟨_, avgIn_of hκl hωκ hξκ hE⟩)
+      obtain ⟨k, hk⟩ := hsysS h3 κ hκ
+      exact ⟨_, avgIn_of hκl hωκ hξκ hk⟩)
     (hjS ξ hξS (ord_mem_Vs hlim hξl)) hξl hωξ
   refine ⟨_, repl (meas κ κ) fun μ => app p (app j μ), hp, fun u hu => ?_,
     (repl_leC _).trans hMκ⟩

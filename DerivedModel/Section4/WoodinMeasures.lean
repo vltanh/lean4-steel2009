@@ -56,16 +56,6 @@ def SigSys (κ l Z T' T E : V) : Prop := IsHomog κ l Z E ∧
 `u ∈ j(A)`. -/
 noncomputable def sig (j κ l : V) : V := lam (FinSeq l) fun u => der j (FinSeq κ) u
 
-variable {n : ℕ}
-
-@[defn] protected theorem DP.sigSys {f₁ f₂ f₃ f₄ f₅ f₆ : (Fin n → V) → V} (h₁ : DT f₁)
-    (h₂ : DT f₂) (h₃ : DT f₃) (h₄ : DT f₄) (h₅ : DT f₅) (h₆ : DT f₆) :
-    DP fun c => SigSys (f₁ c) (f₂ c) (f₃ c) (f₄ c) (f₅ c) (f₆ c) := by
-  unfold DerivedModel.SigSys; prove_def
-
-@[defn] protected theorem DT.sig {f₁ f₂ f₃ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
-    (h₃ : DT f₃) : DT fun c => sig (f₁ c) (f₂ c) (f₃ c) := by unfold DerivedModel.sig; prove_def
-
 end Defs
 
 section Uniform
@@ -131,8 +121,6 @@ theorem FinSeq_subset : FinSeq κ ⊆ Vs κ := fun u hu => by
   exact seq_mem_Vs h.lim h.omega_mem hn (hu.isFn.isFunc fun i hi =>
     ord_mem_Vs h.lim (hu.app_mem hi))
 
-theorem nat_mem_Vs (hn : n ∈ (omega : V)) : n ∈ Vs κ := ord_mem_Vs h.lim (h.omega_sub _ hn)
-
 theorem crit_mem_Vs : κ ∈ Vs μ := ord_mem_Vs h.card.1.1 h.κ_mem
 
 theorem map_omega : app j omega = omega := h.app_eq_self (ord_mem_Vs h.lim h.omega_mem)
@@ -156,10 +144,6 @@ theorem mem_app_pw (hu : u ∈ app j (Vs κ)) (hn : n ∈ (omega : V))
   refine h2 ?_
   change IsFunc u (app j n) (app j κ)
   rwa [h.map_nat hn]
-
-theorem app_subset (hX : X ⊆ Vs κ) (hXY : X ⊆ A) (hA : A ⊆ Vs κ) : app j X ⊆ app j A := by
-  have := h.isZT
-  exact (h.emb.subset_iff h.isTrans_Vs h.trans (h.mem_of_subset hX) (h.mem_of_subset hA)).2 hXY
 
 theorem mem_app_FinSeq (hu : u ∈ app j (Vs κ)) (hn : n ∈ (omega : V))
     (h1 : IsFunc u n (app j κ)) : u ∈ app j (FinSeq κ) := by

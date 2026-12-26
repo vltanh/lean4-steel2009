@@ -23,7 +23,8 @@ The proofs rest on the files `Section4/Woodin*.lean`: the reduction to trees on 
 (`WoodinReduction`), images of towers of measures (`WoodinTowers`), the measures of a strong
 embedding (`WoodinMeasures`), the generic ultrapower (`WoodinGeneric`), the countable set of
 measures (`WoodinCountable`), elementary submodels (`WoodinSubmodel`), sums of trees
-(`WoodinSums`), and averages of measures (`WoodinCollapse`).
+(`WoodinSums`), reflecting cardinals (`WoodinReflecting`), and averages of measures
+(`WoodinCollapse`).
 -/
 
 @[expose] public section
@@ -44,9 +45,18 @@ theorem WT.isWHTree_of_not_exists (hT : IsTr Y Z T) (hZ : ¬ ∃ z, z ∈ Z) : I
 /-- **Theorem 4.1** (`thm:4.1`) (Woodin). Let `δ` be a Woodin cardinal, and let `T` and `U` be
 `δ⁺`-absolutely complementing trees on `ω × Z`. Then `T` is `κ`-weakly homogeneous for all `κ < δ`.
 
-The paper replaces `T` by a subtree of size `δ`, of the nodes that are definable from elements of
-`V_δ`. Here this is the function `e : δ → Z` of `exists_smallT_all`, and `T` is replaced by the tree
-of the pairs `(s, t)` on `ω × δ` with `(s, e ∘ t) ∈ T`. -/
+"`κ`-weakly homogeneous" is the condition of Proposition 2.13 (`IsWHTree`): a countable set of
+`κ`-additive measures has, exactly for the `x ∈ p[T]`, a countably complete tower that concentrates
+on `T_x`. With Definition 2.11, which asks for an injective system (`IsWHVia`), the theorem is
+false: the tree of the pairs `(0^n, 0^n)` on `ω × {0}` has too few measures.
+
+The paper first replaces `T` by a tree on `ω × δ`, through the set of the nodes that are definable
+over some `V_η` from `T`, `U`, `δ` and elements of `V_δ`. This closes under all functions definable
+over `V_η`, and the proof uses only the one that decides the values of a branch over a name for a
+real.
+Here `e : δ → Z` covers the values of this function (`exists_smallT_all`), and `T` is replaced by
+the tree of the pairs `(s, t)` on `ω × δ` with `(s, e ∘ t) ∈ T`. The tree `U` is not reduced, since
+the proof uses only that `T` and `U` are complements. -/
 theorem theorem4_1 [Countable V] (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') {Z' : V}
     (h : AbsCompl δ' omega Z Z' T U) : ∀ κ, κ ∈ δ → IsWHTree κ omega Z T := by
   intro κ₀ hκ₀
@@ -85,11 +95,11 @@ elements of `σ` that concentrates on `T_x`.
 "With `θ` large" means that `θ` is a limit ordinal above `δ`. The paper also puts `U` in `X`, which
 the statement does not need.
 
-Departure from the paper: the paper sketches a proof with the extender algebra at `δ`, which makes a
-real generic over an iterate of the transitive collapse of `X`, and it needs iterability. Here the
-result of the proof of Theorem 4.1 is used: some countable set of measures in `V_δ` witnesses the
-weak homogeneity, so by elementarity `X` contains such a set, and `X` contains the elements of its
-countable elements (`IsElemSub.exists_witness`). -/
+Departure from the paper: the paper sketches another proof of Theorem 4.1, with the extender algebra
+at `δ` and iterations that make reals generic, and says that a provable form of iterability is
+enough. This sketch is not formalized; the claim is derived from the countable witness that the
+proof of Theorem 4.1 gives. By elementarity `X` contains such a witness, and it contains the
+elements of its countable elements (`IsElemSub.exists_witness`). -/
 theorem remark4_2 [Countable V] (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') {Z' : V}
     (h : AbsCompl δ' omega δ Z' T U) (hκ : κ ∈ δ)
     (hr : ∀ l, l ∈ δ → ∃ μ N j, StrongEmb T κ l μ N j) {θ X : V} (hθ : IsLim θ) (hδθ : δ ∈ θ)
@@ -176,20 +186,22 @@ theorem homLt_eq_uBk [Countable V] (hl : IsLimWoodin l) : HomLt l omega = UBk l 
 There is a `κ < δ` such that in `V^{Col(ω, κ)}` the tree `T` is `α`-weakly homogeneous for all
 `α < δ`.
 
-As in the proof of Theorem 4.1 the tree is replaced by a tree `T'` on `ω × δ`, through a function
-`e : δ → Z` that serves the extensions by all posets `Col(ω, κ)`, `κ < δ` (`exists_smallT_colOm`).
-The measures `ν(μ)`, for `μ ∈ meas_κ₀(κ₀)`, are those of the paper (`exists_sigSys_avgS`), and the
-collapse makes the set `meas_κ₀(κ₀)` countable.
+As in Theorem 4.1, "weakly homogeneous" is the condition of Proposition 2.13 (`IsWHTree`), and with
+Definition 2.11 the theorem is false. As in the paper, `S` is the set of the cardinals that are
+reflecting in `δ` for the tree, `κ₀` is `S`-reflecting, and `κ` is the size of `meas_κ₀(κ₀)`. In
+the extension the measures `ν(μ)*`, for `μ ∈ meas_κ₀(κ₀)`, form a countable set of witnesses
+(`exists_avgS_systems`, `SigSys.isWHTree_chk`).
 
-Departures from the paper: the paper takes for `S` the set of the `T`-reflecting cardinals, for a
-tree on `ω × Z`, and a cardinal `κ₀` that is reflecting for `S`. The notion needs the reduction to a
-tree on `ω × δ`, and the proof needs that `κ₀` is reflecting for `T'` and `S` together. The proof
-uses only that the elements `ξ` of `S` have systems of `ξ`-additive measures over all `l < δ`, so
-`S` is the set of these `ξ` (`exists_avgS_systems`). -/
+Departures from the paper:
+* `κ₀` reflects `T'` and `S` together. The paper asks only that it is `S`-reflecting, but the proof
+  uses that `j` agrees with the tree, for `Σ_{λ,j}` and for `ν(μ)(T_s) = 1`.
+* The tree is reduced to a tree `T'` on `ω × δ`, as in Theorem 4.1. The paper chooses `λ < δ` with
+  `p[T] = p[T ∩ V_λ]` in the extension, which needs this reduction. One function `e : δ → Z` serves
+  the extensions by all posets `Col(ω, κ)`, `κ < δ` (`exists_smallT_colOm`): it covers the values of
+  the branches that are chosen for the elements of `p[T]`. -/
 theorem theorem4_4 [Countable V] (hδ : IsWoodin δ) (hT : IsTr omega Z T) :
     ∃ κ, κ ∈ δ ∧ ∀ G : Generic (colOm κ), ∀ α, α ∈ δ →
       IsWHTree (G.chkEmb α) omega (G.chkEmb Z) (G.chkEmb T) := by
-  have hS := hδ.hasStrongEmb
   have hin := hδ.1
   have hl : IsLim δ := hin.1.1
   have hωV := ord_mem_Vs hl hin.2.1
@@ -205,7 +217,7 @@ theorem theorem4_4 [Countable V] (hδ : IsWoodin δ) (hT : IsTr omega Z T) :
     (fun κ hκ => (leC_of_subset fun z hz => isTrans_Vs hl.1 _ (hP κ hκ) z hz).trans hin.Vs_leC) hz₀
     fun κ hκ G => funcs_chk_leC_small hin (hP κ hκ) hωV G
   have hT' : IsTr omega δ (preT omega δ (lam omega fun n => n) e T) := isTr_preT hT
-  obtain ⟨κ, hκ, hsys⟩ := exists_avgS_systems hS hT'
+  obtain ⟨κ, hκ, hsys⟩ := exists_avgS_systems hδ hT'
   refine ⟨κ, hκ, fun G α hα => ?_⟩
   obtain ⟨l, hlδ, hbr⟩ := (hsm κ hκ G).exists_bound G hin (hP κ hκ)
   -- the systems for `ξ` above `α` and above the size of the poset
