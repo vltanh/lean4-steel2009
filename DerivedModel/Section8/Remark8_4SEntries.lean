@@ -6,23 +6,24 @@ public import DerivedModel.Section8.Remark8_4SDegrees
 /-!
 # The ultrafilters for the entries of the generic sequence
 
-An entry is a pair `(u, D)` of a countable set `u` of ordinals below `Θ` and an `ω`-sequence `D` of sets of reals. For a
-function `E` that gives an ordinal `E(s) < Θ` for each finite sequence `s` of entries, and for a finite sequence `s`, a
-set `A` of entries is large if for almost all countable `u ⊆ E(s)`, for almost all sequences `D` of degrees relative to
-`Y = ⟨E, ⟨s, u⟩⟩`, the pair `(u, D)` is in `A`. The first quantifier is by the measure `Lg`, the second one by the
-ultrafilter `trf`.
+An entry is a pair `(u, D)` of a countable set `u` of ordinals below `Θ` and an `ω`-sequence `D` of
+sets of reals. For a function `E` that gives an ordinal `E(s) < Θ` for each finite sequence `s` of
+entries, and for a finite sequence `s`, a set `A` of entries is large if for almost all countable
+`u ⊆ E(s)`, for almost all sequences `D` of degrees relative to `Y = ⟨E, ⟨s, u⟩⟩`, the pair `(u, D)`
+is in `A`. The first quantifier is by the measure `Lg`, the second one by the ultrafilter `trf`.
 
 * `entS θ`: the set of the entries.
 * `entY E s u`: the set `⟨E, ⟨s, u⟩⟩`.
 * `entU θ E`: the function that gives the ultrafilter for each finite sequence of entries.
-* `IsStemFn θ E`: the ordinals `E(s)` admit the measure `Lg`, and for each `β < Θ`, for all sufficiently long `s`, almost
-  all entries `e` satisfy `β < E(s ⌢ e)`.
-* `isNodeUlt_entU`, `isOD_entU`: the sets `entU θ E s` are ultrafilters, and the function is ordinal definable from `E`.
+* `IsStemFn θ E`: the ordinals `E(s)` admit the measure `Lg`, and for each `β < Θ`, for all
+  sufficiently long `s`, almost all entries `e` satisfy `β < E(s ⌢ e)`.
+* `isNodeUlt_entU`, `isOD_entU`: the sets `entU θ E s` are ultrafilters, and the function is ordinal
+  definable from `E`.
 * `exists_isStemFn`: there is such a function `E`, if a function from the reals to `Θ` is unbounded.
 
-For `cof(Θ) = ω` the function depends on the length of `s` only. Otherwise `E(s)` is above the values of the given
-function at the odd parts of the elements of the first degrees `D(0)` of the entries of `s`: these are countably many
-reals.
+For `cof(Θ) = ω` the function depends on the length of `s` only. Otherwise `E(s)` is above the
+values of the given function at the odd parts of the elements of the first degrees `D(0)` of the
+entries of `s`: these are countably many reals.
 -/
 
 @[expose] public section
@@ -83,7 +84,8 @@ theorem isNodeUlt_entU (h : AD V) (hdc : DCon (Rl V)) (hR : ADR V) (hS : ∀ E :
 theorem isOD_entU (hθ : IsTheta θ) : IsOD E (entU θ E) := by
   sorry
 
-/-- **The function `E` exists**, if `Θ` is singular in the sense that a function from the reals to `Θ` is unbounded. -/
+/-- **The function `E` exists**, if `Θ` is singular in the sense that a function from the reals to
+`Θ` is unbounded. -/
 theorem exists_isStemFn (h : AD V) (hdc : DCon (Rl V)) (hS : ∀ E : V, E ⊆ Rl V → IsSuslin E)
     (hθ : IsTheta θ) (hf : IsFunc f (Rl V) θ) (hfu : ∀ β, β ∈ θ → ∃ x, x ∈ Rl V ∧ app f x ∉ β) :
     ∃ E, IsStemFn θ E := by
