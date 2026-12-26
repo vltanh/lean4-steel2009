@@ -43,16 +43,16 @@ noncomputable def Cdn (P : V) : V := sep (power (FinSeq (Rl V))) fun C =>
     UT fun A c => Cdn (f A c) := by unfold DerivedModel.Cdn; prove_up
 
 /-- The condition with the index `ξ`. -/
-noncomputable def cnd (P ξ : V) : V := enI P (Cdn P) ξ
+noncomputable def cdI (P ξ : V) : V := enI P (Cdn P) ξ
 
-@[defn] protected theorem DT.cnd {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
-    DT fun c => cnd (f c) (g c) := by unfold DerivedModel.cnd; prove_def
+@[defn] protected theorem DT.cdI {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DT fun c => cdI (f c) (g c) := by unfold DerivedModel.cdI; prove_def
 
-@[defnu] protected theorem UT.cnd {f g : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f) (hg : UT g) :
-    UT fun A c => cnd (f A c) (g A c) := by unfold DerivedModel.cnd; prove_up
+@[defnu] protected theorem UT.cdI {f g : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f) (hg : UT g) :
+    UT fun A c => cdI (f A c) (g A c) := by unfold DerivedModel.cdI; prove_up
 
 /-- The set of the conditions with an index in `X`. -/
-noncomputable def Qs (P X : V) : V := repl (X ∩ enN P (Cdn P)) (cnd P)
+noncomputable def Qs (P X : V) : V := repl (X ∩ enN P (Cdn P)) (cdI P)
 
 @[defn] protected theorem DT.qs {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
     DT fun c => Qs (f c) (g c) := by unfold DerivedModel.Qs; prove_def
@@ -70,16 +70,16 @@ theorem mem_Cdn : C ∈ Cdn P ↔ (∃ p, p ∈ C) ∧ (∃ k, k ∈ (omega : V)
 
 theorem isOD_of_mem_Cdn : ∀ z, z ∈ Cdn P → IsOD P z := fun _ hz => (mem_Cdn.1 hz).2.2
 
-theorem mem_Qs : C ∈ Qs P X ↔ ∃ ξ, ξ ∈ X ∧ ξ ∈ enN P (Cdn P) ∧ C = cnd P ξ := by
+theorem mem_Qs : C ∈ Qs P X ↔ ∃ ξ, ξ ∈ X ∧ ξ ∈ enN P (Cdn P) ∧ C = cdI P ξ := by
   rw [Qs, mem_repl]; simp only [mem_inter, and_assoc]
 
-theorem cnd_mem (hξ : ξ ∈ enN P (Cdn P)) : cnd P ξ ∈ Cdn P := enI_mem isOD_of_mem_Cdn hξ
+theorem cdI_mem (hξ : ξ ∈ enN P (Cdn P)) : cdI P ξ ∈ Cdn P := enI_mem isOD_of_mem_Cdn hξ
 
-theorem exists_cnd (hC : C ∈ Cdn P) : ∃ ξ, ξ ∈ enN P (Cdn P) ∧ cnd P ξ = C :=
+theorem exists_cdI (hC : C ∈ Cdn P) : ∃ ξ, ξ ∈ enN P (Cdn P) ∧ cdI P ξ = C :=
   enI_surj isOD_of_mem_Cdn hC
 
 theorem Qs_subset : Qs P X ⊆ Cdn P := fun C hC => by
-  obtain ⟨ξ, -, hξ, rfl⟩ := mem_Qs.1 hC; exact cnd_mem hξ
+  obtain ⟨ξ, -, hξ, rfl⟩ := mem_Qs.1 hC; exact cdI_mem hξ
 
 /-- The set of the conditions is an image of the reals for a countable set `X`. -/
 theorem isImR_Qs (hX : X ≼ᶜ omega) (h0 : ∃ C, C ∈ Qs P X) : IsImR (Qs P X) := by
@@ -87,7 +87,7 @@ theorem isImR_Qs (hX : X ≼ᶜ omega) (h0 : ∃ C, C ∈ Qs P X) : IsImR (Qs P 
   have h1 : X ∩ enN P (Cdn P) ≼ᶜ omega := (leC_of_subset fun z hz => (mem_inter.1 hz).1).trans hX
   obtain ⟨ξ, hξ, hξ', -⟩ := mem_Qs.1 hC
   have h2 : IsImR (X ∩ enN P (Cdn P)) := isImR_of_leC h1 isImR_omega ⟨ξ, mem_inter.2 ⟨hξ, hξ'⟩⟩
-  exact h2.image (F := cnd P) (fun ξ hξ => mem_repl_of_mem hξ) fun C hC => by
+  exact h2.image (F := cdI P) (fun ξ hξ => mem_repl_of_mem hξ) fun C hC => by
     obtain ⟨ξ, h3, h4, h5⟩ := mem_Qs.1 hC
     exact ⟨ξ, mem_inter.2 ⟨h3, h4⟩, h5.symm⟩
 
@@ -102,7 +102,7 @@ variable {P l : V}
 /-- A condition belongs to almost all sets `Qs P X`. -/
 theorem Lg.cnd_mem_Qs (h : LgHyp l) (hl : enN P (Cdn P) ⊆ l) {C : V} (hC : C ∈ Cdn P) :
     Lg l fun X => C ∈ Qs P X := by
-  obtain ⟨ξ, hξ, rfl⟩ := exists_cnd hC
+  obtain ⟨ξ, hξ, rfl⟩ := exists_cdI hC
   exact (Lg.mem h (hl ξ hξ)).mono fun X _ hX => mem_Qs.2 ⟨ξ, hX, hξ, rfl⟩
 
 open Classical in
@@ -115,16 +115,16 @@ theorem Lg.cnd_closed (h : LgHyp l) (hl : enN P (Cdn P) ⊆ l) (O : V → V → 
     fun hf hg => hO.subst (t := ![_, _]) fun i => by fin_cases i <;> assumption
   obtain ⟨a, ha⟩ := h.ne
   -- the index of the value
-  let G : V → V := fun s => if O (cnd P (app s ∅)) (cnd P (app s (succ ∅))) ∈ Cdn P then
-    lst fun ξ => ξ ∈ enN P (Cdn P) ∧ cnd P ξ = O (cnd P (app s ∅)) (cnd P (app s (succ ∅))) else a
-  have hG : ∀ s, O (cnd P (app s ∅)) (cnd P (app s (succ ∅))) ∈ Cdn P → G s ∈ enN P (Cdn P) ∧
-      cnd P (G s) = O (cnd P (app s ∅)) (cnd P (app s (succ ∅))) := fun s hs => by
-    obtain ⟨ξ, hξ, h1⟩ := exists_cnd hs
+  let G : V → V := fun s => if O (cdI P (app s ∅)) (cdI P (app s (succ ∅))) ∈ Cdn P then
+    lst fun ξ => ξ ∈ enN P (Cdn P) ∧ cdI P ξ = O (cdI P (app s ∅)) (cdI P (app s (succ ∅))) else a
+  have hG : ∀ s, O (cdI P (app s ∅)) (cdI P (app s (succ ∅))) ∈ Cdn P → G s ∈ enN P (Cdn P) ∧
+      cdI P (G s) = O (cdI P (app s ∅)) (cdI P (app s (succ ∅))) := fun s hs => by
+    obtain ⟨ξ, hξ, h1⟩ := exists_cdI hs
     simp only [G, ite_eq_left hs]
     exact (lst_spec (P := fun ξ => ξ ∈ enN P (Cdn P) ∧
-      cnd P ξ = O (cnd P (app s ∅)) (cnd P (app s (succ ∅)))) ((isOrd_enN _ _).mem hξ) ⟨hξ, h1⟩).2.1
+      cdI P ξ = O (cdI P (app s ∅)) (cdI P (app s (succ ∅)))) ((isOrd_enN _ _).mem hξ) ⟨hξ, h1⟩).2.1
   refine (Lg.closed h (G := G) (fun s _ => ?_) (by prove_def)).mono fun X _ hX C C' hC hC' hOC => ?_
-  · by_cases hs : O (cnd P (app s ∅)) (cnd P (app s (succ ∅))) ∈ Cdn P
+  · by_cases hs : O (cdI P (app s ∅)) (cdI P (app s (succ ∅))) ∈ Cdn P
     · exact hl _ (hG s hs).1
     · simp only [G, ite_eq_right hs]; exact ha
   · obtain ⟨ξ, hξ, hξ', rfl⟩ := mem_Qs.1 hC
@@ -255,12 +255,12 @@ theorem AD.enN_cdn_mem (h : AD V) (hS : ∀ A : V, A ⊆ Rl V → IsSuslin A) (h
       exact ((hc C r).1 (he.symm ▸ (hc C' r).2 ⟨hr, hp⟩)).2
   by_cases h0 : ∃ ξ, ξ ∈ enN P (Cdn P)
   · refine hθ.mem_of_isImR (isOrd_enN _ _) ((isImR_wLe hE).of_cover h0
-      (F := fun B => lst fun ξ => ξ ∈ enN P (Cdn P) ∧ c (cnd P ξ) = B) fun ξ hξ =>
-        ⟨_, hW _ (cnd_mem hξ), ?_⟩)
+      (F := fun B => lst fun ξ => ξ ∈ enN P (Cdn P) ∧ c (cdI P ξ) = B) fun ξ hξ =>
+        ⟨_, hW _ (cdI_mem hξ), ?_⟩)
     obtain ⟨-, ⟨h1, h2⟩, -⟩ := lst_spec
-      (P := fun η => η ∈ enN P (Cdn P) ∧ c (cnd P η) = c (cnd P ξ))
+      (P := fun η => η ∈ enN P (Cdn P) ∧ c (cdI P η) = c (cdI P ξ))
       ((isOrd_enN _ _).mem hξ) ⟨hξ, rfl⟩
-    exact enI_inj isOD_of_mem_Cdn h1 hξ (hinj _ _ (cnd_mem h1) (cnd_mem hξ) h2)
+    exact enI_inj isOD_of_mem_Cdn h1 hξ (hinj _ _ (cdI_mem h1) (cdI_mem hξ) h2)
   · push Not at h0
     rw [eq_empty_iff.2 h0]
     exact hθ.isOrd.trans empty_mem_omega hθ.omega_mem
