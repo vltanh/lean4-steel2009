@@ -31,10 +31,10 @@ namespace Sharp
 variable {V : Type u} [L.Structure V] [IsZF V] {C S s B α β i g v w n m r t a b d x X W F : V}
 
 /-- The sequence `i` is remarkable: if the value of a term is in the level given by `i(e)`, then it does
-not change when the indices above `e` are replaced by other indices above `e`. -/
+not change when the indices that are at least `e` are replaced by other indices that are at least `e`. -/
 def IsRem (c s β i : V) : Prop :=
   ∀ e, e ∈ β → ∀ n, n ∈ (omega : V) → ∀ v, IncS v (succ n) β → ∀ v', IncS v' (succ n) β →
-    (∀ k, k ∈ succ n → app v k = app v' k ∨ (e ∈ app v k ∧ e ∈ app v' k)) → ∀ t, t ∈ s →
+    (∀ k, k ∈ succ n → app v k = app v' k ∨ (e ⊆ app v k ∧ e ⊆ app v' k)) → ∀ t, t ∈ s →
       Fv (opair c s) (cmp i v) n t ∈ Lv (opair c s) (app i e) →
         Fv (opair c s) (cmp i v') n t = Fv (opair c s) (cmp i v) n t
 
