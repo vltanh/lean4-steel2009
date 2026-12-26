@@ -15,7 +15,7 @@ is not ordinal definable from `A` and `x` in any `L(B, ℝ)`.
   definable well-order, so they form a countable set under `AD`.
 * `not_exists_unif`: a uniformization that is ordinal definable from `A` and `x₀` in `L(B, ℝ)` has
   an ordinal definable value at `x₀`.
-* `not_exists_scale`: a scale with this kind of definition gives such a value too.
+* `exists_unif_of_scale`: a scale with this kind of definition gives such a uniformization.
 -/
 
 @[expose] public section
@@ -180,38 +180,56 @@ theorem _root_.SetModel.EndEmb.jn_mem_unS_scC {W' : Type u} [L.Structure W'] [Is
   refine and_congr_right fun hz => ?_
   rw [← e.map_jn hx hz, e.mem_iff]
 
-/-- The set of the pairs in the relation `R` has no scale that is ordinal definable from `A` and a
-real in some `L(B, ℝ)`: such a scale gives a uniformization, and its value at the real is ordinal
-definable. -/
-theorem not_exists_scale (h : AD W) (hdc : DCon (Rl W)) :
-    ¬ ∃ ψ B x₀, IsScale ψ (sep (Rl W) fun z => NotOD A (evn z) (odd z)) ∧ B ⊆ Rl W ∧ x₀ ∈ Rl W ∧
-      ODIn B (opair A x₀) ψ := by
-  rintro ⟨ψ, B, x₀, hψ, hB, hx₀, ⟨q', ψ', hq, rfl, h1⟩⟩
+/-- **A scale gives a uniformization with the same kind of definition.** Suppose that the relation `R` is
+total and that the set of its pairs has a scale that is ordinal definable from `A` and a real in some
+`L(B, ℝ)`. The function that the relations of the scale give is ordinal definable from the scale in
+`L(B, ℝ)`, and it uniformizes `R`. -/
+theorem exists_unif_of_scale (hdc : DCon (Rl W)) (ht : ∀ x, x ∈ Rl W → ∃ y, NotOD A x y) {ψ x₀ : W}
+    (hψ : IsScale ψ (sep (Rl W) fun z => NotOD A (evn z) (odd z))) (h1 : ODIn B (opair A x₀) ψ) :
+    ∃ f, IsFunc f (Rl W) (Rl W) ∧ ODIn B (opair A x₀) f ∧ ∀ x, x ∈ Rl W → NotOD A x (app f x) := by
+  obtain ⟨q', ψ', hq, rfl, h1⟩ := h1
   let e := InL.emb (opair B (Rl W))
-  have hR : ∀ y, y ∈ Rl W → ∃ y', y = e y' := fun y hy => (InL.exists_real B hy).imp fun _ h => h.symm
   have hRl : e (Rl _) = Rl W := InL.coe_Rl B
-  have hU : ∀ {y}, y ∈ Rl W → (jn x₀ y ∈ sep (Rl W) (fun z => NotOD A (evn z) (odd z)) ↔ NotOD A x₀ y) :=
-    fun hy => by rw [mem_sep, and_iff_right (jn_mem hx₀ hy), evn_jn hx₀ hy, odd_jn hx₀ hy]
-  obtain ⟨y₀, hy₀⟩ := exists_notOD (A := A) h hdc x₀
+  have hU : ∀ {x y}, x ∈ Rl W → y ∈ Rl W →
+      (jn x y ∈ sep (Rl W) (fun z => NotOD A (evn z) (odd z)) ↔ NotOD A x y) := fun hx hy => by
+    rw [mem_sep, and_iff_right (jn_mem hx hy), evn_jn hx hy, odd_jn hx hy]
   have hS := (scaleOn_scC hψ).unif hdc
-  obtain ⟨y, ⟨hy, h2⟩, h3⟩ := hS.2 x₀ hx₀ ⟨y₀, hy₀.1, (hU hy₀.1).2 hy₀⟩
-  obtain ⟨y', rfl⟩ := hR y hy
-  obtain ⟨x', rfl⟩ := hR x₀ hx₀
-  have hx' : x' ∈ Rl _ := e.mem_iff.1 (hRl.symm ▸ hx₀ : e x' ∈ e (Rl _))
-  refine ((hU hy).1 (hS.1 _ h2)).2 B hB ⟨q', y', hq, rfl, ?_⟩
-  have hqx : IsOD q' x' := by
-    obtain ⟨A', hA'⟩ : ∃ A', e A' = A := by
-      have h2 : upair A A ∈ e q' := by rw [show e q' = _ from hq]; simp [opair]
-      obtain ⟨w, hw⟩ := e.exists_eq' _ _ h2
-      have h3 : A ∈ e w := by rw [← hw]; simp
-      exact (e.exists_eq' _ _ h3).imp fun _ h => h.symm
-    have h3 : q' = opair A' x' := e.inj (hq.trans (by rw [e.map_opair, hA']))
-    exact h3 ▸ .of_opair_right (.self x')
-  refine IsOD.of_UP (Φ := fun (M : ZModel.{u}) (c : Fin 2 → M) y => y ∈ Rl M ∧ jn (c 1) y ∈ UnS (scC (c 0)))
-    (k := 2) (c := ![ψ', x']) ?_ (fun i => by fin_cases i; exacts [h1, hqx]) fun z => ?_
-  · unfold UnS ScLt ScLtAt ScEq ScLe scC
-    prove_up
-  · exact (e.jn_mem_unS_scC hRl hx').trans ⟨fun h5 => e.inj (h3 _ h5), fun h5 => h5 ▸ ⟨hy, h2⟩⟩
+  have hS' : ∀ x, x ∈ Rl W → ∃! y, y ∈ Rl W ∧ jn x y ∈ UnS (scC (e ψ')) := fun x hx => by
+    obtain ⟨y, hy⟩ := ht x hx
+    exact hS.2 x hx ⟨y, hy.1, (hU hx hy.1).2 hy⟩
+  -- the graph of the function, in `L(B, ℝ)`
+  let F : ∀ M : ZModel.{u}, (Fin 1 → M) → M := fun M c =>
+    sep (prod (Rl M) (Rl M)) fun p => jn (pfst p) (psnd p) ∈ UnS (scC (c 0))
+  have hF : UT F := by unfold F UnS ScLt ScLtAt ScEq ScLe scC; prove_up
+  have hf : ∀ {x y}, opair x y ∈ e (F ⟨_⟩ ![ψ']) ↔
+      x ∈ Rl W ∧ y ∈ Rl W ∧ jn x y ∈ UnS (scC (e ψ')) := fun {x y} => by
+    constructor
+    · intro h2
+      obtain ⟨p, hp, h3⟩ := e.mem_map.1 h2
+      obtain ⟨hp, h4⟩ := (mem_sep).1 hp
+      obtain ⟨x', y', hx, hy, rfl⟩ := mem_prod.1 hp
+      obtain ⟨rfl, rfl⟩ := opair_inj.1 (h3.trans (e.map_opair x' y'))
+      rw [pfst_opair, psnd_opair] at h4
+      exact ⟨hRl.subst (motive := fun S => e x' ∈ S) (e.mem_iff.2 hx), (e.jn_mem_unS_scC hRl hx).1 ⟨hy, h4⟩⟩
+    · rintro ⟨hx, hy, h2⟩
+      obtain ⟨x', rfl⟩ := InL.exists_real B hx
+      obtain ⟨y', rfl⟩ := InL.exists_real B hy
+      have hx' : x' ∈ Rl _ := e.mem_iff.1 (hRl.symm ▸ hx : e x' ∈ e (Rl _))
+      obtain ⟨hy', h3⟩ := (e.jn_mem_unS_scC hRl hx').2 ⟨hy, h2⟩
+      change opair (e x') (e y') ∈ _
+      rw [← e.map_opair, e.mem_iff]
+      exact (mem_sep).2 ⟨opair_mem_prod.2 ⟨hx', hy'⟩, by rw [pfst_opair, psnd_opair]; exact h3⟩
+  have hfn : IsFunc (e (F ⟨_⟩ ![ψ'])) (Rl W) (Rl W) := by
+    refine ⟨fun p hp => ?_, fun x hx => ?_⟩
+    · obtain ⟨p', hp', rfl⟩ := e.mem_map.1 hp
+      obtain ⟨x, y, -, -, rfl⟩ := mem_prod.1 ((mem_sep).1 hp').1
+      rw [e.map_opair] at hp ⊢
+      exact opair_mem_prod.2 ⟨(hf.1 hp).1, (hf.1 hp).2.1⟩
+    · obtain ⟨y, hy, h2⟩ := hS' x hx
+      exact ⟨y, hf.2 ⟨hx, hy⟩, fun z hz => h2 z (hf.1 hz).2⟩
+  refine ⟨_, hfn, ⟨q', _, hq, rfl, IsOD.of_UT hF fun i => by fin_cases i; exact h1⟩, fun x hx => ?_⟩
+  have h2 := (hf.1 (hfn.opair_app_mem hx)).2
+  exact (hU hx h2.1).1 (hS.1 _ h2.2)
 
 end NoUnif
 
@@ -236,10 +254,15 @@ theorem lemma9_4 (h : AD W) (hdc : DCon (Rl W)) {A : W} (hA : A ⊆ Rl W) :
   ⟨isPi21_notOD h hdc hA, fun x _ => exists_notOD h hdc x, not_exists_unif⟩
 
 /-- For every set `A` of reals there is a `Π²₁(A)` set with no scale that is ordinal definable from
-`A` and a real in some `L(B, ℝ)`. (`text:no-od-scale`) -/
+`A` and a real in some `L(B, ℝ)` (`text:no-od-scale`). The set of the pairs in the relation of Lemma 9.4
+is such a set, because a scale gives a uniformization. -/
 theorem exists_no_od_scale (h : AD W) (hdc : DCon (Rl W)) {A : W} (hA : A ⊆ Rl W) :
     ∃ U, IsPi21 A U ∧ U ⊆ Rl W ∧ ¬ ∃ ψ B x₀, IsScale ψ U ∧ B ⊆ Rl W ∧ x₀ ∈ Rl W ∧
-      ODIn B (opair A x₀) ψ :=
-  ⟨_, isPi21_notOD h hdc hA, fun _ hz => ((mem_sep).1 hz).1, not_exists_scale h hdc⟩
+      ODIn B (opair A x₀) ψ := by
+  obtain ⟨h1, h2, h3⟩ := lemma9_4 h hdc hA
+  refine ⟨_, h1, fun _ hz => ((mem_sep).1 hz).1, ?_⟩
+  rintro ⟨ψ, B, x₀, hψ, hB, hx₀, hO⟩
+  obtain ⟨f, hf, h4, h5⟩ := exists_unif_of_scale hdc h2 hψ hO
+  exact h3 ⟨f, B, x₀, hf, hB, hx₀, h4, h5⟩
 
 end DerivedModel

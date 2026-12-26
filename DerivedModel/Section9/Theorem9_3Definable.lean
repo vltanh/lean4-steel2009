@@ -222,8 +222,9 @@ theorem exists_pre_of_not_scs (h : AD W) (hB : B ⊆ Rl W) (hB' : B ∉ Γ) (hA 
   obtain ⟨hA, hA'⟩ := (hΓ A).1 hA
   exact (h.wadge hA hB).resolve_right fun ⟨f, hf, h1⟩ => hB' ((hΓ B).2 ⟨hB, h1 ▸ hA'.compl.pre hf⟩)
 
-/-- **The universe is `L(B, ℝ)`** if `B` is a set of reals that is not in `Γ`. The set `Γ = P_η(ℝ)`
-is an initial segment of the Wadge order below `B`, so it belongs to `L(B, ℝ)`. -/
+/-- **The universe is `L(B, ℝ)`** if `B` is a set of reals that is not in `Γ`
+(`text:homstar-initial`). The set `Γ = P_η(ℝ)` is an initial segment of the Wadge order below `B`, so it
+belongs to `L(B, ℝ)`. -/
 theorem inL_of_not_scs (h : AD W) (hdc : DCon (Rl W)) (hL : ∀ z : W, InL (opair (Rl W) Γ) z)
     (hB : B ⊆ Rl W) (hB' : B ∉ Γ) (z : W) : InL (opair B (Rl W)) z := by
   have hw := h.isWadgeWo hdc
@@ -275,21 +276,22 @@ theorem scs_iff_sigma21 (h : AD W) (hdc : DCon (Rl W)) (hL : ∀ z : W, InL (opa
   by_contra hB'
   have hLB := inL_of_not_scs hΓ h hdc hL hB hB'
   obtain ⟨A, hA, hA', h2⟩ := exists_scs_isODR hΓ h hdc hL B
+  obtain ⟨hPi, htot, hun⟩ := lemma9_4 h hdc hA
   let R : W := sep (Rl W) fun z => NotOD A (evn z) (odd z)
   have hR : R ⊆ Rl W := fun _ hz => ((mem_sep).1 hz).1
   have h3 : SCS R := by
-    have h4 := ((hΓ _).1 (h1 A _ ((hΓ A).2 ⟨hA, hA'⟩) (isPi21_notOD h hdc hA))).2.compl
+    have h4 := ((hΓ _).1 (h1 A _ ((hΓ A).2 ⟨hA, hA'⟩) hPi)).2.compl
     rwa [sdiff_sdiff_of_subset hR] at h4
   obtain ⟨F, hF, h4⟩ := h3.1.exists_unif
   have hm : ∀ {x y}, x ∈ Rl W → y ∈ Rl W → (jn x y ∈ R ↔ NotOD A x y) := fun hx hy => by
     rw [mem_sep, and_iff_right (jn_mem hx hy), evn_jn hx hy, odd_jn hx hy]
   have h5 : ∀ x, x ∈ Rl W → ∃! z, z ∈ Rl W ∧ jn x z ∈ F := fun x hx => by
-    obtain ⟨y, hy⟩ := exists_notOD (A := A) h hdc x
+    obtain ⟨y, hy⟩ := htot x hx
     exact h4 x hx ⟨y, hy.1, (hm hx hy.1).2 hy⟩
   obtain ⟨f, hf, h6⟩ := exists_fn_of_unique (R := fun x z => z ∈ Rl W ∧ jn x z ∈ F) (Rl W)
     (fun x hx => (h5 x hx).exists) fun x hx y z hy hz => (h5 x hx).unique hy hz
   obtain ⟨x₀, hx₀, h7⟩ := IsODR.trans' h2 (isODR_of_inL hB (hLB f))
-  exact not_exists_unif ⟨f, B, x₀, hf.isFunc fun x hx => (h6 x hx).1, hB, hx₀, odIn_of_isOD hLB h7,
+  exact hun ⟨f, B, x₀, hf.isFunc fun x hx => (h6 x hx).1, hB, hx₀, odIn_of_isOD hLB h7,
     fun x hx => (hm hx (h6 x hx).1).1 (hF _ (h6 x hx).2)⟩
 
 end Generated
