@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Section2.Defs
+public import DerivedModel.Section2.Closure
 
 /-!
 # Trees for homogeneous sets, and determinacy
@@ -46,9 +46,20 @@ theorem remark2_6 (hY : Y ⊆ meas κ Z) (hκ : IsCard κ) (h : SizeLt Y κ) :
           sect Z T (rst s n) ∈ app s n := by
   sorry
 
+/-- The absolute form of Remark 2.6: if some measurable cardinal is at least `κ`, then the set of the
+countably complete towers in `Y^ω` is `κ`-homogeneous, and it is the projection of a `κ`-homogeneous
+tree if `|Y| < κ`. The measurable cardinal is needed to make the sequences that are not towers
+ill-founded. (`rem:2.6-absolute`) -/
+theorem remark2_6_homogeneous (hY : Y ⊆ meas κ Z) (hY₁ : Y ⊆ meas₁ Z) (hκ : IsCard κ)
+    (hm : ∃ κ₁, κ ⊆ κ₁ ∧ IsMeasurable κ₁) :
+    IsHomK κ Y (sep (funcs omega Y) fun t => IsTower Z omega t ∧ CtblComplete t) ∧
+      (SizeLt Y κ → ∃ Z' T, IsHomTree κ Y Z' T ∧
+        projM T Y Z' = sep (funcs omega Y) fun t => IsTower Z omega t ∧ CtblComplete t) := by
+  sorry
+
 /-- **Theorem 2.7** (`thm:2.7`) (Martin). If `A ⊆ Y^ω` is `|Y|⁺`-homogeneous, then the game on `Y` with the payoff
-set `A` is determined. -/
-theorem theorem2_7 (hκ' : IsPlusOf Y κ') (h : IsHomK κ' Y A) : IsDet Y evs A := by
+set `A` is determined, for nonempty `Y`. -/
+theorem theorem2_7 (hY : Y ≠ ∅) (hκ' : IsPlusOf Y κ') (h : IsHomK κ' Y A) : IsDet Y evs A := by
   sorry
 
 end DerivedModel

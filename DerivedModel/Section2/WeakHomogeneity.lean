@@ -52,9 +52,9 @@ theorem proposition2_10 (hκ : IsCard κ) (hm : ∃ κ₁, κ ⊆ κ₁ ∧ IsMe
       ∀ x, x ∈ A ↔ ∃ z, z ∈ B ∧ x = fstS z := by
   sorry
 
-/-- The remark after Proposition 2.10: the projection of a closed subset of `Y^ω × Z^ω` is weakly
-homogeneous. (`text:closed-projection`) -/
-theorem isWHomK_projM (hκ : IsCard κ) (hT : IsTr Y Z T) (hZ : Z ≼ᶜ omega) :
+/-- The remark after Proposition 2.10: the projection of a closed subset of `Y^ω × Z^ω`, for countable
+`Z`, is weakly homogeneous. (`text:closed-projection`) -/
+theorem isWHomK_projM (hT : IsTr Y Z T) (hZ : Z ≼ᶜ omega) :
     IsWHomK κ Y (projM T Y Z) := by
   sorry
 

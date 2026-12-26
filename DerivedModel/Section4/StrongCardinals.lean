@@ -73,12 +73,13 @@ theorem corollary4_7b {n : ℕ} (hκ : IsCard κ) (h : HasStrongs (n + 1) κ)
 
 /-- **Corollary 4.7(c)** (`cor:4.7c`) (Woodin). Two generic extensions of `V^{Col(ω, 2^(2^κ))}` satisfy the same
 `Σ¹_{n+4}` formulas at their common reals, if there are `n + 1` strong cardinals that are at most `κ`.
-The extensions are given with embeddings in a model `U`, and `x` and `y` are the same real of `U`. -/
+The common real is given as `x` in one extension and as `y` in the other, with the same digits. -/
 theorem corollary4_7c {n : ℕ} (hκ : IsCard κ) (h : HasStrongs (n + 1) κ)
     (hμ : IsCardOf (power (power κ)) μ) (G : Generic (colOm μ)) {ℙ ℚ : ForcingNotion G.Ext}
-    (H : Generic ℙ) (K : Generic ℚ) {U : Type u} [L.Structure U] [IsZF U] (i : EndEmb H.Ext U)
-    (j : EndEmb K.Ext U) (hij : ∀ a, i (H.chkEmb a) = j (K.chkEmb a)) (x : H.Ext) (y : K.Ext)
-    (hxy : i x = j y) (hx : x ∈ Rl H.Ext) : x ∈ sigU H.Ext (n + 3) ↔ y ∈ sigU K.Ext (n + 3) := by
+    (H : Generic ℙ) (K : Generic ℚ) {x : H.Ext} {y : K.Ext} (hx : x ∈ Rl H.Ext) (hy : y ∈ Rl K.Ext)
+    (hxy : ∀ n m : G.Ext, n ∈ (omega : G.Ext) → m ∈ (omega : G.Ext) →
+      (app x (H.chkEmb n) = H.chkEmb m ↔ app y (K.chkEmb n) = K.chkEmb m)) :
+    x ∈ sigU H.Ext (n + 3) ↔ y ∈ sigU K.Ext (n + 3) := by
   sorry
 
 /-- **Corollary 4.8** (`cor:4.8`). If there are infinitely many strong cardinals below `l`, then in

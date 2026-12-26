@@ -16,6 +16,7 @@ text:no-measurables	text	0
 prop:2.5	proposition	1	text:complete-iff-wf
 text:2.5-countable	text	0	
 rem:2.6	remark	1	prop:2.5
+rem:2.6-absolute	text	0	
 thm:2.7	theorem	0	
 fn:2	text	0	
 fn:2-increasing	text	0	
@@ -37,6 +38,7 @@ text:homogeneous-complement	text	1	text:homogeneity-star,text:ms-star,text:ms-pr
 lem:2.19	lemma	1	text:complete-iff-wf,text:ground-functions
 # The proof of Theorem 2.20 is "just as it was for homogeneity systems".
 thm:2.20	theorem	1	lem:2.19,text:disjointness
+text:tree-complement	text	0	
 text:via-star	text	1	thm:2.20
 cor:2.21	corollary	1	thm:2.20,prop:2.12
 text:homogeneous-weakly	text	1	prop:2.10
@@ -47,8 +49,12 @@ cor:3.3	corollary	1	prop:2.10,thm:3.1
 cor:3.4	corollary	1	cor:3.3,text:wadge
 text:pd	text	1	cor:3.4,thm:2.7
 text:pd-extensions	text	1	text:pd
+text:woodin-limits	text	0	
+text:singletons	text	0	
+text:sequences	text	0	
 lem:3.5	lemma	1	text:disjointness
-thm:3.6	theorem	1	thm:2.20,thm:3.1
+text:3.6-trees	text	1	thm:2.20,thm:3.1
+thm:3.6	theorem	1	text:3.6-trees
 text:3.6-parameters	text	1	thm:3.6
 thm:3.7	theorem	1	cor:3.4,thm:2.7
 # Section 4
@@ -75,13 +81,16 @@ lem:5.5-claim	text	1
 lem:5.5-2	lemma	1	lem:5.5-1,lem:5.5-claim
 lem:5.5-2-ground	text	0	
 lem:5.5-3	lemma	1	lem:5.5-2,lem:5.5-claim
+lem:5.5-3-diagram	text	1	lem:5.5-2,lem:5.5-claim
 cor:5.6-1	corollary	1	lem:5.5-2,lem:5.5-3
+cor:5.6-weak	text	0	
 cor:5.6-2	corollary	1	cor:5.6-1,prop:5.4
 # Section 6
 thm:6.1	theorem	1	thm:3.6,cor:5.6-2
 rem:6.2	remark	1	
 rem:6.3	remark	1	rem:6.2,thm:6.1
 rem:6.4	remark	1	
+rem:6.4-necessary	text	1	rem:6.4,thm:6.1
 rem:6.6	remark	0	
 # Section 7
 text:hom-star-sets	text	0	

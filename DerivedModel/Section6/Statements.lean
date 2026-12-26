@@ -84,6 +84,19 @@ theorem remark6_4 (hl : IsLimWoodin l) (h : RealsSigHom l) :
           ¬ ∀ x y : HC V, x.1 ∈ Rl V → y.1 ∈ Rl V → (jn x.1 y.1 ∈ B ↔ R x y) := by
   sorry
 
+/-- The consequence of Remark 6.4 for Theorem 5.2: the stationary tower correctness is necessary there.
+In a model as in Remark 6.2 there is a formula that satisfies the hypothesis of generic absoluteness
+at every Woodin cardinal `δ < l`, with the parameter `l`, and defines a set of reals that is not
+`δ`-universally Baire. (`rem:6.4-necessary`) -/
+theorem remark6_4_necessary (hl : IsLimWoodin l) (h : RealsSigHom l) :
+    ∃ φ : L.BoundedFormula Empty 2, ∀ δ, δ ∈ l → IsWoodin δ →
+      (∀ ℙ : ForcingNotion V, SizeLt ℙ.P δ → ∀ (G : Generic ℙ) (ℚ : ForcingNotion G.Ext),
+        ℚ.P ≼ᶜ G.chkEmb δ → ∀ (H : Generic ℚ) (x : G.Ext), x ∈ Rl G.Ext →
+          (φ.Realize Empty.elim ![x, G.chkEmb l] ↔
+            φ.Realize Empty.elim ![H.chkEmb x, H.chkEmb (G.chkEmb l)])) ∧
+      ¬ IsUBk δ omega (sep (Rl V) fun x => φ.Realize Empty.elim ![x, l]) := by
+  sorry
+
 /-- **Remark 6.6** (`rem:6.6`). If `l` is a limit of Woodin cardinals and there is a measurable cardinal above `l`,
 then the first order theory of `L(ℝ)`, with real parameters, is `<l`-generically absolute. -/
 theorem remark6_6 (hl : IsLimWoodin l) {κ : V} (hκ : l ∈ κ) (hm : IsMeasurable κ)

@@ -52,7 +52,8 @@ def IsGenOver (N P R g : V) : Prop := g ⊆ P ∧ (∀ p q, p ∈ g → Le P R p
 
 /-- The countable set `X`, with `κ, a ∈ X`, is `(φ, a, κ)`-generically correct: if `c` is the
 transitive collapse of `X`, onto `N`, then for all posets `P ∈ H_{c(κ)}^N`, all `N`-generic filters `g`
-on `P` and all reals `x ∈ N[g]`, `N[g] ⊨ φ[x, c(a)]` if and only if `V ⊨ φ[x, a]`. -/
+on `P` and all reals `x ∈ N[g]`, `N[g] ⊨ φ[x, c(a)]` if and only if `V ⊨ φ[x, a]`. The
+paper asks in addition that `X` is a `Σ_n` elementary submodel of `V`. -/
 def Correct (φ : L.BoundedFormula Empty 2) (a κ X : V) : Prop :=
   X ≼ᶜ omega ∧ κ ∈ X ∧ a ∈ X ∧ ∃ N c, IsTrans N ∧ IsFunc c X N ∧ (∀ y, y ∈ N → ∃ x, x ∈ X ∧ app c x = y) ∧
     (∀ x y, x ∈ X → y ∈ X → (x ∈ y ↔ app c x ∈ app c y)) ∧

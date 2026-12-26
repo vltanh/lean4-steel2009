@@ -64,10 +64,10 @@ theorem footnote3 (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsHomogFor κ 
   sorry
 
 /-- **Lemma 2.19** (`lem:2.19`). Let `μ` be a `κ`-complete weak homogeneity system over `Y` with support `Z`, and
-`θ ≥ |Z|⁺`. In a `<κ`-generic extension the tree `ms(μ, θ)` is `ms(μ*, θ)`, and its projection is
+`θ ≥ |Z|⁺`, `θ ≥ κ`. In a `<κ`-generic extension the tree `ms(μ, θ)` is `ms(μ*, θ)`, and its projection is
 `Y^ω \ W_{μ*}`. -/
 theorem lemma2_19 (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsWHomog κ Y Z μ) (hθ : IsOrd θ)
-    (hZ : ¬ θ ≼ᶜ Z) (hω : omega ⊆ θ) :
+    (hZ : ¬ θ ≼ᶜ Z) (hω : omega ⊆ θ) (hκθ : κ ⊆ θ) :
     G.chkEmb (wms Y Z μ θ) =
         wms (G.chkEmb Y) (G.chkEmb Z) (sysStar (G.chkEmb Z) (G.chkEmb μ)) (G.chkEmb θ) ∧
       projM (G.chkEmb (wms Y Z μ θ)) (G.chkEmb Y) (G.chkEmb (msB Y Z μ θ)) =
@@ -90,10 +90,15 @@ theorem IsHomogFor.absCompl (hκ : IsCard κ) (h : IsHomogFor κ Y Z T μ) (hθ 
     (hZ : ¬ θ ≼ᶜ Z) (hω : omega ⊆ θ) : AbsCompl κ Y Z (msB Y Z μ θ) T (ms Y Z μ θ) := by
   sorry
 
-/-- **Theorem 2.20** (`thm:2.20`) (Martin, Solovay). If `T` is `κ`-weakly homogeneous via `μ` and `θ > |T|⁺`, then
+/-- **Theorem 2.20** (`thm:2.20`) (Martin, Solovay). If `T` is `κ`-weakly homogeneous via `μ`, `θ ≥ |T|⁺` and `θ ≥ κ`, then
 `T` and `ms(μ, θ)` are `κ`-absolute complements. -/
-theorem theorem2_20 (hκ : IsCard κ) (h : IsWHVia κ Y Z T μ) (hθ : IsOrd θ) (hZ : ¬ θ ≼ᶜ Z)
-    (hω : omega ⊆ θ) : AbsCompl κ Y Z (msB Y Z μ θ) T (wms Y Z μ θ) := by
+theorem theorem2_20 (hκ : IsCard κ) (h : IsWHVia κ Y Z T μ) (hθ : IsOrd θ) (hT : ¬ θ ≼ᶜ T)
+    (hκθ : κ ⊆ θ) : AbsCompl κ Y Z (msB Y Z μ θ) T (wms Y Z μ θ) := by
+  sorry
+
+/-- A tree that is `κ`-weakly homogeneous is `κ`-absolutely complemented: Theorem 2.20 without a
+system in the sense of Definition 2.8. (`text:tree-complement`) -/
+theorem IsWHTree.isAbsCompl (hκ : IsCard κ) (h : IsWHTree κ Y Z T) : IsAbsCompl κ Y Z T := by
   sorry
 
 /-- **Corollary 2.21** (`cor:2.21`). Every `κ`-weakly homogeneous set of reals is `κ`-universally Baire. -/

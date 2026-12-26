@@ -44,6 +44,23 @@ theorem pd_ext [Countable V] (hl : IsLimWoodin l) {ℙ : ForcingNotion V} (hℙ 
     (G : Generic ℙ) : PD G.Ext := by
   sorry
 
+/-- A limit of Woodin cardinals remains one in every `<l`-generic extension. (`text:woodin-limits`) -/
+theorem IsLimWoodin.chkEmb [Countable V] (hl : IsLimWoodin l) {ℙ : ForcingNotion V}
+    (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) : IsLimWoodin (G.chkEmb l) := by
+  sorry
+
+/-- For every real `x` the set `{x}` is in `Hom_{<l}`. (`text:singletons`) -/
+theorem singleton_mem_HomLt (hl : IsLimWoodin l) {x : V} (hx : x ∈ Rl V) :
+    upair x x ∈ HomLt l omega := by
+  sorry
+
+/-- Every sequence `⟨F_n : n < ω⟩` of sets in `Hom_{<l}` is coded by a single one: `x ∈ F_n` if and only
+if `(n, x) ∈ B`, where the constant sequence with value `n` stands for `n`. (`text:sequences`) -/
+theorem exists_code_HomLt (hl : IsLimWoodin l) {F : V} (hF : IsFunc F omega (HomLt l omega)) :
+    ∃ B, B ∈ HomLt l omega ∧ ∀ n x, n ∈ (omega : V) → x ∈ Rl V →
+      (x ∈ app F n ↔ jn (lam omega fun _ => n) x ∈ B) := by
+  sorry
+
 /-- **Lemma 3.5** (`lem:3.5`). If `(T, U)` and `(R, S)` are pairs of `κ`-absolute complements and `p[T] = p[R]` in
 `V`, then `p[T] = p[R]` in every `<κ`-generic extension. -/
 theorem lemma3_5 {X Z₁ Z₂ Z₃ Z₄ T U R S : V} (h : AbsCompl κ X Z₁ Z₂ T U)
@@ -51,6 +68,15 @@ theorem lemma3_5 {X Z₁ Z₂ Z₃ Z₄ T U R S : V} (h : AbsCompl κ X Z₁ Z�
     (hℙ : SizeLt ℙ.P κ) (G : Generic ℙ) :
     projM (G.chkEmb T) (G.chkEmb X) (G.chkEmb Z₁) =
       projM (G.chkEmb R) (G.chkEmb X) (G.chkEmb Z₃) := by
+  sorry
+
+/-- The trees `T_{φ,κ}` in the proof of Theorem 3.6: for a formula `φ` over the reals and `κ < l` there
+is a `κ`-homogeneous tree that projects to `{y : φ(y, A^{V[G]})}` in every `<κ`-generic extension `V[G]`.
+(`text:3.6-trees`) -/
+theorem theorem3_6_trees [Countable V] (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (φ : RF 1)
+    (hκ : κ ∈ l) : ∃ Z T, IsHomTree κ omega Z T ∧ ∀ ℙ : ForcingNotion V, SizeLt ℙ.P κ →
+      ∀ (G : Generic ℙ) (B : G.Ext), Continues l G A B →
+        projM (G.chkEmb T) omega (G.chkEmb Z) = sep (Rl G.Ext) fun y => φ.Real B ![y] := by
   sorry
 
 /-- **Theorem 3.6** (`thm:3.6`) (Woodin). Let `l` be a limit of Woodin cardinals, `A ∈ Hom_{<l}`, and `G` a

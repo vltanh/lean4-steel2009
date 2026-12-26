@@ -107,6 +107,27 @@ theorem lemma5_5_3 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
       J.chkEmb (uord I μ α (cmp f p)) := by
   sorry
 
+/-- The commutative diagram of Lemma 5.5(3), which says that `j(i)` is the restriction of `i*` to
+`Ult(M, j(ν))`. Let `F_ν` and `F_μ` be the isomorphisms of Lemma 5.5(2). If `F_ν` sends the class of
+`f : K → M` to the class of `h`, then `F_μ` sends the class of `f ∘ p` to the class of `h ∘ j(p)`.
+(`lem:5.5-3-diagram`) -/
+theorem lemma5_5_3_diagram (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π)
+    (hδ' : IsPlus δ δ') (hμ : IsMeas δ' I μ) {K p ν : V} (hp : IsFunc p I K)
+    (hν : ν = sep (power K) fun A => pre I p A ∈ μ)
+    {Fν : UltM π K ν ≃ MUlt ((J.uf (.countable hl)).j K) ((J.uf (.countable hl)).j ν)}
+    (hFν : ∀ (f : FncM π K) (h : Fnc ((J.uf (.countable hl)).j K)),
+      Fν (Quot.mk _ f) = .mk _ h ↔ ∃ B, B ∈ ν ∧ ∀ u, u ∈ B →
+        app f.1 (J.chkEmb u) = app (π h.1) (towJ J π u))
+    {Fμ : UltM π I μ ≃ MUlt ((J.uf (.countable hl)).j I) ((J.uf (.countable hl)).j μ)}
+    (hFμ : ∀ (f : FncM π I) (h : Fnc ((J.uf (.countable hl)).j I)),
+      Fμ (Quot.mk _ f) = .mk _ h ↔ ∃ B, B ∈ μ ∧ ∀ u, u ∈ B →
+        app f.1 (J.chkEmb u) = app (π h.1) (towJ J π u))
+    (f : FncM π K) (g : FncM π I) (hg : g.1 = cmp f.1 (J.chkEmb p))
+    (h : Fnc ((J.uf (.countable hl)).j K)) (h' : Fnc ((J.uf (.countable hl)).j I))
+    (hh : h'.1 = cmp h.1 ((J.uf (.countable hl)).j p)) (he : Fν (Quot.mk _ f) = .mk _ h) :
+    Fμ (Quot.mk _ g) = .mk _ h' := by
+  sorry
+
 end Tower
 
 end DerivedModel

@@ -35,6 +35,20 @@ theorem corollary5_6_1 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) �
       homS omega (sysStar (J.chkEmb Z) m) = π (homS omega d) := by
   sorry
 
+/-- Corollary 5.6(1) for weak homogeneity systems. (`cor:5.6-weak`) -/
+theorem corollary5_6_1_weak (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π)
+    (hδ' : IsPlus δ δ') {m : J.Ext} (hm : IsFn m (FinSeq omega))
+    (hm' : ∀ s, s ∈ FinSeq (omega : J.Ext) → ∃ μ, μ ∈ meas δ' Z ∧ app m s = J.chkEmb μ)
+    (hs : IsWHomog (J.chkEmb δ') omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m)) :
+    ∃ d, IsFn (π d) (FinSeq omega) ∧
+      (∀ s μ, s ∈ FinSeq (omega : J.Ext) → app m s = J.chkEmb μ → app (π d) s = towJ J π μ) ∧
+      (∀ γ γ', IsOrd γ → π γ' = J.chkEmb γ →
+        wms omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) (J.chkEmb γ) =
+          π (wms omega ((J.uf (.countable hl)).j Z) d γ')) ∧
+      whomS omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) =
+        π (whomS omega ((J.uf (.countable hl)).j Z) d) := by
+  sorry
+
 /-- **Corollary 5.6(2)** (`cor:5.6-2`). Let `l > δ` be a limit of Woodin cardinals. Then `Hom_{<l}` of `V[J]` is an
 initial segment of `j(Hom_{<l})` in the Wadge order. -/
 theorem corollary5_6_2 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π)

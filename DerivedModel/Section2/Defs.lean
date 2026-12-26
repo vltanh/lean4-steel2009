@@ -110,7 +110,8 @@ def IsHomK (κ Y A : V) : Prop := ∃ Z μ, IsHomog κ Y Z μ ∧ A = homS Y μ
 /-- The set `Hom^Y_κ` of the `κ`-homogeneous subsets of `Y^ω`. -/
 noncomputable def Hom (κ Y : V) : V := sep (power (funcs omega Y)) (IsHomK κ Y)
 
-/-- The set `Hom^Y_{<λ}`, the intersection of the `Hom^Y_κ` for the cardinals `κ < λ`. -/
+/-- The set `Hom^Y_{<λ}`, the intersection of the `Hom^Y_κ` for the ordinals `κ < λ`. For a
+limit cardinal `λ` the cardinals `κ < λ` give the same set. -/
 noncomputable def HomLt (l Y : V) : V :=
   sep (power (funcs omega Y)) fun A => ∀ κ, κ ∈ l → IsHomK κ Y A
 
