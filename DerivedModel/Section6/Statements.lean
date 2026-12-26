@@ -4,6 +4,7 @@ public import DerivedModel.Basic.CollapseOmega
 public import DerivedModel.Section2.Closure
 public import DerivedModel.Section3.Defs
 public import DerivedModel.Section5.Defs
+public import DerivedModel.Section6.BaireOrder
 public import DerivedModel.Section6.Correctness
 public import DerivedModel.Section6.DefinableReals
 public import DerivedModel.Section6.InnerOrder
@@ -16,9 +17,9 @@ public import DerivedModel.Section7.Defs
 
 Section 6 of J. R. Steel, *The derived model theorem*.
 
-The definitions of `SigHom` and `RealsSigHom` are in the module `Defs` of this section. By Remark 6.2
-the minimal mouse `M_ω` with infinitely many Woodin cardinals has the property `RealsSigHom`. Remarks
-6.2 to 6.4 are proved for every model with it.
+The definitions of `SigHom` and `RealsSigHom` are in the module `Defs` of this section. By Remark
+6.2 the minimal mouse `M_ω` with infinitely many Woodin cardinals has the property `RealsSigHom`.
+Remarks 6.2 to 6.4 are proved for every model with it.
 -/
 
 @[expose] public section
@@ -31,9 +32,10 @@ universe u
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l A : V}
 
-/-- **Theorem 6.1** (`thm:6.1`) (Woodin). Let `l` be a limit of Woodin cardinals, `A ∈ Hom_{<l}`, and `G` a
-`<l`-generic filter. For every sentence `φ` with two additional predicate symbols, there is a
-`B ∈ Hom_{<l}` with `(HC, ∈, A, B) ⊨ φ` in `V` if and only if there is one for `A^{V[G]}` in `V[G]`. -/
+/-- **Theorem 6.1** (`thm:6.1`) (Woodin). Let `l` be a limit of Woodin cardinals, `A ∈ Hom_{<l}`,
+and `G` a `<l`-generic filter. For every sentence `φ` with two additional predicate symbols, there
+is a `B ∈ Hom_{<l}` with `(HC, ∈, A, B) ⊨ φ` in `V` if and only if there is one for `A^{V[G]}` in
+`V[G]`. -/
 theorem theorem6_1 (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) {ℙ : ForcingNotion V}
     (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {A' : G.Ext} (hA' : Continues l G A A')
     (φ : (LP 2).BoundedFormula Empty 0) :
@@ -41,12 +43,15 @@ theorem theorem6_1 (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) {ℙ : Forcin
       ∃ B, B ∈ HomLt (G.chkEmb l) omega ∧ HCSat ![A', B] φ ![] :=
   sigHom_iff_ext hl hA hℙ G hA' φ
 
-/-- **Remark 6.2** (`rem:6.2`). Let `l` be a limit of Woodin cardinals and let `κ < l` have at least two
-elements. In every generic extension by `Col(ω, κ)` the statement "every real is
+/-- **Remark 6.2** (`rem:6.2`). Let `l` be a limit of Woodin cardinals and let `κ < l` have at least
+two elements. In every generic extension by `Col(ω, κ)` the statement "every real is
 `(Σ²₁)^{Hom_{<l}}` in a countable ordinal" fails. For countable `κ` this is the extension by a Cohen
-real. The remark takes from `M_ω` that the statement holds there. So for a model with `RealsSigHom l`
-the statements of the form `∀ x ∈ ℝ, ψ(x)`, `ψ` a `(Σ²₁)^{Hom_{<l}}` formula, are not absolute for
-`<l`-generic extensions. -/
+real. The remark takes from `M_ω` that the statement holds there. So for a model with
+`RealsSigHom l` the statements of the form that the paper describes, `∀ x ∈ ℝ, ψ(x)` where `ψ` "is"
+`(Σ²₁)^{Hom_{<l}}`, are not absolute for `<l`-generic extensions. The quotation marks are the
+paper's: in `RealsSigHom` the words "the unique real" add a universal clause to `ψ`. The second
+statement of the remark, on iteration strategies for the mice that contain a given real, is not
+formalized. -/
 theorem remark6_2 (hl : IsLimWoodin l) {κ : V} (hκ : κ ∈ l)
     (h1 : ∃ a b, a ∈ κ ∧ b ∈ κ ∧ a ≠ b) (G : Generic (colOm κ)) :
     ¬ RealsSigHom (G.chkEmb l) :=
@@ -59,8 +64,8 @@ theorem remark6_2_homogeneous {ℙ : ForcingNotion V} (hℙ : IsWkHomog ℙ) (G 
     (hnew : ∃ x, x ∈ Rl G.Ext ∧ ∀ y, x ≠ G.chkEmb y) : ¬ RealsSigHom (G.chkEmb l) :=
   not_realsSigHom_of_isHomogP hℙ.isHomogP G l hnew
 
-/-- **Remark 6.3** (`rem:6.3`). In a model as in Remark 6.2, let `J` be generic for `ℚ_{<δ}`, `δ < l` a Woodin
-cardinal, with the generic embedding `j : V → N`. Then `Hom_{<l}` of `V[J]` is not
+/-- **Remark 6.3** (`rem:6.3`). In a model as in Remark 6.2, let `J` be generic for `ℚ_{<δ}`,
+`δ < l` a Woodin cardinal, with the generic embedding `j : V → N`. Then `Hom_{<l}` of `V[J]` is not
 `j(Hom_{<l})`. -/
 theorem remark6_3 (hl : IsLimWoodin l) (h : RealsSigHom l) {δ : V} (hδ : IsWoodin δ) (hδl : δ ∈ l)
     {hlim : IsLim δ} (J : Generic (towerQ δ hlim))
@@ -68,8 +73,9 @@ theorem remark6_3 (hl : IsLimWoodin l) (h : RealsSigHom l) {δ : V} (hδ : IsWoo
     HomLt (J.chkEmb l) omega ≠ towJ J π (HomLt l omega) :=
   homLt_ne_towJ hl h hδ hδl hπ
 
-/-- **Remark 6.4** (`rem:6.4`). In a model as in Remark 6.2 there is a wellorder of the reals that is
-`(Σ²₁)^{Hom_{<l}}`. It does not belong to `Hom_{<l}`. -/
+/-- **Remark 6.4** (`rem:6.4`). In a model as in Remark 6.2 there is a wellorder of the reals that
+is `(Σ²₁)^{Hom_{<l}}`. It does not belong to `Hom_{<l}`, since it does not have the property of
+Baire. -/
 theorem remark6_4 (hl : IsLimWoodin l) (h : RealsSigHom l) :
     ∃ φ : (LP 1).BoundedFormula Empty 2,
       let R : HC V → HC V → Prop := fun x y => x.1 ∈ Rl V ∧ y.1 ∈ Rl V ∧ SigHom l φ ![x, y]
@@ -99,10 +105,10 @@ theorem remark6_4 (hl : IsLimWoodin l) (h : RealsSigHom l) :
     · rw [h2 x y hx hy, h2 y x hy hx]
       exact realLt_total hl h hx hy
 
-/-- The consequence of Remark 6.4 for Theorem 5.2: the stationary tower correctness is necessary there.
-In a model as in Remark 6.2 there is a formula that satisfies the hypothesis of generic absoluteness
-at every Woodin cardinal `δ < l`, with the parameter `l`, and defines a set of reals that is not
-`δ`-universally Baire. (`rem:6.4-necessary`) -/
+/-- The consequence of Remark 6.4 for Theorem 5.2: the stationary tower correctness is necessary
+there. In a model as in Remark 6.2 there is a formula that satisfies the hypothesis of generic
+absoluteness at every Woodin cardinal `δ < l`, with the parameter `l`, and defines a set of reals
+that is not `δ`-universally Baire. (`rem:6.4-necessary`) -/
 theorem remark6_4_necessary (hl : IsLimWoodin l) (h : RealsSigHom l) :
     ∃ φ : L.BoundedFormula Empty 2, ∀ δ, δ ∈ l → IsWoodin δ →
       (∀ ℙ : ForcingNotion V, SizeLt ℙ.P δ → ∀ (G : Generic ℙ) (ℚ : ForcingNotion G.Ext),
@@ -137,8 +143,9 @@ theorem not_ad_of_realsSigHom (hl : IsLimWoodin l) (h : RealsSigHom l) :
   let ⟨_, hR⟩ := exists_wellorder_of_realsSigHom hl h
   not_ad_of_isWellOn hR
 
-/-- **Remark 6.6** (`rem:6.6`). If `l` is a limit of Woodin cardinals and there is a measurable cardinal above `l`,
-then the first order theory of `L(ℝ)`, with real parameters, is `<l`-generically absolute. -/
+/-- **Remark 6.6** (`rem:6.6`). If `l` is a limit of Woodin cardinals and there is a measurable
+cardinal above `l`, then the first order theory of `L(ℝ)`, with real parameters, is `<l`-generically
+absolute. -/
 theorem remark6_6 (hl : IsLimWoodin l) {κ : V} (hκ : l ∈ κ) (hm : IsMeasurable κ)
     {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {n : ℕ}
     (φ : L.BoundedFormula Empty n) (x : Fin n → classSub (InL (Rl V)))

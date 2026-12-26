@@ -2,22 +2,25 @@ module
 
 public import DerivedModel.Section2.RegularityCategory
 public import DerivedModel.Section3.ClosureComb
+public import DerivedModel.Section4.Statements
 public import DerivedModel.Section6.FlipOrder
 
 /-!
 # A wellorder of the reals is not universally Baire
 
-Remark 6.4 of J. R. Steel, *The derived model theorem*, uses that a wellorder of the reals does not have the
-property of Baire. Here `B` is a `δ`-universally Baire set, `ω < δ`.
+Remark 6.4 of J. R. Steel, *The derived model theorem*, uses that a wellorder of the reals does not
+have the property of Baire. Here `B` is a `δ`-universally Baire set, `ω < δ`.
 
-* `IsUBk.pre_cps`: the set of the reals `z` with `(z ⊕ c) ∘ a ∈ B` is `δ`-universally Baire, for a real `c`
-  and a function `a` from `ω` to `ω`.
+* `IsUBk.pre_cps`: the set of the reals `z` with `(z ⊕ c) ∘ a ∈ B` is `δ`-universally Baire, for a
+  real `c` and a function `a` from `ω` to `ω`.
 * `hasBP_of_isUBk`: `B` has the property of Baire.
 * `HasBP.false_of_flip`: a set with the property of Baire is not a flip set.
-* `IsUBk.hasBP_flipO`: the set `flipO B` has the property of Baire. It is a countable union of countable
-  intersections of sets of the first kind and of open sets, since a class of reals up to finite differences is
-  countable.
+* `IsUBk.hasBP_flipO`: the set `flipO B` has the property of Baire. It is a countable union of
+  countable intersections of sets of the first kind and of open sets, since a class of reals up to
+  finite differences is countable.
 * `not_isUBk_of_min`: `{(x, y) : jn x y ∈ B}` is not a wellorder of the reals.
+* `not_mem_homLt_of_min`: so no set in `Hom_{<l}` defines a wellorder of the reals, for a limit `l`
+  of Woodin cardinals.
 -/
 
 @[expose] public section
@@ -101,8 +104,8 @@ theorem map_pullT {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZ
       e.map_omega]
   rw [pullT, pullT, map_exT, map_comb, map_clT, h1, h2, e.map_prod, e.map_omega]
 
-/-- Preimages under the functions `z ↦ (z ⊕ c) ∘ a` of `δ`-universally Baire sets are `δ`-universally
-Baire. -/
+/-- Preimages under the functions `z ↦ (z ⊕ c) ∘ a` of `δ`-universally Baire sets are
+`δ`-universally Baire. -/
 theorem IsUBk.pre_cps {V : Type u} [L.Structure V] [IsZFC V] {δ A a c : V} (h : IsUBk δ omega A)
     (ha : IsFunc a omega omega) (hc : c ∈ Rl V) :
     IsUBk δ omega (sep (Rl V) fun z => cps (jn z c) a ∈ A) := by
@@ -290,7 +293,8 @@ section Flip
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {δ B s t : V}
 
-/-- The comparison of two finite changes of `z` in the order given by `B` has the property of Baire. -/
+/-- The comparison of two finite changes of `z` in the order given by `B` has the property of
+Baire. -/
 theorem IsUBk.hasBP_md (hδ : omega ∈ δ) (h : IsUBk δ omega B) (hs : s ∈ FinSeq (omega : V))
     (ht : t ∈ FinSeq (omega : V)) :
     HasBP (Rl V) (opR V) (sep (Rl V) fun z => ∃ w, IsMd s z w ∧ ∃ w', IsMd t z w' ∧ jn w' w ∈ B) := by
@@ -371,5 +375,16 @@ theorem not_isUBk_of_min (hδ : omega ∈ δ)
   (h.hasBP_flipO hδ).false_of_flip fun _ hn _ hz h0 => flip_flipO h1 h2 hn hz h0
 
 end Flip
+
+/-- A set in `Hom_{<l}` does not define a wellorder of the reals, since it has the property of
+Baire. -/
+theorem not_mem_homLt_of_min {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l B : V}
+    (hl : IsLimWoodin l)
+    (h1 : ∀ S : V, S ⊆ Rl V → (∃ x, x ∈ S) → ∃ m, m ∈ S ∧ ∀ y, y ∈ S → jn y m ∉ B)
+    (h2 : ∀ x y, x ∈ Rl V → y ∈ Rl V → jn x y ∈ B ∨ x = y ∨ jn y x ∈ B) : B ∉ HomLt l omega := by
+  rw [homLt_eq_uBk hl]
+  refine fun hB => not_isUBk_of_min ?_ h1 h2 (mem_UBk.1 hB)
+  obtain ⟨δ, hδl, -, hδ⟩ := hl.2 ∅ (empty_mem_lim hl.1)
+  exact hl.isOrd.trans hδ.1.2.1 hδl
 
 end DerivedModel

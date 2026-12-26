@@ -13,8 +13,8 @@ Let `δ` be a Woodin cardinal below the limit `l` of Woodin cardinals, `J` gener
 
 * `sizeLt_towerQ`: the countable tower at `δ` has size less than `l`.
 * `Continues.eq_towJ`: `A^{V[J]} = j(A)` for `A ∈ Hom_{<l}`.
-* `exists_hcSat_of_towJ`: if some `B ∈ j(Hom_{<l})` satisfies `(HC, ∈, j(A), B) ⊨ φ` in `V[J]`, then some
-  `B ∈ Hom_{<l}` satisfies `(HC, ∈, A, B) ⊨ φ` in `V`.
+* `exists_hcSat_of_towJ`: if some `B ∈ j(Hom_{<l})` satisfies `(HC, ∈, j(A), B) ⊨ φ` in `V[J]`, then
+  some `B ∈ Hom_{<l}` satisfies `(HC, ∈, A, B) ⊨ φ` in `V`.
 * `Continues.of_equiv`: continuations and isomorphic extensions.
 * `sigHom_iff_ext`: Theorem 6.1.
 -/
@@ -99,8 +99,8 @@ theorem Continues.eq_towJ (hδ : IsWoodin δ) (hδl : δ ∈ l) (hπ : J.IsColla
     · exact .inl (mem_sdiff.2 ⟨hx, h6⟩)
 
 omit [Countable V] in
-/-- **Elementarity for `(HC, ∈, A, B)`.** If some `B ∈ j(S)` satisfies `φ` with `j(A)` in `V[J]`, then
-some `B ∈ S` satisfies `φ` with `A` in `V`. -/
+/-- **Elementarity for `(HC, ∈, A, B)`.** If some `B ∈ j(S)` satisfies `φ` with `j(A)` in `V[J]`,
+then some `B ∈ S` satisfies `φ` with `A` in `V`. -/
 theorem exists_hcSat_of_towJ (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hlim) π) {S : V}
     (φ : (LP 2).BoundedFormula Empty 0) {B : J.Ext} (hB : B ∈ towJ J π S)
     (h : HCSat ![towJ J π A, B] φ ![]) : ∃ B, B ∈ S ∧ HCSat ![A, B] φ ![] := by
@@ -196,9 +196,10 @@ theorem sigHom_ext (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (hℙ : SizeL
   have hc : c = ![] := funext fun i => i.elim0
   exact hc ▸ h3
 
-/-- **Theorem 6.1, from `V[G]` to `V`,** if the conditions of `ℙ` belong to `V_δ` for a Woodin cardinal
-`δ < l`: the filter `G` belongs to `V[J]` for a generic filter `J` on `ℚ_{<δ}`, a witness in `V[G]` gives
-one in `V[J]`, which belongs to `j(Hom_{<l})` by Corollary 5.6, and `j` is elementary. -/
+/-- **Theorem 6.1, from `V[G]` to `V`,** if the conditions of `ℙ` belong to `V_δ` for a Woodin
+cardinal `δ < l`: the filter `G` belongs to `V[J]` for a generic filter `J` on `ℚ_{<δ}`, a witness
+in `V[G]` gives one in `V[J]`, which belongs to `j(Hom_{<l})` by Corollary 5.6, and `j` is
+elementary. -/
 theorem sigHom_of_ext (hl : IsLimWoodin l) (hδ : IsWoodin δ) (hδl : δ ∈ l) (hP : ℙ.P ∈ Vs δ)
     (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {A' : G.Ext} (hA' : Continues l G A A')
     (φ : (LP 2).BoundedFormula Empty 0)
@@ -220,9 +221,9 @@ theorem sigHom_of_ext (hl : IsLimWoodin l) (hδ : IsWoodin δ) (hδl : δ ∈ l)
   rw [hA₂.eq_towJ hδ hδl hπ] at h3
   exact exists_hcSat_of_towJ hδ hπ φ ((corollary5_6_2 hδ hπ hl hδl).1 _ h2) h3
 
-/-- The two directions together, for every poset of size `< l`. Departure from the paper: the poset is
-first replaced by an isomorphic copy whose conditions are ordinals, so that it belongs to `V_δ` for a Woodin
-cardinal `δ < l`. The paper takes a poset in `V_δ` from the start. -/
+/-- The two directions together, for every poset of size `< l`. In the direction from `V[G]` to `V`
+the generic filter for the tower comes from an isomorphic copy of the poset, whose conditions are
+ordinals and which belongs to `V_δ` for a Woodin cardinal `δ < l`. -/
 theorem sigHom_iff_ext (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (hℙ : SizeLt ℙ.P l) (G : Generic ℙ)
     {A' : G.Ext} (hA' : Continues l G A A') (φ : (LP 2).BoundedFormula Empty 0) :
     (∃ B, B ∈ HomLt l omega ∧ HCSat ![A, B] φ ![]) ↔
