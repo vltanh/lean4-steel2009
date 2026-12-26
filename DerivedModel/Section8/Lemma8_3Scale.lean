@@ -295,28 +295,42 @@ theorem exists_mem_all {V : Type u} [L.Structure V] [IsZF V] : ∀ {m : ℕ} (c 
     ⟨P ∪ upair (c (Fin.last m)) (c (Fin.last m)),
       Fin.lastCases (mem_union.2 (.inr (by simp))) fun i => mem_union.2 (.inl (h i))⟩
 
-/-- **Small witnesses.** If every set is in `L(C, ℝ)`, and a `Σ₁` relation holds of reals and sets
-of reals `c` and some sets, then it holds of `c` and some elements of a transitive set that is an
-image of the reals. -/
-theorem exists_small_witness {V : Type u} [L.Structure V] [IsZF V] {C : V} (hC : C ⊆ Rl V)
-    (hL : ∀ z : V, InL (opair C (Rl V)) z) {k j : ℕ} {P : ∀ A : ZModel.{u}, (Fin (k + j) → A) → Prop} (hP : S1 P)
-    {c : Fin k → V} (hc : ∀ i, c i ⊆ Vs omega ∪ Rl V) {w : Fin j → V} (h : P ⟨V⟩ (Fin.append c w)) :
-    ∃ N, IsTrans N ∧ IsImR N ∧ Rl V ⊆ N ∧ ∃ w' : Fin j → V, (∀ i, w' i ∈ N) ∧ P ⟨V⟩ (Fin.append c w') := by
+/-- **Small witnesses.** If every set is in `L(C, ℝ)`, and a `Σ₁` relation holds of some subsets `c`
+of a transitive image `T` of the reals and some sets, then it holds of `c` and some elements of a
+transitive set that is an image of the reals. -/
+theorem exists_small_witness_over {V : Type u} [L.Structure V] [IsZF V] {C T : V} (hC : C ⊆ Rl V)
+    (hL : ∀ z : V, InL (opair C (Rl V)) z) (hT : IsTrans T) (hTI : IsImR T) {k j : ℕ}
+    {P : ∀ A : ZModel.{u}, (Fin (k + j) → A) → Prop} (hP : S1 P) {c : Fin k → V}
+    (hc : ∀ i, c i ⊆ T) {w : Fin j → V} (h : P ⟨V⟩ (Fin.append c w)) :
+    ∃ N, IsTrans N ∧ IsImR N ∧ T ⊆ N ∧ ∃ w' : Fin j → V, (∀ i, w' i ∈ N) ∧
+      P ⟨V⟩ (Fin.append c w') := by
   obtain ⟨χ, -, -, h1, h2⟩ := hP.exists_rIn
   obtain ⟨χ', hχ⟩ := exists_formula_exs.{u} χ
   obtain ⟨t, ht⟩ := h2 ⟨V⟩ _ h
   obtain ⟨W, hW⟩ := exists_mem_all w
-  obtain ⟨N, hN, hNR, hRN, hcN, h3⟩ := exists_small hC hL (χ := χ') hc ⟨W ∪ upair t t, fun N hN hcN htN => by
-    refine (hχ ⟨V⟩ N c).2 ⟨w, fun i => hN _ htN _ (mem_union.2 (.inl (hW i))), ht N hN (fun i => ?_)
-      (hN _ htN _ (mem_union.2 (.inr (by simp))))⟩
-    refine Fin.addCases (fun i => ?_) (fun i => ?_) i
-    · rw [Fin.append_left]; exact hcN i
-    · rw [Fin.append_right]; exact hN _ htN _ (mem_union.2 (.inl (hW i)))⟩
+  obtain ⟨N, hN, hNR, hTN, hcN, h3⟩ := exists_small_over hC hL hT hTI (χ := χ') hc
+    ⟨W ∪ upair t t, fun N hN hcN htN => by
+      refine (hχ ⟨V⟩ N c).2 ⟨w, fun i => hN _ htN _ (mem_union.2 (.inl (hW i))),
+        ht N hN (fun i => ?_) (hN _ htN _ (mem_union.2 (.inr (by simp))))⟩
+      refine Fin.addCases (fun i => ?_) (fun i => ?_) i
+      · rw [Fin.append_left]; exact hcN i
+      · rw [Fin.append_right]; exact hN _ htN _ (mem_union.2 (.inl (hW i)))⟩
   obtain ⟨w', hw', h4⟩ := (hχ ⟨V⟩ N c).1 h3
-  refine ⟨N, hN, hNR, hRN, w', hw', h1 ⟨V⟩ N _ hN (fun i => ?_) h4⟩
+  refine ⟨N, hN, hNR, hTN, w', hw', h1 ⟨V⟩ N _ hN (fun i => ?_) h4⟩
   refine Fin.addCases (fun i => ?_) (fun i => ?_) i
   · rw [Fin.append_left]; exact hcN i
   · rw [Fin.append_right]; exact hw' i
+
+/-- The form of `exists_small_witness_over` for parameters that are reals and sets of reals. -/
+theorem exists_small_witness {V : Type u} [L.Structure V] [IsZF V] {C : V} (hC : C ⊆ Rl V)
+    (hL : ∀ z : V, InL (opair C (Rl V)) z) {k j : ℕ} {P : ∀ A : ZModel.{u}, (Fin (k + j) → A) → Prop}
+    (hP : S1 P) {c : Fin k → V} (hc : ∀ i, c i ⊆ Vs omega ∪ Rl V) {w : Fin j → V}
+    (h : P ⟨V⟩ (Fin.append c w)) :
+    ∃ N, IsTrans N ∧ IsImR N ∧ Rl V ⊆ N ∧ ∃ w' : Fin j → V, (∀ i, w' i ∈ N) ∧
+      P ⟨V⟩ (Fin.append c w') :=
+  let ⟨N, h1, h2, h3, h4⟩ :=
+    exists_small_witness_over hC hL isTrans_HF_union_Rl (isImR_Vs_omega.union isImR_Rl) hP hc h
+  ⟨N, h1, h2, fun y hy => h3 y (mem_union.2 (.inr hy)), h4⟩
 
 /-! ### The scale -/
 

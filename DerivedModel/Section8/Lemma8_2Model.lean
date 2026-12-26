@@ -3,25 +3,28 @@ module
 public import DerivedModel.Section7.Theorem7_2Inner
 public import DerivedModel.Section8.Lemma8_2Formulas
 public import DerivedModel.Section8.Lemma8_2Tree
+public import DerivedModel.Section8.Lemma8_3Scale
 
 /-!
 # Ordinal definable trees and witnesses for Lemma 8.2
 
-This file supports Lemma 8.2 of J. R. Steel, *The derived model theorem*. For a formula `φ` and a Suslin and co-Suslin
-set `C` with `(HC, ∈, A, C) ⊨ φ[x]` the paper takes a homogeneity system `ν` for `C` and a set `Y` of measures that
-contains the measures of `ν`, and builds from Lemma 8.8 a tree that searches for a real and a homogeneity system in `Y`.
+This file supports Lemma 8.2 of J. R. Steel, *The derived model theorem*. For a formula `φ` and a
+Suslin and co-Suslin set `C` with `(HC, ∈, A, C) ⊨ φ[x]` the paper takes a homogeneity system `ν`
+for `C`, works in a model `L(G, ℝ)` that contains `ν`, and takes the set `Y = meas(κ) ∩ L_α(G, ℝ)`
+of measures for an `α < Θ` such that `Y` contains the measures of `ν`. Lemma 8.8 gives a tree that
+searches for a real and a homogeneity system in `Y`.
 
-* `exists_mem_HSys`: if `Θ` is regular, then every homogeneity system with a support `κ < Θ` has its measures in an
-  ordinal definable set `Y` of measures on `κ^{<ω}` of size below `Θ`.
-* `IsStgSet A p`: the set `A` of reals can be used in the induction of Lemma 8.8, with the parameter `p`.
-* `exists_tree_of_scs`: the tree for `φ`, and an ordinal definable witness, if `Θ` is regular.
-* `exists_code_of_isHomog`: under `AD` a homogeneity system with a support below `Θ` belongs to all models `L(F, ℝ)`
-  that contain a certain set of reals.
-* `exists_innerTree`: the tree and the witness in a model `L(G, ℝ)`, without the assumption that `Θ` is regular.
-
-Departure from the paper: the paper takes for `Y` the measures in `L_α(A, ℝ)` for some `α`, which is a set defined from
-`A`. Here `Y` consists of the measures with an index below some ordinal `α < Θ` in the ordinal definable wellorder of the
-measures (Theorem 8.6). A bound `α < Θ` exists because `Θ` is regular in the models `L(G, ℝ)`.
+* `exists_level_of_isHomog`: the level `L_α(G, ℝ)` with the measures of `ν`, where `ω ≤ α < Θ`.
+* `exists_mem_HSys`: the set `Y`. It is ordinal definable: for `α ≥ ω` the level `L_α(G, ℝ)` depends
+  only on `α` and the Wadge rank of `G`, by `Lv_eq_of_wLe`. Its size is less than `Θ`, by the
+  ordinal definable wellorder of the measures (Theorem 8.6).
+* `IsStgSet A p`: the set `A` of reals can be used in the induction of Lemma 8.8, with the parameter
+  `p`.
+* `exists_tree_of_scs`: the tree for `φ`, and an ordinal definable witness, if every set is in some
+  `L(G, ℝ)`.
+* `exists_code_of_isHomog`: under `AD` a homogeneity system with a support below `Θ` belongs to all
+  models `L(F, ℝ)` that contain a certain set of reals.
+* `exists_innerTree`: the tree and the witness in a model `L(G, ℝ)`.
 -/
 
 @[expose] public section
@@ -32,7 +35,7 @@ namespace DerivedModel
 
 universe u
 
-/-! ### The tree for a formula, if `Θ` is regular -/
+/-! ### The tree for a formula -/
 
 section Local
 
@@ -92,28 +95,138 @@ theorem rlS_subset {μ : V} : rlS μ ⊆ Rl V := fun x hx => by
   have hz := (mem_homS.1 hz).1
   exact mem_Rl.2 (isFunc_lam fun i hi => (mem_funcs.1 (hz.app_mem hi)).app_mem (mem_succ.2 (.inr rfl)))
 
-/-- **A small definable set of measures.** If `Θ` is regular, a homogeneity system on `ω` with support `κ < Θ` is
-given by an element of `H^1_Y` for a set `Y` of measures that has size less than `Θ` and is ordinal definable:
-the set of the measures with an index below some `α < Θ`. -/
-theorem exists_mem_HSys (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hreg : IsReg θ) (hκ : κ ∈ θ)
+theorem ne_empty_of_isHomog (hν : IsHomog omega omega κ ν) : κ ≠ ∅ := by
+  rintro rfl
+  have hs : snoc ∅ ∅ ∈ FinSeq (omega : V) := snoc_mem_FinSeq (empty_mem_FinSeq _) empty_mem_omega
+  refine (mem_meas₁.1 (hν.func.app_mem hs)).ult.ne ?_
+  have h1 := (hν.dim _ hs).2
+  rwa [show pw (∅ : V) (dom (snoc ∅ ∅ : V)) = ∅ from eq_empty_iff.2 fun u hu => by
+    obtain ⟨hu, hd⟩ := (mem_sep).1 hu
+    have h2 : (∅ : V) ∈ dom u := by
+      rw [hd, dom_snoc (empty_mem_FinSeq _) empty_mem_omega]; exact mem_succ.2 (.inr dom_empty.symm)
+    exact notMem_empty _ ((mem_FinSeq_dom hu).2.app_mem h2)] at h1
+
+/-- If every set is in `L(G, ℝ)`, then a transitive image `T` of the reals that contains `G` and the
+reals is a subset of a level `L_α(G, ℝ)` with `ω ≤ α < Θ` that is an image of the reals. -/
+theorem exists_level_of_isImR {G T : V} (hG : G ⊆ Rl V) (hL : ∀ z : V, InL (opair G (Rl V)) z)
+    (hθ : IsTheta θ) (hT : IsTrans T) (hTI : IsImR T) (hGT : G ⊆ T) (hRT : Rl V ⊆ T) :
+    ∃ α, α ∈ θ ∧ omega ⊆ α ∧ T ⊆ Lv (opair G (Rl V)) α ∧ IsImR (Lv (opair G (Rl V)) α) := by
+  have hP : D1 fun (A : ZModel.{u}) (c : Fin (3 + 2) → A) => (IsOrd (c 3) ∧ omega ⊆ c 3) ∧
+      c 4 = Lv (opair (c 0) (c 1)) (c 3) ∧ c 2 ⊆ c 4 := by
+    repeat' first
+      | refine S1T.Lv ?_ ?_
+      | s1_step
+  obtain ⟨α, hα, h1⟩ := hL T
+  have h2 : T ⊆ Lv (opair G (Rl V)) (α ∪ omega) := fun z hz =>
+    Lv_mono (fun _ h => mem_union.2 (.inl h)) _ (isTrans_Lv _ _ _ h1 z hz)
+  obtain ⟨N, hN, hNR, -, w, hw, ⟨h3, h4⟩, h5, h6⟩ := exists_small_witness_over hG hL hT hTI hP.pos
+    (c := ![G, Rl V, T]) (fun i => by fin_cases i; exacts [hGT, hRT, Subset.refl _])
+    (w := ![α ∪ omega, Lv (opair G (Rl V)) (α ∪ omega)])
+    ⟨⟨hα.union isOrd_omega, fun _ h => mem_union.2 (.inr h)⟩, rfl, h2⟩
+  change IsOrd (w 0) at h3
+  change omega ⊆ w 0 at h4
+  change w 1 = Lv (opair G (Rl V)) (w 0) at h5
+  change T ⊆ w 1 at h6
+  have h0 : cstR ∅ ∈ Rl V := cstR_mem empty_mem_omega
+  refine ⟨w 0, hθ.mem_of_isImR h3 (hNR.of_subset (hN _ (hw 0)) ⟨∅, h4 _ empty_mem_omega⟩), h4,
+    h5 ▸ h6, h5 ▸ hNR.of_subset (hN _ (hw 1)) ⟨_, h6 _ (hRT _ h0)⟩⟩
+
+/-- Every measure of a homogeneity system `ν` with support `κ < Θ` belongs to one level
+`L_α(G, ℝ)` with `ω ≤ α < Θ`, if every set is in `L(G, ℝ)`. -/
+theorem exists_level_of_isHomog {G : V} (hAD : AD V) (hG : G ⊆ Rl V)
+    (hL : ∀ z : V, InL (opair G (Rl V)) z) (hθ : IsTheta θ) (hκ : κ ∈ θ)
+    (hν : IsHomog omega omega κ ν) : ∃ α, α ∈ θ ∧ omega ⊆ α ∧ IsImR (Lv (opair G (Rl V)) α) ∧
+      ∀ s, s ∈ FinSeq (omega : V) → app ν s ∈ Lv (opair G (Rl V)) α := by
+  have hκO := hθ.isOrd.mem hκ
+  have h0 : κ ≠ ∅ := ne_empty_of_isHomog hν
+  have hκI := hθ.isImR hκ h0
+  -- a transitive image of the reals that contains the measures
+  obtain ⟨u, hu⟩ : ∃ u : V, u = omega ∪ κ := ⟨_, rfl⟩
+  have huI : IsImR u := hu ▸ isImR_omega.union hκI
+  obtain ⟨P, hP⟩ : ∃ P : V, P = repl (prod u u) fun p => upair (pfst p) (psnd p) := ⟨_, rfl⟩
+  have hPI : IsImR P := hP ▸ (huI.prod huI).image (fun p hp => mem_repl_of_mem hp) fun t ht =>
+    let ⟨p, hp, h⟩ := (mem_repl).1 ht; ⟨p, hp, h.symm⟩
+  have hPm : ∀ {a b}, a ∈ u → b ∈ u → upair a b ∈ P := fun {a b} ha hb => hP ▸ (mem_repl).2
+    ⟨opair a b, opair_mem_prod.2 ⟨ha, hb⟩, by rw [pfst_opair, psnd_opair]⟩
+  obtain ⟨m, hm⟩ : ∃ m : V, m = repl (FinSeq omega) (app ν) := ⟨_, rfl⟩
+  have hmI : IsImR m := hm ▸ isImR_omega.FinSeq.image (fun s hs => mem_repl_of_mem hs) fun t ht =>
+    let ⟨p, hp, h⟩ := (mem_repl).1 ht; ⟨p, hp, h.symm⟩
+  obtain ⟨T, hTd⟩ : ∃ T : V, T = (((((Vs omega ∪ Rl V) ∪ u) ∪ P) ∪ prod omega κ) ∪ FinSeq κ) ∪
+      power (FinSeq κ) ∪ m := ⟨_, rfl⟩
+  have hmT : ∀ z, z ∈ T ↔ ((((((z ∈ Vs omega ∪ Rl V ∨ z ∈ u) ∨ z ∈ P) ∨ z ∈ prod omega κ) ∨
+      z ∈ FinSeq κ) ∨ z ∈ power (FinSeq κ)) ∨ z ∈ m) := fun z => by
+    rw [hTd]; simp only [mem_union]
+  have hT : IsTrans T := by
+    intro y hy z hz
+    rw [hmT] at hy ⊢
+    rcases hy with (((((hy | hy) | hy) | hy) | hy) | hy) | hy
+    · exact .inl (.inl (.inl (.inl (.inl (.inl (isTrans_HF_union_Rl y hy z hz))))))
+    · refine .inl (.inl (.inl (.inl (.inl (.inr ?_)))))
+      rw [hu, mem_union] at hy ⊢
+      exact hy.imp (fun h => isOrd_omega.1 y h z hz) fun h => hκO.1 y h z hz
+    · rw [hP] at hy
+      obtain ⟨p, hp, rfl⟩ := (mem_repl).1 hy
+      obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 hp
+      rw [pfst_opair, psnd_opair] at hz
+      exact .inl (.inl (.inl (.inl (.inl (.inr ((mem_upair.1 hz).elim (· ▸ ha) (· ▸ hb)))))))
+    · obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 hy
+      have ha' : a ∈ u := hu ▸ mem_union.2 (.inl ha)
+      have hb' : b ∈ u := hu ▸ mem_union.2 (.inr hb)
+      refine .inl (.inl (.inl (.inl (.inr ?_))))
+      rcases mem_upair.1 hz with rfl | rfl
+      · exact hPm ha' ha'
+      · exact hPm ha' hb'
+    · refine .inl (.inl (.inl (.inr ?_)))
+      obtain ⟨hd, hf⟩ := mem_FinSeq_dom hy
+      obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 (hf.1 z hz)
+      exact opair_mem_prod.2 ⟨isOrd_omega.trans ha hd, hb⟩
+    · exact .inl (.inl (.inr (mem_power.1 hy z hz)))
+    · rw [hm] at hy
+      obtain ⟨s, hs, rfl⟩ := (mem_repl).1 hy
+      exact .inl (.inr (mem_power.2 ((mem_meas₁.1 (hν.func.app_mem hs)).ult.sub _ hz)))
+  have hTI : IsImR T := hTd ▸ (((((((isImR_Vs_omega.union isImR_Rl).union huI).union hPI).union
+    (isImR_omega.prod hκI)).union hκI.FinSeq).union (hAD.isImR_power_FinSeq hθ hκ)).union hmI)
+  have hRT : Rl V ⊆ T := fun z hz =>
+    (hmT z).2 (.inl (.inl (.inl (.inl (.inl (.inl (mem_union.2 (.inr hz))))))))
+  obtain ⟨α, hα, h1, h2, h3⟩ :=
+    exists_level_of_isImR hG hL hθ hT hTI (fun z hz => hRT z (hG z hz)) hRT
+  exact ⟨α, hα, h1, h3, fun s hs => h2 _ ((hmT _).2 (.inr (hm ▸ mem_repl_of_mem hs)))⟩
+
+/-- **The set `Y` of measures.** Suppose that every set is in `L(G, ℝ)` for a set `G` of reals. A
+homogeneity system on `ω` with support `κ < Θ` is given by an element of `H^1_Y` for the set
+`Y = meas(κ) ∩ L_α(G, ℝ)`, for some `α < Θ`. The set `Y` has size less than `Θ`. It is ordinal
+definable, because `α ≥ ω`, and so the level `L_α(G, ℝ)` depends only on `α` and the Wadge rank of
+`G`. -/
+theorem exists_mem_HSys {G : V} (hAD : AD V) (hdc : DCon (Rl V)) (hG : G ⊆ Rl V)
+    (hL : ∀ z : V, InL (opair G (Rl V)) z) (hθ : IsTheta θ) (hκ : κ ∈ θ)
     (hν : IsHomog omega omega κ ν) : ∃ Y μ, SizeLt Y θ ∧ IsOD ∅ Y ∧ μ ∈ HSys (num 1) κ Y ∧
       rlS μ = homS omega ν := by
   have hm : ∀ {s}, s ∈ FinSeq (omega : V) → app ν s ∈ meas₁ κ := fun hs => hν.func.app_mem hs
-  obtain ⟨α, hα, h1⟩ := hreg.2 omega hθ.omega_mem (lam omega fun i => measIx κ (app ν (nodeC i)))
-    (isFunc_lam fun i _ => AD.measIx_mem_theta hAD hdc hθ hκ (hm (nodeC_mem i)))
-  have hY : ∀ μ, μ ∈ sep (meas₁ κ) (fun μ => measIx κ μ ∈ α) ↔ μ ∈ meas₁ κ ∧ measIx κ μ ∈ α := fun μ => mem_sep
-  have h2 : ∀ {s}, s ∈ FinSeq (omega : V) → measIx κ (app ν s) ∈ α := fun {s} hs => by
-    have := h1 _ (cod_mem hs)
-    rwa [app_lam (cod_mem hs), nodeC_cod hs] at this
+  obtain ⟨α, hα, hω, hI, h1⟩ := exists_level_of_isHomog hAD hG hL hθ hκ hν
+  have hw := hAD.isWadgeWo hdc
   have he : DT fun c : Fin 1 → V => unTup (c 0) := by prove_def
   have hH := isHomog_pbS he unTup_spec hν
-  refine ⟨sep (meas₁ κ) fun μ => measIx κ μ ∈ α, pbS unTup (FinSeq (funcs (num 1) omega)) ν,
-    ⟨α, hα, leC_of (F := measIx κ) (fun μ hμ => ((hY μ).1 hμ).2) fun μ μ' hμ hμ' h =>
-      AD.measIx_inj hAD hdc hθ hκ ((hY μ).1 hμ).1 ((hY μ').1 hμ').1 h⟩,
-    .op₂ (F := fun _ κ α => sep (meas₁ κ) fun μ => measIx κ μ ∈ α) (by prove_up) (.ord (hθ.isOrd.mem hκ))
-      (.ord (hθ.isOrd.mem hα)), mem_HSys.2 ⟨hH.func.isFn.isFunc fun t ht => ?_, hH⟩, SetModel.ext fun x => ?_⟩
+  refine ⟨meas₁ κ ∩ Lv (opair G (Rl V)) α, pbS unTup (FinSeq (funcs (num 1) omega)) ν,
+    sizeLt_theta hθ ⟨θ, hθ.isOrd, leC_of (F := measIx κ)
+      (fun μ hμ => AD.measIx_mem_theta hAD hdc hθ hκ (mem_inter.1 hμ).1) fun μ μ' hμ hμ' h =>
+        AD.measIx_inj hAD hdc hθ hκ (mem_inter.1 hμ).1 (mem_inter.1 hμ').1 h⟩
+      (hI.of_subset fun z hz => (mem_inter.1 hz).2), ?_, mem_HSys.2 ⟨hH.func.isFn.isFunc
+        fun t ht => ?_, hH⟩, SetModel.ext fun x => ?_⟩
+  · have h2 : IsOD ∅ (bigU (sep (power (Rl V)) fun D => wr D = wr G) fun D =>
+        meas₁ κ ∩ Lv (opair D (Rl V)) α) :=
+      .op₃ (F := fun A κ α η => bigU (sep (power (Rl A)) fun D => wr D = η) fun D =>
+        meas₁ κ ∩ Lv (opair D (Rl A)) α) (by prove_up) (.ord (hθ.isOrd.mem hκ))
+          (.ord (hθ.isOrd.mem hα)) (.ord (isOrd_wr G))
+    convert h2 using 1
+    refine SetModel.ext fun z => ⟨fun hz => (mem_bigU).2 ⟨G, (mem_sep).2 ⟨mem_power.2 hG, rfl⟩, hz⟩,
+      fun hz => ?_⟩
+    obtain ⟨D, hD, h3⟩ := (mem_bigU).1 hz
+    obtain ⟨hD, h4⟩ := (mem_sep).1 hD
+    have hD := mem_power.1 hD
+    obtain ⟨h5, h6⟩ := (hw.wr_eq_iff hD hG).1 h4
+    rwa [Lv_eq_of_wLe hD hG h5 h6 (hθ.isOrd.mem hα) hω] at h3
   · rw [app_pbS he ht]
-    exact (hY _).2 ⟨hm (unTup_mem ht), h2 (unTup_mem ht)⟩
+    exact mem_inter.2 ⟨hm (unTup_mem ht), h1 _ (unTup_mem ht)⟩
   · have h3 : pbS dcS (FinSeq omega) (pbS unTup (FinSeq (funcs (num 1) omega)) ν) = ν :=
       IsFn.ext (isFn_lam _ (dt_app_comp (by prove_def))) hν.func.isFn fun s hs => by
         rw [app_pbS (by prove_def) hs, app_pbS he (dcS_spec s hs).1, unTup_dcS hs]
@@ -132,8 +245,8 @@ theorem _root_.SetModel.SCS.exists_isHomog (hAD : AD V) (hdc : DCon (Rl V)) (hθ
   rw [← hν.proj_eq]
   exact SetModel.ext fun x => by rw [mem_proj, mem_projM]; rfl
 
-/-- **The tree for a formula.** Assume `AD` and dependent choice for the reals, and let `Θ` be regular. Let the set `A`
-of reals be given by stages with parameter `p`, for example by a homogeneity system `p`. Suppose that
+/-- **The tree for a formula.** Assume `AD` and dependent choice for the reals, and suppose that every
+set is in `L(G, ℝ)` for a set `G` of reals. Let the set `A` of reals be given by stages with parameter `p`, for example by a homogeneity system `p`. Suppose that
 `(HC, ∈, A, C) ⊨ φ[x]` for a Suslin and co-Suslin set `C`. There are a tree `T` on some `ω × δ` that is ordinal
 definable from `p` and an image `F` of the reals, such that `x ∈ p[T]` and every `y ∈ p[T]` has a set `D ∈ F` of reals
 with `(HC, ∈, A, D) ⊨ φ[y]`. If `x` is ordinal definable from `p`, then `(HC, ∈, A, D) ⊨ φ[x]` for a set `D` of reals
@@ -141,12 +254,13 @@ that is ordinal definable from `p`.
 
 Lemma 8.8 is used for the formula `¬φ`, in the form of the induction `StgF.real`. The tree needs the local function that
 the induction gives, and the good function of Lemma 8.8 is made from it. -/
-theorem exists_tree_of_scs (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hreg : IsReg θ) (hA : IsStgSet A p)
+theorem exists_tree_of_scs {G : V} (hAD : AD V) (hdc : DCon (Rl V)) (hG : G ⊆ Rl V)
+    (hL : ∀ z : V, InL (opair G (Rl V)) z) (hθ : IsTheta θ) (hA : IsStgSet A p)
     (φ : (LP 2).BoundedFormula Empty 1) (hκ : κ ∈ θ) (hν : IsHomog omega omega κ ν) (hx : x ∈ Rl V)
     (h : HCSatR ![A, homS omega ν] φ ![x]) : ∃ δ T F : V, IsOrd δ ∧ IsTreeOn T δ ∧ IsOD p T ∧ IsImR F ∧ x ∈ proj T δ ∧
       (∀ y, y ∈ proj T δ → ∃ D, D ∈ F ∧ D ⊆ Rl V ∧ HCSatR ![A, D] φ ![y]) ∧
       (IsOD p x → ∃ D, D ⊆ Rl V ∧ IsOD p D ∧ HCSatR ![A, D] φ ![x]) := by
-  obtain ⟨Y, μ₀, hY', hYo, hμ₀, h1⟩ := exists_mem_HSys hAD hdc hθ hreg hκ hν
+  obtain ⟨Y, μ₀, hY', hYo, hμ₀, h1⟩ := exists_mem_HSys hAD hdc hG hL hθ hκ hν
   have hne : ∃ μ, μ ∈ HSys (num 1) κ Y := ⟨μ₀, hμ₀⟩
   obtain ⟨ψ, hψ⟩ := exists_real_of_HCSatR.{u} φ
   have hsat : ∀ {D y}, D ⊆ Rl V → y ∈ Rl V → (ψ.Real (glB A D) ![y] ↔ HCSatR ![A, D] φ ![y]) := fun hD hy => by
@@ -287,17 +401,6 @@ end Transfer
 section Code
 
 variable {W : Type u} [L.Structure W] [IsZF W] {θ κ ν : W}
-
-theorem ne_empty_of_isHomog (hν : IsHomog omega omega κ ν) : κ ≠ ∅ := by
-  rintro rfl
-  have hs : snoc ∅ ∅ ∈ FinSeq (omega : W) := snoc_mem_FinSeq (empty_mem_FinSeq _) empty_mem_omega
-  refine (mem_meas₁.1 (hν.func.app_mem hs)).ult.ne ?_
-  have h1 := (hν.dim _ hs).2
-  rwa [show pw (∅ : W) (dom (snoc ∅ ∅ : W)) = ∅ from eq_empty_iff.2 fun u hu => by
-    obtain ⟨hu, hd⟩ := (mem_sep).1 hu
-    have h2 : (∅ : W) ∈ dom u := by
-      rw [hd, dom_snoc (empty_mem_FinSeq _) empty_mem_omega]; exact mem_succ.2 (.inr dom_empty.symm)
-    exact notMem_empty _ ((mem_FinSeq_dom hu).2.app_mem h2)] at h1
 
 /-- **The code of a homogeneity system.** Assume `AD`. A homogeneity system `ν` with a support below `Θ` belongs to
 every model `L(F, ℝ)` that contains a certain set of reals, and it is a homogeneity system for the same set there. -/
@@ -459,12 +562,12 @@ theorem exists_innerTree (hAD : AD W) (hdc : DCon (Rl W)) (hB : IsStgCode A p B)
   have hADM : AD (classSub (InL (opair G (Rl W)))) := EndEmb.ad (InL.emb _) (fun _ hx => InL.exists_real _ hx) hAD
   have hdcM : DCon (Rl (classSub (InL (opair G (Rl W))))) := EndEmb.dcon_Rl_of_eq (InL.emb _) (InL.emb_Rl G) hdc
   obtain ⟨θ', hθ'⟩ := exists_isTheta (V := classSub (InL (opair G (Rl W))))
-  have hreg : IsReg θ' := hθ'.isReg_of_isOD (InL.isODR hG)
   have hκO : IsOrd κ' := by rw [← j.isOrd_iff, hκ']; exact hθ.isOrd.mem hκ
   rw [← hR] at hx
   obtain ⟨x, hx', rfl⟩ := j.mem_map.1 hx
   rw [← hA', ← h2, hCSatR_map_iff j hR] at h
-  obtain ⟨δ, T, F, hδ, hT, hTo, hF, hxT, h4, h5⟩ := exists_tree_of_scs hADM hdcM hθ' hreg hS φ
+  obtain ⟨δ, T, F, hδ, hT, hTo, hF, hxT, h4, h5⟩ := exists_tree_of_scs hADM hdcM (G := InL.set G)
+    ((InL.emb _).subset_iff.1 (Eq.mpr (congrArg (G ⊆ ·) (InL.emb_Rl G)) hG)) (InL.forall_set G) hθ' hS φ
     (hθ'.mem_of_isImR hκO hI) hH hx' h
   have hod : ∀ {z}, IsOD p' z → ODIn G p (j z) := fun {z} hz => ⟨p', z, by rw [hj] at hp'; exact hp', by rw [hj]; rfl, hz⟩
   have hsub : ∀ {D}, D ⊆ Rl _ → j D ⊆ Rl W := fun {D} hD => by
