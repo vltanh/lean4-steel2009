@@ -5,6 +5,7 @@ public import DerivedModel.Section8.Defs
 public import DerivedModel.Section8.MeasuresOrder
 public import DerivedModel.Section8.MeasuresSuslin
 public import DerivedModel.Section8.PartitionIndexed
+public import DerivedModel.Section8.Theorem8_5Tree
 
 /-!
 # Measures under `AD`
@@ -12,6 +13,15 @@ public import DerivedModel.Section8.PartitionIndexed
 Theorems 8.5 and 8.6 and Lemma 8.7 of J. R. Steel, *The derived model theorem*: homogeneous trees, the
 ordinal definability of measures, and the function on measures that exchanges countably complete towers
 with the others.
+
+* `theorem8_5`: `MeasuresSuslin` has the Martin-Solovay tree of a homogeneous tree. The modules
+  `Theorem8_5Codes`, `Theorem8_5Game`, `Theorem8_5Witness`, `Theorem8_5Ultrafilter`,
+  `Theorem8_5Compatibility`, `Theorem8_5Towers`, `Theorem8_5Norms` and `Theorem8_5Tree` have the
+  homogeneous tree of a Suslin and co-Suslin set.
+* `theorem8_6`: `MeasuresOrder` has the ordinal of a function on the degrees and the definable enumeration
+  `measIx` of the measures.
+* `lemma8_7_bounded`, `lemma8_7`: `PartitionFlip` has the function `flF` of the paper and `footnote19`, and
+  `PartitionIndexed` has the function `ixF`, for which both directions of clause (b) hold.
 -/
 
 @[expose] public section
@@ -33,13 +43,28 @@ co-Suslin.
 
 From left to right (`IsHomogFor.scs`) the complement is the projection of the Martin-Solovay tree, as the
 paper says. The ordinals of its nodes are in the ultrapowers of a partition cardinal between `κ` and `Θ` by
-the measures of the system. -/
+the measures of the system.
+
+From right to left (`exists_isHomogFor_of_scs`) the argument is the one of D. A. Martin and J. R. Steel, *The
+tree of a Moschovakis scale is homogeneous*, Theorem 1.1, in the authors' preprint of December 2, 2002. Let
+`A*` be the set of the codes of the Lipschitz functions into `A`. The tree of the Moschovakis scale on `A*` is
+homogeneous: a set `X` has measure one for a finite code `ρ` if the second player wins a game in which both
+players extend `ρ` to codes and the norms of the code of the second player are in `X`. The set `A` is the
+preimage of `A*` under a Lipschitz function.
+
+Departure from the source: two steps of the preprint do not hold as printed. The proof of the compatibility of the
+measures on p. 10 uses the equivalence at the end of p. 3 for the norms at a finite sequence and at its
+one-step extensions, which fails from left to right, and here the strategy is constructed directly
+(`GmHyp.gmM_coh`). The empty set has measure one on p. 4 if no element of `A*` extends `ρ`, and here `A` is
+replaced by `{x : evn x ∈ A or odd x is not constantly 0}`, for which each finite code has an extension in
+`A*` (`dnS`). -/
 theorem theorem8_5 (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ) (hA : A ⊆ Rl W) :
     (∃ κ T, κ ∈ θ ∧ IsHomogeneousTree κ T ∧ A = proj T κ) ↔ SCS A := by
   refine ⟨?_, fun hE => ?_⟩
   · rintro ⟨κ, T, hκ, ⟨μ, hμ⟩, rfl⟩
     exact hμ.scs h hdc hθ hκ
-  · sorry
+  · obtain ⟨κ, T, μ, hκ, hμ, h1⟩ := exists_isHomogFor_of_scs h hdc hθ hE
+    exact ⟨κ, T, hκ, ⟨μ, hμ⟩, h1⟩
 
 /-- **Theorem 8.6** (`thm:8.6`) (Kunen). Assume `AD` and dependent choice for the reals. Every countably
 complete ultrafilter on an ordinal `κ < Θ` is ordinal definable.
