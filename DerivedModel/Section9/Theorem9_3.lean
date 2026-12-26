@@ -74,16 +74,15 @@ is Suslin in the derived model is in `Hom*`.
 
 The set `U` is the projection of a tree `T` in the derived model. The tree is in `V[G ↾ α]` for some
 `α < l` for which `V[G ↾ α]` has an `l`-absolutely complemented tree for `A`, and `V[G ↾ α]` is
-taken as the ground model. By `mem_Homstar_of_collapseEq` the tree `T` is `l`-absolutely
+taken as the ground model. By `mem_Homstar_of_projEq` the tree `T` is `l`-absolutely
 complemented in `V[G ↾ α][g]`, for a filter `g` on `Col(ω, 2^(2^κ))` in the derived model, where `κ`
 is `<l`-strong.
 
 The paper proves the case `A = ∅`, in which the tree is in `V` because it is ordinal definable in
 the derived model. It says that the general case is a relativization in which `V` is replaced by an
 intermediate extension that has a tree for `A`. Every tree on an ordinal in the derived model
-belongs to some `V[G ↾ α]` (`exists_tree_stage`), so no definability of `T` is needed. The paper
-does not state that the `<l`-strong cardinals of `V` above `α` are `<l`-strong in `V[G ↾ α]`
-(`IsLtStrong.ext`). -/
+belongs to some `V[G ↾ α]` (`exists_tree_stage`), so no definability of `T` is needed. The
+`<l`-strong cardinals of `V` above `α` are `<l`-strong in `V[G ↾ α]` (`IsLtStrong.ext`). -/
 theorem mem_Homstar_of_suslin (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ)
     (G : Generic (levyCol l)) {A U : DerivedM G} (hA : (A : G.Ext) ∈ Homstar G) (hU : IsSigma21 A U)
     (hUs : IsSuslin U) : (U : G.Ext) ∈ Homstar G := by
@@ -115,8 +114,7 @@ theorem mem_Homstar_of_suslin (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → �
     hK.emb.isTreeOn_iff.1 (by rw [hT₂, hγ₂]; exact i.isTreeOn hT)
   have hS := hS₂.step hl hα₂ hα hK₂ hK h₂
   rw [hUT']
-  refine mem_Homstar_of_collapseEq hl hs hα hK hS hT₃
-    (collapseEq_of_derivedM hl hα hK (let ⟨_, _, h3⟩ := hS; h3.left) ?_ hφ hT₃ hUT')
+  refine mem_Homstar_of_projEq hl hs hα hK hS hT₃ (projEq_of_derivedM hl hK ?_ hφ hUT')
   rw [hK₂.emb_step hK h₂, hK₂.emb_step hK h₂]; exact hAS
 
 /-- The case `A = ∅` of the main part of the proof of Theorem 9.3: every `Σ²₁` set of reals of the
@@ -166,7 +164,7 @@ The sets in `Hom*` are sets of reals of the derived model by Theorem 7.1. By Cor
 enough for the other inclusion that every `Σ²₁(A)` set of reals is in `Hom*`, for `A ∈ Hom*`
 (`mem_Homstar_of_isSigma21`). The sets in `Hom*` are Suslin in the derived model by Theorem 7.1, so
 `AD_ℝ` follows by Theorem 9.1. The departures from the paper are described at
-`mem_Homstar_of_isSigma21` and `StrongAt.mem_proj_of_collapseEq`. -/
+`mem_Homstar_of_isSigma21` and `StrongAt.exists_witness`. -/
 theorem theorem9_3 (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ)
     (G : Generic (levyCol l)) :
     (∀ A : G.Ext, A ∈ Homstar G ↔ ∃ B : DerivedM G, (B : G.Ext) = A ∧ B ⊆ Rl (DerivedM G)) ∧

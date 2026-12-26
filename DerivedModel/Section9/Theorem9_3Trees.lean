@@ -14,11 +14,10 @@ public import SetModel.Reflection.WoodinModelTrees
 /-!
 # Complements for trees of `Σ²₁` sets, from strong cardinals
 
-The main step in the proof of Theorem 9.3 of J. R. Steel, *The derived model theorem*, for a ground
-model `V`. Let `l` be a limit of Woodin cardinals, let `κ < l` be `<l`-strong, and let `T` be a tree
-that projects to a `Σ²₁(A)` set of the derived model in the extension by `Col(ω, <l)`
-(`CollapseEq`). Then `T` is `l`-absolutely complemented in `V[g]`, for `g` generic on
-`Col(ω, 2^(2^κ))` (`CollapseEq.isAbsCompl`).
+The parts of the proof of Theorem 9.3 of J. R. Steel, *The derived model theorem*, that concern a
+ground model `V` and its small extensions. Let `l` be a limit of Woodin cardinals, and let `T` be a
+tree that projects to a `Σ²₁(A)` set of the derived model in the extension by `Col(ω, <l)`
+(`CollapseEq`). The file `Theorem9_3Stages` uses these parts for a tree of `V[G ↾ α]`.
 
 * `IsAbsCompl.of_forall_mem`: the amalgamation of the `η`-absolute complements `S_η` of `T`, `η <
   l`.
@@ -27,7 +26,8 @@ that projects to a `Σ²₁(A)` set of the derived model in the extension by `Co
 * `exists_isImg_colOm_of_isWoodin`: a small extension is contained in an extension by `Col(ω, η)`.
 * `AbsCompl.of_endEmb`: absolute complements of an inner model that agrees with the universe up to
   `δ`.
-* `StrongAt.mem_proj_of_collapseEq`: a real of `V[K]` in `p[J(T)]` is in `p[T]`.
+* `StrongAt.exists_witness`: for a real of `V[K]` in `p[J(T)]` there is a witness in `Hom_{<l}` of
+  `V[K]`.
 -/
 
 @[expose] public section
@@ -181,32 +181,30 @@ section Main
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V]
 
-/-- **The main claim in the proof of Theorem 9.3.** Let `J : V → W` witness that `κ` is `δ`-strong,
-`κ < δ < l`, and let the trees `T` and `S` satisfy the statement about the collapse up to `l`, where
-`S` is `l`-absolutely complemented. Let `V[K]` be an extension by a forcing notion in `V_δ` in which
-`Hom_{γ₀} = Hom_{<l}`, and let `δ₀ < δ₁ < δ` be Woodin cardinals above `γ₀`, where `δ₀` is greater
-than the size of the forcing notion. A real `x` of `V[K]` in `p[J(T)]` is in `p[T]`.
+/-- **The witness in `V[K]`**, from the proof of Theorem 9.3. Let `J : V → W` witness that `κ` is
+`δ`-strong, `κ < δ < l`, and let the trees `T` and `S` satisfy the statement about the collapse up
+to `l`, where `S` is `l`-absolutely complemented. Let `V[K]` be an extension by a forcing notion in
+`V_δ` in which `Hom_{γ₀} = Hom_{<l}`, and let `δ₀ < δ₁ < δ` be Woodin cardinals above `γ₀`, where
+`δ₀` is greater than the size of the forcing notion. For a real `x` of `V[K]` in `p[J(T)]` there is
+a `B ∈ Hom_{<l}` of `V[K]` with `(HC, ∈, p[S], B) ⊨ φ[x]`.
 
 As `J` is elementary, `W` satisfies the statement about the collapse up to `J(l)` for `J(T)` and
 `J(S)`, and so does `W[K]`. By Lemma 7.4 in `W[K]` there is a `B ∈ Hom_{<J(l)}` with
 `(HC, ∈, p[J(S)], B) ⊨ φ[x]` in `W[K]`. The models `W[K]` and `V[K]` agree up to `δ`, so `B` is
 `δ`-universally Baire in `V[K]`. By the two Woodin cardinals `B` is in `Hom_{γ₀} = Hom_{<l}` of
-`V[K]`. In `V[K]` the trees `J(S)` and `S` have the same projection, so `(HC, ∈, p[S], B) ⊨ φ[x]` in
-`V[K]`. By Lemma 7.3 and the statement about the collapse over `V[K]`, `x ∈ p[T]`.
+`V[K]`. In `V[K]` the trees `J(S)` and `S` have the same projection.
 
 Departure from the paper: the paper takes the collapse up to `λ` over `M[g][h]`, which presupposes
 `j(λ) = λ`. Here the collapse over `W[K]` is the one up to `J(l)`. The set `B` is then in
-`Hom_{<J(l)}` of `W[K]`, and `δ < J(l)` is enough. The paper concludes `U(x)` in the given derived
-model, for `x ∈ ℝ*`. Here `x` is any real of `V[K]`, and the statement about the collapse over
-`V[K]` takes the place of the definition of `U`; the reason is given at `CollapseEq.isAbsCompl`. For
-`A ≠ ∅` the paper does not mention that `J(S)` and `S` have the same projection. -/
-theorem StrongAt.mem_proj_of_collapseEq {W : Type u} [L.Structure W] [IsZFC W] {i : EndEmb W V} {J : V ↪ₑ[L] W}
+`Hom_{<J(l)}` of `W[K]`, and `δ < J(l)` is enough. -/
+theorem StrongAt.exists_witness {W : Type u} [L.Structure W] [IsZFC W] {i : EndEmb W V} {J : V ↪ₑ[L] W}
     {φ : (LP 2).BoundedFormula Empty 1} {l κ δ Y S γ T : V} (hs : StrongAt κ δ i J) (hl : IsLimWoodin l)
     (hδ : IsWoodin δ) (hκδ : κ ∈ δ) (hδl : δ ∈ l) (hS : IsAbsCompl l omega Y S) (hT : IsTreeOn T γ)
     (h : CollapseEq φ l Y S γ T) {ℙ : ForcingNotion V} (hP : ℙ.P ∈ Vs δ) (hR : ℙ.R ∈ Vs δ) (K : Generic ℙ)
     {γ₀ δ₀ δ₁ : V} (hγ₀ : Hom (K.chkEmb γ₀) omega = HomLt (K.chkEmb l) omega) (hδ₀ : IsWoodin δ₀)
     (hγδ : γ₀ ∈ δ₀) (hPδ : SizeLt ℙ.P δ₀) (hδ₁ : IsWoodin δ₁) (hδδ : δ₀ ∈ δ₁) (hδδ' : δ₁ ∈ δ) {x : K.Ext}
-    (hx : x ∈ proj (K.chkEmb (i (J T))) (K.chkEmb (i (J γ)))) : x ∈ proj (K.chkEmb T) (K.chkEmb γ) := by
+    (hx : x ∈ proj (K.chkEmb (i (J T))) (K.chkEmb (i (J γ)))) :
+    ∃ B, B ∈ HomLt (K.chkEmb l) omega ∧ HCSatR ![proj (K.chkEmb S) (K.chkEmb Y), B] φ ![x] := by
   have : Countable W := Function.Injective.countable (f := i) fun a b h => i.eq_iff.1 h
   have hlim : IsLim δ := hδ.1.1.1
   have hlO : IsOrd l := hl.1.1
@@ -255,114 +253,14 @@ theorem StrongAt.mem_proj_of_collapseEq {W : Type u} [L.Structure W] [IsZFC W] {
   have h2 : projM (E TB) omega (E YB) ∈ HomLt (K.chkEmb l) omega :=
     mem_homLt_of_isUBk hγ₀ (hδ₀.chkEmb hPδ K) (K.chkEmb.mem_iff.2 hγδ) hδ₁K (K.chkEmb.mem_iff.2 hδδ) hδ'
       ⟨_, _, ⟨_, _, h1.mono (hlimK.1.1 _ (hδ'δ _ (hδ.chkEmb hPδ' K).1 (K.chkEmb.mem_iff.2 hδδ')))⟩, rfl⟩
-  -- the witness in `V[K]`, and Lemma 7.3
-  have hSK' := hS.ext hl hPl K
-  rw [K.chkEmb.map_omega] at hSK'
-  refine ((h.ext hl hSU.left hT hPl K).mem_proj_iff (hl.ext hPl K) hSK' (K.chkEmb.isTreeOn hT)
-    (E.mem_Rl_iff.2 hxR)).2 ⟨_, h2, ?_⟩
+  -- the satisfaction in `V[K]`
+  refine ⟨_, h2, ?_⟩
   refine (hcSatR_iff_of_emb E hRl (fun y => ?_) (fun y => ?_) φ hxR).1 hφ
   · have h3 := hSU.generic (i.mapF ℙ) hPl K
     rw [K.chkEmb.map_omega] at h3
     rw [← hs.mem_proj_J_iff hlim hω K hP hR (hSU.mono (hlO.1 _ (hlO.trans hκδ hδl))) h3, ← hE, ← hE,
       E.mem_proj_iff ((K.pull i).chkEmb.isTreeOn hSJ)]
   · exact E.mem_proj_iff hBt.left
-
-/-- **The tree has a complement in the extension by `Col(ω, 2^(2^κ))`.** Let `l` be a limit of
-Woodin cardinals and let `κ < l` be `<l`-strong. If the trees `T` and `S` satisfy the statement
-about the collapse up to `l` and `S` is `l`-absolutely complemented, then `T` is `l`-absolutely
-complemented in `V[g]`, for every generic filter `g` on `Col(ω, 2^(2^κ))`.
-
-For each Woodin cardinal `η < l` above `κ` choose `γ < l` such that every condition of `Col(ω, η)`
-forces `Hom_γ = Hom_{<l}` over `V[g]`, and Woodin cardinals `δ₀ < δ₁ < δ` above `γ` and `η`. The
-`η`-absolute complement of `T` is the `δ`-absolute complement `S_η` of `J(T)` of Theorem 4.5, where
-`J : V → M` witnesses that `κ` is `δ`-strong: a real `x ∉ p[S_η]` of a small extension of `V[g]`
-belongs to `V[g][H]` for a filter `H` on `Col(ω, η)`, and there `x ∈ p[J(T)]`, so `x ∈ p[T]` by
-`StrongAt.mem_proj_of_collapseEq`. The trees `S_η` are amalgamated (`IsAbsCompl.of_forall_mem`).
-
-Departure from the paper: the paper takes a real `x ∈ ℝ*` and a filter `h` with `x ∈ V[g][h]`, and
-it concludes `U(x)` in the given derived model. An `η`-absolute complement concerns the reals of all
-small extensions of `V[g]`, and `U(x)` has no meaning for `x ∉ ℝ*`. For these reals the statement
-about the collapse over `V[g][H]` takes the place of the definition of `U`.
-
-The paper takes `g` generic for `Col(ω, |meas(κ)|)`. Theorem 4.5 is stated for `Col(ω, 2^(2^κ))`,
-and this collapse is used here. -/
-theorem CollapseEq.isAbsCompl {φ : (LP 2).BoundedFormula Empty 1} {l κ μ Y S γ T : V} (h : CollapseEq φ l Y S γ T)
-    (hl : IsLimWoodin l) (hκ : IsLtStrong l κ) (hμ : IsCardOf (power (power κ)) μ) (hS : IsAbsCompl l omega Y S)
-    (hT : IsTreeOn T γ) (g : Generic (colOm μ)) :
-    IsAbsCompl (g.chkEmb l) omega (g.chkEmb γ) (g.chkEmb T) := by
-  have hlO : IsOrd l := hl.1.1
-  have hμl : ∀ {δ}, IsWoodin δ → κ ∈ δ → μ ∈ δ := fun hδ h => mem_of_leC_Vs hδ.1.1.1 hδ.1.Vs_leC
-    (power_mem_Vs hδ.1.1.1 (power_mem_Vs hδ.1.1.1 (ord_mem_Vs hδ.1.1.1 h))) hμ.1 hμ.2.2
-  refine .of_forall_mem (g.chkEmb.isLim_iff.2 hl.1) fun η' hη' => ?_
-  obtain ⟨η₀, hη₀, rfl⟩ := g.chkEmb.mem_map.1 hη'
-  obtain ⟨η, hηl, h0η, hκη, hη⟩ := hl.exists_above hη₀ hκ.1
-  have hlimη : IsLim η := hη.1.1.1
-  have hμη := hμl hη hκη
-  have hgη : (colOm μ).P ∈ Vs η := omP_mem_Vs hlimη hη.1.2.1 hμη
-  have hηg : IsWoodin (g.chkEmb η) := hη.chkEmb (sizeLt_of_mem_Vs hlimη hη.1.Vs_leC hgη) g
-  suffices h1 : IsAbsCompl (g.chkEmb η) omega (g.chkEmb γ) (g.chkEmb T) from
-    let ⟨_, _, h2⟩ := h1; ⟨_, _, h2.mono (g.chkEmb.subset_iff.2 (hlimη.1.1 _ h0η))⟩
-  -- the ordinal `γ₀` for the filters on `Col(ω, η)`, and the forcing notion of the two steps
-  have hgl : (colOm μ).P ∈ Vs l := Vs_mono hlimη.1 hlO (hlO.1 _ hηl) _ hgη
-  have hl' : IsLimWoodin (g.chkEmb l) := hl.ext (hl.sizeLt_of_mem_Vs hgl) g
-  obtain ⟨γ₀, hγ₀, h2⟩ := exists_hom_eq_homLt_colOm hl' (g.chkEmb.mem_iff.2 hηl)
-  obtain ⟨γ₀, hγ₀l, rfl⟩ := g.chkEmb.mem_map.1 hγ₀
-  have hHl : (colOm (g.chkEmb η)).P ∈ Vs (g.chkEmb l) :=
-    omP_mem_Vs hl'.1 hl'.omega_mem (g.chkEmb.mem_iff.2 hηl)
-  obtain ⟨ℙ, hP, hR, hℙ⟩ := Generic.exists_iteration_small g hl.1 hgl (hl'.sizeLt_of_mem_Vs hHl)
-  -- the Woodin cardinals `δ₀ < δ₁ < δ`
-  obtain ⟨ξ₁, hξ₁, h3⟩ := mem_Vs'.1 hP
-  obtain ⟨ξ₂, hξ₂, h4⟩ := mem_Vs'.1 hR
-  obtain ⟨δ₂, hδ₂l, hξ₁δ, hξ₂δ, hδ₂⟩ := hl.exists_above hξ₁ hξ₂
-  obtain ⟨δ₀, hδ₀l, hγδ₀, hδ₂₀, hδ₀⟩ := hl.exists_above hγ₀l hδ₂l
-  obtain ⟨δ₁, hδ₁l, hδ₀₁, hηδ₁, hδ₁⟩ := hl.exists_above hδ₀l hηl
-  obtain ⟨δ, hδl, hδ₁δ, -, hδ⟩ := hl.exists_above hδ₁l hδ₁l
-  have hlim : IsLim δ := hδ.1.1.1
-  have hPδ₀ : ℙ.P ∈ Vs δ₀ := mem_Vs'.2 ⟨ξ₁, hδ₀.1.1.1.1.trans hξ₁δ hδ₂₀, h3⟩
-  have hδ₀δ : δ₀ ∈ δ := hlim.1.trans hδ₀₁ hδ₁δ
-  have hP' : ℙ.P ∈ Vs δ := mem_Vs'.2 ⟨ξ₁, hlim.1.trans (hδ₀.1.1.1.1.trans hξ₁δ hδ₂₀) hδ₀δ, h3⟩
-  have hR' : ℙ.R ∈ Vs δ := mem_Vs'.2 ⟨ξ₂, hlim.1.trans (hδ₀.1.1.1.1.trans hξ₂δ hδ₂₀) hδ₀δ, h4⟩
-  have hηδ : η ∈ δ := hlim.1.trans hηδ₁ hδ₁δ
-  have hκδ : κ ∈ δ := hlim.1.trans hκη hηδ
-  -- the tree of Theorem 4.5 for an embedding that witnesses that `κ` is `δ`-strong
-  obtain ⟨M, J, hJ⟩ := hκ.2.2 δ hδl
-  have : IsZFC (classSub M) := isZFC_of_emb hJ.emb
-  have hs := hJ.strongAt
-  obtain ⟨Z, U, hU⟩ := theorem4_5 ⟨hδ.1.1.isCard, hδ.1.Vs_leC, leC_of_subset fun α hα => ord_mem_Vs hlim hα⟩
-    hκδ hJ hT hμ g
-  refine ⟨Z, U, by rw [← g.chkEmb.map_omega]; exact g.chkEmb.isTr hT, hU.right, fun 𝕊 ⟨ξ, hξ, h𝕊⟩ F => ?_⟩
-  have hTg : IsTreeOn (g.chkEmb T) (g.chkEmb γ) := g.chkEmb.isTreeOn hT
-  have hTJ : IsTreeOn (g.chkEmb (J T)) (g.chkEmb (J γ)) := hU.left
-  have h5 := hU.generic 𝕊 ⟨ξ, (g.chkEmb.isLim_iff.2 hlim).1.trans hξ (g.chkEmb.mem_iff.2 hηδ), h𝕊⟩ F
-  rw [F.chkEmb.map_omega, projM_omega, projM_omega] at h5
-  rw [F.chkEmb.map_omega, projM_omega, projM_omega]
-  refine SetModel.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-  · have h6 : x ∈ proj (F.chkEmb (g.chkEmb (J T))) (F.chkEmb (g.chkEmb (J γ))) :=
-      hs.proj_subset hT (F.chkEmb.comp g.chkEmb) hx
-    rwa [h5] at h6
-  rw [← h5] at hx
-  -- the real `x` belongs to `V[g][H]` for a filter `H` on `Col(ω, η)`
-  obtain ⟨𝕊', F', e', h7, -, h8⟩ := exists_small_copy h𝕊 F
-  obtain ⟨H, s, hH⟩ := exists_isImg_colOm_of_isWoodin hηg
-    (isTrans_mem_Vs hηg.1.1.1 h7 (ord_mem_Vs hηg.1.1.1 hξ)) F'
-  obtain ⟨K, E, hE, hEs⟩ := hℙ H
-  have h9 : ∀ x, equivEmb e' (F'.chkEmb x) = F.chkEmb x := h8
-  obtain ⟨y, rfl⟩ : ∃ y, equivEmb e' y = x := e'.surjective x
-  let f : EndEmb F'.Ext K.Ext := E.comp (IsImg.emb hH)
-  have hf : ∀ x, f (F'.chkEmb (g.chkEmb x)) = K.chkEmb x := fun x => by
-    rw [← hE]; exact congrArg E (IsImg.emb_chk hH _)
-  rw [← h9, ← h9, (equivEmb e').mem_proj_iff (F'.chkEmb.isTreeOn hTJ),
-    ← f.mem_proj_iff (F'.chkEmb.isTreeOn hTJ), hf, hf] at hx
-  rw [← h9, ← h9, (equivEmb e').mem_proj_iff (F'.chkEmb.isTreeOn hTg),
-    ← f.mem_proj_iff (F'.chkEmb.isTreeOn hTg), hf, hf]
-  refine hs.mem_proj_of_collapseEq hl hδ hκδ hδl hS hT h hP' hR' K ?_ hδ₀ hγδ₀
-    (sizeLt_of_mem_Vs hδ₀.1.1.1 hδ₀.1.Vs_leC hPδ₀) hδ₁ hδ₀₁ hδ₁δ hx
-  -- `Hom_γ₀ = Hom_{<l}` in `V[K]`, which is `V[g][H]`
-  have hh := (UP.iff_equiv (P := fun _ (c : Fin 2 → _) => Hom (c 0) omega = HomLt (c 1) omega) (by prove_up)
-    (equivOfMem (Equiv.ofBijective E ⟨E.inj, hEs⟩) fun _ _ => E.mem_iff)
-      ![H.chkEmb (g.chkEmb γ₀), H.chkEmb (g.chkEmb l)]).2 (h2 H)
-  change Hom (E (H.chkEmb (g.chkEmb γ₀))) omega = HomLt (E (H.chkEmb (g.chkEmb l))) omega at hh
-  rwa [hE, hE] at hh
 
 end Main
 
