@@ -47,7 +47,8 @@ def IsNodeUlt (D U : V) : Prop := ∀ s, s ∈ FinSeq D → IsUltOn D (app U s)
       (∀ Z, Z ∈ app U s → Z ⊆ D) ∧ (∀ Z Z', Z ∈ app U s → Z ⊆ Z' → Z' ⊆ D → Z' ∈ app U s) ∧
         (∀ Z Z', Z ∈ app U s → Z' ∈ app U s → Z ∩ Z' ∈ app U s) ∧
           (∀ Z, Z ⊆ D → Z ∈ app U s ∨ D \ Z ∈ app U s) ∧ ∅ ∉ app U s := fun D U =>
-    forall₂_congr fun s _ => ⟨fun h => ⟨h.1, h.2, h.3, h.4, h.5⟩, fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩⟩
+    forall₂_congr fun s _ => ⟨fun h => ⟨h.1, h.2, h.3, h.4, h.5⟩,
+      fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩⟩
   simp only [h]
   prove_def
 
