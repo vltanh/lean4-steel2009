@@ -298,7 +298,8 @@ theorem AD.projects_ixM_iff (hμ : IsMeas₁ (FinSeq κ) μ) (hν : IsMeas₁ (F
     exact projects_mprj hμ.ult hn hm.1 hmn
 
 /-- For each measure `μ` there is `β < Θ` such that the measure with indices concentrates on `β^{<ω}`. The
-indices can be cofinal in `Θ`, so there is no common bound for a small set of measures. -/
+bound depends on the index of `μ`. A common bound for a small set of measures is stated for `flM` only
+(`AD.exists_flM_bound`). -/
 theorem AD.exists_ixM_bound {β₀ : V} (hμ : IsMeas₁ (FinSeq κ) μ) (hβ₀ : β₀ ∈ θ)
     (h1 : FinSeq β₀ ∈ flM κ l θ μ) : ∃ β, β ∈ θ ∧ FinSeq β ∈ ixM κ l θ μ := by
   have hO := hθ.isOrd

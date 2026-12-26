@@ -294,7 +294,8 @@ theorem AD.uLt_iff (h : AD V) (hl : IsOrd l) (hf : f ∈ Fnd l) (hg : g ∈ Fnd 
     · exact (hg' e he h2 h4).elim
 
 /-- **A definable well-order of the ultrafilters** on an ordinal below `Θ`, under `AD` and dependent
-choice for the reals. -/
+choice for the reals: the step of the proof of Theorem 8.6 (`thm:8.6`) in which the function `f` that
+generates an ultrafilter represents an ordinal. -/
 theorem AD.isWellOn_ultR (h : AD V) (hdc : DCon (Rl V)) (hl : IsOrd l) (hI : IsImR l) :
     IsWellOn (ultR l) (Ults l) := by
   refine ⟨fun x hx y hy z hz hxy hyz => ?_, fun x hx y hy => ?_, fun B hB ⟨x₀, hx₀⟩ => ?_⟩

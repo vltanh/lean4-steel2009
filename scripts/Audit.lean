@@ -281,7 +281,6 @@ import all DerivedModel.Section8.Lemma8_8Local
 import all DerivedModel.Section8.Lemma8_8Stages
 import all DerivedModel.Section8.Lemma8_8Systems
 import all DerivedModel.Section8.Measures
-import all DerivedModel.Section8.MeasuresLengths
 import all DerivedModel.Section8.MeasuresOrder
 import all DerivedModel.Section8.MeasuresSuslin
 import all DerivedModel.Section8.PartitionFlip
@@ -825,6 +824,7 @@ meta def paperResults : List (String × Name) :=
    ("Remark 8.4-od", ``DerivedModel.remark8_4_od),
    ("Theorem 8.5", ``DerivedModel.theorem8_5),
    ("Theorem 8.6", ``DerivedModel.theorem8_6),
+   ("Theorem 8.6 (2)", ``DerivedModel.AD.isWellOn_ultR),
    ("Footnote 19", ``DerivedModel.footnote19),
    ("Lemma 8.7-bounded", ``DerivedModel.lemma8_7_bounded),
    ("Lemma 8.7", ``DerivedModel.lemma8_7),

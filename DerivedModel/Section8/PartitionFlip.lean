@@ -14,7 +14,8 @@ partition cardinal and `κ < l`. A measure `μ` on `κ^{<ω}` of dimension `n` i
 * `wnS κ n` is `W_n`, the set of the sequences in `κ^{<ω}` of length at most `n`. Its order is the
   Brouwer-Kleene order `kbR (memR κ) κ`, in which `u` comes before the proper initial segments of `u`.
 * `pm l R S` of the library is the measure `σ_W` on the increasing functions from `W = (S, R)` to `l` that
-  the partition relation gives. `footnote19`: it is a countably complete measure.
+  the partition relation gives. `footnote19`: it is a countably complete measure if the order type of `W` is
+  at most `l`.
 * `padF κ f` extends a function `f` on `W_n` by the value `0` to `κ^{<ω}`. `flS κ l μ n f` is the sequence
   `⟨[f ↾ κ^1]_{μ_1}, …, [f ↾ κ^n]_{μ_n}⟩`, where `μ_i` is the projection `mprj κ i μ` of `μ` to `κ^i` and
   `[f]_{μ_i}` is the ordinal `ur (FinSeq κ) l μ_i f` that `f` represents modulo `μ_i`.
@@ -147,16 +148,83 @@ variable {n : ℕ} {f₁ f₂ f₃ f₄ f₅ : ∀ A : ZModel.{u}, (Fin n → A)
 
 end Uniform
 
-variable {V : Type u} [L.Structure V] [IsZF V] {κ l θ μ ν n m k f s t u i A R S β Y Z : V}
+variable {V : Type u} [L.Structure V] [IsZF V] {κ l θ μ ν n m k f s t u i A C R S β Y Z : V}
 
 /-! ### The partition measures -/
 
-/-- **Footnote 19** (`fn:19`). The measure `σ_W` that the partition relation of `l` gives on the functions
-from a well-ordered set `W` of size less than `l` to `l` is a countably complete measure. -/
-theorem footnote19 (hl : IsPC l) (hR : IsWellOn R S) (hS : SizeLt S l) :
-    IsMeas₁ (funcs S l) (pm l R S) :=
-  ⟨isUltOn_pm hl hR hS, fun _ hF hF' =>
-    pm_complete hl hR hS ⟨omega, hl.2.1, hF'⟩ (Y := fun A => A) (.var 0) fun A hA => hF A hA⟩
+/-- Every club in `l` has an increasing function of block type on a well-ordered set of order type at most
+`l`. The block of `w ∈ S` is the block of the club with the rank of `w` as its number. -/
+theorem exists_ofType_of_ran_subset (hl : SmallCard l) (hR : IsWellOn R S) (hS : ran (wrk R S) ⊆ l)
+    (hC : IsClub l C) : ∃ k, OfType R S C k := by
+  have h1 : ∅ ∈ succ (∅ : V) := mem_succ.2 (.inr rfl)
+  have h1l : succ (∅ : V) ∈ l := hl.isOrd.trans (succ_mem_omega empty_mem_omega) hl.2.1
+  obtain ⟨H, hH⟩ := exists_blocks hl (isWellOn_memR (hl.isOrd.mem h1l)) ⟨_, h1l, .refl _⟩ hC
+  have hr : ∀ {w}, w ∈ S → app (wrk R S) w ∈ l := fun hw => hS _ (hR.isFunc_wrk.app_mem hw)
+  have hp : ∀ {m}, m ∈ (omega : V) → opair ∅ m ∈ prod (succ (∅ : V)) omega := fun hm =>
+    opair_mem_prod.2 ⟨h1, hm⟩
+  have ha : ∀ {w m}, w ∈ S → m ∈ (omega : V) →
+      app (lam (prod S omega) fun p => app (app H (app (wrk R S) (pfst p))) (opair ∅ (psnd p)))
+        (opair w m) = app (app H (app (wrk R S) w)) (opair ∅ m) := fun hw hm => by
+    rw [app_lam (opair_mem_prod.2 ⟨hw, hm⟩), pfst_opair, psnd_opair]
+  refine ⟨_, lam (prod S omega) fun p => app (app H (app (wrk R S) (pfst p))) (opair ∅ (psnd p)),
+    ⟨(isFn_lam _).isFunc fun p hp' => ?_, fun w m w' m' hw hm hw' hm' h => ?_⟩, rfl⟩
+  · obtain ⟨w, m, hw, hm, rfl⟩ := mem_prod.1 hp'
+    rw [ha hw hm]; exact (hH _ (hr hw)).1.1.app_mem (hp hm)
+  · rw [ha hw hm, ha hw' hm']
+    rcases h with h | ⟨rfl, h⟩
+    · exact ((hH _ (hr hw)).2 _ (hp hm)).2 _ (hr hw') ((hR.wrk_mem_iff hw hw').2 h) _ (hp hm')
+    · exact (hH _ (hr hw)).1.2 _ _ _ _ h1 hm h1 hm' (.inr ⟨rfl, h⟩)
+
+/-- **Footnote 19** (`fn:19`). Let `l` be a partition cardinal and `W` a well-ordered set of order type at
+most `l`. If the order type is `l`, let `l` have the strong partition property `l → (l)^l`. Then the measure
+`σ_W` that the partition relation gives on the functions from `W` to `l` is a countably complete measure.
+
+The dichotomy is the argument of the footnote. For the countable completeness, choose a club for each of
+countably many sets of measure one, and take the intersection of the clubs. The choice is dependent choice
+for the subsets of `l`, which follows from `AD` and dependent choice for the reals if `l < Θ`
+(`FlipHyp.dcP`). -/
+theorem footnote19 (hl : IsPC l) (hdc : DCon (prod omega (power l))) (hR : IsWellOn R S)
+    (hS : ran (wrk R S) ⊆ l) (hs : ran (wrk R S) = l → SetModel.Hom l l) : IsMeas₁ (funcs S l) (pm l R S) := by
+  have hsl := hl.smallCard
+  have hhom : SetModel.Hom l (ran (wrk R S)) := by
+    rcases (hR.isOrd_ran_wrk.subset_iff hsl.isOrd).1 hS with h | h
+    · exact hl.2.2.2 _ h
+    · rw [h]; exact hs h
+  refine ⟨⟨fun Z hZ => (mem_pm.1 hZ).1, fun Z Z' hZ h h' => ?_, fun Z Z' hZ hZ' => ?_, fun Z hZ => ?_,
+    fun h => ?_⟩, fun F hF hF' => ?_⟩
+  · obtain ⟨-, C, hC, h1⟩ := mem_pm.1 hZ
+    exact mem_pm.2 ⟨h', C, hC, fun k hk => h k (h1 k hk)⟩
+  · obtain ⟨h1, C, hC, h2⟩ := mem_pm.1 hZ
+    obtain ⟨-, D, hD, h3⟩ := mem_pm.1 hZ'
+    exact mem_pm.2 ⟨fun z hz => h1 z (mem_inter.1 hz).1, _, hC.inter hsl hD, fun k hk =>
+      mem_inter.2 ⟨h2 k (hk.mono fun z hz => (mem_inter.1 hz).1),
+        h3 k (hk.mono fun z hz => (mem_inter.1 hz).2)⟩⟩
+  · obtain ⟨C, hC, h1⟩ := hhom
+      (sep (funcs (ran (wrk R S)) l) fun k => lam S (fun w => app k (app (wrk R S) w)) ∈ Z)
+      fun z hz => ((mem_sep).1 hz).1
+    refine h1.imp (fun h1 => mem_pm.2 ⟨hZ, C, hC, fun k hk => ?_⟩) fun h1 =>
+      mem_pm.2 ⟨fun z hz => (mem_sdiff.1 hz).1, C, hC, fun k hk => ?_⟩
+    · obtain ⟨h, h2, h3⟩ := hk.exists_inc hR
+      exact h3 ▸ ((mem_sep).1 (h1 h h2)).2
+    · obtain ⟨h, h2, h3⟩ := hk.exists_inc hR
+      refine mem_sdiff.2 ⟨hk.mem_funcs hsl hC.1, fun h4 => h1 h h2 ((mem_sep).2 ⟨?_, h3.symm ▸ h4⟩)⟩
+      exact mem_funcs.2 (isFunc_bs hsl ((incOn_memR.2 h2).mono hC.1).1)
+  · obtain ⟨-, C, hC, h1⟩ := mem_pm.1 h
+    obtain ⟨k, hk⟩ := exists_ofType_of_ran_subset hsl hR hS hC
+    exact notMem_empty k (h1 k hk)
+  · obtain ⟨j, hj, hinj⟩ := hF'
+    obtain ⟨c, -, h1⟩ := hdc.exists_omega (P := fun n C => IsClub l C ∧
+        ∀ A, A ∈ F → app j A = n → ∀ k, OfType R S C k → k ∈ A) fun n hn => by
+      by_cases h : ∃ A, A ∈ F ∧ app j A = n
+      · obtain ⟨A, hA, rfl⟩ := h
+        obtain ⟨-, C, hC, h1⟩ := mem_pm.1 (hF A hA)
+        exact ⟨C, mem_power.2 hC.1, hC, fun B hB h2 => hinj _ _ hB hA h2 ▸ h1⟩
+      · exact ⟨l, mem_power.2 (Subset.refl _), isClub_self hsl, fun A hA h2 => (h ⟨A, hA, h2⟩).elim⟩
+    refine mem_pm.2 ⟨fun z hz => ((mem_sep).1 hz).1, _,
+      isClub_family hsl hsl.omega_lt (C := fun n => app c n) (by prove_def) fun n hn => (h1 n hn).1,
+      fun k hk => (mem_sep).2 ⟨hk.mem_funcs hsl fun z hz => ((mem_sep).1 hz).1, fun A hA => ?_⟩⟩
+    have hn := hj.app_mem hA
+    exact (h1 _ hn).2 A hA rfl k (hk.mono fun z hz => ((mem_sep).1 hz).2 _ hn)
 
 /-! ### Projections and dimensions -/
 
@@ -258,7 +326,9 @@ theorem sizeLt_wnS : SizeLt (wnS κ n) l := .of_subset wnS_subset h.sizeLt_FinSe
 /-- The measure on the functions from `W_n` to `l` is countably complete. -/
 theorem isMeas₁_pm (hn : n ∈ (omega : V)) :
     IsMeas₁ (funcs (wnS κ n) l) (pm l (kbR (memR κ) κ) (wnS κ n)) :=
-  footnote19 h.pc (isWellOn_wnS h.isOrd hn) h.sizeLt_wnS
+  have h1 := (isWellOn_wnS h.isOrd hn).ran_wrk_mem h.pc.2.2.1 h.sizeLt_wnS
+  footnote19 h.pc h.dcP (isWellOn_wnS h.isOrd hn) (h.pc.smallCard.isOrd.1 _ h1) fun h2 =>
+    (mem_irrefl l (h2 ▸ h1)).elim
 
 theorem padF_mem (hf : f ∈ funcs (wnS κ n) l) : padF κ f ∈ funcs (FinSeq κ) l :=
   mem_funcs.2 ((isFn_lam _).isFunc fun u hu => by
@@ -523,19 +593,31 @@ variable (hA : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hκ : κ ∈ θ) (h
 
 include hA hdc hθ hκ hl
 
+omit hdc in
+/-- The functions from `κ^{<ω}` to `l < Θ` are an image of the reals. -/
+theorem AD.isImR_funcs_of_mem_theta (h0 : ∅ ∈ l) : IsImR (funcs (FinSeq κ) l) :=
+  hA.isImR_funcs_FinSeq hθ hκ hl ⟨∅, h0⟩
+
+/-- For `κ, l < Θ` the functions from `κ^{<ω}` to `l` are prewellordered modulo every ultrafilter on `κ^{<ω}`. -/
+theorem AD.isUlp_of_mem_theta (h0 : ∅ ∈ l) {U : V} (hU : IsUltOn (FinSeq κ) U) : IsUlp (FinSeq κ) l U :=
+  hA.isUlp hU (hθ.isOrd.mem hl) ((AD.isImR_funcs_of_mem_theta hA hθ hκ hl h0).dcon hdc)
+
+/-- For `κ, l < Θ` the ordinals of the ultrapowers of `l` by the ultrafilters on `κ^{<ω}` are below `Θ`. -/
+theorem AD.jO_subset_theta (h0 : ∅ ∈ l) {U : V} (hU : IsUltOn (FinSeq κ) U) : jO (FinSeq κ) l U ⊆ θ := by
+  have h1 := AD.isUlp_of_mem_theta hA hdc hθ hκ hl h0 hU
+  refine hθ.isOrd.1 _ (hθ.mem_of_isImR h1.isOrd_jO ?_)
+  exact (AD.isImR_funcs_of_mem_theta hA hθ hκ hl h0).image (F := fun f => ur (FinSeq κ) l U f)
+    (fun f hf => h1.ur_mem_jO hf) fun α hα => h1.mem_jO.1 hα
+
 /-- **The hypotheses of the construction hold** under `AD` and dependent choice for the reals, for a
 partition cardinal `l` with `κ < l < Θ`. -/
 theorem AD.flipHyp (hpc : IsPC l) (hκl : κ ∈ l) : FlipHyp κ l θ := by
   have hlO := hθ.isOrd.mem hl
   have h0 : ∅ ∈ l := hlO.trans empty_mem_omega hpc.2.1
-  have hI := hA.isImR_funcs_FinSeq hθ hκ hl ⟨∅, h0⟩
-  have hU : ∀ U, IsUltOn (FinSeq κ) U → IsUlp (FinSeq κ) l U := fun U hU =>
-    hA.isUlp hU hlO (hI.dcon hdc)
-  refine ⟨hpc, hκl, hU, fun U hU' => ?_, (isImR_omega.prod hI).dcon hdc,
+  exact ⟨hpc, hκl, fun U hU => AD.isUlp_of_mem_theta hA hdc hθ hκ hl h0 hU,
+    fun U hU => AD.jO_subset_theta hA hdc hθ hκ hl h0 hU,
+    (isImR_omega.prod (AD.isImR_funcs_of_mem_theta hA hθ hκ hl h0)).dcon hdc,
     (isImR_omega.prod (hA.isImR_power hlO (hθ.isImR hl fun h1 => notMem_empty _ (h1 ▸ h0)))).dcon hdc⟩
-  refine hθ.isOrd.1 _ (hθ.mem_of_isImR (hU U hU').isOrd_jO ?_)
-  exact hI.image (F := fun f => ur (FinSeq κ) l U f) (fun f hf => (hU U hU').ur_mem_jO hf)
-    fun α hα => (hU U hU').mem_jO.1 hα
 
 /-- **One bound for a small set of measures**: for a set `Y` of size less than `Θ` of measures on
 `κ^{<ω}` there is `β < Θ` such that `F(μ)` concentrates on `β^{<ω}` for all `μ ∈ Y`. The ordinals of the
