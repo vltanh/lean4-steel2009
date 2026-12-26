@@ -62,14 +62,19 @@ end Defs
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {N X l b : V}
 
-/-- **Lemma 7.5** (`lem:7.5`). Let `N` be a countable transitive model of ZFC, `l` a strong limit cardinal of `N`,
-and `X ⊆ V_l` a countable set that is closed under pairs. Then `X = HC*_g` for some `N`-generic `g` on
-`Col(ω, <l)` if and only if every `y ∈ X` belongs to `N[h]` for some `h ∈ X` that is generic over `N`
-for a poset in `V_l^N`, with `V_l ∩ N[h] ⊆ X`, and every nonempty `y ∈ X` is the range of some
-`f : ω → y` in `X`.
+/-- **Lemma 7.5** (`lem:7.5`). Let `N` be a countable transitive model of ZFC, `l` a cardinal of `N` such that
+`|V_α| < l` in `N` for all `α < l`, and `X ⊆ V_l` a countable set that is closed under pairs. Then
+`X = HC*_g` for some `N`-generic `g` on `Col(ω, <l)` if and only if every `y ∈ X` belongs to `N[h]` for
+some `h ∈ X` that is generic over `N` for a poset in `V_l^N`, with `V_l ∩ N[h] ⊆ X`, and every nonempty
+`y ∈ X` is the range of some `f : ω → y` in `X`.
 
 The paper leaves two conditions implicit: `l` is uncountable in `N` (`Col(ω, <ω)` adds reals, and the
 posets in `V_ω` do not), and `X` is nonempty, here in the form `∅ ∈ X`.
+
+The paper takes a strong limit cardinal `l`. The lemma needs `|V_α| < l` for all `α < l`, because (2)
+speaks of `V_l`. For the strong limit cardinal `l = ℶ_ω` the set `V_{ω+ω}` of `N` belongs to `V_l` and
+has size `l`, so that no poset of size less than `l` makes it countable: (1) does not imply (2), and (2)
+does not imply (1). The limits of Woodin cardinals satisfy the condition.
 
 The paper does not assume that `X` is closed under pairs, nor that `X ⊆ V_l`. Both follow from (1), and
 the implication from (2) to (1) fails without either of them:
@@ -79,7 +84,7 @@ the implication from (2) to (1) fails without either of them:
   contains `{l}`. -/
 theorem lemma7_5 (hN : IsTrans N) (hNc : N ≼ᶜ omega) (hZ : IsZFC (setSub N)) (hl : l ∈ N)
     (hlc : IsCard (V := setSub N) ⟨l, hl⟩) (hls : ∀ α : setSub N, (α : V) ∈ l →
-      ∃ β : setSub N, (β : V) ∈ l ∧ power α ≼ᶜ β) (hω : omega ∈ l) (hX : X ≼ᶜ omega) (hXl : X ⊆ Vs l)
+      ∃ β : setSub N, (β : V) ∈ l ∧ Vs α ≼ᶜ β) (hω : omega ∈ l) (hX : X ≼ᶜ omega) (hXl : X ⊆ Vs l)
     (h0 : ∅ ∈ X) (hp : ∀ x y, x ∈ X → y ∈ X → upair x y ∈ X) :
     (∃ g, IsGenOver N (colP l) (colR l) g ∧ IsHCstar N l g X) ↔
       (∀ y, y ∈ X → ∃ P R h, h ∈ X ∧ P ∈ N ∩ Vs l ∧ R ∈ N ∩ Vs l ∧ IsPoset P R ∧
