@@ -124,7 +124,8 @@ text:7.2-extension	text	0
 text:7.2-lambda	text	0	
 lem:7.5	lemma	1	
 lem:7.7	sublemma	1	
-lem:7.6	lemma	1	lem:7.7,lem:7.5,cor:5.6-1,cor:5.6-2
+# Lemma 7.6(c) uses the Martin-Solovay construction, that is, the argument before Definition 2.18.
+lem:7.6	lemma	1	lem:7.7,lem:7.5,cor:5.6-1,cor:5.6-2,text:homogeneous-complement,fn:3
 # AD+ in the models L(C, R*), at the beginning of Case 2 of the proof of Lemma 7.4: from Case 1 and
 # the proof of Theorem 7.1 from Lemma 7.4.
 text:7.4-adplus	text	1	thm:6.1,lem:7.5,lem:7.6,lem:7.3,thm:5.2,thm:2.7,thm:5.3,cor:3.4,text:homstar-compl,fn:10,fn:11,fn:11-ordinal-determinacy
