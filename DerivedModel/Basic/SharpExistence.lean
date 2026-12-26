@@ -16,24 +16,27 @@ of the sketch are the following.
 * `Sharp.exists_code_of_inL`: every set of reals in `L(C, ℝ)` is Wadge reducible to `D`.
 * `Sharp.theta_inL_mem`: so `Θ` of `L(C, ℝ)` is below `Θ`. The ordinals below `Θ` of `L(C, ℝ)` have
   norms in `L(C, ℝ)` whose prewellorders are coded by sets of reals, hence by one real each.
-* A measurable cardinal `κ` between them. Here it is a partition cardinal (`AD.exists_isPC`), and
-  the partition measures on the functions from `ω` to `κ` are used in place of one normal
-  ultrafilter on `κ`.
-* The completeness for the families in `L(C, ℝ)` that are indexed by the reals is
-  `Sharp.IsAbv.sizeLt_repl_Rl` and `Sharp.IsAbv.sizeLt_repl`: in `L(C, ℝ)` a function from `κ` to
-  the sets of reals, or to the elements of a level below `κ`, has fewer than `κ` values.
+* A measurable cardinal `κ` between them, with a normal ultrafilter `U`. A partition cardinal has
+  one (`AD.exists_isPC`, `Sharp.exists_isNU`): the sets that contain the suprema of the increasing
+  `ω`-sequences from a club.
+* The key is that `U` is `ℝ`-complete over `L(C, ℝ)` (`Sharp.IsAbv.real_complete`). The reason is
+  that in `L(C, ℝ)` a function from `κ` to the sets of reals, or to the elements of a level below
+  `κ`, has fewer than `κ` values (`Sharp.IsAbv.sizeLt_repl_Rl`, `Sharp.IsAbv.sizeLt_repl`). The
+  steps below use the completeness in this form.
 
-The sketch gets the indiscernibles from the ultrafilter "in the usual way". It leaves the following
-steps open.
+The sketch gets the indiscernibles from the ultrafilter "in the usual way". These are the following
+steps.
 
-* Homogeneity for the sequences of all finite lengths. The partition measures give one homogeneous
-  set for all of them (`Sharp.exists_isLgC_const`).
-* The levels `L_δ(C, ℝ)` at the indiscernibles are models of ZF and form an elementary chain
-  (`Sharp.IsAbv.exists_club_elem`).
+* Rowbottom's theorem: one set in `U` is homogeneous for the sequences of all finite lengths
+  (`Sharp.IsNU.homog`).
 * The sequence is remarkable (`Sharp.IsLrg.isRem`). The value of a term below an indiscernible is a
   function of the later indices with fewer than `κ` values, so it is constant.
 * The passage from the sequences of the elements of the homogeneous set to the class of
   indiscernibles of `C^#` (`Sharp.isSharp_of_isRem`).
+
+The definition of `C^#` by levels needs one more step, which the sketch does not mention: the levels
+`L_δ(C, ℝ)` at the indiscernibles are models of ZF and form an elementary chain
+(`Sharp.IsAbv.exists_club_elem`).
 -/
 
 @[expose] public section
@@ -180,7 +183,8 @@ theorem isAbv_inL (hAD : AD V) (hdc : DCon (Rl V)) (hC : C ⊆ Rl V)
 
 section Transfer
 
-variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] (e : EndEmb W U) {X κ : W} {C : U}
+variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] (e : EndEmb W U)
+  {X κ : W} {C μ : U}
 
 /-- The set of the reals that code a formula and a real such that the formula is true at the real
 and at the sequence `u`, whose length is `n + 1`. -/
@@ -241,9 +245,40 @@ theorem IsAbv.sizeLt_mixFv (h : IsAbv X κ) {m t α d p : W} (hm : m ∈ (omega 
   rwa [e.map_repl (F' := mixFv (e X) (e α) (e m) (e t) (e d) (e p)) (fun u _ => mixFv_emb e) (hF _ _ _ _ _ _)
     (hF _ _ _ _ _ _), funcs_emb e (succ_mem_omega hm), e.map_succ] at h1
 
-/-- The functions that are given by terms are constant on the increasing sequences of large sets. -/
-theorem IsAbv.isHmg (h : IsAbv X κ) (hR : e (Rl W) = Rl U) (hκ : IsPC (e κ)) :
-    IsHmg (e κ) (e X) (IsLgC (e κ)) := fun n hn t' ht' α' hα' p' hp' d' hd' => by
+/-- **The key of footnote 15.** A normal ultrafilter of the larger model is `ℝ`-complete over the
+inner model: if the function `x ↦ A_x` is in the inner model and every set `A_x` is in the
+ultrafilter, then the intersection of these sets is in the ultrafilter. The function that maps `α`
+to the set of the reals `x` with `α ∉ A_x` has fewer than `κ` values, so it is constant almost
+everywhere, and its value is empty. -/
+theorem IsAbv.real_complete (h : IsAbv X κ) (hR : e (Rl W) = Rl U) (hμ : IsNU (e κ) μ) {A : W}
+    (hA : ∀ x, x ∈ Rl U → app (e A) x ∈ μ) :
+    sep (e κ) (fun α => ∀ x, x ∈ Rl U → α ∈ app (e A) x) ∈ μ := by
+  let T : U → U := fun α => sep (Rl U) fun x => α ∉ app (e A) x
+  have hT : DT fun c : Fin 1 → U => T (c 0) := by prove_def
+  have h1 := sizeLt_emb e (h.sizeLt_repl_Rl (.refl _)
+    (T := fun α => sep (Rl W) fun x => α ∉ app A x) fun α _ x hx => ((mem_sep).1 hx).1)
+  rw [e.map_repl (F' := T) fun α _ => ?_] at h1
+  · obtain ⟨ξ, -, h2⟩ := hμ.const (f := lam (e κ) T) (SmallCard.subset (fun z hz => by
+      obtain ⟨α, hα, rfl⟩ := (mem_repl).1 hz
+      rw [app_lam hα]; exact (mem_repl hT).2 ⟨α, hα, rfl⟩) h1)
+    have h3 : ∀ {α}, α ∈ sep (e κ) (fun α => app (lam (e κ) T) α = ξ) → α ∈ e κ ∧ T α = ξ :=
+      fun {α} hα => by
+        obtain ⟨h4, h5⟩ := (mem_sep).1 hα
+        exact ⟨h4, by rwa [app_lam h4] at h5⟩
+    refine hμ.ult.up _ _ h2 (fun α hα => ?_) fun z hz => ((mem_sep).1 hz).1
+    obtain ⟨h4, h5⟩ := h3 hα
+    refine (mem_sep).2 ⟨h4, fun x hx => by_contra fun h6 => ?_⟩
+    refine hμ.ult.disjoint h2 (hA x hx) fun β hβ hβ' => ?_
+    have h7 : x ∈ T β := by rw [(h3 hβ).2, ← h5]; exact (mem_sep).2 ⟨hx, h6⟩
+    exact ((mem_sep).1 h7).2 hβ'
+  · have h2 : e (sep (Rl W) fun x => α ∉ app A x) = sep (e (Rl W)) fun x => e α ∉ app (e A) x :=
+      e.map_sep fun x _ => by rw [← e.map_app, e.mem_iff]
+    rwa [hR] at h2
+
+/-- The functions that are given by terms are constant on the increasing sequences of the elements
+of sets in the ultrafilter. -/
+theorem IsAbv.isHmg (h : IsAbv X κ) (hR : e (Rl W) = Rl U) (hκ : SmallCard (e κ))
+    (hμ : IsNU (e κ) μ) : IsHmg (e κ) (e X) (· ∈ μ) := fun n hn t' ht' α' hα' p' hp' d' hd' => by
   classical
   obtain ⟨m, hm, rfl⟩ := exists_nat_emb e hn
   obtain ⟨t, -, rfl⟩ := e.mem_map.1 (hR.symm ▸ ht')
@@ -261,11 +296,11 @@ theorem IsAbv.isHmg (h : IsAbv X κ) (hR : e (Rl W) = Rl U) (hκ : IsPC (e κ)) 
   have hF1 : F (e m) = mixFv (e X) (e α) (e m) (e t) (e d) (e p) := funext fun u => ite_eq_left rfl
   have hFk : ∀ k, DT fun c : Fin 1 → U => F k (c 0) := fun k =>
     hF.subst (t := ![fun _ => k, fun c => c 0]) fun j => by fin_cases j; exacts [.const _, .var 0]
-  obtain ⟨S, hS, h2⟩ := exists_isLgC_const hκ hF fun k hk => by
+  obtain ⟨S, hS, h2⟩ := hμ.homog hκ hF fun k hk => by
     by_cases h1 : k = e m
     · subst h1
       rw [hF1]; exact h.sizeLt_mixFv e hm hα
-    · refine SmallCard.subset (y := upair ∅ ∅) (fun z hz => ?_) (hκ.smallCard.singleton ∅)
+    · refine SmallCard.subset (y := upair ∅ ∅) (fun z hz => ?_) (hκ.singleton ∅)
       obtain ⟨u, -, rfl⟩ := (mem_repl (hFk k)).1 hz
       exact mem_upair.2 (.inl (ite_eq_right h1))
   by_cases h0 : ∃ u, IncS u (succ (e m)) S
@@ -273,31 +308,31 @@ theorem IsAbv.isHmg (h : IsAbv X κ) (hR : e (Rl W) = Rl U) (hκ : IsPC (e κ)) 
     exact ⟨S, F (e m) u, hS, fun u' hu' => by rw [← hF1]; exact h2 _ hn u' hu' u hu⟩
   · exact ⟨S, ∅, hS, fun u' hu' => (h0 ⟨u', hu'⟩).elim⟩
 
-/-- **The sharp from a partition cardinal.** Let `W` be an inner model with the same reals that
-contains the pair `(C, ℝ)`. If `κ` is a partition cardinal and `W` satisfies the conditions of
+/-- **The sharp from a normal ultrafilter.** Let `W` be an inner model with the same reals that
+contains the pair `(C, ℝ)`. If `κ` has a normal ultrafilter and `W` satisfies the conditions of
 `IsAbv` for `(C, ℝ)` and `κ`, then `C^#` exists. -/
-theorem IsAbv.exists_isSharp (h : IsAbv X κ) (hR : e (Rl W) = Rl U) (hκ : IsPC (e κ)) (hdc : DCon (Rl U))
-    (hC : C ⊆ Rl U) (hX : e X = opair C (Rl U)) : ∃ B, IsSharp C B := by
-  have hκs := hκ.smallCard
-  obtain ⟨S₁, hS₁, hconst⟩ := exists_isLgC_const hκ (F := tySet (e X)) (by prove_def) fun n hn =>
+theorem IsAbv.exists_isSharp (h : IsAbv X κ) (hR : e (Rl W) = Rl U) (hκ : SmallCard (e κ))
+    (hμ : IsNU (e κ) μ) (hdc : DCon (Rl U)) (hC : C ⊆ Rl U) (hX : e X = opair C (Rl U)) :
+    ∃ B, IsSharp C B := by
+  obtain ⟨S₁, hS₁, hconst⟩ := hμ.homog hκ (F := tySet (e X)) (by prove_def) fun n hn =>
     h.sizeLt_tySet e hR hn
   obtain ⟨E, hE, hel⟩ := h.exists_club_elem_emb e
-  have hhom := h.isHmg e hR hκ
+  have hhom := h.isHmg e hR hκ hμ
   rw [hX] at hconst hel hhom
-  have hS := hS₁.inter hκs (.of_isClub hE)
-  have hSκ := hS.1
-  have hL := isLrg_isLgC hκs
-  -- the type of the elements of the large set
+  have hS := hμ.ult.inter _ _ hS₁ (hμ.of_isClub hκ hE)
+  have hSκ := hμ.ult.sub _ hS
+  have hL := hμ.isLrg hκ
+  -- the type of the elements of the homogeneous set
   let B : U := sep (Rl U) fun y => ∃ u, IncS u (succ (tg y)) (S₁ ∩ E) ∧
     Sharp.Tr (opair C (Rl U)) u (tg y) (tg (odd y)) (odd (odd y))
   have hB : ∀ {y}, y ∈ B ↔ y ∈ Rl U ∧ ∃ u, IncS u (succ (tg y)) (S₁ ∩ E) ∧
     Sharp.Tr (opair C (Rl U)) u (tg y) (tg (odd y)) (odd (odd y)) := mem_sep
   have hloc : ∀ i, IncS i (e κ) (S₁ ∩ E) → IsLoc C (Rl U) B (e κ) i := fun i hi => by
-    have hiO : ∀ ξ, ξ ∈ e κ → IsOrd (app i ξ) := fun ξ hξ => hκs.isOrd.mem (hSκ _ (hi.app_mem hξ))
+    have hiO : ∀ ξ, ξ ∈ e κ → IsOrd (app i ξ) := fun ξ hξ => hκ.isOrd.mem (hSκ _ (hi.app_mem hξ))
     have hiE : ∀ {ξ}, ξ ∈ e κ → app i ξ ∈ E := fun hξ => (mem_inter.1 (hi.app_mem hξ)).2
     refine IsInd.isLoc ⟨hL.lim, hi.1.isFn, hiO, fun η hη ξ hξ => hi.mono hξ hη, fun ξ hξ => (hel _ (hiE hξ)).1,
       fun η hη ξ hξ k hk q hq => ?_, fun y hy v hv => ?_⟩
-    · rw [(hel _ (hiE (hκs.isOrd.trans hξ hη))).2 k hk q hq, (hel _ (hiE hη)).2 k hk q
+    · rw [(hel _ (hiE (hκ.isOrd.trans hξ hη))).2 k hk q hq, (hel _ (hiE hη)).2 k hk q
         (FinSeq_mono (Lv_mono ((hiO η hη).1 _ (hi.mono hξ hη))) q hq)]
     · have hn := SetModel.tg_mem hy
       have h1 := hv.cmp hi (isOrd_of_mem_omega (succ_mem_omega hn)).1
@@ -310,21 +345,18 @@ theorem IsAbv.exists_isSharp (h : IsAbv X κ) (hR : e (Rl W) = Rl U) (hκ : IsPC
   obtain ⟨i, hi⟩ := hL.enum _ hS
   refine ⟨B, isSharp_of_isRem hdc hC (fun y hy => (hB.1 hy).1) (fun β hβ hβω => ?_) (hloc i hi)
     (hL.isRem hS hloc hhom hi)⟩
-  refine (hβ.1.mem_or_subset hκs.isOrd).resolve_right fun h1 => ?_
-  exact hκ.2.2.1.2 _ hκ.2.1 ((leC_of_subset h1).trans hβω)
+  refine (hβ.1.mem_or_subset hκ.isOrd).resolve_right fun h1 => ?_
+  exact hκ.1.isCard.2 _ hκ.2.1 ((leC_of_subset h1).trans hβω)
 
 end Transfer
 
 end Sharp
 
 open Sharp in
-/-- **Existence of sharps.** Assume `AD` and dependent choice for the reals. If some set `D` of
-reals is not in `L(C, ℝ)`, then `C^#` exists. This is stated with a sketch of the proof in J. R.
-Steel, *The derived model theorem*, p. 313, footnote 15. The introduction of this file lists the
-steps that the sketch leaves open.
-
-Departure from the paper: the partition measures of a partition cardinal replace a normal
-ultrafilter on a measurable cardinal. With them the homogeneity for all finite lengths is direct. -/
+/-- **Existence of sharps** (`fn:15`). Assume `AD` and dependent choice for the reals. If some set
+`D` of reals is not in `L(C, ℝ)`, then `C^#` exists. J. R. Steel, *The derived model theorem*,
+p. 313, states this under `AD⁺`, and footnote 15 has a sketch of the proof from `AD` and dependent
+choice for the reals. The proof follows the sketch. -/
 theorem exists_isSharp_of_not_inL {V : Type u} [L.Structure V] [IsZF V] {C D : V} (hAD : AD V)
     (hdc : DCon (Rl V)) (hC : C ⊆ Rl V) (hD : D ⊆ Rl V) (h : ¬ InL (opair C (Rl V)) D) : ∃ B, IsSharp C B := by
   let e := InL.emb (opair C (Rl V))
@@ -333,7 +365,8 @@ theorem exists_isSharp_of_not_inL {V : Type u} [L.Structure V] [IsZF V] {C D : V
   obtain ⟨θ', hθ'⟩ := exists_isTheta (V := classSub (InL (opair C (Rl V))))
   obtain ⟨κ, -, hθκ, hκ, -⟩ := hAD.exists_isPC hθ (theta_inL_mem hAD hD h hθ hθ')
   obtain ⟨κ', rfl⟩ := InL.exists_ord (opair C (Rl V)) hκ.smallCard.isOrd
-  exact (isAbv_inL hAD hdc hC hκ hθ' (e.mem_iff.1 hθκ)).exists_isSharp e hR hκ hdc hC (by
-    rw [e.map_opair, hR]; rfl)
+  obtain ⟨μ, hμ⟩ := exists_isNU hκ
+  exact (isAbv_inL hAD hdc hC hκ hθ' (e.mem_iff.1 hθκ)).exists_isSharp e hR hκ.smallCard hμ hdc hC
+    (by rw [e.map_opair, hR]; rfl)
 
 end DerivedModel

@@ -1,22 +1,23 @@
 module
 
-public import DerivedModel.Basic.SharpExistenceRemarkable
-public import SetModel.Determinacy.PartitionMeasures
+public import DerivedModel.Basic.SharpExistenceNormal
+public import DerivedModel.Basic.SharpGam
 
 /-!
-# Homogeneous sets from a partition cardinal
+# A normal ultrafilter on a partition cardinal
 
 Let `l` be a partition cardinal (`IsPC`). The large subsets of `l` are the sets that contain all
 suprema of strictly increasing sequences `ω → E` of the elements of some club `E` (`Sharp.IsLgC`).
-Everything is proved in ZF.
+They form a normal ultrafilter on `l`. Everything is proved in ZF.
 
 * `Sharp.exists_ofType_of_incS`: a finite increasing sequence of such suprema is an initial part of
   a function `ω → l` of type `E`, in the sense of the partition measures.
-* `Sharp.exists_isLgC_const`: if for each natural number `n` a function on the increasing sequences
-  of the length `n + 1` has fewer than `l` values, then one large set is homogeneous for all of
-  them. The partition measure on the functions `ω → l` is closed under countable intersections, so
-  the clubs for the different `n` need not be chosen.
-* `Sharp.isLrg_isLgC`: these sets satisfy the conditions of `Sharp.IsLrg`.
+* `Sharp.exists_isLgC_const`: a function with fewer than `l` values on the increasing sequences of a
+  fixed finite length is constant on the sequences of the elements of a large set.
+* `Sharp.isLgC_or_compl`: a subset of `l` or its complement is large, by the case of the length one.
+* `Sharp.IsLgC.exists_const`: a function that is regressive on a large set is constant on a large
+  set, by the case of the length two.
+* `Sharp.exists_isNU`: the large sets form a normal ultrafilter.
 -/
 
 @[expose] public section
@@ -157,90 +158,72 @@ theorem exists_ofType_of_incS (hl : SmallCard l) (hE : IsClub l E) (hn : n ∈ (
 
 /-! ### Homogeneous sets -/
 
-/-- **One homogeneous set for all lengths.** -/
-theorem exists_isLgC_const (hl : IsPC l) {F : V → V → V} (hF : DT fun c : Fin 2 → V => F (c 0) (c 1))
-    (h : ∀ n, n ∈ (omega : V) → SizeLt (repl (funcs (succ n) l) (F n)) l) :
-    ∃ S, IsLgC l S ∧ ∀ n, n ∈ (omega : V) → ∀ u, IncS u (succ n) S → ∀ u', IncS u' (succ n) S →
-      F n u = F n u' := by
-  have hF' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DT fun c => F (f c) (g c) := fun hf hg =>
-    hF.subst (t := ![_, _]) fun j => by fin_cases j; exacts [hf, hg]
+/-- **Homogeneous sets for one length.** A function with fewer than `l` values on the sequences of
+the length `n` is constant on the increasing sequences of the elements of a large set. -/
+theorem exists_isLgC_const (hl : IsPC l) (hn : n ∈ (omega : V)) {F : V → V}
+    (hF : DT fun c : Fin 1 → V => F (c 0)) (h : SizeLt (repl (funcs n l) F) l) :
+    ∃ S, IsLgC l S ∧ ∀ u, IncS u n S → ∀ u', IncS u' n S → F u = F u' := by
+  have hF' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => F (f c) :=
+    fun hf => hF.subst (t := fun _ => _) fun _ => hf
   have hsl := hl.smallCard
-  have hW := isWellOn_memR (isOrd_omega (V := V))
-  have hU := isUltOn_pm hl hW hsl.omega_lt
-  have hsω : ∀ {n}, n ∈ (omega : V) → succ n ⊆ omega := fun hn => isOrd_omega.1 _ (succ_mem_omega hn)
-  have hr : ∀ {n k}, n ∈ (omega : V) → k ∈ funcs omega l → rst k (succ n) ∈ funcs (succ n) l := fun hn hk =>
-    SetModel.mem_funcs.2 ((SetModel.mem_funcs.1 hk).rst (hsω hn))
-  -- the functions with the same value as `k`
-  let W : V → V → V := fun n k => sep (funcs omega l) fun k' => F n (rst k' (succ n)) = F n (rst k (succ n))
-  have hW' : ∀ {n k k'}, k' ∈ W n k ↔ k' ∈ funcs omega l ∧ F n (rst k' (succ n)) = F n (rst k (succ n)) :=
-    mem_sep
-  let Y : V → V := fun n => sep (funcs omega l) fun k => W n k ∈ pm l (memR omega) omega
-  have hY : ∀ {n k}, k ∈ Y n ↔ k ∈ funcs omega l ∧ W n k ∈ pm l (memR omega) omega := mem_sep
-  have h1 : ∀ n, n ∈ (omega : V) → Y n ∈ pm l (memR omega) omega := fun n hn => by
-    obtain ⟨ρ, hρ, e, he, hinj⟩ := h n hn
-    have hm : ∀ {k}, k ∈ funcs omega l → F n (rst k (succ n)) ∈ repl (funcs (succ n) l) (F n) := fun hk =>
-      (mem_repl).2 ⟨_, hr hn hk, rfl⟩
-    obtain ⟨E, hE, h2⟩ := exists_constant hl hW hsl.omega_lt hρ (F := fun k => app e (F n (rst k (succ n))))
-      (by prove_def) fun k hk => he.app_mem (hm hk)
-    refine mem_pm.2 ⟨fun k hk => (hY.1 hk).1, E, hE, fun k hk => ?_⟩
-    have hkf := hk.mem_funcs hsl hE.1
-    refine hY.2 ⟨hkf, mem_pm.2 ⟨fun k' hk' => (hW'.1 hk').1, E, hE, fun k' hk' => ?_⟩⟩
-    have hkf' := hk'.mem_funcs hsl hE.1
-    exact hW'.2 ⟨hkf', hinj _ _ (hm hkf') (hm hkf) (h2 k' k hk' hk)⟩
-  obtain ⟨-, E, hE, h2⟩ := mem_pm.1 (pm_complete hl hW hsl.omega_lt hsl.omega_lt (Y := Y) (by prove_def) h1)
-  have h3 : ∀ {n k k'}, n ∈ (omega : V) → OfType (memR omega) omega E k → OfType (memR omega) omega E k' →
-      F n (rst k (succ n)) = F n (rst k' (succ n)) := fun {n k k'} hn hk hk' => by
-    have h4 := (hY.1 (((mem_sep).1 (h2 k hk)).2 n hn)).2
-    have h5 := (hY.1 (((mem_sep).1 (h2 k' hk')).2 n hn)).2
-    have h6 := hU.inter _ _ h4 h5
-    by_contra h7
-    refine hU.ne ?_
-    rwa [show W n k ∩ W n k' = ∅ from eq_empty_iff.2 fun z hz => h7 (by
-      obtain ⟨h8, h9⟩ := mem_inter.1 hz
-      exact (hW'.1 h8).2.symm.trans (hW'.1 h9).2)] at h6
-  refine ⟨omLim l E, ⟨fun z hz => (mem_omLim.1 hz).1, E, hE, Subset.refl _⟩, fun n hn u hu u' hu' => ?_⟩
-  have h4 : ∀ {u}, IncS u (succ n) (omLim l E) → ∃ k, OfType (memR omega) omega E k ∧ rst k (succ n) = u :=
-    fun {u} hu => by
-      obtain ⟨k, hk, h5⟩ := exists_ofType_of_incS hsl hE (succ_mem_omega hn) hu
-      have hkf := SetModel.mem_funcs.1 (hk.mem_funcs hsl hE.1)
-      exact ⟨k, hk, (hkf.isFn.rst (hsω hn)).ext hu.1.isFn fun i hi => by
-        rw [IsFunc.app_rst hkf.isFn (hsω hn) hi]; exact h5 i hi⟩
-  obtain ⟨k, hk, rfl⟩ := h4 hu
-  obtain ⟨k', hk', rfl⟩ := h4 hu'
-  exact h3 hn hk hk'
+  have hnω : n ⊆ omega := isOrd_omega.1 _ hn
+  have hm : ∀ {k}, IsFunc k omega l → F (rst k n) ∈ repl (funcs n l) F := fun hk =>
+    (mem_repl).2 ⟨_, SetModel.mem_funcs.2 (hk.rst hnω), rfl⟩
+  obtain ⟨ρ, hρ, e, he, hinj⟩ := h
+  obtain ⟨E, hE, h1⟩ := exists_constant hl (isWellOn_memR (isOrd_omega (V := V))) hsl.omega_lt hρ
+    (F := fun k => app e (F (rst k n))) (by prove_def) fun k hk =>
+      he.app_mem (hm (SetModel.mem_funcs.1 hk))
+  have h2 : ∀ {u}, IncS u n (omLim l E) → ∃ k, OfType (memR omega) omega E k ∧
+      IsFunc k omega l ∧ rst k n = u := fun {u} hu => by
+    obtain ⟨k, hk, h3⟩ := exists_ofType_of_incS hsl hE hn hu
+    have hkf := SetModel.mem_funcs.1 (hk.mem_funcs hsl hE.1)
+    exact ⟨k, hk, hkf, (hkf.isFn.rst hnω).ext hu.1.isFn fun i hi => by
+      rw [IsFunc.app_rst hkf.isFn hnω hi]; exact h3 i hi⟩
+  refine ⟨omLim l E, ⟨fun z hz => (mem_omLim.1 hz).1, E, hE, Subset.refl _⟩, fun u hu u' hu' => ?_⟩
+  obtain ⟨k, hk, hkf, rfl⟩ := h2 hu
+  obtain ⟨k', hk', hkf', rfl⟩ := h2 hu'
+  exact hinj _ _ (hm hkf) (hm hkf') (h1 k k' hk hk')
 
-/-! ### The conditions for large sets -/
+/-- A property has the same truth value at all increasing sequences of the length `n` of the
+elements of a large set. -/
+theorem exists_isLgC_iff (hl : IsPC l) (hn : n ∈ (omega : V)) {P : V → Prop}
+    (hP : DP fun c : Fin 1 → V => P (c 0)) :
+    ∃ S, IsLgC l S ∧ ∀ u, IncS u n S → ∀ u', IncS u' n S → (P u ↔ P u') := by
+  classical
+  let F : V → V := fun u => if P u then ∅ else succ ∅
+  have hF : DT fun c : Fin 1 → V => F (c 0) := .ite hP (by prove_def) (by prove_def)
+  obtain ⟨S, hS, h1⟩ := exists_isLgC_const hl hn hF
+    (hl.smallCard.of_countable (leC_of_subset fun z hz => by
+      obtain ⟨u, -, rfl⟩ := (mem_repl hF).1 hz
+      by_cases h : P u
+      · rw [show F u = ∅ from ite_eq_left h]; exact empty_mem_omega
+      · rw [show F u = succ ∅ from ite_eq_right h]; exact succ_mem_omega empty_mem_omega))
+  refine ⟨S, hS, fun u hu u' hu' => ?_⟩
+  have h2 := h1 u hu u' hu'
+  by_cases h : P u <;> by_cases h' : P u'
+  · exact iff_of_true h h'
+  · rw [show F u = ∅ from ite_eq_left h, show F u' = succ ∅ from ite_eq_right h'] at h2
+    exact (succ_ne_empty _ h2.symm).elim
+  · rw [show F u = succ ∅ from ite_eq_right h, show F u' = ∅ from ite_eq_left h'] at h2
+    exact (succ_ne_empty _ h2).elim
+  · exact iff_of_false h h'
 
-/-- An unbounded subset of an uncountable regular cardinal has an increasing enumeration. -/
-theorem exists_incS_of_unbounded (hl : SmallCard l) (hS : S ⊆ l) (hu : ∀ α, α ∈ l → ∃ β, β ∈ S ∧ α ∈ β) :
-    ∃ j, IncS j l S := by
-  let Q : V → V → Prop := fun α β => β ∈ S ∧ α ∈ β
-  have hQ : ∀ α, α ∈ l → Q α (lst (Q α)) := fun α hα => by
-    obtain ⟨β, hβ⟩ := hu α hα
-    exact (lst_spec (P := Q α) (hl.isOrd.mem (hS _ hβ.1)) hβ).2.1
-  have hE := isClub_closed hl (F := fun α => lst (Q α)) (by prove_def) fun α hα => hS _ (hQ α hα).1
-  obtain ⟨c, hc, hc1, -⟩ := hE.exists_enum hl
-  have hcl : ∀ {ξ}, ξ ∈ l → app c ξ ∈ l := fun hξ => hE.1 _ (hc.app_mem hξ)
-  refine ⟨lam l fun ξ => lst (Q (app c ξ)), incS_lam (by prove_def) hl.isOrd.1 (fun ξ hξ => (hQ _ (hcl hξ)).1)
-    fun η hη ξ hξ => ?_⟩
-  have h1 := ((mem_sep).1 (hc.app_mem hη)).2.2 _ (hc1 ξ η hη hξ)
-  exact (hl.isOrd.mem (hS _ (hQ _ (hcl hη)).1)).trans h1 (hQ _ (hcl hη)).2
+/-! ### Large sets -/
 
-theorem exists_mem_omLim (hl : SmallCard l) (hE : IsClub l E) (hα : α ∈ l) : ∃ β, β ∈ omLim l E ∧ α ∈ β := by
+theorem exists_mem_omLim (hl : SmallCard l) (hE : IsClub l E) (hα : α ∈ l) :
+    ∃ β, β ∈ omLim l E ∧ α ∈ β := by
   have h1 : succ (∅ : V) ∈ (omega : V) := succ_mem_omega empty_mem_omega
   have h0 : (∅ : V) ∈ succ (∅ : V) := mem_succ.2 (.inr rfl)
   obtain ⟨h, hh, hhα⟩ := exists_incOn hl (isWellOn_memR (isOrd_of_mem_omega h1))
     (hl.of_countable (leC_of_subset (isOrd_omega.1 _ h1))) hE (hl.succ_mem hα)
   have h2 := (isFunc_bs hl (hh.mono hE.1).1).app_mem h0
-  have hf : IncS (lam omega fun m => app h (opair ∅ m)) omega E := incS_lam (by prove_def) isOrd_omega.1
-    (fun m hm => hh.1.app_mem (opair_mem_prod.2 ⟨h0, hm⟩)) fun b hb a hab =>
+  have hf : IncS (lam omega fun m => app h (opair ∅ m)) omega E := incS_lam (by prove_def)
+    isOrd_omega.1 (fun m hm => hh.1.app_mem (opair_mem_prod.2 ⟨h0, hm⟩)) fun b hb a hab =>
       hh.2 _ _ _ _ h0 (isOrd_omega.trans hab hb) h0 hb (.inr ⟨rfl, hab⟩)
   refine ⟨_, mem_omLim.2 ⟨h2, _, hf, ?_⟩, (mem_app_bs h0).2 ⟨∅, empty_mem_omega,
     hhα _ (opair_mem_prod.2 ⟨h0, empty_mem_omega⟩) _ (mem_succ.2 (.inr rfl))⟩⟩
   rw [bs, app_lam h0]
   exact bigU_congr fun m hm => by rw [app_lam hm]
-
-theorem IsLgC.of_isClub (hE : IsClub l E) : IsLgC l E := ⟨hE.1, E, hE, omLim_subset hE⟩
 
 theorem IsLgC.mono (h : IsLgC l S) (hS : S ⊆ S') (hS' : S' ⊆ l) : IsLgC l S' :=
   let ⟨_, E, hE, h1⟩ := h; ⟨hS', E, hE, fun z hz => hS z (h1 z hz)⟩
@@ -249,22 +232,185 @@ theorem IsLgC.inter (hl : SmallCard l) (h : IsLgC l S) (h' : IsLgC l S') : IsLgC
   obtain ⟨hS, E, hE, h1⟩ := h
   obtain ⟨-, E', hE', h2⟩ := h'
   exact ⟨fun z hz => hS z (mem_inter.1 hz).1, _, hE.inter hl hE', fun z hz => mem_inter.2
-    ⟨h1 z (omLim_mono (fun _ h => (mem_inter.1 h).1) z hz), h2 z (omLim_mono (fun _ h => (mem_inter.1 h).2) z hz)⟩⟩
+    ⟨h1 z (omLim_mono (fun _ h => (mem_inter.1 h).1) z hz),
+      h2 z (omLim_mono (fun _ h => (mem_inter.1 h).2) z hz)⟩⟩
 
-/-- The sets that contain the suprema of the increasing `ω`-sequences from a club are large. -/
-theorem isLrg_isLgC (hl : SmallCard l) : IsLrg l (IsLgC l) where
-  lim := hl.1.1
-  sub _ h := h.1
-  inter _ _ h h' := h.inter hl h'
-  enum S := fun ⟨hS, E, hE, h⟩ => exists_incS_of_unbounded hl hS fun α hα =>
-    let ⟨β, hβ, h1⟩ := exists_mem_omLim hl hE hα; ⟨β, h β hβ, h1⟩
-  closed f hf := by
-    have h1 := isClub_closed hl (F := SetModel.succ) (by prove_def) fun ξ hξ => hl.succ_mem hξ
-    have h2 := isClub_closed hl (F := app f) (by prove_def) hf
-    refine (IsLgC.of_isClub (h1.inter hl h2)).mono (fun α hα => ?_) fun α hα => ((mem_sep).1 hα).1
-    obtain ⟨h3, h4⟩ := mem_inter.1 hα
-    obtain ⟨hαl, h5, h6⟩ := (mem_sep).1 h3
-    exact (mem_sep).2 ⟨hαl, ⟨hl.isOrd.mem hαl, h5, h6⟩, ((mem_sep).1 h4).2.2⟩
+/-- A large set has an element above a given ordinal. -/
+theorem IsLgC.exists_gt (hl : SmallCard l) (hS : IsLgC l S) (hα : α ∈ l) : ∃ β, β ∈ S ∧ α ∈ β :=
+  let ⟨_, _, hE, h⟩ := hS; let ⟨β, hβ, h1⟩ := exists_mem_omLim hl hE hα; ⟨β, h β hβ, h1⟩
+
+/-- A large set has an element that is a limit of its elements. -/
+theorem IsLgC.exists_limit (hl : SmallCard l) (hS : IsLgC l S) :
+    ∃ β, β ∈ S ∧ ∀ γ, γ ∈ β → ∃ α, α ∈ S ∧ α ∈ β ∧ γ ∈ α := by
+  obtain ⟨-, E, hE, h1⟩ := hS
+  -- the supremum of the first `ω` elements of an enumeration
+  obtain ⟨j, hj⟩ := exists_incS_of_unbounded hl (S := omLim l E) (fun z hz => (mem_omLim.1 hz).1)
+    fun α hα => exists_mem_omLim hl hE hα
+  have hω : omega ⊆ l := hl.isOrd.1 _ hl.2.1
+  have hf : IncS (rst j omega) omega (omLim l E) := by
+    refine ⟨hj.1.rst hω, fun b hb a ha => ?_⟩
+    rw [IsFunc.app_rst hj.1.isFn hω hb, IsFunc.app_rst hj.1.isFn hω (isOrd_omega.trans ha hb)]
+    exact hj.mono ha (hω _ hb)
+  have hfl : ∀ m, m ∈ (omega : V) → app (rst j omega) m ∈ l := fun m hm =>
+    (mem_omLim.1 (hf.app_mem hm)).1
+  have hmem : ∀ z, z ∈ bigU omega (app (rst j omega)) ↔
+      ∃ m, m ∈ (omega : V) ∧ z ∈ app (rst j omega) m := fun z => mem_bigU
+  obtain ⟨γ, hγ, h2⟩ := hl.bounded hl.omega_lt (F := app (rst j omega)) (by prove_def) hfl
+  have hb : bigU omega (app (rst j omega)) ∈ l :=
+    (isOrd_sUnion fun x hx => by
+      obtain ⟨m, hm, rfl⟩ := (mem_repl (by prove_def)).1 hx
+      exact hl.isOrd.mem (hfl m hm)).mem_of_subset_of_mem hl.isOrd (fun z hz => by
+        obtain ⟨m, hm, h3⟩ := (hmem z).1 hz
+        exact (hl.isOrd.mem hγ).trans h3 (h2 m hm)) hγ
+  refine ⟨_, h1 _ (mem_omLim.2 ⟨hb, _, hf.subset (omLim_subset hE), rfl⟩), fun δ hδ => ?_⟩
+  obtain ⟨m, hm, h3⟩ := (hmem δ).1 hδ
+  exact ⟨_, h1 _ (hf.app_mem hm), (hmem _).2 ⟨succ m, succ_mem_omega hm,
+    hf.mono (mem_succ.2 (.inr rfl)) (succ_mem_omega hm)⟩, h3⟩
+
+/-! ### The normal ultrafilter -/
+
+theorem app_snoc_single (z : V) : app (snoc ∅ z) ∅ = z :=
+  app_snoc_last (isFunc_empty (upair z z)) (mem_upair.2 (.inl rfl))
+
+/-- A function on `l` with fewer than `l` values is constant on a large set. -/
+theorem exists_isLgC_eq (hl : IsPC l) {G : V → V} (hG : DT fun c : Fin 1 → V => G (c 0))
+    (h : SizeLt (repl l G) l) : ∃ S, IsLgC l S ∧ ∀ α, α ∈ S → ∀ β, β ∈ S → G α = G β := by
+  have hG' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => G (f c) :=
+    fun hf => hG.subst (t := fun _ => _) fun _ => hf
+  obtain ⟨S, hS, h1⟩ := exists_isLgC_const hl (succ_mem_omega empty_mem_omega)
+    (F := fun u => G (app u ∅)) (by prove_def) (.mono (leC_of_subset fun z hz => by
+      obtain ⟨u, hu, rfl⟩ := (mem_repl (by prove_def)).1 hz
+      exact (mem_repl hG).2 ⟨_, (SetModel.mem_funcs.1 hu).app_mem (mem_succ.2 (.inr rfl)), rfl⟩) h)
+  refine ⟨S, hS, fun α hα β hβ => ?_⟩
+  have h2 := h1 _ (incS_single hα) _ (incS_single hβ)
+  rwa [app_snoc_single, app_snoc_single] at h2
+
+/-- A subset of `l` or its complement is large. -/
+theorem isLgC_or_compl (hl : IsPC l) (hS : S ⊆ l) : IsLgC l S ∨ IsLgC l (l \ S) := by
+  obtain ⟨S₁, hS₁, h1⟩ := exists_isLgC_iff hl (succ_mem_omega empty_mem_omega)
+    (P := fun u => app u ∅ ∈ S) (by prove_def)
+  have h2 : ∀ {α β}, α ∈ S₁ → β ∈ S₁ → (α ∈ S ↔ β ∈ S) := fun hα hβ => by
+    have h3 := h1 _ (incS_single hα) _ (incS_single hβ)
+    rwa [app_snoc_single, app_snoc_single] at h3
+  by_cases h : ∃ α, α ∈ S₁ ∧ α ∈ S
+  · obtain ⟨α, hα, hαS⟩ := h
+    exact .inl (hS₁.mono (fun β hβ => (h2 hα hβ).1 hαS) hS)
+  · exact .inr (hS₁.mono (fun β hβ => mem_sdiff.2 ⟨hS₁.1 _ hβ, fun hc => h ⟨β, hβ, hc⟩⟩)
+      fun z hz => (mem_sdiff.1 hz).1)
+
+/-- **Normality.** Let `G(β) < β` on a large set. By homogeneity for pairs, the truth value of
+`G(β) < α` is the same for all pairs `α < β` of a large set. It is true for a limit `β` of elements
+of the set. So the values of `G` above an element `α` of the set are below `α`, and `G` is constant
+on a large set. -/
+theorem IsLgC.exists_const (hl : IsPC l) {G : V → V} (hG : DT fun c : Fin 1 → V => G (c 0))
+    (hS : IsLgC l S) (hr : ∀ α, α ∈ S → G α ∈ α) :
+    ∃ S', IsLgC l S' ∧ ∃ ξ, ∀ α, α ∈ S' → G α = ξ := by
+  classical
+  have hs := hl.smallCard
+  have hG' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => G (f c) :=
+    fun hf => hG.subst (t := fun _ => _) fun _ => hf
+  obtain ⟨S₁, hS₁, h1⟩ := exists_isLgC_iff hl (succ_mem_omega (succ_mem_omega empty_mem_omega))
+    (P := fun u => G (app u (succ ∅)) ∈ app u ∅) (by prove_def)
+  have hS₂ := hS.inter hs hS₁
+  -- the pairs as sequences
+  have hp : ∀ {a b}, a ∈ S₁ → b ∈ S₁ → a ∈ b → IncS (snoc (snoc ∅ a) b) (succ (succ ∅)) S₁ ∧
+      app (snoc (snoc ∅ a) b) ∅ = a ∧ app (snoc (snoc ∅ a) b) (succ ∅) = b :=
+    fun {a b} ha hb hab => by
+      have h3 := incS_single ha
+      refine ⟨h3.snoc isOrd_empty.succ.1 hb fun k hk => ?_, ?_, app_snoc_last h3.1 hb⟩
+      · rcases mem_succ.1 hk with hk | rfl
+        · exact (notMem_empty _ hk).elim
+        · rwa [app_snoc_single]
+      · rw [app_snoc_of_mem h3.1 hb (mem_succ.2 (.inr rfl)), app_snoc_single]
+  have h2 : ∀ {α β α' β'}, α ∈ S₁ → β ∈ S₁ → α ∈ β → α' ∈ S₁ → β' ∈ S₁ → α' ∈ β' →
+      G β ∈ α → G β' ∈ α' := fun hα hβ hαβ hα' hβ' hαβ' h3 => by
+    obtain ⟨h4, h5, h6⟩ := hp hα hβ hαβ
+    obtain ⟨h7, h8, h9⟩ := hp hα' hβ' hαβ'
+    have h10 := h1 _ h4 _ h7
+    rw [h5, h6, h8, h9] at h10
+    exact h10.1 h3
+  obtain ⟨β, hβ, hβ1⟩ := hS₂.exists_limit hs
+  obtain ⟨α, hα, hαβ, h3⟩ := hβ1 _ (hr β (mem_inter.1 hβ).1)
+  have hα₁ := (mem_inter.1 hα).2
+  have h4 : ∀ {γ}, γ ∈ S₁ → α ∈ γ → G γ ∈ α := fun hγ hαγ =>
+    h2 hα₁ (mem_inter.1 hβ).2 hαβ hα₁ hγ hαγ h3
+  -- the function `G` where its values are below `α`
+  let G' : V → V := fun γ => if G γ ∈ α then G γ else α
+  have hGd : DT fun c : Fin 1 → V => G' (c 0) := .ite (by prove_def) (by prove_def) (by prove_def)
+  obtain ⟨S₃, hS₃, h5⟩ := exists_isLgC_eq hl hGd
+    (.mono (y := succ α) (leC_of_subset fun z hz => by
+      obtain ⟨γ, -, rfl⟩ := (mem_repl hGd).1 hz
+      by_cases h : G γ ∈ α
+      · exact mem_succ.2 (.inl (by rw [show G' γ = G γ from ite_eq_left h]; exact h))
+      · exact mem_succ.2 (.inr (ite_eq_right h))) ⟨_, hs.succ_mem (hS₂.1 _ hα), .refl _⟩)
+  obtain ⟨γ, hγ, hαγ⟩ := (hS₃.inter hs hS₂).exists_gt hs (hS₂.1 _ hα)
+  obtain ⟨h7, h8⟩ := mem_inter.1 hγ
+  have h9 := h4 (mem_inter.1 h8).2 hαγ
+  refine ⟨S₃, hS₃, G γ, fun δ hδ => ?_⟩
+  have h10 : G' δ = G γ := (h5 δ hδ γ h7).trans (ite_eq_left h9)
+  by_cases h : G δ ∈ α
+  · exact (show G' δ = G δ from ite_eq_left h).symm.trans h10
+  · exact (mem_irrefl α (by rwa [← h10, show G' δ = α from ite_eq_right h] at h9)).elim
+
+/-- **A partition cardinal has a normal ultrafilter**: the sets that contain the suprema of the
+increasing `ω`-sequences from a club. -/
+theorem exists_isNU (hl : IsPC l) : ∃ U, IsNU l U := by
+  classical
+  have hs := hl.smallCard
+  have hm : ∀ S, S ∈ sep (power l) (fun S => IsLgC l S) ↔ IsLgC l S := fun S => by
+    rw [mem_sep, mem_power]; exact and_iff_right_of_imp fun h => h.1
+  have hne : ∀ {S}, IsLgC l S → ∃ β, β ∈ S := fun h => let ⟨β, hβ, _⟩ := h.exists_limit hs; ⟨β, hβ⟩
+  refine ⟨sep (power l) fun S => IsLgC l S, ⟨fun Z hZ => ((hm Z).1 hZ).1,
+    fun Z Z' hZ h1 h2 => (hm _).2 (((hm _).1 hZ).mono h1 h2),
+    fun Z Z' hZ hZ' => (hm _).2 (((hm _).1 hZ).inter hs ((hm _).1 hZ')),
+    fun Z hZ => by rw [hm, hm]; exact isLgC_or_compl hl hZ, fun h => ?_⟩, fun ξ _ h => ?_,
+    fun I F hI hF => ?_, fun f hf => ?_⟩
+  · obtain ⟨β, hβ⟩ := hne ((hm _).1 h); exact notMem_empty β hβ
+  · -- a large set has elements above each of its elements
+    rw [hm] at h
+    obtain ⟨β, hβ⟩ := hne h
+    obtain ⟨γ, hγ, h1⟩ := h.exists_gt hs (h.1 _ hβ)
+    rw [mem_upair, or_self] at hβ hγ
+    subst hβ; subst hγ; exact mem_irrefl _ h1
+  · -- the least index of a set to which `α` does not belong is constant on a large set
+    rw [hm]
+    obtain ⟨ρ, hρ, j, hj, hinj⟩ := hI
+    let Z := sep l fun α => ∀ i, i ∈ I → α ∈ app F i
+    refine (isLgC_or_compl hl (S := Z) fun z hz => ((mem_sep).1 hz).1).resolve_right fun h1 => ?_
+    let Q : V → V → Prop := fun α η => ∃ i, i ∈ I ∧ α ∉ app F i ∧ app j i = η
+    let G : V → V := fun α => if α ∈ l \ Z then lst (Q α) else ∅
+    have hGd : DT fun c : Fin 1 → V => G (c 0) :=
+      .ite (by prove_def) (by prove_def) (by prove_def)
+    have hG : ∀ α, α ∈ l \ Z → G α ∈ ρ ∧ Q α (G α) := fun α hα => by
+      obtain ⟨h2, h3⟩ := mem_sdiff.1 hα
+      obtain ⟨i, hi, hi'⟩ : ∃ i, i ∈ I ∧ α ∉ app F i := by
+        by_contra h4; push Not at h4; exact h3 ((mem_sep).2 ⟨h2, h4⟩)
+      obtain ⟨-, h5, -⟩ :=
+        lst_spec (P := Q α) ((hs.isOrd.mem hρ).mem (hj.app_mem hi)) ⟨i, hi, hi', rfl⟩
+      rw [show G α = lst (Q α) from ite_eq_left hα]
+      obtain ⟨i', h6, h7, h8⟩ := h5
+      exact ⟨h8 ▸ hj.app_mem h6, i', h6, h7, h8⟩
+    obtain ⟨S, hS, h2⟩ := exists_isLgC_eq hl hGd
+      (SmallCard.subset (y := ρ ∪ upair ∅ ∅) (fun z hz => by
+        obtain ⟨α, -, rfl⟩ := (mem_repl hGd).1 hz
+        by_cases h3 : α ∈ l \ Z
+        · exact mem_union.2 (.inl (hG α h3).1)
+        · exact mem_union.2 (.inr (mem_upair.2 (.inl (ite_eq_right h3)))))
+        (hs.union ⟨ρ, hρ, .refl _⟩ (hs.singleton ∅)))
+    have h3 := hS.inter hs h1
+    obtain ⟨α, hα⟩ := hne h3
+    obtain ⟨h4, h5⟩ := mem_inter.1 hα
+    obtain ⟨-, i, hi, -, h6⟩ := hG α h5
+    obtain ⟨β, hβ⟩ := hne (h3.inter hs ((hm _).1 (hF i hi)))
+    obtain ⟨h8, h9⟩ := mem_inter.1 hβ
+    obtain ⟨h10, h11⟩ := mem_inter.1 h8
+    obtain ⟨-, i', hi', h12, h13⟩ := hG β h11
+    exact h12 (hinj i' i hi' hi (h13.trans ((h2 β h10 α h4).trans h6.symm)) ▸ h9)
+  · rw [hm] at hf
+    obtain ⟨S, hS, ξ, h1⟩ := hf.exists_const hl (G := app f) (by prove_def)
+      fun α hα => ((mem_sep).1 hα).2
+    exact ⟨ξ, (hm _).2 (hS.mono (fun α hα => (mem_sep).2 ⟨hS.1 _ hα, h1 α hα⟩)
+      fun z hz => ((mem_sep).1 hz).1)⟩
 
 end Sharp
 

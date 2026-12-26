@@ -16,8 +16,9 @@ size less than an inaccessible cardinal, although the axiom of choice fails. Cho
 sets that are definable from that set, a given real and ordinals.
 
 * `Sharp.IsAbv.sizeLt_repl_Rl`: a function from a set of size at most `κ` to the sets of reals has
-  fewer than `κ` values. This is the completeness for families indexed by the reals in the sketch of
-  J. R. Steel, *The derived model theorem*, p. 313, footnote 15.
+  fewer than `κ` values. For the function `α ↦ {x : α ∉ A_x}` this gives the completeness for
+  families indexed by the reals in the sketch of J. R. Steel, *The derived model theorem*, p. 313,
+  footnote 15.
 * `Sharp.IsAbv.bounded`: a function from a small set to `κ` is bounded.
 * `Sharp.IsAbv.sml_bigU`: the union of a small family of small sets is small.
 * `Sharp.IsAbv.sml_Lv`: the levels `L_γ(X)` with `γ < κ` are small.
@@ -155,9 +156,9 @@ theorem bounded (hY : IsSml κ Y) {F : V → V} (hFκ : ∀ y, y ∈ Y → F y �
   obtain ⟨ζ, x, hζ, hx, rfl⟩ := hg y hy
   exact (h.isOrd.mem hβ).trans ((h2 ζ).2 x hx hy) (h3 ζ hζ)
 
-/-- **Completeness for families indexed by the reals.** A function from a set of size at most `κ` to
-the sets of reals has fewer than `κ` values. The values of one Wadge rank form an image of the
-reals, and there are fewer than `κ` ranks. -/
+/-- **Functions to the sets of reals.** A function from a set of size at most `κ` to the sets of
+reals has fewer than `κ` values. The values of one Wadge rank form an image of the reals, and there
+are fewer than `κ` ranks. -/
 theorem sizeLt_repl_Rl (hI : I ≼ᶜ κ) {T : V → V} (hT : ∀ u, u ∈ I → T u ⊆ Rl V)
     (hTd : DT fun c : Fin 1 → V => T (c 0) := by prove_def) : SizeLt (repl I T) κ := by
   obtain ⟨θ, hθ, hθκ⟩ := h.theta
