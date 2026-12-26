@@ -16,7 +16,7 @@ consequence for ordinal definability.
 * `remark8_4`, `remark8_4_od`: the statements of the paper.
 
 If all sets of reals are Suslin and `Θ` is singular, the proof represents `L(P(ℝ))` as a derived model
-(`Remark8_4Singular` and the files `Remark8_4S*`). This part contains statements with `sorry`.
+(`Remark8_4Singular` and the files `Remark8_4S*`).
 
 ## References
 
@@ -64,8 +64,8 @@ If some set of reals is not Suslin, then every function from the reals to `Θ` i
 (`ADPlus.bounded_of_not_isSuslin`), and the statement is reflected by the collapse of a hull of a level of
 `L(P(ℝ))` (`sigma1_reflection_of_bounded`). If all sets of reals are Suslin, then `L(P(ℝ))` satisfies `AD⁺`, and
 the same argument applies in it unless some function from the reals to `Θ` is unbounded, that is, unless `Θ` is
-singular. In this last case `L(P(ℝ))` is a derived model (`rfl8_of_forall_isSuslin_of_inL`), by lemmas that are stated
-with `sorry`.
+singular. In this last case `L(P(ℝ))` is a derived model, and a minimal counterexample gives a smaller one
+(`rfl8_of_forall_isSuslin_of_inL`).
 
 The source is J. Steel and N. Trang, *AD⁺, derived models, and Σ₁-reflection*. Their Lemma 12 has a real as the
 parameter, where the statement here has a set `A` of reals and `P(ℝ)`, and it asserts only that there is a
@@ -94,10 +94,7 @@ The paper does not mention the condition `V = L(P(ℝ))`: Remark 8.4 is about th
 
 A definition of `A` from ordinals in a level of `L(P(ℝ))` is a `Σ₁` statement about `A` and `P(ℝ)`. By Remark 8.4,
 `A` is defined from ordinals in some `L_α(P_β(ℝ))`. This level belongs to `L(B, ℝ)` for some set `B` of reals, and
-`P_β(ℝ)` is ordinal definable there (`exists_odIn_of_lvDef`).
-
-If all sets of reals are Suslin and `Θ` is singular, Remark 8.4 rests on lemmas that are stated with `sorry`, and so
-does this consequence. -/
+`P_β(ℝ)` is ordinal definable there (`exists_odIn_of_lvDef`). -/
 theorem remark8_4_od (hW : ADPlus W) (hL : ∀ x : W, InL (power (Rl W)) x) {A : W}
     (hA : A ⊆ Rl W) : IsOD ∅ A ↔ ∃ B, B ⊆ Rl W ∧ ODIn B ∅ A := by
   refine ⟨fun h => ?_, fun ⟨B, hB, h⟩ => h.isOD hW.ad hW.dc hB⟩
