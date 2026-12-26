@@ -6,6 +6,8 @@ public import DerivedModel.Section3.Defs
 public import DerivedModel.Section5.Defs
 public import DerivedModel.Section6.Correctness
 public import DerivedModel.Section6.DefinableReals
+public import DerivedModel.Section6.FlipOrder
+public import DerivedModel.Section6.RealOrder
 public import DerivedModel.Section6.TowerHom
 public import DerivedModel.Section7.Defs
 
@@ -76,7 +78,26 @@ theorem remark6_4 (hl : IsLimWoodin l) (h : RealsSigHom l) :
         (∀ S : V, S ⊆ Rl V → (∃ x, x ∈ S) → ∃ m : HC V, m.1 ∈ S ∧ ∀ y : HC V, y.1 ∈ S → ¬ R y m) ∧
         ∀ B : V, B ∈ HomLt l omega →
           ¬ ∀ x y : HC V, x.1 ∈ Rl V → y.1 ∈ Rl V → (jn x.1 y.1 ∈ B ↔ R x y) := by
-  sorry
+  obtain ⟨φ, hφ⟩ := exists_sigHom_of_UR UR.realLtBy.{u}
+  have key : ∀ x y : HC V, (x.1 ∈ Rl V ∧ y.1 ∈ Rl V ∧ SigHom l φ ![x, y]) ↔
+      x.1 ∈ Rl V ∧ y.1 ∈ Rl V ∧ RealLt (HomLt l omega) x.1 y.1 := fun x y =>
+    and_congr_right fun hx => and_congr_right fun hy => hφ l ![x, y] fun i => by
+      fin_cases i <;> assumption
+  refine ⟨φ, ?_⟩
+  simp only [key]
+  refine ⟨fun x y hx hy => ?_, fun x h1 => realLt_irrefl h1.2.2, fun x y z h1 h2 =>
+    ⟨h1.1, h2.2.1, realLt_trans hl h h1.1 h1.2.1 h2.2.1 h1.2.2 h2.2.2⟩, fun S hS h0 => ?_,
+    fun B hB h1 => ?_⟩
+  · exact (realLt_total hl h hx hy).imp (fun h1 => ⟨hx, hy, h1⟩) (.imp Subtype.ext fun h1 => ⟨hy, hx, h1⟩)
+  · obtain ⟨m, hm, h1⟩ := exists_realLt_min hl h hS h0
+    exact ⟨⟨m, isHC_real (hS m hm)⟩, hm, fun y hy h2 => h1 y.1 hy h2.2.2⟩
+  · have h2 : ∀ x y, x ∈ Rl V → y ∈ Rl V → (jn x y ∈ B ↔ RealLt (HomLt l omega) x y) := fun x y hx hy =>
+      (h1 ⟨x, isHC_real hx⟩ ⟨y, isHC_real hy⟩ hx hy).trans ⟨fun h => h.2.2, fun h => ⟨hx, hy, h⟩⟩
+    refine not_mem_homLt_of_min hl (fun S hS h0 => ?_) (fun x y hx hy => ?_) hB
+    · obtain ⟨m, hm, h3⟩ := exists_realLt_min hl h hS h0
+      exact ⟨m, hm, fun y hy h4 => h3 y hy ((h2 y m (hS y hy) (hS m hm)).1 h4)⟩
+    · rw [h2 x y hx hy, h2 y x hy hx]
+      exact realLt_total hl h hx hy
 
 /-- The consequence of Remark 6.4 for Theorem 5.2: the stationary tower correctness is necessary there.
 In a model as in Remark 6.2 there is a formula that satisfies the hypothesis of generic absoluteness
