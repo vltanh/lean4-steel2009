@@ -18,6 +18,22 @@ universe u
 
 variable {W : Type u} [L.Structure W] [IsZF W] {A κ : W}
 
+/-- **From trees with bounded witnesses to the scale property of `Σ²₁(A)`.** Assume `AD` and dependent choice
+for the reals, and let `A` be a set of reals. Suppose that whenever `(HC, ∈, A, C) ⊨ φ[x]` for some set
+`C` of reals, there are a tree `T` on some `ω × κ` with `x ∈ p[T]` that is ordinal definable from `A` in
+some `L(B, ℝ)`, and an image `F` of the reals, such that every `y ∈ p[T]` has a set `C ∈ F` of reals with
+`(HC, ∈, A, C) ⊨ φ[y]`. Then `Σ²₁(A)` has the scale property.
+
+Departure from the paper: the paper asks only for `p[T] ⊆ U`. The family `F` is what allows one set of
+reals to witness this inclusion, which the comparison of the norms of two reals requires. -/
+theorem scaleProperty_of_bounded_trees (h : AD W) (hdc : DCon (Rl W)) (hA : A ⊆ Rl W)
+    (hT : ∀ (φ : (LP 2).BoundedFormula Empty 1) (x : W), x ∈ Rl W →
+      (∃ C, C ⊆ Rl W ∧ HCSatR ![A, C] φ ![x]) →
+        ∃ κ T B F : W, IsOrd κ ∧ IsTreeOn T κ ∧ x ∈ proj T κ ∧ B ⊆ Rl W ∧ ODIn B A T ∧ IsImR F ∧
+          ∀ y, y ∈ proj T κ → ∃ C, C ∈ F ∧ C ⊆ Rl W ∧ HCSatR ![A, C] φ ![y]) :
+    ScaleProperty A := by
+  sorry
+
 /-- **Lemma 8.3 for `Σ²₁(A)`**, from the trees to the scale property (`lem:8.3-relative`). Assume `AD` and
 dependent choice for the reals, and let `A` be a set of reals. If for every `Σ²₁(A)` set `U` and every
 `x ∈ U` there is a tree `T` on some `ω × κ` with `x ∈ p[T] ⊆ U` that is ordinal definable from `A` in
