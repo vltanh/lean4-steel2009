@@ -4,7 +4,6 @@ public import DerivedModel.Section5.Corollary5_6
 public import DerivedModel.Section5.TreeProduction
 public import DerivedModel.Section7.Lemma7_4Star
 public import DerivedModel.Section8.Remark8_4SDefs
-public import DerivedModel.Section8.Remark8_4SLevels
 
 /-!
 # Sealing of `Hom_{<l}`, and the sets of reals in `L(Hom_{<l})`
@@ -14,8 +13,8 @@ about `N` only.
 
 * `towJ_homLt_eq_of_leastFor`: sealing. Let `δ < l` be a Woodin cardinal, and let `j` be the embedding by the countable
   tower at `δ`. If `LeastFor` holds for `Hom_{<l}` in `N` and in `N[J]`, then `j(Hom_{<l})` is `Hom_{<l}` of `N[J]`.
-* `SealedLt l`: this equality holds in all small extensions of `N` for all Woodin cardinals below `l`.
-* `SealedLt.relP_iff`: then `L(Hom_{<l})` satisfies the same formulas in `N` and in a small extension.
+* `SealedLt.relP_iff`: if this equality holds in all small extensions of `N` for all Woodin cardinals below `l`
+  (`SealedLt`), then `L(Hom_{<l})` satisfies the same formulas in `N` and in a small extension.
 * `SealedLt.mem_homLt_of_inL`: so every set of reals in `L(Hom_{<l})` belongs to `Hom_{<l}`.
 
 ## References
@@ -48,13 +47,6 @@ theorem towJ_homLt_eq_of_leastFor (hl : IsLimWoodin l) (hδ : IsWoodin δ) (hδl
     (h' : LeastFor φ (HomLt (J.chkEmb l) omega) (proj (J.chkEmb T) (J.chkEmb Y))) :
     towJ J π (HomLt l omega) = HomLt (J.chkEmb l) omega := by
   sorry
-
-/-- In all extensions of `N` by forcing notions in `V_l`, the embedding by the countable tower at a Woodin cardinal
-below `l` sends `Hom_{<l}` to `Hom_{<l}` of the extension by the tower. -/
-def SealedLt (l : N) : Prop :=
-  ∀ ℙ : ForcingNotion N, ℙ.P ∈ Vs l → ∀ (G : Generic ℙ) (δ : G.Ext) (hδ : IsLim δ), IsWoodin δ → δ ∈ G.chkEmb l →
-    ∀ (J : Generic (towerQ δ hδ)) (π : (J.uf (.countable hδ)).Ult → J.Ext), J.IsCollapse (.countable hδ) π →
-      towJ J π (HomLt (G.chkEmb l) omega) = HomLt (J.chkEmb (G.chkEmb l)) omega
 
 /-- **Generic absoluteness of `L(Hom_{<l})`** (Steel, Trang, (16.1)). Let `l` be a limit of limits of Woodin cardinals,
 and let `Hom_{<l}` be sealed. Then a property of `Hom_{<l}`, the projection of an `l`-absolutely complemented tree and a

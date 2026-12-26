@@ -12,10 +12,11 @@ public import DerivedModel.Section8.Theorem8_1Setting
 Remark 8.4 of J. R. Steel, *The derived model theorem*, a result of Woodin that the paper quotes, and its
 consequence for ordinal definability.
 
-* `rfl8_of_forall_bounded`, `rfl8_of_forall_isSuslin`: the reflection theorem for a model of `V = L(P(ℝ))` in which
-  every function from the reals to `Θ` is bounded, and for a model in which all sets of reals are Suslin.
-* `remark8_4`, `remark8_4_od`: the statements of the paper. If all sets of reals are Suslin and `Θ` is singular, they
-  rest on `rfl8_of_singular`, which is stated with `sorry`.
+* `rfl8_of_forall_isSuslin`: the reflection theorem for a model in which all sets of reals are Suslin.
+* `remark8_4`, `remark8_4_od`: the statements of the paper.
+
+If all sets of reals are Suslin and `Θ` is singular, the proof represents `L(P(ℝ))` as a derived model
+(`Remark8_4Singular` and the files `Remark8_4S*`). This part contains statements with `sorry`.
 
 ## References
 
@@ -31,23 +32,6 @@ namespace DerivedModel
 universe u
 
 variable {W : Type u} [L.Structure W] [IsZF W]
-
-/-- If every set is in `L(X)`, then truth in `L(X)` is truth in the universe. -/
-theorem realize_classTop {X : W} (hL : ∀ x : W, InL X x) {φ : L.BoundedFormula Empty 2} {a p : W}
-    (h : φ.Realize Empty.elim ![a, p]) :
-    φ.Realize Empty.elim (![⟨a, hL a⟩, ⟨p, hL p⟩] : Fin 2 → classSub (InL X)) := by
-  refine (StrongHomClass.realize_boundedFormula (classTop hL) φ).1 ?_
-  convert h using 1
-  funext i
-  fin_cases i <;> rfl
-
-/-- Reflection in a model of `V = L(P(ℝ))` in which every function from the reals to `Θ` is bounded. -/
-theorem rfl8_of_forall_bounded (hW : ADPlus W) (hL : ∀ x : W, InL (power (Rl W)) x) {θ A : W}
-    (hθ : IsTheta θ) (hb : ∀ f, IsFunc f (Rl W) θ → ∃ β, β ∈ θ ∧ ∀ x, x ∈ Rl W → app f x ∈ β)
-    (hA : A ⊆ Rl W) {φ : L.BoundedFormula Empty 2} (hφ : IsSigma1 φ)
-    (h : φ.Realize Empty.elim ![A, power (Rl W)]) : Rfl8 θ A φ :=
-  sigma1_reflection_of_bounded (hW.ad.isWadgeWo hW.dc) hθ hb hA hφ
-    ⟨⟨A, hL A⟩, ⟨_, hL _⟩, rfl, rfl, realize_classTop hL h⟩
 
 /-- Reflection in a model of `AD⁺` in which every set of reals is Suslin. The statement is reflected in
 `L(P(ℝ))`, where `AD⁺` holds as well. -/
@@ -68,13 +52,7 @@ theorem rfl8_of_forall_isSuslin (hW : ADPlus W) (hS : ∀ E, E ⊆ Rl W → IsSu
   have hS' : ∀ E : classSub (InL (power (Rl W))), E ⊆ Rl _ → IsSuslin E := fun E hE =>
     isSuslin_inner hW.ad (hS _ (hsub.1 hE))
   rw [hp] at h
-  refine Rfl8.of_inner (A := a) ?_
-  by_cases hb : ∀ f, IsFunc f (Rl (classSub (InL (power (Rl W))))) t →
-      ∃ β, β ∈ t ∧ ∀ x, x ∈ Rl (classSub (InL (power (Rl W)))) → app f x ∈ β
-  · exact rfl8_of_forall_bounded hV hL ht hb (hsub.2 ha) hφ h
-  · push Not at hb
-    obtain ⟨f, hf, hfu⟩ := hb
-    exact rfl8_of_singular hV hL hS' ht hf hfu (hsub.2 ha) hφ h
+  exact Rfl8.of_inner (A := a) (rfl8_of_forall_isSuslin_of_inL hV hL hS' ht (hsub.2 ha) hφ h)
 
 /-- **Remark 8.4** (`rem:8.4`) (Woodin). Under `AD⁺`, let `A` be a set of reals and let `φ(v₀, v₁)` be a `Σ₁`
 formula that holds at `A` and `P(ℝ)` in `L(P(ℝ))`. Then it holds at `A` and `P_β(ℝ)`, the set of the sets
@@ -86,8 +64,8 @@ If some set of reals is not Suslin, then every function from the reals to `Θ` i
 (`ADPlus.bounded_of_not_isSuslin`), and the statement is reflected by the collapse of a hull of a level of
 `L(P(ℝ))` (`sigma1_reflection_of_bounded`). If all sets of reals are Suslin, then `L(P(ℝ))` satisfies `AD⁺`, and
 the same argument applies in it unless some function from the reals to `Θ` is unbounded, that is, unless `Θ` is
-singular. The proof in this last case, all sets of reals Suslin and `Θ` singular, rests on `rfl8_of_singular`, which
-is stated with `sorry`.
+singular. In this last case `L(P(ℝ))` is a derived model (`rfl8_of_forall_isSuslin_of_inL`), by lemmas that are stated
+with `sorry`.
 
 The source is J. Steel and N. Trang, *AD⁺, derived models, and Σ₁-reflection*. Their Lemma 12 has a real as the
 parameter, where the statement here has a set `A` of reals and `P(ℝ)`, and it asserts only that there is a
@@ -118,8 +96,8 @@ A definition of `A` from ordinals in a level of `L(P(ℝ))` is a `Σ₁` stateme
 `A` is defined from ordinals in some `L_α(P_β(ℝ))`. This level belongs to `L(B, ℝ)` for some set `B` of reals, and
 `P_β(ℝ)` is ordinal definable there (`exists_odIn_of_lvDef`).
 
-If all sets of reals are Suslin and `Θ` is singular, Remark 8.4 rests on `rfl8_of_singular`, which is stated with
-`sorry`, and so does this consequence. -/
+If all sets of reals are Suslin and `Θ` is singular, Remark 8.4 rests on lemmas that are stated with `sorry`, and so
+does this consequence. -/
 theorem remark8_4_od (hW : ADPlus W) (hL : ∀ x : W, InL (power (Rl W)) x) {A : W}
     (hA : A ⊆ Rl W) : IsOD ∅ A ↔ ∃ B, B ⊆ Rl W ∧ ODIn B ∅ A := by
   refine ⟨fun h => ?_, fun ⟨B, hB, h⟩ => h.isOD hW.ad hW.dc hB⟩

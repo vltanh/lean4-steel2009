@@ -14,7 +14,6 @@ of a `HomModel` for `V`.
 * `HomModel.Star M Y T A`: the tree `T` of `N` is `l`-absolutely complemented and projects to `A` in `V`.
 * `HomModel.exists_star`: after a small extension of `N` every set of reals of `V` is given by a tree of `N`.
 * `HomModel.exists_ext`: a small generic extension of `N` is again the model of a `HomModel` for `V`.
-* `LeastFor φ X A`: some level `L_ζ(X)` satisfies `φ` at `A`, `X`, and no level over the sets below some `C ∈ X` does.
 * `exists_formula_inL_of_sharp`: the sentences about `L(C, ℝ)` with a real parameter are decided by `C^#`.
 * `HomModel.level_star_iff`: levels over the sets below one set of `Hom_{<l}` satisfy the same formulas in `N` and in
   `V`.
@@ -32,12 +31,6 @@ open FirstOrder FirstOrder.Language SetModel
 namespace DerivedModel
 
 universe u
-
-/-- Some level `L_ζ(X)` satisfies `φ` at `A` and `X`, and for no `C ∈ X` above `A` does a level over the set of the sets
-below `C` satisfy `φ` at `A` and this set. -/
-def LeastFor {V : Type u} [L.Structure V] [IsZF V] (φ : L.BoundedFormula Empty 2) (X A : V) : Prop :=
-  A ∈ X ∧ (∃ ζ, IsOrd ζ ∧ RIn (Lv X ζ) φ ![A, X]) ∧
-    ∀ C, C ∈ X → A ∈ wlow C → ∀ ζ, IsOrd ζ → ¬ RIn (Lv (wlow C) ζ) φ ![A, wlow C]
 
 /-- **Truth in `L(C, ℝ)` and the sharp of `C`.** For each property of models there is a formula over `(HC, ∈, C, C^#)`
 that says, in all models of ZF and dependent choice for the reals, that `L(C, ℝ)` has this property of `C` and a real. -/

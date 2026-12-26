@@ -1,15 +1,19 @@
 module
 
+public import DerivedModel.Section8.Remark8_4SLevels
 public import DerivedModel.Section8.Remark8_4SSealing
 
 /-!
 # There is no counterexample to the reflection theorem
 
+* `rfl8_of_forall_bounded`: the reflection theorem for a model of `V = L(P(ℝ))` in which every function from the reals
+  to `Θ` is bounded.
+* `RflCtr.exists_unbounded`: so in a counterexample some function from the reals to `Θ` is unbounded.
 * `HomModel.sealedLt`: if `V` is a counterexample, then `Hom_{<l}` is sealed in the model of a `HomModel` for `V`.
 * `rflCtr_inL_homLt`: then `L(Hom_{<l})` of this model is a counterexample.
-* `RflCtr.exists_unbounded`: in a counterexample some function from the reals to `Θ` is unbounded.
-* `not_rflCtr`: there is no countable counterexample. The model `Hom_{<l}` belongs to `HC` of `V`, so a minimal
-  counterexample is impossible.
+* `UP.rflCtr`: one formula says in all models that the model is a counterexample.
+* `not_rflCtr_of_countable`, `not_rflCtr`: there is no counterexample. In a countable one `Hom_{<l}` belongs to `HC` of
+  `V`, so a minimal counterexample is impossible.
 
 ## References
 
@@ -24,6 +28,31 @@ namespace DerivedModel
 
 universe u
 
+/-! ### Reflection for bounded functions -/
+
+section Bounded
+
+variable {W : Type u} [L.Structure W] [IsZF W]
+
+/-- If every set is in `L(X)`, then truth in `L(X)` is truth in the universe. -/
+theorem realize_classTop {X : W} (hL : ∀ x : W, InL X x) {φ : L.BoundedFormula Empty 2} {a p : W}
+    (h : φ.Realize Empty.elim ![a, p]) :
+    φ.Realize Empty.elim (![⟨a, hL a⟩, ⟨p, hL p⟩] : Fin 2 → classSub (InL X)) := by
+  refine (StrongHomClass.realize_boundedFormula (classTop hL) φ).1 ?_
+  convert h using 1
+  funext i
+  fin_cases i <;> rfl
+
+/-- Reflection in a model of `V = L(P(ℝ))` in which every function from the reals to `Θ` is bounded. -/
+theorem rfl8_of_forall_bounded (hW : ADPlus W) (hL : ∀ x : W, InL (power (Rl W)) x) {θ A : W}
+    (hθ : IsTheta θ) (hb : ∀ f, IsFunc f (Rl W) θ → ∃ β, β ∈ θ ∧ ∀ x, x ∈ Rl W → app f x ∈ β)
+    (hA : A ⊆ Rl W) {φ : L.BoundedFormula Empty 2} (hφ : IsSigma1 φ)
+    (h : φ.Realize Empty.elim ![A, power (Rl W)]) : Rfl8 θ A φ :=
+  sigma1_reflection_of_bounded (hW.ad.isWadgeWo hW.dc) hθ hb hA hφ
+    ⟨⟨A, hL A⟩, ⟨_, hL _⟩, rfl, rfl, realize_classTop hL h⟩
+
+end Bounded
+
 variable {V : Type u} [L.Structure V] [IsZF V] {φ : L.BoundedFormula Empty 2}
 
 /-- In a counterexample some function from the reals to `Θ` is unbounded. -/
@@ -33,13 +62,24 @@ theorem RflCtr.exists_unbounded (hφ : IsSigma1 φ) (h : RflCtr φ V) :
   obtain ⟨θ, hθ⟩ := exists_isTheta (V := V)
   by_contra hn
   push Not at hn
-  refine h2 θ hθ (sigma1_reflection_of_bounded (h.adPlus.ad.isWadgeWo h.adPlus.dc) hθ (fun f hf => ?_) hA hφ
-    ⟨⟨A, h.inL A⟩, ⟨_, h.inL _⟩, rfl, rfl, ?_⟩)
-  · exact hn θ f hθ hf
-  · refine (StrongHomClass.realize_boundedFormula (classTop h.inL) φ).1 ?_
-    convert h1 using 1
-    funext i
-    fin_cases i <;> rfl
+  exact h2 θ hθ (rfl8_of_forall_bounded h.adPlus h.inL hθ (fun f hf => hn θ f hθ hf) hA hφ h1)
+
+/-! ### One formula for the counterexamples -/
+
+theorem UP.rflCtr (φ : L.BoundedFormula Empty 2) : UP.{u} fun A (_ : Fin 0 → A) => RflCtr φ A := by
+  have h1 : UP.{u} fun M (_ : Fin 0 → M) => ((∀ A : M, A ⊆ Rl M → IsDet omega evs A) ∧ DCon (Rl M) ∧
+      (∀ θ l f A : M, IsTheta θ → l ∈ θ → l ≠ ∅ → IsCtsM l f → A ⊆ Rl M →
+        IsDet l evs (sep (funcs omega l) fun p => app f p ∈ A)) ∧
+      ∀ A : M, A ⊆ Rl M → ∃ S l i, IsCode S l ∧ i ∈ l ∧ cdA S i = A) ∧ (∀ x : M, InL (power (Rl M)) x) ∧
+      (∀ E : M, E ⊆ Rl M → IsSuslin E) ∧ ∃ A : M, A ⊆ Rl M ∧ φ.Realize Empty.elim ![A, power (Rl M)] ∧
+        ∀ θ, IsTheta θ → ¬ Rfl8 θ A φ := by
+    unfold InL IsSuslin IsTreeOn proj IsBranch Rfl8; prove_up
+  exact h1.congr fun M _ => ⟨fun h => ⟨⟨h.adPlus.ad, h.adPlus.dc, h.adPlus.ordDet, h.adPlus.infBorel⟩, h.inL, h.sus,
+    h.ctr⟩, fun h => ⟨⟨h.1.1, h.1.2.1, h.1.2.2.1, h.1.2.2.2⟩, h.2.1, h.2.2.1, h.2.2.2⟩⟩
+
+/-- Isomorphic models are counterexamples for the same formulas. -/
+theorem RflCtr.of_equiv {W : Type u} [L.Structure W] [IsZF W] (e : V ≃[L] W) (h : RflCtr φ V) : RflCtr φ W :=
+  ((UP.rflCtr.{u} φ).map_iff e.toElementaryEmbedding ![]).2 h
 
 variable [Countable V]
 
@@ -68,12 +108,8 @@ theorem HomModel.exists_isHC_homLt (M : HomModel V) :
     ∃ P : V, IsHC P ∧ Nonempty (classSub (InL (HomLt M.l omega)) ≃[L] classSub (InL P)) := by
   sorry
 
-/-- Isomorphic models are counterexamples for the same formulas. -/
-theorem RflCtr.of_equiv {W : Type u} [L.Structure W] [IsZF W] (e : V ≃[L] W) (h : RflCtr φ V) : RflCtr φ W := by
-  sorry
-
 /-- **There is no countable counterexample.** -/
-theorem not_rflCtr (hφ : IsSigma1 φ) : ¬ RflCtr φ V := fun h0 => by
+theorem not_rflCtr_of_countable (hφ : IsSigma1 φ) : ¬ RflCtr φ V := fun h0 => by
   obtain ⟨W, _, _, _, h, hmin⟩ := exists_minimal_rflCtr h0
   obtain ⟨θ, f, hθ, hf, hfu⟩ := h.exists_unbounded hφ
   obtain ⟨M₀⟩ := exists_homModel h.adPlus h.inL h.sus hθ hf hfu
@@ -81,5 +117,10 @@ theorem not_rflCtr (hφ : IsSigma1 φ) : ¬ RflCtr φ V := fun h0 => by
   obtain ⟨M, Y, T, hT⟩ := M₀.exists_star hA
   obtain ⟨P, hP, ⟨e⟩⟩ := M.exists_isHC_homLt
   exact hmin P hP ((M.rflCtr_inL_homLt hφ h hA h1 h2 hT).of_equiv e)
+
+/-- **There is no counterexample.** A counterexample has a countable elementary submodel, which is a counterexample. -/
+theorem not_rflCtr {W : Type u} [L.Structure W] [IsZF W] (hφ : IsSigma1 φ) : ¬ RflCtr φ W := fun h => by
+  obtain ⟨M, hM, -⟩ := exists_countable_sub (s := (∅ : Set W)) (by simp)
+  exact not_rflCtr_of_countable (V := M) hφ (((UP.rflCtr.{u} φ).map_iff M.subtype ![]).1 h)
 
 end DerivedModel

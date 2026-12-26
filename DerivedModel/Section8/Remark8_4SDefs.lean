@@ -17,6 +17,9 @@ counterexample `V` and a model `N` of ZFC such that `V` is a derived model of `N
 * `HomModel V`: a model `N` of ZFC with a limit `l` of limits of Woodin cardinals and a generic filter `H` on
   `Col(ω, <l)`, such that the elements of `ℝ*` are the reals of `V` and each set of reals of `V` is in `Hom*`.
 * `wlow C`: the set of the sets of reals that are strictly below `C` in the Wadge order.
+* `LeastFor φ X A`: some level `L_ζ(X)` satisfies `φ` at `A`, `X`, and no level over the sets below some `C ∈ X` does.
+* `SealedLt l`: in all small extensions, the embeddings by the countable towers at the Woodin cardinals below `l` send
+  `Hom_{<l}` to `Hom_{<l}` of the extension by the tower.
 
 ## References
 
@@ -107,5 +110,26 @@ theorem mem_wlow {B C : V} : B ∈ wlow C ↔ B ⊆ Rl V ∧ WLe B C ∧ ¬ WLe 
   rw [wlow, mem_sep, mem_power]
 
 end Low
+
+/-! ### Levels over `Hom_{<l}`, and sealing -/
+
+/-- Some level `L_ζ(X)` satisfies `φ` at `A` and `X`, and for no `C ∈ X` above `A` does a level over the set of the sets
+below `C` satisfy `φ` at `A` and this set. -/
+def LeastFor {V : Type u} [L.Structure V] [IsZF V] (φ : L.BoundedFormula Empty 2) (X A : V) : Prop :=
+  A ∈ X ∧ (∃ ζ, IsOrd ζ ∧ RIn (Lv X ζ) φ ![A, X]) ∧
+    ∀ C, C ∈ X → A ∈ wlow C → ∀ ζ, IsOrd ζ → ¬ RIn (Lv (wlow C) ζ) φ ![A, wlow C]
+
+section Sealed
+
+variable {N : Type u} [L.Structure N] [IsZFC N] [Countable N]
+
+/-- In all extensions of `N` by forcing notions in `V_l`, the embedding by the countable tower at a Woodin cardinal
+below `l` sends `Hom_{<l}` to `Hom_{<l}` of the extension by the tower. -/
+def SealedLt (l : N) : Prop :=
+  ∀ ℙ : ForcingNotion N, ℙ.P ∈ Vs l → ∀ (G : Generic ℙ) (δ : G.Ext) (hδ : IsLim δ), IsWoodin δ → δ ∈ G.chkEmb l →
+    ∀ (J : Generic (towerQ δ hδ)) (π : (J.uf (.countable hδ)).Ult → J.Ext), J.IsCollapse (.countable hδ) π →
+      towJ J π (HomLt (G.chkEmb l) omega) = HomLt (J.chkEmb (G.chkEmb l)) omega
+
+end Sealed
 
 end DerivedModel
