@@ -289,16 +289,13 @@ theorem claim (hl : IsLimWoodin l) (H : Generic (levyCol l)) : HasDef φ (Rl V) 
     obtain ⟨τ, h4, h5⟩ := hβ'.rk
     exact ⟨hβ'.isOrd.union hbO, ⟨B, Lv_mono (fun z hz => mem_union.2 (.inl hz)) _ h1, h2, h3⟩, τ, h4,
       fun A hA => mem_union.2 (.inl (h5 A hA))⟩
-  obtain ⟨ℍ, K, g, G, α, β₀, F, ht, hin, hα, hω, hβα, hβ₀, hrk⟩ := exists_towerReals hl H (i X)
-    (i.isOrd_iff.2 hβ.isOrd)
-  obtain ⟨e, he⟩ := hin.exists_emb ht.mem_iff hα
-  have hI : InPart l α K g G F e := ⟨ht, hin, hα, hω, he⟩
+  obtain ⟨ℍ, K, g, G, α, β₀, F, e, hI, hβα, hβ₀', hrk'⟩ := exists_inPart hl H hβ.isOrd
+  have ⟨ht, hin, hα, hω, he⟩ := hI
   -- Claim 3
-  have hrk' : dEmb K (rk (Lv X (β' ∪ b₁))) ∈ K.chkEmb (H.chkEmb α) := by
-    refine K.chkEmb.mem_iff.2 ?_
-    change i (rk (Lv X (β' ∪ b₁))) ∈ _
-    rwa [i.map_rk, i.map_Lv]
-  have h3 := claim7_4_3 hl hc hA hI hβ hβα (congrArg K.chkEmb hβ₀.symm) hrk'
+  have h3 := claim7_4_3 hl hc hA hI hβ hβα hβ₀' hrk'
+  have hβ₀ : H.chkEmb β₀ = i (β' ∪ b₁) := (K.chkEmb.inj hβ₀').symm
+  have hrk : rk (Lv (i X) (i (β' ∪ b₁))) ∈ H.chkEmb α := by
+    rw [← i.map_Lv, ← i.map_rk]; exact K.chkEmb.mem_iff.1 hrk'
   -- the parameters of the witness in the ultrapower
   have hA₁ : RepD K G (G.j (trA a)) A' := hA.repD hl ht rfl
   have hC₁ : RepD K G (G.j (trC a)) C' := hC.repD hl ht rfl
@@ -390,10 +387,11 @@ Woodin cardinal below `l`.
 
 If they differ, then `Hom_{<l}^{V[J]} = {B : B <_w C}` for a Wadge minimal
 `C ∈ i_K(Hom_{<l}) \ Hom_{<l}^{V[J]}` (`exists_segW_eq_of_towJ_ne`). In `V[J]` there is a
-`φ`-witness for `A` in `L(ℝ, Hom_{<l})`, by the definition of the minimal witness over `V[J]`
-(`GoodD.claim`; the paper refers to Lemma 7.6). The ultrapower has the reals and the ordinals of
-`V[J]`, so that this is a witness for `i_K(A)` in `L(ℝ, {B : B <_w C})` of the ultrapower. As in the
-proof of Claim 3, this is against the hypothesis of Case 2. -/
+`φ`-witness for `A` in `L(ℝ, Hom_{<l})` by Lemma 7.6 (`Case2.exists_witness_inL`): `Hom*` is an
+initial segment of `i_G(Hom_{<l})` for the embedding `i_G` of `V[J]` in that lemma, so its
+ultrapower has a witness in `L(ℝ, i_G(Hom_{<l}))`. The ultrapower of `i_K` has the reals and the
+ordinals of `V[J]`, so that the witness in `V[J]` is one for `i_K(A)` in `L(ℝ, {B : B <_w C})` of
+this ultrapower. As in the proof of Claim 3, this is against the hypothesis of Case 2. -/
 theorem claim7_4_4 (hl : IsLimWoodin l) (h : GoodD φ l a) {δ : V} (hδ : IsWoodin δ) (hδl : δ ∈ l) {hlim : IsLim δ}
     {J : Generic (towerQ δ hlim)} {π : (J.uf (.countable hlim)).Ult → J.Ext}
     (hπ : J.IsCollapse (.countable hlim) π) : towJ J π (HomLt l omega) = HomLt (J.chkEmb l) omega := by
@@ -408,22 +406,22 @@ theorem claim7_4_4 (hl : IsLimWoodin l) (h : GoodD φ l a) {δ : V} (hδ : IsWoo
   change ι (segW C) = _ at hseg
   -- the witness in `V[J]`
   obtain ⟨H', -⟩ := exists_generic (levyCol (J.chkEmb l)) (empty_mem_colP (J.chkEmb l))
-  obtain ⟨β, B, hB⟩ := ((h.ext hl hℙ J).claim hlJ H').1
-  have hi : InL (ι (opair (Rl G.Ult) (segW C))) B := by
-    rw [ι.map_opair, hR, hseg]; exact ⟨β, hB.isOrd, hB.mem_Lv⟩
+  obtain ⟨_, -, -, hA₁, hc₁, -⟩ := (h.ext hl hℙ J).case2 hlJ H'
+  obtain ⟨B, hi, hBR, hφ⟩ := hc₁.exists_witness_inL hlJ hA₁
+  rw [← hR, ← hseg, ← ι.map_opair] at hi
   obtain ⟨B, rfl, hi'⟩ := exists_of_inL ι hO hi
-  have hBR : B ⊆ Rl G.Ult := (subset_iff_of_emb ι hR).1 hB.subset
+  have hBR' : B ⊆ Rl G.Ult := (subset_iff_of_emb ι hR).1 hBR
   -- it is a witness in the ultrapower
   obtain ⟨H, -⟩ := exists_generic (levyCol l) (empty_mem_colP l)
   obtain ⟨A', -, -, hA, hc, -⟩ := h.case2 hl H
-  refine hc.no_witness_ult hl hA G hC' hi' hBR ?_
+  refine hc.no_witness_ult hl hA G hC' hi' hBR' ?_
   have h2 : G.j (trA a) = trA (G.j a) := by
     have hA : UT.{u} fun M (c : Fin 2 → M) => trA (c 1) := ut_trA (.var _)
     exact (up_j_iff (P := fun _ c => c 0 = trA (c 1)) (.eq (.var _) hA) G ![trA a, a]).2 rfl
-  have h3 := hB.witV
-  rw [inter_eq_left_of (trA_subset _), ← (isCollapse_parameter hδ hδl hπ h.left h.right h.real).1] at h3
+  rw [← (isCollapse_parameter hδ hδl hπ h.left h.right h.real).1] at hφ
+  have hAR := trA_subset (G.j a)
   rw [h2]
-  exact (hcSat_iff_of_emb ι hR (trA_subset _) hBR).2 h3
+  exact (hcSat_iff_of_emb ι hR hAR hBR').2 ((witV_iff ((subset_iff_of_emb ι hR).2 hAR) hBR).2 hφ)
 
 end Case2
 

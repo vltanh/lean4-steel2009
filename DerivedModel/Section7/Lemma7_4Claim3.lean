@@ -16,8 +16,12 @@ the generic embeddings `i_G : N[g] → Ult(N[g], G)` of Lemma 7.6 with `γ₀` i
   `α`.
 * `InPart.exists_segW`: if `i_G(Hom_{<l}) ≠ Hom*`, then `Hom* = {A : A <_w C}` for some
   `C ∈ i_G(Hom_{<l})`.
-* `InPart.exists_witness`: then the ultrapower has a `φ`-witness in `L(ℝ, {A : A <_w C})`.
+* `InPart.exists_witness`: if a family `P` of the ultrapower is `Hom*`, then the ultrapower has a
+  `φ`-witness in `L(ℝ, P)`.
+* `exists_inPart`: Lemma 7.6 gives such an ultrapower for every level of `L(ℝ*, Hom*)`.
 * `claim7_4_3`: Claim 3.
+* `Case2.exists_witness_inL`: the model `V` has a `φ`-witness for `A` in `L(ℝ, Hom_{<l})`, by Lemma
+  7.6. This is the first step of the proof of Claim 4.
 -/
 
 @[expose] public section
@@ -50,9 +54,6 @@ def RepD (K : Generic ℍ) (G : TowerUF V) (D : G.Ult) (A : DerivedM H) : Prop :
 /-- The embedding of the derived model in the outer model. -/
 noncomputable def dEmb (K : Generic ℍ) : EndEmb (DerivedM H) K.Ext :=
   K.chkEmb.comp (InL.emb (opair (Rstar H) (Homstar H)))
-
-omit [Countable V] in
-theorem dEmb_apply (A : DerivedM H) : dEmb K A = K.chkEmb (A : H.Ext) := rfl
 
 namespace InPart
 
@@ -305,6 +306,13 @@ theorem exists_witness {P E : G.Ult} (hP : ∀ D, D ∈ P ↔ ∃ A : DerivedM H
 
 end InPart
 
+/-- One formula defines, in all models, that `B` is a `φ`-witness for `A`. -/
+theorem up_witV_Rl (φ : (LP 2).BoundedFormula Empty 0) {n : ℕ} {f₁ f₂ : ∀ A : ZModel.{u}, (Fin n → A) → A} (h₁ : UT f₁)
+    (h₂ : UT f₂) : UP fun M c => WitV φ (Rl M) (f₁ M c) (f₂ M c) :=
+  (D1.witV φ (n := 3) (.var 0) (.var 1) (.var 2)).pos.up.subst (t := ![fun M _ => Rl M, f₁, f₂]) fun i => by
+    fin_cases i
+    exacts [(by prove_up : UT fun M (_ : Fin n → M) => Rl M), h₁, h₂]
+
 /-- **The elementarity of the generic embedding** at the end of the proofs of Claims 3 and 4. Under
 the hypothesis of Case 2 for `A*`, there are no `C ∈ i_G(Hom_{<l})` and `φ`-witness for `i_G(A)` in
 `L(ℝ, {B : B <_w C})` in the ultrapower. -/
@@ -318,10 +326,7 @@ theorem Case2.no_witness_ult (hl : IsLimWoodin l) {A' : DerivedM H} (h : Case2 �
       WitV φ (Rl M) (c 1) b := by
     have h2 : UT.{u} fun M (c : Fin 4 → M) => segW (c 2) := by unfold segW; prove_up
     have h3 : UP.{u} fun M (c : Fin 4 → M) => InL (opair (Rl M) (segW (c 2))) (c 3) := by prove_up
-    have h4 : UP.{u} fun M (c : Fin 4 → M) => WitV φ (Rl M) (c 1) (c 3) :=
-      (D1.witV φ (n := 3) (.var 0) (.var 1) (.var 2)).pos.up.subst (t := ![fun M _ => Rl M, fun _ c => c 1, fun _ c => c 3])
-        fun i => by fin_cases i <;> first | exact .var _ | exact (by prove_up : UT fun M (_ : Fin 4 → M) => Rl M)
-    exact .ex (.and (.mem (.var _) (.var _)) (.ex (.and h3 (.and (by prove_up) h4))))
+    exact .ex (.and (.mem (.var _) (.var _)) (.ex (.and h3 (.and (by prove_up) (up_witV_Rl φ (.var _) (.var _))))))
   obtain ⟨C, hC, b, h2, h3, h4⟩ := (up_j_iff hU G ![HomLt l omega, A]).1
     ⟨C, hC, b, hi, hb, (witV_iff hAR' hb).2 h1⟩
   exact h.no_witness hl hA hC h2 h3 ((witV_iff hAR h3).1 h4)
@@ -343,6 +348,44 @@ theorem Case2.exists_isGam0 (hl : IsLimWoodin l) {A' : DerivedM H} (h : Case2 φ
   obtain ⟨θ, hθ, h3⟩ := hτ.exists_height
   exact ⟨β ∪ θ, hβ.union hθ, ⟨B, Lv_mono (fun z hz => mem_union.2 (.inl hz)) _ h2, hB, h1⟩, τ, hτ, fun A hA =>
     mem_union.2 (.inr ((h3 _).2 ⟨A, hA, rfl⟩))⟩
+
+/-- **The least set outside `Hom*`, for `γ₀`.** Let `γ₀` be in the well-founded part. If
+`i_G(Hom_{<l})` has a set that is not in `Hom*`, then `Hom* = {A : A <_w C}` in the ultrapower for
+some `C ∈ i_G(Hom_{<l})`, because the Wadge ranks of the sets in `Hom*` are below `γ₀`. -/
+theorem IsGam0.exists_segW (hl : IsLimWoodin l) {A' β : DerivedM H} (hβ : IsGam0 φ A' β) (h : InPart l α K g G F e)
+    {γ₀ : V} (hγ₀ : γ₀ ∈ α) (hβγ : dEmb K β = K.chkEmb (H.chkEmb γ₀)) {D : G.Ult} (hD : D ∈ G.j (HomLt l omega))
+    (hD' : ∀ A : DerivedM H, A ∈ homD H → ¬ RepD K G D A) :
+    ∃ C, C ∈ G.j (HomLt l omega) ∧ ∀ D, D ∈ segW C ↔ ∃ A : DerivedM H, A ∈ homD H ∧ RepD K G D A := by
+  obtain ⟨ρ, hρ⟩ := exists_wFam_HomLt hl
+  have hρ' : WFam (G.j (HomLt l omega)) (G.j ρ) := (up_j_iff up_wFam G ![HomLt l omega, ρ]).2 hρ
+  obtain ⟨τ, hτ, hτβ⟩ := hβ.rk
+  obtain ⟨θ, hθ, h1⟩ := hτ.exists_height
+  -- the ordinal `θ` is in the well-founded part
+  obtain ⟨y, hy⟩ := K.exists_eq_chk_of_isOrd ((dEmb K).isOrd_iff.2 hθ)
+  obtain ⟨θ₀, rfl⟩ := H.exists_eq_chk_of_isOrd (K.chkEmb.isOrd_iff.1 (hy ▸ (dEmb K).isOrd_iff.2 hθ))
+  have hθγ : θ₀ ⊆ γ₀ := by
+    have h2 : dEmb K θ ⊆ dEmb K β := (dEmb K).subset_iff.2 fun z hz => by
+      obtain ⟨B, hB, rfl⟩ := (h1 z).1 hz
+      exact hτβ B hB
+    rw [hβγ, ← hy] at h2
+    exact H.chkEmb.subset_iff.1 (K.chkEmb.subset_iff.1 h2)
+  have hθO : IsOrd θ₀ := H.chkEmb.isOrd_iff.1 (K.chkEmb.isOrd_iff.1 (hy ▸ (dEmb K).isOrd_iff.2 hθ))
+  exact h.exists_segW hl hρ' hτ h1 hy.symm (hθO.mem_of_subset_of_mem h.lim.1 hθγ hγ₀) hD hD'
+
+/-- **The ultrapower of Lemma 7.6 for a level of `L(ℝ*, Hom*)`.** For an ordinal `β` of the derived
+model there is an ultrapower as in `InPart` whose well-founded part contains `β` and the rank of the
+level `L_β(ℝ*, Hom*)`. -/
+theorem exists_inPart (hl : IsLimWoodin l) (H : Generic (levyCol l)) {β : DerivedM H} (hβ : IsOrd β) :
+    ∃ (ℍ : ForcingNotion H.Ext) (K : Generic ℍ) (g : K.Ext) (G : TowerUF V) (α γ₀ : V) (F : V → G.Ult)
+      (e : EndEmb (setSub (Vs (F α))) K.Ext), InPart l α K g G F e ∧ γ₀ ∈ α ∧ dEmb K β = K.chkEmb (H.chkEmb γ₀) ∧
+        dEmb K (rk (Lv (opair (Rl (DerivedM H)) (homD H)) β)) ∈ K.chkEmb (H.chkEmb α) := by
+  let i : EndEmb (DerivedM H) H.Ext := InL.emb (opair (Rstar H) (Homstar H))
+  let X : DerivedM H := opair (Rl (DerivedM H)) (homD H)
+  obtain ⟨ℍ, K, g, G, α, γ₀, F, ht, hin, hα, hω, hγ₀, h1, hrk⟩ := exists_towerReals hl H (i X) (i.isOrd_iff.2 hβ)
+  obtain ⟨e, he⟩ := hin.exists_emb ht.mem_iff hα
+  refine ⟨ℍ, K, g, G, α, γ₀, F, e, ⟨ht, hin, hα, hω, he⟩, hγ₀, congrArg K.chkEmb h1.symm, K.chkEmb.mem_iff.2 ?_⟩
+  change i (rk (Lv X β)) ∈ _
+  rwa [i.map_rk, i.map_Lv]
 
 /-- The equality `i_G(A) = A*`. -/
 theorem IsBStar.repD (hl : IsLimWoodin l) {A : V} {A' : DerivedM H} (hA : IsBStar H A A') {R : K.Ext}
@@ -377,25 +420,47 @@ theorem claim7_4_3 (hl : IsLimWoodin l) {A : V} {A' β : DerivedM H} (hc : Case2
     D ∈ G.j (HomLt l omega) ↔ ∃ A : DerivedM H, A ∈ homD H ∧ RepD K G D A := by
   refine ⟨fun hD => ?_, fun ⟨B, hB, hDB⟩ => h.mem_of_repD hl hB hDB⟩
   by_contra hcon
-  obtain ⟨ρ, hρ⟩ := exists_wFam_HomLt hl
-  have hρ' : WFam (G.j (HomLt l omega)) (G.j ρ) := (up_j_iff up_wFam G ![HomLt l omega, ρ]).2 hρ
-  obtain ⟨τ, hτ, hτβ⟩ := hβ.rk
-  obtain ⟨θ, hθ, h1⟩ := hτ.exists_height
-  -- the ordinal `θ` is in the well-founded part
-  obtain ⟨y, hy⟩ := K.exists_eq_chk_of_isOrd ((dEmb K).isOrd_iff.2 hθ)
-  obtain ⟨θ₀, rfl⟩ := H.exists_eq_chk_of_isOrd (K.chkEmb.isOrd_iff.1 (hy ▸ (dEmb K).isOrd_iff.2 hθ))
-  have hθγ : θ₀ ⊆ γ₀ := by
-    have h2 : dEmb K θ ⊆ dEmb K β := (dEmb K).subset_iff.2 fun z hz => by
-      obtain ⟨B, hB, rfl⟩ := (h1 z).1 hz
-      exact hτβ B hB
-    rw [hβγ, ← hy] at h2
-    exact H.chkEmb.subset_iff.1 (K.chkEmb.subset_iff.1 h2)
-  have hθO : IsOrd θ₀ := H.chkEmb.isOrd_iff.1 (K.chkEmb.isOrd_iff.1 (hy ▸ (dEmb K).isOrd_iff.2 hθ))
-  have hθα : θ₀ ∈ α := hθO.mem_of_subset_of_mem h.lim.1 hθγ hγ₀
-  obtain ⟨C, hC, hseg⟩ := h.exists_segW hl hρ' hτ h1 hy.symm hθα hD fun B hB hDB => hcon ⟨B, hB, hDB⟩
+  obtain ⟨C, hC, hseg⟩ := hβ.exists_segW hl h hγ₀ hβγ hD fun B hB hDB => hcon ⟨B, hB, hDB⟩
   obtain ⟨B, hB, hBR, hφ⟩ := hβ.wit
   have hA' : A' ⊆ Rl (DerivedM H) := subset_Rl_of_mem_Homstar hl (hA.mem_Homstar hl)
   obtain ⟨b, hb, hi, h2⟩ := h.exists_witness hl hseg hγ₀ hβγ hα hB hBR hA' hφ (hA.repD hl h.tower rfl)
   exact hc.no_witness_ult hl hA G hC hi hb h2
+
+/-! ### The first step of Claim 4 -/
+
+/-- **The witness in `L(ℝ, Hom_{<l})`.** This is the first sentence of the proof of Claim 4
+(p. 314): "There is a `φ`-witness for `A^{N[K]}` in `L(ℝ, Hom_{<λ})^{N[K]}` by Lemma 7.6". Here the
+model `V` stands for `N[K]`.
+
+Let `i_G` be the embedding of Lemma 7.6 with `γ₀` in the well-founded part. Then `Hom*` is an
+initial segment of `i_G(Hom_{<l})`: it is `i_G(Hom_{<l})`, or it is `{A : A <_w C}` for a Wadge
+minimal `C ∈ i_G(Hom_{<l}) \ Hom*`. In both cases the level `γ₀` of `L(ℝ*, Hom*)` is contained in
+`L(ℝ, i_G(Hom_{<l}))` of the ultrapower, so this model has a `φ`-witness for `i_G(A) = A*`. Since
+`i_G` is elementary, `L(ℝ, Hom_{<l})` has a `φ`-witness for `A`. -/
+theorem Case2.exists_witness_inL (hl : IsLimWoodin l) {A : V} {A' : DerivedM H} (hc : Case2 φ A')
+    (hA : IsBStar H A A') :
+    ∃ B, InL (opair (Rl V) (HomLt l omega)) B ∧ B ⊆ Rl V ∧ HCSat ![A, B] φ ![] := by
+  obtain ⟨β, hβ⟩ := hc.exists_isGam0 hl
+  obtain ⟨ℍ, K, g, G, α, γ₀, F, e, h, hγ₀, hβγ, hα⟩ := exists_inPart hl H hβ.isOrd
+  -- the family `Hom*` belongs to `L(ℝ, i_G(Hom_{<l}))`
+  obtain ⟨P, hP, hP'⟩ : ∃ P : G.Ult, (∀ D, D ∈ P ↔ ∃ A : DerivedM H, A ∈ homD H ∧ RepD K G D A) ∧
+      InL (opair (Rl G.Ult) (G.j (HomLt l omega))) (opair (Rl G.Ult) P) := by
+    by_cases h1 : ∀ D, D ∈ G.j (HomLt l omega) → ∃ A : DerivedM H, A ∈ homD H ∧ RepD K G D A
+    · exact ⟨_, fun D => ⟨h1 D, fun ⟨B, hB, hDB⟩ => h.mem_of_repD hl hB hDB⟩, inL_self _⟩
+    · push Not at h1
+      obtain ⟨D, hD, hD'⟩ := h1
+      obtain ⟨C, hC, hseg⟩ := hβ.exists_segW hl h hγ₀ hβγ hD hD'
+      have h2 : InL (opair (Rl G.Ult) (G.j (HomLt l omega))) (opair C (Rl G.Ult)) :=
+        InL.opair_mem ((inL_right _ _).mem hC) (inL_left _ _)
+      exact ⟨segW C, hseg, InL.opair_mem (inL_left _ _) (InL.trans h2 (inL_segW C))⟩
+  obtain ⟨B, hB, hBR, hφ⟩ := hβ.wit
+  have hA' : A' ⊆ Rl (DerivedM H) := subset_Rl_of_mem_Homstar hl (hA.mem_Homstar hl)
+  obtain ⟨b, hb, hi, h2⟩ := h.exists_witness hl hP hγ₀ hβγ hα hB hBR hA' hφ (hA.repD hl h.tower rfl)
+  have hAR : A ⊆ Rl V := (mem_HomLt.1 (mem_HomLt_of_isBStar hl hA)).1
+  have hAR' : G.j A ⊆ Rl G.Ult := (up_j_iff (P := fun _ c => c 0 ⊆ Rl _) (by prove_up) G ![A]).2 hAR
+  have hU : UP.{u} fun M (c : Fin 2 → M) => ∃ b, InL (opair (Rl M) (c 0)) b ∧ b ⊆ Rl M ∧ WitV φ (Rl M) (c 1) b :=
+    .ex (.and (by prove_up) (.and (by prove_up) (up_witV_Rl φ (.var _) (.var _))))
+  obtain ⟨b, h3, h4, h5⟩ := (up_j_iff hU G ![HomLt l omega, A]).1 ⟨b, hP'.trans hi, hb, (witV_iff hAR' hb).2 h2⟩
+  exact ⟨b, h3, h4, (witV_iff hAR h4).1 h5⟩
 
 end DerivedModel
