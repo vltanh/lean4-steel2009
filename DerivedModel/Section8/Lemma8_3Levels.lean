@@ -237,24 +237,28 @@ section OD
 
 variable {V : Type u} [L.Structure V] [IsZF V] {C P q z : V}
 
-/-- **Ordinal definable sets are defined in a level**, if every set is in `L(C, ℝ)`. The ordinals in
-the level `L_β` are the elements of `β`. -/
-theorem exists_lvDef (hC : C ⊆ Rl V) (hL : ∀ z : V, InL (opair C (Rl V)) z) (h : IsOD q z) :
-    ∃ β α ξ m, LvDef (power (Rl V)) q β α ξ m z ∧ ∀ ζ, IsOrd ζ → ζ ∈ Lv (power (Rl V)) β → ζ ∈ β := by
-  have hP : ∀ z : V, InL (power (Rl V)) z := fun z =>
-    InL.trans (InL.opair_mem ((inL_self _).mem (mem_power.2 hC))
-      ((inL_self _).mem (mem_power.2 (Subset.refl _)))) (hL z)
+/-- **Ordinal definable sets are defined in a level**, if every set is in `L(X)`. The ordinals in the
+level `L_β` are the elements of `β`. -/
+theorem exists_lvDef_of_inL {X : V} (hX : ∀ z : V, InL X z) (h : IsOD q z) :
+    ∃ β α ξ m, IsLim β ∧ LvDef X q β α ξ m z ∧ ∀ ζ, IsOrd ζ → ζ ∈ Lv X β → ζ ∈ β := by
   obtain ⟨α, ξ, m, hα, hξ, hm, hz⟩ := h.exists_odc
-  obtain ⟨β, hβ, h1, h2, h3⟩ :=
-    InL.exists_stage (X := power (Rl V)) odcFormula.{u} ![z, q, α, ξ, m] fun _ => hP _
-  have h4 : ∀ {α : V}, IsOrd α → α ∈ Lv (power (Rl V)) β → α ∈ β := fun hα h => by
+  obtain ⟨β, hβ, h1, h2, h3⟩ := InL.exists_stage (X := X) odcFormula.{u} ![z, q, α, ξ, m] fun _ => hX _
+  have h4 : ∀ {α : V}, IsOrd α → α ∈ Lv X β → α ∈ β := fun hα h => by
     rw [h1] at h
     have := (mem_Vs hβ.1).1 ((mem_sep).1 h).1
     rwa [rk_ord hα] at this
-  refine ⟨β, α, ξ, m, ⟨hβ.1, h4 hα (h2 2), h4 hξ (h2 3), hm, h2 1, h2 0, fun y hy => ?_⟩, fun _ => h4⟩
+  refine ⟨β, α, ξ, m, hβ, ⟨hβ.1, h4 hα (h2 2), h4 hξ (h2 3), hm, h2 1, h2 0, fun y hy => ?_⟩, fun _ => h4⟩
   rw [h3 ![y, q, α, ξ, m] fun i => by
     fin_cases i <;> [exact hy; exact h2 1; exact h2 2; exact h2 3; exact h2 4] ]
-  rw [rC_of_forall hP, realize_odcFormula, ← hz]
+  rw [rC_of_forall hX, realize_odcFormula, ← hz]
+
+/-- The form of `exists_lvDef_of_inL` for the hierarchy over the family of all sets of reals. -/
+theorem exists_lvDef (hC : C ⊆ Rl V) (hL : ∀ z : V, InL (opair C (Rl V)) z) (h : IsOD q z) :
+    ∃ β α ξ m, LvDef (power (Rl V)) q β α ξ m z ∧ ∀ ζ, IsOrd ζ → ζ ∈ Lv (power (Rl V)) β → ζ ∈ β :=
+  let ⟨β, α, ξ, m, _, h⟩ := exists_lvDef_of_inL (X := power (Rl V)) (fun z =>
+    InL.trans (InL.opair_mem ((inL_self _).mem (mem_power.2 hC))
+      ((inL_self _).mem (mem_power.2 (Subset.refl _)))) (hL z)) h
+  ⟨β, α, ξ, m, h⟩
 
 /-- A set that is defined from `q` in a level of the hierarchy over a closed family is ordinal
 definable from `q`, under `AD` and dependent choice for the reals. -/

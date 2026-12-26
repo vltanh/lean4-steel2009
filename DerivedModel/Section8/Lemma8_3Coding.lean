@@ -258,12 +258,12 @@ theorem exists_wit {χ : L.BoundedFormula Empty (n + 2)} (hN : IsTrans N) (hNR :
     (hf.real_tr χ hc).2 (hfc ▸ h)⟩
 
 /-- If every set is in `L(C, ℝ)`, then a formula that is true in all transitive sets with a certain
-element is true in a transitive set that is an image of the reals. The parameters are reals and sets
-of reals. -/
-theorem exists_small {C : V} (hC : C ⊆ Rl V) (hL : ∀ z : V, InL (opair C (Rl V)) z)
-    {m : ℕ} {χ : L.BoundedFormula Empty m} {c : Fin m → V} (hc : ∀ i, c i ⊆ Vs omega ∪ Rl V)
-    (h : ∃ t, ∀ N, IsTrans N → (∀ i, c i ∈ N) → t ∈ N → RIn N χ c) :
-    ∃ N, IsTrans N ∧ IsImR N ∧ Rl V ⊆ N ∧ (∀ i, c i ∈ N) ∧ RIn N χ c := by
+element is true in a transitive set that is an image of the reals. The parameters are subsets of a
+transitive image `T` of the reals that contains the reals. -/
+theorem exists_small_over {C T : V} (hC : C ⊆ Rl V) (hL : ∀ z : V, InL (opair C (Rl V)) z)
+    (hT : IsTrans T) (hTI : IsImR T) {m : ℕ} {χ : L.BoundedFormula Empty m} {c : Fin m → V}
+    (hc : ∀ i, c i ⊆ T) (h : ∃ t, ∀ N, IsTrans N → (∀ i, c i ∈ N) → t ∈ N → RIn N χ c) :
+    ∃ N, IsTrans N ∧ IsImR N ∧ T ⊆ N ∧ (∀ i, c i ∈ N) ∧ RIn N χ c := by
   obtain ⟨t, ht⟩ := h
   -- the parameters form an image of the reals
   obtain ⟨P, hP, hcP⟩ : ∃ P : V, IsImR P ∧ ∀ i, c i ∈ P := by
@@ -274,33 +274,40 @@ theorem exists_small {C : V} (hC : C ⊆ Rl V) (hL : ∀ z : V, InL (opair C (Rl
       obtain ⟨P, hP, h1⟩ := ih (χ := ⊥) (c := Fin.init c)
       exact ⟨P ∪ upair (c (Fin.last m)) (c (Fin.last m)), hP.union (isImR_singleton _),
         Fin.lastCases (mem_union.2 (.inr (by simp))) fun i => mem_union.2 (.inl (h1 i))⟩
-  obtain ⟨l, hl, htl, -⟩ := exists_add_omega (isOrd_rk (upair (opair t P) (upair (Rl V) (Vs omega))))
+  obtain ⟨l, hl, htl, -⟩ := exists_add_omega (isOrd_rk (upair (opair t P) (upair T T)))
   replace htl := (mem_Vs hl.1).2 htl
   have hN := isTrans_Vs hl.1
   have h1 := hN _ htl (opair t P) (by simp)
-  have h2 := hN _ htl (upair (Rl V) (Vs omega)) (by simp)
+  have h2 := hN _ htl (upair T T) (by simp)
   have h3 := hN _ h1 (upair t P) (by simp [opair])
   have htN := hN _ h3 t (by simp)
   have hPN := hN _ (hN _ h3 P (by simp))
-  have hR := hN _ (hN _ h2 (Rl V) (by simp))
-  have hω := hN _ (hN _ h2 (Vs omega) (by simp))
+  have hTN := hN _ (hN _ h2 T (by simp))
   obtain ⟨M, hM, hMN, hMR, hS⟩ :=
-    exists_hull_of_isImR (A := C) (N := Vs l) ((isImR_Vs_omega.union isImR_Rl).union hP)
-      (fun z => isODR_of_inL hC (hL z)) fun z hz => (mem_union.1 hz).elim
-        (fun h => (mem_union.1 h).elim (hω z) (hR z)) (hPN z)
+    exists_hull_of_isImR (A := C) (N := Vs l) (hTI.union hP) (fun z => isODR_of_inL hC (hL z)) fun z hz =>
+      (mem_union.1 hz).elim (hTN z) (hPN z)
   have hTV : TV M (Vs l) := .of_sat hMN hMR.nonempty hS
-  have hT : IsTrans (Vs (omega : V) ∪ Rl V) := fun y hy z hz => mem_union.2 (.inl (by
-    rcases mem_union.1 hy with hy | hy
-    · exact isTrans_Vs isOrd_omega y hy z hz
-    · exact Rl_subset_Vs_omega hy z hz))
-  have hTM : Vs (omega : V) ∪ Rl V ⊆ M := fun z hz => hM z (mem_union.2 (.inl hz))
+  have hTM : T ⊆ M := fun z hz => hM z (mem_union.2 (.inl hz))
   have hcol : ∀ i, col M (c i) = c i := fun i => col_eq_self hT hTM (hc i)
   have hcM : ∀ i, c i ∈ M := fun i => hM _ (mem_union.2 (.inr (hcP i)))
   refine ⟨clp M, isTrans_clp M, hMR.image (F := col M) (fun z hz => mem_clp.2 ⟨z, hz, rfl⟩)
-    fun y hy => let ⟨z, hz, h⟩ := mem_clp.1 hy; ⟨z, hz, h.symm⟩, fun y hy => mem_clp.2 ⟨y, hTM y (mem_union.2 (.inr hy)),
-      (col_eq_self hT hTM (hT _ (mem_union.2 (.inr hy)))).symm⟩, fun i => mem_clp.2 ⟨_, hcM i, (hcol i).symm⟩, ?_⟩
+    fun y hy => let ⟨z, hz, h⟩ := mem_clp.1 hy; ⟨z, hz, h.symm⟩, fun y hy => mem_clp.2 ⟨y, hTM y hy,
+      (col_eq_self hT hTM (hT _ hy)).symm⟩, fun i => mem_clp.2 ⟨_, hcM i, (hcol i).symm⟩, ?_⟩
   have h4 := (hTV.rIn hN χ hcM).2 (ht _ hN (fun i => hPN _ (hcP i)) htN)
   rwa [show (fun i => col M (c i)) = c from funext hcol] at h4
+
+theorem isTrans_HF_union_Rl : IsTrans (Vs (omega : V) ∪ Rl V) := fun y hy z hz => mem_union.2 (.inl (by
+  rcases mem_union.1 hy with hy | hy
+  · exact isTrans_Vs isOrd_omega y hy z hz
+  · exact Rl_subset_Vs_omega hy z hz))
+
+/-- The form of `exists_small_over` for parameters that are reals and sets of reals. -/
+theorem exists_small {C : V} (hC : C ⊆ Rl V) (hL : ∀ z : V, InL (opair C (Rl V)) z)
+    {m : ℕ} {χ : L.BoundedFormula Empty m} {c : Fin m → V} (hc : ∀ i, c i ⊆ Vs omega ∪ Rl V)
+    (h : ∃ t, ∀ N, IsTrans N → (∀ i, c i ∈ N) → t ∈ N → RIn N χ c) :
+    ∃ N, IsTrans N ∧ IsImR N ∧ Rl V ⊆ N ∧ (∀ i, c i ∈ N) ∧ RIn N χ c :=
+  let ⟨N, h1, h2, h3, h4⟩ := exists_small_over hC hL isTrans_HF_union_Rl (isImR_Vs_omega.union isImR_Rl) hc h
+  ⟨N, h1, h2, fun y hy => h3 y (mem_union.2 (.inr hy)), h4⟩
 
 end Witness
 

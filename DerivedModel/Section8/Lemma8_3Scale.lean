@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Section8.Lemma8_3OmegaLevel
 public import DerivedModel.Section8.Lemma8_3Trees
 public import DerivedModel.Section8.Lemma8_3Wadge
 
@@ -223,19 +224,6 @@ theorem IsLeaf.leaf_eq (h : IsLeaf φ R A X Y β α ξ m T) : leaf φ R A X Y β
 end Tree
 
 /-! ### Small witnesses -/
-
-theorem append_snoc_right {α : Type u} {k j : ℕ} (c : Fin k → α) (w : Fin j → α) (y : α) :
-    Fin.append c (Fin.snoc w y : Fin (j + 1) → α) = (Fin.snoc (Fin.append c w) y : Fin (k + j + 1) → α) := by
-  funext i
-  refine Fin.lastCases ?_ (fun i => ?_) i
-  · change Fin.append c (Fin.snoc w y : Fin (j + 1) → α) (Fin.natAdd k (Fin.last j)) =
-      (Fin.snoc (Fin.append c w) y : Fin (k + j + 1) → α) (Fin.last (k + j))
-    rw [Fin.append_right, Fin.snoc_last, Fin.snoc_last]
-  · rw [Fin.snoc_castSucc (n := k + j)]
-    refine Fin.addCases (fun i => ?_) (fun i => ?_) i
-    · rw [Fin.append_left]; exact Fin.append_left c (Fin.snoc w y : Fin (j + 1) → α) i
-    · rw [Fin.append_right, show (Fin.natAdd k i).castSucc = Fin.natAdd k i.castSucc from rfl, Fin.append_right,
-        Fin.snoc_castSucc]
 
 /-- A block of existential quantifiers over a formula. -/
 theorem exists_formula_exs {k : ℕ} : ∀ {j : ℕ} (χ : L.BoundedFormula Empty (k + j)),
