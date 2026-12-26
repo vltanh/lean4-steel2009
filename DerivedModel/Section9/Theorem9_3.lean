@@ -68,42 +68,26 @@ theorem corollary9_5 (hl : IsLimWoodin l) (G : Generic (levyCol l)) :
   scs_iff_sigma21 (mem_homstarM hl G) (theorem7_1 hl G).1.ad (theorem7_1 hl G).1.dc (inL_homstarM hl G)
 
 /-- **The main part of the proof of Theorem 9.3.** Let `l` be a limit of Woodin cardinals and of
-`<l`-strong cardinals, and let `A ∈ Hom*`. Every `Σ²₁(A)` set `U` of reals of the derived model is
-in `Hom*`.
+`<l`-strong cardinals, and let `A ∈ Hom*`. Every `Σ²₁(A)` set `U` of reals of the derived model that
+is Suslin in the derived model is in `Hom*`.
 
-The proof is the one of the paper. The set `U` is the projection of a tree `T` in the derived model,
-by Lemma 8.2. The tree is in `V[G ↾ α]` for some `α < l` for which `V[G ↾ α]` has an `l`-absolutely
-complemented tree for `A`, and `V[G ↾ α]` is taken as the ground model. By `mem_Homstar_of_sigTree`
-the tree `T` is `l`-absolutely complemented in `V[G ↾ α][g]`, for a filter `g` on `Col(ω, 2^(2^κ))`
-in the derived model, where `κ` is `<l`-strong.
+The set `U` is the projection of a tree `T` in the derived model. The tree is in `V[G ↾ α]` for some
+`α < l` for which `V[G ↾ α]` has an `l`-absolutely complemented tree for `A`, and `V[G ↾ α]` is taken
+as the ground model. By `mem_Homstar_of_sigTree` the tree `T` is `l`-absolutely complemented in
+`V[G ↾ α][g]`, for a filter `g` on `Col(ω, 2^(2^κ))` in the derived model, where `κ` is `<l`-strong.
 
-The paper proves the case `A = ∅`, and it says that the general case is a relativization in which
-`V` is replaced by an intermediate extension that has a tree for `A`. For this it needs two facts
-that it does not state:
-* `<l`-strong cardinals of `V` above `α` are `<l`-strong in `V[G ↾ α]` (`IsLtStrong.ext`).
-* The set `U` has a tree that is definable from parameters in `V[G ↾ α]`. Lemma 8.2 gives this for
-  `A = ∅`, and for general `A ∈ Hom*` it is false.
-
-Departure from the paper: Lemma 8.2 is used in the form `lemma8_2_relative`, for a homogeneity
-system `ν` with `A = S_ν` in the derived model, which exists by Theorem 8.5. The tree need not be
-ordinal definable: every tree on an ordinal in the derived model belongs to some `V[G ↾ α]`
-(`exists_tree_stage`). -/
-theorem mem_Homstar_of_isSigma21 (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ)
-    (G : Generic (levyCol l)) {A U : DerivedM G} (hA : (A : G.Ext) ∈ Homstar G) (hU : IsSigma21 A U) :
-    (U : G.Ext) ∈ Homstar G := by
+The paper proves the case `A = ∅`, in which the tree is in `V` because it is ordinal definable in
+the derived model. It says that the general case is a relativization in which `V` is replaced by an
+intermediate extension that has a tree for `A`. Every tree on an ordinal in the derived model
+belongs to some `V[G ↾ α]` (`exists_tree_stage`), so no definability of `T` is needed. The paper does
+not state that the `<l`-strong cardinals of `V` above `α` are `<l`-strong in `V[G ↾ α]`
+(`IsLtStrong.ext`). -/
+theorem mem_Homstar_of_suslin (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ)
+    (G : Generic (levyCol l)) {A U : DerivedM G} (hA : (A : G.Ext) ∈ Homstar G) (hU : IsSigma21 A U)
+    (hUs : IsSuslin U) : (U : G.Ext) ∈ Homstar G := by
   let i := InL.emb (opair (Rstar G) (Homstar G))
-  obtain ⟨hD, h71⟩ := theorem7_1 hl G
-  have hAs : SCS A := by
-    obtain ⟨A', h1, -, h2⟩ := (h71 _).1 hA
-    obtain rfl : A' = A := Subtype.ext h1
-    exact h2
-  -- a tree for `U`, on an ordinal
-  obtain ⟨θ, hθ⟩ := exists_isTheta (V := DerivedM G)
-  obtain ⟨κ, TA, hκ, ⟨ν, hν⟩, hAν⟩ := (theorem8_5 hD.ad hD.dc hθ hAs.subset).2 hAs
-  have hAν' : A = homS omega ν := hAν.trans hν.proj_eq
   obtain ⟨φ, hφ⟩ := id hU
-  obtain ⟨γ, T, hγ, hT, hUT, -⟩ :=
-    (lemma8_2_relative hD (scsReflection_derivedM hl G) hθ hκ hν.sys).1 U (hAν' ▸ hU)
+  obtain ⟨T, γ, hγ, hT, hUT⟩ := hUs
   obtain ⟨γ', h1⟩ := G.exists_eq_chk_of_isOrd (i.isOrd_iff.2 hγ)
   obtain ⟨α₁, hα₁, h2⟩ := exists_tree_stage hl.1 T.property (h1 ▸ i.isTreeOn hT)
   obtain ⟨K₁, hK₁⟩ := exists_isRestr G (hl.1.1.mem hα₁) (hl.1.1.1 _ hα₁)
@@ -131,6 +115,42 @@ theorem mem_Homstar_of_isSigma21 (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l →
   rw [hUT']
   refine mem_Homstar_of_sigTree hl hs hα hK hS hT₃ (sigTree_of_derivedM hl hα hK hS ?_ hφ hT₃ hUT')
   rw [hK₂.emb_step hK h₂, hK₂.emb_step hK h₂]; exact hAS
+
+/-- The case `A = ∅` of the main part of the proof of Theorem 9.3: every `Σ²₁` set of reals of the
+derived model is in `Hom*`. By Lemma 8.2 the set has a `Σ²₁` scale in the derived model, and the
+tree of the scale projects to it. -/
+theorem mem_Homstar_of_isSigma21_empty (hl : IsLimWoodin l)
+    (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ) (G : Generic (levyCol l)) {U : DerivedM G}
+    (hU : IsSigma21 ∅ U) : (U : G.Ext) ∈ Homstar G := by
+  obtain ⟨hD, h71⟩ := theorem7_1 hl G
+  obtain ⟨ψ, hψ, -, -⟩ := (derivedM_scaleProperty hl G).1 U hU
+  have h0 : SCS (∅ : DerivedM G) := isOpenR_empty.scs
+  exact mem_Homstar_of_suslin hl hs G ((h71 _).2 ⟨∅, rfl, h0.subset, h0⟩) hU
+    ((scaleOn_scC hψ).isSuslin hD.dc.ccRl)
+
+/-- Let `A ∈ Hom*`. Every `Σ²₁(A)` set of reals of the derived model is in `Hom*`, if `l` is a limit
+of Woodin cardinals and of `<l`-strong cardinals.
+
+Departure from the paper for `A ≠ ∅`: the paper takes the tree for the set from Lemma 8.2 for `A`,
+and this lemma is false for general `A ∈ Hom*` (`not_scaleProperty_countable`). The proof needs only
+that the set is Suslin in the derived model. This is true: it follows from `lemma8_2_relative`, for a
+homogeneity system `ν` with `A = S_ν` in the derived model, which exists by Theorem 8.5. -/
+theorem mem_Homstar_of_isSigma21 (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ)
+    (G : Generic (levyCol l)) {A U : DerivedM G} (hA : (A : G.Ext) ∈ Homstar G) (hU : IsSigma21 A U) :
+    (U : G.Ext) ∈ Homstar G := by
+  rcases eq_or_ne A ∅ with rfl | -
+  · exact mem_Homstar_of_isSigma21_empty hl hs G hU
+  obtain ⟨hD, h71⟩ := theorem7_1 hl G
+  have hAs : SCS A := by
+    obtain ⟨A', h1, -, h2⟩ := (h71 _).1 hA
+    obtain rfl : A' = A := Subtype.ext h1
+    exact h2
+  obtain ⟨θ, hθ⟩ := exists_isTheta (V := DerivedM G)
+  obtain ⟨κ, TA, hκ, ⟨ν, hν⟩, hAν⟩ := (theorem8_5 hD.ad hD.dc hθ hAs.subset).2 hAs
+  have hAν' : A = homS omega ν := hAν.trans hν.proj_eq
+  obtain ⟨γ, T, hγ, hT, hUT, -⟩ :=
+    (lemma8_2_relative hD (scsReflection_derivedM hl G) hθ hκ hν.sys).1 U (hAν' ▸ hU)
+  exact mem_Homstar_of_suslin hl hs G hA hU ⟨T, γ, hγ, hT, hUT⟩
 
 /-- **Theorem 9.3** (`thm:9.3`) (Woodin). Let `l` be a limit of Woodin cardinals and of `<l`-strong
 cardinals. In a derived model `L(ℝ*, Hom*)` at `l` every set of reals is in `Hom*`, so `L(ℝ*, Hom*)`
