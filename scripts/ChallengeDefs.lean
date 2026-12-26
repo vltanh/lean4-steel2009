@@ -14,6 +14,7 @@ import all DerivedModel.Basic.SharpEnv
 import all DerivedModel.Basic.SharpExistence
 import all DerivedModel.Basic.SharpExistenceClub
 import all DerivedModel.Basic.SharpExistenceLevels
+import all DerivedModel.Basic.SharpExistenceNormal
 import all DerivedModel.Basic.SharpExistenceRemarkable
 import all DerivedModel.Basic.SharpExistenceSmall
 import all DerivedModel.Basic.SharpFormula
