@@ -16,9 +16,15 @@ public import DerivedModel.Section8.Theorem8_1Setting
 * `scsReflection_of_submodels`: the reflection hypothesis of Lemma 8.2 holds if every set `D` of reals belongs to a
   submodel as above, unless all sets of reals are Suslin.
 
+The argument is not the one of Steel and Trang, who refer to unpublished notes for the case of a largest Suslin
+cardinal. It is that of the reflection theorem of the library, with the comparison of Wilson's thesis, in which types
+over a tree take the place of the envelope.
+
 ## References
 
-* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*.
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Theorem 1.
+* T. M. Wilson, *Contributions to descriptive inner model theory*, PhD thesis, University of California,
+  Berkeley, 2012, Theorems 3.6.5 and 3.7.1.
 -/
 
 @[expose] public section

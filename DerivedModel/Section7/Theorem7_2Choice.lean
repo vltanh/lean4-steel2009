@@ -61,7 +61,8 @@ theorem leSt_unique (hX : X ⊆ Rl V) (hX' : X' ⊆ Rl V) (h : IsNm X φ δ) (h'
   rw [← h2, he, h2]
 
 /-- **The lengths of the norms whose relation is Wadge reducible to a set of reals are bounded below
-`Θ`.** -/
+`Θ`.** Wadge reducibility `WLe A E` allows the complement: `A` is a continuous preimage of `E` or of the
+complement of `E`. -/
 theorem exists_normBound (hE : E ⊆ Rl V) (hθ : IsTheta θ) :
     ∃ β, β ∈ θ ∧ ∀ X φ δ, X ⊆ Rl V → IsNm X φ δ → WLe (leSt X φ) E → δ ⊆ β := by
   obtain ⟨B, hB⟩ : ∃ B, B = sep θ fun γ => ∃ X φ δ, X ⊆ Rl V ∧ IsNm X φ δ ∧ WLe (leSt X φ) E ∧ γ ∈ δ :=

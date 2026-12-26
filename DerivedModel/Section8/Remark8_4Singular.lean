@@ -14,12 +14,13 @@ from the reals to `Θ` is unbounded, then a hull that contains the reals and the
 unboundedly many Wadge ranks, and the collapse of it does not have the form that is needed.
 
 The proof in the literature represents the model as a derived model: from the measures on the countable subsets
-of `P(κ)`, for the Suslin cardinals `κ`, one gets a generic extension in which `V` is embedded in the derived model
-at a limit of Woodin cardinals of a model of ZFC, and the statement is reflected with the stationary tower.
+of `P(κ)`, for the Suslin cardinals `κ`, one gets a model `N` of ZFC in a generic extension, such that `V` is the
+derived model of `N` at a limit of Woodin cardinals, and the statement is reflected with the stationary tower.
 
 ## References
 
-* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Sections 3 and 4.
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, the proof of Theorem 1 if all sets of reals are Suslin
+  and `Θ` is singular: Lemmas 15 to 26 for `Θ` of cofinality `ω`, Lemmas 27 to 32 for uncountable cofinality.
 -/
 
 @[expose] public section

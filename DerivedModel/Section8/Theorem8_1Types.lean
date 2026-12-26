@@ -27,7 +27,8 @@ model of AD is determined in every larger model of dependent choice with the sam
 ## References
 
 * T. M. Wilson, *Contributions to descriptive inner model theory*, PhD thesis, University of California,
-  Berkeley, 2012, Sections 3.2, 3.6 and 3.7.
+  Berkeley, 2012, Sections 3.2, 3.6 and 3.7. Theorem 3.6.5 gives semiscales with norms in the envelope, and
+  Theorem 3.7.1 is the comparison of two models. Types over a tree take the place of the envelope here.
 -/
 
 @[expose] public section

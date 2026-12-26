@@ -17,10 +17,16 @@ needed outside `W`.
   (`SetModel.WoodinModel`) that contains the trees has a symmetric extension whose reals are the reals of `W`, and
   this contradicts `not_symCt_symR`.
 
+The argument is not the one of Steel and Trang, who refer to unpublished notes for the case of a largest Suslin
+cardinal. It is that of the reflection theorem of the library, with the comparison of Wilson's thesis, in which types
+over a tree take the place of the envelope.
+
 ## References
 
 * J. R. Steel, *The derived model theorem*, Sections 6 and 7.
-* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*.
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Theorem 1.
+* T. M. Wilson, *Contributions to descriptive inner model theory*, PhD thesis, University of California,
+  Berkeley, 2012, Theorems 3.6.5 and 3.7.1.
 -/
 
 @[expose] public section

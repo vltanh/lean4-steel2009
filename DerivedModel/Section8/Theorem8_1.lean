@@ -16,9 +16,15 @@ fact holds in a submodel `L(C, ℝ)` that satisfies AD and DC and in which some 
 theorem for models with such a tree (`exists_scs`) applies. The proof does not use that models of `AD⁺` are derived
 models.
 
+The argument is not the one of Steel and Trang, who refer to unpublished notes for the case of a largest Suslin
+cardinal. It goes through the reflection theorem of the library and the comparison of models in the thesis of
+Wilson, with types over a tree in place of the envelope.
+
 ## References
 
-* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*.
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Theorem 1.
+* T. M. Wilson, *Contributions to descriptive inner model theory*, PhD thesis, University of California,
+  Berkeley, 2012, Theorems 3.6.5 and 3.7.1.
 -/
 
 @[expose] public section
@@ -50,7 +56,11 @@ theorem exists_goodTree_submodel (h : ADPlus W) {E D : W} (hE : E ⊆ Rl W) (hn 
     S.exists_isGT hAD, hD'⟩
 
 /-- **`AD⁺` implies the reflection hypothesis of Lemma 8.2** (Woodin): every `Σ²₁` fact about a Suslin and
-co-Suslin set has a Suslin and co-Suslin witness. -/
+co-Suslin set has a Suslin and co-Suslin witness.
+
+The argument is not the one of J. Steel and N. Trang, who refer to unpublished notes for a largest Suslin cardinal.
+It goes through the reflection theorem of the library and the comparison of T. M. Wilson's thesis (Theorems 3.6.5 and
+3.7.1), with types over a tree in place of the envelope. -/
 theorem scsReflection_of_adPlus (h : ADPlus W) : SCSReflection W :=
   scsReflection_of_submodels h.ad fun _ hE hn _ hD => exists_goodTree_submodel h hE hn hD
 

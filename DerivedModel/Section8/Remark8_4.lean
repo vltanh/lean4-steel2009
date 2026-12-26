@@ -14,11 +14,12 @@ consequence for ordinal definability.
 
 * `rfl8_of_forall_bounded`, `rfl8_of_forall_isSuslin`: the reflection theorem for a model of `V = L(P(ℝ))` in which
   every function from the reals to `Θ` is bounded, and for a model in which all sets of reals are Suslin.
-* `remark8_4`, `remark8_4_od`: the statements of the paper.
+* `remark8_4`, `remark8_4_od`: the statements of the paper. If all sets of reals are Suslin and `Θ` is singular, they
+  rest on `rfl8_of_singular`, which is stated with `sorry`.
 
 ## References
 
-* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*.
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Theorem 1 and Lemmas 12 and 13.
 -/
 
 @[expose] public section
@@ -78,13 +79,20 @@ theorem rfl8_of_forall_isSuslin (hW : ADPlus W) (hS : ∀ E, E ⊆ Rl W → IsSu
 /-- **Remark 8.4** (`rem:8.4`) (Woodin). Under `AD⁺`, let `A` be a set of reals and let `φ(v₀, v₁)` be a `Σ₁`
 formula that holds at `A` and `P(ℝ)` in `L(P(ℝ))`. Then it holds at `A` and `P_β(ℝ)`, the set of the sets
 of reals of Wadge rank less than `β`, in `L_α(P_β(ℝ))` for some `α, β < Θ`. The set `P_β(ℝ)` is given
-as a set `P` of sets of reals that is closed under Wadge reducibility and is not all of `P(ℝ)`.
+as a set `P` of sets of reals that is closed under Wadge reducibility and is not all of `P(ℝ)`. By
+`exists_wr_of_wadgeClosed` these are exactly the sets `P_β(ℝ)` with `β < Θ`.
 
 If some set of reals is not Suslin, then every function from the reals to `Θ` is bounded
 (`ADPlus.bounded_of_not_isSuslin`), and the statement is reflected by the collapse of a hull of a level of
 `L(P(ℝ))` (`sigma1_reflection_of_bounded`). If all sets of reals are Suslin, then `L(P(ℝ))` satisfies `AD⁺`, and
-the same argument applies in it unless `Θ` is singular for functions on the reals. That case is
-`rfl8_of_singular`. The source is J. Steel and N. Trang, *AD⁺, derived models, and Σ₁-reflection*. -/
+the same argument applies in it unless some function from the reals to `Θ` is unbounded, that is, unless `Θ` is
+singular. The proof in this last case, all sets of reals Suslin and `Θ` singular, rests on `rfl8_of_singular`, which
+is stated with `sorry`.
+
+The source is J. Steel and N. Trang, *AD⁺, derived models, and Σ₁-reflection*. Their Lemma 12 has a real as the
+parameter, where the statement here has a set `A` of reals and `P(ℝ)`, and it asserts only that there is a
+transitive model. If `A` is not Suslin, the statement is not contained in their Theorem 1, which is about
+parameters in the model of the Suslin and co-Suslin sets. It follows from the proofs of their Lemmas 12 and 13. -/
 theorem remark8_4 (hW : ADPlus W) {θ A : W} (hθ : IsTheta θ) (hA : A ⊆ Rl W)
     {φ : L.BoundedFormula Empty 2} (hφ : IsSigma1 φ)
     (h : ∃ a p : classSub (InL (power (Rl W))), (a : W) = A ∧ (p : W) = power (Rl W) ∧
@@ -108,7 +116,10 @@ The paper does not mention the condition `V = L(P(ℝ))`: Remark 8.4 is about th
 
 A definition of `A` from ordinals in a level of `L(P(ℝ))` is a `Σ₁` statement about `A` and `P(ℝ)`. By Remark 8.4,
 `A` is defined from ordinals in some `L_α(P_β(ℝ))`. This level belongs to `L(B, ℝ)` for some set `B` of reals, and
-`P_β(ℝ)` is ordinal definable there (`exists_odIn_of_lvDef`). -/
+`P_β(ℝ)` is ordinal definable there (`exists_odIn_of_lvDef`).
+
+If all sets of reals are Suslin and `Θ` is singular, Remark 8.4 rests on `rfl8_of_singular`, which is stated with
+`sorry`, and so does this consequence. -/
 theorem remark8_4_od (hW : ADPlus W) (hL : ∀ x : W, InL (power (Rl W)) x) {A : W}
     (hA : A ⊆ Rl W) : IsOD ∅ A ↔ ∃ B, B ⊆ Rl W ∧ ODIn B ∅ A := by
   refine ⟨fun h => ?_, fun ⟨B, hB, h⟩ => h.isOD hW.ad hW.dc hB⟩

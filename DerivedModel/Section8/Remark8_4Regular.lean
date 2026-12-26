@@ -17,8 +17,8 @@ Let `W` be a model of `AD⁺` with a set `E` of reals that is not Suslin.
   the ultrapower of the tree by the cone measure.
 * `ADPlus.exists_isODR`: there is a set `g` such that every set of reals of `W` is definable from `g`, a real and
   ordinals. A set `B` of reals belongs to an inner model `L(F, ℝ)` with such a tree. The norm relation of the
-  projection of the tree is Suslin, so it is Wadge reducible to `E`, and `κ` is bounded below `Θ` independently
-  of `B`. So the tree is the value at a real of a fixed map `g` of the reals onto a power set.
+  projection of the tree is Suslin, so it is Wadge reducible to `E` or to its complement, and `κ` is bounded below
+  `Θ` independently of `B`. So the tree is the value at a real of a fixed map `g` of the reals onto a power set.
 * `ADPlus.bounded_of_not_isSuslin`: every function from the reals to `Θ` is bounded.
 
 ## References
