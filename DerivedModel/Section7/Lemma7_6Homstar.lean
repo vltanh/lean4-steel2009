@@ -14,9 +14,12 @@ the tower `ℚ_{<l}` that is generic at cofinally many Woodin cardinals below `l
 
 * `TowerReals`: the hypotheses on `G`. `TowerReals.exists_common`: finitely many reals of `Ult(V, G)` belong to
   `V[G ∩ ℚ_{<δ}]` for some `δ < l`.
-* `TowerReals.setOf_stage`: if `A = p[T]` in `V[G ∩ ℚ_{<γ}]`, then `σ(A) = p[T] ∩ ℝ*`.
+* `TowerReals.setOf_stage_of_subset`, `TowerReals.setOf_stage`: if `A = p[T]` in `V[G ∩ ℚ_{<γ}]`, then
+  `σ(A) = p[T] ∩ ℝ*`.
 * `TowerReals.exists_stage_gRestr`: every `H ↾ α`, `α < l`, belongs to some `V[G ∩ ℚ_{<δ}]`, `δ < l`.
   `TowerReals.exists_gRestr_stage`: every `G ∩ ℚ_{<δ}` belongs to some `V[H ↾ α]`, `α < l`.
+* `TowerReals.exists_stage_tree`, `TowerReals.exists_restr_tree`: for `l ≤ l'`, the `l'`-absolutely
+  complemented trees of the models `V[G ∩ ℚ_{<δ}]`, `δ < l`, are those of the models `V[H ↾ α]`, `α < l`.
 * `TowerReals.exists_stage_homstar`, `TowerReals.exists_homstar_stage`: the sets in `Hom*` are the sets
   `p[T] ∩ ℝ*` for the `l`-absolutely complemented trees `T` of the models `V[G ∩ ℚ_{<δ}]`.
 * `TowerReals.homstar_subset`: `Hom* ⊆ i_G(Hom_{<l})`. `TowerReals.homstar_initial`: it is an initial segment
@@ -168,10 +171,10 @@ theorem exists_common (hγ : γ ∈ l) : ∀ {n : ℕ} (x : Fin n → U), (∀ j
       · simpa using h2
       · simpa [s.E_step t hl.1.1 hβ hδ h.mem_iff hβδ] using h1 j
 
-/-- **The image `σ(A)`.** Let `A = p[T]` in `V[G ∩ ℚ_{<γ}]`, for an `l`-absolutely complemented tree `T`. The
-embedding `σ : Ult(V, G ∩ ℚ_{<γ}) → Ult(V, G)` maps `A` to the set `p[T] ∩ R`. -/
-theorem setOf_stage [Countable V] (s : TowerStage G γ) (hγ : γ ∈ l) {D : s.M} {Y T : s.J.Ext}
-    (hT : IsAbsCompl (s.J.chkEmb l) omega Y T) (hD : s.π D = projM T omega Y) :
+/-- **The image `σ(A)`.** Let `A = p[T]` in `V[G ∩ ℚ_{<γ}]`, for an `l'`-absolutely complemented tree `T` with
+`l ≤ l'`. The embedding `σ : Ult(V, G ∩ ℚ_{<γ}) → Ult(V, G)` maps `A` to the set `p[T] ∩ R`. -/
+theorem setOf_stage_of_subset [Countable V] {l' : V} (hl' : IsLimWoodin l') (hll : l ⊆ l') (s : TowerStage G γ)
+    (hγ : γ ∈ l) {D : s.M} {Y T : s.J.Ext} (hT : IsAbsCompl (s.J.chkEmb l') omega Y T) (hD : s.π D = projM T omega Y) :
     SetOf G i (s.incl D) (projM (s.E hl.1.1 hγ h.mem_iff T) omega (s.E hl.1.1 hγ h.mem_iff Y) ∩ R) := by
   have hT' : IsTr omega Y T := let ⟨_, _, h1⟩ := hT; h1.left
   refine ⟨?_, fun x hx => ?_, fun d x hx => ?_⟩
@@ -187,12 +190,18 @@ theorem setOf_stage [Countable V] (s : TowerStage G γ) (hγ : γ ∈ l) {D : s.
     have h1 := t.incl_mem_Rl.1 hx.1
     obtain rfl := hx.unique (t.realOf hl.1.1 hδ h.mem_iff h1)
     have h2 : t.E hl.1.1 hδ h.mem_iff (t.π d) ∈ R := h.E_mem hl hδ (t.col.emb.mem_Rl_iff.2 h1)
-    rw [← s.incl_incl₂ t hγδ, t.incl_mem_iff, ← t.col.mem_iff, s.π_incl₂ t hγδ hl hγ hδ hT hD, mem_inter,
-      and_iff_left h2, ← s.E_step t hl.1.1 hγ hδ h.mem_iff hγδ, ← s.E_step t hl.1.1 hγ hδ h.mem_iff hγδ,
+    rw [← s.incl_incl₂ t hγδ, t.incl_mem_iff, ← t.col.mem_iff, s.π_incl₂ t hγδ hl' (hll _ hγ) (hll _ hδ) hT hD,
+      mem_inter, and_iff_left h2, ← s.E_step t hl.1.1 hγ hδ h.mem_iff hγδ, ← s.E_step t hl.1.1 hγ hδ h.mem_iff hγδ,
       ← (t.E hl.1.1 hδ h.mem_iff).map_omega]
     refine ((t.E hl.1.1 hδ h.mem_iff).mem_projM_iff ?_).symm
     rw [← (s.step t hγδ).map_omega]
     exact (s.step t hγδ).isTr hT'
+
+/-- The image `σ(p[T])` for an `l`-absolutely complemented tree `T`. -/
+theorem setOf_stage [Countable V] (s : TowerStage G γ) (hγ : γ ∈ l) {D : s.M} {Y T : s.J.Ext}
+    (hT : IsAbsCompl (s.J.chkEmb l) omega Y T) (hD : s.π D = projM T omega Y) :
+    SetOf G i (s.incl D) (projM (s.E hl.1.1 hγ h.mem_iff T) omega (s.E hl.1.1 hγ h.mem_iff Y) ∩ R) :=
+  h.setOf_stage_of_subset hl hl (Subset.refl _) s hγ hT hD
 
 /-- A set of reals of `V[G ∩ ℚ_{<γ}]` that is the projection of an `l`-absolutely complemented tree `T` is
 the collapse of an element `D` of `i_γ(Hom_{<l})`, and `σ(D) = p[T] ∩ R` belongs to `i_G(Hom_{<l})`. This is
@@ -215,8 +224,8 @@ end TowerReals
 namespace TowerReals
 
 variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {G : TowerUF V} {l α γ δ : V}
-  {H : Generic (levyCol l)} {ℍ : ForcingNotion H.Ext} {K : Generic ℍ} {g : K.Ext}
-  (h : TowerReals G l (K.chkEmb.comp H.chkEmb) g (K.chkEmb (Rstar H))) (hl : IsLimWoodin l)
+  {H : Generic (levyCol l)} {U : Type u} [L.Structure U] [IsZF U] {f : EndEmb H.Ext U} {g : U}
+  (h : TowerReals G l (f.comp H.chkEmb) g (f (Rstar H))) (hl : IsLimWoodin l)
 
 include h hl
 
@@ -225,31 +234,31 @@ omit [Countable V] in
 `V[G ∩ ℚ_{<δ}]`, for some `δ < l`: it is hereditarily countable in some `V[H ↾ β]`, where it has a code
 by reals of `ℝ*`, and these are reals of `Ult(V, G)`. -/
 theorem exists_stage_gRestr (hα : α ∈ l) : ∃ δ, ∃ hδ : δ ∈ l, ∃ (t : TowerStage G δ) (y : t.J.Ext),
-    t.E hl.1.1 hδ h.mem_iff y = K.chkEmb (gRestr H α) := by
+    t.E hl.1.1 hδ h.mem_iff y = f (gRestr H α) := by
   obtain ⟨β₀, hβ₀, h1⟩ := exists_isHC_levy hl (colP_mem_Vs hl.1 hl.omega_mem hα)
   obtain ⟨β, hβ, hβ₀β, hαβ, K₁, h2⟩ := exists_later H hl.1.1 (hl.1.2.2 _ hβ₀) hα
   have h3 := (h1 β (hl.1.1.mem hβ) (hβ₀β _ (mem_succ.2 (.inr rfl))) K₁).subset
     (y := K₁.gen ∩ K₁.chkEmb (colP α)) fun x hx => (mem_inter.1 hx).2
   obtain ⟨z, p, q, h4⟩ := exists_hCode h3
-  have h5 := (h4.map h2.emb).map K.chkEmb
+  have h5 := (h4.map h2.emb).map f
   have h6 : h2.emb (K₁.gen ∩ K₁.chkEmb (colP α)) = gRestr H α := by
     refine SetModel.ext fun u => ?_
     rw [h2.emb.map_inter, h2.emb_gen, h2.emb_chk, gRestr, gRestr, mem_inter, mem_inter, mem_inter]
     exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, H.chkEmb.subset_iff.2 (colP_mono hαβ) _ h.2⟩, h.2⟩⟩
   rw [h6] at h5
-  have h7 : ∀ x, x ∈ Rl K₁.Ext → K.chkEmb (h2.emb x) ∈ Rl K.Ext ∧ K.chkEmb (h2.emb x) ∈ K.chkEmb (Rstar H) :=
-    fun x hx => ⟨K.chkEmb.mem_Rl_iff.2 (h2.emb.mem_Rl_iff.2 hx),
-      K.chkEmb.mem_iff.2 ((h2.emb_mem_Rstar hl.1.1 hβ).2 hx)⟩
+  have h7 : ∀ x, x ∈ Rl K₁.Ext → f (h2.emb x) ∈ Rl U ∧ f (h2.emb x) ∈ f (Rstar H) :=
+    fun x hx => ⟨f.mem_Rl_iff.2 (h2.emb.mem_Rl_iff.2 hx),
+      f.mem_iff.2 ((h2.emb_mem_Rstar hl.1.1 hβ).2 hx)⟩
   obtain ⟨δ, hδ, -, t, y, h8⟩ := h.exists_common hl hα
-    ![K.chkEmb (h2.emb z), K.chkEmb (h2.emb p), K.chkEmb (h2.emb q)] fun j => by
+    ![f (h2.emb z), f (h2.emb p), f (h2.emb q)] fun j => by
       fin_cases j
       exacts [h7 _ h4.1.1, h7 _ h4.1.2.1, h7 _ h4.1.2.2]
   have h9 := h8 0
   have h10 := h8 1
   have h11 := h8 2
-  change K.chkEmb (h2.emb z) = _ at h9
-  change K.chkEmb (h2.emb p) = _ at h10
-  change K.chkEmb (h2.emb q) = _ at h11
+  change f (h2.emb z) = _ at h9
+  change f (h2.emb p) = _ at h10
+  change f (h2.emb q) = _ at h11
   rw [h9, h10, h11] at h5
   obtain ⟨w, hw, -⟩ := h5.exists_eq
   exact ⟨δ, hδ, t, w, hw⟩
@@ -260,7 +269,7 @@ some `α < l`: it is hereditarily countable in `V[G ∩ ℚ_{<δ}]` for `δ > γ
 of `Ult(V, G)`, and these are elements of `ℝ*`. -/
 theorem exists_gRestr_stage (s : TowerStage G γ) (hγ : γ ∈ l) : ∃ α, α ∈ l ∧
     ∃ (K₁ : Generic (levyCol α)) (h₁ : IsRestr H K₁) (y : K₁.Ext),
-      K.chkEmb (h₁.emb y) = g ∩ (K.chkEmb.comp H.chkEmb) (condQ γ) := by
+      f (h₁.emb y) = g ∩ (f.comp H.chkEmb) (condQ γ) := by
   obtain ⟨δ, hδ, hγδ, ⟨t⟩⟩ := h.exists_stage _ hγ
   have h1 : IsHC (t.J.chkEmb (condQ γ)) := by
     have h2 : tc (condQ γ) ∈ Vs δ := isTrans_mem_Vs t.lim (tc_subset (isTrans_Vs s.lim.1)
@@ -272,16 +281,16 @@ theorem exists_gRestr_stage (s : TowerStage G γ) (hγ : γ ∈ l) : ∃ α, α 
     fun x hx => (mem_inter.1 hx).2)
   have h5 := h4.map (t.E hl.1.1 hδ h.mem_iff)
   have h6 : t.E hl.1.1 hδ h.mem_iff (t.J.gen ∩ t.J.chkEmb (condQ γ)) =
-      g ∩ (K.chkEmb.comp H.chkEmb) (condQ γ) := by
+      g ∩ (f.comp H.chkEmb) (condQ γ) := by
     refine SetModel.ext fun u => ?_
     rw [(t.E hl.1.1 hδ h.mem_iff).map_inter, t.E_chk, TowerStage.E, IsImg.emb_gen, mem_inter, mem_inter,
       mem_inter]
     exact ⟨fun h1 => ⟨h1.1.1, h1.2⟩, fun h1 => ⟨⟨h1.1,
-      (K.chkEmb.comp H.chkEmb).subset_iff.2 (condQ_mono s.lim.1 t.lim.1 hγδ') _ h1.2⟩, h1.2⟩⟩
+      (f.comp H.chkEmb).subset_iff.2 (condQ_mono s.lim.1 t.lim.1 hγδ') _ h1.2⟩, h1.2⟩⟩
   rw [h6] at h5
   -- the code consists of elements of `ℝ*`
-  have h7 : ∀ x, x ∈ Rl t.J.Ext → ∃ y, y ∈ Rstar H ∧ t.E hl.1.1 hδ h.mem_iff x = K.chkEmb y := fun x hx =>
-    K.chkEmb.mem_map.1 (h.E_mem hl hδ hx)
+  have h7 : ∀ x, x ∈ Rl t.J.Ext → ∃ y, y ∈ Rstar H ∧ t.E hl.1.1 hδ h.mem_iff x = f y := fun x hx =>
+    f.mem_map.1 (h.E_mem hl hδ hx)
   obtain ⟨z', hz, hz'⟩ := h7 _ h4.1.1
   obtain ⟨p', hp, hp'⟩ := h7 _ h4.1.2.1
   obtain ⟨q', hq, hq'⟩ := h7 _ h4.1.2.2
@@ -295,61 +304,78 @@ theorem exists_gRestr_stage (s : TowerStage G γ) (hγ : γ ∈ l) : ∃ α, α 
   change p' = _ at h10
   change q' = _ at h11
   rw [hz', hp', hq', h9, h10, h11] at h5
-  obtain ⟨w, hw, -⟩ := HCode.exists_eq (K.chkEmb.comp h₁.emb) h5
+  obtain ⟨w, hw, -⟩ := HCode.exists_eq (f.comp h₁.emb) h5
   exact ⟨α, hα, K₁, h₁, w, hw⟩
+
+/-- **Trees of the models `V[H ↾ α]`.** Let `l ≤ l'`. Every tree that is `l'`-absolutely complemented in some
+`V[H ↾ α]`, `α < l`, is a tree that is `l'`-absolutely complemented in some `V[G ∩ ℚ_{<δ}]`, `δ < l`. -/
+theorem exists_stage_tree {l' : V} (hl' : IsLimWoodin l') (hll : l ⊆ l') (hα : α ∈ l) {K₁ : Generic (levyCol α)}
+    (h₁ : IsRestr H K₁) {Y T : K₁.Ext} (hT : IsAbsCompl (K₁.chkEmb l') omega Y T) :
+    ∃ δ, ∃ hδ : δ ∈ l, ∃ (t : TowerStage G δ) (Y' T' : t.J.Ext), IsAbsCompl (t.J.chkEmb l') omega Y' T' ∧
+      t.E hl.1.1 hδ h.mem_iff T' = f (h₁.emb T) ∧ t.E hl.1.1 hδ h.mem_iff Y' = f (h₁.emb Y) := by
+  obtain ⟨δ, hδ, t, y, hy⟩ := h.exists_stage_gRestr hl hα
+  have h1 : IsImg (f.comp H.chkEmb) K₁ (f (gRestr H α)) := isImg_comp h₁ f
+  have h2 : IsImg t.J.chkEmb K₁ y :=
+    IsImg.pull (t.isImg hl.1.1 hδ h.mem_iff) (by
+      rw [show IsImg.emb (t.isImg hl.1.1 hδ h.mem_iff) y = _ from hy]; exact h1)
+  have h3 : ∀ w, t.E hl.1.1 hδ h.mem_iff (IsImg.emb h2 w) = f (h₁.emb w) := fun w =>
+    (emb_emb_isImg h1 (t.isImg hl.1.1 hδ h.mem_iff) h2 hy w).trans (emb_isImg_comp h₁ f w)
+  exact ⟨δ, hδ, t, _, _, hT.push hl' (sizeLt_levyCol hl' (hll _ hα)) (t.sizeLt_P (hll _ hδ)) h2, h3 _, h3 _⟩
+
+/-- **Trees of the models `V[G ∩ ℚ_{<γ}]`.** Let `l ≤ l'`. Every tree that is `l'`-absolutely complemented in some
+`V[G ∩ ℚ_{<γ}]`, `γ < l`, is a tree that is `l'`-absolutely complemented in some `V[H ↾ α]`, `α < l`. -/
+theorem exists_restr_tree {l' : V} (hl' : IsLimWoodin l') (hll : l ⊆ l') (s : TowerStage G γ) (hγ : γ ∈ l)
+    {Y T : s.J.Ext} (hT : IsAbsCompl (s.J.chkEmb l') omega Y T) :
+    ∃ α, α ∈ l ∧ ∃ (K₁ : Generic (levyCol α)) (h₁ : IsRestr H K₁) (Y' T' : K₁.Ext),
+      IsAbsCompl (K₁.chkEmb l') omega Y' T' ∧ f (h₁.emb T') = s.E hl.1.1 hγ h.mem_iff T ∧
+        f (h₁.emb Y') = s.E hl.1.1 hγ h.mem_iff Y := by
+  obtain ⟨α, hα, K₁, h₁, y, hy⟩ := h.exists_gRestr_stage hl s hγ
+  have h1 : IsImg (f.comp H.chkEmb) K₁ (f (gRestr H α)) := isImg_comp h₁ f
+  have h2 : ∀ w, IsImg.emb h1 w = f (h₁.emb w) := emb_isImg_comp h₁ f
+  have h3 : IsImg K₁.chkEmb s.J y :=
+    IsImg.pull h1 (by rw [h2, hy]; exact s.isImg hl.1.1 hγ h.mem_iff)
+  have h4 : ∀ w, f (h₁.emb (IsImg.emb h3 w)) = s.E hl.1.1 hγ h.mem_iff w := fun w =>
+    (h2 _).symm.trans (emb_emb_isImg (s.isImg hl.1.1 hγ h.mem_iff) h1 h3 ((h2 _).trans hy) w)
+  exact ⟨α, hα, K₁, h₁, _, _, hT.push hl' (s.sizeLt_P (hll _ hγ)) (sizeLt_levyCol hl' (hll _ hα)) h3, h4 _, h4 _⟩
+
+omit [Countable V] h hl in
+/-- The image of the set `p[T] ∩ ℝ*` in the outer model, for a tree `T` of `V[H ↾ α]`. -/
+theorem map_proj_inter_Rstar {l' : V} {K₁ : Generic (levyCol α)} (h₁ : IsRestr H K₁) {Y T : K₁.Ext}
+    (hT : IsAbsCompl (K₁.chkEmb l') omega Y T) : f (proj (h₁.emb T) (h₁.emb Y) ∩ Rstar H) =
+      projM (f (h₁.emb T)) omega (f (h₁.emb Y)) ∩ f (Rstar H) := by
+  obtain ⟨_, _, h4⟩ := hT
+  have h5 := h₁.emb.isTr h4.left
+  rw [h₁.emb.map_omega] at h5
+  rw [← projM_omega]
+  exact map_projM_inter f h5 _
 
 /-- **The sets in `Hom*` are projections of trees of the models `V[G ∩ ℚ_{<δ}]`.** -/
 theorem exists_stage_homstar {A : H.Ext} (hA : A ∈ Homstar H) : ∃ δ, ∃ hδ : δ ∈ l, ∃ (t : TowerStage G δ)
     (Y T : t.J.Ext), IsAbsCompl (t.J.chkEmb l) omega Y T ∧
-      K.chkEmb A = projM (t.E hl.1.1 hδ h.mem_iff T) omega (t.E hl.1.1 hδ h.mem_iff Y) ∩
-        K.chkEmb (Rstar H) := by
+      f A = projM (t.E hl.1.1 hδ h.mem_iff T) omega (t.E hl.1.1 hδ h.mem_iff Y) ∩ f (Rstar H) := by
   obtain ⟨α, hα, K₁, h₁, Y, T, hT, rfl⟩ := (mem_Homstar hl.1.1 H).1 hA
-  obtain ⟨δ, hδ, t, y, hy⟩ := h.exists_stage_gRestr hl hα
-  have h1 : IsImg (K.chkEmb.comp H.chkEmb) K₁ (K.chkEmb (gRestr H α)) := isImg_comp h₁ K.chkEmb
-  have h2 : IsImg t.J.chkEmb K₁ y :=
-    IsImg.pull (t.isImg hl.1.1 hδ h.mem_iff) (by
-      rw [show IsImg.emb (t.isImg hl.1.1 hδ h.mem_iff) y = _ from hy]; exact h1)
-  have h3 : ∀ w, t.E hl.1.1 hδ h.mem_iff (IsImg.emb h2 w) = K.chkEmb (h₁.emb w) := fun w =>
-    (emb_emb_isImg h1 (t.isImg hl.1.1 hδ h.mem_iff) h2 hy w).trans (emb_isImg_comp h₁ K.chkEmb w)
-  refine ⟨δ, hδ, t, _, _, hT.push hl (sizeLt_levyCol hl hα) (t.sizeLt_P hδ) h2, ?_⟩
-  obtain ⟨_, _, h4⟩ := hT
-  have h5 := h₁.emb.isTr h4.left
-  rw [h₁.emb.map_omega] at h5
-  rw [h3, h3, ← projM_omega]
-  exact map_projM_inter K.chkEmb h5 _
+  obtain ⟨δ, hδ, t, Y', T', hT', h2, h3⟩ := h.exists_stage_tree hl hl (Subset.refl _) hα h₁ hT
+  exact ⟨δ, hδ, t, Y', T', hT', by rw [h2, h3]; exact map_proj_inter_Rstar h₁ hT⟩
 
 /-- **The projections of the trees of the models `V[G ∩ ℚ_{<γ}]` are in `Hom*`.** -/
 theorem exists_homstar_stage (s : TowerStage G γ) (hγ : γ ∈ l) {Y T : s.J.Ext}
     (hT : IsAbsCompl (s.J.chkEmb l) omega Y T) : ∃ A, A ∈ Homstar H ∧
-      K.chkEmb A = projM (s.E hl.1.1 hγ h.mem_iff T) omega (s.E hl.1.1 hγ h.mem_iff Y) ∩
-        K.chkEmb (Rstar H) := by
-  obtain ⟨α, hα, K₁, h₁, y, hy⟩ := h.exists_gRestr_stage hl s hγ
-  have h1 : IsImg (K.chkEmb.comp H.chkEmb) K₁ (K.chkEmb (gRestr H α)) := isImg_comp h₁ K.chkEmb
-  have h2 : ∀ w, IsImg.emb h1 w = K.chkEmb (h₁.emb w) := emb_isImg_comp h₁ K.chkEmb
-  have h3 : IsImg K₁.chkEmb s.J y :=
-    IsImg.pull h1 (by rw [h2, hy]; exact s.isImg hl.1.1 hγ h.mem_iff)
-  have h4 : ∀ w, K.chkEmb (h₁.emb (IsImg.emb h3 w)) = s.E hl.1.1 hγ h.mem_iff w := fun w =>
-    (h2 _).symm.trans (emb_emb_isImg (s.isImg hl.1.1 hγ h.mem_iff) h1 h3 ((h2 _).trans hy) w)
-  have h5 := hT.push hl (s.sizeLt_P hγ) (sizeLt_levyCol hl hα) h3
-  refine ⟨proj (h₁.emb (IsImg.emb h3 T)) (h₁.emb (IsImg.emb h3 Y)) ∩ Rstar H,
-    (mem_Homstar hl.1.1 H).2 ⟨α, hα, K₁, h₁, _, _, h5, rfl⟩, ?_⟩
-  obtain ⟨_, _, h6⟩ := h5
-  have h7 := h₁.emb.isTr h6.left
-  rw [h₁.emb.map_omega] at h7
-  rw [← h4, ← h4, ← projM_omega]
-  exact map_projM_inter K.chkEmb h7 _
+      f A = projM (s.E hl.1.1 hγ h.mem_iff T) omega (s.E hl.1.1 hγ h.mem_iff Y) ∩ f (Rstar H) := by
+  obtain ⟨α, hα, K₁, h₁, Y', T', hT', h2, h3⟩ := h.exists_restr_tree hl hl (Subset.refl _) s hγ hT
+  exact ⟨_, (mem_Homstar hl.1.1 H).2 ⟨α, hα, K₁, h₁, _, _, hT', rfl⟩, by
+    rw [← h2, ← h3]; exact map_proj_inter_Rstar h₁ hT'⟩
 
 /-- **`Hom* ⊆ i_G(Hom_{<l})`.** -/
 theorem homstar_subset {A : H.Ext} (hA : A ∈ Homstar H) :
-    ∃ D, D ∈ G.j (HomLt l omega) ∧ SetOf G (K.chkEmb.comp H.chkEmb) D (K.chkEmb A) := by
+    ∃ D, D ∈ G.j (HomLt l omega) ∧ SetOf G (f.comp H.chkEmb) D (f A) := by
   obtain ⟨δ, hδ, t, Y, T, hT, h1⟩ := h.exists_stage_homstar hl hA
   obtain ⟨D, -, h2, h3⟩ := h.exists_setOf_stage hl t hδ hT
   exact ⟨_, h2, h1 ▸ h3⟩
 
 omit [Countable V] hl in
 /-- A set of reals of `Ult(V, G)` is determined by the set of the outer model that is equal to it. -/
-theorem setOf_unique {D D' : G.Ult} {B : K.Ext} (hD : SetOf G (K.chkEmb.comp H.chkEmb) D B)
-    (hD' : SetOf G (K.chkEmb.comp H.chkEmb) D' B) : D = D' := by
+theorem setOf_unique {D D' : G.Ult} {B : U} (hD : SetOf G (f.comp H.chkEmb) D B)
+    (hD' : SetOf G (f.comp H.chkEmb) D' B) : D = D' := by
   refine SetModel.ext fun d => ⟨fun hd => ?_, fun hd => ?_⟩
   · obtain ⟨x, hx⟩ := h.exists_realOf d (hD.1 d hd)
     exact (hD'.2.2 d x hx).2 ((hD.2.2 d x hx).1 hd)
@@ -361,9 +387,9 @@ reals of `Ult(V, G)`, and let `D' ∈ i_G(Hom_{<l})` be Wadge reducible to `D`. 
 to the range of `σ : Ult(V, G ∩ ℚ_{<δ}) → Ult(V, G)`. By Corollary 5.6(2) at `δ`, the preimage of `D'` is in
 `Hom_{<l}` of `V[G ∩ ℚ_{<δ}]`, and its image under `σ` is in `Hom*`. -/
 theorem homstar_initial {A : H.Ext} {D D' : G.Ult} (hA : A ∈ Homstar H)
-    (hD : SetOf G (K.chkEmb.comp H.chkEmb) D (K.chkEmb A)) (hD' : D' ∈ G.j (HomLt l omega))
+    (hD : SetOf G (f.comp H.chkEmb) D (f A)) (hD' : D' ∈ G.j (HomLt l omega))
     (hDD : WLe D' D) :
-    ∃ A', A' ∈ Homstar H ∧ SetOf G (K.chkEmb.comp H.chkEmb) D' (K.chkEmb A') := by
+    ∃ A', A' ∈ Homstar H ∧ SetOf G (f.comp H.chkEmb) D' (f A') := by
   obtain ⟨γ, hγ, s, Y, T, hT, h1⟩ := h.exists_stage_homstar hl hA
   obtain ⟨D₁, h2, -, h3⟩ := h.exists_setOf_stage hl s hγ hT
   obtain rfl := h.setOf_unique hD (h1 ▸ h3)
