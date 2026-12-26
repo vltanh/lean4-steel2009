@@ -9,6 +9,7 @@ public import DerivedModel.Section6.Correctness
 public import DerivedModel.Section6.DefinableReals
 public import DerivedModel.Section6.InnerOrder
 public import DerivedModel.Section6.OrderAbsoluteness
+public import DerivedModel.Section6.Sharp
 public import DerivedModel.Section6.TowerHom
 public import DerivedModel.Section7.Defs
 
@@ -151,7 +152,7 @@ theorem remark6_6 (hl : IsLimWoodin l) {κ : V} (hκ : l ∈ κ) (hm : IsMeasura
     (φ : L.BoundedFormula Empty n) (x : Fin n → classSub (InL (Rl V)))
     (y : Fin n → classSub (InL (Rl G.Ext))) (hx : ∀ i, (x i : V) ∈ Rl V)
     (hxy : ∀ i, (y i : G.Ext) = G.chkEmb (x i)) :
-    φ.Realize Empty.elim x ↔ φ.Realize Empty.elim y := by
-  sorry
+    φ.Realize Empty.elim x ↔ φ.Realize Empty.elim y :=
+  realize_inL_iff_ext hl hκ hm hℙ G φ x y hx hxy
 
 end DerivedModel
