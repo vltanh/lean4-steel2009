@@ -160,10 +160,9 @@ thm:8.5	theorem	0
 thm:8.6	theorem	1	
 fn:19	text	0	
 # The proof of Lemma 8.8 uses the function that the proof of Lemma 8.7 constructs, with a common bound for
-# a small set of measures (lem:8.7-bounded). Clause (b) of the lemma, from right to left, needs a change
-# of this function that uses Theorem 8.6.
-lem:8.7-bounded	lemma	1	
-lem:8.7	lemma	1	thm:8.6
+# a small set of measures (lem:8.7-bounded). Footnote 19 is in the construction of this function.
+lem:8.7-bounded	lemma	1	fn:19
+lem:8.7	lemma	1	fn:19
 lem:8.8	lemma	1	lem:8.7-bounded
 text:hsys-closed	text	0	
 # Section 9
