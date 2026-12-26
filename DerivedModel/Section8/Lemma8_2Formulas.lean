@@ -12,7 +12,8 @@ This file supports Lemma 8.2 of J. R. Steel, *The derived model theorem*.
 * `glB A C`: the set of reals with the sections `A` and `C` (`sct_glB_zero`, `sct_glB_one`), and `scs_glB`: it is Suslin
   and co-Suslin if `A` and `C` are.
 * `HP.subst`: in a formula over the hereditarily countable sets the predicates can be replaced by definable ones.
-  `HP.mem_sct`: the sections of a predicate are definable, so that they can be substituted.
+  `HP.mem_sct`: the sections of a predicate are definable, so that they can be substituted. `exists_pair_formula`: two
+  predicates can be replaced by the sections of one.
 * `SCSReflection`: the hypothesis of Lemma 8.2. `SCSReflection.at_real`: the reflection for a formula with a free
   variable for a real `x`, from the reflection for the parameter `glB A {x}`.
 -/
@@ -101,28 +102,36 @@ section Subst
 
 variable {k k' n : ℕ}
 
-/-- **Substitution.** If the predicates of a formula are replaced by definable ones, the result is definable. -/
-theorem HP.subst (φ : (LP k).BoundedFormula Empty n) (S : ∀ A : ZModel.{u}, (Fin k' → A) → Fin k → A)
+/-- **Substitution**, with a renaming of the free variables. If the predicates of a formula are replaced by definable
+ones, the result is definable. -/
+theorem HP.subst_var (φ : (LP k).BoundedFormula Empty n) (S : ∀ A : ZModel.{u}, (Fin k' → A) → Fin k → A)
     (hS : ∀ (i : Fin k) {m : ℕ} (j : Fin m), HP fun A (E : Fin k' → A) (c : Fin m → HC A) => (c j).1 ∈ S A E i) :
-    HP fun A (E : Fin k' → A) (c : Fin n → HC A) => HCSat (S A E) φ c := by
+    ∀ {m : ℕ} (r : Fin n → Fin m), HP fun A (E : Fin k' → A) (c : Fin m → HC A) => HCSat (S A E) φ fun i => c (r i) := by
   induction φ with
-  | falsum => exact .false
+  | falsum => exact fun _ => .false
   | equal s t =>
     match s, t with
-    | .var (.inr i), .var (.inr j) => exact (HP.eq i j).congr fun A E c => Subtype.ext_iff
+    | .var (.inr i), .var (.inr j) => exact fun {_} r => (HP.eq (r i) (r j)).congr fun A E c => Subtype.ext_iff
   | rel R ts =>
     cases R with
     | mem =>
       match h0 : ts 0, h1 : ts 1 with
-      | .var (.inr i), .var (.inr j) => exact (HP.mem i j).congr fun A E c => hcSat_mem h0 h1
+      | .var (.inr i), .var (.inr j) => exact fun {_} r => (HP.mem (r i) (r j)).congr fun A E c => hcSat_mem h0 h1
     | pred p =>
       match h0 : ts 0 with
-      | .var (.inr i) => exact (hS p i).congr fun A E c => hcSat_pred h0
-  | imp φ ψ ih ih' => exact ih.imp ih'
+      | .var (.inr i) => exact fun {_} r => (hS p (r i)).congr fun A E c => hcSat_pred h0
+  | imp φ ψ ih ih' => exact fun r => (ih r).imp (ih' r)
   | @all n φ ih =>
-    refine (HP.all (P := fun A E c x => HCSat (S A E) φ (Fin.snoc c x)) (ih.congr fun A E c => ?_)).congr
+    intro m r
+    refine (HP.all (P := fun A E c x => HCSat (S A E) φ (Fin.snoc (fun i => c (r i)) x))
+      ((ih (Fin.snoc (fun i => (r i).castSucc) (Fin.last m) : Fin (n + 1) → Fin (m + 1))).congr fun A E c => ?_)).congr
       fun A E c => Iff.rfl
-    exact iff_of_eq (congrArg _ (Fin.snoc_init_self c))
+    exact iff_of_eq (congrArg _ (funext (Fin.lastCases (by simp) fun i => by simp [Fin.init])))
+
+/-- **Substitution.** If the predicates of a formula are replaced by definable ones, the result is definable. -/
+theorem HP.subst (φ : (LP k).BoundedFormula Empty n) (S : ∀ A : ZModel.{u}, (Fin k' → A) → Fin k → A)
+    (hS : ∀ (i : Fin k) {m : ℕ} (j : Fin m), HP fun A (E : Fin k' → A) (c : Fin m → HC A) => (c j).1 ∈ S A E i) :
+    HP fun A (E : Fin k' → A) (c : Fin n → HC A) => HCSat (S A E) φ c := HP.subst_var φ S hS id
 
 /-- Membership in a section of a predicate. -/
 theorem HP.mem_sct (p : Fin k) (i : ℕ) (j : Fin n) : HP fun A (E : Fin k → A) (c : Fin n → HC A) =>
@@ -142,6 +151,23 @@ theorem HP.mem_sct (p : Fin k) (i : ℕ) (j : Fin n) : HP fun A (E : Fin k → A
   · rintro ⟨w, hw, h2, h3⟩
     rw [hw] at h2 h3
     exact ⟨mem_Rl.2 h2, (h1 (mem_Rl.2 h2)).1 h3⟩
+
+/-- **A pair of predicates as one.** For a sentence with the predicates `P`, `B` and `C` there is a formula with the
+predicates `P` and `D` that says, at any real, that the sentence is true for the two sections of `D`. -/
+theorem exists_pair_formula (φ : (LP 3).BoundedFormula Empty 0) : ∃ χ : (LP 2).BoundedFormula Empty 1,
+    ∀ (A : ZModel.{u}) (P D x : A), x ∈ Rl A → (HCSatR ![P, D] χ ![x] ↔
+      HCSat ![P, DerivedModel.sct D (num 0), DerivedModel.sct D (num 1)] φ ![]) := by
+  obtain ⟨χ, hχ⟩ := HP.subst_var.{u} φ
+    (fun A (E : Fin 2 → A) => ![E 0, DerivedModel.sct (E 1) (num 0), DerivedModel.sct (E 1) (num 1)])
+    (fun i {m} j => by
+      fin_cases i
+      exacts [.pred 0 j, .mem_sct 1 0 j, .mem_sct 1 1 j]) (Fin.elim0 : Fin 0 → Fin 1)
+  refine ⟨χ, fun A P D x hx => ?_⟩
+  have h1 : ∀ c : Fin 1 → HC A, HCSat ![P, D] χ c ↔
+      HCSat ![P, DerivedModel.sct D (num 0), DerivedModel.sct D (num 1)] φ ![] := fun c =>
+    (hχ A ![P, D] c).symm.trans (iff_of_eq (congrArg _ (funext fun i => i.elim0)))
+  exact ⟨fun ⟨c, _, h⟩ => (h1 c).1 h, fun h =>
+    ⟨fun _ => ⟨x, isHC_of_real hx⟩, fun i => by fin_cases i; rfl, (h1 _).2 h⟩⟩
 
 end Subst
 
