@@ -53,12 +53,13 @@ theorem theorem6_1 (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) {ℙ : Forcin
       ∃ B, B ∈ HomLt (G.chkEmb l) omega ∧ HCSat ![A', B] φ ![] := by
   sorry
 
-/-- **Remark 6.2** (`rem:6.2`), for a model with the property that the remark takes from `M_ω`: the statement
-"every real is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal" fails in every `<l`-generic extension that
-adds a real by a homogeneous forcing, as for one Cohen real: here `ℙ = Col(ω, κ)`, `κ < l`. So
-statements of the form `∀ x ∈ ℝ, ψ(x)`, `ψ` a `(Σ²₁)^{Hom_{<l}}` formula, are not absolute for
+/-- **Remark 6.2** (`rem:6.2`). Let `l` be a limit of Woodin cardinals and let `κ < l` have at least two
+elements. In every generic extension by `Col(ω, κ)` the statement "every real is
+`(Σ²₁)^{Hom_{<l}}` in a countable ordinal" fails. For countable `κ` this is the extension by a Cohen
+real. The remark takes from `M_ω` that the statement holds there. So for a model with `RealsSigHom l`
+the statements of the form `∀ x ∈ ℝ, ψ(x)`, `ψ` a `(Σ²₁)^{Hom_{<l}}` formula, are not absolute for
 `<l`-generic extensions. -/
-theorem remark6_2 (hl : IsLimWoodin l) (h : RealsSigHom l) {κ : V} (hκ : κ ∈ l) (h0 : κ ≠ ∅)
+theorem remark6_2 (hl : IsLimWoodin l) {κ : V} (hκ : κ ∈ l)
     (h1 : ∃ a b, a ∈ κ ∧ b ∈ κ ∧ a ≠ b) (G : Generic (colOm κ)) :
     ¬ RealsSigHom (G.chkEmb l) := by
   sorry
@@ -95,6 +96,18 @@ theorem remark6_4_necessary (hl : IsLimWoodin l) (h : RealsSigHom l) :
           (φ.Realize Empty.elim ![x, G.chkEmb l] ↔
             φ.Realize Empty.elim ![H.chkEmb x, H.chkEmb (G.chkEmb l)])) ∧
       ¬ IsUBk δ omega (sep (Rl V) fun x => φ.Realize Empty.elim ![x, l]) := by
+  sorry
+
+/-- The model `L(ℝ, Hom_{<l})` has a wellorder of its reals, if every real of `V` is
+`(Σ²₁)^{Hom_{<l}}` in a countable ordinal. (`text:no-ad-wellorder`) -/
+theorem exists_wellorder_of_realsSigHom (hl : IsLimWoodin l) (h : RealsSigHom l) :
+    ∃ R : classSub (InL (opair (Rl V) (HomLt l omega))), IsWellOn R (Rl _) := by
+  sorry
+
+/-- The remark at the beginning of Section 7: the model `L(ℝ, Hom_{<l})` does not satisfy `AD`, if
+every real of `V` is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal. (`text:no-ad`) -/
+theorem not_ad_of_realsSigHom (hl : IsLimWoodin l) (h : RealsSigHom l) :
+    ¬ AD (classSub (InL (opair (Rl V) (HomLt l omega)))) := by
   sorry
 
 /-- **Remark 6.6** (`rem:6.6`). If `l` is a limit of Woodin cardinals and there is a measurable cardinal above `l`,
