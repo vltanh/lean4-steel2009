@@ -12,8 +12,8 @@ countable `X ⊆ V_κ` that capture the maximal antichains `A ∈ X` of the towe
 * `towerAt`: the filter `K ∩ ℚ_{<δ}` is generic for every successor Woodin cardinal `δ < κ`.
 * `limitUF`: the set `G = K ∩ ℚ_{<κ}` is an ultrafilter on the tower `ℚ_{<κ}`. It need not be generic. The ultrapower
   `Ult(V, G)` is the direct limit of the ultrapowers `Ult(V, K ∩ ℚ_{<δ})`.
-* `exists_limitTower`: such a filter exists, `V[K]` contains the collapse `ρ` of `Ult(V, G)`, and the reals of the
-  collapse are the reals of the models `V[K ∩ ℚ_{<δ}]`, `δ < κ`.
+* `exists_limitTower`: such a filter exists, and `V[K]` contains the collapse `ρ` of `Ult(V, G)`, which has the ordinals
+  of `V[K]` and is the identity on the reals.
 
 The paper takes the direct limit of the ultrapowers at the Woodin cardinals below `κ`. The construction shows that it is
 well-founded: it embeds in the ultrapower by the tower at `θ`.
