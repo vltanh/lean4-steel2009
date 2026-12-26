@@ -6,26 +6,27 @@ public import DerivedModel.Section9.Theorem9_1Measure
 /-!
 # Ranks of positions in a game on sets of finite sequences of reals
 
-Let two players choose reals in turns. The digits of the reals of a run are read as the digits of one real:
-`dgs p` is the initial segment of this real that a position `p` decides. Let `T` be a tree on `ω × κ` whose
-projection is the set of the runs that a player loses. Let `𝒬` be a set of nonempty sets of positions, the
-conditions. The player who moves at the elements of `E` wants to rank the attempts to find a branch of `T`
-along the run.
+Let two players choose reals in turns. The digits of the reals of a run are read as the digits of
+one real: `dgs p` is the initial segment of this real that a position `p` decides. Let `T` be a tree
+on `ω × κ` whose projection is the set of the runs that a player loses. Let `𝒬` be a set of nonempty
+sets of positions, the conditions. The player who moves at the elements of `E` wants to rank the
+attempts to find a branch of `T` along the run.
 
-* `RkStep E T κ 𝒬 Y C t`: the step of the definition. If the opponent moves at `k = dom t`, then for all
-  conditions `C' ⊆ C` with the digits `s` and `(s, t) ∈ T`, all conditions `D` over `C'` and all `α < κ` the
-  pair `(D, t ⌢ α)` is in `Y`. If the player moves at `k`, then such `C'` are dense below `C`, with the
-  existence of `D` in place of all `D`.
+* `RkStep E T κ 𝒬 Y C t`: the step of the definition. If the opponent moves at `k = dom t`, then for
+  all conditions `C' ⊆ C` with the digits `s` and `(s, t) ∈ T`, all conditions `D` over `C'` and all
+  `α < κ` the pair `(D, t ⌢ α)` is in `Y`. If the player moves at `k`, then such `C'` are dense
+  below `C`, with the existence of `D` in place of all `D`.
 * `RkL E T κ 𝒬 α`: the set of the pairs `(C, t)` of rank at most `α`.
 * `rnk E T κ 𝒬 p t`: the least rank of a pair `(C, t)` with `p ∈ C`.
 * `Ranked.of_dense`: if the conditions with a rank are dense below `C`, then `C` has a rank.
-* `exists_common_branch`: if the empty position has no rank for the two players with the trees `T` and `T'`,
-  then the projections of `T` and `T'` have a common element.
+* `exists_common_branch`: if the empty position has no rank for the two players with the trees `T`
+  and `T'`, then the projections of `T` and `T'` have a common element.
 
 ## References
 
-* P. B. Larson, *Extensions of the axiom of determinacy*, 2023, Section 13.2. The conditions play the role
-  of the forcing with sets of finite sequences of reals.
+* P. B. Larson, *Extensions of the axiom of determinacy*, 2023, Section 13.3. The ranks take the
+  place of the auxiliary games of Lemma 13.17 there, and the conditions that of the partial order
+  from `HOD`.
 -/
 
 @[expose] public section
@@ -40,8 +41,8 @@ variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
 /-! ### Definitions -/
 
-/-- The digits that the position `p` decides: the digit with the number `⟨m, i⟩` is the digit `i` of the
-move `m`. -/
+/-- The digits that the position `p` decides: the digit with the number `⟨m, i⟩` is the digit `i` of
+the move `m`. -/
 noncomputable def dgs (p : V) : V := lam (dom p) fun i => app (app p (prl i)) (prr i)
 
 /-- The elements of `C` have the digits `s`. -/
@@ -573,8 +574,8 @@ theorem HasRk.opponent {p y α : V} (hQ : IsCds 𝒬) (hp : p ∈ FinSeq (Rl V))
   rw [(isFunc_of_mem_FinSeq hp).rst_snoc hy]
   exact mem_inter.2 ⟨hpC, (hm p).2 ⟨mem_pw_dom hp, rfl⟩⟩
 
-/-- **A move of the player.** Below a condition of level `α` some condition over a given one has smaller
-levels. -/
+/-- **A move of the player.** Below a condition of level `α` some condition over a given one has
+smaller levels. -/
 theorem exists_over_of_mem_RkL {s α : V} (hQ : IsCds 𝒬) (hk : dom t ∈ E)
     (h : opair C t ∈ RkL E T κ 𝒬 α) (hC' : C' ∈ 𝒬) (hCC' : C' ⊆ C) (hs : Dcd C' s) (hst : opair s t ∈ T) :
     ∃ D, D ∈ 𝒬 ∧ Over (dom t) C' D ∧ ∀ β, β ∈ κ → opair D (snoc t β) ∈ bigU α (RkL E T κ 𝒬) := by

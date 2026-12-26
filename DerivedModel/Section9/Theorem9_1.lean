@@ -8,8 +8,8 @@ public import DerivedModel.Section9.Theorem9_2Game
 /-!
 # `AD_ℝ` and Suslin sets
 
-Theorems 9.1 and 9.2 of J. R. Steel, *The derived model theorem*, results of Martin and Woodin that the
-paper quotes.
+Theorems 9.1 and 9.2 of J. R. Steel, *The derived model theorem*, results of Martin and Woodin that
+the paper quotes.
 -/
 
 @[expose] public section
@@ -31,30 +31,39 @@ theorem unRds_rds {x : W} (hx : IsFunc x omega (Rl W)) : unRds (rds x) = x :=
     refine (isFn_lam _).ext (mem_Rl.1 (hx.app_mem hm)).isFn fun i hi => ?_
     rw [app_lam hi, rds, app_lam (pr_mem hm hi), prl_pr hm hi, prr_pr hm hi]
 
-/-- **Theorem 9.1** (`thm:9.1`) (Martin, Woodin). Assume `AD`. If every set of reals is Suslin, then `AD_ℝ`
-holds.
+/-- **Theorem 9.1** (`thm:9.1`) (Martin, Woodin). Assume `AD`. If every set of reals is Suslin, then
+`AD_ℝ` holds.
 
-The paper quotes this result. The proof is a variant of the one in P. Larson, *Extensions of the Axiom of
-Determinacy*, Theorem 13.1, with the ideas of Section 13.2 there.
+The paper quotes this result. The proof is a variant of the one in P. Larson, *Extensions of the
+Axiom of Determinacy*, Theorem 13.1, with the normal fine measure of Theorem 13.15 there and with a
+rank argument in place of Lemma 13.17.
 
-* The hypothesis gives uniformization and dependent choice for the reals. The digits of the reals of a run
-  are read as one real, so the payoff set and its complement are Suslin and co-Suslin sets of reals. By
-  Theorem 8.5 they are the projections of homogeneous trees `T'` and `T` on `ω × κ'` and `ω × κ` with
-  `κ, κ' < Θ`.
-* The conditions are the nonempty sets of positions of one length that are ordinal definable from the trees
-  and their systems of measures. Their number is less than `Θ` (`AD.enN_cdn_mem`). For an ordinal `l < Θ`
-  above this number there is a normal fine measure on the countable subsets of `l` (`Lg`), which comes
-  from the leftmost branches of a tree for a set of reals that has no tree on a smaller ordinal.
-* A countable set `X` of indices of conditions gives ranks of the positions for each player. For almost all
-  `X` one player has a rank at the empty position, because otherwise the two trees have branches over the
-  same real (`exists_common_branch`).
-* This player keeps the rank decreasing for almost all `X` and almost all sequences of ordinals, with
-  respect to the measures of the system (`PlHyp.opponent`, `PlHyp.exists_move`), and chooses the moves by
-  uniformization. In a run that this player loses, the countable completeness of the tower of measures gives a
-  descending sequence of ordinals (`PlHyp.exists_wins`).
+* The hypothesis gives uniformization and dependent choice for the reals (Larson, Theorem 6.24 and
+  Remark 6.25). The digits of the reals of a run are read as one real, so the payoff set and its
+  complement are Suslin and co-Suslin sets of reals. By Theorem 8.5 they are the projections of
+  homogeneous trees `T'` and `T` on `ω × κ'` and `ω × κ` with `κ, κ' < Θ`.
+* The conditions are the nonempty sets of positions of one length that are ordinal definable from
+  the trees and their systems of measures. Their number is less than `Θ` (`AD.enN_cdn_mem`). For an
+  ordinal `l < Θ` above this number there is a normal fine measure on the countable subsets of `l`
+  (`Lg`), which comes from the leftmost branches of a tree for a set of reals that has no tree on a
+  smaller ordinal.
+* A countable set `X` of indices of conditions gives ranks of the positions for each player. For
+  almost all `X` one player has a rank at the empty position, because otherwise the two trees have
+  branches over the same real (`exists_common_branch`).
+* This player keeps the rank decreasing for almost all `X` and almost all sequences of ordinals,
+  with respect to the measures of the system (`PlHyp.opponent`, `PlHyp.exists_move`), and chooses
+  the moves by uniformization. In a run that this player loses, the countable completeness of the
+  tower of measures gives a descending sequence of ordinals (`PlHyp.exists_wins`).
 
-Larson's proof uses generic extensions and models of the form `HOD`. Here countable sets of conditions and
-the normal measure take the place of generic filters. -/
+In Section 13.3 Larson plays auxiliary games, one closed and one open, in models with countably many
+reals, and takes an ultraproduct of such models and a generic filter for a partial order from `HOD`.
+Here the ranks take the place of the auxiliary games, and countable sets of conditions that of the
+models and the generic filters.
+
+Larson also obtains the homogeneous trees without Theorem 8.5: under `AD` and uniformization every
+tree on `ω × κ` with `κ < Θ` is weakly homogeneous (Remark 13.8, Lemma 13.9), and so every set of
+reals is the projection of a homogeneous tree on `ω × κ` for some `κ < Θ` (Lemma 13.4, Remark
+13.10). -/
 theorem theorem9_1 (h : AD W) (hS : ∀ A : W, A ⊆ Rl W → IsSuslin A) : ADR W := fun A _ => by
   obtain ⟨θ, hθ⟩ := exists_isTheta (V := W)
   have hdc := (unifRl_of_isSuslin hS).dcon
@@ -74,16 +83,34 @@ theorem theorem9_1 (h : AD W) (hS : ∀ A : W, A ⊆ Rl W → IsSuslin A) : ADR 
   · rw [← h1]
     exact (hB _).2 ⟨rds_mem hx, (unRds_rds hx).symm ▸ hxA⟩
 
-/-- **Theorem 9.2** (`thm:9.2`) (Woodin). Under `AD⁺`, if `AD_ℝ` holds, then every set of reals is Suslin.
+/-- **Theorem 9.2** (`thm:9.2`) (Woodin). Under `AD⁺`, if `AD_ℝ` holds, then every set of reals is
+Suslin.
 
-The paper quotes this result without naming the base theory. Over ZF it would give that `AD_ℝ` implies
-`AD⁺`, which is listed as open in P. Larson, *Extensions of the Axiom of Determinacy*. The derived
+The paper quotes this result without naming the base theory. Over ZF it would give that `AD_ℝ`
+implies the determinacy of the games on the ordinals below `Θ`, by Corollary 7.3 of P. Larson,
+*Extensions of the Axiom of Determinacy*, and whether this holds is Question (4) there. The derived
 models, to which the paper applies the theorem, satisfy `AD⁺`.
 
-The proof follows P. Larson, *Extensions of the Axiom of Determinacy*, Theorems 6.25, 11.6, 11.8, 11.10,
-11.11 and 11.13. The axiom `AD_ℝ` gives uniformization (`unifRl_of_isDet`). With uniformization the
-ordinal of the moves in the game for an `∞`-Borel code of `A` is below `Θ`, so the game is determined by
-Ordinal Determinacy, and a winning strategy of the first player gives a tree for `A` (`isSuslin_cdA`). -/
+The proof plays the game of Larson, Theorems 11.6 and 11.10. The axiom `AD_ℝ` gives uniformization
+by a game with one round (Remark 6.25, `unifRl_of_isDet`). Two players build a countable part of a
+code of `A`, with moves in the ultrapower of `ω₁` by the cone measure, and the first player has to
+describe only elements of `A`. The second player has no winning strategy, the game is determined by
+Ordinal Determinacy, and a winning strategy of the first player gives a tree for `A`
+(`isSuslin_cdA`). The proof differs from Larson's in the following points.
+
+* The bound below `Θ`. In Theorems 11.11 and 11.13 Larson takes a set of ordinals above the code in
+  the order `≤_D` (Corollary 10.17) and bounds the ordinal of the game by Theorems 9.16 and 9.19 in
+  a model `L(B, ℝ)`. Here uniformization chooses codes of countable ordinals
+  (`UnifRl.exists_isOmNm`), and by the bounding lemma the ordinal of the game is an image of a set
+  of reals (`AD.exists_isNm_bndC`).
+* The code. Larson's game is played on a generic code, which comes from the Vopěnka algebras of the
+  models `L[S, y]`. Here it is played on the infinitary code itself: the moves are represented by
+  numbers of its nodes, and the run gives a list of answers to questions about these nodes.
+* The second player. Larson refutes a winning strategy of the second player with the embedding `j`
+  into the ultrapower, applied to the strategy and to the ranks of the attempts to build a run. Here
+  functions that represent the moves are chosen one after the other such that the ranks of the lost
+  positions decrease on a cone, which gives a descending sequence of ordinals
+  (`exists_not_lost_of_dcon`). -/
 theorem theorem9_2 (hW : ADPlus W) (h : ADR W) : ∀ A : W, A ⊆ Rl W → IsSuslin A := fun A hA => by
   obtain ⟨θ, hθ⟩ := exists_isTheta (V := W)
   obtain ⟨S, l, i, hS, hi, rfl⟩ := hW.infBorel A hA
@@ -91,7 +118,12 @@ theorem theorem9_2 (hW : ADPlus W) (h : ADR W) : ∀ A : W, A ⊆ Rl W → IsSus
     (fun l f A hl h0 hf hA => hW.ordDet θ l f A hθ hl h0 hf hA) hS hi
 
 /-- Under `AD⁺`, the axiom `AD_ℝ` is equivalent to the statement that every set of reals is Suslin.
-(`text:adr-suslin`) -/
+(`text:adr-suslin`)
+
+The paper states the equivalence in the presence of `AD`. Here `AD⁺` takes the place of `AD` because
+of the direction from left to right, which is Theorem 9.2: over `AD` alone it would answer Question
+(4) of Larson's book, as the docstring of `theorem9_2` explains. The direction from right to left is
+Theorem 9.1 and uses only `AD`. -/
 theorem adr_iff_suslin (hW : ADPlus W) : ADR W ↔ ∀ A : W, A ⊆ Rl W → IsSuslin A :=
   ⟨theorem9_2 hW, theorem9_1 hW.ad⟩
 

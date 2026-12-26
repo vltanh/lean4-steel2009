@@ -5,25 +5,26 @@ public import DerivedModel.Section9.Theorem9_2Ultrapower
 /-!
 # The game for an infinitary code, with dependent choice for the reals
 
-Let `S` be an infinitary code of a set `A` of reals. In the game of P. Larson, *Extensions of the axiom
-of determinacy*, Chapter 11, two players build a sequence of ordinals that are represented by numbers of
-nodes of `S` in the ultrapower of `ω₁` by the cone measure, and the first player has to produce a list of
-answers that describe only elements of `A`. The library proves that the second player does not win
-(`IsCodeSys.not_wins_second`) and that every element of `A` is described in a run by a strategy of the
-first player (`IsCodeSys.exists_run_of_tru`) under full dependent choice. The proofs choose functions on
-the degrees one after the other. Here these functions are taken from a set `𝓕` that is an image of the
-reals and that represents all moves, so dependent choice for the reals is enough.
+Let `S` be an infinitary code of a set `A` of reals. The game is a form of the one in P. Larson,
+*Extensions of the axiom of determinacy*, Chapter 11, for infinitary codes in place of generic
+codes: two players build a sequence of ordinals that are represented by numbers of nodes of `S` in
+the ultrapower of `ω₁` by the cone measure, and the first player has to produce a list of answers
+that describe only elements of `A`. The library proves that the second player does not win
+(`IsCodeSys.not_wins_second`) and that every element of `A` is described in a run by a strategy of
+the first player (`IsCodeSys.exists_run_of_tru`) under full dependent choice. The proofs choose
+functions on the degrees one after the other. Here these functions are taken from a set `𝓕` that is
+an image of the reals and that represents all moves, so dependent choice for the reals is enough.
 
 * `not_wins_second_of_dcon`, `exists_run_of_tru_of_dcon`: the two facts for such a set `𝓕`.
 * `isDet_of_leC`: the determinacy of all games on ordinals with a payoff set that is read off a real
   passes to the games on sets that inject into such an ordinal.
-* `isSuslin_cdA`: under AD, uniformization, dependent choice for the reals and the determinacy of the games
-  on the ordinals below `Θ`, every set with an infinitary code is Suslin.
+* `isSuslin_cdA`: under AD, uniformization, dependent choice for the reals and the determinacy of
+  the games on the ordinals below `Θ`, every set with an infinitary code is Suslin.
 
 ## References
 
-* P. B. Larson, *Extensions of the axiom of determinacy*, 2023, Theorems 11.6, 11.8, 11.10, 11.11
-  and 11.13.
+* P. B. Larson, *Extensions of the axiom of determinacy*, 2023, Definition 11.3 and Theorems 11.6
+  and 11.10. The docstring of `theorem9_2` lists the differences.
 -/
 
 @[expose] public section
@@ -45,8 +46,8 @@ variable (hS : IsConeSys κ c ρ U D M) (hα₀ : α₀ ∈ ρ)
 
 include hS hα₀
 
-/-- The empty position is not lost at some real at which it is allowed. The functions that represent the
-moves are taken from the set `𝓕`. -/
+/-- The empty position is not lost at some real at which it is allowed. The functions that represent
+the moves are taken from the set `𝓕`. -/
 theorem exists_not_lost_of_dcon (h : AD V) (hDC : DCon (FinSeq (prod U 𝓕))) (h𝓕 : 𝓕 ⊆ Fnd κ)
     (hcov : ∀ α f, f ∈ Fnd κ → opair α (app c f) ∈ U → ∃ f', f' ∈ 𝓕 ∧ CEq f' f) {W r : V}
     (hσ : IsFunc σ (FinSeq U) U)
@@ -244,8 +245,9 @@ section Game
 
 variable {κ c ρ S L R g I x y z w α u j a i b t U q σ : V}
 
-/-- **The second player has no winning strategy** in the game in which the first player has to produce a
-list of answers that describe only elements of the union of the sets with the given codes. -/
+/-- **The second player has no winning strategy** in the game in which the first player has to
+produce a list of answers that describe only elements of the union of the sets with the given codes.
+-/
 theorem not_wins_second_of_dcon (hS : IsCodeSys κ ρ S L R g I) (h : AD V) {𝓕 : V}
     (hDC : DCon (FinSeq (prod (uuC κ c ρ L I) 𝓕))) (h𝓕 : 𝓕 ⊆ Fnd κ)
     (hDC' : DCon (FinSeq (prod (prod (uuC κ c ρ L I) κ) (funcs omega κ))))
@@ -269,9 +271,10 @@ theorem not_wins_second_of_dcon (hS : IsCodeSys κ ρ S L R g I) (h : AD V) {�
     hS.tru_of_rlC hx (app_asR_bbC hx hw hM) hi hα
       (fun j hj => hex i _ hi ((mem_dmC hx hα).2 ⟨j, hj, rfl⟩)) h2⟩
 
-/-- **Every element of the union is described in a run.** For a strategy `σ` of the first player and an
-element `y` of the union of the sets with the given codes there is a run in which the first player
-follows `σ` and whose list of answers describes `y` at the first move of the second player. -/
+/-- **Every element of the union is described in a run.** For a strategy `σ` of the first player and
+an element `y` of the union of the sets with the given codes there is a run in which the first
+player follows `σ` and whose list of answers describes `y` at the first move of the second player.
+-/
 theorem exists_run_of_tru_of_dcon (hS : IsCodeSys κ ρ S L R g I) (h : AD V) {𝓕 : V}
     (hDC : DCon (FinSeq (prod (uuC κ c ρ L I) 𝓕))) (h𝓕 : 𝓕 ⊆ Fnd κ)
     (hcov : ∀ α f, f ∈ Fnd κ → opair α (app c f) ∈ uuC κ c ρ L I → ∃ f', f' ∈ 𝓕 ∧ CEq f' f)
@@ -505,9 +508,9 @@ theorem isImR_of_leC (hM : M ≼ᶜ l) (hl : IsImR l) (h0 : ∃ a, a ∈ M) : Is
     rwa [← hinj _ _ hm' hm h1]
   · exact fun hz => ⟨m, (mem_sep).2 ⟨hm, rfl⟩, hz⟩
 
-/-- **Determinacy of games on small sets.** If the games on the nonzero ordinals below `Θ` with a payoff
-set `{p : f(p) ∈ A}` are determined, for all continuous `f` and all sets `A` of reals, then so are the
-games on the nonempty sets that inject into an ordinal below `Θ`. -/
+/-- **Determinacy of games on small sets.** If the games on the nonzero ordinals below `Θ` with a
+payoff set `{p : f(p) ∈ A}` are determined, for all continuous `f` and all sets `A` of reals, then
+so are the games on the nonempty sets that inject into an ordinal below `Θ`. -/
 theorem isDet_of_leC (hdet : ∀ l f A : V, l ∈ θ → l ≠ ∅ → IsCtsM l f → A ⊆ Rl V →
       IsDet l evs (sep (funcs omega l) fun p => app f p ∈ A)) (hθ : IsTheta θ) (hl : l ∈ θ)
     (hM : M ≼ᶜ l) (h0 : ∃ a, a ∈ M) (hf : IsCtsM M f) (hA : A ⊆ Rl V) :
@@ -574,8 +577,8 @@ theorem isDet_of_leC (hdet : ∀ l f A : V, l ∈ θ → l ≠ ∅ → IsCtsM l 
   · exact .inr (wins_of_bij hJ hr (fun b hb => (hr1 b hb).2) hσ fun q hq h1 =>
       mem_sdiff.2 ⟨mem_funcs.2 hq, fun h2 => (mem_sdiff.1 h1).2 ((hiff q hq).2 ((mem_sep).1 h2).2)⟩)
 
-/-- The sequences of elements of an image of the reals form an image of the reals, with countable choice
-for the reals. -/
+/-- The sequences of elements of an image of the reals form an image of the reals, with countable
+choice for the reals. -/
 theorem isImR_funcs_omega (hc : CCRl V) (hM : IsImR M) : IsImR (funcs omega M) := by
   obtain ⟨g, hg, hg'⟩ := hM
   refine isImR_of (F := fun x => lam omega fun k => app g (row k x))
@@ -591,8 +594,8 @@ end Transfer
 
 /-! ### Suslin representations -/
 
-/-- **Sets with infinitary codes are Suslin** under AD, uniformization, dependent choice for the reals and
-the determinacy of the games on the ordinals below `Θ`. -/
+/-- **Sets with infinitary codes are Suslin** under AD, uniformization, dependent choice for the
+reals and the determinacy of the games on the ordinals below `Θ`. -/
 theorem isSuslin_cdA (h : AD V) (hD : DCon (Rl V)) (hU : UnifRl V) {θ S l i : V} (hθ : IsTheta θ)
     (hdet : ∀ l f A : V, l ∈ θ → l ≠ ∅ → IsCtsM l f → A ⊆ Rl V →
       IsDet l evs (sep (funcs omega l) fun p => app f p ∈ A)) (hS : IsCode S l) (hi : i ∈ l) :

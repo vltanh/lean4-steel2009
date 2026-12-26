@@ -8,21 +8,24 @@ public import SetModel
 Auxiliary results for Theorem 9.2 of J. R. Steel, *The derived model theorem*, in a model `V` of ZF.
 
 * `UnifRl V`: every total relation on the reals contains the graph of a function.
-* `unifRl_of_isDet`: uniformization follows from the determinacy of the games on the reals, since the
-  first player cannot win the game in which his first move `x` is answered by some `y` with `R(x, y)`.
-* `UnifRl.exists_isOmNm`: a function from the reals to the nonzero countable ordinals has codes, chosen
-  by a function on the reals.
-* `UnifRl.exists_isUltRk`: under AD, uniformization and dependent choice for the reals, the order of the
-  functions from the degrees to `ω₁` modulo the cone filter is well-founded, so it has a rank function.
-  The functions below a given one have codes in the reals by the bounding lemma, and dependent choice is
-  used only for these codes.
-* `ndC κ F`: the set of the functions that are coded by elements of `bndC F`. It is an image of the reals,
-  and under AD every function below `γ` is equal on a cone to one of its elements, if `F(x)` codes `γ(x)`
-  (`exists_mem_ndC`).
+* `unifRl_of_isDet`: uniformization follows from the determinacy of the games on the reals, since
+  the first player cannot win the game in which his first move `x` is answered by some `y` with
+  `R(x, y)`.
+* `UnifRl.exists_isOmNm`: a function from the reals to the nonzero countable ordinals has codes,
+  chosen by a function on the reals.
+* `UnifRl.exists_isUltRk`: under AD, uniformization and dependent choice for the reals, the order of
+  the functions from the degrees to `ω₁` modulo the cone filter is well-founded, so it has a rank
+  function. The functions below a given one have codes in the reals by the bounding lemma, and
+  dependent choice is used only for these codes.
+* `ndC κ F`: the set of the functions that are coded by elements of `bndC F`. It is an image of the
+  reals, and under AD every function below `γ` is equal on a cone to one of its elements, if `F(x)`
+  codes `γ(x)` (`exists_mem_ndC`).
 
 ## References
 
-* P. B. Larson, *Extensions of the axiom of determinacy*, 2023, Theorem 6.25 and Sections 9 and 11.
+* P. B. Larson, *Extensions of the axiom of determinacy*, 2023, Remark 6.25 for uniformization. The
+  codes of the functions below a given one have the role of the models `L(B, ℝ)` in the proof of
+  Theorem 11.11 there.
 -/
 
 @[expose] public section
@@ -36,8 +39,8 @@ universe u
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
 variable (V) in
-/-- Uniformization: every total relation on the reals, given as a set of codes of pairs, contains the
-graph of a function. -/
+/-- Uniformization: every total relation on the reals, given as a set of codes of pairs, contains
+the graph of a function. -/
 def UnifRl : Prop := ∀ E : V, (∀ x, x ∈ Rl V → ∃ y, y ∈ Rl V ∧ jn x y ∈ E) →
   ∃ f, IsFunc f (Rl V) (Rl V) ∧ ∀ x, x ∈ Rl V → jn x (app f x) ∈ E
 
@@ -149,8 +152,8 @@ theorem exists_mem_ndC (h : AD V) (hg : g ∈ Fnd κ) (hgγ : CLt g γ) : ∃ f,
 
 end
 
-/-- A nonempty set of functions with dependent choice has a minimal element in the order modulo the cone
-filter. -/
+/-- A nonempty set of functions with dependent choice has a minimal element in the order modulo the
+cone filter. -/
 theorem cone_wf_of_dcon (h : AD V) {B : V} (hD : DCon B) (h0 : ∃ g, g ∈ B) :
     ∃ g, g ∈ B ∧ ∀ f, f ∈ B → ¬ CLt f g := by
   by_contra hcon
@@ -163,8 +166,8 @@ theorem cone_wf_of_dcon (h : AD V) {B : V} (hD : DCon B) (h0 : ∃ g, g ∈ B) :
   rw [app_lam (hG.app_mem (succ_mem_omega hk)), app_lam (hG.app_mem hk)]
   exact h2 k hk
 
-/-- **The order of the functions from the degrees to `ω₁` modulo the cone filter is well-founded** under
-AD, uniformization and dependent choice for the reals. -/
+/-- **The order of the functions from the degrees to `ω₁` modulo the cone filter is well-founded**
+under AD, uniformization and dependent choice for the reals. -/
 theorem UnifRl.cone_wf (hU : UnifRl V) (h : AD V) (hD : DCon (Rl V)) (hκ : IsOmega1 κ) {B : V}
     (hB : B ⊆ Fnd κ) (h0 : ∃ g, g ∈ B) : ∃ g, g ∈ B ∧ ∀ f, f ∈ B → ¬ CLt f g := by
   have hdg := isDegree_Dg (V := V)
@@ -199,8 +202,8 @@ theorem UnifRl.cone_wf (hU : UnifRl V) (h : AD V) (hD : DCon (Rl V)) (hκ : IsOm
   obtain ⟨e', he', h4⟩ := exists_mem_ndC hκ.1 hγ hF h (hB _ he) (h3.trans hκ.1 hγ hfγ)
   exact hmin e' ((hm _).2 ⟨he', e, he, h4⟩) ((h3.and hdg h4).mono fun _ _ h5 => h5.2.symm ▸ h5.1)
 
-/-- **The rank function of the ultrapower of `ω₁` by the cone measure** exists under AD, uniformization
-and dependent choice for the reals. -/
+/-- **The rank function of the ultrapower of `ω₁` by the cone measure** exists under AD,
+uniformization and dependent choice for the reals. -/
 theorem UnifRl.exists_isUltRk (hU : UnifRl V) (h : AD V) (hD : DCon (Rl V)) (hκ : IsOmega1 κ) :
     ∃ c, IsUltRk κ c := by
   obtain ⟨c, hc⟩ := exists_collapse (S := Fnd κ) (R := fun f g => CLt f g)

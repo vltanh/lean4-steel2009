@@ -5,23 +5,25 @@ public import DerivedModel.Section9.Theorem9_1Conditions
 /-!
 # The game on the reals
 
-Let `T` be a homogeneous tree on `ω × κ` with the system `ν`. In a game on the reals the player who moves at
-the elements of `E` wants the real with the digits of the run to be outside the projection of `T`. The
-conditions are ordinal definable from a set `P`.
+Let `T` be a homogeneous tree on `ω × κ` with the system `ν`. In a game on the reals the player who
+moves at the elements of `E` wants the real with the digits of the run to be outside the projection
+of `T`. The conditions are ordinal definable from a set `P`.
 
-* `AeL I U l φ`: for almost all countable `X ⊆ l`, the statement `φ X t` holds for `U`-almost all `t ∈ I`.
-* `GdP E T κ ν l P p`: the position `p` is good: for almost all `X`, almost all `t` give a rank of `p` for the
-  conditions with an index in `X`.
+* `AeL I U l φ`: for almost all countable `X ⊆ l`, the statement `φ X t` holds for `U`-almost all
+  `t ∈ I`.
+* `GdP E T κ ν l P p`: the position `p` is good: for almost all `X`, almost all `t` give a rank of
+  `p` for the conditions with an index in `X`.
 * `ScP E T κ ν l P p y`: the move `y` decreases the rank of `p` almost everywhere.
-* `PlHyp.opponent`, `PlHyp.exists_move`: at a good position every move of the opponent decreases the rank,
-  and the player has such a move. The second fact is proved from the ordinal definable set of the good
-  positions of least rank without such a move.
+* `PlHyp.opponent`, `PlHyp.exists_move`: at a good position every move of the opponent decreases the
+  rank, and the player has such a move. The second fact is proved from the ordinal definable set of
+  the good positions of least rank without such a move.
 * `PlHyp.exists_wins`: a player with a good empty position has a winning strategy.
 * `isDet_of_homogeneous`: the game is determined.
 
 ## References
 
-* P. B. Larson, *Extensions of the axiom of determinacy*, 2023, Section 13.2.
+* P. B. Larson, *Extensions of the axiom of determinacy*, 2023, Section 13.3. The decreasing ranks
+  have the role of the auxiliary games of Lemma 13.17 there.
 -/
 
 @[expose] public section
@@ -149,8 +151,8 @@ def ScP (E T κ ν l P p y : V) : Prop :=
 def BdP (E T κ ν l P p : V) : Prop :=
   GdP E T κ ν l P p ∧ ¬ ∃ y, y ∈ Rl V ∧ ScP E T κ ν l P p y
 
-/-- The rank of `p` is at most the rank of `q` almost everywhere, with respect to the measure for the
-digits `s`. -/
+/-- The rank of `p` is at most the rank of `q` almost everywhere, with respect to the measure for
+the digits `s`. -/
 def LeP (E T κ ν l P s p q : V) : Prop :=
   AeL (FinSeq κ) (app ν s) l fun X t => rnk E T κ (Qs P X) p t ⊆ rnk E T κ (Qs P X) q t
 
@@ -233,8 +235,8 @@ variable {f₀ f₁ f₂ f₃ f₄ f₅ f₆ f₇ f₈ : ∀ A : ZModel.{u}, (Fi
 end Uniform
 
 /-- The hypotheses on a player: the player moves at the elements of `E` and at least at every second
-place, the tree `T` is homogeneous with the system `ν`, the conditions are ordinal definable from `P`, and
-`l` is an ordinal above their number with the measure `Lg l`. -/
+place, the tree `T` is homogeneous with the system `ν`, the conditions are ordinal definable from
+`P`, and `l` is an ordinal above their number with the measure `Lg l`. -/
 structure PlHyp (E T κ ν l P : V) : Prop where
   lg : LgHyp l
   num : enN P (Cdn P) ⊆ l
@@ -308,8 +310,8 @@ theorem _root_.DerivedModel.mem_MnP : p ∈ MnP E T κ ν l P s ↔ p ∈ pw (Rl
     BdP E T κ ν l P p ∧ ∀ q, q ∈ pw (Rl V) (dom s) → dgs q = s → BdP E T κ ν l P q →
       LeP E T κ ν l P s p q := mem_sep
 
-/-- If some good position with the digits `s` has no move that decreases the rank, then there is one of least
-rank. -/
+/-- If some good position with the digits `s` has no move that decreases the rank, then there is one
+of least rank. -/
 theorem exists_mem_MnP (hs : s ∈ FinSeq (omega : V)) (hp : p ∈ pw (Rl V) (dom s)) (hps : dgs p = s)
     (hb : BdP E T κ ν l P p) : ∃ p₀, p₀ ∈ MnP E T κ ν l P s := by
   by_contra hcon
@@ -588,9 +590,9 @@ theorem nonempty_of_isHomogFor {κ T ν : V} (h : IsHomogFor omega omega κ T ν
   obtain ⟨u, hu⟩ := (mem_meas₁.1 (h.sys.func.app_mem h1)).ult.nonempty h2.2
   exact ⟨_, ((mem_pw_iff h2.1).1 hu).app_mem (mem_succ.2 (.inr rfl))⟩
 
-/-- **Games on the reals with homogeneous payoff sets are determined**, if every set of reals is Suslin:
-the runs that the first player loses are given by the projection of the homogeneous tree `T`, and the runs
-that the second player loses by the projection of the homogeneous tree `T'`. -/
+/-- **Games on the reals with homogeneous payoff sets are determined**, if every set of reals is
+Suslin: the runs that the first player loses are given by the projection of the homogeneous tree
+`T`, and the runs that the second player loses by the projection of the homogeneous tree `T'`. -/
 theorem isDet_of_homogeneous (h : AD V) (hS : ∀ A : V, A ⊆ Rl V → IsSuslin A) {θ A κ T ν κ' T' ν' : V}
     (hθ : IsTheta θ) (hκ : κ ∈ θ) (hκ' : κ' ∈ θ) (hT : IsHomogFor omega omega κ T ν)
     (hT' : IsHomogFor omega omega κ' T' ν') (hd : ∀ z, z ∈ proj T κ → z ∉ proj T' κ')

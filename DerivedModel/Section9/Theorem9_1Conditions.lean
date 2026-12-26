@@ -5,21 +5,23 @@ public import DerivedModel.Section9.Theorem9_1Rank
 /-!
 # Ordinal definable conditions
 
-Let `P` be a set. The conditions of the game that Theorem 9.1 uses are the nonempty sets of positions of one
-length that are ordinal definable from `P`.
+Let `P` be a set. The conditions of the game that Theorem 9.1 uses are the nonempty sets of
+positions of one length that are ordinal definable from `P`.
 
 * `Cdn P`: the set of these conditions, with the enumeration `enI P (Cdn P)` by the ordinals below
   `enN P (Cdn P)`.
 * `Qs P X`: the conditions with an index in `X`.
-* `AD.enN_cdn_mem`: if every set of reals is Suslin, then the number of the conditions is less than `Θ`.
-  A set of reals that is not ordinal definable from `P` and a real bounds the Wadge ranks of the sets that
-  are ordinal definable from `P`.
-* `Lg.isCds`: for almost all countable sets `X` of ordinals the set `Qs P X` has the closure properties that
-  the ranks need.
+* `AD.enN_cdn_mem`: if every set of reals is Suslin, then the number of the conditions is less than
+  `Θ`. A set of reals that is not ordinal definable from `P` and a real bounds the Wadge ranks of
+  the sets that are ordinal definable from `P`.
+* `Lg.isCds`: for almost all countable sets `X` of ordinals the set `Qs P X` has the closure
+  properties that the ranks need.
 
 ## References
 
-* P. B. Larson, *Extensions of the axiom of determinacy*, 2023, Section 13.2.
+* P. B. Larson, *Extensions of the axiom of determinacy*, 2023, Section 13.3, where a partial order
+  from `HOD` has the role of the conditions, and Theorems 6.28 and 6.30 for the bound on their
+  number.
 -/
 
 @[expose] public section
@@ -118,8 +120,8 @@ theorem Lg.cnd_mem_Qs (h : LgHyp l) (hl : enN P (Cdn P) ⊆ l) {C : V} (hC : C �
   exact (Lg.mem h (hl ξ hξ)).mono fun X _ hX => mem_Qs.2 ⟨ξ, hX, hξ, rfl⟩
 
 open Classical in
-/-- **Closure under operations.** Almost all sets `Qs P X` are closed under an operation of two variables,
-where its values are conditions. -/
+/-- **Closure under operations.** Almost all sets `Qs P X` are closed under an operation of two
+variables, where its values are conditions. -/
 theorem Lg.cnd_closed (h : LgHyp l) (hl : enN P (Cdn P) ⊆ l) (O : V → V → V)
     (hO : DT fun c : Fin 2 → V => O (c 0) (c 1) := by prove_def) :
     Lg l fun X => ∀ C C', C ∈ Qs P X → C' ∈ Qs P X → O C C' ∈ Cdn P → O C C' ∈ Qs P X := by
@@ -232,8 +234,8 @@ theorem exists_dcR {p : V} (hp : p ∈ FinSeq (Rl V)) : ∃ r, r ∈ Rl V ∧ dc
   rw [dcR, evn_jn (cstR_mem hn) hr, odd_jn (cstR_mem hn) hr, tg, app_cstR empty_mem_omega]
   exact (isFn_lam n).ext hp.isFn fun i hi => by rw [app_lam hi, h1 i hi]
 
-/-- If every set of reals is Suslin, then for each `P` some set of reals is not ordinal definable from `P`
-and a real. -/
+/-- If every set of reals is Suslin, then for each `P` some set of reals is not ordinal definable
+from `P` and a real. -/
 theorem AD.exists_not_isODR (h : AD V) (hS : ∀ A : V, A ⊆ Rl V → IsSuslin A) (P : V) :
     ∃ E, E ⊆ Rl V ∧ ¬ IsODR P E := by
   by_contra hcon
