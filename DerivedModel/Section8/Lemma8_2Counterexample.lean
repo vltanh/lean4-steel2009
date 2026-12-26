@@ -18,9 +18,10 @@ co-Suslin set `A` of reals. This file refutes the general statement.
 * `scs_of_enum`: a set of reals that is enumerated by the natural numbers is Suslin and co-Suslin.
 * `IsScale.exists_isOD`: a nonempty set of reals with a scale has an element that is ordinal
   definable from the relation `≤*` of the scale.
-* `not_scaleProperty_countable`: under AD there is a countable Suslin and co-Suslin set `A` of reals
-  without an element that is ordinal definable from `A`, such that `Σ²₁(A)` does not have the scale
-  property, and a nonempty `Σ²₁(A)` collection of sets of reals has no `Δ²₁(A)` member.
+* `not_scaleProperty_countable`: under AD and dependent choice for the reals there is a countable
+  Suslin and co-Suslin set `A` of reals without an element that is ordinal definable from `A`, such
+  that `Σ²₁(A)` does not have the scale property, and a nonempty `Σ²₁(A)` collection of sets of
+  reals has no `Δ²₁(A)` member.
 -/
 
 @[expose] public section

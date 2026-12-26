@@ -144,10 +144,11 @@ measures in the set `Z` of the induction hypothesis. For the quantifier over the
 systems `ν` define the complement of the set for the matrix, by the step for negations. In the paper
 `ν*_{(s,t)} = F(ν_{(s,t)})`, and `μ_s` is the image of a strong partition measure `σ_W` under
 `f ↦ ⟨[f_{u_1}], …, [f_{u_k}]⟩`, where `[f_u]` is the ordinal of `f_u` in the ultrapower by
-`ν*_{(s ↾ |u|, u)}`: it concentrates on the attempts to embed the towers `ν*_{(x,y)}` continuously
-in the ordinals. The operator `nex` of the library defines the same image of the partition measure,
-for a system `ν` on `ω` and a closed relation `R` between the reals `x` and the witnesses `y`. The
-nodes `t` are those with a code below the length of `s` that are compatible with `s` in `R`.
+`ν*_{(s ↾ |u|, u)}`: it concentrates on the attempts to prove continuously that all towers
+`ν*_{(x,y)}` are ill-founded. The operator `nex` of the library defines the same image of the
+partition measure, for a system `ν` on `ω` and a closed relation `R` between the reals `x` and the
+witnesses `y`. The nodes `t` are those with a code below the length of `s` that are compatible with
+`s` in `R`.
 
 Departures from the paper.
 * The induction runs over systems on `ω`, and the free variables of `φ` are the first sections of

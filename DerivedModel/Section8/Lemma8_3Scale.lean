@@ -836,8 +836,8 @@ properties and with `x` in its projection that is defined from `A` in a level `L
 `ω ≤ β < Θ` and the Wadge rank of `D` is below `Θ`. The witnesses have their Wadge ranks below some
 `μ < Θ`.
 
-The bounds of `μ`, `η` and `β` below `Θ` are the reason for the bound in front of the comparison
-of the reals in `am6`: one set of reals decides which data below a common bound are good. -/
+The bounds below `Θ` are needed because `am6` and `scTree` range over ordinals below `Θ` and compare
+a common bound of the data first. -/
 theorem exists_isLeaf (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hA : A ⊆ Rl V) (hκ : IsOrd κ)
     (hT : IsTreeOn T κ) (hx : x ∈ proj T κ) (hB : B ⊆ Rl V) (hBT : ODIn B A T) (hF : IsImR F)
     (hw : ∀ y, y ∈ proj T κ → ∃ C, C ∈ F ∧ C ⊆ Rl V ∧ HCSatR ![A, C] φ ![y]) :
