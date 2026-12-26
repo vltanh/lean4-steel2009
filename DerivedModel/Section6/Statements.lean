@@ -7,6 +7,7 @@ public import DerivedModel.Section5.Defs
 public import DerivedModel.Section6.Correctness
 public import DerivedModel.Section6.DefinableReals
 public import DerivedModel.Section6.InnerOrder
+public import DerivedModel.Section6.OrderAbsoluteness
 public import DerivedModel.Section6.TowerHom
 public import DerivedModel.Section7.Defs
 
@@ -109,7 +110,19 @@ theorem remark6_4_necessary (hl : IsLimWoodin l) (h : RealsSigHom l) :
           (φ.Realize Empty.elim ![x, G.chkEmb l] ↔
             φ.Realize Empty.elim ![H.chkEmb x, H.chkEmb (G.chkEmb l)])) ∧
       ¬ IsUBk δ omega (sep (Rl V) fun x => φ.Realize Empty.elim ![x, l]) := by
-  sorry
+  obtain ⟨φ, hφ⟩ : UP.{u} fun A (c : Fin 2 → A) => RealLt (HomLt (c 1) omega) (evn (c 0)) (odd (c 0)) := by
+    prove_up
+  refine ⟨φ, fun δ hδl hδ => ⟨fun ℙ hℙ G ℚ hℚ H x hx => ?_, ?_⟩⟩
+  · obtain ⟨α, hα, h1⟩ := hℙ
+    have hl' := hl.ext ⟨α, hl.isOrd.1 _ hδl _ hα, h1⟩ G
+    have h2 := realLt_iff_ext hl' ⟨_, G.chkEmb.mem_iff.2 hδl, hℚ⟩ H (evn_mem hx) (odd_mem hx)
+    rw [H.chkEmb.map_evn, H.chkEmb.map_odd] at h2
+    have h3 := hφ ⟨G.Ext⟩ ![x, G.chkEmb l]
+    have h4 := hφ ⟨H.Ext⟩ ![H.chkEmb x, H.chkEmb (G.chkEmb l)]
+    exact h3.symm.trans (h2.trans h4)
+  · have h1 := not_isUBk_realLt hl h hδ.1.2.1
+    rwa [show (fun z => RealLt (HomLt l omega) (evn z) (odd z)) = fun z : V => φ.Realize Empty.elim ![z, l] from
+      funext fun z => propext (hφ ⟨V⟩ ![z, l])] at h1
 
 /-- The model `L(ℝ, Hom_{<l})` has a wellorder of its reals, if every real of `V` is
 `(Σ²₁)^{Hom_{<l}}` in a countable ordinal. (`text:no-ad-wellorder`) -/
