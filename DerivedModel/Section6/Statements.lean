@@ -6,8 +6,7 @@ public import DerivedModel.Section3.Defs
 public import DerivedModel.Section5.Defs
 public import DerivedModel.Section6.Correctness
 public import DerivedModel.Section6.DefinableReals
-public import DerivedModel.Section6.FlipOrder
-public import DerivedModel.Section6.RealOrder
+public import DerivedModel.Section6.InnerOrder
 public import DerivedModel.Section6.TowerHom
 public import DerivedModel.Section7.Defs
 
@@ -115,14 +114,15 @@ theorem remark6_4_necessary (hl : IsLimWoodin l) (h : RealsSigHom l) :
 /-- The model `L(ℝ, Hom_{<l})` has a wellorder of its reals, if every real of `V` is
 `(Σ²₁)^{Hom_{<l}}` in a countable ordinal. (`text:no-ad-wellorder`) -/
 theorem exists_wellorder_of_realsSigHom (hl : IsLimWoodin l) (h : RealsSigHom l) :
-    ∃ R : classSub (InL (opair (Rl V) (HomLt l omega))), IsWellOn R (Rl _) := by
-  sorry
+    ∃ R : classSub (InL (opair (Rl V) (HomLt l omega))), IsWellOn R (Rl _) :=
+  exists_isWellOn_inner hl h
 
 /-- The remark at the beginning of Section 7: the model `L(ℝ, Hom_{<l})` does not satisfy `AD`, if
 every real of `V` is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal. (`text:no-ad`) -/
 theorem not_ad_of_realsSigHom (hl : IsLimWoodin l) (h : RealsSigHom l) :
-    ¬ AD (classSub (InL (opair (Rl V) (HomLt l omega)))) := by
-  sorry
+    ¬ AD (classSub (InL (opair (Rl V) (HomLt l omega)))) :=
+  let ⟨_, hR⟩ := exists_wellorder_of_realsSigHom hl h
+  not_ad_of_isWellOn hR
 
 /-- **Remark 6.6** (`rem:6.6`). If `l` is a limit of Woodin cardinals and there is a measurable cardinal above `l`,
 then the first order theory of `L(ℝ)`, with real parameters, is `<l`-generically absolute. -/
