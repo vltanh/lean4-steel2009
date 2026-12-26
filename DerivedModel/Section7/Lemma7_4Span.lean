@@ -13,6 +13,7 @@ structure `D` that is an initial part of the ultrapower `U` and, by the collapse
 structure `D` is not a model of ZF.
 
 * `D0.span`: bounded formulas have the same truth value in `U` and in `E` for the elements of `D`.
+* `span_rk`: the ranks of the two models correspond to each other.
 * `LvSW`: a bounded description of the sequence of the levels `L_γ(X)`, `γ < β`, with witnesses.
 * `exists_span_Lv`: if the levels `L_γ(X)`, `γ ≤ β`, of `U` are in `D`, then the levels `L_γ(X)`, `γ < β`, of the
   two models correspond to each other.
@@ -346,6 +347,12 @@ theorem lam_mem_Vs {F : V → V} (hF : DT fun c : Fin 1 → V => F (c 0)) (hζ :
   isTrans_mem_Vs hζ (fun _ hp => let ⟨_, hx, e⟩ := (mem_lam hF).1 hp
     e ▸ opair_mem_prod.2 ⟨hx, mem_power.2 (h _ hx)⟩) (prod_mem_Vs hζ hβ (power_mem_Vs hζ hM))
 
+theorem tc_mem_Vs {d : V} (hζ : IsLim ζ) (hd : d ∈ Vs ζ) : tc (upair d d) ∈ Vs ζ := by
+  refine isTrans_mem_Vs hζ (tc_subset (isTrans_Vs (isOrd_rk d).succ) fun z hz => ?_)
+    (Vs_mem_Vs hζ (hζ.2.2 _ ((mem_Vs hζ.1).1 hd)))
+  obtain rfl : z = d := by simpa using hz
+  exact mem_Vs_succ_rk z
+
 end Ranks
 
 /-! ### Levels in two models with a common initial part -/
@@ -358,6 +365,32 @@ variable {D U E : Type u} [L.Structure D] [L.Structure U] [L.Structure E] [IsZF 
 /-- Two models with a common initial part have the same `ω`. -/
 theorem span_omega {o : D} : e₁ o = omega ↔ e₂ o = omega :=
   D0.span (P := fun _ c => c 0 = omega) (.isOmega ⟨_, fun _ _ => rfl⟩) e₁ e₂ ![o]
+
+/-- The ranks in two models with a common initial part. -/
+theorem span_rk {ζ : U} (hζ : IsLim ζ) (hr : ∀ u, u ∈ Vs ζ → ∃ d, e₁ d = u) {d ρ : D} (hd : e₁ d ∈ Vs ζ)
+    (h : e₁ ρ = rk (e₁ d)) : e₂ ρ = rk (e₂ d) := by
+  have hT := isTrans_tc (upair (e₁ d) (e₁ d))
+  have hdT : e₁ d ∈ tc (upair (e₁ d) (e₁ d)) := subset_tc _ _ (by simp)
+  have hrd := hζ.2.2 _ ((mem_Vs hζ.1).1 hd)
+  obtain ⟨T, hTe⟩ := hr _ (tc_mem_Vs hζ hd)
+  obtain ⟨r, hre⟩ := hr _ (lam_mem_Vs (F := rk) (by prove_def) hζ (tc_mem_Vs hζ hd) (ord_mem_Vs hζ hrd)
+    fun x hx => by
+      have h1 : x ∈ Vs (succ (rk (e₁ d))) := tc_subset (isTrans_Vs (isOrd_rk _).succ) (fun z hz => by
+        obtain rfl : z = e₁ d := by simpa using hz
+        exact mem_Vs_succ_rk _) x hx
+      exact (isOrd_rk _).succ.1 _ ((mem_Vs (isOrd_rk _).succ).1 h1))
+  have h1 : (∀ x, x ∈ e₂ T → ∀ y, y ∈ x → y ∈ e₂ T) ∧ RkW (e₂ T) (e₂ r) ∧ opair (e₂ d) (e₂ ρ) ∈ e₂ r :=
+    (D0.span (P := fun _ c => (∀ x, x ∈ c 0 → ∀ y, y ∈ x → y ∈ c 0) ∧ RkW (c 0) (c 1) ∧ opair (c 2) (c 3) ∈ c 1)
+      (.and (.isTrans ⟨_, fun _ _ => rfl⟩) (.and (.rkW ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩)
+        (.opairMem ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩))) e₁ e₂ ![T, r, d, ρ]).1 (by
+      change (∀ x, x ∈ e₁ T → ∀ y, y ∈ x → y ∈ e₁ T) ∧ RkW (e₁ T) (e₁ r) ∧ opair (e₁ d) (e₁ ρ) ∈ e₁ r
+      rw [hTe, hre, h]
+      exact ⟨fun x hx y hy => hT x hx y hy, (rkW_iff hT).2 rfl, (mem_lam).2 ⟨_, hdT, rfl⟩⟩)
+  obtain ⟨h2, h3, h4⟩ := h1
+  rw [(rkW_iff fun x hx y hy => h2 x hx y hy).1 h3] at h4
+  obtain ⟨x, -, h5⟩ := (mem_lam).1 h4
+  obtain ⟨rfl, h6⟩ := opair_inj.1 h5
+  exact h6
 
 /-- **The constructible levels in two models with a common initial part.** If `L_β(X)` in the sense of `U`
 belongs to the common part, then the levels `L_γ(X)`, for `γ < β`, of the two models are given by the same elements
