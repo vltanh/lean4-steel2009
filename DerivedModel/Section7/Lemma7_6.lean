@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Section7.Lemma7_6Ultrafilter
+public import DerivedModel.Section7.Lemma7_6Homstar
 
 /-!
 # Generic ultrapowers with the reals of a symmetric collapse
@@ -9,6 +9,23 @@ Lemma 7.6 of J. R. Steel, *The derived model theorem*: for a limit `l` of Woodin
 filter `H` on `Col(ω, <l)`, an extension of `V[H]` has an ultrafilter on the tower `ℚ_{<l}` such that the
 reals of the ultrapower are the elements of `ℝ*`. The notions `RealOf`, `SetOf` and `HasInitial` of the
 statement are defined in `Lemma7_6Defs`.
+
+The steps of the proof, in the order of the paper:
+
+* The hull `X ≺ V_θ` of Sublemma 7.7 and its collapse `N`: `exists_towerHull`, in `Lemma7_6Hull`.
+* The filter `G = {a : π''⋃a ∈ π(a)}` over `N`, the embedding of `Ult(N, G)` in `V_θ` and the filter `H` given
+  by Lemma 7.5: `TowerHull.isPair`, in `Lemma7_6Matching` and `Lemma7_6Solution`.
+* `Σ¹₁` absoluteness: the properties of `G` and `H` are the clauses of a system of finitary conditions
+  (`IsPair`, `cl76`, in `Lemma7_6Clauses`, `Lemma7_6System` and `Lemma7_6Values`). A solution in one model
+  gives one in every model where the parameters are countable: `solForced_of_satCl`, in `Lemma7_6Transfer`.
+* Homogeneity of `Col(ω, <l)`: the existence of `G` for one `H` gives it for every `H`: `hasSol`,
+  `exists_pair`, in `Lemma7_6Transfer`.
+* The clauses (a) and (b) and the reals of `Ult(V, G)`: `exists_tower_ultrafilter`, in
+  `Lemma7_6Ultrafilter`.
+* The set `Hom*`: the embeddings `σ` and `i_{γ,δ}` in `Lemma7_6Stages`, the equality
+  `i_{γ,δ}(A) = A^{V[G ∩ ℚ_{<δ}]}` (`TowerStage.π_incl₂`) in `Lemma7_6Systems`, and the inclusion
+  `Hom* ⊆ i_G(Hom_{<l})` (`TowerReals.homstar_subset`) in `Lemma7_6Homstar`. The paper does not prove that
+  `Hom*` is an initial segment; `TowerReals.homstar_initial` derives it from Corollary 5.6(2).
 -/
 
 @[expose] public section
@@ -29,7 +46,12 @@ tower `ℚ_{<l}` such that
 (c) the reals of `Ult(V, g)` are the elements of `ℝ*`, and `Hom*` is an initial segment of
 `i_g(Hom_{<l})` in the Wadge order.
 
-The filter `g` need not be generic for `ℚ_{<l}`: the paper uses only the genericity of (a). -/
+The filter `g` need not be generic for `ℚ_{<l}`: the paper uses only the genericity of (a).
+
+Departure from the paper: the paper proves the clause on `Hom*` for the collapse `N` of the hull and
+transfers it to `V` with the other clauses. The clause follows from (a) and the equality of the reals, and
+the proof here applies the paper's argument to `V`, `H` and `g`. The set `Hom*` is then not a parameter of
+the `Σ¹₁` statement that is transferred. -/
 theorem lemma7_6 (hl : IsLimWoodin l) (H : Generic (levyCol l)) (hα : IsOrd α) (hb : b ∈ condQ l) :
     ∃ (ℍ : ForcingNotion H.Ext) (K : Generic ℍ) (g : K.Ext) (G : TowerUF V),
       let i : EndEmb V K.Ext := K.chkEmb.comp H.chkEmb
@@ -42,6 +64,13 @@ theorem lemma7_6 (hl : IsLimWoodin l) (H : Generic (levyCol l)) (hα : IsOrd α)
       (∀ A, A ∈ Homstar H → ∃ D, D ∈ G.j (HomLt l omega) ∧ SetOf G i D (K.chkEmb A)) ∧
       ∀ A D D', A ∈ Homstar H → SetOf G i D (K.chkEmb A) → D' ∈ G.j (HomLt l omega) → WLe D' D →
         ∃ A', A' ∈ Homstar H ∧ SetOf G i D' (K.chkEmb A') := by
-  sorry
+  obtain ⟨ℍ, K, g, G, h1, h2, h3, h4, h5, h6⟩ := exists_tower_ultrafilter hl H hα hb
+  have h : TowerReals G l (K.chkEmb.comp H.chkEmb) g (K.chkEmb (Rstar H)) := by
+    refine ⟨h1, fun β hβ => ?_, h5, fun x hx => (h6 x hx).trans K.chkEmb.mem_map.symm⟩
+    obtain ⟨δ, hβδ, hδ⟩ := exists_goodWd hl (mem_condQ.1 hb).1 hβ
+    obtain ⟨J, hJ⟩ := h3 δ hδ.isLim hδ.1 hδ.2.1 hδ.2.2
+    exact ⟨δ, hδ.1, hβδ, exists_towerStage hδ.isWoodin hδ.isLim hJ⟩
+  exact ⟨ℍ, K, g, G, h1, h2, h3, h4, h5, h6, fun A hA => h.homstar_subset hl hA,
+    fun A D D' hA hD hD' hDD => h.homstar_initial hl hA hD hD' hDD⟩
 
 end DerivedModel
