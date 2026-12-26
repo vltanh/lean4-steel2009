@@ -60,14 +60,39 @@ structure IsSmallIdeal (ℙ : ForcingNotion V) (I : V → Prop) : Prop where
       ∃ M, M ⊆ D ∧ M ≼ᶜ omega ∧ I (U \ sUnion M)
 
 /-- The conditions on which the digit `k` has the constant value `m`, as a set of pairs. -/
-noncomputable def ptN (P : V) : V := sep (prod (prod omega omega) P) fun z =>
+noncomputable def rfN (P : V) : V := sep (prod (prod omega omega) P) fun z =>
   ∀ x, x ∈ psnd z → app x (pfst (pfst z)) = psnd (pfst z)
 
-theorem mem_ptN {P k m U : V} : opair (opair k m) U ∈ ptN P ↔
+theorem mem_rfN {P k m U : V} : opair (opair k m) U ∈ rfN P ↔
     ((k ∈ (omega : V) ∧ m ∈ (omega : V)) ∧ U ∈ P) ∧ ∀ x, x ∈ U → app x k = m := by
-  rw [ptN, mem_sep, opair_mem_prod, opair_mem_prod]; simp only [pfst_opair, psnd_opair]
+  rw [rfN, mem_sep, opair_mem_prod, opair_mem_prod]; simp only [pfst_opair, psnd_opair]
 
 end Defs
+
+/-! ### Inclusion -/
+
+section Inclusion
+
+variable [IsZF V]
+
+/-- The poset of the sets in `P`, ordered by inclusion. -/
+noncomputable def subF (P : V) (hP : ∃ p, p ∈ P) : ForcingNotion V where
+  P := P
+  R := sep (prod P P) fun z => pfst z ⊆ psnd z
+  isPoset := by
+    have h : ∀ {W U}, Le P (sep (prod P P) fun z => pfst z ⊆ psnd z) W U ↔
+        W ∈ P ∧ U ∈ P ∧ W ⊆ U := fun {W U} => by
+      unfold Le
+      rw [mem_sep, opair_mem_prod, pfst_opair, psnd_opair]; tauto
+    exact ⟨hP, fun p hp => h.2 ⟨hp, hp, Subset.refl p⟩, fun p q r h1 h2 =>
+      h.2 ⟨(h.1 h1).1, (h.1 h2).2.1, fun z hz => (h.1 h2).2.2 z ((h.1 h1).2.2 z hz)⟩⟩
+
+theorem subF_le {P : V} {hP : ∃ p, p ∈ P} (W U : V) :
+    Le (subF P hP).P (subF P hP).R W U ↔ W ∈ P ∧ U ∈ P ∧ W ⊆ U := by
+  unfold Le subF
+  rw [mem_sep, opair_mem_prod, pfst_opair, psnd_opair]; tauto
+
+end Inclusion
 
 /-! ### The generic real -/
 
@@ -76,11 +101,11 @@ section GenericReal
 variable [IsZF V] {ℙ : ForcingNotion V} (hℙ : IsRealForcing ℙ) (G : Generic ℙ)
 
 /-- The generic real. -/
-noncomputable def ptR (G : Generic ℙ) : G.Ext := G.sel (ptN ℙ.P)
+noncomputable def rfR (G : Generic ℙ) : G.Ext := G.sel (rfN ℙ.P)
 
-theorem opair_mem_ptR {k m : V} : opair (G.chkEmb k) (G.chkEmb m) ∈ ptR G ↔
-    ∃ U, U ∈ G ∧ opair (opair k m) U ∈ ptN ℙ.P := by
-  rw [ptR, ← G.chkEmb.map_opair, G.mem_sel]
+theorem opair_mem_rfR {k m : V} : opair (G.chkEmb k) (G.chkEmb m) ∈ rfR G ↔
+    ∃ U, U ∈ G ∧ opair (opair k m) U ∈ rfN ℙ.P := by
+  rw [rfR, ← G.chkEmb.map_opair, G.mem_sel]
   constructor
   · rintro ⟨x, p, h1, h2, h3⟩
     obtain rfl := G.chkEmb.eq_iff.1 (h3 : G.chkEmb _ = G.chkEmb x)
@@ -90,7 +115,7 @@ theorem opair_mem_ptR {k m : V} : opair (G.chkEmb k) (G.chkEmb m) ∈ ptR G ↔
 
 include hℙ
 
-theorem IsRealForcing.isFunc_ptR : IsFunc (ptR G) omega omega := by
+theorem IsRealForcing.isFunc_rfR : IsFunc (rfR G) omega omega := by
   let i := G.chkEmb
   refine ⟨fun z hz => ?_, fun k hk => ?_⟩
   · obtain ⟨x, U, h1, -, rfl⟩ := G.mem_sel.1 hz
@@ -101,16 +126,16 @@ theorem IsRealForcing.isFunc_ptR : IsFunc (ptR G) omega omega := by
   · obtain ⟨k, hk, rfl⟩ := i.exists_omega hk
     rw [i.mem_omega_iff] at hk
     obtain ⟨U, hU, m, h1⟩ :=
-        G.meets' (D := fun U => ∃ m, opair (opair k m) U ∈ ptN ℙ.P) (by unfold ptN; prove_def)
+        G.meets' (D := fun U => ∃ m, opair (opair k m) U ∈ rfN ℙ.P) (by unfold rfN; prove_def)
           fun Q hQ => by
       obtain ⟨W, hW, hWQ, s, hs⟩ := hℙ.const Q _ hQ (succ_mem_omega hk)
       obtain ⟨x, hx⟩ := hℙ.ne W hW
       have h2 : ∀ z, z ∈ W → app z k = app s k := fun z hz => by
         rw [← hs z hz, (mem_Rl.1 (hℙ.sub W hW z hz)).app_rst (mem_omega_subset (succ_mem_omega hk))
           (mem_succ.2 (.inr rfl))]
-      exact ⟨W, (hℙ.le_iff _ _).2 ⟨hW, hQ, hWQ⟩, app s k, mem_ptN.2 ⟨⟨⟨hk, by
+      exact ⟨W, (hℙ.le_iff _ _).2 ⟨hW, hQ, hWQ⟩, app s k, mem_rfN.2 ⟨⟨⟨hk, by
         rw [← h2 x hx]; exact (mem_Rl.1 (hℙ.sub W hW x hx)).app_mem hk⟩, hW⟩, h2⟩⟩
-    refine ⟨i m, (opair_mem_ptR G).2 ⟨U, hU, h1⟩, fun b hb => ?_⟩
+    refine ⟨i m, (opair_mem_rfR G).2 ⟨U, hU, h1⟩, fun b hb => ?_⟩
     obtain ⟨z, U', h2, hU', h3⟩ := G.mem_sel.1 hb
     obtain ⟨k', m', -, -, rfl⟩ := mem_prod.1 (opair_mem_prod.1 ((mem_sep).1 h2).1).1
     change _ = i (opair k' m') at h3
@@ -118,15 +143,15 @@ theorem IsRealForcing.isFunc_ptR : IsFunc (ptR G) omega omega := by
     obtain ⟨rfl, rfl⟩ := h3
     obtain ⟨W, hW, h4, h5⟩ := G.dir hU hU'
     obtain ⟨x, hx⟩ := hℙ.ne W (G.mem_P hW)
-    rw [← (mem_ptN.1 h1).2 x (((hℙ.le_iff _ _).1 h4).2.2 x hx),
-      (mem_ptN.1 h2).2 x (((hℙ.le_iff _ _).1 h5).2.2 x hx)]
+    rw [← (mem_rfN.1 h1).2 x (((hℙ.le_iff _ _).1 h4).2.2 x hx),
+      (mem_rfN.1 h2).2 x (((hℙ.le_iff _ _).1 h5).2.2 x hx)]
 
 /-- If the elements of a condition in the generic filter have the same first `n` digits, then these are
 the first `n` digits of the generic real. -/
-theorem IsRealForcing.rst_ptR {U n s : V} (hU : U ∈ G) (hn : n ∈ (omega : V))
-    (h : ∀ x, x ∈ U → rst x n = s) : rst (ptR G) (G.chkEmb n) = G.chkEmb s := by
+theorem IsRealForcing.rst_rfR {U n s : V} (hU : U ∈ G) (hn : n ∈ (omega : V))
+    (h : ∀ x, x ∈ U → rst x n = s) : rst (rfR G) (G.chkEmb n) = G.chkEmb s := by
   let i := G.chkEmb
-  have hr := hℙ.isFunc_ptR G
+  have hr := hℙ.isFunc_rfR G
   have hn' := mem_omega_subset (i.mem_omega_iff.2 hn)
   obtain ⟨x₀, hx₀⟩ := hℙ.ne U (G.mem_P hU)
   have hs : IsFunc s n omega := h x₀ hx₀ ▸
@@ -138,35 +163,35 @@ theorem IsRealForcing.rst_ptR {U n s : V} (hU : U ∈ G) (hn : n ∈ (omega : V)
   rw [hr.app_rst hn' hk]
   have h1 := hr.opair_app_mem (i.mem_omega_iff.2 hkω)
   obtain ⟨m, -, hm⟩ := i.exists_omega (hr.app_mem (i.mem_omega_iff.2 hkω))
-  rw [hm, opair_mem_ptR] at h1
+  rw [hm, opair_mem_rfR] at h1
   obtain ⟨W, hW, h2⟩ := h1
   obtain ⟨W', hW', h3, h4⟩ := G.dir hU hW
   obtain ⟨x, hx⟩ := hℙ.ne W' (G.mem_P hW')
   have hxU := ((hℙ.le_iff _ _).1 h3).2.2 x hx
   rw [hm, ← i.map_app, ← h x hxU, (mem_Rl.1 (hℙ.sub U (G.mem_P hU) x hxU)).app_rst
-    (mem_omega_subset hn) hk', (mem_ptN.1 h2).2 x (((hℙ.le_iff _ _).1 h4).2.2 x hx)]
+    (mem_omega_subset hn) hk', (mem_rfN.1 h2).2 x (((hℙ.le_iff _ _).1 h4).2.2 x hx)]
 
 omit hℙ in
 /-- A definable form of "the condition forces that `σ` is a branch of `T` over the generic real". -/
-theorem exists_forces_ptR (ℙ : ForcingNotion V) (T Y : V) : ∃ F : V → V → Prop,
+theorem exists_forces_rfR (ℙ : ForcingNotion V) (T Y : V) : ∃ F : V → V → Prop,
     (DP fun c : Fin 2 → V => F (c 0) (c 1)) ∧
     (∀ U σ, F U σ → ∀ H : Generic ℙ, U ∈ H →
-      IsBranch (H.chkEmb T) (H.chkEmb Y) (ptR H) (H.val σ)) ∧
-    (∀ (H : Generic ℙ) (σ : V), IsBranch (H.chkEmb T) (H.chkEmb Y) (ptR H) (H.val σ) →
+      IsBranch (H.chkEmb T) (H.chkEmb Y) (rfR H) (H.val σ)) ∧
+    (∀ (H : Generic ℙ) (σ : V), IsBranch (H.chkEmb T) (H.chkEmb Y) (rfR H) (H.val σ) →
       ∃ U, U ∈ H ∧ F U σ) ∧ ∀ U W σ, F U σ → Le ℙ.P ℙ.R W U → F W σ := by
   obtain ⟨χ, hχ⟩ : UP.{u} fun _ (c : Fin 4 → _) => IsBranch (c 0) (c 1) (c 2) (c 3) := by prove_up
-  let v : V → Fin 4 → V := fun σ => ![chk T, chk Y, selN (ptN ℙ.P), σ]
+  let v : V → Fin 4 → V := fun σ => ![chk T, chk Y, selN (rfN ℙ.P), σ]
   have hv : ∀ (H : Generic ℙ) (σ : V),
-      IsBranch (H.chkEmb T) (H.chkEmb Y) (ptR H) (H.val σ) ↔
+      IsBranch (H.chkEmb T) (H.chkEmb Y) (rfR H) (H.val σ) ↔
         ∃ U, U ∈ H ∧ Forces ℙ.P ℙ.R χ U (v σ) := fun H σ => by
     have h1 := H.realize_iff χ (v σ)
-    rw [show (fun j => H.val (v σ j)) = ![H.chkEmb T, H.chkEmb Y, ptR H, H.val σ] from by
+    rw [show (fun j => H.val (v σ j)) = ![H.chkEmb T, H.chkEmb Y, rfR H, H.val σ] from by
       funext j; fin_cases j <;> rfl] at h1
-    exact (hχ ⟨H.Ext⟩ ![H.chkEmb T, H.chkEmb Y, ptR H, H.val σ]).trans h1
+    exact (hχ ⟨H.Ext⟩ ![H.chkEmb T, H.chkEmb Y, rfR H, H.val σ]).trans h1
   refine ⟨fun U σ => Forces ℙ.P ℙ.R χ U (v σ),
     ?_, fun U σ h H hH => (hv H σ).2 ⟨U, hH, h⟩, fun H σ h => (hv H σ).1 h,
     fun U W σ h hW => h.mono ℙ.isPoset hW⟩
-  refine (DP.forces χ (v := ![fun _ => chk T, fun _ => chk Y, fun _ => selN (ptN ℙ.P), fun c => c 1])
+  refine (DP.forces χ (v := ![fun _ => chk T, fun _ => chk Y, fun _ => selN (rfN ℙ.P), fun c => c 1])
     (.const _) (.const _) (.var 0) ?_).congr fun c =>
       iff_of_eq (congrArg (Forces ℙ.P ℙ.R χ (c 0)) ?_)
   · intro i; fin_cases i
@@ -189,7 +214,7 @@ include hℙ
 the restrictions `σ ↾ n` agree with `x` below `n`, and any two of them are compatible, then the decided
 values form a branch over `x`. -/
 theorem IsRealForcing.mem_proj_of_decided {T Y σ x U : V}
-    (hB : ∀ H : Generic ℙ, U ∈ H → IsBranch (H.chkEmb T) (H.chkEmb Y) (ptR H) (H.val σ))
+    (hB : ∀ H : Generic ℙ, U ∈ H → IsBranch (H.chkEmb T) (H.chkEmb Y) (rfR H) (H.val σ))
     (hx : x ∈ Rl V) {D : V → V → V → Prop} (hDd : DP fun c : Fin 3 → V => D (c 0) (c 1) (c 2))
     (hD : ∀ W n t, D W n t →
       ∀ H : Generic ℙ, W ∈ H → rst (H.val σ) (H.chkEmb n) = H.chkEmb t) {C : V}
@@ -207,7 +232,7 @@ theorem IsRealForcing.mem_proj_of_decided {T Y σ x U : V}
   have key : ∀ m n, m ∈ (omega : V) → n ∈ (omega : V) → ∃ H : Generic ℙ, U ∈ H ∧
       rst (H.val σ) (H.chkEmb m) = H.chkEmb (app t m) ∧
         rst (H.val σ) (H.chkEmb n) = H.chkEmb (app t n) ∧
-          rst (ptR H) (H.chkEmb n) = H.chkEmb (rst x n) := fun m n hm hn => by
+          rst (rfR H) (H.chkEmb n) = H.chkEmb (rst x n) := fun m n hm hn => by
     obtain ⟨W, hWC, hWU, hW, -, h1⟩ := ht m hm
     obtain ⟨W', hWC', -, hW', h2, h3⟩ := ht n hn
     obtain ⟨Z, hZ, hZW⟩ := hC W W' hWC hWC'
@@ -215,7 +240,7 @@ theorem IsRealForcing.mem_proj_of_decided {T Y σ x U : V}
     have hHW := H.up hH ((hℙ.le_iff _ _).2 ⟨hZ, hW, fun z hz => (mem_inter.1 (hZW z hz)).1⟩)
     have hHW' := H.up hH ((hℙ.le_iff _ _).2 ⟨hZ, hW', fun z hz => (mem_inter.1 (hZW z hz)).2⟩)
     exact ⟨H, H.up hHW ((hℙ.le_iff _ _).2 ⟨hW, hU, hWU⟩), hD _ _ _ h1 H hHW,
-      hD _ _ _ h3 H hHW', hℙ.rst_ptR H hHW' hn h2⟩
+      hD _ _ _ h3 H hHW', hℙ.rst_rfR H hHW' hn h2⟩
   have hsub : ∀ {n}, n ∈ (omega : V) → ∀ H : Generic ℙ, H.chkEmb n ⊆ omega := fun hn H =>
     mem_omega_subset (H.chkEmb.mem_omega_iff.2 hn)
   have hval : ∀ n, n ∈ (omega : V) → IsFunc (app t n) n Y := fun n hn => by
@@ -254,8 +279,8 @@ theorem IsRealForcing.exists_countable_decision {I : V → Prop} (hI : IsSmallId
       Rl G.Ext \ proj (G.chkEmb T₁) (G.chkEmb Y₁)) :
     ∃ M N, M ⊆ ℙ.P ∧ M ≼ᶜ omega ∧ I N ∧
       ∀ x, x ∈ Rl V → x ∉ N → (x ∈ proj T₀ Y₀ ↔ x ∈ sUnion M) := by
-  obtain ⟨F₀, hF₀, hF₀a, hF₀b, hF₀c⟩ := exists_forces_ptR ℙ T₀ Y₀
-  obtain ⟨F₁, hF₁, hF₁a, hF₁b, hF₁c⟩ := exists_forces_ptR ℙ T₁ Y₁
+  obtain ⟨F₀, hF₀, hF₀a, hF₀b, hF₀c⟩ := exists_forces_rfR ℙ T₀ Y₀
+  obtain ⟨F₁, hF₁, hF₁a, hF₁b, hF₁c⟩ := exists_forces_rfR ℙ T₁ Y₁
   obtain ⟨D, hD, hDa, hDb, hDc⟩ := OpenForcing.exists_forcesRst ℙ
   have hF₀' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => F₀ (f c) (g c) :=
     fun hf hg => DP.comp₂ hF₀ hf hg
@@ -284,13 +309,13 @@ theorem IsRealForcing.exists_countable_decision {I : V → Prop} (hI : IsSmallId
     fun W hW _ => by
       obtain ⟨H, hH⟩ := exists_generic ℙ hW
       obtain ⟨σ, U, hU, h2⟩ : ∃ σ U, U ∈ H ∧ (F₀ U σ ∨ F₁ U σ) := by
-        by_cases h1 : ptR H ∈ proj (H.chkEmb T₁) (H.chkEmb Y₁)
+        by_cases h1 : rfR H ∈ proj (H.chkEmb T₁) (H.chkEmb Y₁)
         · obtain ⟨-, y, hy⟩ := mem_proj.1 h1
           obtain ⟨σ, rfl⟩ := H.val_surjective y
           obtain ⟨U, hU, h2⟩ := hF₁b H σ hy
           exact ⟨σ, U, hU, .inr h2⟩
-        · have h2 : ptR H ∈ proj (H.chkEmb T₀) (H.chkEmb Y₀) :=
-            h H ▸ mem_sdiff.2 ⟨mem_Rl.2 (hℙ.isFunc_ptR H), h1⟩
+        · have h2 : rfR H ∈ proj (H.chkEmb T₀) (H.chkEmb Y₀) :=
+            h H ▸ mem_sdiff.2 ⟨mem_Rl.2 (hℙ.isFunc_rfR H), h1⟩
           obtain ⟨-, y, hy⟩ := mem_proj.1 h2
           obtain ⟨σ, rfl⟩ := H.val_surjective y
           obtain ⟨U, hU, h2⟩ := hF₀b H σ hy
@@ -364,7 +389,7 @@ theorem IsRealForcing.exists_countable_decision {I : V → Prop} (hI : IsSmallId
   obtain ⟨hxM, hxN₁, hxN₂⟩ := hxN
   -- the decided values form a branch
   have h3 : ∀ U {T Y : V}, U ∈ M → x ∈ U → (∀ H : Generic ℙ, U ∈ H →
-      IsBranch (H.chkEmb T) (H.chkEmb Y) (ptR H) (H.val (app g U))) → x ∈ proj T Y :=
+      IsBranch (H.chkEmb T) (H.chkEmb Y) (rfR H) (H.val (app g U))) → x ∈ proj T Y :=
       fun U T Y hU hxU hB => by
     refine hℙ.mem_proj_of_decided hB hx (D := fun W n t => D W (app g U) n t) (by prove_def)
       (fun W n t h1 H hH => hDa _ _ _ _ h1 H hH) (C := sep C fun W => x ∈ W) (fun W W' hW hW' => ?_)
