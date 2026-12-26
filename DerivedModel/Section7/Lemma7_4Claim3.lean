@@ -231,6 +231,24 @@ theorem exists_segW {ρ θ₀ : V} {τ θ : DerivedM H} (hρ : WFam (G.j (HomLt 
   · have h1 : ¬ WLe C D := fun h1 => let ⟨A', hA', h2⟩ := h.exists_of_wLe hl hA hDA hCH h1; hCout A' hA' h2
     exact ⟨(hρ.total C hCH D (h.mem_of_repD hl hA hDA)).resolve_left h1, h1⟩
 
+/-- The collapse of the family `Hom*` of the ultrapower. -/
+theorem col_family {P : setSub (Vs (F α))} (hP : ∀ D, D ∈ (P : G.Ult) ↔ ∃ A : DerivedM H, A ∈ homD H ∧ RepD K G D A) :
+    e P = dEmb K (homD H) := by
+  refine SetModel.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩
+  · obtain ⟨d, hd, rfl⟩ := e.mem_map.1 hx
+    obtain ⟨A, hA, h1⟩ := (hP d).1 (SetModel.coe_mem_coe.2 hd)
+    rw [h.col_set h1]; exact (dEmb K).mem_iff.2 hA
+  · obtain ⟨A, hA, rfl⟩ := (dEmb K).mem_map.1 hx
+    obtain ⟨D, hD, hDA⟩ := h.exists_repD hl hA
+    let d : setSub (Vs (F α)) := ⟨D, h.mem_of_subset hDA.1⟩
+    rw [← h.col_set (d := d) hDA]
+    exact e.mem_iff.2 (SetModel.coe_mem_coe.1 ((hP D).2 ⟨A, hA, hDA⟩))
+
+omit [Countable V] hl in
+/-- Families of sets of reals of the ultrapower are in the well-founded part. -/
+theorem mem_of_family {P : G.Ult} (hP : ∀ D, D ∈ P → D ⊆ Rl G.Ult) : P ∈ Vs (F α) :=
+  isTrans_mem_Vs h.isLim_F (fun D hD => mem_power.2 (hP D hD)) (power_mem_Vs h.isLim_F h.Rl_mem)
+
 /-- **The `φ`-witness in the ultrapower.** Let the family `P` of the ultrapower be `Hom*`, and let the level `γ₀` of
 `L(ℝ*, Hom*)` have a `φ`-witness for `A'`, where the ordinals up to the rank of this level are in the well-founded part.
 Since the levels up to `γ₀` are computed correctly in the ultrapower, it has a `φ`-witness in `L(ℝ, P)`. -/
@@ -247,18 +265,8 @@ theorem exists_witness {P E : G.Ult} (hP : ∀ D, D ∈ P ↔ ∃ A : DerivedM H
   let E₀ : setSub (Vs (F α)) := ⟨E, h.mem_of_subset hE.1⟩
   have hR : e R = dEmb K (Rl (DerivedM H)) := (h.col_Rl hl rfl).trans (dEmb_Rl hl).symm
   -- the collapse of `P` is `Hom*`
-  let P₀ : setSub (Vs (F α)) := ⟨P, isTrans_mem_Vs hFl (fun D hD => let ⟨_, _, h1⟩ := (hP D).1 hD; mem_power.2 h1.1)
-    (power_mem_Vs hFl h.Rl_mem)⟩
-  have hP₀ : e P₀ = dEmb K (homD H) := by
-    refine SetModel.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-    · obtain ⟨d, hd, rfl⟩ := e.mem_map.1 hx
-      obtain ⟨A, hA, h1⟩ := (hP d).1 (SetModel.coe_mem_coe.2 hd)
-      rw [h.col_set h1]; exact (dEmb K).mem_iff.2 hA
-    · obtain ⟨A, hA, rfl⟩ := (dEmb K).mem_map.1 hx
-      obtain ⟨D, hD, hDA⟩ := h.exists_repD hl hA
-      let d : setSub (Vs (F α)) := ⟨D, h.mem_of_subset hDA.1⟩
-      rw [← h.col_set (d := d) hDA]
-      exact e.mem_iff.2 (SetModel.coe_mem_coe.1 ((hP D).2 ⟨A, hA, hDA⟩))
+  let P₀ : setSub (Vs (F α)) := ⟨P, h.mem_of_family fun D hD => let ⟨_, _, h1⟩ := (hP D).1 hD; h1.1⟩
+  have hP₀ : e P₀ = dEmb K (homD H) := h.col_family hl hP
   obtain ⟨X, hX, hX'⟩ := h.init.collapse_opair h.col h.lim (x := R) (y := P₀)
   rw [hR, hP₀, ← (dEmb K).map_opair] at hX'
   have hrk : rk (Lv (e X) (K.chkEmb.comp H.chkEmb γ₀)) ∈ K.chkEmb.comp H.chkEmb α := by

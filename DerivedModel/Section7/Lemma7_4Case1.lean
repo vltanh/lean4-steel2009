@@ -147,6 +147,39 @@ theorem SymPair.hasCan_iff {U : Type u} [L.Structure U] [IsZF U] {g : Generic �
     rw [← (ha.map H.chkEmb).inCan_iff e₁ hO₁, ← ((ha.map g.chkEmb).map J.chkEmb).inCan_iff e₂ hO₂, h.rstar hl, h.chk,
       h.chk]
 
+omit [Countable V] in
+/-- The generic ultrapower of the tower `ℚ_{<δ}` has the reals of `V[J]`. -/
+theorem isCollapse_Rl {δ : V} (hδ : IsWoodin δ) {hlim : IsLim δ} {J : Generic (towerQ δ hlim)}
+    {π : (J.uf (.countable hlim)).Ult → J.Ext} (hπ : J.IsCollapse (.countable hlim) π) :
+    hπ.emb (Rl (J.uf (.countable hlim)).Ult) = Rl J.Ext := by
+  rw [← hπ.j_Rl hδ.hasStrongEmb]
+  exact congrArg hπ.emb ((up_j_iff (P := fun _ c => Rl _ = c 0) (by prove_up) (J.uf (.countable hlim)) ![Rl V]).2 rfl)
+
+omit [Countable V] in
+/-- The sets `p[T]`, `p[S]` and the real `x₀` for the parameters `j(a)` and `a` are the same in the generic ultrapower of
+the tower `ℚ_{<δ}` and in `V[J]`: "`N[G] ⊨ p[T] = p[i(T)]`". -/
+theorem isCollapse_parameter {δ a : V} (hδ : IsWoodin δ) (hδl : δ ∈ l) {hlim : IsLim δ} {J : Generic (towerQ δ hlim)}
+    {π : (J.uf (.countable hlim)).Ult → J.Ext} (hπ : J.IsCollapse (.countable hlim) π)
+    (hl : IsAbsCompl l omega (psnd (pfst a)) (pfst (pfst a)))
+    (hr : IsAbsCompl l omega (psnd (pfst (psnd a))) (pfst (pfst (psnd a)))) (hx : prX a ∈ Rl V) :
+    hπ.emb (trA ((J.uf (.countable hlim)).j a)) = trA (J.chkEmb a) ∧
+      hπ.emb (trC ((J.uf (.countable hlim)).j a)) = trC (J.chkEmb a) ∧
+        hπ.emb (prX ((J.uf (.countable hlim)).j a)) = prX (J.chkEmb a) := by
+  let G := J.uf (.countable hlim)
+  have hA : ∀ {T Y : V}, IsAbsCompl l omega Y T → hπ.emb (projM (G.j T) omega (G.j Y)) =
+      projM (J.chkEmb T) omega (J.chkEmb Y) := fun {T Y} hT => by
+    refine Eq.trans ?_ (Continues.eq_towJ hδ hδl hπ ⟨Y, T, hT, rfl, rfl⟩).symm
+    exact congrArg hπ.emb ((up_j_iff (P := fun _ c => projM (c 0) omega (c 1) = c 2) (by prove_up) G
+      ![T, Y, projM T omega Y]).2 rfl)
+  have hf : ∀ x, G.j (pfst x) = pfst (G.j x) := fun x =>
+    (up_j_iff (P := fun _ c => c 0 = pfst (c 1)) (by prove_up) G ![pfst x, x]).2 rfl
+  have hs : ∀ x, G.j (psnd x) = psnd (G.j x) := fun x =>
+    (up_j_iff (P := fun _ c => c 0 = psnd (c 1)) (by prove_up) G ![psnd x, x]).2 rfl
+  refine ⟨?_, ?_, ?_⟩
+  · rw [trA_map, ← hA hl, trA, hf, hf, hs, hf]
+  · rw [trC_map, ← hA hr, trC, hf, hf, hs, hs, hf, hs]
+  · rw [← map_prX, ← isCollapse_j_real hπ hx, prX, prX, hs, hs]
+
 /-- The canonical witness does not depend on the generic filter. -/
 theorem hasCan_generic (hl : IsLim l) (G H : Generic (levyCol l)) (a : V) :
     HasCan φ (Rstar G) (G.chkEmb a) ↔ HasCan φ (Rstar H) (H.chkEmb a) :=
@@ -214,25 +247,8 @@ theorem tower {δ : V} (hδ : IsWoodin δ) (hδl : δ ∈ l) {hlim : IsLim δ} {
     {π : (J.uf (.countable hlim)).Ult → J.Ext} (hπ : J.IsCollapse (.countable hlim) π)
     (d : (J.uf (.countable hlim)).Ult) : InCan φ (Rl J.Ext) (J.chkEmb a) (hπ.emb d) ↔
       InCan φ (Rl _) ((J.uf (.countable hlim)).j a) d := by
-  let G := J.uf (.countable hlim)
-  have hR : hπ.emb (Rl G.Ult) = Rl J.Ext := by
-    rw [← hπ.j_Rl hδ.hasStrongEmb]
-    exact congrArg hπ.emb ((up_j_iff (P := fun _ c => Rl _ = c 0) (by prove_up) G ![Rl V]).2 rfl)
-  have hA : ∀ {T Y : V}, IsAbsCompl l omega Y T → hπ.emb (projM (G.j T) omega (G.j Y)) =
-      projM (J.chkEmb T) omega (J.chkEmb Y) := fun {T Y} hT => by
-    refine Eq.trans ?_ (Continues.eq_towJ hδ hδl hπ ⟨Y, T, hT, rfl, rfl⟩).symm
-    exact congrArg hπ.emb ((up_j_iff (P := fun _ c => projM (c 0) omega (c 1) = c 2) (by prove_up) G
-      ![T, Y, projM T omega Y]).2 rfl)
-  have hf : ∀ x, G.j (pfst x) = pfst (G.j x) := fun x =>
-    (up_j_iff (P := fun _ c => c 0 = pfst (c 1)) (by prove_up) G ![pfst x, x]).2 rfl
-  have hs : ∀ x, G.j (psnd x) = psnd (G.j x) := fun x =>
-    (up_j_iff (P := fun _ c => c 0 = psnd (c 1)) (by prove_up) G ![psnd x, x]).2 rfl
-  have h1 : hπ.emb (trA (G.j a)) = trA (J.chkEmb a) := by
-    rw [trA_map, ← hA h.left, trA, hf, hf, hs, hf]
-  have h2 : hπ.emb (trC (G.j a)) = trC (J.chkEmb a) := by
-    rw [trC_map, ← hA h.right, trC, hf, hf, hs, hs, hf, hs]
-  have h3 : hπ.emb (prX (G.j a)) = prX (J.chkEmb a) := by
-    rw [← map_prX, ← isCollapse_j_real hπ h.real, prX, prX, hs, hs]
+  obtain ⟨h1, h2, h3⟩ := isCollapse_parameter hδ hδl hπ h.left h.right h.real
+  have hR := isCollapse_Rl hδ hπ
   simp only [InCan, inter_eq_of_subset (trA_subset _), inter_eq_of_subset (trC_subset _)]
   rw [← h1, ← h2, ← h3, ← hR, ← hπ.emb.map_opair, ← hπ.emb.map_opair]
   exact inWit_iff hπ.emb hπ.exists_eq_of_isOrd
