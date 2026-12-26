@@ -130,7 +130,7 @@ noncomputable def mixFv (X α n t d p u : V) : V :=
 /-- The functions that are given by the terms are constant on the finite increasing sequences of
 large sets. -/
 def IsHmg (κ X : V) (Lg : V → Prop) : Prop :=
-  ∀ n, n ∈ (omega : V) → ∀ t, t ∈ Rl V → ∀ α, α ∈ κ → ∀ p, IsFunc p (succ n) κ → ∀ d,
+  ∀ n, n ∈ (omega : V) → ∀ t, t ∈ Rl V → ∀ α, α ∈ κ → ∀ p, IsFunc p (succ n) κ → ∀ d, d ⊆ succ n →
     ∃ S a, Lg S ∧ ∀ u, IncS u (succ n) S → mixFv X α n t d p u = a
 
 /-- If the values of a term are in the level that is given by `e`, then they do not depend on the
@@ -154,6 +154,7 @@ theorem IsLrg.fv_eq_of_lt (h : IsLrg κ Lg) (hS : Lg S) (hloc : ∀ i, IncS i κ
     (mem_sep (P := fun k => e ∈ app v k)).trans (and_iff_right hk)
   obtain ⟨S₁, a, hS₁, ha⟩ := hhom n hn t ht _ hieκ (cmp i v)
     (hv.isFn_cmp.isFunc fun k hk => by rw [hv.app_cmp hk]; exact hSκ _ (hi.app_mem (hv.app_mem hk))) d
+    fun k hk => ((mem_sep).1 hk).1
   -- the elements of `S` and `S₁` above the value at `e`
   have hcl := h.closed (lam κ fun _ => app i e) fun ξ hξ => by rwa [app_lam hξ]
   obtain ⟨j, hj⟩ := h.enum _ (h.inter _ _ (h.inter _ _ hS hS₁) hcl)
