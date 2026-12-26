@@ -43,14 +43,20 @@ theorem exists_homModel [Countable V] (hV : ADPlus V) (hL : ∀ x : V, InL (powe
     (hfu : ∀ β, β ∈ θ → ∃ x, x ∈ Rl V ∧ app f x ∉ β) : Nonempty (HomModel V) := by
   sorry
 
-/-- **No new sets of reals in models of determinacy.** Let `V` satisfy AD, dependent choice for the reals and
-`V = L(P(ℝ))`. Let `W` be a transitive submodel, with the same ordinals, of an extension of `V` by a set forcing, such
-that `W` satisfies AD and dependent choice for the reals and has the reals of `V`. If every set of reals of `V`
-belongs to `W`, then `W` has no other set of reals.
+/-- **No new sets of reals in models of determinacy.** Let `V` be countable and satisfy AD, dependent choice for the
+reals and `V = L(P(ℝ))`. Let `W` be a transitive submodel, with the same ordinals, of an extension of `V` by a set
+forcing, such that `W` satisfies AD and dependent choice for the reals and has the reals of `V`. If every set of reals of
+`V` belongs to `W`, then `W` has no other set of reals.
 
-Otherwise the sharp of `L(P)` exists in `W`, for `P = P(ℝ)` of `V`. A cardinal above the size of the forcing and its
-successor are cardinals of `V`, and both are indiscernibles for `L(P) = V`. This is impossible. -/
-theorem exists_chkEmb_eq_of_wadgeClosed (hAD : AD V) (hdc : DCon (Rl V)) (hL : ∀ x : V, InL (power (Rl V)) x)
+Suppose that `W` has a further set of reals, and let `C` be one of least Wadge rank. The set `P = P(ℝ)` of `V` is the set
+of the sets of reals of `W` whose rank is less than the rank of `C`, so `P` belongs to `W`. A partition cardinal `κ` of `W`
+above `Θ` of `L(P)` and above the rank of `C` has a `κ`-complete ultrafilter in `W`. The ultrapower of `V = L(P)` by the
+functions in `V` is well-founded, and it is `V`, since functions from `κ` to `P` are constant almost everywhere. This gives
+an elementary embedding of `V` into `V` that moves `κ`. For the least `κ` for which a set forcing adds an ultrafilter with
+these properties this is impossible, because this `κ` is definable in `V` without parameters. The last step is the
+argument of A. Suzuki, *No elementary embedding from V into V is definable from parameters*, J. Symbolic Logic 64
+(1999). -/
+theorem exists_chkEmb_eq_of_wadgeClosed [Countable V] (hAD : AD V) (hdc : DCon (Rl V)) (hL : ∀ x : V, InL (power (Rl V)) x)
     {ℙ : ForcingNotion V} (G : Generic ℙ) {W : Type u} [L.Structure W] [IsZF W] (e : EndEmb W G.Ext)
     (hO : ∀ α : G.Ext, IsOrd α → ∃ β, e β = α) (hADW : AD W) (hdcW : DCon (Rl W))
     (hR : e (Rl W) = G.chkEmb (Rl V)) (hP : ∀ D : V, D ⊆ Rl V → ∃ D' : W, e D' = G.chkEmb D) {B : W}
