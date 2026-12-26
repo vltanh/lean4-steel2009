@@ -2,6 +2,7 @@ module
 
 public import DerivedModel.Basic.CollapseOmega
 public import DerivedModel.Section3.Defs
+public import DerivedModel.Section4.WoodinCollapse
 public import DerivedModel.Section4.WoodinCountable
 public import DerivedModel.Section4.WoodinSubmodel
 public import DerivedModel.Section4.WoodinSums
@@ -21,8 +22,8 @@ Section 4 of J. R. Steel, *The derived model theorem*.
 The proofs rest on the files `Section4/Woodin*.lean`: the reduction to trees on `ω × δ`
 (`WoodinReduction`), images of towers of measures (`WoodinTowers`), the measures of a strong
 embedding (`WoodinMeasures`), the generic ultrapower (`WoodinGeneric`), the countable set of
-measures (`WoodinCountable`), elementary submodels (`WoodinSubmodel`), and sums of trees
-(`WoodinSums`).
+measures (`WoodinCountable`), elementary submodels (`WoodinSubmodel`), sums of trees
+(`WoodinSums`), and averages of measures (`WoodinCollapse`).
 -/
 
 @[expose] public section
@@ -173,10 +174,55 @@ theorem homLt_eq_uBk [Countable V] (hl : IsLimWoodin l) : HomLt l omega = UBk l 
 
 /-- **Theorem 4.4** (`thm:4.4`) (Woodin). Let `δ` be a Woodin cardinal and `T` a tree on `ω × Z`.
 There is a `κ < δ` such that in `V^{Col(ω, κ)}` the tree `T` is `α`-weakly homogeneous for all
-`α < δ`. -/
+`α < δ`.
+
+As in the proof of Theorem 4.1 the tree is replaced by a tree `T'` on `ω × δ`, through a function
+`e : δ → Z` that serves the extensions by all posets `Col(ω, κ)`, `κ < δ` (`exists_smallT_colOm`).
+The measures `ν(μ)`, for `μ ∈ meas_κ₀(κ₀)`, are those of the paper (`exists_sigSys_avgS`), and the
+collapse makes the set `meas_κ₀(κ₀)` countable.
+
+Departures from the paper: the paper takes for `S` the set of the `T`-reflecting cardinals, for a
+tree on `ω × Z`, and a cardinal `κ₀` that is reflecting for `S`. The notion needs the reduction to a
+tree on `ω × δ`, and the proof needs that `κ₀` is reflecting for `T'` and `S` together. The proof
+uses only that the elements `ξ` of `S` have systems of `ξ`-additive measures over all `l < δ`, so
+`S` is the set of these `ξ` (`exists_avgS_systems`). -/
 theorem theorem4_4 [Countable V] (hδ : IsWoodin δ) (hT : IsTr omega Z T) :
     ∃ κ, κ ∈ δ ∧ ∀ G : Generic (colOm κ), ∀ α, α ∈ δ →
       IsWHTree (G.chkEmb α) omega (G.chkEmb Z) (G.chkEmb T) := by
-  sorry
+  have hS := hδ.hasStrongEmb
+  have hin := hδ.1
+  have hl : IsLim δ := hin.1.1
+  have hωV := ord_mem_Vs hl hin.2.1
+  by_cases hZ : ∃ z, z ∈ Z
+  swap
+  · refine ⟨∅, empty_mem_lim hl, fun G α _ => WT.isWHTree_of_not_exists ?_ fun ⟨z, hz⟩ => ?_⟩
+    · have := MS.isTr_map G.chkEmb hT; rwa [G.chkEmb.map_omega] at this
+    · obtain ⟨z, hz, -⟩ := G.chkEmb.mem_map.1 hz; exact hZ ⟨z, hz⟩
+  obtain ⟨z₀, hz₀⟩ := hZ
+  -- the reduction to a tree on `ω × δ`
+  have hP : ∀ κ, κ ∈ δ → omP κ ∈ Vs δ := fun κ hκ => omP_mem_Vs hl hin.2.1 hκ
+  obtain ⟨e, he, hsm⟩ := exists_smallT_colOm (Y := omega) (T := T) hl.1 (hl.1.1 _ hin.2.1)
+    (fun κ hκ => (leC_of_subset fun z hz => isTrans_Vs hl.1 _ (hP κ hκ) z hz).trans hin.Vs_leC) hz₀
+    fun κ hκ G => funcs_chk_leC_small hin (hP κ hκ) hωV G
+  have hT' : IsTr omega δ (preT omega δ (lam omega fun n => n) e T) := isTr_preT hT
+  obtain ⟨κ, hκ, hsys⟩ := exists_avgS_systems hS hT'
+  refine ⟨κ, hκ, fun G α hα => ?_⟩
+  obtain ⟨l, hlδ, hbr⟩ := (hsm κ hκ G).exists_bound G hin (hP κ hκ)
+  -- the systems for `ξ` above `α` and above the size of the poset
+  obtain ⟨ρ, hρ, hPρ⟩ := hin.sizeLt_of_mem (hP κ hκ)
+  obtain ⟨m, hm, h1, h2⟩ := WT.exists_sup hl.1 hα hρ
+  obtain ⟨ξ, hξ, hmξ, hωξ, hE⟩ := hsys m hm
+  obtain ⟨E, 𝓜, hE, hE𝓜, h𝓜⟩ := hE l hlδ
+  have hξO := hl.1.mem hξ
+  have h3 := hE.cimg (Z₂ := Z) (T₂ := T) (e := e) (fun ζ hζ => he ζ (hl.1.1 _ hξ _ hζ))
+    fun s u _ hsu => by
+      obtain ⟨⟨hs, -⟩, -, h4⟩ := opair_mem_preT.1 hsu
+      rwa [WT.cmp_id hs] at h4
+  refine (h3.isWHTree_chk (𝓜 := repl 𝓜 (cimg ξ Z e)) G hξO ?_ hωξ hT (fun u hu => ?_) ?_
+    hbr).mono ?_
+  · refine SizeLt.mono (hPρ.trans (leC_of_subset h2)) ⟨m, hmξ, .refl m⟩
+  · rw [app_lam hu]; exact (mem_repl).2 ⟨_, hE𝓜 u hu, rfl⟩
+  · exact (G.chkEmb.leC ((repl_leC _).trans h𝓜)).trans (countable_of_colOm G)
+  · exact G.chkEmb.subset_iff.2 (Subset.trans h1 (hξO.1 m hmξ))
 
 end DerivedModel

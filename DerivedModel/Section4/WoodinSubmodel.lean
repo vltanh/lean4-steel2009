@@ -16,8 +16,8 @@ countable and contains the parameters, then the measures in `X` are witnesses fo
   sets `ω`, `V_δ` and `meas_κ(κ)` belong to `X`. `IsElemSub.subset_of_countable`: the elements of a
   countable element of `X` belong to `X`.
 * `MeasIn`, `TowIn`, `WitIn`: the conditions for measures, for towers and for witnesses, as formulas
-  with quantifiers that are bounded by `V_δ`; `measIn_iff`, `towIn_iff`, `witIn_of`,
-  `WitIn.exists_cTw`.
+  with quantifiers that are bounded by a set `W`; `MeasIn.isMeas`, `IsMeas.measIn`, and, for
+  `W = V_δ`, `measIn_iff`, `towIn_iff`, `witIn_of`, `WitIn.exists_cTw`.
 * `IsElemSub.exists_witness`: if there is a countable set of witnesses in `meas_κ(κ)`, then `X` has
   such a set as an element and as a subset.
 * `preT_id`, `woodinData_id`: the data for the proof of Theorem 4.1 for a tree on `ω × δ`.
@@ -30,6 +30,77 @@ open FirstOrder FirstOrder.Language SetModel
 namespace DerivedModel
 
 universe u
+
+/-! ### Measures and bounded formulas -/
+
+section MeasIn
+
+variable {V : Type u} [L.Structure V] [IsZF V] {δ κ : V}
+
+/-- The conditions for a `κ`-additive measure on `F`, with quantifiers that are bounded by a set
+`W`. -/
+def MeasIn {A : Type u} [L.Structure A] [IsZF A] (κ F W μ : A) : Prop :=
+  (∀ a, a ∈ μ → ∀ u, u ∈ a → u ∈ F) ∧ (∀ a, a ∈ μ → ∃ u, u ∈ a ∧ u = u) ∧
+    (∀ a, a ∈ μ → ∀ b, b ∈ W → (∀ u, u ∈ a → u ∈ b) → (∀ u, u ∈ b → u ∈ F) → b ∈ μ) ∧
+      (∀ a, a ∈ W → (∀ u, u ∈ a → u ∈ F) → a ∈ μ ∨ ∃ b, b ∈ μ ∧ ∀ u, u ∈ b → u ∉ a) ∧
+        ∀ G, G ∈ W → (∀ a, a ∈ G → a ∈ μ) →
+          (∃ α, α ∈ κ ∧ ∃ g, g ∈ W ∧ IsFunc g G α ∧ ∀ a, a ∈ G → ∀ b, b ∈ G → ∀ c, c ∈ α →
+            c = app g a → c = app g b → a = b) → ∃ c, c ∈ μ ∧ ∀ u, u ∈ c → ∀ a, a ∈ G → u ∈ a
+
+theorem D0.measIn : D0 fun A (v : Fin 6 → A) =>
+    (v 5 ∈ v 4 ↔ v 5 ∈ v 2 ∧ MeasIn (v 0) (v 1) (v 2) (v 5)) := by
+  unfold MeasIn; prove_d0'
+
+/-- The conditions `MeasIn` give a `κ`-additive measure if `W` contains the subsets of `F`, the
+families of subsets of `F`, and the functions from such families to elements of `κ`. -/
+theorem MeasIn.isMeas {F W μ : V} (h : MeasIn κ F W μ) (hω : omega ∈ κ)
+    (hsub : ∀ a, a ⊆ F → a ∈ W) (hfam : ∀ G, G ⊆ power F → G ∈ W)
+    (hfun : ∀ G α g, G ⊆ power F → α ∈ κ → g ⊆ prod G α → g ∈ W) : IsMeas κ F μ := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := h
+  have hμ : μ ⊆ power F := fun a ha => mem_power.2 (h1 a ha)
+  have hadd : ∀ G, G ⊆ μ → SizeLt G κ → sep F (fun u => ∀ A, A ∈ G → u ∈ A) ∈ μ :=
+      fun G hG ⟨α, hα, g, hg, hinj⟩ => by
+    have hG' : G ⊆ power F := fun a ha => hμ a (hG a ha)
+    obtain ⟨c, hc, h6⟩ := h5 G (hfam G hG') hG ⟨α, hα, g, hfun G α g hG' hα hg.1, hg,
+      fun a ha b hb c _ h6 h7 => hinj a b ha hb (h6.symm.trans h7)⟩
+    exact h3 c hc _ (hsub _ fun u hu => ((mem_sep).1 hu).1)
+      (fun u hu => (mem_sep).2 ⟨h1 c hc u hu, h6 u hu⟩) fun u hu => ((mem_sep).1 hu).1
+  refine ⟨⟨h1, fun a b ha hab hb => h3 a ha b (hsub b hb) hab hb, fun a b ha hb => ?_,
+    fun a ha => ?_, fun h6 => ?_⟩, hadd⟩
+  · have h6 := hadd (upair a b) (fun z hz => by
+      rcases mem_upair.1 hz with rfl | rfl <;> assumption) ⟨omega, hω, upair_leC_omega a b⟩
+    rwa [show sep F (fun u => ∀ A, A ∈ upair a b → u ∈ A) = a ∩ b from SetModel.ext fun u => by
+      rw [mem_sep, mem_inter]
+      exact ⟨fun h => ⟨h.2 a (mem_upair.2 (.inl rfl)), h.2 b (mem_upair.2 (.inr rfl))⟩,
+        fun h => ⟨h1 a ha u h.1, fun c hc => by
+          rcases mem_upair.1 hc with rfl | rfl
+          exacts [h.1, h.2]⟩⟩] at h6
+  · refine (h4 a (hsub a ha) ha).imp id fun ⟨b, hb, h6⟩ => ?_
+    exact h3 b hb _ (hsub _ fun u hu => (mem_sdiff.1 hu).1)
+      (fun u hu => mem_sdiff.2 ⟨h1 b hb u hu, h6 u hu⟩) fun u hu => (mem_sdiff.1 hu).1
+  · obtain ⟨u, hu, -⟩ := h2 _ h6; exact notMem_empty u hu
+
+/-- A `κ`-additive measure satisfies the conditions `MeasIn`, for every `W`. -/
+theorem IsMeas.measIn {F W μ : V} (h : IsMeas κ F μ) : MeasIn κ F W μ := by
+  refine ⟨h.ult.sub, fun a ha => ?_, fun a ha b _ hab hb => h.ult.up a b ha hab hb,
+    fun a _ ha => (h.ult.dich a ha).imp id fun h1 => ⟨_, h1, fun u hu => (mem_sdiff.1 hu).2⟩,
+    fun G _ hG ⟨α, hα, g, _, hg, hinj⟩ => ⟨_, h.add G hG ⟨α, hα, g, hg, fun a b ha hb h1 =>
+      hinj a ha b hb _ (hg.app_mem ha) rfl h1⟩, fun u hu => ((mem_sep).1 hu).2⟩⟩
+  obtain ⟨u, hu⟩ := h.ult.nonempty ha
+  exact ⟨u, hu, rfl⟩
+
+/-- The conditions `MeasIn` characterize the `κ`-additive measures if `W = V_δ`. -/
+theorem measIn_iff {F μ : V} (hδ : IsLim δ) (hκ : κ ∈ δ) (hω : omega ∈ κ) (hF : F ∈ Vs δ) :
+    MeasIn κ F (Vs δ) μ ↔ IsMeas κ F μ := by
+  have hP := power_mem_Vs hδ hF
+  exact ⟨fun h => h.isMeas hω (fun a ha => isTrans_mem_Vs hδ ha hF)
+    (fun G hG => isTrans_mem_Vs hδ hG hP) fun G α g hG hα hg => isTrans_mem_Vs hδ hg
+      (prod_mem_Vs hδ (isTrans_mem_Vs hδ hG hP) (ord_mem_Vs hδ (hδ.1.1 _ hκ _ hα))),
+    IsMeas.measIn⟩
+
+end MeasIn
+
+/-! ### Elementary submodels -/
 
 /-- The set `X` is an elementary submodel of `V_θ`. -/
 def IsElemSub {V : Type u} [L.Structure V] [IsZF V] (X θ : V) : Prop :=
@@ -161,60 +232,6 @@ theorem Vs_mem (hδl : IsLim δ) (hδθ : δ ∈ θ) (hδ : δ ∈ X) : Vs δ �
     obtain ⟨β, hβ, h2⟩ := mem_Vs'.1 h1
     exact mem_Vs'.2 ⟨β, hδl.1.1 α hα β hβ, h2⟩
 
-omit h hθ in
-/-- The conditions for a `κ`-additive measure on `F`, with quantifiers that are bounded by a set
-`W`. -/
-def MeasIn {A : Type u} [L.Structure A] [IsZF A] (κ F W μ : A) : Prop :=
-  (∀ a, a ∈ μ → ∀ u, u ∈ a → u ∈ F) ∧ (∀ a, a ∈ μ → ∃ u, u ∈ a ∧ u = u) ∧
-    (∀ a, a ∈ μ → ∀ b, b ∈ W → (∀ u, u ∈ a → u ∈ b) → (∀ u, u ∈ b → u ∈ F) → b ∈ μ) ∧
-      (∀ a, a ∈ W → (∀ u, u ∈ a → u ∈ F) → a ∈ μ ∨ ∃ b, b ∈ μ ∧ ∀ u, u ∈ b → u ∉ a) ∧
-        ∀ G, G ∈ W → (∀ a, a ∈ G → a ∈ μ) →
-          (∃ α, α ∈ κ ∧ ∃ g, g ∈ W ∧ IsFunc g G α ∧ ∀ a, a ∈ G → ∀ b, b ∈ G → ∀ c, c ∈ α →
-            c = app g a → c = app g b → a = b) → ∃ c, c ∈ μ ∧ ∀ u, u ∈ c → ∀ a, a ∈ G → u ∈ a
-
-omit h hθ in
-theorem D0.measIn : D0 fun A (v : Fin 6 → A) =>
-    (v 5 ∈ v 4 ↔ v 5 ∈ v 2 ∧ MeasIn (v 0) (v 1) (v 2) (v 5)) := by
-  unfold MeasIn; prove_d0'
-
-omit h hθ in
-/-- The conditions `MeasIn` characterize the `κ`-additive measures if `W = V_δ`. -/
-theorem measIn_iff {F μ : V} (hδ : IsLim δ) (hκ : κ ∈ δ) (hω : omega ∈ κ) (hF : F ∈ Vs δ)
-    (hμ : μ ∈ Vs δ) : MeasIn κ F (Vs δ) μ ↔ IsMeas κ F μ := by
-  have hsub : ∀ {a}, a ⊆ F → a ∈ Vs δ := fun ha => isTrans_mem_Vs hδ ha hF
-  constructor
-  · rintro ⟨h1, h2, h3, h4, h5⟩
-    have hadd : ∀ G, G ⊆ μ → SizeLt G κ → sep F (fun u => ∀ A, A ∈ G → u ∈ A) ∈ μ :=
-        fun G hG ⟨α, hα, g, hg, hinj⟩ => by
-      have hGV : G ∈ Vs δ := isTrans_mem_Vs hδ hG hμ
-      have hαδ : α ∈ δ := hδ.1.1 _ hκ _ hα
-      obtain ⟨c, hc, h6⟩ := h5 G hGV hG ⟨α, hα, g, isTrans_mem_Vs hδ hg.1
-        (prod_mem_Vs hδ hGV (ord_mem_Vs hδ hαδ)), hg, fun a ha b hb c _ h6 h7 =>
-          hinj a b ha hb (h6.symm.trans h7)⟩
-      exact h3 c hc _ (hsub fun u hu => ((mem_sep).1 hu).1)
-        (fun u hu => (mem_sep).2 ⟨h1 c hc u hu, h6 u hu⟩) fun u hu => ((mem_sep).1 hu).1
-    refine ⟨⟨h1, fun a b ha hab hb => h3 a ha b (hsub hb) hab hb, fun a b ha hb => ?_,
-      fun a ha => ?_, fun h6 => ?_⟩, hadd⟩
-    · have h6 := hadd (upair a b) (fun z hz => by
-        rcases mem_upair.1 hz with rfl | rfl <;> assumption) ⟨omega, hω, upair_leC_omega a b⟩
-      rwa [show sep F (fun u => ∀ A, A ∈ upair a b → u ∈ A) = a ∩ b from SetModel.ext fun u => by
-        rw [mem_sep, mem_inter]
-        exact ⟨fun h => ⟨h.2 a (mem_upair.2 (.inl rfl)), h.2 b (mem_upair.2 (.inr rfl))⟩,
-          fun h => ⟨h1 a ha u h.1, fun c hc => by
-            rcases mem_upair.1 hc with rfl | rfl
-            exacts [h.1, h.2]⟩⟩] at h6
-    · refine (h4 a (hsub ha) ha).imp id fun ⟨b, hb, h6⟩ => ?_
-      exact h3 b hb _ (hsub fun u hu => (mem_sdiff.1 hu).1)
-        (fun u hu => mem_sdiff.2 ⟨h1 b hb u hu, h6 u hu⟩) fun u hu => (mem_sdiff.1 hu).1
-    · obtain ⟨u, hu, -⟩ := h2 _ h6; exact notMem_empty u hu
-  · intro h
-    refine ⟨h.ult.sub, fun a ha => ?_, fun a ha b _ hab hb => h.ult.up a b ha hab hb,
-      fun a _ ha => (h.ult.dich a ha).imp id fun h1 => ⟨_, h1, fun u hu => (mem_sdiff.1 hu).2⟩,
-      fun G _ hG ⟨α, hα, g, _, hg, hinj⟩ => ⟨_, h.add G hG ⟨α, hα, g, hg, fun a b ha hb h1 =>
-        hinj a ha b hb _ (hg.app_mem ha) rfl h1⟩, fun u hu => ((mem_sep).1 hu).2⟩⟩
-    obtain ⟨u, hu⟩ := h.ult.nonempty ha
-    exact ⟨u, hu, rfl⟩
-
 /-- The empty set and the natural numbers belong to `X`. -/
 theorem omega_subset (hω : omega ∈ θ) : omega ⊆ X := by
   have hωV := ord_mem_Vs hθ hω
@@ -246,8 +263,8 @@ theorem meas_mem (hδl : IsLim δ) (hδθ : δ ∈ θ) (hδ : δ ∈ X) (hκ : �
     unfold meas at hz; exact ((mem_sep).1 hz).1) (power_mem_Vs hδl (power_mem_Vs hδl hF))
   exact h.mem_of_iff hθ (Q := fun _ k F W _ z => z ∈ W ∧ MeasIn k F W z) D0.measIn hκX hFX hW hW
     (hsub _ hS) fun z _ => ⟨fun hz => ⟨isTrans_Vs hδl.1 _ hS z hz,
-      (measIn_iff hδl hκ hω hF (isTrans_Vs hδl.1 _ hS z hz)).2 (mem_meas.1 hz)⟩,
-      fun hz => mem_meas.2 ((measIn_iff hδl hκ hω hF hz.1).1 hz.2)⟩
+      (measIn_iff hδl hκ hω hF).2 (mem_meas.1 hz)⟩,
+      fun hz => mem_meas.2 ((measIn_iff hδl hκ hω hF).1 hz.2)⟩
 
 /-- The elements of a countable element of `X` belong to `X`. -/
 theorem subset_of_countable (hω : omega ∈ θ) {σ : V} (hσX : σ ∈ X) (hσ : σ ≼ᶜ omega) :
