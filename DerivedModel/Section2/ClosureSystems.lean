@@ -9,7 +9,9 @@ Constructions of homogeneity systems for the closure properties of the homogeneo
 stated after Definition 2.4 of J. R. Steel, *The derived model theorem*, and for Remark 2.6.
 
 * `exists_branch_of_mono`: an increasing sequence of finite sequences of unbounded lengths has a
-  common extension.
+  common extension. `exists_branch_extending`: a finite sequence is an initial segment of an
+  infinite one. `exists_greatest`: a property of natural numbers has a greatest instance below a
+  bound.
 * `IsSlow κ X Z l D`, `slowSys X Z l D`: for `s ∈ X^{<ω}` let `l_s` be a measure on `Z^{D(s)}`, such
   that `l_s` projects to `l_{s ↾ m}`. The dimension `D(s) ≤ dom s` may grow slower than the length
   of `s`. The measures are transferred to the sequences of length `dom s` by
@@ -38,7 +40,7 @@ universe u
 
 section Chains
 
-variable {V : Type u} [L.Structure V] [IsZF V] {Z c : V}
+variable {V : Type u} [L.Structure V] [IsZF V] {X Z N c s x : V}
 
 /-- An increasing sequence of finite sequences of unbounded lengths has a common extension. -/
 theorem exists_branch_of_mono (hc : ∀ i, i ∈ (omega : V) → app c i ∈ FinSeq Z)
@@ -68,6 +70,52 @@ theorem exists_branch_of_mono (hc : ∀ i, i ∈ (omega : V) → app c i ∈ Fin
   have hdi := dom_mem_omega (hc i hi)
   obtain ⟨j, hj, h2, h3⟩ := hd _ hdi
   rw [h1 _ hdi, h3, hr j i _ hj hi h2 (Subset.refl _), rst_dom_self (hc i hi)]
+
+/-- A finite sequence of elements of `X` is an initial segment of an element of `X^ω`, if `X^ω` is
+nonempty. -/
+theorem exists_branch_extending (hs : s ∈ FinSeq X) (hx : IsFunc x omega X) :
+    ∃ y, IsFunc y omega X ∧ rst y (dom s) = s := by
+  have hsf := isFunc_of_mem_FinSeq hs
+  have hd := mem_omega_subset (dom_mem_omega hs)
+  obtain ⟨y, hy, h⟩ := exists_fn_of_unique (R := fun j v => (j ∈ dom s ∧ v = app s j) ∨
+    (j ∉ dom s ∧ v = app x j)) (omega : V)
+      (fun j _ => by
+        by_cases hj : j ∈ dom s
+        · exact ⟨_, Or.inl ⟨hj, rfl⟩⟩
+        · exact ⟨_, Or.inr ⟨hj, rfl⟩⟩)
+      fun j _ v w h1 h2 => by
+        rcases h1 with ⟨h1, rfl⟩ | ⟨h1, rfl⟩ <;> rcases h2 with ⟨h2, rfl⟩ | ⟨h2, rfl⟩
+        · rfl
+        · exact absurd h1 h2
+        · exact absurd h2 h1
+        · rfl
+  refine ⟨y, hy.isFunc fun j hj => ?_, IsFn.ext (hy.rst hd) hsf.isFn fun j hj => ?_⟩
+  · rcases h j hj with ⟨h1, h2⟩ | ⟨-, h2⟩
+    · rw [h2]; exact hsf.app_mem h1
+    · rw [h2]; exact hx.app_mem hj
+  · rw [hy.app_rst hd hj]
+    rcases h j (hd j hj) with ⟨-, h2⟩ | ⟨h1, -⟩
+    · exact h2
+    · exact absurd hj h1
+
+/-- A property of natural numbers that holds for `0` has a greatest instance below `N`. -/
+theorem exists_greatest {P : V → Prop} (hN : N ∈ (omega : V)) (h0 : P ∅)
+    (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def) :
+    ∃ n, n ∈ (omega : V) ∧ n ⊆ N ∧ P n ∧ ∀ m, m ∈ (omega : V) → m ⊆ N → P m → m ⊆ n := by
+  have hP' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DP fun c => P (f c) := fun hf => DP.comp₁ hP hf
+  refine omega_induction (P := fun N => ∃ n, n ∈ (omega : V) ∧ n ⊆ N ∧ P n ∧
+    ∀ m, m ∈ (omega : V) → m ⊆ N → P m → m ⊆ n) (by prove_def) ?_ (fun N hN ih => ?_) hN
+  · exact ⟨∅, empty_mem_omega, Subset.refl _, h0, fun m _ h _ => h⟩
+  · have hO := isOrd_of_mem_omega hN
+    by_cases h : P (succ N)
+    · exact ⟨_, succ_mem_omega hN, Subset.refl _, h, fun m _ h _ => h⟩
+    · obtain ⟨n, hn, h1, h2, h3⟩ := ih
+      refine ⟨n, hn, Subset.trans h1 (subset_succ N), h2, fun m hm h4 h5 => h3 m hm ?_ h5⟩
+      rcases mem_succ.1 (mem_succ_of_subset hm (succ_mem_omega hN) h4) with h6 | h6
+      · rcases mem_succ.1 h6 with h7 | rfl
+        · exact hO.1 m h7
+        · exact Subset.refl _
+      · exact absurd (h6 ▸ h5) h
 
 end Chains
 
