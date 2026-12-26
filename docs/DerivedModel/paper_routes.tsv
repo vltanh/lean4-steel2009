@@ -156,5 +156,5 @@ text:no-od-scale	text	1	lem:9.4
 text:adr-iff	text	1	thm:9.1,thm:9.2,thm:7.1
 text:homstar-initial	text	0	
 cor:9.5	corollary	1	lem:9.4,thm:7.1,text:homstar-initial
-thm:9.3	theorem	1	cor:9.5,thm:9.1,lem:8.2-relative,cor:7.8,thm:4.5,lem:7.4,lem:7.3
+thm:9.3	theorem	1	cor:9.5,thm:9.1,lem:8.2,thm:4.5,lem:7.4,lem:7.3
 text:consistency-adr	text	1	thm:9.3
