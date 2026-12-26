@@ -2,7 +2,7 @@ module
 
 public import DerivedModel.Section2.Ultrapowers
 public import DerivedModel.Section5.Defs
-public import DerivedModel.Section5.HomogeneityTower
+public import DerivedModel.Section5.HomogeneityOrdinals
 public import DerivedModel.Section7.Defs
 
 /-!
@@ -160,7 +160,48 @@ theorem lemma5_5_3 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
     π (uord ((J.uf (.countable hl)).j I) ((J.uf (.countable hl)).j μ) ((J.uf (.countable hl)).j α)
         (cmp g ((J.uf (.countable hl)).j p))) =
       J.chkEmb (uord I μ α (cmp f p)) := by
-  sorry
+  let K' := J.uf (.countable hl)
+  let i := J.chkEmb
+  have hκ := hδ'.isLim hl
+  have hω := hδ'.omega_mem hl
+  have hP := hδ'.towerQ_sizeLt hl hδ.1
+  have hP' := hδ'.towerQ_mem hl
+  have hν := isMeas_image hμ hp
+  have hω' : omega ∈ i δ' := by rw [← i.map_omega]; exact i.mem_iff.2 hω
+  have hα' : IsOrd (K'.j α) :=
+    (up_j_iff (P := fun _ c => IsOrd (c 0)) (by prove_up) K' ![α]).2 hα
+  -- the values of the functions `u ↦ h(j(u))`
+  have hfn : ∀ {Y : V} {h : K'.Ult}, IsFunc h (K'.j Y) (K'.j α) → ∃ F : J.Ext,
+      IsFunc F (i Y) (π (K'.j α)) ∧ ∀ u, u ∈ Y → app F (i u) = π (app h (K'.j u)) :=
+    fun {Y h} hh => by
+      obtain ⟨F, hF, h1⟩ := exists_app_j hπ Y h
+      refine ⟨F, hF.isFunc fun x hx => ?_, h1⟩
+      obtain ⟨u, hu, rfl⟩ := i.mem_map.1 hx
+      rw [h1 u hu, hπ.mem_iff]
+      exact hh.app_mem ((j_mem_iff J (.countable hl)).2 hu)
+  obtain ⟨F, hF, hFv⟩ := hfn hg
+  -- the ordinals `ξ` and `j(i)(ξ)` in the ultrapower by `ν*`
+  have h1 := j_uord hπ hκ hω hP hP' hν hα' hg hF ⟨K, ult_univ_mem hν.ult, hFv⟩
+  have h2 := chk_uord hκ hω hP hP' J hν hα hf (i.isFunc_iff.2 hf)
+    ⟨K, ult_univ_mem hν.ult, fun u _ => (i.map_app f u).symm⟩
+  obtain ⟨B, hB, h3⟩ := (sep_mem_ustar_iff J hν.ult).1 ((uord_eq_iff
+    ((hν.ustar_chk hκ.1 hP J).isMeas₁ hω') (hπ.emb.isOrd_iff.2 hα') (i.isOrd_iff.2 hα) hF
+      (i.isFunc_iff.2 hf)).1 (h1.symm.trans (hr.trans h2)))
+  -- the images in the ultrapower by `μ*`
+  have hcg : IsFunc (cmp g (K'.j p)) (K'.j I) (K'.j α) :=
+    isFunc_cmp_of (isFunc_j J (.countable hl) hp) hg
+  have hcf : IsFunc (cmp f p) I α := isFunc_cmp_of hp hf
+  obtain ⟨F', hF', hFv'⟩ := hfn hcg
+  have h4 := j_uord hπ hκ hω hP hP' hμ hα' hcg hF' ⟨I, ult_univ_mem hμ.ult, hFv'⟩
+  have h5 := chk_uord hκ hω hP hP' J hμ hα hcf (i.isFunc_iff.2 hcf)
+    ⟨I, ult_univ_mem hμ.ult, fun u _ => (i.map_app (cmp f p) u).symm⟩
+  refine h4.trans (((uord_eq_iff ((hμ.ustar_chk hκ.1 hP J).isMeas₁ hω') (hπ.emb.isOrd_iff.2 hα')
+    (i.isOrd_iff.2 hα) hF' (i.isFunc_iff.2 hcf)).2 ((sep_mem_ustar_iff J hμ.ult).2
+      ⟨pre I p B, ((mem_sep).1 hB).2, fun u hu => ?_⟩)).trans h5.symm)
+  obtain ⟨huI, hu⟩ := mem_pre.1 hu
+  rw [hFv' u huI, app_cmp_of_isFunc (isFunc_j J (.countable hl) hp)
+    ((j_mem_iff J (.countable hl)).2 huI), ← j_app, ← hFv _ (hp.app_mem huI), h3 _ hu,
+    ← i.map_app, ← i.map_app, app_cmp_of_isFunc hp huI]
 
 /-- The commutative diagram of Lemma 5.5(3), which says that `j(i)` is the restriction of `i*` to
 `Ult(M, j(ν))`. Let `F_ν` and `F_μ` be the isomorphisms of Lemma 5.5(2). If `F_ν` sends the class of
