@@ -1,7 +1,7 @@
 module
 
 public import DerivedModel.Section2.MeasureLemmas
-public import Mathlib.Algebra.Order.Ring.Defs
+public import Mathlib.Algebra.Order.Ring.Canonical
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.GCongr
 public import Mathlib.Tactic.Linarith
@@ -521,6 +521,22 @@ theorem nm_induction {P : V → Prop} (hP : DP fun c : Fin 1 → V => P (c 0)) (
 
 theorem nc_mono {a b : V} (hb : Fi b) (h : a ⊆ b) : nc a ≤ nc b :=
   (nc_le_iff (hb.subset h) hb).2 (leC_of_subset h)
+
+instance : CanonicallyOrderedAdd (Nm V) where
+  exists_add_of_le {a b} h := ⟨nc (b.1 \ a.1), by
+    have h1 : b.1 = a.1 ∪ (b.1 \ a.1) := SetModel.ext fun z => by
+      rw [mem_union, mem_sdiff]
+      exact ⟨fun hz => (Classical.em (z ∈ a.1)).imp id fun h => ⟨hz, h⟩,
+        fun hz => hz.elim (h z) And.left⟩
+    conv_lhs => rw [← nc_self b, h1]
+    rw [nc_union (nm_fi a) ((nm_fi b).subset fun z hz => (mem_sdiff.1 hz).1)
+      fun z hz hz' => (mem_sdiff.1 hz').2 hz, nc_self]⟩
+  le_self_add a b := by
+    have h := nm_add_le (nm_zero_le b) a
+    rwa [zero_add, add_comm] at h
+  le_add_self a b := by
+    have h := nm_add_le (nm_zero_le b) a
+    rwa [zero_add] at h
 
 /-! ### Powers of two -/
 
