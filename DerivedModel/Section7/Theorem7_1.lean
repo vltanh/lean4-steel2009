@@ -2,11 +2,14 @@ module
 
 public import DerivedModel.Section6.HCTransfer
 public import DerivedModel.Section7.Reflection
+public import DerivedModel.Section7.Theorem7_1Converse
+public import DerivedModel.Section7.Theorem7_1Homstar
 
 /-!
 # The derived model theorem
 
-Theorem 7.1 of J. R. Steel, *The derived model theorem*.
+Theorem 7.1 of J. R. Steel, *The derived model theorem*. The two halves of the proof are in
+`Theorem7_1Homstar.lean` and `Theorem7_1Converse.lean`.
 -/
 
 @[expose] public section
@@ -19,45 +22,29 @@ universe u
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V}
 
-/-- In a model of ZF every real is hereditarily countable. -/
-theorem isHC_of_mem_Rl_of_isZF {W : Type u} [L.Structure W] [IsZF W] {x : W} (hx : x ∈ Rl W) :
-    IsHC x := by
-  obtain ⟨p, hp0⟩ : ∃ p : W, p = repl (prod omega omega) fun z => upair (pfst z) (psnd z) := ⟨_, rfl⟩
-  have hpc : p ≼ᶜ omega := by
-    rw [hp0]; exact (repl_leC_of_leC_ord isOrd_omega omega_prod_leC).trans omega_prod_leC
-  have hp : ∀ {a b : W}, a ∈ (omega : W) → b ∈ (omega : W) → upair a b ∈ p := fun {a b} ha hb => by
-    rw [hp0]
-    exact (mem_repl).2 ⟨opair a b, opair_mem_prod.2 ⟨ha, hb⟩, by rw [pfst_opair, psnd_opair]⟩
-  refine isHC_of_subset (t := omega ∪ (p ∪ prod omega omega)) (fun z hz w hw => ?_)
-    (fun z hz => mem_union.2 (.inr (mem_union.2 (.inr ((mem_Rl.1 hx).1 z hz)))))
-    (union_leC_omega (.refl _) (union_leC_omega hpc omega_prod_leC))
-  rcases mem_union.1 hz with hz | hz
-  · exact mem_union.2 (.inl (isOrd_omega.1 z hz w hw))
-  rcases mem_union.1 hz with hz | hz
-  · rw [hp0] at hz
-    obtain ⟨q, hq, rfl⟩ := (mem_repl).1 hz
-    obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 hq
-    rw [pfst_opair, psnd_opair, mem_upair] at hw
-    exact mem_union.2 (.inl (hw.elim (fun h => h ▸ ha) fun h => h ▸ hb))
-  · obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 hz
-    rw [opair, mem_upair] at hw
-    exact mem_union.2 (.inr (mem_union.2 (.inl (hw.elim (fun h => h ▸ hp ha ha) fun h => h ▸ hp ha hb))))
-
 /-- The reals of the derived model are the elements of `ℝ*`. -/
 theorem coe_mem_Rl_derivedM (hl : IsLimWoodin l) (G : Generic (levyCol l)) (x : DerivedM G) :
-    x ∈ Rl (DerivedM G) ↔ (x : G.Ext) ∈ Rstar G := by
-  rw [mem_Rstar hl.1.1, ← (InL.emb (opair (Rstar G) (Homstar G))).mem_Rl_iff]
-  refine ⟨fun hx => ⟨hx, ?_⟩, fun hx => hx.1⟩
-  have hx' := (InL.emb (opair (Rstar G) (Homstar G))).mem_Rl_iff.1 hx
-  obtain ⟨α, hα, K, h, y, hy⟩ := exists_hc_ext hl ⟨x, isHC_of_mem_Rl_of_isZF hx'⟩
-  exact ⟨α, hα, (IsImg.inExt_iff h).2 ⟨y.1, hy⟩⟩
+    x ∈ Rl (DerivedM G) ↔ (x : G.Ext) ∈ Rstar G := mem_Rl_derivedM_iff hl.1 G x
 
 /-- **Theorem 7.1** (`thm:7.1`) (Woodin, the derived model theorem). Let `l` be a limit of Woodin cardinals, and
 let `L(ℝ*, Hom*)` be a derived model at `l`. Then `L(ℝ*, Hom*)` satisfies `AD⁺`, and `Hom*` is the set
-of the sets `A ⊆ ℝ*` that are Suslin and co-Suslin in `L(ℝ*, Hom*)`. -/
+of the sets `A ⊆ ℝ*` that are Suslin and co-Suslin in `L(ℝ*, Hom*)`.
+
+The proof is the paper's. The failure of an axiom of `AD⁺` for a set of reals is a statement about `(HC*, ∈, B)`, so by
+the reflection of Lemma 7.4 it occurs for a set `B` in `Hom*` (`adPlus_of_reflectsGood`). The sets in `Hom*` are
+Suslin and co-Suslin in `L(ℝ*, Hom*)` by Theorem 5.3 and Lemma 7.3 (`scs_of_mem_Homstar`), and conversely by the
+homogeneity and the universality of the collapse (`mem_Homstar_of_scs`).
+
+Departure from the paper: for Ordinal Determinacy and `∞`-Borel codes the contradiction is drawn in `L(ℝ*, Hom*)`
+and not in `V[G ↾ α]`. The argument of footnote 11 uses the axiom of determinacy, which holds in the derived model
+at that point of the proof, and fails in the models `V[G ↾ α]` of the axiom of choice. -/
 theorem theorem7_1 (hl : IsLimWoodin l) (G : Generic (levyCol l)) :
     ADPlus (DerivedM G) ∧ ∀ A : G.Ext, A ∈ Homstar G ↔
       ∃ B : DerivedM G, (B : G.Ext) = A ∧ B ⊆ Rl (DerivedM G) ∧ SCS B := by
-  sorry
+  refine ⟨adPlus_derivedM hl G, fun A => ⟨fun hA => ?_, ?_⟩⟩
+  · have hA' : ((⟨A, (inL_right _ _).mem hA⟩ : DerivedM G) : G.Ext) ∈ Homstar G := hA
+    exact ⟨_, rfl, subset_Rl_of_mem_Homstar hl hA', scs_of_mem_Homstar hl hA'⟩
+  · rintro ⟨B, rfl, hB, h⟩
+    exact mem_Homstar_of_scs hl hB h
 
 end DerivedModel
