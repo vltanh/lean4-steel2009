@@ -103,10 +103,25 @@ theorem HomModel.rflCtr_inL_homLt (M : HomModel V) (hφ : IsSigma1 φ) (h : RflC
     (hT : M.Star Y T A) : RflCtr φ (classSub (InL (HomLt M.l omega))) := by
   sorry
 
-/-- The set `Hom_{<l}` of `N` belongs to `HC` of `V`, and `L(Hom_{<l})` is the same in `N` and in `V`. -/
+/-- The set `Hom_{<l}` of `N` belongs to `HC` of `V`, and `L(Hom_{<l})` is the same in `N` and in `V`. The set is an
+element of a level of `N` below `l`, and these levels are countable sets of `V`. -/
 theorem HomModel.exists_isHC_homLt (M : HomModel V) :
     ∃ P : V, IsHC P ∧ Nonempty (classSub (InL (HomLt M.l omega)) ≃[L] classSub (InL P)) := by
-  sorry
+  have hl := M.lim.1
+  have hω := isOrd_omega (V := M.N)
+  have h1 : HomLt M.l omega ∈ Vs (succ (succ (succ (omega : M.N)))) := by
+    rw [Vs_succ hω.succ.succ, Vs_succ hω.succ, Vs_succ hω, mem_power]
+    exact fun A hA => mem_power.2 fun x hx => mem_power.2 (Rl_subset_Vs_omega ((mem_HomLt.1 hA).1 x hx))
+  have hξ : succ (succ (succ (omega : M.N))) ∈ M.l := hl.succ_mem (hl.succ_mem (hl.succ_mem M.lim.omega_mem))
+  obtain ⟨R, hR, hRe⟩ := M.level.level _ hξ
+  obtain ⟨P, hP, hPe⟩ := M.G.chkEmb.mem_map.1 (hRe ▸ (M.f.comp M.H.chkEmb).mem_iff.2 h1)
+  have hRt : IsTrans R := M.G.chkEmb.isTrans_iff.1 (hRe ▸ (M.f.comp M.H.chkEmb).isTrans_iff.2
+    (isTrans_Vs (hl.1.mem hξ)))
+  obtain ⟨F, -⟩ := exists_outer_equiv (M.f.comp M.H.chkEmb) M.G.chkEmb (fun α hα => by
+    obtain ⟨β, rfl⟩ := M.ord_f α hα
+    obtain ⟨γ, rfl⟩ := M.H.exists_eq_chk_of_isOrd (M.f.isOrd_iff.1 hα)
+    exact ⟨γ, rfl⟩) (fun α hα => M.G.exists_eq_chk_of_isOrd hα) hPe
+  exact ⟨P, (leC_of_subset (tc_subset hRt (hRt P hP))).trans hR, ⟨F⟩⟩
 
 /-- **There is no countable counterexample.** -/
 theorem not_rflCtr_of_countable (hφ : IsSigma1 φ) : ¬ RflCtr φ V := fun h0 => by
