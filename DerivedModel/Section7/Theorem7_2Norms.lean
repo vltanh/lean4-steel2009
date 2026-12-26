@@ -18,7 +18,7 @@ preimages of `X`. The first digit of an element of `A` says which part it belong
 * `NRel R A`: the relations between these parts for the reals in `R`. `WfA A`: a nonempty subset of `X` has a
   `≤*`-least element.
 * `SuslinTop.exists_nmSet`: such a set `A` exists for the complete set of a largest Suslin class.
-* `NRel.transfer`: the relations pass between models along end embeddings.
+* `nRel_map_iff`: the relations pass between models along end embeddings.
 -/
 
 @[expose] public section
