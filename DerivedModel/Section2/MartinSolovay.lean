@@ -1,14 +1,20 @@
 module
 
-public import DerivedModel.Section2.MartinSolovayRanks
+public import DerivedModel.Section2.MartinSolovayLinked
 public import DerivedModel.Section2.Proposition2_5
 public import DerivedModel.Section2.WeakHomogeneity
 
 /-!
 # The Martin-Solovay construction
 
-The properties of the trees `ms(μ, θ)` in Section 2 of J. R. Steel, *The derived model theorem*, with
-Lemma 2.19, Theorem 2.20 and Corollary 2.21.
+The properties of the trees `ms(μ, θ)` in Section 2 of J. R. Steel, *The derived model theorem*,
+with Lemma 2.19, Theorem 2.20 and Corollary 2.21. The auxiliary results are in these files.
+
+* `MartinSolovaySmall.lean`: measures, projections and the trees in small generic extensions.
+* `MartinSolovayTrees.lean`: branches of the trees, and the absoluteness of disjointness.
+* `MartinSolovayWeak.lean`: the projection of `ms(μ, θ)` for a weak homogeneity system `μ`.
+* `MartinSolovayRanks.lean`: branches from the ranks in the trees `T_x`.
+* `MartinSolovayLinked.lean`: the complement of a weakly homogeneous tree.
 -/
 
 @[expose] public section
@@ -187,9 +193,27 @@ theorem theorem2_20 (hκ : IsCard κ) (h : IsWHVia κ Y Z T μ) (hθ : IsOrd θ)
     (MS.not_leC_chk G hκ hℙ hθ hκθ hT) (mem_funcs.1 hx) hxT
 
 /-- A tree that is `κ`-weakly homogeneous is `κ`-absolutely complemented: Theorem 2.20 without a
-system in the sense of Definition 2.8. (`text:tree-complement`) -/
+system in the sense of Definition 2.8. (`text:tree-complement`)
+
+Departure from the paper: the measures of a weakly homogeneous tree need not form a system, and
+Definition 2.18 does not apply. The complement is the projection of the tree `MS.linkT`, which has
+the condition of `ms(μ, θ)` for the pairs of measures that concentrate on sections of `T`. -/
 theorem IsWHTree.isAbsCompl (hκ : IsCard κ) (h : IsWHTree κ Y Z T) : IsAbsCompl κ Y Z T := by
-  sorry
+  obtain ⟨hT, μ, hμ, hμκ, h1⟩ := h
+  obtain ⟨θ, hθ, hκθ, -, hS⟩ := MS.exists_ord_not_leC hκ.1 T
+  refine ⟨msB Y Z μ θ, MS.linkT Y Z T μ θ, hT, MS.isTr_linkT, fun ℙ hℙ G => SetModel.ext fun x =>
+    ⟨fun hx => mem_sdiff.2 ⟨mem_funcs.2 (mem_projM.1 hx).1, ?_⟩, fun hx => ?_⟩⟩
+  · refine projM_disjoint_ext hT MS.isTr_linkT (fun x hx => ?_) G x hx
+    obtain ⟨i, hi, ht, hc, hl⟩ := (h1 x (mem_projM.1 hx).1).1 hx
+    exact MS.notMem_projM_linkT (mem_Rl.1 hi) ht hc hl
+  · obtain ⟨hx, hx'⟩ := mem_sdiff.1 hx
+    by_contra hxT
+    have h0 : IsSysFor ℙ.P Y Z μ := ⟨hμ.isFn, fun s hs =>
+      (mem_meas₁.1 (hμ.app_mem hs)).isMeasFor (mem_meas.1 (hμκ s hs)) hκ.1 hℙ⟩
+    refine hx' ?_
+    rw [h0.linkT_star G hθ, h0.msB_star G hθ]
+    exact MS.mem_projM_linkT_of_notMem (MS.isTr_map G.chkEmb hT) (fun s hs => h0.isMeas₁_sysS G hs)
+      (G.chkEmb.isOrd_iff.2 hθ) (MS.not_leC_chk G hκ hℙ hθ hκθ hS) (mem_funcs.1 hx) hxT
 
 /-- **Corollary 2.21** (`cor:2.21`). Every `κ`-weakly homogeneous set of reals is `κ`-universally Baire. -/
 theorem corollary2_21 (hκ : IsCard κ) (hω : omega ∈ κ) (h : IsWHomK κ omega A) :
@@ -202,8 +226,30 @@ theorem corollary2_21 (hκ : IsCard κ) (hω : omega ∈ κ) (h : IsWHomK κ ome
   obtain ⟨θ, hθ, hκθ, -, hS⟩ := MS.exists_ord_not_leC hκ.1 T
   exact ⟨Z, T, ⟨_, _, theorem2_20 hκ hT hθ hS hκθ⟩, hT.proj_eq.symm⟩
 
+/-- For a homogeneity system `μ` the only tower among the measures `μ_{x ↾ i}` is `μ_x`, so that
+`W_μ = S_μ`. -/
+theorem IsHomog.whomS_eq (h : IsHomog κ Y Z μ) : whomS Y Z μ = homS Y μ := by
+  have key : ∀ {x i : V}, IsFunc x omega Y → IsFunc i omega omega →
+      (∀ n, n ∈ (omega : V) → app i n = n) → subTwr μ x i = twr μ x := fun hx hi h1 =>
+    (isFn_lam _).ext (isFn_lam _) fun n hn => by rw [app_lam hn, app_twr hn, h1 n hn]
+  refine SetModel.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩
+  · obtain ⟨hx, i, hi, h1, h2⟩ := mem_whomS.1 hx
+    refine mem_homS.2 ⟨hx, key hx hi (fun n hn => ?_) ▸ h2⟩
+    -- the dimension of `μ_{x ↾ i_n}` is `i_n`, and also `n`
+    have hin := hx.rst_mem_FinSeq (hi.app_mem hn)
+    have h3 := h1.isDim hn
+    have h4 := h.dim _ hin
+    rw [app_subTwr hn] at h3
+    rw [dom_rst_branch hx (hi.app_mem hn)] at h4
+    exact h4.unique (h.app_mem hin).ult h3
+  · obtain ⟨hx, h1⟩ := mem_homS.1 hx
+    have hi : IsFunc (lam omega fun n => n) omega (omega : V) := isFunc_lam fun n hn => hn
+    have h2 := key hx hi fun n hn => app_lam hn
+    exact mem_whomS.2 ⟨hx, _, hi, h2.symm ▸ h.isTower hx, h2.symm ▸ h1⟩
+
 /-- Every `κ`-homogeneous set of reals is `κ`-weakly homogeneous. (`text:homogeneous-weakly`) -/
 theorem IsHomK.isWHomK (h : IsHomK κ Y A) : IsWHomK κ Y A := by
-  sorry
+  obtain ⟨Z, μ, h, rfl⟩ := h
+  exact h.whomS_eq ▸ footnote2 ⟨h.func, h.compl⟩
 
 end DerivedModel
