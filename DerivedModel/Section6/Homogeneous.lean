@@ -8,6 +8,8 @@ public import DerivedModel.Section6.Absorption
 
 * `IsHomogP ℙ`: for every condition `p` and every generic extension `V[G]` by `ℙ` there is a generic
   filter `G'` with `p ∈ G'` and an isomorphism of `V[G']` with `V[G]` over `V`.
+* `IsAut ℙ f`, `IsWkHomog ℙ`: the automorphisms of `ℙ`, and the usual definition of a weakly homogeneous
+  poset by automorphisms. `IsWkHomog.isHomogP`: such a poset is homogeneous.
 * `IsFinFun ℙ`: the conditions of `ℙ` are functions, ordered by reverse inclusion, and they are closed
   under subsets and under the modification of a condition along another one. `IsFinFun.isHomogP`: such a
   poset is homogeneous, by a change of the generic function on the domain of a condition.
@@ -44,6 +46,83 @@ theorem exists_equiv_of_isImg [IsZFC V] {ℙ ℚ : ForcingNotion V} {G : Generic
     refine ⟨ev t (G'.chkEmb a), ?_⟩
     rw [E.map_ev, h1, IsImg.emb_chk hs, G.ev_gen]
   exact ⟨equivOfMem (Equiv.ofBijective E ⟨E.inj, hsurj⟩) fun x y => E.mem_iff, IsImg.emb_chk hs⟩
+
+/-! ### Automorphisms -/
+
+/-- The function `f ∈ V` is an automorphism of the poset `ℙ`. -/
+structure IsAut [IsZF V] (ℙ : ForcingNotion V) (f : V) : Prop where
+  func : IsFunc f ℙ.P ℙ.P
+  surj : ∀ q, q ∈ ℙ.P → ∃ p, p ∈ ℙ.P ∧ app f p = q
+  le_iff : ∀ p q, p ∈ ℙ.P → q ∈ ℙ.P → (Le ℙ.P ℙ.R (app f p) (app f q) ↔ Le ℙ.P ℙ.R p q)
+
+/-- The poset `ℙ` is weakly homogeneous: for all conditions `p` and `q` some automorphism maps `p` to a
+condition that is compatible with `q`. -/
+def IsWkHomog [IsZF V] (ℙ : ForcingNotion V) : Prop := ∀ p q, p ∈ ℙ.P → q ∈ ℙ.P →
+  ∃ f, IsAut ℙ f ∧ ∃ r, Le ℙ.P ℙ.R r (app f p) ∧ Le ℙ.P ℙ.R r q
+
+/-- The preimage of a generic filter under an automorphism. -/
+noncomputable def IsAut.pre [IsZF V] {ℙ : ForcingNotion V} {f : V} (h : IsAut ℙ f) (G : Generic ℙ) :
+    Generic ℙ where
+  carrier := {p | p ∈ ℙ.P ∧ app f p ∈ G}
+  mem_P h := h.1
+  up := fun ⟨h1, h2⟩ h3 => ⟨h3.2.1, G.up h2 ((h.le_iff _ _ h1 h3.2.1).2 h3)⟩
+  dir := by
+    rintro p q ⟨h1, h2⟩ ⟨h3, h4⟩
+    obtain ⟨r, hr, h5, h6⟩ := G.dir h2 h4
+    obtain ⟨r, hr', rfl⟩ := h.surj r (G.mem_P hr)
+    exact ⟨r, ⟨hr', hr⟩, (h.le_iff _ _ hr' h1).1 h5, (h.le_iff _ _ hr' h3).1 h6⟩
+  meets D hD := by
+    have hs : ∀ z, z ∈ sep D (fun d => d ∈ ℙ.P) ↔ z ∈ D ∧ z ∈ ℙ.P := fun z => by rw [mem_sep]
+    have hm : ∀ z, z ∈ repl (sep D fun d => d ∈ ℙ.P) (fun d => app f d) ↔
+        ∃ d, (d ∈ D ∧ d ∈ ℙ.P) ∧ z = app f d := fun z => by
+      rw [mem_repl]; simp only [hs]
+    obtain ⟨d, hd, hdG⟩ := G.meets (repl (sep D fun d => d ∈ ℙ.P) fun d => app f d) fun q hq => by
+      obtain ⟨p, hp, rfl⟩ := h.surj q hq
+      obtain ⟨d, hd, h1⟩ := hD p hp
+      exact ⟨_, (hm _).2 ⟨d, ⟨hd, h1.1⟩, rfl⟩, (h.le_iff _ _ h1.1 hp).2 h1⟩
+    obtain ⟨d, ⟨h1, h2⟩, rfl⟩ := (hm d).1 hd
+    exact ⟨d, h1, h2, hdG⟩
+
+theorem IsAut.mem_pre [IsZF V] {ℙ : ForcingNotion V} {f : V} (h : IsAut ℙ f) {G : Generic ℙ} {p : V} :
+    p ∈ h.pre G ↔ p ∈ ℙ.P ∧ app f p ∈ G := Iff.rfl
+
+/-- A weakly homogeneous poset is homogeneous. -/
+theorem IsWkHomog.isHomogP [IsZFC V] {ℙ : ForcingNotion V} (h : IsWkHomog ℙ) : IsHomogP ℙ :=
+    fun G p hp => by
+  obtain ⟨q₀, hq₀⟩ := G.exists_mem
+  have hd : DP fun c : Fin 1 → V => (fun r => ∃ f, IsAut ℙ f ∧ Le ℙ.P ℙ.R r (app f p)) (c 0) := by
+    have : ∀ f, IsAut ℙ f ↔ IsFunc f ℙ.P ℙ.P ∧ (∀ q, q ∈ ℙ.P → ∃ p, p ∈ ℙ.P ∧ app f p = q) ∧
+        ∀ p q, p ∈ ℙ.P → q ∈ ℙ.P → (Le ℙ.P ℙ.R (app f p) (app f q) ↔ Le ℙ.P ℙ.R p q) := fun f =>
+      ⟨fun h => ⟨h.1, h.2, h.3⟩, fun h => ⟨h.1, h.2.1, h.2.2⟩⟩
+    simp only [this]
+    prove_def
+  obtain ⟨r, hr, -, f, hf, h1⟩ := G.meets_below
+      (D := fun r => ∃ f, IsAut ℙ f ∧ Le ℙ.P ℙ.R r (app f p)) hd hq₀ fun q hq => by
+    obtain ⟨f, hf, r, h1, h2⟩ := h p q hp hq.1
+    exact ⟨r, h2, f, hf, h1⟩
+  have hs : IsImg G.chkEmb (hf.pre G) (sep (G.chkEmb ℙ.P) fun r => app (G.chkEmb f) r ∈ G.gen) := by
+    intro w
+    rw [mem_sep]
+    constructor
+    · rintro ⟨h2, h3⟩
+      obtain ⟨q, hq, rfl⟩ := G.chkEmb.mem_map.1 h2
+      rw [← G.chkEmb.map_app] at h3
+      exact ⟨q, ⟨hq, G.chk_mem_gen.1 h3⟩, rfl⟩
+    · rintro ⟨q, ⟨h2, h3⟩, rfl⟩
+      exact ⟨G.chkEmb.mem_iff.2 h2, by rw [← G.chkEmb.map_app]; exact G.chk_mem_gen.2 h3⟩
+  have ht : IsImg (hf.pre G).chkEmb G
+      (repl (hf.pre G).gen fun r => app ((hf.pre G).chkEmb f) r) := by
+    intro w
+    rw [mem_repl]
+    constructor
+    · rintro ⟨q', hq', rfl⟩
+      obtain ⟨q, hq, rfl⟩ := (hf.pre G).mem_gen.1 hq'
+      exact ⟨app f q, hq.2, ((hf.pre G).chkEmb.map_app f q).symm⟩
+    · rintro ⟨q, hq, rfl⟩
+      obtain ⟨p', hp', rfl⟩ := hf.surj q (G.mem_P hq)
+      exact ⟨_, (hf.pre G).chk_mem_gen.2 ⟨hp', hq⟩, (hf.pre G).chkEmb.map_app f p'⟩
+  obtain ⟨e, he⟩ := exists_equiv_of_isImg hs ht
+  exact ⟨_, e, ⟨hp, G.up hr h1⟩, he⟩
 
 /-! ### Modification of a condition -/
 

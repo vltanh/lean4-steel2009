@@ -5,6 +5,7 @@ public import DerivedModel.Section2.Closure
 public import DerivedModel.Section3.Defs
 public import DerivedModel.Section5.Defs
 public import DerivedModel.Section6.Correctness
+public import DerivedModel.Section6.DefinableReals
 public import DerivedModel.Section7.Defs
 
 /-!
@@ -12,10 +13,9 @@ public import DerivedModel.Section7.Defs
 
 Section 6 of J. R. Steel, *The derived model theorem*.
 
-* `SigHom l φ c x`: the `(Σ²₁)^{Hom_{<l}}` statement `∃ B ∈ Hom_{<l}, (HC, ∈, B) ⊨ φ[c, x]`.
-* `RealsSigHom l`: every real is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal. By Remark 6.2 the minimal
-  mouse `M_ω` with infinitely many Woodin cardinals has this property. Remarks 6.2 to 6.4 are proved
-  for every model with it.
+The definitions of `SigHom` and `RealsSigHom` are in the module `Defs` of this section. By Remark 6.2
+the minimal mouse `M_ω` with infinitely many Woodin cardinals has the property `RealsSigHom`. Remarks
+6.2 to 6.4 are proved for every model with it.
 -/
 
 @[expose] public section
@@ -25,22 +25,6 @@ open FirstOrder FirstOrder.Language SetModel
 namespace DerivedModel
 
 universe u
-
-section Defs
-
-variable {V : Type u} [L.Structure V] [IsZF V]
-
-/-- The statement `∃ B ∈ Hom_{<l}, (HC, ∈, B) ⊨ φ[c]`. -/
-def SigHom {n : ℕ} (l : V) (φ : (LP 1).BoundedFormula Empty n) (c : Fin n → HC V) : Prop :=
-  ∃ B, B ∈ HomLt l omega ∧ HCSat ![B] φ c
-
-/-- Every real is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal: for some `φ` and some `α < ω₁` it is the
-unique real `x` with the property `φ(α, x)`. -/
-def RealsSigHom (l : V) : Prop := ∀ x : HC V, x.1 ∈ Rl V →
-  ∃ (φ : (LP 1).BoundedFormula Empty 2) (α : HC V), IsOrd α.1 ∧
-    ∀ y : HC V, y.1 ∈ Rl V → (SigHom l φ ![α, y] ↔ y = x)
-
-end Defs
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l A : V}
 
@@ -74,8 +58,15 @@ the statements of the form `∀ x ∈ ℝ, ψ(x)`, `ψ` a `(Σ²₁)^{Hom_{<l}}`
 `<l`-generic extensions. -/
 theorem remark6_2 (hl : IsLimWoodin l) {κ : V} (hκ : κ ∈ l)
     (h1 : ∃ a b, a ∈ κ ∧ b ∈ κ ∧ a ≠ b) (G : Generic (colOm κ)) :
-    ¬ RealsSigHom (G.chkEmb l) := by
-  sorry
+    ¬ RealsSigHom (G.chkEmb l) :=
+  not_realsSigHom_of_isHomogP (isHomogP_colOm κ) G l (exists_new_real_colOm h1 G)
+
+/-- The general form of Remark 6.2: in every extension by a weakly homogeneous poset that has a new
+real, the statement "every real is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal" fails, for every set
+`l` of `V`. (`rem:6.2-homogeneous`) -/
+theorem remark6_2_homogeneous {ℙ : ForcingNotion V} (hℙ : IsWkHomog ℙ) (G : Generic ℙ) (l : V)
+    (hnew : ∃ x, x ∈ Rl G.Ext ∧ ∀ y, x ≠ G.chkEmb y) : ¬ RealsSigHom (G.chkEmb l) :=
+  not_realsSigHom_of_isHomogP hℙ.isHomogP G l hnew
 
 /-- **Remark 6.3** (`rem:6.3`). In a model as in Remark 6.2, let `J` be generic for `ℚ_{<δ}`, `δ < l` a Woodin
 cardinal, with the generic embedding `j : V → N`. Then `Hom_{<l}` of `V[J]` is not
