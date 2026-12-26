@@ -22,8 +22,7 @@ dependent choice for the reals in which all sets of reals are Suslin.
 
 For the lightface pointclass, G. Goldberg and D. Hathaway refute conclusion (2) under
 `ZF + AD⁺ + AD_ℝ + DC`, with the set `ℝ \ HOD` and the collection of its scales, and
-`not_scaleProperty_countable` refutes both conclusions with a countable set, under `AD` and
-dependent choice for the reals.
+`not_scaleProperty_countable` has a countable set, under `AD` and dependent choice for the reals.
 
 ## References
 

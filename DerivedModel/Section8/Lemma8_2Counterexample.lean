@@ -9,8 +9,9 @@ J. R. Steel, *The derived model theorem*, states Lemma 8.2 for `Σ²₁(A)`, for
 co-Suslin set `A` of reals. This file refutes the general statement.
 
 G. Goldberg and D. Hathaway refute conclusion (2) of the lemma under `ZF + AD⁺ + AD_ℝ + DC`, with
-the set `ℝ \ HOD` and the collection of its scales. The set in this file is countable, the only
-hypotheses are `AD` and dependent choice for the reals, and conclusion (1) fails for it as well.
+the set `ℝ \ HOD` and the collection of its scales. Conclusion (1) fails for this set too, since a
+scale with `Σ²₁(A)` relations is ordinal definable from `A`. The set in this file is countable, and
+the only hypotheses are `AD` and dependent choice for the reals.
 
 * `hcT`, `hcSat_iff`, `UP.hcT`: truth in `(HC, ∈, A_0, …, A_{k-1})` as a predicate of the model,
   given by one formula in all models of ZF. `IsSigma21.isOD`: a `Σ²₁(A)` set is ordinal definable
@@ -488,8 +489,8 @@ form fails for another set in the models in which all sets of reals are Suslin
 
 Conclusion (2) is refuted in G. Goldberg, D. Hathaway, *On (Σ²₁)^uB absoluteness between V and HOD*
 (arXiv 2505.01393v3, Remark 6.2), under `ZF + AD⁺ + AD_ℝ + DC`, with the set `ℝ \ HOD` and the
-collection of its scales. The theorem here has a countable set, assumes only `AD` and dependent
-choice for the reals, and refutes conclusion (1) as well. -/
+collection of its scales. The theorem here has a countable set and assumes only `AD` and dependent
+choice for the reals. -/
 theorem not_scaleProperty_countable (h : AD W) (hdc : DCon (Rl W)) :
     ∃ A : W, A ⊆ Rl W ∧ A ≼ᶜ omega ∧ SCS A ∧ (∀ x, x ∈ A → ¬ IsOD A x) ∧ ¬ ScaleProperty A ∧
       ∃ S : W → Prop, Sigma21Coll A S ∧ (∃ B, S B) ∧ ∀ B, S B → ¬ IsDelta21 A B := by

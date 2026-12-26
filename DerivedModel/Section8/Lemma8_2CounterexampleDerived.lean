@@ -11,8 +11,9 @@ has the scale property for every `A ∈ Hom*`. This file refutes that statement,
 model. The case `A = ∅` is `derivedM_scaleProperty`.
 
 G. Goldberg and D. Hathaway refute conclusion (2) of the lemma in models of `AD⁺ + AD_ℝ + DC`, with
-the set `ℝ \ HOD` and the collection of its scales. The theorem in this file is about every derived
-model, without the assumption `AD_ℝ`. Its set is countable, and conclusion (1) fails for it as well.
+the set `ℝ \ HOD` and the collection of its scales. Conclusion (1) fails for this set too, since a
+scale with `Σ²₁(A)` relations is ordinal definable from `A`. The theorem in this file is about every
+derived model, without the assumption `AD_ℝ`, and its set is countable.
 
 ## References
 
@@ -38,8 +39,8 @@ definable from `A` in the derived model.
 
 Conclusion (2) is refuted in G. Goldberg, D. Hathaway, *On (Σ²₁)^uB absoluteness between V and HOD*
 (arXiv 2505.01393v3, Remark 6.2), under `ZF + AD⁺ + AD_ℝ + DC`, with the set `ℝ \ HOD` and the
-collection of its scales. The theorem here does not assume `AD_ℝ` in the derived model, has a
-countable set, and refutes conclusion (1) as well. -/
+collection of its scales. The theorem here does not assume `AD_ℝ` in the derived model, and its set
+is countable. -/
 theorem derivedM_not_scaleProperty_countable (hl : IsLimWoodin l) (G : Generic (levyCol l)) :
     ADPlus (DerivedM G) ∧ SCSReflection (DerivedM G) ∧
       ∃ A : DerivedM G, (A : G.Ext) ∈ Homstar G ∧ A ⊆ Rl (DerivedM G) ∧ A ≼ᶜ omega ∧ SCS A ∧
