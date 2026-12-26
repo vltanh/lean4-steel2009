@@ -106,7 +106,9 @@ theorem hcSatR_isStar_pair (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G 
   rw [hcSatR_real_iff hy, hcSatR_real_iff hzR]
   exact hcSat_isStar_pair hl hα h hA hB φ _ _ fun _ => hz
 
-/-- **Lemma 7.4 with a real parameter.** The real `x` of `V[G ↾ α]` is coded in the set `A`. -/
+/-- **Lemma 7.4 with a real parameter.** Lemma 7.4 is stated for sentences, and the proof of Theorem
+9.3 applies it to `φ[x]` for a real `x`. The real `x` of `V[G ↾ α]` is coded in the set `A`: the
+sets `A` and `{x}` are sections of one set in `Hom_{<l}`. -/
 theorem lemma7_4_real (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A : K.Ext}
     (hA : A ∈ HomLt (K.chkEmb l) omega) {A' : DerivedM G} (hA' : IsStar h A A')
     (φ : (LP 2).BoundedFormula Empty 1) {x : K.Ext} (hx : x ∈ Rl K.Ext) {x' : DerivedM G}

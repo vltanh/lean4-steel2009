@@ -196,8 +196,10 @@ As `J` is elementary, `W` satisfies the statement about the collapse up to `J(l)
 
 Departure from the paper: the paper takes the collapse up to `λ` over `M[g][h]`, which presupposes
 `j(λ) = λ`. Here the collapse over `W[K]` is the one up to `J(l)`. The set `B` is then in
-`Hom_{<J(l)}` of `W[K]`, and `δ < J(l)` is enough. For `A ≠ ∅` the paper does not mention that
-`J(S)` and `S` have the same projection. -/
+`Hom_{<J(l)}` of `W[K]`, and `δ < J(l)` is enough. The paper concludes `U(x)` in the given derived
+model, for `x ∈ ℝ*`. Here `x` is any real of `V[K]`, and the statement about the collapse over
+`V[K]` takes the place of the definition of `U`; the reason is given at `CollapseEq.isAbsCompl`. For
+`A ≠ ∅` the paper does not mention that `J(S)` and `S` have the same projection. -/
 theorem StrongAt.mem_proj_of_collapseEq {W : Type u} [L.Structure W] [IsZFC W] {i : EndEmb W V} {J : V ↪ₑ[L] W}
     {φ : (LP 2).BoundedFormula Empty 1} {l κ δ Y S γ T : V} (hs : StrongAt κ δ i J) (hl : IsLimWoodin l)
     (hδ : IsWoodin δ) (hκδ : κ ∈ δ) (hδl : δ ∈ l) (hS : IsAbsCompl l omega Y S) (hT : IsTreeOn T γ)
@@ -275,7 +277,15 @@ forces `Hom_γ = Hom_{<l}` over `V[g]`, and Woodin cardinals `δ₀ < δ₁ < δ
 `η`-absolute complement of `T` is the `δ`-absolute complement `S_η` of `J(T)` of Theorem 4.5, where
 `J : V → M` witnesses that `κ` is `δ`-strong: a real `x ∉ p[S_η]` of a small extension of `V[g]`
 belongs to `V[g][H]` for a filter `H` on `Col(ω, η)`, and there `x ∈ p[J(T)]`, so `x ∈ p[T]` by
-`StrongAt.mem_proj_of_collapseEq`. The trees `S_η` are amalgamated (`IsAbsCompl.of_forall_mem`). -/
+`StrongAt.mem_proj_of_collapseEq`. The trees `S_η` are amalgamated (`IsAbsCompl.of_forall_mem`).
+
+Departure from the paper: the paper takes a real `x ∈ ℝ*` and a filter `h` with `x ∈ V[g][h]`, and
+it concludes `U(x)` in the given derived model. An `η`-absolute complement concerns the reals of all
+small extensions of `V[g]`, and `U(x)` has no meaning for `x ∉ ℝ*`. For these reals the statement
+about the collapse over `V[g][H]` takes the place of the definition of `U`.
+
+The paper takes `g` generic for `Col(ω, |meas(κ)|)`. Theorem 4.5 is stated for `Col(ω, 2^(2^κ))`,
+and this collapse is used here. -/
 theorem CollapseEq.isAbsCompl {φ : (LP 2).BoundedFormula Empty 1} {l κ μ Y S γ T : V} (h : CollapseEq φ l Y S γ T)
     (hl : IsLimWoodin l) (hκ : IsLtStrong l κ) (hμ : IsCardOf (power (power κ)) μ) (hS : IsAbsCompl l omega Y S)
     (hT : IsTreeOn T γ) (g : Generic (colOm μ)) :

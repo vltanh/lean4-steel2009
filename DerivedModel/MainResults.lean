@@ -249,8 +249,8 @@ theorem main_theorem7_1 (hl : IsLimWoodin l) (hJ : IsGen (colP l) (colR l) J) (h
     exact ⟨B, e.injective ((ht B).symm.trans hBA), (h3 B).1 hB⟩
 
 /-- **Theorem 9.3** (Woodin) for an arbitrary generic extension. Let `l` be a limit of Woodin cardinals
-and of cardinals that are `<l`-strong. In a derived model at `l` every set of reals is in `Hom*`, and
-the derived model satisfies `AD_ℝ`. -/
+and of cardinals that are `<l`-strong. The sets of reals of a derived model at `l` are the sets in
+`Hom*`, and the derived model satisfies `AD_ℝ`. -/
 theorem main_theorem9_3 (hl : IsLimWoodin l)
     (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ) (hJ : IsGen (colP l) (colR l) J)
     (hW : IsGenExt J W i) {r h : W} (hr : IsRStar l J i r) (hh : IsHomStar l J i r h) :
