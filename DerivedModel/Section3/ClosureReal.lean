@@ -36,8 +36,10 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {l κ δ δ' A D D₁ D₂ Z T U
 /-- **The step `φ = ¬∃w ψ` in the proof of Theorem 3.6.** Let `T` be the tree of `ψ` at `δ⁺`, for a
 Woodin cardinal `δ > κ`. The tree `S = exT Z T`, which projects to `∃^ℝ p[T]`, is `δ⁺`-weakly
 homogeneous. Let `μ` be a `δ⁺`-complete weak homogeneity system for the set `p[S]`, and let `θ` be
-sufficiently large. The tree `ms(μ, θ)` is `κ`-homogeneous (Theorem 3.1), and by Theorem 2.20 and
-Lemma 3.5 it projects to the complement of `p[S]` in every `<κ`-generic extension. -/
+sufficiently large. The tree `ms(μ, θ)` is `κ`-homogeneous (Theorem 3.1). It projects to the
+complement of `p[S]` in every `<κ`-generic extension by Lemma 3.5, because both `S` and `ms(μ, θ)`
+have absolute complements (`IsWHTree.isAbsCompl`, which is Theorem 2.20 for the trees of Proposition
+2.13, and `IsHomogFor.isAbsCompl`). -/
 theorem exists_homTree_compl_exT (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hκc : IsCard κ)
     (hκ : κ ∈ δ) (h : IsHomogFor δ' omega Z T μ) : ∃ Z' T', IsHomTree κ omega Z' T' ∧
       projM T' omega Z' = Rl V \ exR (projM T omega Z) ∧
