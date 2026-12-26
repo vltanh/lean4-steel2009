@@ -187,11 +187,4 @@ theorem adPlus_of_suslin {W N : Type u} [L.Structure W] [L.Structure N] [IsZF W]
     (h : ∀ A : W, A ⊆ Rl W → IsSuslin (e A)) : ADPlus W := by
   sorry
 
-omit [Countable V] in
-/-- **Footnote 7** (`fn:7`). Let `M ⊆ V` be a model of ZF with the reals of `V`, and let `l` be a limit of Woodin
-cardinals of `V`. If every set of reals of `M` is in `Hom_{<l}`, then `M` satisfies `AD⁺`. -/
-theorem footnote7 {M : Type u} [L.Structure M] [IsZF M] (hl : IsLimWoodin l) (e : EndEmb M V)
-    (hR : e (Rl M) = Rl V) (h : ∀ A : M, A ⊆ Rl M → e A ∈ HomLt l omega) : ADPlus M := by
-  sorry
-
 end DerivedModel
