@@ -144,7 +144,8 @@ def NewO (P C K a : V) : Prop := IsOD P a ∧ a ⊆ C ∧ a ∉ K
 /-- The set `c 5` is an element of the first subset of `c 3`, in the order of the definitions from
 the triple of the sequence of `c 0`, `c 1` and `c 2`, that is not an element of `c 4`. -/
 def NewOM (A : ZModel.{u}) (c : Fin 6 → A) : Prop :=
-  c 5 ∈ pick (opair (prkSeq (c 0)) (opair (c 1) (c 2))) (NewO (opair (prkSeq (c 0)) (opair (c 1) (c 2))) (c 3) (c 4))
+  c 5 ∈ pick (opair (prkSeq (c 0)) (opair (c 1) (c 2)))
+    (NewO (opair (prkSeq (c 0)) (opair (c 1) (c 2))) (c 3) (c 4))
 
 theorem UP.newOM : UP NewOM.{u} := by unfold NewOM; prove_up
 
@@ -181,7 +182,8 @@ section NewUniform
 variable {n : ℕ} {f₁ f₂ f₃ f₄ f₅ f₆ f₇ : ∀ A : ZModel.{u}, (Fin n → A) → A}
 
 theorem UT.nmO (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) (h₄ : UT f₄) (h₅ : UT f₅) (h₆ : UT f₆) (h₇ : UT f₇)
-    (i : Fin 6) : UT fun A c => DerivedModel.nmO (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) (f₅ A c) (f₆ A c) (f₇ A c) i := by
+    (i : Fin 6) : UT fun A c =>
+      DerivedModel.nmO (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) (f₅ A c) (f₆ A c) (f₇ A c) i := by
   unfold DerivedModel.nmO; prove_up
 
 @[defnu] protected theorem UT.odK (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) :
@@ -211,7 +213,8 @@ theorem UT.nmO (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) (h₄ : UT f�
   · prove_up
   · prove_up
   · prove_up
-  · exact UT.nmO (by prove_up) (by prove_up) (by prove_up) (by prove_up) (by prove_up) (by prove_up) (by prove_up) i
+  · exact UT.nmO (by prove_up) (by prove_up) (by prove_up) (by prove_up) (by prove_up) (by prove_up)
+      (by prove_up) i
 
 end NewUniform
 
@@ -251,7 +254,8 @@ variable (hU : IsNodeUlt D U) (hc : CtblNode D U)
 include hU hc
 
 theorem isNodeFn_prvF (hC : app C p ≼ᶜ omega) : IsNodeFn D U (prvF D U E X C p) :=
-  (npk_decide_prkF hU hc hC newOφ.{u} (v := fun j i => nmO D U E X (app C p) (odK E C p) i j) (dt_nmO D U E X _ _)).1
+  (npk_decide_prkF hU hc hC newOφ.{u} (v := fun j i => nmO D U E X (app C p) (odK E C p) i j)
+    (dt_nmO D U E X _ _)).1
 
 theorem isNodeFn_prvG (hC : app C p ≼ᶜ omega) : IsNodeFn D U (prvG D U E X C p) :=
   isNodeFn_lam hU fun s hs => (hU s hs).up _ _ ((isNodeFn_prvF hU hc hC).2 s hs)
@@ -266,8 +270,8 @@ theorem isNodeFn_prvD (hC : ∀ p, p ∈ FinSeq D → app C p ≼ᶜ omega) : Is
     rcases mem_succ.1 hi with h | rfl
     · exact (isOrd_of_mem_omega hd).1 i h
     · exact Subset.refl _
-  exact (isNodeFn_prvF hU hc (hC _ (rst_mem_FinSeq_of_subset hs (isOrd_omega.trans hi (succ_mem_omega hd)) hi').1)).2
-    s hs
+  have h1 := (rst_mem_FinSeq_of_subset hs (isOrd_omega.trans hi (succ_mem_omega hd)) hi').1
+  exact (isNodeFn_prvF hU hc (hC _ h1)).2 s hs
 
 /-- The conditions `(p, prvG p)` for the long initial segments `p` of the generic sequence are in
 the generic filter. -/
@@ -280,8 +284,8 @@ theorem NPrikry.exists_mem_prvG (G : Generic (npk hU)) (hC : ∀ p, p ∈ FinSeq
   obtain ⟨q, Χ, hq, -, hkq, h2⟩ := NPrikry.exists_segment hG hk
   obtain rfl : p = rst q k := G.chkEmb.inj (hp.symm.trans h2)
   obtain ⟨hpF, hpd⟩ := rst_mem_FinSeq_of_subset (NPrikry.mem_FinSeq_of_mem hq).1 hk hkq
-  refine ⟨hpF, hpd, NPrikry.mem_of_segment hG hk ((isOrd_of_mem_omega hk).1 _ hpk) hp (isNodeFn_prvG hU hc (hC _ hpF))
-    fun s hs => ?_⟩
+  refine ⟨hpF, hpd, NPrikry.mem_of_segment hG hk ((isOrd_of_mem_omega hk).1 _ hpk) hp
+    (isNodeFn_prvG hU hc (hC _ hpF)) fun s hs => ?_⟩
   by_cases hps : rst q k ⊆ s
   · refine .inl fun d hd => (app_prvG hs).2 ⟨?_, fun _ => ?_⟩
     · exact ((app_prvD hs).1 (h1 s hs d hd)).1
