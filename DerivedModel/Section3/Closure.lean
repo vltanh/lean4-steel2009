@@ -102,10 +102,15 @@ cardinal with `κ < δ < l`, and let `S` be the tree of `ψ` at `δ⁺`, as a tr
 tree of `φ` at `κ` is `ms(μ, θ)` for a `δ⁺`-complete weak homogeneity system `μ` with `W_μ = p[S]`
 (`exists_homTree_compl_exT`, by Theorems 2.20 and 3.1 and Lemma 3.5).
 
-Departure from the paper: the paper starts the induction with the `Σ¹₁` formulas, for which it takes
-the given trees for `A`. These trees only settle the formula `y ∈ A`. Here the induction starts with
-the atomic formulas. For these and for conjunctions, the set that the formula defines in `V` belongs
-to `Hom_{<l}`, and by Lemma 3.5 each of its homogeneous trees has the required projections. -/
+Departures from the paper:
+* The paper starts the induction with the `Σ¹₁` formulas, for which it takes the given trees for
+  `A`. These trees only settle the formula `y ∈ A`. Here the induction starts with the atomic
+  formulas. For these and for conjunctions, the set that the formula defines in `V` belongs to
+  `Hom_{<l}`, and by Lemma 3.5 each of its homogeneous trees has the required projections.
+* The paper applies Theorem 2.20 to the tree `S`. This tree has the condition of Proposition 2.13
+  and need not be weakly homogeneous via `μ` in the sense of Definition 2.11. Here Theorem 2.20 is
+  applied to a tree with this property from Proposition 2.12, and by Lemma 3.5 it has the same
+  projection as `S` in the extension. -/
 theorem theorem3_6_trees [Countable V] (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (φ : RF 1)
     (hκ : κ ∈ l) : ∃ Z T, IsHomTree κ omega Z T ∧ ∀ ℙ : ForcingNotion V, SizeLt ℙ.P κ →
       ∀ (G : Generic ℙ) (B : G.Ext), Continues l G A B →
