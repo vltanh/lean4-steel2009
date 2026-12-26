@@ -12,8 +12,8 @@ Propositions 2.10, 2.12 and 2.13 of J. R. Steel, *The derived model theorem*, wi
 weak homogeneity systems.
 
 * A sequence `z ∈ (Y × ω)^ω` stands for a pair in `Y^ω × ω^ω`. `fstS z` and `sndS z` are its
-  components, and `zp x y` is the sequence of the pairs `(x(n), y(n))`: `isFunc_zp`, `fstS_zp`,
-  `sndS_zp`, `zp_fstS_sndS`, `rst_zp`.
+  components, and `zp x y` is the sequence of the pairs `(x(n), y(n))`: `isFunc_zp_prod`, `fstS_zp`,
+  `sndS_zp`, `zp_fstS_sndS`, `rst_zp_prod`.
 * `IsWHomog.exists_homogeneous`, `IsHomog.isWHomK_proj`: the two directions of Proposition 2.10.
 * `mem_projM_of_tower`: a countably complete tower that concentrates on the sections `T_{x ↾ k}`
   gives `x ∈ p[T]`.
@@ -74,7 +74,7 @@ theorem isFunc_sndS (hz : IsFunc z omega (prod Y Z)) : IsFunc (sndS z) omega Z :
     obtain ⟨a, b, -, hb, h⟩ := mem_prod.1 (hz.app_mem hn)
     rw [app_sndS hn, h, psnd_opair]; exact hb
 
-theorem isFunc_zp (hx : IsFunc x n Y) (hy : IsFunc y n Z) : IsFunc (zp x y) n (prod Y Z) := by
+theorem isFunc_zp_prod (hx : IsFunc x n Y) (hy : IsFunc y n Z) : IsFunc (zp x y) n (prod Y Z) := by
   have h : IsFn (zp x y) (dom x) := isFn_lam _
   rw [hx.dom_eq] at h
   refine h.isFunc fun k hk => ?_
@@ -90,16 +90,17 @@ theorem sndS_zp (hx : IsFunc x omega Y) (hy : IsFunc y omega Z) : sndS (zp x y) 
     rw [app_sndS hn, app_zp (by rwa [hx.dom_eq]), psnd_opair]
 
 theorem zp_fstS_sndS (hz : IsFunc z omega (prod Y Z)) : zp (fstS z) (sndS z) = z :=
-  (isFunc_zp (isFunc_fstS hz) (isFunc_sndS hz)).isFn.ext hz.isFn fun n hn => by
+  (isFunc_zp_prod (isFunc_fstS hz) (isFunc_sndS hz)).isFn.ext hz.isFn fun n hn => by
     obtain ⟨a, b, -, -, h⟩ := mem_prod.1 (hz.app_mem hn)
     rw [app_zp (by rwa [(isFunc_fstS hz).dom_eq]), app_fstS hn, app_sndS hn, h, pfst_opair,
       psnd_opair]
 
 /-- The initial segments of a sequence of pairs. -/
-theorem rst_zp {D k : V} (hx : IsFunc x D Y) (hy : IsFunc y D Z) (hk : k ⊆ D) :
+theorem rst_zp_prod {D k : V} (hx : IsFunc x D Y) (hy : IsFunc y D Z) (hk : k ⊆ D) :
     rst (zp x y) k = zp (rst x k) (rst y k) :=
-  ((isFunc_zp hx hy).rst hk).isFn.ext (isFunc_zp (hx.rst hk) (hy.rst hk)).isFn fun j hj => by
-    rw [(isFunc_zp hx hy).app_rst hk hj, app_zp (by rw [hx.dom_eq]; exact hk j hj),
+  ((isFunc_zp_prod hx hy).rst hk).isFn.ext
+    (isFunc_zp_prod (hx.rst hk) (hy.rst hk)).isFn fun j hj => by
+    rw [(isFunc_zp_prod hx hy).app_rst hk hj, app_zp (by rw [hx.dom_eq]; exact hk j hj),
       app_zp (by rwa [(hx.rst hk).dom_eq]), hx.app_rst hk hj, hy.app_rst hk hj]
 
 end Pairs
@@ -225,7 +226,7 @@ theorem IsWHomog.exists_homogeneous (h : IsWHomog κ Y Z μ) (hκ : IsCard κ)
   rw [mem_whomS]
   constructor
   · rintro ⟨hx, i, hi, hT, hC⟩
-    have hz := isFunc_zp hx hi
+    have hz := isFunc_zp_prod hx hi
     refine ⟨zp x i, hB.2 ⟨hz, ?_⟩, (fstS_zp hx).symm⟩
     rw [fstS_zp hx, sndS_zp hx hi]; exact ⟨hT, hC⟩
   · rintro ⟨z, hz, rfl⟩
@@ -245,7 +246,7 @@ theorem IsHomog.isWHomK_proj {ν : V} (hν : IsHomog κ (prod Y omega) Z ν) :
   have hz : ∀ {s t}, s ∈ FinSeq Y → t ∈ FinSeq (omega : V) → dom t ⊆ dom s →
       zp (rst s (dom t)) t ∈ pw (prod Y omega) (dom t) := fun hs ht hd =>
     (mem_pw_iff (dom_mem_omega ht)).2
-      (isFunc_zp ((isFunc_of_mem_FinSeq hs).rst hd) (isFunc_of_mem_FinSeq ht))
+      (isFunc_zp_prod ((isFunc_of_mem_FinSeq hs).rst hd) (isFunc_of_mem_FinSeq ht))
   have h : IsWSch κ Y Z ρ (prod (FinSeq Y) (FinSeq omega)) := by
     refine ⟨fun s t hs ht hd _ => ?_, fun s t k hs ht hd _ hk => ?_⟩
     · obtain ⟨h1, h2⟩ := mem_pw.1 (hz hs ht (hd ▸ dom_subset_cod ht))
@@ -264,7 +265,7 @@ theorem IsHomog.isWHomK_proj {ν : V} (hν : IsHomog κ (prod Y omega) Z ν) :
       refine ⟨opair_mem_prod.2 ⟨hs', ht'⟩, ?_⟩
       rw [hρ _ _ hs ht, hρ _ _ hs' ht', dom_rst ht hkd, rst_rst h2]
       have h3 := hν.proj_rst h1 hkω
-      rwa [rst_zp ((isFunc_of_mem_FinSeq hs).rst (hd ▸ hdc)) (isFunc_of_mem_FinSeq ht) hkd,
+      rwa [rst_zp_prod ((isFunc_of_mem_FinSeq hs).rst (hd ▸ hdc)) (isFunc_of_mem_FinSeq ht) hkd,
         rst_rst hkd] at h3
   -- the tower along `x` and `y` is the tower of `ν` at the sequence of the pairs
   have hbr : ∀ {x y n}, IsFunc x omega Y → IsFunc y omega (omega : V) → n ∈ (omega : V) →
@@ -273,7 +274,7 @@ theorem IsHomog.isWHomK_proj {ν : V} (hν : IsHomog κ (prod Y omega) Z ν) :
     have h2 := dom_subset_cod h1
     rw [dom_rst_branch hy hn] at h2
     rw [app_twr hn, app_brT hn, hρ _ _ (hx.rst_mem_FinSeq (cod_mem h1)) h1, dom_rst_branch hy hn,
-      rst_rst h2, rst_zp hx hy (mem_omega_subset hn)]
+      rst_rst h2, rst_zp_prod hx hy (mem_omega_subset hn)]
   convert h.isWHomK using 1
   refine SetModel.ext fun x => ?_
   rw [mem_sep, mem_sep, mem_funcs]
@@ -288,7 +289,7 @@ theorem IsHomog.isWHomK_proj {ν : V} (hν : IsHomog κ (prod Y omega) Z ν) :
       hz2.congr fun n hn => hbr hx hy hn⟩
   · rintro ⟨y, hy, -, hC⟩
     rw [mem_Rl] at hy
-    exact ⟨zp x y, mem_homS.2 ⟨isFunc_zp hx hy, hC.congr fun n hn => (hbr hx hy hn).symm⟩,
+    exact ⟨zp x y, mem_homS.2 ⟨isFunc_zp_prod hx hy, hC.congr fun n hn => (hbr hx hy hn).symm⟩,
       (fstS_zp hx).symm⟩
 
 /-- **Proposition 2.10** (`prop:2.10`). Let there be a measurable cardinal that is at least `κ`. The
