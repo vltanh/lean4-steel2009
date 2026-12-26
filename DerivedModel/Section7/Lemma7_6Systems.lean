@@ -176,8 +176,9 @@ theorem mem_HomLt_of_isAbsCompl [Countable V] (s : TowerStage G γ) (hl : IsLimW
   rw [homLt_eq_uBk (hl.ext (s.sizeLt_P hγ) s.J)]
   exact mem_UBk.2 ⟨_, _, hT, rfl⟩
 
-/-- **The embedding `i_{γ,δ}` maps `A` to its continuation.** Let `A ∈ V[G ∩ ℚ_{<γ}]` be the projection of
-the `l`-absolutely complemented tree `T`. Then `i_{γ,δ}(A) = p[T]` in `V[G ∩ ℚ_{<δ}]`.
+/-- **The embedding `i_{γ,δ}` maps `A` to its continuation** (`lem:7.6`): the main step of the proof of
+Lemma 7.6(c), to which the proof of Lemma 7.4 refers. Let `A ∈ V[G ∩ ℚ_{<γ}]` be the projection of the
+`l`-absolutely complemented tree `T`. Then `i_{γ,δ}(A) = p[T]` in `V[G ∩ ℚ_{<δ}]`.
 
 As in the paper, `A = S_{μ*}` for a system of `κ`-complete measures of `V`, where `κ > δ` is a Woodin
 cardinal. In the ultrapower at `γ` this is `S_{i_γ(μ)}`, which `i_{γ,δ}` maps to `S_{i_δ(μ)}`. The
