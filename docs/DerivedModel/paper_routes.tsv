@@ -78,6 +78,7 @@ text:leftmost-scale	text	0
 thm:5.3	theorem	1	thm:3.7,thm:5.2,cor:5.6-1,thm:4.1,thm:3.1,text:leftmost-scale
 text:star-measure	text	0	
 prop:5.4	proposition	1	
+text:normal-ultrafilters	text	0	
 lem:5.5-1	lemma	1	
 lem:5.5-claim	text	1	
 lem:5.5-2	lemma	1	lem:5.5-1,lem:5.5-claim
