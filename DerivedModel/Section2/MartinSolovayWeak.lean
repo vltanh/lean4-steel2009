@@ -1,6 +1,7 @@
 module
 
 public import DerivedModel.Section2.MartinSolovayTrees
+public import DerivedModel.Section2.WeakHomogeneityTree
 
 /-!
 # The projection of the Martin-Solovay tree of a weak homogeneity system
@@ -15,8 +16,6 @@ inject into `Z`, then the projection of `ms(μ, θ)` is `Y^ω \ W_μ`.
 * `IsWHomog.notMem_projM_wms`: one inclusion, for every `θ`.
 * `MS.mem_projM_wms_of_fns`: functions `f_k` that descend along the projections between the measures
   `μ_{x ↾ k}` give a branch of `ms(μ, θ)` over `x`.
-* `IsMeas₁.ae_ball_real`: a countably additive ultrafilter is closed under the intersections of the
-  families that are indexed by the functions from `ω` to `ω`.
 * `IsWHomog.exists_thin`, `IsWHomog.exists_thread`: the sets `C_k` of measure one without a common
   thread, and the thread that a descending sequence of the relation of the proof gives.
 * `IsWHomog.mem_projM_wms_of_notMem`: the branch over a point outside of `W_μ`, for infinite `Z`.
@@ -39,41 +38,6 @@ open MS
 
 universe u
 
-/-! ### Intersections of continuum many sets -/
-
-section Baire
-
-variable {V : Type u} [L.Structure V] [IsZFC V] {I μ : V}
-
-/-- **A countably additive ultrafilter is closed under the intersections of the families that are
-indexed by the reals.** If almost every `i` is outside of a set `A_{g(i)}`, then each digit of the
-real `g(i)` is constant almost everywhere, so that `g` is constant almost everywhere. -/
-theorem IsMeas₁.ae_ball_real (h : IsMeas₁ I μ) {P : V → V → Prop}
-    (h1 : ∀ r, IsFunc r omega omega → sep I (P r) ∈ μ)
-    (hP : DP fun c : Fin 2 → V => P (c 0) (c 1) := by prove_def) :
-    sep I (fun i => ∀ r, IsFunc r omega omega → P r i) ∈ μ := by
-  have hP' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => P (f c) (g c) :=
-    fun hf hg => DP.comp₂ hP hf hg
-  by_contra hcon
-  replace hcon := (ae_not_iff h.ult).2 hcon
-  obtain ⟨g, -, hg⟩ := exists_fn (R := fun i r => IsFunc r omega omega ∧
-      ((∃ r, IsFunc r omega omega ∧ ¬ P r i) → ¬ P r i)) I fun i _ => by
-    by_cases h2 : ∃ r, IsFunc r omega omega ∧ ¬ P r i
-    · obtain ⟨r, hr, h3⟩ := h2; exact ⟨r, hr, fun _ => h3⟩
-    · exact ⟨lam omega fun _ => ∅, isFunc_lam fun _ _ => empty_mem_omega, fun h3 => (h2 h3).elim⟩
-  obtain ⟨r, hr, h2⟩ := exists_fn (R := fun n m => m ∈ (omega : V) ∧
-      sep I (fun i => app (app g i) n = m) ∈ μ) omega fun n hn => by
-    exact h.ae_bex (LeC.refl _) (P := fun m i => app (app g i) n = m)
-      (ae_of_forall h.ult fun i hi => ⟨_, (hg i hi).1.app_mem hn, rfl⟩)
-  have hrf : IsFunc r omega omega := hr.isFunc fun n hn => (h2 n hn).1
-  obtain ⟨i, hi, ⟨h3, h4⟩, h5⟩ := ae_exists h.ult (ae_and h.ult (ae_and h.ult hcon (h1 r hrf))
-    (h.ae_ball (LeC.refl _) (P := fun n i => app (app g i) n = app r n) fun n hn => (h2 n hn).2))
-  push Not at h3
-  have h6 : app g i = r := (hg i hi).1.isFn.ext hr h5
-  exact (hg i hi).2 h3 (h6 ▸ h4)
-
-end Baire
-
 /-! ### The measures along a point -/
 
 section Along
@@ -89,7 +53,8 @@ theorem MS.exists_rst_rst (hx : IsFunc x omega Y) (hk : k ∈ (omega : V)) (hj :
     rwa [dom_rst_branch hx hk]
 
 theorem IsWHomog.rst_inj_branch (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y)
-    (hi : i ∈ (omega : V)) (hj : j ∈ (omega : V)) (he : app μ (rst x i) = app μ (rst x j)) : i = j := by
+    (hi : i ∈ (omega : V)) (hj : j ∈ (omega : V)) (he : app μ (rst x i) = app μ (rst x j)) :
+    i = j := by
   rw [← dom_rst_branch hx hi, h.inj.2 _ _ (hx.rst_mem_FinSeq hi) (hx.rst_mem_FinSeq hj) he,
     dom_rst_branch hx hj]
 
@@ -143,8 +108,8 @@ theorem IsWHomog.notMem_projM_wms (h : IsWHomog κ Y Z μ) (hx : x ∈ whomS Y Z
 
 /-- **Branches from functions.** Let `f_k : Z^{<ω} → θ` be functions such that
 `f_k(u) < f_m(u ↾ d)` for almost all `u` with respect to `μ_{x ↾ k}`, whenever `m < k` and
-`μ_{x ↾ k}` projects to `μ_{x ↾ m}`, of dimension `d`. Then the ordinals `[f_k]` form a branch of `ms(μ, θ)`
-over `x`. -/
+`μ_{x ↾ k}` projects to `μ_{x ↾ m}`, of dimension `d`. Then the ordinals `[f_k]` form a branch of
+`ms(μ, θ)` over `x`. -/
 theorem MS.mem_projM_wms_of_fns (hμ : ∀ s, s ∈ FinSeq Y → IsMeas₁ (FinSeq Z) (app μ s))
     (h0 : IsDim Z (app μ ∅) ∅) (hθ : IsOrd θ) (hx : IsFunc x omega Y) {f : V}
     (hf : ∀ k, k ∈ (omega : V) → IsFunc (app f k) (FinSeq Z) θ)
@@ -226,14 +191,15 @@ theorem IsWHomog.exists_thin (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y)
       · obtain ⟨n, hn, h5⟩ := h3 f hf; exact h5 (h4 n hn)
     · exact ⟨∅, fun h2 => (h1 h2).elim⟩
   obtain ⟨C, -, hC⟩ := exists_fam (I := omega) (J := FinSeq Z) (Q := fun k u =>
-    ∀ t, IsFunc t omega omega → (IsTower Z omega (subTwr μ x t) → ∀ n, n ∈ (omega : V) →
+    ∀ t, t ∈ Rl V → (IsTower Z omega (subTwr μ x t) → ∀ n, n ∈ (omega : V) →
       app t n = k → ∀ m, m ∈ succ n → rst u m ∈ app (app A t) m))
   refine ⟨C, fun k hk => ?_, fun t y ht h1 hy h2 => ?_⟩
   · rw [(hC k hk).1]
     have hμk := h.isMeas₁_rst hx hk
-    refine hμk.ae_ball_real (P := fun t u => IsTower Z omega (subTwr μ x t) →
+    refine hμk.ae_ball_Rl (P := fun t u => IsTower Z omega (subTwr μ x t) →
       ∀ n, n ∈ (omega : V) → app t n = k → ∀ m, m ∈ succ n → rst u m ∈ app (app A t) m)
       fun t ht => ?_
+    replace ht := mem_Rl.1 ht
     by_cases h1 : IsTower Z omega (subTwr μ x t)
     swap
     · exact ae_of_forall hμk.ult fun u _ h2 => (h1 h2).elim
@@ -263,15 +229,15 @@ theorem IsWHomog.exists_thin (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y)
   · refine (hA t (mem_funcs.2 ht) h1).2 y hy fun m hm => ?_
     obtain ⟨n, hn, hmn, u, hu, h3⟩ := h2 m hm
     rw [← h3]
-    refine (((hC _ (ht.app_mem hn)).2 u).1 hu).2 t ht h1 n hn rfl m (mem_succ.2 ?_)
+    refine (((hC _ (ht.app_mem hn)).2 u).1 hu).2 t (mem_Rl.2 ht) h1 n hn rfl m (mem_succ.2 ?_)
     rcases (isOrd_of_mem_omega hm).mem_or_subset (isOrd_of_mem_omega hn) with h4 | h4
     · exact .inl h4
     · exact .inr (Subset.antisymm hmn h4)
 
 /-- **A descending sequence gives a tower with a thread.** Let `k_0 < k_1 < ...` be such that
 `μ_{x ↾ k_{n+1}}` projects to `μ_{x ↾ k_n}`, and let `u_n ∈ C_{k_n}` be a chain of finite sequences
-of the dimensions of these measures. The union `y` of the `u_n` follows the sets `C_k` along the tower
-of the projections of the measures `μ_{x ↾ k_n}`. -/
+of the dimensions of these measures. The union `y` of the `u_n` follows the sets `C_k` along the
+tower of the projections of the measures `μ_{x ↾ k_n}`. -/
 theorem IsWHomog.exists_thread (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y) {C K U : V}
     (hK : ∀ n, n ∈ (omega : V) → app K n ∈ (omega : V))
     (hU : ∀ n, n ∈ (omega : V) → app U n ∈ app C (app K n) ∧ app U n ∈ FinSeq Z ∧

@@ -1,7 +1,8 @@
 module
 
-public import DerivedModel.Section2.MartinSolovayWeak
+public import DerivedModel.Section2.MartinSolovayRanks
 public import DerivedModel.Section2.Proposition2_5
+public import DerivedModel.Section2.WeakHomogeneity
 
 /-!
 # The Martin-Solovay construction
@@ -114,12 +115,41 @@ theorem lemma2_19 (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsWHomog κ Y 
   exact (MS.isWHomog_sysS G hκ.1 hℙ h).projM_wms (G.chkEmb.isOrd_iff.2 hθ)
     (MS.not_leC_chk G hκ hℙ hθ hκθ hZ)
 
+/-- The measures `μ*_s` concentrate on sections of `T`, if the measures `μ_s` do. -/
+theorem IsWHVia.large_star (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsWHVia κ Y Z T μ) :
+    ∀ s, s ∈ FinSeq (G.chkEmb Y) → ∃ k, k ∈ (omega : G.Ext) ∧
+      sect (G.chkEmb Z) (G.chkEmb T) (rst s k) ∈
+        app (sysStar (G.chkEmb Z) (G.chkEmb μ)) s := fun s hs => by
+  rw [← G.chkEmb.map_FinSeq] at hs
+  obtain ⟨s, hs', rfl⟩ := G.chkEmb.mem_map.1 hs
+  obtain ⟨k, hk, h1⟩ := h.large s hs'
+  refine ⟨G.chkEmb k, by rw [← G.chkEmb.map_omega]; exact G.chkEmb.mem_iff.2 hk, ?_⟩
+  rw [(h.sys.isSysFor hκ.1 hℙ).app_sysS G hs', ← G.chkEmb.map_rst, ← MS.map_sect, MS.stm_eq,
+    MS.chk_mem_ustar_iff G (h.sys.app_mem hs').ult]
+  exact h1
+
+/-- The projections of `T` and `ms(μ, θ)` are disjoint in every generic extension. -/
+theorem IsWHVia.notMem_projM_wms_chk (h : IsWHVia κ Y Z T μ) :
+    ∀ x, x ∈ projM (G.chkEmb T) (G.chkEmb Y) (G.chkEmb Z) →
+      x ∉ projM (G.chkEmb (wms Y Z μ θ)) (G.chkEmb Y) (G.chkEmb (msB Y Z μ θ)) :=
+  projM_disjoint_ext h.tree isTr_wms
+    (fun _ hx => h.sys.notMem_projM_wms (θ := θ) (h.proj_eq ▸ hx)) G
+
 /-- The remark after Theorem 2.20: in a `<κ`-generic extension the tree `T` remains weakly
 homogeneous via `μ*`. (`text:via-star`) -/
 theorem IsWHVia.star (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsWHVia κ Y Z T μ) :
     IsWHVia (G.chkEmb κ) (G.chkEmb Y) (G.chkEmb Z) (G.chkEmb T)
       (sysStar (G.chkEmb Z) (G.chkEmb μ)) := by
-  sorry
+  have hT := MS.isTr_map G.chkEmb h.tree
+  have hs := MS.isWHomog_sysS G hκ.1 hℙ h.sys
+  have hl := h.large_star G hκ hℙ
+  refine ⟨hT, hs, SetModel.ext fun x => ⟨fun hx => ?_, fun hx => hs.whomS_subset_projM hT hl x hx⟩,
+    hl⟩
+  -- the projections of `T` and `ms(μ, θ)` are disjoint, for a large ordinal `θ`
+  obtain ⟨θ, hθ, hκθ, hω, hZ⟩ := MS.exists_ord_not_leC hκ.1 Z
+  have h1 := h.notMem_projM_wms_chk (θ := θ) G x hx
+  rw [(lemma2_19 G hκ hℙ h.sys hθ hZ hω hκθ).2, mem_sdiff, not_and, not_not] at h1
+  exact h1 (mem_funcs.2 (mem_projM.1 hx).1)
 
 end Generic
 
@@ -136,11 +166,25 @@ theorem IsHomogFor.absCompl (hκ : IsCard κ) (h : IsHomogFor κ Y Z T μ) (hθ 
   obtain ⟨h1, h2⟩ := mem_sdiff.1 hx
   exact not_not.1 fun h3 => h2 (mem_sdiff.2 ⟨h1, h3⟩)
 
-/-- **Theorem 2.20** (`thm:2.20`) (Martin, Solovay). If `T` is `κ`-weakly homogeneous via `μ`, `θ ≥ |T|⁺` and `θ ≥ κ`, then
-`T` and `ms(μ, θ)` are `κ`-absolute complements. -/
+/-- **Theorem 2.20** (`thm:2.20`) (Martin, Solovay). If `T` is `κ`-weakly homogeneous via `μ`,
+`θ ≥ |T|⁺` and `θ ≥ κ`, then `T` and `ms(μ, θ)` are `κ`-absolute complements.
+
+Departure from the paper: the paper refers to the proof for homogeneity systems, which computes the
+projection of `ms(μ, θ)` in the extension. Lemma 2.19 does this for `θ ≥ |Z|⁺`, but the hypothesis
+bounds only the size of `T`. The branch over a point `x` outside of `p[T]` is given by the ranks in
+the tree `T_x` in place of the ranks in the relation of Lemma 2.19. -/
 theorem theorem2_20 (hκ : IsCard κ) (h : IsWHVia κ Y Z T μ) (hθ : IsOrd θ) (hT : ¬ θ ≼ᶜ T)
     (hκθ : κ ⊆ θ) : AbsCompl κ Y Z (msB Y Z μ θ) T (wms Y Z μ θ) := by
-  sorry
+  refine ⟨h.tree, isTr_wms, fun ℙ hℙ G => SetModel.ext fun x => ⟨fun hx => mem_sdiff.2
+    ⟨mem_funcs.2 (mem_projM.1 hx).1, h.notMem_projM_wms_chk G x hx⟩, fun hx => ?_⟩⟩
+  obtain ⟨hx, hx'⟩ := mem_sdiff.1 hx
+  by_contra hxT
+  have h0 := h.sys.isSysFor hκ.1 hℙ
+  refine hx' ?_
+  rw [h0.wms_star G hθ, h0.msB_star G hθ]
+  exact (MS.isWHomog_sysS G hκ.1 hℙ h.sys).mem_projM_wms_of_notMem_projM
+    (MS.isTr_map G.chkEmb h.tree) (h.large_star G hκ hℙ) (G.chkEmb.isOrd_iff.2 hθ)
+    (MS.not_leC_chk G hκ hℙ hθ hκθ hT) (mem_funcs.1 hx) hxT
 
 /-- A tree that is `κ`-weakly homogeneous is `κ`-absolutely complemented: Theorem 2.20 without a
 system in the sense of Definition 2.8. (`text:tree-complement`) -/
@@ -150,7 +194,13 @@ theorem IsWHTree.isAbsCompl (hκ : IsCard κ) (h : IsWHTree κ Y Z T) : IsAbsCom
 /-- **Corollary 2.21** (`cor:2.21`). Every `κ`-weakly homogeneous set of reals is `κ`-universally Baire. -/
 theorem corollary2_21 (hκ : IsCard κ) (hω : omega ∈ κ) (h : IsWHomK κ omega A) :
     IsUBk κ omega A := by
-  sorry
+  obtain ⟨Z, μ, h, rfl⟩ := h
+  obtain ⟨κ', hκ', hsub⟩ := exists_isPlusOf_subset hκ
+    (hκ.sizeLt_iff.2 fun h1 => hκ.2 omega hω h1 : SizeLt omega κ)
+  obtain ⟨T, -, hT⟩ := proposition2_12 hκ' (h.mono hsub)
+  have hT := hT κ h
+  obtain ⟨θ, hθ, hκθ, -, hS⟩ := MS.exists_ord_not_leC hκ.1 T
+  exact ⟨Z, T, ⟨_, _, theorem2_20 hκ hT hθ hS hκθ⟩, hT.proj_eq.symm⟩
 
 /-- Every `κ`-homogeneous set of reals is `κ`-weakly homogeneous. (`text:homogeneous-weakly`) -/
 theorem IsHomK.isWHomK (h : IsHomK κ Y A) : IsWHomK κ Y A := by
