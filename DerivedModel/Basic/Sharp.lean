@@ -1,13 +1,13 @@
 module
 
-public import DerivedModel.Basic.SharpWadge
+public import DerivedModel.Basic.SharpUnique
 
 /-!
 # Sharps of the models `L(C, ℝ)`
 
 The theorems about the sharp `C^#` of a set `C` of reals (`IsSharp C B` says that `B` is `C^#`; the
-definition is in `DerivedModel.Basic.SharpDefs`, and the theorems on the Wadge order are in
-`DerivedModel.Basic.SharpWadge`). All statements are about a model `V` of ZF, which need
+definition is in `DerivedModel.Basic.SharpDefs`, the theorems on the Wadge order are in
+`DerivedModel.Basic.SharpWadge`, and the uniqueness is in `DerivedModel.Basic.SharpUnique`). All statements are about a model `V` of ZF, which need
 not be well-founded.
 
 * `IsSharp.unique`: there is at most one sharp.
@@ -32,11 +32,7 @@ namespace DerivedModel
 
 universe u
 
-variable {V : Type u} [L.Structure V] [IsZF V] {B B' C D : V}
-
-/-- A set has at most one sharp. -/
-theorem IsSharp.unique (h : IsSharp C B) (h' : IsSharp C B') : B = B' := by
-  sorry
+variable {V : Type u} [L.Structure V] [IsZF V] {B C D : V}
 
 /-- **Existence of sharps.** Assume `AD` and dependent choice for the reals. If some set `D` of reals is not
 in `L(C, ℝ)`, then `C^#` exists. -/

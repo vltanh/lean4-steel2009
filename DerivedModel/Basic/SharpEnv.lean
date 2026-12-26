@@ -12,9 +12,9 @@ than `α`.
 * `Sharp.Dt S α`: the terms with reals in `S` and indices below `α`.
 * `Sharp.ev X i g a`: the value of the term `a` for the sequence `i` and the function `g` that moves the
   indices.
-* `Sharp.IsEnv C B α β s i g`: the sequence `i` of the length `β` gives indiscernibles for the reals in `s`,
-  and `g` is an increasing function from a finite subset of `α` to `β`. `Sharp.Fits s g a` says that the term
-  `a` has a value there.
+* `Sharp.IsEnv₀ c B α β s i g`: the sequence `i` of the length `β` gives indiscernibles for the parameter
+  `(c, s)`, and `g` is an increasing function from a finite subset of `α` to `β`. `Sharp.Fits s g a` says that the term
+  `a` has a value there. `Sharp.IsEnv C B α β s i g` is the case of the parameter `(C ∩ s, s)`.
 * `Sharp.ev_iff`: the values of finitely many terms in two such environments have the same `Δ₁` properties.
 * `Sharp.exists_pickFormula`: a formula that chooses, for a given real, a witness that is ordinal definable
   from the real in a level of `L(c, s)`.
@@ -383,19 +383,22 @@ theorem exists_pickFormula {k : ℕ} {R : ∀ A : ZModel.{u}, (Fin (k + 1) → A
 
 /-! ### Environments -/
 
-/-- A sequence `i` of indiscernibles of the length `β` for the reals in `s`, together with an increasing
-function `g` from a finite subset of `α` to `β`. The function moves the indices below `α` to indices
-below `β`. -/
-structure IsEnv (C B α β s i g : V) : Prop where
-  loc : IsLoc (C ∩ s) s B β i
+/-- A sequence `i` of indiscernibles of the length `β` for the parameter `(c, s)`, together with an
+increasing function `g` from a finite subset of `α` to `β`. The function moves the indices below `α` to
+indices below `β`. -/
+structure IsEnv₀ (c B α β s i g : V) : Prop where
+  loc : IsLoc c s B β i
   fin : dom g ∈ fins α
   func : IsFunc g (dom g) β
   mono : ∀ η, η ∈ dom g → ∀ ξ, ξ ∈ dom g → ξ ∈ η → app g ξ ∈ app g η
 
+/-- An environment for the parameter `(C ∩ s, s)`, for a fixed set `C` of reals. -/
+abbrev IsEnv (C B α β s i g : V) : Prop := IsEnv₀ (C ∩ s) B α β s i g
+
 /-- The real of the term `a` is in `s` and its indices are in the domain of `g`. -/
 def Fits (s g a : V) : Prop := pfst a ∈ s ∧ ∀ k, k ∈ dom (psnd a) → app (psnd a) k ∈ dom g
 
-theorem IsEnv.incS_cmp {C : V} (h : IsEnv C B α β s i g) (hw : IncS w m α) (hm : IsOrd m)
+theorem IsEnv₀.incS_cmp (h : IsEnv₀ c B α β s i g) (hw : IncS w m α) (hm : IsOrd m)
     (hd : ∀ k, k ∈ m → app w k ∈ dom g) : IncS (cmp g w) m β := by
   refine ⟨hw.isFn_cmp.isFunc fun k hk => ?_, fun b hb a ha => ?_⟩
   · rw [hw.app_cmp hk]; exact h.func.app_mem (hd k hk)
@@ -409,21 +412,21 @@ theorem app_rst_of {f k : V} (hf : IsFn f n) (hm : m ⊆ n) (hk : k ∈ m) : app
 decides whether `P` holds for the values of `k` terms at a sequence of indiscernibles. The answer depends
 only on the reals and on the places of the indices in the enumeration `w`. -/
 theorem exists_ev_typ {k : ℕ} {P : ∀ A : ZModel.{u}, (Fin k → A) → Prop} (hP : D1 P) : ∃ K : ℕ,
-    ∀ (A : ZModel.{u}) {C B α β s i g m w : A} {x a : Fin k → A}, IsEnv C B α β s i g →
+    ∀ (A : ZModel.{u}) {c B α β s i g m w : A} {x a : Fin k → A}, IsEnv₀ c B α β s i g →
       m ∈ (omega : A) → IncS w m α → (∀ k, k ∈ m → app w k ∈ dom g) → (∀ j, x j ∈ s) →
         (∀ j, Rep w m (x j) (a j)) →
-          (mk m (mk (num K) (en x)) ∈ B ↔ P A fun j => ev (opair (C ∩ s) s) i g (a j)) := by
+          (mk m (mk (num K) (en x)) ∈ B ↔ P A fun j => ev (opair c s) i g (a j)) := by
   obtain ⟨K, hK⟩ := exists_typ (P := fun A c => P A fun j : Fin k => Zv (c 0) (dc j (c 1)) (c 2))
     (hP.comp (θ := fun j _ c => Zv (c 0) (dc j (c 1)) (c 2)) fun j =>
       S1T.zv (.var _) (S1T.dc _ (.var _)) (.var _))
-  refine ⟨K, fun A C B α β s i g m w x a h hm hw hd hx hr => ?_⟩
+  refine ⟨K, fun A c B α β s i g m w x a h hm hw hd hx hr => ?_⟩
   have hu := h.incS_cmp hw (isOrd_of_mem_omega hm) hd
   obtain ⟨l, hl, hb⟩ := hu.exists_bound hm h.loc.lim
   have hv := hu.snoc (isOrd_of_mem_omega hm).1 hl hb
   have he : en x ∈ s := en_mem (h.loc.cst_mem empty_mem_omega) (fun _ _ => h.loc.jn_mem) hx
   rw [hK A h.loc hm hv he]
   refine iff_of_eq (congrArg _ (funext fun j => ?_))
-  change Zv (opair (C ∩ s) s) (dc j (en x)) (rst (cmp i (snoc (cmp g w) l)) m) = _
+  change Zv (opair c s) (dc j (en x)) (rst (cmp i (snoc (cmp g w) l)) m) = _
   rw [dc_en fun j => h.loc.sub _ (hx j)]
   refine (hr j).zv_eq fun k hk => ?_
   have hk' : k ∈ succ m := mem_succ.2 (.inl hk)
@@ -433,11 +436,11 @@ theorem exists_ev_typ {k : ℕ} {P : ∀ A : ZModel.{u}, (Fin k → A) → Prop}
 /-- **Values do not depend on the environment.** The values of terms in two environments have the same
 `Δ₁` properties. -/
 theorem ev_iff {k : ℕ} {P : ∀ A : ZModel.{u}, (Fin k → A) → Prop} (hP : D1 P)
-    {C S β' s' i' g' : V} {a : Fin k → V} (hα : IsOrd α) (hS : S ⊆ Rl V) (ha : ∀ j, a j ∈ Dt S α)
-    (h : IsEnv C B α β s i g) (h' : IsEnv C B α β' s' i' g') (hf : ∀ j, Fits s g (a j))
+    {S c' β' s' i' g' : V} {a : Fin k → V} (hα : IsOrd α) (hS : S ⊆ Rl V) (ha : ∀ j, a j ∈ Dt S α)
+    (h : IsEnv₀ c B α β s i g) (h' : IsEnv₀ c' B α β' s' i' g') (hf : ∀ j, Fits s g (a j))
     (hf' : ∀ j, Fits s' g' (a j)) :
-    P ⟨V⟩ (fun j => ev (opair (C ∩ s) s) i g (a j)) ↔
-      P ⟨V⟩ fun j => ev (opair (C ∩ s') s') i' g' (a j) := by
+    P ⟨V⟩ (fun j => ev (opair c s) i g (a j)) ↔
+      P ⟨V⟩ fun j => ev (opair c' s') i' g' (a j) := by
   obtain ⟨K, hK⟩ := exists_ev_typ hP
   obtain ⟨m, hm, w, hw, hd⟩ := exists_enum hα (fins_of_subset (t := dom g ∩ dom g') h.fin
     fun z hz => (mem_inter.1 hz).1)
@@ -447,7 +450,7 @@ theorem ev_iff {k : ℕ} {P : ∀ A : ZModel.{u}, (Fin k → A) → Prop} (hP : 
   choose x n q hn hq hx hr using h1
   have hd' : ∀ k, k ∈ m → app w k ∈ dom g ∧ app w k ∈ dom g' := fun k hk =>
     mem_inter.1 ((hd _).2 ⟨k, hk, rfl⟩)
-  have h2 : ∀ {β s i g : V}, IsEnv C B α β s i g → (∀ j, Fits s g (a j)) → ∀ j, x j ∈ s :=
+  have h2 : ∀ {c β s i g : V}, IsEnv₀ c B α β s i g → (∀ j, Fits s g (a j)) → ∀ j, x j ∈ s :=
     fun h hf j => by
       rw [hx j]
       exact h.loc.jn_mem (hf j).1 (h.loc.jn_mem (h.loc.cst_mem (hn j)) (h.loc.cst_mem (hq j)))
