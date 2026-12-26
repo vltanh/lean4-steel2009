@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Section2.MartinSolovayRanks
 public import DerivedModel.Section3.Theorem3_1Systems
 
 /-!
@@ -15,7 +16,6 @@ ultrapowers by the measures `μ_{s ↾ i}`, `s = d ∘ t`, form an element of `m
 * `ae_desc`: the ranks descend along all projections, not only along the predecessors.
 * `ordM_mem_wms`: `(s, ordM Z μ (rk c) s u) ∈ ms(μ, θ)`.
 * `cmp_mem_projM_wms`: the map on branches.
-* `IsWHomog.notMem_whomS`: `p[ms(μ, θ)] ∩ W_μ = ∅`.
 * `isTr_wms_of_subset`: `ms(μ, θ)` is a tree on `Y × β` for each `β` that contains its ordinals.
 * `pshO Y Z F β μ b e m`: the images of the measures `m_{e ∘ s}` under the maps `ordM`.
   `isHomogFor_pshO`: for the measures `m` of Martin and Steel they are a homogeneity system for
@@ -228,35 +228,6 @@ theorem cmp_mem_projM_wms (h : IsWHVia κ Y Z T μ) (hd : IsFunc d S Y) (hθ : I
   exact mem_projM.2 ⟨hx', _, isFunc_of_rst (isFn_ordM hx') fun n hn =>
     (opair_mem_wms.1 (h2 n hn)).1.2, h2⟩
 
-/-- **`p[ms(μ, θ)] ∩ W_μ = ∅`**: a branch of `ms(μ, θ)` over `x` descends along each tower of measures
-`μ_{x ↾ i_k}`, so that none of these towers is countably complete. -/
-theorem IsWHomog.notMem_whomS (h : IsWHomog κ Y Z μ)
-    (hx : x ∈ projM (wms Y Z μ θ) Y (msB Y Z μ θ)) : x ∉ whomS Y Z μ := fun hW => by
-  obtain ⟨hx, a, ha, h1⟩ := mem_projM.1 hx
-  obtain ⟨-, i, hi, hT, hC⟩ := mem_whomS.1 hW
-  obtain ⟨-, -, h2⟩ := footnote2_increasing h (mem_funcs.2 hx) (mem_funcs.2 hi) hT
-  refine hT.not_isDescT hC (a := lam omega fun k => app a (app i k)) ⟨isFn_lam _, fun k hk => ?_⟩
-  have hk' := succ_mem_omega hk
-  have hi1 := hi.app_mem hk
-  have hi2 := hi.app_mem hk'
-  have hi3 := succ_mem_omega hi2
-  have h3 := h2 k (succ k) hk' (mem_succ.2 (.inr rfl))
-  have hsub := mem_omega_subset hi3
-  have hd : dom (rst x (succ (app i (succ k)))) = succ (app i (succ k)) := dom_rst_branch hx hi3
-  have h4 : app i (succ k) ∈ succ (app i (succ k)) := mem_succ.2 (.inr rfl)
-  have h5 : app i k ∈ succ (app i (succ k)) := mem_succ.2 (.inl h3)
-  have hs3 := subset_of_mem_omega hi3 h4
-  have hs4 := subset_of_mem_omega hi3 h5
-  have h6 := (opair_mem_wms.1 (h1 _ hi3)).2.2.2 (app i k) (app i (succ k)) h3 (by rw [hd]; exact h4)
-  rw [rst_rst hs3, rst_rst hs4, ha.app_rst hsub h4, ha.app_rst hsub h5] at h6
-  rw [app_lam (F := fun k => app a (app i k)) hk, app_lam (F := fun k => app a (app i k)) hk',
-    app_subTwr hk, app_subTwr hk']
-  refine h6 ?_
-  have h7 := hT.projects hk' (subset_succ k) hk
-  rwa [app_subTwr hk, app_subTwr hk'] at h7
-
-/-! ### The tree and the images of the measures -/
-
 /-- `ms(μ, θ)` is a tree on `Y × β` for each set `β` that contains the ordinals of the tree. -/
 theorem isTr_wms_of_subset {β : V} (hβ : msB Y Z μ θ ⊆ β) : IsTr Y β (wms Y Z μ θ) := by
   refine ⟨fun z hz => ?_, fun s a k h1 hk => ?_⟩
@@ -370,7 +341,7 @@ theorem isHomogFor_pshO {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d
   · obtain ⟨hx, y, hy, h1⟩ := mem_projM.1 hx
     have hx1 : x ∈ projM (wms Y Z μ θ) Y (msB Y Z μ θ) :=
       mem_projM.2 ⟨hx, y, isFunc_of_rst hy.isFn fun k hk => (opair_mem_wms.1 (h1 k hk)).1.2, h1⟩
-    have hx2 := h.sys.notMem_whomS hx1
+    have hx2 := fun hW => h.sys.notMem_projM_wms hW hx1
     rw [← h.proj_eq] at hx2
     have hxe := isFunc_cmpS hx he
     have hx3 : cmp d (cmp e x) = x := cmpS_cmpS hx he hde

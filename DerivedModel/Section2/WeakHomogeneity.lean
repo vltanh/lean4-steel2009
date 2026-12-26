@@ -296,8 +296,8 @@ theorem IsHomog.isWHomK_proj {ν : V} (hν : IsHomog κ (prod Y omega) Z ν) :
 set `A ⊆ Y^ω` is `κ`-weakly homogeneous if and only if there is a `κ`-homogeneous set
 `B ⊆ Y^ω × ω^ω` with `x ∈ A ↔ ∃ y, (x, y) ∈ B` for all `x`.
 
-Departure from the paper: the paper does not mention the measurable cardinal. If all `κ`-additive
-measures are principal, then `Y^ω` is the only `κ`-homogeneous subset of `Y^ω`, while the
+Departure from the paper: the paper assumes a measurable cardinal, and does not ask that it be at
+least `κ`. If all `κ`-additive measures are principal, then `Y^ω` is the only `κ`-homogeneous subset of `Y^ω`, while the
 projections of the closed subsets of `Y^ω × ω^ω` are `κ`-weakly homogeneous (`isWHomK_projM`), so
 the direction from left to right needs the hypothesis. The paper leaves the proof to the reader. -/
 theorem proposition2_10 (hκ : IsCard κ) (hm : ∃ κ₁, κ ⊆ κ₁ ∧ IsMeasurable κ₁)
@@ -463,8 +463,10 @@ is a countably complete tower of measures `μ_n ∈ σ` with `μ_n(T_{x ↾ n}) 
 
 Departure from the paper: the paper reads "`κ`-weakly homogeneous" as Definition 2.11, for which the
 direction from right to left fails, because a tree with small sections has too few measures for an
-injective system. With `IsWHTree` every enumeration of `σ` gives the function `μ`, and the
-enumeration need not be injective or list the projections first. -/
+injective system. The function `μ_s = ν_{dom s}` of the paper's proof, for an enumeration `ν` of
+`σ`, is not injective, and so it is not a system in the sense of Definition 2.8. With `IsWHTree`
+every enumeration of `σ` gives the function `μ`, and the enumeration need not be injective or list
+the projections first. -/
 theorem isWHTree_omega_iff (hT : IsTr omega Z T) :
     IsWHTree κ omega Z T ↔ ∃ σ, σ ⊆ meas κ Z ∧ σ ⊆ meas₁ Z ∧ σ ≼ᶜ omega ∧ ∀ x, x ∈ Rl V →
       (x ∈ projM T omega Z ↔ ∃ t, IsFunc t omega σ ∧ IsTower Z omega t ∧ CtblComplete t ∧

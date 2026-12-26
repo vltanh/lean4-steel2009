@@ -6,9 +6,10 @@ public import DerivedModel.Section2.Defs
 # Ultrapowers by measures and by towers of measures
 
 For an ultrafilter `μ ∈ V` on the set `I`, `MUlt I μ` is the ultrapower `Ult(V, μ)`, formed with the
-functions of `V` with domain `I`. For a tower `μ = ⟨μ_n : n < ω⟩` of measures on `Z`, `TUlt Z μ` is the
-direct limit `Ult(V, ⟨μ_n⟩)`: its elements are given by pairs `(n, f)`, where `f` represents an
-element of `Ult(V, μ_n)`.
+functions of `V` with domain `I`. For a tower `μ = ⟨μ_n : n < ω⟩` of measures on `Z`, the elements
+of the direct limit `Ult(V, ⟨μ_n⟩)` are given by pairs `(n, f)`, where `f` represents an element of
+`Ult(V, μ_n)`. `MemT` is the membership relation of the direct limit for such pairs, and `TowerWF`
+says that it has no descending sequence in `V`.
 -/
 
 @[expose] public section

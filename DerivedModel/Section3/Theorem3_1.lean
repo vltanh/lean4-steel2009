@@ -56,13 +56,14 @@ theorem remark3_2_continuous (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : Si
     (mem_sep).trans (and_iff_right_of_imp fun h => mem_funcs.2 h.sys.inj.1)
   have hβ : ∀ {μ}, μ ∈ M → msB Y Z μ θ ⊆ bigU M fun μ => msB Y Z μ θ := fun hμ z hz =>
     (mem_bigU).2 ⟨_, hμ, hz⟩
-  obtain ⟨Φ, hΦ⟩ := (h1 θ hθ hθθ).2 κ hκ (bigU M fun μ => msB Y Z μ θ) M
+  obtain ⟨Φ, hΦ⟩ := h1 θ hθ hθθ κ hκ (bigU M fun μ => msB Y Z μ θ) M
     fun μ hμ => ⟨hM.1 hμ, hβ hμ⟩
   exact ⟨_, Φ, fun μ hμ => ⟨hβ (hM.2 hμ), (hΦ μ (hM.2 hμ)).1⟩,
     fun μ μ' s hμ hμ' hs h2 => (hΦ μ (hM.2 hμ)).2 μ' (hM.2 hμ') s hs h2⟩
 
 /-- Theorem 3.1 together with the projection of the tree: for all sufficiently large `θ`,
-`p[ms(μ, θ)] = Y^ω \ W_μ`, and `ms(μ, θ)` is `κ`-homogeneous for all `κ < δ`. -/
+`p[ms(μ, θ)] = Y^ω \ W_μ` (`IsWHomog.projM_wms`), and `ms(μ, θ)` is `κ`-homogeneous for all
+`κ < δ`. -/
 theorem theorem3_1_proj (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt Y δ)
     (hμ : IsWHomog δ' Y Z μ) : ∃ θ₀, IsOrd θ₀ ∧ ∀ θ, IsOrd θ → θ₀ ⊆ θ →
       projM (wms Y Z μ θ) Y (msB Y Z μ θ) = funcs omega Y \ whomS Y Z μ ∧
@@ -71,8 +72,10 @@ theorem theorem3_1_proj (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt 
   obtain ⟨T, -, hT⟩ := proposition2_12 hκ' (hμ.mono (hκ'.subset_isPlus hδ.1.1.isCard hδ' hY))
   have hT := hT δ' hμ
   obtain ⟨θ₀, hθ₀, h1⟩ := exists_isHomogFor_wms_family hδ hδ' hY Z T
-  refine ⟨θ₀, hθ₀, fun θ hθ hθθ => ⟨(h1 θ hθ hθθ).1 μ hT, fun κ hκ => ?_⟩⟩
-  obtain ⟨Φ, hΦ⟩ := (h1 θ hθ hθθ).2 κ hκ (msB Y Z μ θ) (upair μ μ) fun μ' hμ' => by
+  obtain ⟨θ₁, hθ₁, h01, -, hZ⟩ := MS.exists_ord_not_leC hθ₀ Z
+  refine ⟨θ₁, hθ₁, fun θ hθ hθθ => ⟨hμ.projM_wms hθ fun h2 => hZ ((leC_of_subset hθθ).trans h2),
+    fun κ hκ => ?_⟩⟩
+  obtain ⟨Φ, hΦ⟩ := h1 θ hθ (Subset.trans h01 hθθ) κ hκ (msB Y Z μ θ) (upair μ μ) fun μ' hμ' => by
     obtain rfl : μ' = μ := by simpa using hμ'
     exact ⟨hT, Subset.refl _⟩
   exact ⟨_, (hΦ μ (by simp)).1⟩
@@ -87,7 +90,7 @@ homogeneous via `μ`. The construction of Martin and Steel, in the form of I. Ne
 L(ℝ)*, Handbook of Set Theory, gives homogeneity systems for the tree of the attempts to build
 functions `u_i` that descend almost everywhere along the measures `μ_{s ↾ i}`. The classes `[rk ∘ u_i]` of
 these functions are the ordinals of the tree `ms(μ, θ)`, and the images of the measures are
-homogeneity systems for it. -/
+homogeneity systems for it (Exercise 5.28 of Neeman's chapter). -/
 theorem theorem3_1 (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt Y δ)
     (hμ : IsWHomog δ' Y Z μ) : ∃ θ₀, IsOrd θ₀ ∧ ∀ θ, IsOrd θ → θ₀ ⊆ θ →
       ∀ κ, κ ∈ δ → IsHomTree κ Y (msB Y Z μ θ) (wms Y Z μ θ) := by
@@ -174,7 +177,7 @@ theorem IsHomK.isWHomK_exR (hA : IsHomK κ omega A) : IsWHomK κ omega (exR A) :
     exact ⟨hfst (mem_funcs.1 hz), _, hsnd (mem_funcs.1 hz), h1⟩
 
 /-- **Corollary 3.3** (`cor:3.3`). If `A ⊆ ℝ²` is `δ⁺`-homogeneous, `δ` a Woodin cardinal, then `¬∃^ℝ A` is
-`κ`-homogeneous for all `κ < δ`. By Proposition 2.10 the set `∃^ℝ A` is `δ⁺`-weakly homogeneous
+`κ`-homogeneous for all `κ < δ`. The quantifier `∃^ℝ` acts on the second real of the pair. By Proposition 2.10 the set `∃^ℝ A` is `δ⁺`-weakly homogeneous
 (`IsHomK.isWHomK_exR`), and Theorem 3.1 gives the homogeneity of its complement. -/
 theorem corollary3_3 (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hA : A ∈ Hom δ' omega) :
     ∀ κ, κ ∈ δ → Rl V \ exR A ∈ Hom κ omega := fun _ hκ =>

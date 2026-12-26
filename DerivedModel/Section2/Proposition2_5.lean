@@ -58,13 +58,18 @@ theorem proposition2_5_countable (hY : Y ≼ᶜ omega) (h : IsHomog κ Y Z μ) :
     (isMeas_omega1_iff hκ₁).2 (h.app_mem hs)
   exact ⟨T, hT κ h⟩
 
-/-- **Remark 2.6** (`rem:2.6`). Let `Y ⊆ meas_κ(Z)`. The set of the countably complete towers in
-`Y^ω`, as a subset of the closed set of the towers in `Y^ω`, is given by the identity function as a
-homogeneity system: the tower at `t` is `t` itself. If `|Y| < κ`, there is a tree on `Y × Z` that
-projects to it, with `μ(T_s) = 1` for the last measure `μ` of each finite tower `s`.
+/-- **Remark 2.6** (`rem:2.6`). Let `Y ⊆ meas_κ(Z)` and `|Y| < κ`. There is a tree on `Y × Z` that
+projects to the set of the countably complete towers in `Y^ω`, with `μ(T_s) = 1` for the last
+measure `μ` of each finite tower `s`.
 
 The tree is that of Proposition 2.5, with the condition `u ↾ m ∈ B^t_m` imposed for `m < dom s`,
-because `t ↾ (m + 1)` determines the measure `t(m)` of dimension `m`. -/
+because `t ↾ (m + 1)` determines the measure `t(m)` of dimension `m`.
+
+Departure from the paper: the paper takes the identity function as a homogeneity system for the set
+of the countably complete towers. The last measure of a tower of length `m + 1` has dimension `m`
+and not `m + 1`, and a sequence that is not a tower has no measures of the system. So the set is
+taken inside the closed set of the towers, as in footnote 4 of the paper, and its homogeneity is
+`remark2_6_homogeneous`, which needs a measurable cardinal. -/
 theorem remark2_6 (hY : Y ⊆ meas κ Z) (hκ : IsCard κ) (h : SizeLt Y κ) :
     ∃ T, IsTr Y Z T ∧ (∀ t, t ∈ funcs omega Y → IsTower Z omega t →
       (t ∈ projM T Y Z ↔ CtblComplete t)) ∧
@@ -164,8 +169,9 @@ theorem remark2_6_homogeneous (hY : Y ⊆ meas κ Z) (hY₁ : Y ⊆ meas₁ Z) (
   exact ⟨Z', T, ⟨μ', hT κ hμ⟩, (hT κ hμ).proj_eq.trans h1.symm⟩
 
 /-- **Theorem 2.7** (`thm:2.7`) (Martin). If `A ⊆ Y^ω` is `|Y|⁺`-homogeneous, then the game on `Y`
-with the payoff set `A` is determined, for nonempty `Y`. The proof is Martin's argument for trees
-with homogeneity measures (`IsHomogFor.isDet`), applied to the tree of Proposition 2.5. -/
+with the payoff set `A` is determined. The proof is Martin's argument for trees with homogeneity
+measures (`IsHomogFor.isDet`), applied to the tree of Proposition 2.5. The set `Y` is nonempty
+because a strategy is a function on all finite sequences with values in `Y`. -/
 theorem theorem2_7 (hY : Y ≠ ∅) (hκ' : IsPlusOf Y κ') (h : IsHomK κ' Y A) : IsDet Y evs A := by
   obtain ⟨Z, μ, hμ, rfl⟩ := h
   obtain ⟨T, hT, -⟩ := proposition2_5 hκ' hμ
