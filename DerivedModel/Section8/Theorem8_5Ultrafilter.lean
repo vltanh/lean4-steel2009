@@ -33,12 +33,12 @@ variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 theorem Tle.trans (hκ : IsOrd κ) (hN : N ∈ (omega : V)) (hP : IsFunc P omega (prod omega κ))
     (hQ : IsFunc Q omega (prod omega κ)) (hR : IsFunc R omega (prod omega κ)) (h : Tle κ N P Q)
     (h' : Tle κ N Q R) : Tle κ N P R := fun i hi hd hPR => by
-  rcases exists_first_diff hP hQ hi with h1 | ⟨j, hj, h1, h2⟩
+  rcases exists_ne_at hP hQ hi with h1 | ⟨j, hj, h1, h2⟩
   · refine (h i hi hd h1).trans hκ (hP.app_mem hi) (hQ.app_mem hi) (hR.app_mem hi) (h' i hi ?_ (h1 ▸ hPR))
     rwa [← encn_congr' hi (fsq_congr hP hQ hi h1)]
   · have hjω := mem_omega_of_mem hi hj
     have hji := subset_of_mem_nat hi hj
-    have h3 := rst_eq_of_mem hji hPR
+    have h3 := rst_eq_of_subset hji hPR
     have h4 : app P j = app R j := by
       rw [← hP.app_rst (mem_omega_subset hi) hj, hPR, hR.app_rst (mem_omega_subset hi) hj]
     have h5 : InDm N (encn (fsq P) j) := hd.of_subset hN (encn_mem (fsq_mem hP) hi)

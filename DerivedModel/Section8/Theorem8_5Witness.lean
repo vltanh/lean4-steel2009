@@ -99,7 +99,7 @@ theorem Ple.subset_fst (hq : q ∈ prod (omega : V) κ) (h : Ple κ p q) : pfst 
     · exact Subset.refl _
 
 /-- Two sequences agree up to `k`, or there is a first place at which they differ. -/
-theorem exists_first_diff (hP : IsFunc P omega X) (hQ : IsFunc Q omega X) (hk : k ∈ (omega : V)) :
+theorem exists_ne_at (hP : IsFunc P omega X) (hQ : IsFunc Q omega X) (hk : k ∈ (omega : V)) :
     rst P k = rst Q k ∨ ∃ i, i ∈ k ∧ rst P i = rst Q i ∧ app P i ≠ app Q i := by
   refine omega_induction (P := fun k => rst P k = rst Q k ∨ ∃ i, i ∈ k ∧ rst P i = rst Q i ∧
     app P i ≠ app Q i) (by prove_def) (.inl (by rw [rst_empty, rst_empty])) (fun k hk ih => ?_) hk
@@ -115,9 +115,6 @@ theorem fsq_congr (hP : IsFunc P omega (prod omega κ)) (hQ : IsFunc Q omega (pr
     have h1 := mem_omega_subset hk
     rw [app_fsq hP (h1 i hi), app_fsq hQ (h1 i hi), ← hP.app_rst h1 hi, h, hQ.app_rst h1 hi]
 
-theorem rst_eq_of_mem (hki : i ⊆ k) (h : rst P k = rst Q k) : rst P i = rst Q i := by
-  rw [← rst_rst hki, h, rst_rst hki]
-
 theorem Tle.refl : Tle κ N P P := fun _ _ _ _ => .inl rfl
 
 theorem Lle.tle (h : Lle κ P Q) : Tle κ N P Q := fun i hi _ => h i hi
@@ -125,12 +122,12 @@ theorem Lle.tle (h : Lle κ P Q) : Tle κ N P Q := fun i hi _ => h i hi
 theorem Lle.trans_tle (hκ : IsOrd κ) (hN : N ∈ (omega : V)) (hP : IsFunc P omega (prod omega κ))
     (hQ : IsFunc Q omega (prod omega κ)) (hR : IsFunc R omega (prod omega κ)) (h : Lle κ P Q)
     (h' : Tle κ N Q R) : Tle κ N P R := fun i hi hd hPR => by
-  rcases exists_first_diff hP hQ hi with h1 | ⟨j, hj, h1, h2⟩
+  rcases exists_ne_at hP hQ hi with h1 | ⟨j, hj, h1, h2⟩
   · refine (h i hi h1).trans hκ (hP.app_mem hi) (hQ.app_mem hi) (hR.app_mem hi) (h' i hi ?_ (h1 ▸ hPR))
     rwa [← encn_congr' hi (fsq_congr hP hQ hi h1)]
   · have hjω := mem_omega_of_mem hi hj
     have hji := subset_of_mem_nat hi hj
-    have h3 := rst_eq_of_mem hji hPR
+    have h3 := rst_eq_of_subset hji hPR
     have h4 : app P j = app R j := by
       rw [← hP.app_rst (mem_omega_subset hi) hj, hPR, hR.app_rst (mem_omega_subset hi) hj]
     refine (h2 ((h j hjω h1).antisymm hκ (hP.app_mem hjω) (hQ.app_mem hjω) ?_)).elim
@@ -143,11 +140,11 @@ theorem Lle.trans_tle (hκ : IsOrd κ) (hN : N ∈ (omega : V)) (hP : IsFunc P o
 theorem Tle.trans_lle (hκ : IsOrd κ) (hN : N ∈ (omega : V)) (hP : IsFunc P omega (prod omega κ))
     (hQ : IsFunc Q omega (prod omega κ)) (hR : IsFunc R omega (prod omega κ)) (h : Tle κ N P Q)
     (h' : Lle κ Q R) : Tle κ N P R := fun i hi hd hPR => by
-  rcases exists_first_diff hP hQ hi with h1 | ⟨j, hj, h1, h2⟩
+  rcases exists_ne_at hP hQ hi with h1 | ⟨j, hj, h1, h2⟩
   · exact (h i hi hd h1).trans hκ (hP.app_mem hi) (hQ.app_mem hi) (hR.app_mem hi) (h' i hi (h1 ▸ hPR))
   · have hjω := mem_omega_of_mem hi hj
     have hji := subset_of_mem_nat hi hj
-    have h3 := rst_eq_of_mem hji hPR
+    have h3 := rst_eq_of_subset hji hPR
     have h4 : app P j = app R j := by
       rw [← hP.app_rst (mem_omega_subset hi) hj, hPR, hR.app_rst (mem_omega_subset hi) hj]
     refine (h2 (Ple.antisymm hκ (hP.app_mem hjω) (hQ.app_mem hjω) (h j hjω ?_ h1) ?_)).elim

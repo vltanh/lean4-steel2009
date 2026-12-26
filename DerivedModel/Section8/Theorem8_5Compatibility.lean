@@ -251,12 +251,12 @@ theorem exists_wtn_lle_mix (hκ : IsOrd κ) (hb : b ∈ Rl V) (hdb : ∀ i, i �
       rw [← hP'.1.app_rst (mem_omega_subset he.1) h10, h3, hP.1.app_rst (mem_omega_subset he.1) h10]
     have h12 := subset_of_mem_nat he.1 h10
     rw [← h11]
-    exact hD i hi h12 (h7.trans (rst_eq_of_mem h12 h3).symm)
+    exact hD i hi h12 (h7.trans (rst_eq_of_subset h12 h3).symm)
   · exact (hD i hi (Subset.refl _) (h7.trans h3.symm)).trans hκ (hω hQ.1) (hω hP'.1) (hω hP.1) h9
   · have h11 : app Q e = app P e := by
       rw [← hQ.1.app_rst (mem_omega_subset hi) h10, h7, hP.1.app_rst (mem_omega_subset hi) h10]
     have h12 := hD e he.1 (Subset.refl _)
-      ((rst_eq_of_mem (subset_of_mem_nat hi h10) h7).trans h3.symm)
+      ((rst_eq_of_subset (subset_of_mem_nat hi h10) h7).trans h3.symm)
     rw [h11] at h12
     exact (h8 (h9.antisymm hκ (hω hP'.1) (hω hP.1) h12)).elim
 

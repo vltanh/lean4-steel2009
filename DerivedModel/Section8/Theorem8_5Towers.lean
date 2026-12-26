@@ -92,7 +92,7 @@ theorem Ple.subset_snd (hκ : IsOrd κ) (hq : q ∈ prod (omega : V) κ) (h : Pl
 theorem Lle.antisymm (hκ : IsOrd κ) (hP : IsFunc P omega (prod omega κ))
     (hQ : IsFunc Q omega (prod omega κ)) (h : Lle κ P Q) (h' : Lle κ Q P) : P = Q := by
   refine hP.eq_of_rst hQ fun k hk => ?_
-  refine (exists_first_diff hP hQ hk).resolve_right fun ⟨i, hi, h1, h2⟩ => h2 ?_
+  refine (exists_ne_at hP hQ hk).resolve_right fun ⟨i, hi, h1, h2⟩ => h2 ?_
   have hi' := mem_omega_of_mem hk hi
   exact (h i hi' h1).antisymm hκ (hP.app_mem hi') (hQ.app_mem hi') (h' i hi' h1.symm)
 
@@ -245,7 +245,7 @@ theorem exists_answers (hσ : σ ∈ Rl V) (hF : ∀ n, n ∈ (omega : V) → Is
     have hXn := hX.app_mem hn'
     rw [h2 hn, h2 hn']
     obtain ⟨h3, h4, -⟩ := ctn_spec hσ hn' hXn
-    have h5 := (hF n hn).2 _ h3 (rst_eq_of_mem (fun z hz => mem_succ.2 (.inl hz)) h4)
+    have h5 := (hF n hn).2 _ h3 (rst_eq_of_subset (fun z hz => mem_succ.2 (.inl hz)) h4)
     have h6 := (hF n hn).1.1.app_mem h3
     rw [← encn_congr h6 hσ hn h5]
     exact ctn_eq h6 hn fun i hi => by rw [h1 n hn, hC' hn hXn hi]
@@ -279,7 +279,7 @@ theorem GmHyp.exists_thread (H : GmHyp A φ Θ l S κ) (hσ : σ ∈ stA A)
   have hw : ∀ n, n ∈ (omega : V) → Win A Θ S κ n (app X n) (app T (succ n)) (app T n) := fun n hn => by
     have hn' := succ_mem_omega hn
     have h5 := (h1 n hn).2 _ (hT.app_mem hn') (by
-      rw [hdm hn]; exact rst_eq_of_mem (fun z hz => mem_succ.2 (.inl hz)) (h3 _ hn'))
+      rw [hdm hn]; exact rst_eq_of_subset (fun z hz => mem_succ.2 (.inl hz)) (h3 _ hn'))
     rw [hdm hn, ← h2 hn, ← h4 n hn] at h5
     exact h5.2
   -- all `T_n` are in `A*`
@@ -301,7 +301,7 @@ theorem GmHyp.exists_thread (H : GmHyp A φ Θ l S κ) (hσ : σ ∈ stA A)
     refine (H.mem_stA_iff hσR).1 hσ (exists_wtn_of_lim (T := lam omega fun k => app T (adn N k)) (G := G)
       H.ordS hσR ((isFn_lam _).isFunc fun k hk => ?_) (fun k hk => ?_) (fun k hk => ?_) fun k hk => ?_)
     · rw [app_lam hk]; exact hT.app_mem (hN' hk)
-    · rw [h7 hk]; exact rst_eq_of_mem (subset_adn_right hN hk) (h3 _ (hN' hk))
+    · rw [h7 hk]; exact rst_eq_of_subset (subset_adn_right hN hk) (h3 _ (hN' hk))
     · rw [h7 hk]; exact (hG k hk).1
     · have hk' := succ_mem_omega hk
       obtain ⟨Q, hQ, h8⟩ := (hw _ (hN' hk)).1 _ (hG k hk).1
