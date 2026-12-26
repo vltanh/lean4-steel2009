@@ -4,6 +4,7 @@ public import DerivedModel.Basic.SharpWadgeClosed
 public import DerivedModel.Section7.Theorem7_1
 public import DerivedModel.Section7.Theorem7_2Suslin
 public import DerivedModel.Section8.Remark8_4SDefs
+public import DerivedModel.Section8.Remark8_4SModel
 public import DerivedModel.Section8.Theorem8_1Setting
 
 /-!
@@ -12,12 +13,12 @@ public import DerivedModel.Section8.Theorem8_1Setting
 Let `V` be a countable model of `AD⁺` and `V = L(P(ℝ))` in which all sets of reals are Suslin, and let some function
 from the reals to `Θ` be unbounded.
 
-* `exists_homModel`: there is a `HomModel` for `V`.
+* `ADPlus.exists_homModel` (`Remark8_4SModel`): there is a `HomModel` for `V`.
 * `exists_chkEmb_eq_of_wadgeClosed`: a set generic extension of `V` has no transitive submodel of AD and dependent choice
   for the reals with the reals of `V`, all sets of reals of `V`, and a further set of reals.
 * `HomModel.homstar_eq`: so `Hom*` is the set of the sets of reals of `V`.
-* `HomModel.exists_equiv_derivedM`: `V` is isomorphic to the derived model, by a map that sends `ℝ` to `ℝ*` and
-  `P(ℝ)` to `Hom*`.
+* `HomModel.exists_equiv_outer`, `HomModel.exists_equiv_derivedM`: `V` is isomorphic to the derived model, by a map that
+  sends `ℝ` to `ℝ*` and `P(ℝ)` to `Hom*`.
 * `exists_derivedM_of_singular`: the statement without `HomModel`, for Theorem 7.2.
 
 ## References
@@ -34,15 +35,6 @@ namespace DerivedModel
 universe u
 
 variable {V : Type u} [L.Structure V] [IsZF V]
-
-/-- **The model with Woodin cardinals** (Woodin). Let `V` be a countable model of `AD⁺` and `V = L(P(ℝ))` in which all
-sets of reals are Suslin and `Θ` is singular. Then there are a model `N` of ZFC with a limit `l` of limits of Woodin
-cardinals, and a symmetric collapse over `N` such that the elements of `ℝ*` are the reals of `V` and every set of
-reals of `V` is in `Hom*`. -/
-theorem exists_homModel [Countable V] (hV : ADPlus V) (hL : ∀ x : V, InL (power (Rl V)) x)
-    (hS : ∀ E, E ⊆ Rl V → IsSuslin E) {θ f : V} (hθ : IsTheta θ) (hf : IsFunc f (Rl V) θ)
-    (hfu : ∀ β, β ∈ θ → ∃ x, x ∈ Rl V ∧ app f x ∉ β) : Nonempty (HomModel V) := by
-  sorry
 
 /-- The set with the code `c` relative to `A`, in an outer model with possibly more reals. -/
 theorem map_rd_sep {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] (e : EndEmb W U) (A c : W) :
@@ -141,17 +133,21 @@ theorem homstar_eq (hL : ∀ x : V, InL (power (Rl V)) x) :
     obtain ⟨A, hA, h1⟩ := M.hom D (mem_power.1 hD)
     exact ⟨A, hA, h1.symm⟩
 
-/-- **`V` is a derived model of `N`.** The isomorphism sends the reals to `ℝ*` and the sets of reals to `Hom*`. -/
-theorem exists_equiv_derivedM (hL : ∀ x : V, InL (power (Rl V)) x) :
-    ∃ F : V ≃[L] DerivedM M.H, ((F (Rl V) : DerivedM M.H) : M.H.Ext) = Rstar M.H ∧
-      ((F (power (Rl V)) : DerivedM M.H) : M.H.Ext) = Homstar M.H := by
+/-- **`V` is a derived model of `N`**, as submodels of the outer model. -/
+theorem exists_equiv_outer (hL : ∀ x : V, InL (power (Rl V)) x) :
+    ∃ F : V ≃[L] DerivedM M.H, ∀ x, M.f ((F x : DerivedM M.H) : M.H.Ext) = M.G.chkEmb x := by
   have h1 : M.G.chkEmb (opair (Rl V) (power (Rl V))) = M.f (opair (Rstar M.H) (Homstar M.H)) := by
     rw [M.G.chkEmb.map_opair, M.f.map_opair, M.real_eq, M.homstar_eq hL]
   obtain ⟨F, hF⟩ := exists_outer_equiv M.G.chkEmb M.f (fun α hα => M.G.exists_eq_chk_of_isOrd hα) M.ord_f h1
   have h2 : ∀ x : V, InL (opair (Rl V) (power (Rl V))) x := fun x => InL.trans (inL_right _ _) (hL x)
-  refine ⟨F.comp (classTop h2).symm, M.f.inj ?_, M.f.inj ?_⟩
-  · exact (hF ((classTop h2).symm (Rl V))).trans M.real_eq.symm
-  · exact (hF ((classTop h2).symm (power (Rl V)))).trans (M.homstar_eq hL).symm
+  exact ⟨F.comp (classTop h2).symm, fun x => hF ((classTop h2).symm x)⟩
+
+/-- **`V` is a derived model of `N`.** The isomorphism sends the reals to `ℝ*` and the sets of reals to `Hom*`. -/
+theorem exists_equiv_derivedM (hL : ∀ x : V, InL (power (Rl V)) x) :
+    ∃ F : V ≃[L] DerivedM M.H, ((F (Rl V) : DerivedM M.H) : M.H.Ext) = Rstar M.H ∧
+      ((F (power (Rl V)) : DerivedM M.H) : M.H.Ext) = Homstar M.H := by
+  obtain ⟨F, hF⟩ := M.exists_equiv_outer hL
+  exact ⟨F, M.f.inj ((hF _).trans M.real_eq.symm), M.f.inj ((hF _).trans (M.homstar_eq hL).symm)⟩
 
 end HomModel
 
@@ -163,7 +159,7 @@ theorem exists_derivedM_of_singular [Countable V] (hV : ADPlus V) (hL : ∀ x : 
     ∃ (N : Type u) (_ : L.Structure N) (_ : IsZFC N) (_ : Countable N) (l : N) (H : Generic (levyCol l)),
       IsLimWoodin l ∧ ∃ F : V ≃[L] DerivedM H, ((F (Rl V) : DerivedM H) : H.Ext) = Rstar H ∧
         ((F (power (Rl V)) : DerivedM H) : H.Ext) = Homstar H := by
-  obtain ⟨M⟩ := exists_homModel hV hL hS hθ hf hfu
+  obtain ⟨M⟩ := hV.exists_homModel hL hS hθ hf hfu
   exact ⟨M.N, inferInstance, inferInstance, inferInstance, M.l, M.H, M.lim, M.exists_equiv_derivedM hL⟩
 
 end DerivedModel

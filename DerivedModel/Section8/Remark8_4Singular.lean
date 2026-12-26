@@ -42,7 +42,7 @@ variable {V : Type u} [L.Structure V] [IsZF V] [Countable V] {φ : L.BoundedForm
 theorem not_rflCtr_of_countable (hφ : IsSigma1 φ) : ¬ RflCtr φ V := fun h0 => by
   obtain ⟨W, _, _, _, h, hmin⟩ := exists_minimal_rflCtr_of h0
   obtain ⟨θ, f, hθ, hf, hfu⟩ := h.exists_unbounded hφ
-  obtain ⟨M₀⟩ := exists_homModel h.adPlus h.inL h.sus hθ hf hfu
+  obtain ⟨M₀⟩ := h.adPlus.exists_homModel h.inL h.sus hθ hf hfu
   obtain ⟨A, hA, h1, h2⟩ := h.ctr
   obtain ⟨M, Y, T, hT⟩ := M₀.exists_star hA
   obtain ⟨P, hP, ⟨e⟩⟩ := M.exists_isHC_homLt
