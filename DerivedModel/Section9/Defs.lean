@@ -32,7 +32,12 @@ def ADR : Prop := ∀ A : W, A ⊆ funcs omega (Rl W) → IsDet (Rl W) evs A
 
 variable {W}
 
-/-- The cardinal `κ < l` is `<l`-strong: it is `η`-strong for all `η < l`. -/
+/-- The cardinal `κ < l` is `<l`-strong: it is `η`-strong for all `η < l`.
+
+As in `WitnessesStrong`, the embedding `j` for `η` satisfies `η < j(κ)`, and it is definable from
+parameters. For all `η < l` together these clauses are no restriction, if `l` is a limit of
+inaccessible cardinals: an iterate of `j` satisfies the first one by Kunen's theorem, and the
+ultrapower by an extender satisfies the second one (`StrongAt.exists_witnessesStrong`). -/
 def IsLtStrong (l κ : W) : Prop := κ ∈ l ∧ IsCard κ ∧ ∀ η, η ∈ l →
   ∃ (M : W → Prop) (J : W → W), WitnessesStrong κ η M J
 

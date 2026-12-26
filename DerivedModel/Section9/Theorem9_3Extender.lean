@@ -435,10 +435,11 @@ theorem isUlVal_J (h : StrongAt κ l i J) (x : V) : IsUlVal κ J (J x) := by
 transitive class `M`, both definable from a parameter: the ultrapower of `V` by the extender of `J`
 with the measures on `V_κ`.
 
-The extender is a set of `V`, because the restrictions of `J` to sets belong to `V`. The factor map
-`[f, a] ↦ J(f)(a)` from the ultrapower to `W` is elementary by Tarski's criterion, and it gives the
-well-foundedness of the ultrapower. The sets `V_κ` and `V_l` are contained in the set `J(V_κ)` of
-the indices, so the collapse does not move their elements. -/
+`WitnessesStrong` asks for definable classes, and the ultrapower gives them. The extender is a set
+of `V`, because the restrictions of `J` to sets belong to `V`. The factor map `[f, a] ↦ J(f)(a)`
+from the ultrapower to `W` is elementary by Tarski's criterion, and it gives the well-foundedness of
+the ultrapower. The sets `V_κ` and `V_l` are contained in the set `J(V_κ)` of the indices, so the
+collapse does not move their elements. -/
 theorem exists_witnessesStrong (h : StrongAt κ l i J) :
     ∃ (M : V → Prop) (J' : V → V), WitnessesStrong κ l M J' := by
   classical
@@ -569,8 +570,9 @@ end StrongAt
 cardinal `κ` remains `<l`-strong in every generic extension by a forcing notion that belongs to
 `V_κ`.
 
-An embedding `J` for `κ` lifts to the extension `V[G]` (`StrongAt.exists_lift`), and the ultrapower
-of `V[G]` by the extender of the lift is a definable class (`StrongAt.exists_witnessesStrong`). -/
+An embedding `J` for `κ` lifts to the extension `V[G]` (`StrongAt.exists_lift`). `WitnessesStrong`
+asks for definable classes, and the ultrapower of `V[G]` by the extender of the lift gives them
+(`StrongAt.exists_witnessesStrong`). -/
 theorem IsLtStrong.ext [Countable V] [IsZFC V] {l κ : V} (hl : IsLimWoodin l) (h : IsLtStrong l κ)
     {ℚ : ForcingNotion V} (hP : ℚ.P ∈ Vs κ) (hR : ℚ.R ∈ Vs κ) (G : Generic ℚ) :
     IsLtStrong (G.chkEmb l) (G.chkEmb κ) := by
