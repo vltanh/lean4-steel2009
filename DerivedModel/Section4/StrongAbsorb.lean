@@ -6,8 +6,9 @@ public import SetModel.Reflection.WoodinModelTrees
 /-!
 # Intermediate generic extensions
 
-* `Generic.exists_intermediate`: let the power set of the forcing notion `ℙ` of `V` be countable in `V[G]`.
-  Then there is a `V`-generic filter `g` on `ℙ` in `V[G]`, and `V[G]` is a generic extension of `V[g]`.
+* `Generic.exists_intermediate`: let the power set of the forcing notion `ℙ` of `V` be countable in
+  `V[G]`. Then there is a `V`-generic filter `g` on `ℙ` in `V[G]`, and `V[G]` is a generic extension
+  of `V[g]`.
 * `Generic.power_leC`: the power set of a set of `V` in `V[G]` is no larger than a power set of `V`.
 -/
 

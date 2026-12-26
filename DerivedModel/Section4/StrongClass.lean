@@ -13,8 +13,8 @@ public import DerivedModel.Section4.StrongPairs
 * `TrPair D η Y Z T U`: the trees `T` and `U` project to the set `D` and to its complement in all
   extensions by forcing notions of size less than `η`.
 * `HasTr D V`: there are such trees in `V` for every ordinal `η`. The property is closed under
-  complements, intersections and preimages (`HasTr.compl`, `HasTr.inter`, `HasTr.cps`), and it goes to
-  the generic extensions and to isomorphic models (`HasTr.ext`, `HasTr.iso`).
+  complements, intersections and preimages (`HasTr.compl`, `HasTr.inter`, `HasTr.cps`), and it goes
+  to the generic extensions and to isomorphic models (`HasTr.ext`, `HasTr.iso`).
 -/
 
 @[expose] public section
@@ -319,8 +319,8 @@ theorem IsStr.ext {κ : V} (h : IsStr κ) (hκ : IsOrd κ) {ℚ : ForcingNotion 
   exact ⟨G.chkEmb μ, G.chkEmb.mem_iff.2 hαμ, G.chkEmb.isLim_iff.2 hμ.1.1,
     hJ.exists_lift hμ.1 hκμ hP hR G⟩
 
-/-- **The step of Corollary 4.7.** If `κ` is strong and there are trees for `D` in `V`, then there are
-trees for `∃^ℝ D` in the extensions `V[G]` in which `P(P(κ))` is countable. -/
+/-- **The step of Corollary 4.7.** If `κ` is strong and there are trees for `D` in `V`, then there
+are trees for `∃^ℝ D` in the extensions `V[G]` in which `P(P(κ))` is countable. -/
 theorem HasTr.ex [Countable V] (h : HasTr V D) {κ : V} (hκ : IsStr κ) (hκO : IsOrd κ)
     {ℚ : ForcingNotion V} (G : Generic ℚ) (hc : G.chkEmb (power (power κ)) ≼ᶜ omega) :
     HasTr G.Ext D.ex := fun η hη => by

@@ -5,16 +5,16 @@ public import SetModel
 /-!
 # Generic filters over inner models, and isomorphic extensions
 
-Let `i : W → V` be an end embedding, and let `G` be `V`-generic for the forcing notion `i.mapF ℙ` that
-is given by a forcing notion `ℙ` of `W`.
+Let `i : W → V` be an end embedding, and let `G` be `V`-generic for the forcing notion `i.mapF ℙ`
+that is given by a forcing notion `ℙ` of `W`.
 
-* `Generic.exists_pullExt`: the end embedding of `W[G]` in `V[G]` that maps the value of the name `a`
-  to the value of `i a`. `Generic.exists_eq_pullExt`: a subset of `X ∈ V_l` in `V[G]` belongs to
+* `Generic.exists_pullExt`: the end embedding of `W[G]` in `V[G]` that maps the value of the name
+  `a` to the value of `i a`. `Generic.exists_eq_pullExt`: a subset of `X ∈ V_l` in `V[G]` belongs to
   `W[G]` if `V_l` is contained in `W`, `ℙ ∈ V_l` and `l` is a limit ordinal.
-* `Generic.surjective_of`: an end embedding in `V[G]` whose range contains `V` and the generic filter is
-  onto.
-* `EndEmb.equivOf`: an end embedding that is onto is an isomorphism, and it preserves the notions that
-  are given by one formula in all models (`EndEmb.uP_iff`, `EndEmb.uT_eq`).
+* `Generic.surjective_of`: an end embedding in `V[G]` whose range contains `V` and the generic
+  filter is onto.
+* `EndEmb.equivOf`: an end embedding that is onto is an isomorphism, and it preserves the notions
+  that are given by one formula in all models (`EndEmb.uP_iff`, `EndEmb.uT_eq`).
 -/
 
 @[expose] public section

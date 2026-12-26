@@ -5,11 +5,11 @@ public import DerivedModel.Section4.StrongPull
 /-!
 # Iterations of small forcing notions
 
-* `Generic.exists_iso`: a forcing notion can be moved along an injection of its set of conditions, and
-  the generic extensions are isomorphic over the ground model.
-* `Generic.exists_iteration_small`: let `l` be a limit ordinal, `ℚ` a forcing notion in
-  `V_l`, `G` a `V`-generic filter on `ℚ`, and `𝕊` a forcing notion of size less than `l` in `V[G]`. There
-  is a forcing notion `ℙ ∈ V_l` of `V` such that each extension `V[G][H]` by a `V[G]`-generic filter `H`
+* `Generic.exists_iso`: a forcing notion can be moved along an injection of its set of conditions,
+  and the generic extensions are isomorphic over the ground model.
+* `Generic.exists_iteration_small`: let `l` be a limit ordinal, `ℚ` a forcing notion in `V_l`, `G` a
+  `V`-generic filter on `ℚ`, and `𝕊` a forcing notion of size less than `l` in `V[G]`. There is a
+  forcing notion `ℙ ∈ V_l` of `V` such that each extension `V[G][H]` by a `V[G]`-generic filter `H`
   on `𝕊` is isomorphic to an extension `V[K]` by a `V`-generic filter `K` on `ℙ`, over `V`.
 -/
 

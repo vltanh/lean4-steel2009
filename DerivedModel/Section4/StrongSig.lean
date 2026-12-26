@@ -6,10 +6,10 @@ public import DerivedModel.Section4.StrongStep
 /-!
 # Projective sets in Martin-Solovay form
 
-* `LCR.jn`, `LCN.encn`, `LCP.ball`: joins, codes of initial segments and bounded quantifiers of locally constant
-  functions and properties of reals are locally constant.
-* `evP`: the sequence of locally constant properties that says that a value of the function with a given
-  code is not `∅`. Its `Σ¹₂` set is the universal `Σ¹₂` set (`exists_evP_iff`).
+* `LCR.jn`, `LCN.encn`, `LCP.ball`: joins, codes of initial segments and bounded quantifiers of
+  locally constant functions and properties of reals are locally constant.
+* `evP`: the sequence of locally constant properties that says that a value of the function with a
+  given code is not `∅`. Its `Σ¹₂` set is the universal `Σ¹₂` set (`exists_evP_iff`).
 * `DMap.evn`, `DMap.odd`, `DMap.jn`: operations on digit maps.
 * `sigR n`: the universal `Σ¹_{n+2}` set, in all models. It arises from the universal `Σ¹₂` set by
   `n` nested real quantifiers (`prj_sigR`).
@@ -84,8 +84,8 @@ noncomputable def wd (x : V) : V := jn (jn (odd (evn (evn x))) (odd (evn x))) (o
 
 theorem lcr_wd : LCR (wd : V → V) := (LCR.id.evn.evn.odd.jn LCR.id.evn.odd).jn LCR.id.odd
 
-/-- The number `j` codes a pair `(k, n)`, where `n` is the least length of an initial segment on which
-the function with the given code has a `k`-th value, and this value is not `∅`. -/
+/-- The number `j` codes a pair `(k, n)`, where `n` is the least length of an initial segment on
+which the function with the given code has a `k`-th value, and this value is not `∅`. -/
 def EvC (j x : V) : Prop := ∃ k, k ∈ (omega : V) ∧ ∃ n, n ∈ (omega : V) ∧ j = pr k n ∧
   sUnion (app (evn (evn (evn x))) (pr k (encn (wd x) n))) ≠ ∅ ∧
     ∀ i, i ∈ n → app (evn (evn (evn x))) (pr k (encn (wd x) i)) = ∅

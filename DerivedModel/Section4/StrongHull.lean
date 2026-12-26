@@ -5,11 +5,12 @@ public import SetModel
 /-!
 # Small trees with the same projection in the extensions by small forcing
 
-Let `κ` be an inaccessible cardinal. For every tree `T` on `ω × Z` there is a tree `T₀` on `ω × κ` that
-has the same projection in the generic extensions by the forcing notions in `V_κ`
-(`exists_hullTree`). The tree `T₀` is a copy of the restriction of `T` to a set of size at most `κ` that
-is closed under names of branches: if a condition `p` forces that a name `τ` of a real in `V_κ` has a
-branch through `T`, then all possible values of the digits of one such branch belong to the set.
+Let `κ` be an inaccessible cardinal. For every tree `T` on `ω × Z` there is a tree `T₀` on `ω × κ`
+that has the same projection in the generic extensions by the forcing notions in `V_κ`
+(`exists_hullTree`). The tree `T₀` is a copy of the restriction of `T` to a set of size at most `κ`
+that is closed under names of branches: if a condition `p` forces that a name `τ` of a real in `V_κ`
+has a branch through `T`, then all possible values of the digits of one such branch belong to the
+set.
 
 `EqBelow κ T X S Z` says that all forcing notions in `V_κ` force `p[T] = p[S]`. It is given by one
 formula in all models (`UP.eqBelow`), so an elementary embedding preserves it.
@@ -59,8 +60,8 @@ def EqP (P R p T X S Z : V) : Prop := Forces P R eqF.{u} p ![chk T, chk X, chk S
     · exact h₇.chk
   · ext i; fin_cases i <;> rfl
 
-/-- The forcing notions in `V_κ` force that the trees `T` on `ω × X` and `S` on `ω × Z` have the same
-projection. -/
+/-- The forcing notions in `V_κ` force that the trees `T` on `ω × X` and `S` on `ω × Z` have the
+same projection. -/
 def EqBelow (κ T X S Z : V) : Prop :=
   ∀ P, P ∈ Vs κ → ∀ R, R ∈ Vs κ → IsPoset P R → ∀ p, p ∈ P → EqP P R p T X S Z
 

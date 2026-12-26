@@ -8,7 +8,8 @@ public import SetModel
 * `IsNrm κ U`: `U` is a normal ultrafilter on the inaccessible cardinal `κ`, given as a
   `κ`-complete ultrafilter on `V_κ` that contains `κ` and is closed under diagonal intersections.
 * `IsUp r C g`: `g : r → C` is a strictly increasing function on the set `r` of ordinals.
-* `IsNrm.exists_homog`: Rowbottom's theorem for the increasing functions on a finite set of ordinals.
+* `IsNrm.exists_homog`: Rowbottom's theorem for the increasing functions on a finite set of
+  ordinals.
 * `IsNrm.exists_enum`: a set of measure one contains the values of a strictly increasing function
   on `κ`.
 -/
@@ -72,8 +73,8 @@ theorem ult (h : IsNrm κ U) : IsUltOn (Vs κ) U := h.cm.isUltOn h.inacc.isLim h
 theorem isOrd (h : IsNrm κ U) : IsOrd κ := h.inacc.isLim.1
 
 /-- **Rowbottom's theorem.** For a normal ultrafilter `U` on `κ`, a finite set `r` of ordinals and a
-set `S` there is a set `C ∈ U` such that `S` contains all the strictly increasing functions from `r` to
-`C` or none of them. -/
+set `S` there is a set `C ∈ U` such that `S` contains all the strictly increasing functions from `r`
+to `C` or none of them. -/
 theorem exists_homog (h : IsNrm κ U) {n : V} (hn : n ∈ (omega : V)) :
     ∀ r : V, (∀ a, a ∈ r → IsOrd a) → r ≼ᶜ n → ∀ S : V, ∃ C, C ∈ U ∧ C ⊆ κ ∧
       ((∀ g, IsUp r C g → g ∈ S) ∨ ∀ g, IsUp r C g → g ∉ S) := by

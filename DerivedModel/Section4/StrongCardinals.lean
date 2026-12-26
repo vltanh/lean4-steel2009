@@ -10,20 +10,19 @@ public import Mathlib.Data.Finset.Sort
 
 Corollaries 4.7 and 4.8 of J. R. Steel, *The derived model theorem*.
 
-* `sigU V n` is the universal `Σ¹_{n+1}` set: the real `z` codes the pair of a code `e` and a real `x`,
-  and `e` codes a closed set of pairs of reals by a continuous function (`cf`). Every `Σ¹_{n+1}` set of
-  reals, with real parameters, is a section of `sigU V n`.
-* `IsStrongCard κ`: the cardinal `κ` is `l`-strong for arbitrarily large `l`, by embeddings in classes
-  that are closed under `ω`-sequences.
+* `sigU V n` is the universal `Σ¹_{n+1}` set: the real `z` codes the pair of a code `e` and a real
+  `x`, and `e` codes a closed set of pairs of reals by a continuous function (`cf`). Every
+  `Σ¹_{n+1}` set of reals, with real parameters, is a section of `sigU V n`.
+* `IsStrongCard κ`: the cardinal `κ` is `l`-strong for arbitrarily large `l` with `l = |V_l|`.
 * `HasStrongs n κ`: there are `n` strong cardinals that are at most `κ`.
 * `IsInfUB A`: the set `A` of reals is `κ`-universally Baire for all `κ`.
 
 The proofs follow the induction of the paper. The Shoenfield tree and the Martin-Solovay tree of a
-strong cardinal give a pair of trees for the universal `Σ¹₂` set and all small extensions (`HasTr.sig`).
-Each strong cardinal, in increasing order, adds one real quantifier (`HasTr.of_prj`), so there are pairs
-of trees for the universal `Σ¹_{n+3}` set in the extension (`HasStrongs.hasTr`), and trees for the
-universal `Σ¹_{n+4}` set. Projections of trees are absolute between models with a common inner model
-that contains the tree and the real.
+strong cardinal give a pair of trees for the universal `Σ¹₂` set and all small extensions
+(`HasTr.sig`). Each strong cardinal, in increasing order, adds one real quantifier (`HasTr.of_prj`),
+so there are pairs of trees for the universal `Σ¹_{n+3}` set in the extension (`HasStrongs.hasTr`),
+and trees for the universal `Σ¹_{n+4}` set. Projections of trees are absolute between models with a
+common inner model that contains the tree and the real.
 -/
 
 @[expose] public section
@@ -53,9 +52,9 @@ def IsSig (n : ℕ) (A : V) : Prop :=
 /-- The set `A` of reals is `∞`-universally Baire. -/
 def IsInfUB (A : V) : Prop := ∀ κ, IsCard κ → IsUBk κ omega A
 
-/-- The cardinal `κ` is strong. -/
+/-- The cardinal `κ` is strong: it is `l`-strong for arbitrarily large `l` with `l = |V_l|`. -/
 def IsStrongCard (κ : V) : Prop := IsCard κ ∧ ∀ α, IsOrd α → ∃ l, α ∈ l ∧ IsCardOf (Vs l) l ∧
-  ∃ (M : V → Prop) (J : V → V), WitnessesStrong κ l M J ∧ OmegaClosed M
+  ∃ (M : V → Prop) (J : V → V), WitnessesStrong κ l M J
 
 /-- There are `n` strong cardinals that are at most `κ`. -/
 def HasStrongs (n : ℕ) (κ : V) : Prop :=
@@ -91,7 +90,7 @@ section Strongs
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
 theorem IsStrongCard.isStr {κ : V} (h : IsStrongCard κ) : IsStr κ := fun α hα => by
-  obtain ⟨l, hl, hlV, M, J, hJ, -⟩ := h.2 (α ∪ omega) (hα.union isOrd_omega)
+  obtain ⟨l, hl, hlV, M, J, hJ⟩ := h.2 (α ∪ omega) (hα.union isOrd_omega)
   have hlt : ∀ {γ}, IsOrd γ → γ ⊆ α ∪ omega → γ ∈ l := fun hγ h2 =>
     ((hγ.subset_iff (hα.union isOrd_omega)).1 h2).elim (fun h3 => hlV.1.1.trans h3 hl)
       fun h3 => h3 ▸ hl
@@ -151,7 +150,8 @@ theorem TrPair.ground {η Y Z T U : V} {D : RSet.{u}} (h : TrPair D η Y Z T U)
     fun x _ => ⟨_, hs x⟩, G.chkEmb.eq_iff] at h1
   exact h1
 
-/-- **Sections.** A pair of trees for the set `D` gives absolute complements for each section of `D`. -/
+/-- **Sections.** A pair of trees for the set `D` gives absolute complements for each section of
+`D`. -/
 theorem TrPair.sect {η Y Z T U e : V} {D : RSet.{u}} (h : TrPair (D.cps DMap.id.odd) η Y Z T U)
     (he : e ∈ Rl V) {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P η) (G : Generic ℙ) {x : G.Ext}
     (hx : x ∈ Rl G.Ext) :
@@ -187,11 +187,10 @@ theorem HasStrongs.hasTr {n : ℕ} (h : HasStrongs (n + 1) κ) (hμ : IsCardOf (
     exact (G.chkEmb.leC ((SetModel.power_leC (SetModel.power_leC (leC_of_subset (h1 k).2))).trans
       hμ.2.1)).trans (countable_of_colOm G)
 
-set_option linter.unusedVariables false in
-/-- **Corollary 4.7(a)** (`cor:4.7a`) (Woodin). Let there be `n + 1` strong cardinals that are at most `κ`. In
-`V^{Col(ω, 2^(2^κ))}` there is for every `η` a tree `T` that projects to the universal `Σ¹_{n+4}` set
-in every `<η`-generic extension. -/
-theorem corollary4_7a {n : ℕ} (hκ : IsCard κ) (h : HasStrongs (n + 1) κ)
+/-- **Corollary 4.7(a)** (`cor:4.7a`) (Woodin). Let there be `n + 1` strong cardinals that are at
+most `κ`. In `V^{Col(ω, 2^(2^κ))}` there is for every `η` a tree `T` that projects to the universal
+`Σ¹_{n+4}` set in every `<η`-generic extension. -/
+theorem corollary4_7a {n : ℕ} (h : HasStrongs (n + 1) κ)
     (hμ : IsCardOf (power (power κ)) μ) (G : Generic (colOm μ)) (η : G.Ext) (hη : IsCard η) :
     ∃ Y T : G.Ext, IsTr omega Y T ∧ ∀ (ℙ : ForcingNotion G.Ext), SizeLt ℙ.P η →
       ∀ H : Generic ℙ, projM (H.chkEmb T) omega (H.chkEmb Y) = sigU H.Ext (n + 3) := by
@@ -200,10 +199,9 @@ theorem corollary4_7a {n : ℕ} (hκ : IsCard κ) (h : HasStrongs (n + 1) κ)
   rw [projM_omega, h1.proj_exTree hℙ H]
   exact sigR_S (V := H.Ext) (n + 2)
 
-set_option linter.unusedVariables false in
-/-- **Corollary 4.7(b)** (`cor:4.7b`) (Woodin). In `V^{Col(ω, 2^(2^κ))}` all `Σ¹_{n+3}` sets are `∞`-universally
-Baire, if there are `n + 1` strong cardinals that are at most `κ`. -/
-theorem corollary4_7b {n : ℕ} (hκ : IsCard κ) (h : HasStrongs (n + 1) κ)
+/-- **Corollary 4.7(b)** (`cor:4.7b`) (Woodin). In `V^{Col(ω, 2^(2^κ))}` all `Σ¹_{n+3}` sets are
+`∞`-universally Baire, if there are `n + 1` strong cardinals that are at most `κ`. -/
+theorem corollary4_7b {n : ℕ} (h : HasStrongs (n + 1) κ)
     (hμ : IsCardOf (power (power κ)) μ) (G : Generic (colOm μ)) (A : G.Ext)
     (hA : IsSig (n + 2) A) : IsInfUB A := by
   intro η hη
@@ -229,30 +227,31 @@ theorem corollary4_7b {n : ℕ} (hκ : IsCard κ) (h : HasStrongs (n + 1) κ)
     rw [and_iff_right h3, cps_odd, cps_id h3, odd_mk empty_mem_omega (jn_mem he hx), sigR_S]
 
 /-- One tree for the universal `Σ¹_{n+4}` set and two forcing notions. -/
-theorem HasStrongs.exists_tree {n : ℕ} (hκ : IsCard κ) (h : HasStrongs (n + 1) κ)
+theorem HasStrongs.exists_tree {n : ℕ} (h : HasStrongs (n + 1) κ)
     (hμ : IsCardOf (power (power κ)) μ) (G : Generic (colOm μ)) (ℙ ℚ : ForcingNotion G.Ext) :
     ∃ Y T : G.Ext, IsTreeOn T Y ∧
       (∀ H : Generic ℙ, proj (H.chkEmb T) (H.chkEmb Y) = sigU H.Ext (n + 3)) ∧
         ∀ K : Generic ℚ, proj (K.chkEmb T) (K.chkEmb Y) = sigU K.Ext (n + 3) := by
   obtain ⟨η, hη, hP, hQ⟩ := exists_smallCard_above ℙ.P ℚ.P
-  obtain ⟨Y, T, hT, h1⟩ := corollary4_7a hκ h hμ G η hη.1.isCard
-  exact ⟨Y, T, hT, fun H => by rw [← projM_omega, h1 ℙ hP H], fun K => by rw [← projM_omega, h1 ℚ hQ K]⟩
+  obtain ⟨Y, T, hT, h1⟩ := corollary4_7a h hμ G η hη.1.isCard
+  exact ⟨Y, T, hT, fun H => by rw [← projM_omega, h1 ℙ hP H],
+    fun K => by rw [← projM_omega, h1 ℚ hQ K]⟩
 
 /-- **Corollary 4.7(c)** (`cor:4.7c`) (Woodin). Two generic extensions `V[G][H]` and `V[G][K]` of
-`V[G] = V^{Col(ω, 2^(2^κ))}` satisfy the same `Σ¹_{n+4}` formulas at their common reals, if there are `n + 1`
-strong cardinals that are at most `κ`.
+`V[G] = V^{Col(ω, 2^(2^κ))}` satisfy the same `Σ¹_{n+4}` formulas at their common reals, if there
+are `n + 1` strong cardinals that are at most `κ`.
 
-A common real is an element `z` of a model `N` of ZF that contains `V[G]` and has end embeddings into
-both extensions, which agree on `V[G]`. The models need not be well-founded, and it is not enough that a
-real of `V[G][H]` and a real of `V[G][K]` have the same digits: one of them can code a wellorder and the
-other an ill-founded order. -/
-theorem corollary4_7c {n : ℕ} (hκ : IsCard κ) (h : HasStrongs (n + 1) κ)
+A common real is an element `z` of a model `N` of ZF that contains `V[G]` and has end embeddings
+into both extensions, which agree on `V[G]`. For well-founded `V` it is enough that a real of
+`V[G][H]` and a real of `V[G][K]` have the same digits (`corollary4_7c_wf`). For ill-founded `V`
+this is not enough: one of them can code a wellorder and the other an ill-founded order. -/
+theorem corollary4_7c {n : ℕ} (h : HasStrongs (n + 1) κ)
     (hμ : IsCardOf (power (power κ)) μ) (G : Generic (colOm μ)) {ℙ ℚ : ForcingNotion G.Ext}
     (H : Generic ℙ) (K : Generic ℚ) {N : Type v} [L.Structure N] [IsZF N] (E : EndEmb G.Ext N)
     (E₁ : EndEmb N H.Ext) (E₂ : EndEmb N K.Ext) (h₁ : ∀ a, E₁ (E a) = H.chkEmb a)
     (h₂ : ∀ a, E₂ (E a) = K.chkEmb a) (z : N) :
     E₁ z ∈ sigU H.Ext (n + 3) ↔ E₂ z ∈ sigU K.Ext (n + 3) := by
-  obtain ⟨Y, T, hT, h3, h4⟩ := h.exists_tree hκ hμ G ℙ ℚ
+  obtain ⟨Y, T, hT, h3, h4⟩ := h.exists_tree hμ G ℙ ℚ
   obtain ⟨γ, hγ, hY, -⟩ := exists_card Y
   have hY' : WellOrderable (E Y) := ⟨E γ, E.isOrd_iff.2 hγ.1, E.leC hY⟩
   rw [← h3 H, ← h4 K, ← h₁, ← h₁, ← h₂, ← h₂, E₁.mem_proj_iff_of_ord (E.isTreeOn hT) hY',
@@ -333,18 +332,18 @@ theorem mem_proj_of_digits {B C : Type u} [L.Structure B] [L.Structure C] [IsZF 
 
 end WellFounded
 
-/-- **Corollary 4.7(c) for well-founded models** (`cor:4.7c-wf`) (Woodin). Let the membership relation of
-`V` be well-founded, and let there be `n + 1` strong cardinals that are at most `κ`. If a real `x` of a
-generic extension of `V^{Col(ω, 2^(2^κ))}` and a real `y` of another one have the same digits, then `x` and
-`y` satisfy the same `Σ¹_{n+4}` formulas. -/
-theorem corollary4_7c_wf (hV : WellFounded fun a b : V => a ∈ b) {n : ℕ} (hκ : IsCard κ)
+/-- **Corollary 4.7(c) for well-founded models** (`cor:4.7c-wf`) (Woodin). Let the membership
+relation of `V` be well-founded, and let there be `n + 1` strong cardinals that are at most `κ`. If
+a real `x` of a generic extension of `V^{Col(ω, 2^(2^κ))}` and a real `y` of another one have the
+same digits, then `x` and `y` satisfy the same `Σ¹_{n+4}` formulas. -/
+theorem corollary4_7c_wf (hV : WellFounded fun a b : V => a ∈ b) {n : ℕ}
     (h : HasStrongs (n + 1) κ) (hμ : IsCardOf (power (power κ)) μ) (G : Generic (colOm μ))
     {ℙ ℚ : ForcingNotion G.Ext} (H : Generic ℙ) (K : Generic ℚ) {x : H.Ext} {y : K.Ext}
     (hx : x ∈ Rl H.Ext) (hy : y ∈ Rl K.Ext)
     (hxy : ∀ n m : G.Ext, n ∈ (omega : G.Ext) → m ∈ (omega : G.Ext) →
       (app x (H.chkEmb n) = H.chkEmb m ↔ app y (K.chkEmb n) = K.chkEmb m)) :
     x ∈ sigU H.Ext (n + 3) ↔ y ∈ sigU K.Ext (n + 3) := by
-  obtain ⟨Y, T, hT, h3, h4⟩ := h.exists_tree hκ hμ G ℙ ℚ
+  obtain ⟨Y, T, hT, h3, h4⟩ := h.exists_tree hμ G ℙ ℚ
   have hG := wf_ext hV G
   rw [← h3 H, ← h4 K]
   exact ⟨mem_proj_of_digits H.chkEmb K.chkEmb (wf_ext hG K) hT hy hxy,

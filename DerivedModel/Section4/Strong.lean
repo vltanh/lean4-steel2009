@@ -50,10 +50,6 @@ structure WitnessesStrong (κ l : V) (M : V → Prop) (J : V → V) : Prop exten
   l_mem : l ∈ J κ
   sub : ∀ x, x ∈ Vs l → M x
 
-/-- The class `M` is closed under sequences of length `ω`. -/
-def OmegaClosed (M : V → Prop) : Prop :=
-  ∀ f, IsFn f omega → (∀ n, n ∈ (omega : V) → M (app f n)) → M f
-
 /-- The cardinal `μ` is the cardinality of `x`. -/
 def IsCardOf (x μ : V) : Prop := IsCard μ ∧ x ≼ᶜ μ ∧ μ ≼ᶜ x
 
@@ -79,15 +75,23 @@ end WitnessesStrong
 
 variable [IsZFC V] {κ l μ Y Z T U : V} {M : V → Prop} {J : V → V}
 
-set_option linter.unusedVariables false in
-/-- **Theorem 4.5** (`thm:4.5`) (Woodin). Let `κ < l = |V_l|`, let `J : V → M` witness that `κ` is `l`-strong, with `M`
-closed under `ω`-sequences, and let `T` be a tree on `ω × Z`. If `G` is generic for `Col(ω, 2^(2^κ))`,
-then `J(T)` has an `l`-absolute complement in `V[G]`.
+/-- **Theorem 4.5** (`thm:4.5`) (Woodin). Let `κ < l = |V_l|`, let `J : V → M` witness that `κ` is
+`l`-strong, and let `T` be a tree on `ω × Z`. If `G` is generic for `Col(ω, 2^(2^κ))`, then `J(T)`
+has an `l`-absolute complement in `V[G]`.
 
-The closure of `M` under `ω`-sequences is not used: a sequence of ordinals that descends along a tower
-of measures is moved to `V` by the absoluteness of well-foundedness. -/
-theorem theorem4_5 [Countable V] (hl : IsCardOf (Vs l) l) (hκ : κ ∈ l) (hJ : WitnessesStrong κ l M J)
-    (hM : OmegaClosed M) (hT : IsTr omega Z T) (hμ : IsCardOf (power (power κ)) μ)
+That `J` witnesses that `κ` is `l`-strong includes `l < J(κ)`. The proof uses this for the extension
+of the measures in `J''meas_κ` to `M[G][H]`: they are `J(κ)`-complete in `M`, and the forcing
+notions of `G` and `H` belong to `V_l`.
+
+The paper also asks that `M` is closed under `ω`-sequences. The proof does not use this: a sequence
+of ordinals that descends along a tower of measures is moved to `V` and to `M` by the absoluteness
+of well-foundedness.
+
+Departure from the paper: all ordinals `α_e` in the nodes of the complement `S` are bounded by one
+ordinal. The paper bounds only `α_0`, and `α_e` is free if `m(e)` does not have measure one on the
+section of the tree, so the printed `S` is a proper class. -/
+theorem theorem4_5 [Countable V] (hl : IsCardOf (Vs l) l) (hκ : κ ∈ l)
+    (hJ : WitnessesStrong κ l M J) (hT : IsTr omega Z T) (hμ : IsCardOf (power (power κ)) μ)
     (G : Generic (colOm μ)) :
     IsAbsCompl (G.chkEmb l) omega (G.chkEmb (J Z)) (G.chkEmb (J T)) := by
   have : IsZFC (classSub M) := isZFC_of_emb hJ.emb
@@ -106,13 +110,12 @@ theorem theorem4_5 [Countable V] (hl : IsCardOf (Vs l) l) (hκ : κ ∈ l) (hJ :
     exact not_not.symm
   · exact iff_of_false (fun h => hx (mem_proj.1 h).1) fun h => hx h.1
 
-set_option linter.unusedVariables false in
-/-- **Corollary 4.6** (`cor:4.6`). Let `κ` be `l`-strong, `κ < l = |V_l|`, and let `T` and `U` be `l`-absolute
-complements, where `p[T]` is regarded as a set of pairs of reals. If `G` is generic for
+/-- **Corollary 4.6** (`cor:4.6`). Let `κ` be `l`-strong, `κ < l = |V_l|`, and let `T` and `U` be
+`l`-absolute complements, where `p[T]` is regarded as a set of pairs of reals. If `G` is generic for
 `Col(ω, 2^(2^κ))`, then there are in `V[G]` `l`-absolute complements `S` and `R` such that
 `p[S] = ∃^ℝ p[T]` in all generic extensions of `V[G]`. -/
-theorem corollary4_6 [Countable V] (hl : IsCardOf (Vs l) l) (hκ : κ ∈ l) (hJ : WitnessesStrong κ l M J)
-    (hM : OmegaClosed M) {Z' : V} (h : AbsCompl l omega Z Z' T U)
+theorem corollary4_6 [Countable V] (hl : IsCardOf (Vs l) l) (hκ : κ ∈ l)
+    (hJ : WitnessesStrong κ l M J) {Z' : V} (h : AbsCompl l omega Z Z' T U)
     (hμ : IsCardOf (power (power κ)) μ) (G : Generic (colOm μ)) :
     ∃ Y Y' S R : G.Ext, AbsCompl (G.chkEmb l) omega Y Y' S R ∧
       ∀ (ℙ : ForcingNotion G.Ext) (H : Generic ℙ),
@@ -125,8 +128,9 @@ theorem corollary4_6 [Countable V] (hl : IsCardOf (Vs l) l) (hκ : κ ∈ l) (hJ
   have hPP : power (power κ) ∈ Vs l :=
     power_mem_Vs hl' (power_mem_Vs hl' (ord_mem_Vs hl' hκ))
   have hμl : μ ∈ l := mem_of_leC_Vs hl' hl.2.1 hPP hμ.1 hμ.2.2
-  obtain ⟨θ, R, hR⟩ := hJ'.exists_exTree_compl hl' hκ (hl'.1.1 _ hκ) (fun X hX => sizeLt_of_mem_Vs hl' hl.2.1 hX)
-    (omP_mem_Vs hl' hω hμl) G ((G.chkEmb.leC hμ.2.1).trans (countable_of_colOm G)) h
+  obtain ⟨θ, R, hR⟩ := hJ'.exists_exTree_compl hl' hκ (hl'.1.1 _ hκ)
+    (fun X hX => sizeLt_of_mem_Vs hl' hl.2.1 hX) (omP_mem_Vs hl' hω hμl) G
+    ((G.chkEmb.leC hμ.2.1).trans (countable_of_colOm G)) h
   refine ⟨_, θ, _, R, hR, fun ℙ H => SetModel.ext fun x => ?_⟩
   rw [projM_omega, projM_omega, exR, mem_sep]
   exact (H.chkEmb.comp G.chkEmb).mem_proj_exTree h.left

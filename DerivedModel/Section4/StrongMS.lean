@@ -7,27 +7,30 @@ public import SetModel
 
 Let `κ` be a limit ordinal, and let `T` be a tree on `ω × Q` with `Q ⊆ V_κ`. The measures are the
 elements of `cms κ (V_κ)`, the `κ`-complete ultrafilters on `V_κ`, and `χ` is an uncountable regular
-cardinal above the size of `V_κ`.
+cardinal above the size of `V_κ`. A measure `u` comes with its dimension `n`, as the pair `(n, u)`.
+The pair `(n', u')` projects to `(n, u)` if `n ≤ n'` and `u` is the image of `u'` under `v ↦ v ↾ n`.
 
-* `lkS κ T`: the set of the triples `(s, (u, u'))` such that `s` has length `n + 1`, `T_{s ↾ n}` has
-  measure one for `u`, `T_s` has measure one for `u'`, and `u'` projects to `u` along `v ↦ v ↾ n`.
-* `rjS κ χ`: the set of the tuples `((n, (u, u')), (α, β))` such that `β` is below the image of `α` under
+* `lkS κ T`: the set of the triples `(s, (c, c'))` such that `c = (n, u)`, `c' = (n', u')`, `s` has
+  length `n'`, `T_s` has measure one for `u'`, and `c'` projects to `c`.
+* `rjS κ χ`: the set of the pairs `((c, c'), (α, β))` such that `β` is below the image of `α` under
   the map from the ultrapower by `u` to the ultrapower by `u'` that is given by `v ↦ v ↾ n`.
-* `msT m L R θ`: for a function `m` that enumerates pairs `(n, u)`, the tree of the attempts to build a
-  real `x` and ordinals `α_e` such that `α_j` is below the image of `α_i` when `i < j`, `m(i) = (n, u)`,
-  `m(j) = (n + 1, u')`, `n + 1 ≤ j`, and `(x ↾ (n + 1), (u, u'))` belongs to `L`.
+* `msT m L R θ`: for an enumeration `m` of pairs `(n, u)`, the tree of the attempts to build a real
+  `x` and ordinals `α_e` such that `α_e` is below the image of `α_i` for all `i < e` such that
+  `T_{x ↾ n'}` has measure one for `m(e) = (n', u')` and `m(e)` projects to `m(i)`.
 
 Results:
 
-* `not_desc_of_cc`: there is no descending sequence of ordinals along a countably complete tower, also
-  in outer models.
+* `exists_enum_dim`: a countable set of pairs `(n, u)` in which each `n` occurs has a one to one
+  enumeration `m` such that the dimension of `m(e)` is at most `e`.
+* `not_desc_of_cc`: there is no descending sequence of ordinals along a subsequence of a countably
+  complete tower.
 * `exists_msFun`: let `ℙ ∈ V_κ`, and let `x` be a real of a `ℙ`-generic extension that is not in the
-  projection of `T`. The rank function of the tree `T_x` agrees, on sets of measure one, with functions
-  of the ground model (`Generic.exists_mem_agree_on`), and these functions represent ordinals that
-  descend along the projections between all the measures that concentrate on `T_x`.
-* `mem_proj_msT`: these ordinals give a branch of `msT` over `x`. `exists_desc_of_msT`: a branch of `msT`
-  over `x` gives a descending sequence of ordinals along each tower of measures that concentrates on
-  the tree `T_x` and that `m` enumerates with infinitely many repetitions.
+  projection of `T`. The rank function of the tree `T_x` agrees, on sets of measure one, with
+  functions of the ground model (`Generic.exists_mem_agree_on`), and these functions represent
+  ordinals that descend along the projections between all the measures that concentrate on `T_x`.
+* `mem_proj_msT`: these ordinals give a branch of `msT` over `x`, if `m` is one to one.
+* `exists_desc_of_msT`: a branch of `msT` over `x` gives a descending sequence of ordinals along a
+  subsequence of each tower of measures that concentrates on the tree `T_x`.
 -/
 
 @[expose] public section
@@ -44,51 +47,64 @@ section Defs
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
-/-- The pairs of measures that concentrate on the tree `T` along `s` and form a tower. -/
+/-- The triples `(s, (c, c'))` such that the section of the tree `T` over `s` has measure one for
+`c'`, and `c'` projects to `c`. -/
 noncomputable def lkS (κ T : V) : V :=
-  sep (prod (FinSeq omega) (prod (cms κ (Vs κ)) (cms κ (Vs κ)))) fun p =>
-    ∃ n, n ∈ (omega : V) ∧ dom (pfst p) = succ n ∧
-      sep (Vs κ) (fun v => opair (rst (pfst p) n) v ∈ T) ∈ pfst (psnd p) ∧
-        sep (Vs κ) (fun v => opair (pfst p) v ∈ T) ∈ psnd (psnd p) ∧
-          ∀ X, X ∈ pfst (psnd p) → sep (Vs κ) (fun v => rst v n ∈ X) ∈ psnd (psnd p)
+  sep (prod (FinSeq omega) (prod (prod omega (cms κ (Vs κ))) (prod omega (cms κ (Vs κ))))) fun p =>
+    dom (pfst p) = pfst (psnd (psnd p)) ∧
+      sep (Vs κ) (fun v => opair (pfst p) v ∈ T) ∈ psnd (psnd (psnd p)) ∧
+        pfst (pfst (psnd p)) ⊆ pfst (psnd (psnd p)) ∧ ∀ X, X ∈ psnd (pfst (psnd p)) →
+          sep (Vs κ) (fun v => rst v (pfst (pfst (psnd p))) ∈ X) ∈ psnd (psnd (psnd p))
 
 /-- The pairs of ordinals that descend along the projection of one measure to another. -/
 noncomputable def rjS (κ χ : V) : V :=
-  sep (prod (prod omega (prod (cms κ (Vs κ)) (cms κ (Vs κ))))
+  sep (prod (prod (prod omega (cms κ (Vs κ))) (prod omega (cms κ (Vs κ))))
     (prod (jS (Vs κ) χ (cms κ (Vs κ))) (jS (Vs κ) χ (cms κ (Vs κ))))) fun p =>
-      psnd (psnd p) ∈ jj (Vs κ) χ (pfst (psnd (pfst p))) (psnd (psnd (pfst p))) (pfst (pfst p))
+      psnd (psnd p) ∈ jj (Vs κ) χ (psnd (pfst (pfst p))) (psnd (psnd (pfst p))) (pfst (pfst (pfst p)))
         (pfst (psnd p))
 
-variable {κ χ T s u u' α β k : V}
+variable {κ χ T s u u' α β k k' : V}
 
-theorem mem_lkS (hs : IsFunc s (succ k) omega) (hk : k ∈ (omega : V)) :
-    opair s (opair u u') ∈ lkS κ T ↔ (u ∈ cms κ (Vs κ) ∧ u' ∈ cms κ (Vs κ)) ∧
-      sep (Vs κ) (fun v => opair (rst s k) v ∈ T) ∈ u ∧ sep (Vs κ) (fun v => opair s v ∈ T) ∈ u' ∧
-        ∀ X, X ∈ u → sep (Vs κ) (fun v => rst v k ∈ X) ∈ u' := by
-  have h1 : s ∈ FinSeq (omega : V) := mem_FinSeq.2 ⟨_, succ_mem_omega hk, hs⟩
-  rw [lkS, mem_sep, opair_mem_prod, opair_mem_prod, pfst_opair, psnd_opair, pfst_opair, psnd_opair,
-    hs.dom_eq, and_iff_right h1]
-  refine and_congr_right fun _ => ⟨?_, fun h => ⟨k, hk, rfl, h⟩⟩
-  rintro ⟨n, hn, h2, h3⟩
-  obtain rfl := succ_inj h2
-  exact h3
+theorem mem_lkS (hs : IsFunc s k' omega) (hk' : k' ∈ (omega : V)) :
+    opair s (opair (opair k u) (opair k' u')) ∈ lkS κ T ↔
+      (k ∈ (omega : V) ∧ u ∈ cms κ (Vs κ) ∧ u' ∈ cms κ (Vs κ)) ∧
+        sep (Vs κ) (fun v => opair s v ∈ T) ∈ u' ∧
+          k ⊆ k' ∧ ∀ X, X ∈ u → sep (Vs κ) (fun v => rst v k ∈ X) ∈ u' := by
+  have h1 : s ∈ FinSeq (omega : V) := mem_FinSeq.2 ⟨_, hk', hs⟩
+  rw [lkS, mem_sep]
+  simp only [opair_mem_prod, pfst_opair, psnd_opair, hs.dom_eq, h1, hk', true_and, and_assoc]
 
-theorem mem_rjS : opair (opair k (opair u u')) (opair α β) ∈ rjS κ χ ↔
-    (k ∈ (omega : V) ∧ u ∈ cms κ (Vs κ) ∧ u' ∈ cms κ (Vs κ)) ∧
+theorem mem_rjS : opair (opair (opair k u) (opair k' u')) (opair α β) ∈ rjS κ χ ↔
+    ((k ∈ (omega : V) ∧ u ∈ cms κ (Vs κ)) ∧ k' ∈ (omega : V) ∧ u' ∈ cms κ (Vs κ)) ∧
       (α ∈ jS (Vs κ) χ (cms κ (Vs κ)) ∧ β ∈ jS (Vs κ) χ (cms κ (Vs κ))) ∧
         β ∈ jj (Vs κ) χ u u' k α := by
   rw [rjS, mem_sep]
   simp only [opair_mem_prod, pfst_opair, psnd_opair, and_assoc]
 
 /-- The condition of the tree `msT`. -/
-def msC (m L R k s t : V) : Prop := ∀ i j n, i ∈ succ k → j ∈ succ k → i ∈ j →
-  pfst (app m i) = n → pfst (app m j) = succ n → succ n ⊆ j →
-    opair (rst s (succ n)) (opair (psnd (app m i)) (psnd (app m j))) ∈ L →
-      opair (opair n (opair (psnd (app m i)) (psnd (app m j)))) (opair (app t i) (app t j)) ∈ R
+def msC (m L R k s t : V) : Prop := ∀ i e, i ∈ succ k → e ∈ succ k → i ∈ e →
+  opair (rst s (pfst (app m e))) (opair (app m i) (app m e)) ∈ L →
+    opair (opair (app m i) (app m e)) (opair (app t i) (app t e)) ∈ R
 
 @[defn] protected theorem DP.msC {f₁ f₂ f₃ f₄ f₅ f₆ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
     (h₃ : DT f₃) (h₄ : DT f₄) (h₅ : DT f₅) (h₆ : DT f₆) :
     DP fun c => msC (f₁ c) (f₂ c) (f₃ c) (f₄ c) (f₅ c) (f₆ c) := by unfold msC; prove_def
+
+/-- The pairs `((n', β), (n, α))` such that `n < n'` and `β` is below the image of `α` under the map
+from the ultrapower by `ν(n)` to the ultrapower by `ν(n')`. -/
+noncomputable def twR (κ χ ν : V) : V :=
+  sep (prod (prod omega (jS (Vs κ) χ (cms κ (Vs κ)))) (prod omega (jS (Vs κ) χ (cms κ (Vs κ)))))
+    fun p => pfst (psnd p) ∈ pfst (pfst p) ∧
+      opair (opair (opair (pfst (psnd p)) (app ν (pfst (psnd p))))
+        (opair (pfst (pfst p)) (app ν (pfst (pfst p))))) (opair (psnd (psnd p)) (psnd (pfst p))) ∈ rjS κ χ
+
+theorem mem_twR {ν : V} : opair (opair k' β) (opair k α) ∈ twR κ χ ν ↔ k ∈ k' ∧
+    opair (opair (opair k (app ν k)) (opair k' (app ν k'))) (opair α β) ∈ rjS κ χ := by
+  rw [twR, mem_sep]
+  simp only [opair_mem_prod, pfst_opair, psnd_opair]
+  refine and_iff_right_of_imp fun h => ?_
+  obtain ⟨⟨h1, h2⟩, h3, -⟩ := mem_rjS.1 h.2
+  exact ⟨⟨h2.1, h3.2⟩, h1.1, h3.1⟩
 
 /-- The Martin-Solovay tree of a sequence `m` of pairs of a natural number and a measure. -/
 noncomputable def msT (m L R θ : V) : V := iniTree θ (msC m L R)
@@ -96,6 +112,134 @@ noncomputable def msT (m L R θ : V) : V := iniTree θ (msC m L R)
 theorem isTreeOn_msT (m L R θ : V) : IsTreeOn (msT m L R θ) θ := isTreeOn_iniTree (by prove_def)
 
 end Defs
+
+/-! ### Enumerations -/
+
+/-- A function `a : ω → ω` that increases in each step is strictly increasing. -/
+theorem incr_of_step {V : Type u} [L.Structure V] [IsZF V] {a : V}
+    (h : ∀ k, k ∈ (omega : V) → app a k ∈ (omega : V) ∧ app a k ∈ app a (succ k)) :
+    (∀ k k', k' ∈ (omega : V) → k ∈ k' → app a k ∈ app a k') ∧
+      ∀ k, k ∈ (omega : V) → k ⊆ app a k := by
+  constructor
+  · intro k k' hk' hkk'
+    refine omega_induction (P := fun k' => k ∈ k' → app a k ∈ app a k') (by prove_def)
+      (fun h => (notMem_empty _ h).elim) (fun j hj ih h1 => ?_) hk' hkk'
+    have h2 := h j hj
+    rcases mem_succ.1 h1 with h3 | rfl
+    · exact (isOrd_of_mem_omega (h _ (succ_mem_omega hj)).1).trans (ih h3) h2.2
+    · exact h2.2
+  · intro k hk
+    refine omega_induction (P := fun k => k ⊆ app a k) (by prove_def)
+      (fun z hz => (notMem_empty z hz).elim) (fun j hj ih z hz => ?_) hk
+    have h2 := h j hj
+    have hO := isOrd_of_mem_omega (h _ (succ_mem_omega hj)).1
+    rcases mem_succ.1 hz with h3 | rfl
+    · exact hO.trans (ih z h3) h2.2
+    · exact (isOrd_of_mem_omega hj).mem_of_subset_of_mem hO ih h2.2
+
+/-- **The enumeration.** Let `C` be a countable set of pairs with first components in `ω`, in which
+each natural number occurs. There is a one to one enumeration `m` of `C` such that the first
+component of `m(e)` is at most `e`. -/
+theorem exists_enum_dim {V : Type u} [L.Structure V] [IsZFC V] {C : V} (hC : C ≼ᶜ omega)
+    (h1 : ∀ c, c ∈ C → pfst c ∈ (omega : V)) (h2 : ∀ n, n ∈ (omega : V) → ∃ c, c ∈ C ∧ pfst c = n) :
+    ∃ m, IsFunc m omega C ∧ (∀ c, c ∈ C → ∃ e, e ∈ (omega : V) ∧ app m e = c) ∧
+      (∀ i e, e ∈ (omega : V) → i ∈ e → app m i ≠ app m e) ∧
+        ∀ e, e ∈ (omega : V) → pfst (app m e) ⊆ e := by
+  obtain ⟨g, hg, hg'⟩ := hC
+  -- the first element that is not in `A` and whose first component is at most `e`
+  obtain ⟨q, -, hq⟩ := exists_fn (R := fun p y => (∃ c, c ∈ C ∧ c ∉ pfst p ∧ pfst c ⊆ psnd p) →
+    (y ∈ C ∧ y ∉ pfst p ∧ pfst y ⊆ psnd p) ∧
+      ∀ c, c ∈ C → c ∉ pfst p → pfst c ⊆ psnd p → app g y ⊆ app g c) (prod (power C) omega)
+    fun p _ => by
+      by_cases h : ∃ c, c ∈ C ∧ c ∉ pfst p ∧ pfst c ⊆ psnd p
+      swap
+      · exact ⟨∅, fun h' => (h h').elim⟩
+      obtain ⟨c, hc⟩ := h
+      obtain ⟨-, ⟨y, hy, h3⟩, h4⟩ := lst_spec (P := fun i => ∃ y, (y ∈ C ∧ y ∉ pfst p ∧
+        pfst y ⊆ psnd p) ∧ app g y = i) (isOrd_of_mem_omega (hg.app_mem hc.1)) ⟨c, hc, rfl⟩
+      refine ⟨y, fun _ => ⟨hy, fun c' h5 h6 h7 => ?_⟩⟩
+      refine ((isOrd_of_mem_omega (hg.app_mem h5)).mem_or_subset
+        (isOrd_of_mem_omega (hg.app_mem hy.1))).resolve_left fun h8 => ?_
+      rw [h3] at h8
+      exact h4 _ h8 ⟨c', ⟨h5, h6, h7⟩, rfl⟩
+  obtain ⟨f, -, hf0, hf1⟩ := exists_rec_omega (∅ : V)
+    (T := fun e A => A ∪ upair (app q (opair A e)) (app q (opair A e))) (by prove_def)
+  let m : V := lam omega fun e => app q (opair (app f e) e)
+  have hm : ∀ e, e ∈ (omega : V) → app m e = app q (opair (app f e) e) := fun e he => app_lam he
+  -- `f(e)` is the set of the values of `m` below `e`
+  have hf : ∀ e, e ∈ (omega : V) → ∀ c, c ∈ app f e ↔ ∃ i, i ∈ e ∧ c = app m i := fun e he => by
+    refine omega_induction (P := fun e => ∀ c, c ∈ app f e ↔ ∃ i, i ∈ e ∧ c = app m i) (by prove_def)
+      (fun c => ?_) (fun e he ih c => ?_) he
+    · rw [hf0]
+      exact iff_of_false (notMem_empty c) fun ⟨i, hi, _⟩ => notMem_empty i hi
+    · rw [hf1 e he, mem_union, ih c, mem_upair, or_self, ← hm e he]
+      constructor
+      · rintro (⟨i, hi, h⟩ | h)
+        · exact ⟨i, mem_succ.2 (.inl hi), h⟩
+        · exact ⟨e, mem_succ.2 (.inr rfl), h⟩
+      · rintro ⟨i, hi, h⟩
+        rcases mem_succ.1 hi with h3 | rfl
+        · exact .inl ⟨i, h3, h⟩
+        · exact .inr h
+  -- the choice of `m(e)` is possible, since each `m(i)`, `i < e`, has a first component below `e`
+  have key₀ : ∀ e, e ∈ (omega : V) → (∀ i, i ∈ e → app m i ∈ C ∧ pfst (app m i) ⊆ i) →
+      (app m e ∈ C ∧ app m e ∉ app f e ∧ pfst (app m e) ⊆ e) ∧
+        ∀ c, c ∈ C → c ∉ app f e → pfst c ⊆ e → app g (app m e) ⊆ app g c := fun e he h => by
+    have hfC : app f e ∈ power C := mem_power.2 fun c hc => by
+      obtain ⟨i, hi, rfl⟩ := (hf e he c).1 hc
+      exact (h i hi).1
+    have h3 := hq _ (opair_mem_prod.2 ⟨hfC, he⟩)
+    rw [pfst_opair, psnd_opair, ← hm e he] at h3
+    obtain ⟨c, hc, hce⟩ := h2 e he
+    refine h3 ⟨c, hc, fun h4 => ?_, hce ▸ Subset.refl _⟩
+    obtain ⟨i, hi, rfl⟩ := (hf e he c).1 h4
+    have h5 := (h i hi).2 i
+    rw [hce] at h5
+    exact mem_irrefl i (h5 hi)
+  have key₁ : ∀ e, e ∈ (omega : V) → ∀ i, i ∈ e → app m i ∈ C ∧ pfst (app m i) ⊆ i := fun e he => by
+    refine omega_induction (P := fun e => ∀ i, i ∈ e → app m i ∈ C ∧ pfst (app m i) ⊆ i) (by prove_def)
+      (fun i hi => (notMem_empty i hi).elim) (fun e he ih i hi => ?_) he
+    rcases mem_succ.1 hi with h3 | rfl
+    · exact ih i h3
+    · exact ⟨(key₀ _ he ih).1.1, (key₀ _ he ih).1.2.2⟩
+  have key := fun e he => key₀ e he (key₁ e he)
+  refine ⟨m, (isFn_lam _).isFunc fun e he => (key e he).1.1, fun c hc => ?_, fun i e he hi h => ?_,
+    fun e he => (key e he).1.2.2⟩
+  · -- each element is chosen
+    have h3 : ∀ k, k ∈ (omega : V) → ∃ e, e ∈ (omega : V) ∧ ∀ c, c ∈ C → app g c ∈ k → c ∈ app f e :=
+      fun k hk => by
+        refine omega_induction (P := fun k => ∃ e, e ∈ (omega : V) ∧ ∀ c, c ∈ C → app g c ∈ k →
+          c ∈ app f e) (by prove_def) ⟨∅, empty_mem_omega, fun c _ h => (notMem_empty _ h).elim⟩
+            (fun k hk ⟨e, he, ih⟩ => ?_) hk
+        by_cases h4 : ∃ c, c ∈ C ∧ app g c = k
+        swap
+        · exact ⟨e, he, fun c hc h5 => (mem_succ.1 h5).elim (ih c hc) fun h6 => (h4 ⟨c, hc, h6⟩).elim⟩
+        obtain ⟨c₀, hc₀, rfl⟩ := h4
+        obtain ⟨e', he', h5, h6⟩ : ∃ e', e' ∈ (omega : V) ∧ e ⊆ e' ∧ pfst c₀ ⊆ e' := by
+          rcases (isOrd_of_mem_omega he).mem_or_subset (isOrd_of_mem_omega (h1 _ hc₀)) with h7 | h7
+          · exact ⟨_, h1 _ hc₀, (isOrd_of_mem_omega (h1 _ hc₀)).1 _ h7, Subset.refl _⟩
+          · exact ⟨e, he, Subset.refl _, h7⟩
+        have h8 : ∀ c, c ∈ app f e → c ∈ app f e' := fun c hc => by
+          obtain ⟨i, hi, rfl⟩ := (hf e he c).1 hc
+          exact (hf e' he' _).2 ⟨i, h5 i hi, rfl⟩
+        have h9 : ∀ {c}, c ∈ app f e' → c ∈ app f (succ e') := fun {c} hc => by
+          rw [hf1 e' he']; exact mem_union.2 (.inl hc)
+        refine ⟨succ e', succ_mem_omega he', fun c hc h10 => ?_⟩
+        rcases mem_succ.1 h10 with h11 | h11
+        · exact h9 (h8 c (ih c hc h11))
+        obtain rfl := hg' _ _ hc hc₀ h11
+        by_cases h12 : c ∈ app f e'
+        · exact h9 h12
+        obtain ⟨⟨h13, h14, -⟩, h15⟩ := key e' he'
+        have h16 := h15 c hc h12 h6
+        have h17 := isOrd_of_mem_omega (hg.app_mem h13)
+        rcases (h17.subset_iff (isOrd_of_mem_omega (hg.app_mem hc))).1 h16 with h18 | h18
+        · exact (h14 (h8 _ (ih _ h13 h18))).elim
+        · exact (hf _ (succ_mem_omega he') c).2 ⟨e', mem_succ.2 (.inr rfl), (hg' _ _ h13 hc h18).symm⟩
+    obtain ⟨e, he, h4⟩ := h3 _ (succ_mem_omega (hg.app_mem hc))
+    obtain ⟨i, hi, h5⟩ := (hf e he c).1 (h4 c hc (mem_succ.2 (.inr rfl)))
+    exact ⟨i, mem_omega_subset he i hi, h5.symm⟩
+  · exact (key e he).1.2.1 ((hf e he _).2 ⟨i, hi, h.symm⟩)
 
 /-! ### Threads in outer models -/
 
@@ -127,97 +271,79 @@ theorem isUlp_of_mem (hκ : IsLim κ) (hω : omega ∈ κ) (hχ : IsOrd χ) {u :
 theorem rst_mem_Vs (hκ : IsLim κ) (k : A) : ∀ v, v ∈ Vs κ → rst v k ∈ Vs κ :=
   fun _ hv => isTrans_mem_Vs hκ rst_subset hv
 
-/-- There is no descending sequence of ordinals along a countably complete tower of measures. -/
-theorem not_desc_of_cc₀ (hκ : IsLim κ) (hω : omega ∈ κ) (hχ : IsOrd χ)
+/-- **Countably complete towers.** There is no descending sequence of ordinals along a subsequence
+of a countably complete tower of measures. -/
+theorem not_desc_of_cc (hκ : IsLim κ) (hω : omega ∈ κ) (hχ : IsOrd χ)
     (hν : ∀ n, n ∈ (omega : A) → app ν n ∈ cms κ (Vs κ))
-    (hc : ∀ n, n ∈ (omega : A) → ∀ X, X ∈ app ν n → sep (Vs κ) (fun v => rst v n ∈ X) ∈ app ν (succ n))
-    (hcc : CC ν) {β : A} (hβ : ∀ n, n ∈ (omega : A) →
-      opair (opair n (opair (app ν n) (app ν (succ n)))) (opair (app β n) (app β (succ n))) ∈
-        rjS κ χ) : False := by
+    (hc : ∀ n n', n' ∈ (omega : A) → n ∈ n' → ∀ X, X ∈ app ν n →
+      sep (Vs κ) (fun v => rst v n ∈ X) ∈ app ν n')
+    (hcc : CC ν) : ¬ Desc (twR κ χ ν) := by
+  rintro ⟨f, -, hf⟩
   have hU := fun n hn => isUlp_of_mem hκ hω hχ (hν n hn)
   have hr := fun k => rst_mem_Vs hκ k
-  obtain ⟨φ, -, hφ⟩ := exists_fn (R := fun n f => f ∈ funcs (Vs κ) χ ∧ ur (Vs κ) χ (app ν n) f = app β n)
-    omega fun n hn => by
-      obtain ⟨f, g, h1, h2, -⟩ := ((hU n hn).mem_jj (hU _ (succ_mem_omega hn)) (hr n) (hc n hn)).1
-        (mem_rjS.1 (hβ n hn)).2.2
-      exact ⟨f, h1.1, h2.1⟩
-  have h1 : ∀ n, n ∈ (omega : A) →
-      sep (Vs κ) (fun v => app (app φ (succ n)) v ∈ app (app φ n) (rst v n)) ∈ app ν (succ n) :=
-    fun n hn => by
-      have hn' := succ_mem_omega hn
-      refine ((hU n hn).ur_mem_jj_iff (hU _ hn') (hr n) (hc n hn) (hφ n hn).1 (hφ _ hn').1).1 ?_
-      rw [(hφ n hn).2, (hφ _ hn').2]
-      exact (mem_rjS.1 (hβ n hn)).2.2
-  let B : A := lam omega fun n => sep (Vs κ) fun v =>
-    ∀ k, k ∈ (omega : A) → n = succ k → app (app φ n) v ∈ app (app φ k) (rst v k)
-  have hB : ∀ n, n ∈ (omega : A) → app B n = sep (Vs κ) fun v =>
-    ∀ k, k ∈ (omega : A) → n = succ k → app (app φ n) v ∈ app (app φ k) (rst v k) :=
-      fun n hn => app_lam hn
+  let a : A := lam omega fun k => pfst (app f k)
+  let b : A := lam omega fun k => psnd (app f k)
+  have ha : ∀ k, k ∈ (omega : A) → app a k = pfst (app f k) := fun k hk => app_lam hk
+  have hb : ∀ k, k ∈ (omega : A) → app b k = psnd (app f k) := fun k hk => app_lam hk
+  have hf' : ∀ k, k ∈ (omega : A) → app a k ∈ app a (succ k) ∧
+      opair (opair (opair (app a k) (app ν (app a k))) (opair (app a (succ k)) (app ν (app a (succ k)))))
+        (opair (app b k) (app b (succ k))) ∈ rjS κ χ := fun k hk => by
+    have hk1 := succ_mem_omega hk
+    have h1 := hf k hk
+    obtain ⟨h2, h3⟩ := opair_mem_prod.1 ((mem_sep).1 h1).1
+    obtain ⟨x, y, -, -, h4⟩ := mem_prod.1 h2
+    obtain ⟨x', y', -, -, h5⟩ := mem_prod.1 h3
+    rw [ha k hk, hb k hk, ha _ hk1, hb _ hk1]
+    rw [h4, h5] at h1 ⊢
+    simp only [pfst_opair, psnd_opair]
+    exact mem_twR.1 h1
+  have haω : ∀ k, k ∈ (omega : A) → app a k ∈ (omega : A) := fun k hk =>
+    (mem_rjS.1 (hf' k hk).2).1.1.1
+  obtain ⟨hmono, hge⟩ := incr_of_step fun k hk => ⟨haω k hk, (hf' k hk).1⟩
+  -- the functions that represent the ordinals
+  obtain ⟨φ, -, hφ⟩ := exists_fn (R := fun k g => g ∈ funcs (Vs κ) χ ∧
+    ur (Vs κ) χ (app ν (app a k)) g = app b k) omega fun k hk => by
+      have hk1 := succ_mem_omega hk
+      obtain ⟨g, g', h1, h2, -⟩ := ((hU _ (haω k hk)).mem_jj (hU _ (haω _ hk1)) (hr _)
+        (hc _ _ (haω _ hk1) (hf' k hk).1)).1 (mem_rjS.1 (hf' k hk).2).2.2
+      exact ⟨g, h1.1, h2.1⟩
+  have h1 : ∀ k, k ∈ (omega : A) → sep (Vs κ) (fun v => app (app φ (succ k)) v ∈
+      app (app φ k) (rst v (app a k))) ∈ app ν (app a (succ k)) := fun k hk => by
+    have hk1 := succ_mem_omega hk
+    refine ((hU _ (haω k hk)).ur_mem_jj_iff (hU _ (haω _ hk1)) (hr _)
+      (hc _ _ (haω _ hk1) (hf' k hk).1) (hφ k hk).1 (hφ _ hk1).1).1 ?_
+    rw [(hφ k hk).2, (hφ _ hk1).2]
+    exact (mem_rjS.1 (hf' k hk).2).2.2
+  let B : A := lam omega fun n => sep (Vs κ) fun v => ∀ k, k ∈ (omega : A) → n = app a (succ k) →
+    app (app φ (succ k)) v ∈ app (app φ k) (rst v (app a k))
+  have hB : ∀ n, n ∈ (omega : A) → app B n = sep (Vs κ) fun v => ∀ k, k ∈ (omega : A) →
+      n = app a (succ k) → app (app φ (succ k)) v ∈ app (app φ k) (rst v (app a k)) :=
+    fun n hn => app_lam hn
   obtain ⟨t, -, m, hm, ht⟩ := hcc B fun n hn => by
     have hU' := (hU n hn).ult
     rw [hB n hn]
-    by_cases h : ∃ k, k ∈ (omega : A) ∧ n = succ k
+    by_cases h : ∃ k, k ∈ (omega : A) ∧ n = app a (succ k)
     · obtain ⟨k, hk, rfl⟩ := h
       refine hU'.sep_of (h1 k hk) (by prove_def) fun v hv j hj h2 => ?_
-      obtain rfl := succ_inj h2
+      have hk1 := succ_mem_omega hk
+      have hj1 := succ_mem_omega hj
+      have h3 : succ k = succ j := by
+        rcases (isOrd_of_mem_omega hk1).trichotomy (isOrd_of_mem_omega hj1) with h3 | h3 | h3
+        · have h4 := hmono _ _ hj1 h3
+          rw [← h2] at h4; exact (mem_irrefl _ h4).elim
+        · exact h3
+        · have h4 := hmono _ _ hk1 h3
+          rw [← h2] at h4; exact (mem_irrefl _ h4).elim
+      obtain rfl := succ_inj h3
       exact ((mem_sep).1 hv).2
     · exact hU'.sep_of hU'.top_mem (by prove_def) fun v hv j hj h2 => (h ⟨j, hj, h2⟩).elim
-  refine not_descending_from (F := fun n => app (app φ n) (rst t n)) (by prove_def) hm fun n hn hmn => ?_
-  have hn' := succ_mem_omega hn
-  have h2 := ht _ hn' fun z hz => mem_succ.2 (.inl (hmn z hz))
-  rw [hB _ hn'] at h2
-  have h3 := ((mem_sep).1 h2).2 n hn rfl
-  rwa [rst_rst (subset_succ_self n)] at h3
-
-theorem of_mem_rjS {U : Type u} [L.Structure U] [IsZF U] (e : EndEmb A U) {z α β : U}
-    (h : opair z (opair α β) ∈ e (rjS κ χ)) : α ∈ e (jS (Vs κ) χ (cms κ (Vs κ))) ∧
-      β ∈ e (jS (Vs κ) χ (cms κ (Vs κ))) := by
-  obtain ⟨x, y, h1, -, h2⟩ := e.opair_mem.1 h
-  obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 (opair_mem_prod.1 ((mem_sep).1 h1).1).2
-  rw [e.map_opair, opair_inj] at h2
-  rw [h2.1, h2.2]
-  exact ⟨e.mem_iff.2 ha, e.mem_iff.2 hb⟩
-
-/-- There is no descending sequence of ordinals along a countably complete tower of measures, also in
-outer models. -/
-theorem not_desc_of_cc {U : Type u} [L.Structure U] [IsZF U] (e : EndEmb A U) (hκ : IsLim κ)
-    (hω : omega ∈ κ) (hχ : IsOrd χ) (hν : ∀ n, n ∈ (omega : A) → app ν n ∈ cms κ (Vs κ))
-    (hc : ∀ n, n ∈ (omega : A) → ∀ X, X ∈ app ν n → sep (Vs κ) (fun v => rst v n ∈ X) ∈ app ν (succ n))
-    (hcc : CC ν) {β : U} (hβ : ∀ n, n ∈ (omega : U) →
-      opair (opair n (opair (app (e ν) n) (app (e ν) (succ n)))) (opair (app β n) (app β (succ n))) ∈
-        e (rjS κ χ)) : False := by
-  let θ := jS (Vs κ) χ (cms κ (Vs κ))
-  let c : A := sep (FinSeq θ) fun t => ∀ n, succ n ∈ dom t →
-    opair (opair n (opair (app ν n) (app ν (succ n)))) (opair (app t n) (app t (succ n))) ∈ rjS κ χ
-  let β' : U := lam omega (app β)
-  have hβ' : ∀ n, n ∈ (omega : U) → app β' n = app β n := fun n hn => app_lam hn
-  have h1 : IsFunc β' omega (e θ) := (isFn_lam _).isFunc fun n hn => by
-    rw [hβ' n hn]; exact (of_mem_rjS e (hβ n hn)).1
-  obtain ⟨b, hb, h2⟩ := exists_thread e (c := c) h1 fun k hk => by
-    obtain ⟨k, hk', rfl⟩ := e.exists_omega hk
-    obtain ⟨t, ht, h2⟩ := e.exists_rst h1 hk'
-    rw [← e.map_succ, ← h2, e.mem_iff]
-    have hk1 := succ_mem_omega hk'
-    refine (mem_sep).2 ⟨mem_FinSeq.2 ⟨_, hk1, ht⟩, fun n hn => ?_⟩
-    rw [ht.dom_eq] at hn
-    have hn2 := mem_omega_subset hk1 _ hn
-    have hn1 : n ∈ (omega : A) := isOrd_omega.trans (mem_succ.2 (.inr rfl)) hn2
-    have h3 : ∀ {j}, j ∈ succ k → e (app t j) = app β (e j) := fun {j} hj => by
-      have hj' := e.mem_omega_iff.2 (mem_omega_subset hk1 _ hj)
-      rw [e.map_app, h2, h1.app_rst (mem_omega_subset (e.mem_omega_iff.2 hk1)) (e.mem_iff.2 hj),
-        hβ' _ hj']
-    have hn3 : n ∈ succ k := (isOrd_of_mem_omega hk1).trans (mem_succ.2 (.inr rfl)) hn
-    have h4 := hβ _ (e.mem_omega_iff.2 hn1)
-    rwa [← e.map_succ, ← h3 hn, ← h3 hn3, ← e.map_app, ← e.map_app, ← e.map_opair, ← e.map_opair,
-      ← e.map_opair, ← e.map_opair, e.mem_iff] at h4
-  refine not_desc_of_cc₀ hκ hω hχ hν hc hcc (β := b) fun n hn => ?_
-  have hn1 := succ_mem_omega hn
-  have hn2 := succ_mem_omega hn1
-  have h3 := h2 _ hn1
-  obtain ⟨-, h3⟩ := (mem_sep).1 h3
-  have h4 := h3 n (by rw [(hb.rst (mem_omega_subset hn2)).dom_eq]; exact mem_succ.2 (.inr rfl))
-  rwa [hb.app_rst (mem_omega_subset hn2) (mem_succ.2 (.inl (mem_succ.2 (.inr rfl)))),
-    hb.app_rst (mem_omega_subset hn2) (mem_succ.2 (.inr rfl))] at h4
+  refine not_descending_from (F := fun k => app (app φ k) (rst t (app a k))) (by prove_def) hm
+    fun k hk hmk => ?_
+  have hk1 := succ_mem_omega hk
+  have h2 := ht _ (haω _ hk1) fun z hz => hge _ hk1 z (mem_succ.2 (.inl (hmk z hz)))
+  rw [hB _ (haω _ hk1)] at h2
+  have h3 := ((mem_sep).1 h2).2 k hk rfl
+  rwa [rst_rst ((isOrd_of_mem_omega (haω _ hk1)).1 _ (hf' k hk).1)] at h3
 
 end Tower
 
@@ -248,19 +374,38 @@ theorem not_thr_of_notMem_proj {V : Type u} [L.Structure V] [IsZF V] {T Q Y x : 
     have h4 := hT.2 _ _ n h3 hn
     rwa [rst_rst h2, rst_rst h2] at h4
 
-/-- **The ordinals of the measures.** Let `x` be a real of a `ℙ`-generic extension, `ℙ ∈ V_κ`, that is
-not in the projection of the tree `T`. There is a function in the extension that assigns ordinals to
-the pairs of a natural number and a measure, and these ordinals descend along the projections between
-measures that concentrate on `T_x`. -/
+/-- A measure that projects to a different measure has the larger dimension. -/
+theorem dim_mem_of_ne {A : Type u} [L.Structure A] [IsZFC A] {κ T Q s n n' u u' : A} (hκ : IsLim κ)
+    (hω : omega ∈ κ) (hT : IsTreeOn T Q) (hs : IsFunc s n' omega) (hn' : n' ∈ (omega : A))
+    (h : opair s (opair (opair n u) (opair n' u')) ∈ lkS κ T) (hne : opair n u ≠ opair n' u') :
+    n ∈ n' := by
+  obtain ⟨⟨hn, hu, hu'⟩, h1, h2, h3⟩ := (mem_lkS hs hn').1 h
+  refine (((isOrd_of_mem_omega hn).subset_iff (isOrd_of_mem_omega hn')).1 h2).resolve_right ?_
+  rintro rfl
+  have hU := (mem_cms.1 hu).isUltOn hκ hω
+  have hU' := (mem_cms.1 hu').isUltOn hκ hω
+  refine hne (congrArg _ (hU.eq_of_subset hU' fun X hX => ?_))
+  refine hU'.up _ _ (hU'.inter _ _ h1 (h3 X hX)) (fun v hv => ?_) (hU.sub X hX)
+  obtain ⟨h4, h5⟩ := mem_inter.1 hv
+  obtain ⟨k, -, h6, h7⟩ := hT.exists_of_mem ((mem_sep).1 h4).2
+  obtain rfl : n = k := by rw [← hs.dom_eq, h6.dom_eq]
+  have h8 := ((mem_sep).1 h5).2
+  rwa [h7.rst_self] at h8
+
+/-- **The ordinals of the measures.** Let `x` be a real of a `ℙ`-generic extension, `ℙ ∈ V_κ`, that
+is not in the projection of the tree `T`. There is a function in the extension that assigns ordinals
+to the pairs of a natural number and a measure, and these ordinals descend along all projections
+between different measures that concentrate on `T_x`. -/
 theorem exists_msFun {A : Type u} [L.Structure A] [IsZFC A] {ℙ : ForcingNotion A} (G : Generic ℙ)
     {κ χ T Q : A} (hκ : IsLim κ) (hω : omega ∈ κ) (hP : ℙ.P ∈ Vs κ) (hχ : SmallCard χ)
     (hκχ : SizeLt (Vs κ) χ) (hκχ' : κ ∈ χ) (hT : IsTreeOn T Q) {x : G.Ext}
     (hx : IsFunc x omega omega) (hxT : x ∉ proj (G.chkEmb T) (G.chkEmb Q)) : ∃ F : G.Ext,
       (∀ n u, n ∈ (omega : G.Ext) → u ∈ G.chkEmb (cms κ (Vs κ)) →
         app F (opair n u) ∈ G.chkEmb (jS (Vs κ) χ (cms κ (Vs κ)))) ∧
-      ∀ n u u', n ∈ (omega : G.Ext) → opair (rst x (succ n)) (opair u u') ∈ G.chkEmb (lkS κ T) →
-        opair (opair n (opair u u')) (opair (app F (opair n u)) (app F (opair (succ n) u'))) ∈
-          G.chkEmb (rjS κ χ) := by
+      ∀ n u n' u', n' ∈ (omega : G.Ext) → opair n u ≠ opair n' u' →
+        opair (rst x n') (opair (opair n u) (opair n' u')) ∈ G.chkEmb (lkS κ T) →
+          opair (opair (opair n u) (opair n' u')) (opair (app F (opair n u)) (app F (opair n' u'))) ∈
+            G.chkEmb (rjS κ χ) := by
   let i := G.chkEmb
   have hPχ : SizeLt ℙ.P χ := hκχ.of_subset (isTrans_Vs hκ.1 _ hP)
   have hχ' := G.smallCard_chk hχ hPχ
@@ -270,6 +415,27 @@ theorem exists_msFun {A : Type u} [L.Structure A] [IsZFC A] {ℙ : ForcingNotion
   have hB : ∀ {n v}, n ∈ (omega : G.Ext) →
       (v ∈ app (lam omega fun n => sep (i (Vs κ)) fun v => opair (rst x n) v ∈ i T) n ↔
         v ∈ i (Vs κ) ∧ opair (rst x n) v ∈ i T) := fun {n v} hn => by rw [app_lam hn, mem_sep]
+  -- the ranks descend along the restrictions
+  have hrV : ∀ {k v}, k ∈ (omega : G.Ext) → v ∈ i (Vs κ) → rst v k ∈ i (Vs κ) := fun hk hv => by
+    obtain ⟨k, -, rfl⟩ := i.exists_omega hk
+    obtain ⟨v, hv', rfl⟩ := i.mem_map.1 hv
+    rw [← i.map_rst]; exact i.mem_iff.2 (rst_mem_Vs hκ k v hv')
+  have hrk : ∀ n', n' ∈ (omega : G.Ext) → ∀ n v, n ∈ n' → v ∈ i (Vs κ) → IsFn v n' →
+      opair (rst x n') v ∈ i T → rk (app (app r n') v) ∈ rk (app (app r n) (rst v n)) :=
+    fun n' hn' => by
+      refine omega_induction (P := fun n' => ∀ n v, n ∈ n' → v ∈ i (Vs κ) → IsFn v n' →
+        opair (rst x n') v ∈ i T → rk (app (app r n') v) ∈ rk (app (app r n) (rst v n))) (by prove_def)
+        (fun n v hn => (notMem_empty n hn).elim) (fun j hj ih n v hn hv hvf hvT => ?_) hn'
+      have h1 := hT'.2 _ _ j hvT hj
+      rw [rst_rst (subset_succ_self j)] at h1
+      have h2 : IsFn (rst v j) j := hvf.rst (subset_succ_self j)
+      have h3 := rk_mem (hr3 j hj _ _ ((hB hj).2 ⟨hrV hj hv, h1⟩) ((hB (succ_mem_omega hj)).2 ⟨hv, hvT⟩)
+        (hrV hj hv) hv h2 hvf rst_subset)
+      rcases mem_succ.1 hn with h4 | rfl
+      · have h5 := ih n _ h4 (hrV hj hv) h2 h1
+        rw [rst_rst ((isOrd_of_mem_omega hj).1 _ h4)] at h5
+        exact (isOrd_rk _).trans h3 h5
+      · exact h3
   have hrχ : ∀ n v, n ∈ (omega : G.Ext) → v ∈ i (Vs κ) → rk (app (app r n) v) ∈ i χ :=
     fun n v hn hv => by
       have h1 := hr2 (i χ) hχ' ((i.mem_Vs_iff hχ.isOrd).2 (Vs_mem_Vs hχ.1.1 hκχ')) (by
@@ -326,27 +492,30 @@ theorem exists_msFun {A : Type u} [L.Structure A] [IsZFC A] {ℙ : ForcingNotion
     refine ⟨X, g, hX, hg, fun v hv => by rw [i.map_app, h3 _ (i.mem_iff.2 hv)], ?_⟩
     rw [h4, ← i.map_opair, ← i.map_app, hO hU hg]
   have hUlp := fun U hU => isUlp_of_mem hκ hω hχ.isOrd (u := U) hU
-  refine ⟨F, fun n u hn hu => ?_, fun n u u' hn h => ?_⟩
+  refine ⟨F, fun n u hn hu => ?_, fun n u n' u' hn' hne h => ?_⟩
   · obtain ⟨U, hU, rfl⟩ := i.mem_map.1 hu
     obtain ⟨X, g, -, hg, -, h1⟩ := hF' n U hn hU
     rw [h1]
     exact i.mem_iff.2 (mem_jS.2 ⟨U, hU, (hUlp U hU).ur_mem_jO hg⟩)
-  obtain ⟨n, hn', rfl⟩ := i.exists_omega hn
-  have hn1 := succ_mem_omega hn'
-  obtain ⟨s, hs, hs'⟩ := i.exists_rst_real hx hn'
+  obtain ⟨n', hn1, rfl⟩ := i.exists_omega hn'
+  obtain ⟨s, hs, hs'⟩ := i.exists_fin_func (Y := omega) (t := rst x (i n')) hn1 (by
+    rw [i.map_omega]; exact hx.rst (mem_omega_subset hn'))
   obtain ⟨s', w, h1, h2, h3⟩ := i.opair_mem.1 h
-  rw [← i.map_succ, ← hs'] at h2
-  obtain rfl := i.eq_iff.1 h2
-  obtain ⟨U, U', hU, hU', rfl⟩ := mem_prod.1 (opair_mem_prod.1 ((mem_sep).1 h1).1).2
-  rw [i.map_opair, opair_inj] at h3
-  obtain ⟨rfl, rfl⟩ := h3
-  obtain ⟨-, h4, h5, h6⟩ := (mem_lkS hs hn').1 h1
-  obtain ⟨X, g, hX, hg, h7, h8⟩ := hF' _ U hn hU
-  obtain ⟨X', g', hX', hg', h9, h10⟩ := hF' _ U' (succ_mem_omega hn) hU'
-  rw [h8, h10, ← i.map_opair, ← i.map_opair, ← i.map_opair, ← i.map_opair, i.mem_iff]
-  refine mem_rjS.2 ⟨⟨hn', hU, hU'⟩, ⟨mem_jS.2 ⟨U, hU, (hUlp U hU).ur_mem_jO hg⟩,
+  obtain rfl := i.eq_iff.1 (hs'.symm.trans h2)
+  obtain ⟨c, c', hc, hc', rfl⟩ := mem_prod.1 (opair_mem_prod.1 ((mem_sep).1 h1).1).2
+  obtain ⟨m, U, hm, hU, rfl⟩ := mem_prod.1 hc
+  obtain ⟨m', U', -, hU', rfl⟩ := mem_prod.1 hc'
+  rw [i.map_opair, i.map_opair, i.map_opair, opair_inj, opair_inj, opair_inj, i.eq_iff] at h3
+  obtain ⟨⟨rfl, rfl⟩, rfl, rfl⟩ := h3
+  have hnn : m ∈ n' := dim_mem_of_ne hκ hω hT hs hn1 h1 fun h4 => hne (by
+    rw [← i.map_opair, ← i.map_opair, h4])
+  obtain ⟨-, h5, h4, h6⟩ := (mem_lkS hs hn1).1 h1
+  obtain ⟨X, g, hX, hg, h7, h8⟩ := hF' _ U (i.mem_omega_iff.2 hm) hU
+  obtain ⟨X', g', hX', hg', h9, h10⟩ := hF' _ U' hn' hU'
+  rw [h8, h10, ← i.map_opair, ← i.map_opair, ← i.map_opair, ← i.map_opair, ← i.map_opair, i.mem_iff]
+  refine mem_rjS.2 ⟨⟨⟨hm, hU⟩, hn1, hU'⟩, ⟨mem_jS.2 ⟨U, hU, (hUlp U hU).ur_mem_jO hg⟩,
     mem_jS.2 ⟨U', hU', (hUlp U' hU').ur_mem_jO hg'⟩⟩, ?_⟩
-  refine ((hUlp U hU).ur_mem_jj_iff (hUlp U' hU') (rst_mem_Vs hκ n) h6 hg hg').2 ?_
+  refine ((hUlp U hU).ur_mem_jj_iff (hUlp U' hU') (rst_mem_Vs hκ m) h6 hg hg').2 ?_
   have hu := (hUlp U' hU').ult
   refine hu.sep_of (hu.inter _ _ hX' (hu.inter _ _ h5 (h6 X hX))) (by prove_def) fun v hv => ?_
   obtain ⟨hv1, hv2⟩ := mem_inter.1 hv
@@ -355,20 +524,10 @@ theorem exists_msFun {A : Type u} [L.Structure A] [IsZFC A] {ℙ : ForcingNotion
   have hv3 := ((mem_sep).1 hv3).2
   rw [← i.mem_iff, h9 v hv1, h7 _ hv3]
   obtain ⟨k, -, h11, h12⟩ := hT.exists_of_mem hv2
-  have h13 : succ n = k := by rw [← hs.dom_eq, h11.dom_eq]
-  subst h13
-  have hvn : IsFunc (rst v n) n Q := h12.rst (subset_succ_self n)
-  have h14 : opair (rst s n) (rst v n) ∈ T := hT.2 _ _ n hv2 hn'
-  have h15 : opair (rst x (i n)) (i (rst v n)) ∈ i T := by
-    rw [← rst_rst (subset_succ_self (i n)), ← i.map_succ, ← hs', ← i.map_rst, ← i.map_opair,
-      i.mem_iff]
-    exact h14
-  have h16 : opair (rst x (succ (i n))) (i v) ∈ i T := by
-    rw [← i.map_succ, ← hs', ← i.map_opair, i.mem_iff]; exact hv2
-  refine rk_mem (hr3 (i n) hn _ _ ((hB hn).2 ⟨i.mem_iff.2 (rst_mem_Vs hκ n v hvκ), h15⟩)
-    ((hB (succ_mem_omega hn)).2 ⟨i.mem_iff.2 hvκ, h16⟩) (i.mem_iff.2 (rst_mem_Vs hκ n v hvκ))
-    (i.mem_iff.2 hvκ) (i.isFn_iff.2 hvn.isFn) (by rw [← i.map_succ]; exact i.isFn_iff.2 h12.isFn)
-    (i.subset_iff.2 rst_subset))
+  obtain rfl : n' = k := by rw [← hs.dom_eq, h11.dom_eq]
+  have h13 := hrk _ hn' (i m) (i v) (i.mem_iff.2 hnn) (i.mem_iff.2 hvκ) (i.isFn_iff.2 h12.isFn) (by
+    rw [hs', ← i.map_opair, i.mem_iff]; exact hv2)
+  rwa [← i.map_rst] at h13
 
 /-! ### Branches of the Martin-Solovay tree -/
 
@@ -376,17 +535,20 @@ section Branches
 
 variable {B : Type u} [L.Structure B] [IsZF B] {m L' R θ : B}
 
-/-- Ordinals that descend along the projections between the measures over `x` give a branch of the
-Martin-Solovay tree over `x`, in any outer model. -/
+/-- Ordinals that descend along the projections between different measures over `x` give a branch of
+the Martin-Solovay tree over `x`, in any outer model, if the enumeration is one to one. -/
 theorem mem_proj_msT {U : Type u} [L.Structure U] [IsZF U] (e : EndEmb B U) {x F : U}
-    (hx : IsFunc x omega omega) (hm : ∀ i, i ∈ (omega : B) → ∃ n u, app m i = opair n u)
+    (hx : IsFunc x omega omega) (hm : ∀ j, j ∈ (omega : B) → ∃ n u, app m j = opair n u ∧
+      n ∈ (omega : B) ∧ n ⊆ j)
+    (hm1 : ∀ i j, j ∈ (omega : B) → i ∈ j → app m i ≠ app m j)
     (hF : ∀ i, i ∈ (omega : U) → app F (app (e m) i) ∈ e θ)
-    (h : ∀ n u u', n ∈ (omega : U) → opair (rst x (succ n)) (opair u u') ∈ e L' →
-      opair (opair n (opair u u')) (opair (app F (opair n u)) (app F (opair (succ n) u'))) ∈ e R) :
-    x ∈ proj (e (msT m L' R θ)) (e θ) := by
+    (h : ∀ n u n' u', n' ∈ (omega : U) → opair n u ≠ opair n' u' →
+      opair (rst x n') (opair (opair n u) (opair n' u')) ∈ e L' →
+        opair (opair (opair n u) (opair n' u')) (opair (app F (opair n u)) (app F (opair n' u'))) ∈
+          e R) : x ∈ proj (e (msT m L' R θ)) (e θ) := by
   refine (e.mem_proj_iniTree_iff (by prove_def)).2 ⟨hx, lam omega fun i => app F (app (e m) i),
     (isFn_lam _).isFunc fun i hi => by rw [app_lam hi]; exact hF i hi, ?_⟩
-  intro k s t hk hs ht hs' ht' i j n hi hj hij hin hjn hnj hL
+  intro k s t hk hs ht hs' ht' i j hi hj hij hL
   have hk1 := succ_mem_omega hk
   have hω := fun {i} hi => mem_omega_subset hk1 i hi
   have hyt : ∀ {i}, i ∈ succ k → e (app t i) = app F (app (e m) (e i)) := fun {i} hi => by
@@ -394,69 +556,66 @@ theorem mem_proj_msT {U : Type u} [L.Structure U] [IsZF U] (e : EndEmb B U) {x F
     rw [e.map_app, ht', IsFunc.app_rst (x := omega) (y := e θ) ((isFn_lam _).isFunc fun i hi => by
       rw [app_lam hi]; exact hF i hi) (mem_omega_subset (e.mem_omega_iff.2 hk1)) (e.mem_iff.2 hi),
       app_lam hi']
-  have hjk : succ n ⊆ succ k := fun z hz => (isOrd_of_mem_omega hk1).trans (hnj z hz) hj
-  have hn : n ∈ (omega : B) := hω (hjk n (mem_succ.2 (.inr rfl)))
-  obtain ⟨n₁, u, h1⟩ := hm i (hω hi)
-  obtain ⟨n₂, u', h2⟩ := hm j (hω hj)
-  rw [h1, pfst_opair] at hin
-  rw [h2, pfst_opair] at hjn
-  subst hin hjn
-  rw [h1, h2, psnd_opair, psnd_opair] at hL ⊢
+  obtain ⟨n, u, h1, -⟩ := hm i (hω hi)
+  obtain ⟨n', u', h2, hn', h3⟩ := hm j (hω hj)
+  have hne := hm1 i j (hω hj) hij
+  have hjk : n' ⊆ succ k := fun z hz => (isOrd_of_mem_omega hk1).trans (h3 z hz) hj
+  rw [h1, h2] at hne hL ⊢
+  rw [pfst_opair] at hL
   rw [← e.mem_iff] at hL ⊢
   simp only [e.map_opair, hyt hi, hyt hj]
-  rw [← e.map_app, ← e.map_app, h1, h2, e.map_opair, e.map_opair, e.map_succ]
-  refine h _ _ _ (e.mem_omega_iff.2 hn) ?_
-  rw [e.map_opair, e.map_opair, e.map_rst, hs', rst_rst (e.subset_iff.2 hjk), e.map_succ] at hL
-  exact hL
+  rw [← e.map_app, ← e.map_app, h1, h2, e.map_opair, e.map_opair]
+  refine h _ _ _ _ (e.mem_omega_iff.2 hn') (fun h4 => hne ?_) ?_
+  · rwa [← e.map_opair, ← e.map_opair, e.eq_iff] at h4
+  · rwa [e.map_opair, e.map_opair, e.map_opair, e.map_opair, e.map_rst, hs',
+      rst_rst (e.subset_iff.2 hjk)] at hL
 
-/-- A branch of the Martin-Solovay tree over `x` gives a descending sequence along each tower that
-concentrates on the tree over `x` and that the enumeration lists infinitely often. -/
+/-- A branch of the Martin-Solovay tree over `x` gives a descending sequence along a subsequence of
+each tower that concentrates on the tree over `x`. The place of the measure of dimension `n` in the
+enumeration is at least `n`, so the places have an increasing subsequence. -/
 theorem exists_desc_of_msT {x u : B} (hx : x ∈ proj (msT m L' R θ) θ)
-    (hu : ∀ n, n ∈ (omega : B) →
-      opair (rst x (succ n)) (opair (app u n) (app u (succ n))) ∈ L')
-    (hm : ∀ n k, n ∈ (omega : B) → k ∈ (omega : B) → ∃ i, i ∈ (omega : B) ∧ k ∈ i ∧
-      app m i = opair n (app u n)) :
-    ∃ β, ∀ n, n ∈ (omega : B) →
-      opair (opair n (opair (app u n) (app u (succ n)))) (opair (app β n) (app β (succ n))) ∈ R := by
+    (hu : ∀ n n', n' ∈ (omega : B) → n ∈ n' →
+      opair (rst x n') (opair (opair n (app u n)) (opair n' (app u n'))) ∈ L')
+    (hd : ∀ j, j ∈ (omega : B) → pfst (app m j) ⊆ j)
+    (hm : ∀ n, n ∈ (omega : B) → ∃ j, j ∈ (omega : B) ∧ app m j = opair n (app u n)) :
+    ∃ a β, ∀ k, k ∈ (omega : B) → app a k ∈ (omega : B) ∧ app a k ∈ app a (succ k) ∧
+      opair (opair (opair (app a k) (app u (app a k))) (opair (app a (succ k)) (app u (app a (succ k)))))
+        (opair (app β k) (app β (succ k))) ∈ R := by
   obtain ⟨hx, α, hα, h⟩ := (mem_proj_iniTree_iff (by prove_def)).1 hx
   -- the places of the measures in the enumeration
-  let N : B → B → B := fun n k => lst fun i => i ∈ (omega : B) ∧ k ∈ i ∧ app m i = opair n (app u n)
-  have hN : ∀ n k, n ∈ (omega : B) → k ∈ (omega : B) → N n k ∈ (omega : B) ∧ k ∈ N n k ∧
-      app m (N n k) = opair n (app u n) := fun n k hn hk => by
-    obtain ⟨i, hi⟩ := hm n k hn hk
-    exact (lst_spec (P := fun i => i ∈ (omega : B) ∧ k ∈ i ∧ app m i = opair n (app u n))
-      (isOrd_of_mem_omega hi.1) hi).2.1
-  obtain ⟨I, -, hI0, hI1⟩ := exists_rec_omega (N ∅ ∅) (T := fun n k => N (succ n) k)
+  let N : B → B := fun n => lst fun j => j ∈ (omega : B) ∧ app m j = opair n (app u n)
+  have hN : ∀ n, n ∈ (omega : B) → N n ∈ (omega : B) ∧ app m (N n) = opair n (app u n) ∧ n ⊆ N n :=
+    fun n hn => by
+      obtain ⟨j, hj⟩ := hm n hn
+      obtain ⟨-, h1, -⟩ := lst_spec (P := fun j => j ∈ (omega : B) ∧ app m j = opair n (app u n))
+        (isOrd_of_mem_omega hj.1) hj
+      have h2 := hd _ h1.1
+      rw [h1.2, pfst_opair] at h2
+      exact ⟨h1.1, h1.2, h2⟩
+  obtain ⟨a, -, ha0, ha1⟩ := exists_rec_omega (∅ : B) (T := fun _ n => succ (N n))
     (by simp only [N]; prove_def)
-  have hI : ∀ n, n ∈ (omega : B) → app I n ∈ (omega : B) ∧ app m (app I n) = opair n (app u n) ∧
-      n ⊆ app I n := fun n hn => by
-    refine omega_induction (P := fun n => app I n ∈ (omega : B) ∧ app m (app I n) =
-      opair n (app u n) ∧ n ⊆ app I n) (by prove_def) ?_ (fun n hn ih => ?_) hn
-    · obtain ⟨h1, -, h2⟩ := hN ∅ ∅ empty_mem_omega empty_mem_omega
-      rw [hI0]; exact ⟨h1, h2, fun z hz => (notMem_empty z hz).elim⟩
-    · obtain ⟨h1, h2, h3⟩ := hN (succ n) (app I n) (succ_mem_omega hn) ih.1
-      rw [hI1 n hn]
-      refine ⟨h1, h3, fun z hz => ?_⟩
-      have hO := isOrd_of_mem_omega h1
-      rcases mem_succ.1 hz with h4 | rfl
-      · exact hO.trans (ih.2.2 z h4) h2
-      · exact (isOrd_of_mem_omega hn).mem_of_subset_of_mem hO ih.2.2 h2
-  refine ⟨lam omega fun n => app α (app I n), fun n hn => ?_⟩
-  have hn1 := succ_mem_omega hn
-  obtain ⟨h1, h2, -⟩ := hI n hn
-  obtain ⟨h3, h4, h5⟩ := hI _ hn1
-  have h6 : app I n ∈ app I (succ n) := by
-    rw [hI1 n hn]; exact (hN (succ n) (app I n) hn1 h1).2.1
-  have h7 := succ_mem_omega h3
-  have h8 := mem_omega_subset h7
-  have h9 : app I (succ n) ∈ succ (app I (succ n)) := mem_succ.2 (.inr rfl)
-  have h10 : app I n ∈ succ (app I (succ n)) := mem_succ.2 (.inl h6)
-  have h11 := h _ h3 (app I n) (app I (succ n)) n h10 h9 h6 (by rw [h2, pfst_opair])
-    (by rw [h4, pfst_opair]) h5
-  rw [h2, h4, psnd_opair, psnd_opair, rst_rst fun z hz => mem_succ.2 (.inl (h5 z hz)),
-    hα.app_rst h8 h10, hα.app_rst h8 h9] at h11
-  rw [app_lam hn, app_lam hn1]
-  exact h11 (hu n hn)
+  have ha : ∀ k, k ∈ (omega : B) → app a k ∈ (omega : B) := fun k hk =>
+    omega_induction (P := fun k => app a k ∈ (omega : B)) (by prove_def)
+      (by rw [ha0]; exact empty_mem_omega)
+        (fun k hk ih => by rw [ha1 k hk]; exact succ_mem_omega (hN _ ih).1) hk
+  have hinc : ∀ k, k ∈ (omega : B) → app a k ∈ app a (succ k) := fun k hk => by
+    rw [ha1 k hk]
+    exact (isOrd_of_mem_omega (ha k hk)).mem_of_subset_of_mem
+      (isOrd_of_mem_omega (succ_mem_omega (hN _ (ha k hk)).1)) (hN _ (ha k hk)).2.2 (mem_succ.2 (.inr rfl))
+  refine ⟨a, lam omega fun k => app α (N (app a k)), fun k hk => ⟨ha k hk, hinc k hk, ?_⟩⟩
+  have hk1 := succ_mem_omega hk
+  obtain ⟨h1, h2, -⟩ := hN _ (ha k hk)
+  obtain ⟨h3, h4, h5⟩ := hN _ (ha _ hk1)
+  have h6 : N (app a k) ∈ N (app a (succ k)) :=
+    h5 _ (by rw [ha1 k hk]; exact mem_succ.2 (.inr rfl))
+  have h8 := mem_omega_subset (succ_mem_omega h3)
+  have h9 : N (app a (succ k)) ∈ succ (N (app a (succ k))) := mem_succ.2 (.inr rfl)
+  have h10 : N (app a k) ∈ succ (N (app a (succ k))) := mem_succ.2 (.inl h6)
+  have h11 := h _ h3 _ _ h10 h9 h6
+  rw [h2, h4, pfst_opair, rst_rst fun z hz => mem_succ.2 (.inl (h5 z hz)), hα.app_rst h8 h10,
+    hα.app_rst h8 h9] at h11
+  rw [app_lam hk, app_lam hk1]
+  exact h11 (hu _ _ (ha _ hk1) (hinc k hk))
 
 end Branches
 

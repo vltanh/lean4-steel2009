@@ -7,10 +7,10 @@ public import SetModel
 
 Let `i : W → V` be an end embedding of a model `W` in `V`.
 
-* `StrongAt κ l i J`: the elementary embedding `J : V → W` has the critical point `κ`, the ordinal `l`
-  is below `J(κ)`, the set `V_l` is contained in `W`, and the restriction of `J` to each set of `V`
-  belongs to `V`. For a generic filter `G` the model `W[G]` need not be a definable class of `V[G]`,
-  so the definition refers to an arbitrary model `W`.
+* `StrongAt κ l i J`: the elementary embedding `J : V → W` has the critical point `κ`, the ordinal
+  `l` is below `J(κ)`, the set `V_l` is contained in `W`, and the restriction of `J` to each set of
+  `V` belongs to `V`. For a generic filter `G` the model `W[G]` need not be a definable class of
+  `V[G]`, so the definition refers to an arbitrary model `W`.
 * `StrongAt.exists_strongEmb`: the restriction of `J` to a set `V_μ` is a strong embedding of sets.
   It follows that `κ` is inaccessible (`StrongAt.isInacc`), that `J` is the identity on `V_κ`
   (`StrongAt.app_eq_self`), and that the elements `t` of `J(V_κ)` generate `κ`-complete ultrafilters
@@ -128,8 +128,8 @@ theorem app_eq_self (h : StrongAt κ l i J) {x : V} (hx : x ∈ Vs κ) : i (J x)
 theorem map_Vs (_ : StrongAt κ l i J) : J (Vs κ) = Vs (J κ) :=
   UT.map_eq (f := fun _ c => Vs (c 0)) (by prove_up) J ![κ]
 
-/-- The elements `t` of `J(V_κ)` generate `κ`-complete ultrafilters on `V_κ`, and the map that assigns
-to `t` its ultrafilter is a set. -/
+/-- The elements `t` of `J(V_κ)` generate `κ`-complete ultrafilters on `V_κ`, and the map that
+assigns to `t` its ultrafilter is a set. -/
 theorem exists_der (h : StrongAt κ l i J) : ∃ d : V, ∀ t, t ∈ i (J (Vs κ)) →
     app d t ∈ cms κ (Vs κ) ∧ ∀ X, X ∈ app d t ↔ X ⊆ Vs κ ∧ t ∈ i (J X) := by
   obtain ⟨μ, N, j, -, h1, h2⟩ := h.exists_strongEmb h.isOrd

@@ -10,12 +10,12 @@ Let `U` be a normal ultrafilter on `κ`. A finite sequence `t` of elements of `�
 first components and the order of its second components.
 
 * `SmTy t t'`: the sequences `t` and `t'` have the same type.
-* `tyD κ U t`: the set of the sets `X ⊆ V_κ` that contain, for some `C ∈ U`, all sequences of the type
-  of `t` with second components in `C`. By Rowbottom's theorem it is a `κ`-complete ultrafilter
+* `tyD κ U t`: the set of the sets `X ⊆ V_κ` that contain, for some `C ∈ U`, all sequences of the
+  type of `t` with second components in `C`. By Rowbottom's theorem it is a `κ`-complete ultrafilter
   (`IsNrm.tyD_mem_cms`).
 * `IsNrm.tyD_leC`: the set of these ultrafilters is countable.
-* `IsNrm.tyD_tower`, `IsNrm.tyD_cc`: along each function `y : ω → ω × κ` they form a countably complete
-  tower.
+* `IsNrm.tyD_tower`, `IsNrm.tyD_cc`: along each function `y : ω → ω × κ` they form a countably
+  complete tower.
 * `shT_sim`: the Shoenfield tree depends only on the types of its sequences.
 -/
 
@@ -258,19 +258,19 @@ theorem tyD_leC (_ : IsNrm κ U) : repl (FinSeq (prod omega κ)) (tyD κ U) ≼�
     · rw [← hq hi hj, h2, hq (h7 ▸ hi) (h7 ▸ hj)]
 
 /-- The ultrafilters of the types form towers. -/
-theorem tyD_tower (h : IsNrm κ U) (hy : IsFunc y omega (prod omega κ)) (hn : n ∈ (omega : V))
-    (hX : X ∈ tyD κ U (rst y n)) :
-    sep (Vs κ) (fun v => rst v n ∈ X) ∈ tyD κ U (rst y (succ n)) := by
-  have hn1 := succ_mem_omega hn
-  have h1 := hy.rst (mem_omega_subset hn)
+theorem tyD_tower {n' : V} (h : IsNrm κ U) (hy : IsFunc y omega (prod omega κ))
+    (hn1 : n' ∈ (omega : V)) (hn : n ∈ n') (hX : X ∈ tyD κ U (rst y n)) :
+    sep (Vs κ) (fun v => rst v n ∈ X) ∈ tyD κ U (rst y n') := by
+  have hnn := (isOrd_of_mem_omega hn1).1 _ hn
+  have h1 := hy.rst (mem_omega_subset (mem_omega_subset hn1 _ hn))
   have h2 := hy.rst (mem_omega_subset hn1)
   obtain ⟨-, C, hC, hCκ, h3⟩ := mem_tyD.1 hX
   rw [h1.dom_eq] at h3
   refine mem_tyD.2 ⟨fun z hz => ((mem_sep).1 hz).1, C, hC, hCκ, fun t' ht' hs => ?_⟩
   rw [h2.dom_eq] at ht'
-  refine (mem_sep).2 ⟨h.fin_mem_Vs hCκ hn1 ht', h3 _ (ht'.rst (subset_succ_self n)) ?_⟩
-  have h4 := hs.rst h2 ht' (subset_succ_self n)
-  rwa [rst_rst (subset_succ_self n)] at h4
+  refine (mem_sep).2 ⟨h.fin_mem_Vs hCκ hn1 ht', h3 _ (ht'.rst hnn) ?_⟩
+  have h4 := hs.rst h2 ht' hnn
+  rwa [rst_rst hnn] at h4
 
 /-- **The towers of the types are countably complete.** -/
 theorem tyD_cc (h : IsNrm κ U) (hy : IsFunc y omega (prod omega κ)) :

@@ -7,8 +7,8 @@ public import DerivedModel.Section3.ClosureClopen
 # Trees for `Σ¹₂` sets from a strong cardinal
 
 * `StrongAt.exists_isNrm`: the critical point of a strong embedding has a normal ultrafilter.
-* `LPred`: a sequence of locally constant properties `P_j` of reals that is defined in the same way in
-  all models. `LPred.sig` is the `Σ¹₂` set `{z : ∃ y ∀ y' ∃ j, P_j(⟨⟨z, y⟩, y'⟩)}`.
+* `LPred`: a sequence of locally constant properties `P_j` of reals that is defined in the same way
+  in all models. `LPred.sig` is the `Σ¹₂` set `{z : ∃ y ∀ y' ∃ j, P_j(⟨⟨z, y⟩, y'⟩)}`.
 * `HasTr.sig`: if there is a strong cardinal, then there are pairs of trees for these sets.
 -/
 
@@ -276,8 +276,8 @@ theorem proj_of_range {A B : Type u} [L.Structure A] [L.Structure B] [IsZFC A] [
     obtain ⟨a, ha, rfl⟩ := E.mem_map.1 hx
     exact (E.mem_proj_iff hT).2 ha
 
-/-- **The base of Corollary 4.7.** If there is a strong cardinal, then for every ordinal `η` there is a
-pair of trees for a `Σ¹₂` set and the extensions by forcing notions of size less than `η`: the
+/-- **The base of Corollary 4.7.** If there is a strong cardinal, then for every ordinal `η` there
+is a pair of trees for a `Σ¹₂` set and the extensions by forcing notions of size less than `η`: the
 Shoenfield tree and the Martin-Solovay tree of the image of the strong cardinal. -/
 theorem HasTr.sig {V : Type u} [L.Structure V] [IsZFC V] {κ : V} (hκ : IsStr κ) (hκO : IsOrd κ)
     (Q : LPred.{u}) : HasTr V Q.sig := fun η hη => by

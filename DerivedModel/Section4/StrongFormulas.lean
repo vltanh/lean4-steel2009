@@ -7,8 +7,8 @@ public import DerivedModel.Section4.StrongBase
 /-!
 # Real formulas and nested real quantifiers
 
-* `atP φ`: the locally constant properties of an atomic real formula `φ`. The set that `φ` defines is
-  the uniform `Σ¹₂` set of these properties or its complement.
+* `atP φ`: the locally constant properties of an atomic real formula `φ`. The set that `φ` defines
+  is the uniform `Σ¹₂` set of these properties or its complement.
 * `exists_prj`: the set of reals that a real formula defines arises from uniform `Σ¹₂` sets by the
   operations of `Prj`, in the same way in all models.
 -/
@@ -25,9 +25,9 @@ section Defs
 
 variable {B : Type u} [L.Structure B] [IsZF B]
 
-/-- The locally constant property with the index `m` that belongs to an atomic formula, at the code `z`
-of the values of the variables: the formulas `x_a = ⟨x_b, x_c⟩` and `x_a = (x_b)_{x_c(0)}` fail at the
-digit `m`, and the other formulas hold. -/
+/-- The locally constant property with the index `m` that belongs to an atomic formula, at the code
+`z` of the values of the variables: the formulas `x_a = ⟨x_b, x_c⟩` and `x_a = (x_b)_{x_c(0)}` fail
+at the digit `m`, and the other formulas hold. -/
 def atC : ∀ {n : ℕ}, RF n → B → B → Prop
   | n, .jn a b c, m, z => ¬ (app (vals n z a) (dbl m) = app (vals n z b) m ∧
       app (vals n z a) (succ (dbl m)) = app (vals n z c) m)

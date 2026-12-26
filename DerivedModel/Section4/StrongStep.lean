@@ -10,12 +10,12 @@ public import DerivedModel.Section4.StrongCol
 * `Prj B n D`: the set `D` arises from the sets in the class `B` by complements, intersections,
   preimages and nested real quantifiers of depth at most `n`.
 * `HasTr.of_prj`: let `κ_0 < … < κ_{n-1}` be strong cardinals of `V`, let there be trees in `V` for
-  the sets in `B`, and let the sets `P(P(κ_i))` of `V` be countable in `V[G]`. Then there are trees in
-  `V[G]` for all sets `D` with `Prj B n D`.
+  the sets in `B`, and let the sets `P(P(κ_i))` of `V` be countable in `V[G]`. Then there are trees
+  in `V[G]` for all sets `D` with `Prj B n D`.
 
-For the quantifier of depth `n + 1` the model `V[G]` is an extension of `V[g]`, for a filter `g` that
-collapses `P(P(κ_{n-1}))`. In `V[g]` there are trees for the sets of depth `n`, and `κ_n` is strong
-there.
+For the quantifier of depth `n + 1` the model `V[G]` is an extension of `V[g]`, for a filter `g`
+that collapses `P(P(κ_{n-1}))`. In `V[g]` there are trees for the sets of depth `n`, and `κ_n` is
+strong there.
 -/
 
 @[expose] public section
