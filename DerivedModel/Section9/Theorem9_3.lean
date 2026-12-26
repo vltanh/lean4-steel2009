@@ -48,14 +48,16 @@ theorem adr_derivedM_iff (hl : IsLimWoodin l) (G : Generic (levyCol l)) : ADR (D
   refine ⟨fun h A hA => (mem_homstarM hl G A).2 ⟨hA, h A hA, h _ fun x hx => (mem_sdiff.1 hx).1⟩,
     fun h A hA => ((mem_homstarM hl G A).1 (h A hA)).2.1⟩
 
-/-- If a set `B` of reals of the derived model is not in `Hom*`, then every set in `Hom*` is Wadge
-reducible to `B` in the derived model, and `L(ℝ*, Hom*) = L(B, ℝ*)`. (`text:homstar-initial`) -/
+/-- If a set `B` of reals of the derived model is not in `Hom*`, then in the derived model every set
+in `Hom*` is Wadge reducible to `B`, that is, a continuous preimage of `B`, and
+`L(ℝ*, Hom*) = L(B, ℝ*)`. (`text:homstar-initial`) -/
 theorem derivedM_eq_inL (hl : IsLimWoodin l) (G : Generic (levyCol l)) {B : DerivedM G}
     (hB : B ⊆ Rl (DerivedM G)) (hB' : (B : G.Ext) ∉ Homstar G) :
-    (∀ A : DerivedM G, (A : G.Ext) ∈ Homstar G → WLe A B) ∧
+    (∀ A : DerivedM G, (A : G.Ext) ∈ Homstar G →
+        ∃ f, IsCts f ∧ A = SetModel.pre (Rl (DerivedM G)) f B) ∧
       ∀ x : DerivedM G, InL (opair B (Rl (DerivedM G))) x :=
   have h := (theorem7_1 hl G).1
-  ⟨fun _ hA => (wLe_of_not_scs (mem_homstarM hl G) h.ad hB hB' hA).1,
+  ⟨fun _ hA => exists_pre_of_not_scs (mem_homstarM hl G) h.ad hB hB' hA,
     inL_of_not_scs (mem_homstarM hl G) h.ad h.dc (inL_homstarM hl G) hB hB'⟩
 
 /-- **Corollary 9.5** (`cor:9.5`). In a derived model `L(ℝ*, Hom*)` every set of reals is in `Hom*`

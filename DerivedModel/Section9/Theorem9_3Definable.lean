@@ -14,9 +14,11 @@ reals of `W`, and suppose that `W = L(ℝ, Γ)`.
 
 * `inL_induction`: a definable class that is closed under uniformly definable functions contains
   `L(X)` if it contains the ordinals and the transitive closure of `{X}`.
+* `exists_wr_initial`: `Γ` is the set `P_η(ℝ)` of the sets of reals of Wadge rank below `η`, for an
+  ordinal `η`. So `Γ` is ordinal definable (`isOD_of_wr_initial`).
 * `exists_scs_isODR`: every set is ordinal definable from a set in `Γ` and a real.
-* `inL_of_not_scs`: if a set `B` of reals is not in `Γ`, then every set in `Γ` is Wadge reducible to
-  `B`, and `W = L(B, ℝ)`.
+* `exists_pre_of_not_scs`, `inL_of_not_scs`: if a set `B` of reals is not in `Γ`, then every set in
+  `Γ` is a continuous preimage of `B`, and `W = L(B, ℝ)`.
 * `scs_iff_sigma21`: every set of reals is in `Γ` if and only if for every `A ∈ Γ` all `Σ²₁(A)` sets
   are in `Γ`.
 -/
@@ -122,11 +124,40 @@ theorem isSuslin_Rl : IsSuslin (Rl W) := by
     refine mem_proj.2 ⟨mem_Rl.1 hx, _, h1, fun n hn => (hT _).2 ⟨n, hn, _, _, ?_, ?_, rfl⟩⟩
     exacts [(mem_Rl.1 hx).rst (isOrd_omega.1 _ hn), h1.rst (isOrd_omega.1 _ hn)]
 
+/-- The set `P_η(ℝ)` of the sets of reals of Wadge rank below an ordinal `η` is ordinal definable. -/
+theorem isOD_of_wr_initial {η : W} (hη : IsOrd η) (hΓ : ∀ A, A ∈ Γ ↔ A ⊆ Rl W ∧ wr A ∈ η) :
+    IsOD (∅ : W) Γ :=
+  IsOD.of_UP (k := 1) (c := ![η]) (Φ := fun M c Γ => ∀ A, A ∈ Γ ↔ A ⊆ Rl M ∧ wr A ∈ c 0) (by prove_up)
+    (fun i => by fin_cases i; exact .ord hη) fun _ =>
+      ⟨fun h => SetModel.ext fun A => (h A).trans (hΓ A).symm, fun h => h ▸ hΓ⟩
+
+variable (hΓ : ∀ A, A ∈ Γ ↔ A ⊆ Rl W ∧ SCS A)
+include hΓ
+
+/-- **`Γ = P_η(ℝ)` for some ordinal `η`**: the Suslin and co-Suslin sets are the sets of reals of
+Wadge rank below `η`, because they are closed under Wadge reducibility. -/
+theorem exists_wr_initial (hw : IsWadgeWo W) : ∃ η : W, IsOrd η ∧ ∀ A, A ∈ Γ ↔ A ⊆ Rl W ∧ wr A ∈ η := by
+  have hη : ∀ ζ : W, ζ ∈ repl Γ wr ↔ ∃ A, A ∈ Γ ∧ ζ = wr A := fun ζ => mem_repl
+  refine ⟨repl Γ wr, ⟨fun ζ hζ ξ hξ => ?_, fun ζ hζ => ?_⟩, fun A => ⟨fun hA =>
+    ⟨((hΓ A).1 hA).1, (hη _).2 ⟨A, hA, rfl⟩⟩, fun ⟨hA, h1⟩ => ?_⟩⟩
+  · obtain ⟨A, hA, rfl⟩ := (hη ζ).1 hζ
+    obtain ⟨hAR, hA'⟩ := (hΓ A).1 hA
+    obtain ⟨B, hB, rfl⟩ := hw.exists_wr_eq hAR hξ
+    exact (hη _).2 ⟨B, (hΓ B).2 ⟨hB, hA'.of_wLe'
+      ((hw.1 B A hB hAR).resolve_right ((hw.wr_mem_iff hB hAR).1 hξ))⟩, rfl⟩
+  · obtain ⟨A, -, rfl⟩ := (hη ζ).1 hζ
+    exact (isOrd_wr A).1
+  · obtain ⟨B, hB, h2⟩ := (hη _).1 h1
+    obtain ⟨hBR, hB'⟩ := (hΓ B).1 hB
+    exact (hΓ A).2 ⟨hA, hB'.of_wLe' ((hw.wr_eq_iff hA hBR).1 h2).1⟩
+
 /-- **Every set is ordinal definable from a Suslin and co-Suslin set and a real**, if `W = L(ℝ, Γ)`
-for the set `Γ` of the Suslin and co-Suslin sets. -/
-theorem exists_scs_isODR (hw : ∀ A B : W, A ⊆ Rl W → B ⊆ Rl W → WLe A B ∨ WLe B A)
-    (hΓ : ∀ A, A ∈ Γ ↔ A ⊆ Rl W ∧ SCS A) (hL : ∀ z : W, InL (opair (Rl W) Γ) z) (z : W) :
+for the set `Γ` of the Suslin and co-Suslin sets. A set in `L(ℝ, Γ)` is definable from `Γ`,
+ordinals, reals and finitely many elements of `Γ`. The set `Γ = P_η(ℝ)` is ordinal definable, and
+finitely many elements of `Γ` are all Wadge reducible to one of them. -/
+theorem exists_scs_isODR (h : AD W) (hdc : DCon (Rl W)) (hL : ∀ z : W, InL (opair (Rl W) Γ) z) (z : W) :
     ∃ A, A ⊆ Rl W ∧ SCS A ∧ IsODR A z := by
+  have hw : ∀ A B : W, A ⊆ Rl W → B ⊆ Rl W → WLe A B ∨ WLe B A := fun _ _ => h.wLe_total
   have h0 : ∃ A : W, A ⊆ Rl W ∧ SCS A := by
     refine ⟨Rl W, Subset.refl _, isSuslin_Rl, ?_⟩
     rw [show Rl W \ Rl W = ∅ from eq_empty_iff.2 fun x hx => (mem_sdiff.1 hx).2 (mem_sdiff.1 hx).1]
@@ -149,9 +180,8 @@ theorem exists_scs_isODR (hw : ∀ A B : W, A ⊆ Rl W → B ⊆ Rl W → WLe A 
   have hRl : IsOD (∅ : W) (Rl W) := IsOD.of_UT (f := fun A (_ : Fin 0 → A) => Rl A) (by prove_up)
     (c := Fin.elim0) fun i => i.elim0
   have hΓo : IsOD (∅ : W) Γ := by
-    refine IsOD.of_UP (k := 0) (c := Fin.elim0) (Φ := fun M _ Γ => ∀ A, A ∈ Γ ↔ A ⊆ Rl M ∧ SCS A) ?_
-      (fun i => i.elim0) fun Γ' => ⟨fun h => SetModel.ext fun A => (h A).trans (hΓ A).symm, fun h => h ▸ hΓ⟩
-    unfold SCS IsSuslin IsTreeOn proj IsBranch; prove_up
+    obtain ⟨η, hη, h1⟩ := exists_wr_initial hΓ (h.isWadgeWo hdc)
+    exact isOD_of_wr_initial hη h1
   refine inL_induction (P := fun z => ∃ A, A ⊆ Rl W ∧ SCS A ∧ IsODR A z) (by prove_def) (fun hf c hc => ?_)
     (fun α hα => hod (.ord hα)) (fun z hz => ?_) (hL z)
   · obtain ⟨A, hA, hA', h1⟩ := hfin c hc
@@ -184,60 +214,42 @@ theorem exists_scs_isODR (hw : ∀ A B : W, A ⊆ Rl W → B ⊆ Rl W → WLe A 
       · exact .inr (.inr (.inr (.inr (.inr (Rl_subset_Vs_omega hy w hw)))))
       · exact .inr (.inr (.inr (.inr (.inr (isTrans_Vs isOrd_omega y hy w hw)))))
 
-variable (hΓ : ∀ A, A ∈ Γ ↔ A ⊆ Rl W ∧ SCS A)
-include hΓ
-
-/-- A set of reals that is not Suslin and co-Suslin is above all Suslin and co-Suslin sets in the
-Wadge order: these sets form an initial segment. -/
-theorem wLe_of_not_scs (h : AD W) (hB : B ⊆ Rl W) (hB' : B ∉ Γ) (hA : A ∈ Γ) : WLe A B ∧ ¬ WLe B A := by
+/-- **Wadge's lemma for a set of reals that is not in `Γ`.** Let `B` be a set of reals that is not
+Suslin and co-Suslin. Every Suslin and co-Suslin set `A` is a continuous preimage of `B`. Otherwise
+`B` is a continuous preimage of the complement of `A`, and so it is Suslin and co-Suslin. -/
+theorem exists_pre_of_not_scs (h : AD W) (hB : B ⊆ Rl W) (hB' : B ∉ Γ) (hA : A ∈ Γ) :
+    ∃ f, IsCts f ∧ A = SetModel.pre (Rl W) f B := by
   obtain ⟨hA, hA'⟩ := (hΓ A).1 hA
-  have h1 : ¬ WLe B A := fun h1 => hB' ((hΓ B).2 ⟨hB, hA'.of_wLe' h1⟩)
-  exact ⟨(h.wLe_total hA hB).resolve_right h1, h1⟩
+  exact (h.wadge hA hB).resolve_right fun ⟨f, hf, h1⟩ => hB' ((hΓ B).2 ⟨hB, h1 ▸ hA'.compl.pre hf⟩)
 
-/-- **The universe is `L(B, ℝ)`** if `B` is a set of reals that is not in `Γ`. The set `Γ` is an
-initial segment of the Wadge order, so it belongs to `L(B, ℝ)`. -/
+/-- **The universe is `L(B, ℝ)`** if `B` is a set of reals that is not in `Γ`. The set `Γ = P_η(ℝ)`
+is an initial segment of the Wadge order below `B`, so it belongs to `L(B, ℝ)`. -/
 theorem inL_of_not_scs (h : AD W) (hdc : DCon (Rl W)) (hL : ∀ z : W, InL (opair (Rl W) Γ) z)
     (hB : B ⊆ Rl W) (hB' : B ∉ Γ) (z : W) : InL (opair B (Rl W)) z := by
   have hw := h.isWadgeWo hdc
-  have hbel := fun {A} => wLe_of_not_scs (A := A) hΓ h hB hB'
+  obtain ⟨η, hηo, hη⟩ := exists_wr_initial hΓ hw
+  -- the sets in `Γ` have rank below the rank of `B`
+  have hbel : ∀ A, A ∈ Γ → wr A ∈ wr B := fun A hA =>
+    (hw.wr_mem_iff ((hη A).1 hA).1 hB).2 fun h1 => hB' ((hΓ B).2 ⟨hB, ((hΓ A).1 hA).2.of_wLe' h1⟩)
   obtain ⟨c, P, γ, h1, hγ, -⟩ := exists_wkOn_inL h hdc hB
   have h2 := h1.map
   rw [hγ] at h2
   let N := classSub (InL (opair B (Rl W)))
   let e : EndEmb N W := InL.emb (opair B (Rl W))
-  -- the ranks of the sets in `Γ`
-  let η : W := sep (wr B) fun ζ => ∃ A, A ∈ Γ ∧ ζ = wr A
-  have hη : ∀ ζ, ζ ∈ η ↔ ∃ A, A ∈ Γ ∧ ζ = wr A := fun ζ => by
-    rw [mem_sep]
-    refine and_iff_right_of_imp ?_
-    rintro ⟨A, hA, rfl⟩
-    exact (hw.wr_mem_iff ((hΓ A).1 hA).1 hB).2 (hbel hA).2
-  have hηo : IsOrd η := by
-    refine ⟨fun ζ hζ ξ hξ => ?_, fun ζ hζ => ?_⟩
-    · obtain ⟨A, hA, rfl⟩ := (hη ζ).1 hζ
-      obtain ⟨A', hA', rfl⟩ := hw.exists_wr_eq ((hΓ A).1 hA).1 hξ
-      refine (hη _).2 ⟨A', (hΓ A').2 ⟨hA', ((hΓ A).1 hA).2.of_wLe' ?_⟩, rfl⟩
-      exact (h.wLe_total hA' ((hΓ A).1 hA).1).resolve_right ((hw.wr_mem_iff hA' ((hΓ A).1 hA).1).1 hξ)
-    · obtain ⟨A, hA, rfl⟩ := (hη ζ).1 hζ
-      exact (isOrd_wr A).1
   obtain ⟨η', hη'⟩ : ∃ η' : N, e η' = η := InL.exists_ord _ hηo
   obtain ⟨Γ', hΓ'⟩ := InL.exists_sep (X := opair B (Rl W)) (P := fun x : N => app c x ∈ η') (by prove_def) P
   have h3 : e Γ' = Γ := by
     refine e.eq_of fun A => ⟨fun hA => ?_, ?_⟩
-    · have hAR := ((hΓ A).1 hA).1
-      have h4 : A ∈ e P := (h2.mem_iff hw hAR).2 ((hw.wr_mem_iff hAR hB).2 (hbel hA).2)
+    · obtain ⟨hAR, h5⟩ := (hη A).1 hA
+      have h4 : A ∈ e P := (h2.mem_iff hw hAR).2 (hbel A hA)
       obtain ⟨A', rfl⟩ := e.exists_eq' _ _ h4
       refine ⟨A', (hΓ' A').2 ⟨e.mem_iff.1 h4, ?_⟩, rfl⟩
-      rw [← e.mem_iff, e.map_app, hη', show app (e c) (e A') = wr (e A') from h2.app_eq hw h4]
-      exact (hη _).2 ⟨_, hA, rfl⟩
+      rwa [← e.mem_iff, e.map_app, hη', show app (e c) (e A') = wr (e A') from h2.app_eq hw h4]
     · rintro ⟨A', hA', rfl⟩
       obtain ⟨h4, h5⟩ := (hΓ' A').1 hA'
       have h4 : e A' ∈ e P := e.mem_iff.2 h4
-      have hAR : e A' ⊆ Rl W := h2.1.2.1 _ h4
       rw [← e.mem_iff, e.map_app, hη', show app (e c) (e A') = wr (e A') from h2.app_eq hw h4] at h5
-      obtain ⟨A, hA, h6⟩ := (hη _).1 h5
-      have h7 := ((hw.wr_eq_iff hAR ((hΓ A).1 hA).1).1 h6).1
-      exact (hΓ _).2 ⟨hAR, ((hΓ A).1 hA).2.of_wLe' h7⟩
+      exact (hη _).2 ⟨h2.1.2.1 _ h4, h5⟩
   refine InL.trans (InL.opair_mem (inL_right _ _) ?_) (hL z)
   rw [← h3]; exact Γ'.property
 
@@ -253,15 +265,16 @@ theorem odIn_of_isOD (hL : ∀ z : W, InL (opair B (Rl W)) z) (h : IsOD q z) : O
 
 /-- **The abstract form of Corollary 9.5.** Every set of reals is Suslin and co-Suslin if and only
 if for every Suslin and co-Suslin set `A` all `Σ²₁(A)` sets are Suslin and co-Suslin. If a set `B`
-is not in `Γ`, then `B` is ordinal definable from a set `A ∈ Γ` and a real. The relation `R` of
-Lemma 9.4 for `A` is Suslin, so it has a uniformization. It is ordinal definable from `B` and a
-real, and then from `A` and a real, in the universe `L(B, ℝ)`. This contradicts Lemma 9.4 (c). -/
+is not in `Γ`, then `B` is ordinal definable from a set `A ∈ Γ` and a real, because `Γ = P_η(ℝ)`
+for an ordinal `η` (`exists_wr_initial`). The relation `R` of Lemma 9.4 for `A` is Suslin, so it has
+a uniformization. It is ordinal definable from `B` and a real, and then from `A` and a real, in the
+universe `L(B, ℝ)`. This contradicts Lemma 9.4 (c). -/
 theorem scs_iff_sigma21 (h : AD W) (hdc : DCon (Rl W)) (hL : ∀ z : W, InL (opair (Rl W) Γ) z) :
     (∀ A : W, A ⊆ Rl W → A ∈ Γ) ↔ ∀ A U : W, A ∈ Γ → IsSigma21 A U → U ∈ Γ := by
   refine ⟨fun h1 A U _ ⟨φ, hφ⟩ => h1 U fun x hx => ((hφ x).1 hx).1, fun h1 B hB => ?_⟩
   by_contra hB'
   have hLB := inL_of_not_scs hΓ h hdc hL hB hB'
-  obtain ⟨A, hA, hA', h2⟩ := exists_scs_isODR (fun _ _ => h.wLe_total) hΓ hL B
+  obtain ⟨A, hA, hA', h2⟩ := exists_scs_isODR hΓ h hdc hL B
   let R : W := sep (Rl W) fun z => NotOD A (evn z) (odd z)
   have hR : R ⊆ Rl W := fun _ hz => ((mem_sep).1 hz).1
   have h3 : SCS R := by
