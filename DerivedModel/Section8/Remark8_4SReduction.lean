@@ -1,6 +1,7 @@
 module
 
 public import DerivedModel.Section8.Remark8_4SLevels
+public import DerivedModel.Section8.Remark8_4SSealModel
 public import DerivedModel.Section8.Remark8_4SSealing
 
 /-!
@@ -9,8 +10,8 @@ public import DerivedModel.Section8.Remark8_4SSealing
 * `rfl8_of_forall_bounded`: the reflection theorem for a model of `V = L(P(ℝ))` in which every function from the reals
   to `Θ` is bounded.
 * `RflCtr.exists_unbounded`: so in a counterexample some function from the reals to `Θ` is unbounded.
-* `HomModel.sealedLt`: if `V` is a counterexample, then `Hom_{<l}` is sealed in the model of a `HomModel` for `V`.
-* `HomModel.rflCtr_inL_homLt`: then `L(Hom_{<l})` of this model is a counterexample.
+* `HomModel.rflCtr_inL_homLt`: if `V` is a counterexample, then `L(Hom_{<l})` of the model of a `HomModel` for `V` is a
+  counterexample.
 * `UP.rflCtr`: one formula says in all models that the model is a counterexample.
 * `HomModel.exists_isHC_homLt`: the set `Hom_{<l}` belongs to `HC` of `V`, so `L(Hom_{<l})` is a class `L(P)` of `V` for
   a hereditarily countable set `P`.
@@ -82,17 +83,6 @@ theorem RflCtr.of_equiv {W : Type u} [L.Structure W] [IsZF W] (e : V ≃[L] W) (
   ((UP.rflCtr.{u} φ).map_iff e.toElementaryEmbedding ![]).2 h
 
 variable [Countable V]
-
-/-- **Sealing in the model of a counterexample.** Let `V` be a counterexample for `φ`, and let `M` be a `HomModel` for `V`
-in which a tree gives the set of the counterexample. Then `Hom_{<l}` is sealed.
-
-If the equality fails for a generic filter `G`, then a condition forces this. By `HomModel.exists_ext` there is a filter
-that contains the condition and whose extension is the model of a `HomModel` for `V`. A second application, to a condition
-of the tower, gives `LeastFor` in the extension by the tower, and `towJ_homLt_eq_of_leastFor` applies. -/
-theorem HomModel.sealedLt (M : HomModel V) (hφ : IsSigma1 φ) (h : RflCtr φ V) {A : V} (hA : A ⊆ Rl V)
-    (h1 : φ.Realize Empty.elim ![A, power (Rl V)]) (h2 : ∀ θ, IsTheta θ → ¬ Rfl8 θ A φ) {Y T : M.N}
-    (hT : M.Star Y T A) : SealedLt M.l := by
-  sorry
 
 /-- **`L(Hom_{<l})` is a counterexample.** Its sets of reals are the elements of `Hom_{<l}`, by
 `SealedLt.mem_homLt_of_inL`. That it satisfies `AD⁺` and that its sets of reals are Suslin are statements about a level
