@@ -3,6 +3,7 @@ module
 public import DerivedModel.Section2.Defs
 public import DerivedModel.Section8.Defs
 public import DerivedModel.Section8.MeasuresOrder
+public import DerivedModel.Section8.MeasuresSuslin
 public import DerivedModel.Section8.PartitionIndexed
 
 /-!
@@ -28,10 +29,17 @@ def IsHomogeneousTree (κ T : W) : Prop := ∃ μ, IsHomogFor omega omega κ T �
 
 /-- **Theorem 8.5** (`thm:8.5`) (Martin). Assume `AD` and dependent choice for the reals. A set of reals is the
 projection of a homogeneous tree on `ω × κ` for some `κ < Θ` if and only if it is Suslin and
-co-Suslin. -/
+co-Suslin.
+
+From left to right (`IsHomogFor.scs`) the complement is the projection of the Martin-Solovay tree, as the
+paper says. The ordinals of its nodes are in the ultrapowers of a partition cardinal between `κ` and `Θ` by
+the measures of the system. -/
 theorem theorem8_5 (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ) (hA : A ⊆ Rl W) :
     (∃ κ T, κ ∈ θ ∧ IsHomogeneousTree κ T ∧ A = proj T κ) ↔ SCS A := by
-  sorry
+  refine ⟨?_, fun hE => ?_⟩
+  · rintro ⟨κ, T, hκ, ⟨μ, hμ⟩, rfl⟩
+    exact hμ.scs h hdc hθ hκ
+  · sorry
 
 /-- **Theorem 8.6** (`thm:8.6`) (Kunen). Assume `AD` and dependent choice for the reals. Every countably
 complete ultrafilter on an ordinal `κ < Θ` is ordinal definable.

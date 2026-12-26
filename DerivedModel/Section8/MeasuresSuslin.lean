@@ -13,8 +13,9 @@ set of reals is Suslin and co-Suslin.
   `μ_{s ↾ i}`, and with `α_{i+1}` below the image of `α_i` in the ultrapower by `μ_{s ↾ (i+1)}`.
 * `FlipHyp.proj_msT`: the projection of this tree is the complement of the set `S_μ` of the system.
 * `isTreeOn_of_isTr`, `projM_omega`: trees on `ω × κ` in the two senses.
-* `AD.scs_homS`: under `AD` and dependent choice for the reals, the set `S_μ` of a homogeneity system `μ`
-  over `ω` with support `κ < Θ` is Suslin and co-Suslin if it is Suslin.
+* `AD.isSuslin_compl_homS`: under `AD` and dependent choice for the reals, the complement of the set `S_μ`
+  of a homogeneity system `μ` over `ω` with support `κ < Θ` is Suslin.
+* `IsHomogFor.scs`: the projection of a homogeneous tree on `ω × κ`, `κ < Θ`, is Suslin and co-Suslin.
 -/
 
 @[expose] public section
@@ -134,5 +135,14 @@ theorem AD.isSuslin_compl_homS (hA : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ
     · exact fun h => (h.2 h.1).elim
     · rintro ⟨-, y, -, h2⟩
       exact (notMem_empty _ (h2 _ empty_mem_omega)).elim
+
+/-- **Theorem 8.5, from left to right.** Under `AD` and dependent choice for the reals, the projection of
+a homogeneous tree on `ω × κ` for `κ < Θ` is Suslin and co-Suslin. -/
+theorem IsHomogFor.scs (hμ : IsHomogFor k omega κ T μ) (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ)
+    (hκ : κ ∈ θ) : SCS (proj T κ) := by
+  refine ⟨⟨T, κ, hθ.isOrd.mem hκ, hμ.tree, rfl⟩, ?_⟩
+  have h1 : proj T κ = homS omega μ := hμ.proj_eq
+  rw [h1]
+  exact AD.isSuslin_compl_homS h hdc hθ hκ hμ.sys
 
 end DerivedModel
