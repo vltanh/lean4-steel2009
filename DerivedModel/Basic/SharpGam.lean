@@ -57,15 +57,15 @@ variable {V : Type u} [L.Structure V] [IsZF V] {C S s B α β i g v w n m r t a 
 /-- **Terms for functions.** For every function `f` with a uniform `Σ₁` graph there is a formula whose number
 `K` gives terms for the values of `f` at `X`, a real and finitely many indiscernibles. -/
 theorem exists_fterm {f : ∀ A : ZModel.{u}, (Fin 3 → A) → A} (hf : S1T f) : ∃ K : ℕ,
-    ∀ (A : ZModel.{u}) {C B α β s i g : A}, IsEnv C B α β s i g → ∀ {n u r : A}, n ∈ (omega : A) →
+    ∀ (A : ZModel.{u}) {c B α β s i g : A}, IsEnv₀ c B α β s i g → ∀ {n u r : A}, n ∈ (omega : A) →
       IncS u (succ n) α → (∀ k, k ∈ succ n → app u k ∈ dom g) → r ∈ s →
-        ev (opair (C ∩ s) s) i g (opair (mk (num K) r) u) =
-          f A ![opair (C ∩ s) s, r, rst (cmp i (cmp g u)) n] := by
+        ev (opair c s) i g (opair (mk (num K) r) u) =
+          f A ![opair c s, r, rst (cmp i (cmp g u)) n] := by
   obtain ⟨K, hK⟩ := exists_term.{u} (G := fun A c => c 3 = f A ![c 0, c 1, c 2]) (.eq (.var 3)
     ((hf.comp (θ := ![fun _ c => c 0, fun _ c => c 1, fun _ c => c 2]) fun j => by
       fin_cases j <;> exact .var _).congr fun A c =>
         congrArg _ (funext fun j => by fin_cases j <;> rfl)))
-  refine ⟨K, fun A C B α β s i g h n u r hn hu hd hr => ?_⟩
+  refine ⟨K, fun A c B α β s i g h n u r hn hu hd hr => ?_⟩
   have hv := h.incS_cmp hu (isOrd_of_mem_omega (succ_mem_omega hn)) hd
   rw [ev_opair hn hu]
   refine hK A h.loc hn hv hr ?_ fun y _ => Iff.rfl
@@ -695,9 +695,9 @@ theorem exists_bound_fins {γ d : V} (hγ : IsLim γ) (hd : d ∈ fins γ) : ∃
   exact ⟨l, hl, fun z hz => by obtain ⟨k, hk, rfl⟩ := (h z).1 hz; exact hb k hk⟩
 
 /-- A function that moves indices gives a new environment. -/
-theorem IsEnv.reindex {h D : V} (hE : IsEnv C B α β s i g) (hD : D ∈ fins α) (hf : IsFn h D)
+theorem IsEnv₀.reindex {c h D : V} (hE : IsEnv₀ c B α β s i g) (hD : D ∈ fins α) (hf : IsFn h D)
     (hg : ∀ y, y ∈ D → app h y ∈ dom g) (hm : ∀ y, y ∈ D → ∀ x, x ∈ D → x ∈ y → app h x ∈ app h y) :
-    IsEnv C B α β s i (cmp g h) ∧ dom (cmp g h) = D ∧ ∀ y, y ∈ D → app (cmp g h) y = app g (app h y) := by
+    IsEnv₀ c B α β s i (cmp g h) ∧ dom (cmp g h) = D ∧ ∀ y, y ∈ D → app (cmp g h) y = app g (app h y) := by
   have hdom : dom (cmp g h) = D := by rw [dom_cmp, hf.dom_eq]
   have happ : ∀ y, y ∈ D → app (cmp g h) y = app g (app h y) := fun y hy => by
     rw [SetModel.cmp, hf.dom_eq, app_lam hy]

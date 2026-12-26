@@ -36,15 +36,12 @@ variable {V : Type u} [L.Structure V] [IsZF V] {c s B α β i g v w n m r t a d 
 
 /-! ### Enumerations of finite sets of ordinals -/
 
-/-- A finite set of ordinals is listed by an increasing sequence. -/
-theorem exists_enum (hα : IsOrd α) (hd : d ∈ fins α) :
-    ∃ m, m ∈ (omega : V) ∧ ∃ w, IncS w m α ∧ ∀ ξ, ξ ∈ d ↔ ∃ k, k ∈ m ∧ app w k = ξ := by
-  have hdα := fins_subset hd
-  have hO : ∀ ξ, ξ ∈ d → IsOrd ξ := fun ξ h => hα.mem (hdα ξ h)
+/-- The order type of a finite set of ordinals is a natural number. -/
+theorem col_self_mem_omega (hα : IsOrd α) (hd : d ∈ fins α) : col d d ∈ (omega : V) := by
+  have hO : ∀ ξ, ξ ∈ d → IsOrd ξ := fun ξ h => hα.mem (fins_subset hd ξ h)
   have hE : IsExt d := isExt_of_isOrd hO
   have hm : IsOrd (col d d) := isOrd_otp hO
   let F : V → V := fun k => sUnion (sep d fun ξ => col d ξ = k)
-  have hF : DT fun c : Fin 1 → V => F (c 0) := by prove_def
   have h1 : ∀ ξ, ξ ∈ d → F (col d ξ) = ξ := fun ξ hξ => SetModel.ext fun z => by
     rw [mem_sUnion]
     constructor
@@ -58,11 +55,30 @@ theorem exists_enum (hα : IsOrd α) (hd : d ∈ fins α) :
     obtain ⟨ξ, hξ, rfl⟩ := h2 k hk; rwa [h1 ξ hξ]) (fun k l hk hl h => by
     obtain ⟨ξ, hξ, rfl⟩ := h2 k hk
     obtain ⟨η, hη, rfl⟩ := h2 l hl
-    rw [h1 ξ hξ, h1 η hη] at h; rw [h]) hF
-  have hmω : col d d ∈ (omega : V) := by
-    rcases hm.mem_or_subset isOrd_omega with h | h
-    · exact h
-    · exact (not_omega_leC_of_mem_fins hd ((leC_of_subset h).trans h3)).elim
+    rw [h1 ξ hξ, h1 η hη] at h; rw [h]) (by prove_def)
+  rcases hm.mem_or_subset isOrd_omega with h | h
+  · exact h
+  · exact (not_omega_leC_of_mem_fins hd ((leC_of_subset h).trans h3)).elim
+
+/-- A finite set of ordinals is listed by an increasing sequence. -/
+theorem exists_enum (hα : IsOrd α) (hd : d ∈ fins α) :
+    ∃ m, m ∈ (omega : V) ∧ ∃ w, IncS w m α ∧ ∀ ξ, ξ ∈ d ↔ ∃ k, k ∈ m ∧ app w k = ξ := by
+  have hdα := fins_subset hd
+  have hO : ∀ ξ, ξ ∈ d → IsOrd ξ := fun ξ h => hα.mem (hdα ξ h)
+  have hE : IsExt d := isExt_of_isOrd hO
+  let F : V → V := fun k => sUnion (sep d fun ξ => col d ξ = k)
+  have hF : DT fun c : Fin 1 → V => F (c 0) := by prove_def
+  have h1 : ∀ ξ, ξ ∈ d → F (col d ξ) = ξ := fun ξ hξ => SetModel.ext fun z => by
+    rw [mem_sUnion]
+    constructor
+    · rintro ⟨η, hη, hz⟩
+      obtain ⟨h2, h3⟩ := (mem_sep).1 hη
+      rwa [← hE.col_inj h2 hξ h3]
+    · exact fun hz => ⟨ξ, (mem_sep).2 ⟨hξ, rfl⟩, hz⟩
+  have h2 : ∀ k, k ∈ col d d → ∃ ξ, ξ ∈ d ∧ k = col d ξ := fun k hk => by
+    obtain ⟨ξ, hξ, -, h⟩ := mem_col.1 hk; exact ⟨ξ, hξ, h⟩
+  have hmω := col_self_mem_omega hα hd
+  have hm : IsOrd (col d d) := isOrd_otp hO
   refine ⟨_, hmω, lam (col d d) F, ⟨(isFn_lam _ hF).isFunc fun k hk => ?_, fun b hb a ha => ?_⟩,
     fun ξ => ⟨fun hξ => ⟨col d ξ, mem_col.2 ⟨ξ, hξ, hξ, rfl⟩, ?_⟩, ?_⟩⟩
   · obtain ⟨ξ, hξ, rfl⟩ := h2 k hk
