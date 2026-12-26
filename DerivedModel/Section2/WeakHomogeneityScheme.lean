@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Section2.MeasureLemmas
+public import DerivedModel.Section2.ClosureMeasures
 
 /-!
 # Weak homogeneity systems from trees of measures
@@ -9,21 +9,19 @@ Definition 2.8 of J. R. Steel, *The derived model theorem*, asks that a weak hom
 injective and that each projection of a measure `μ_s` be some `μ_{s ↾ i}`. This file constructs such
 systems. The data are measures `ρ(s, t)` for `s ∈ Y^{<ω}` and `t ∈ ω^{<ω}`, where the length of `s`
 is the code `cod t` of `t`: a point `x ∈ Y^ω` is accepted if some `y ∈ ω^ω` gives a countably
-complete tower `⟨ρ(x ↾ cod (y ↾ n), y ↾ n) : n < ω⟩`. The codes enumerate `ω^{<ω}` in such a way that
-proper initial segments come first and entries are smaller than the code.
+complete tower `⟨ρ(x ↾ cod (y ↾ n), y ↾ n) : n < ω⟩`. The codes enumerate `ω^{<ω}` in such a way
+that proper initial segments come first and entries are smaller than the code.
 
-The measure of the system at `s` is the image of `ρ(s, t)` under the map that adds to each coordinate
-`u(j)` of a sequence `u` the initial segment of `s` of length `cod (t ↾ (j + 1))`. The last of these
-initial segments is `s`, so the system is injective.
+The measure of the system at `s` is the image of `ρ(s, t)` under the map that adds to each
+coordinate `u(j)` of a sequence `u` the initial segment of `s` of length `cod (t ↾ (j + 1))`. The
+last of these initial segments is `s`, so the system is injective.
 
-* `imgM I J f U`: the image of an ultrafilter `U` on `I` under a function `f : I → J`, with
-  `mem_imgM`, `imgM_ae`, `isUltOn_imgM`, `IsMeas.imgM`, `IsMeas₁.imgM`.
 * `IsWSch κ Y Z ρ D`: the conditions on the measures `ρ(s, t)`, for the pairs `(s, t) ∈ D`.
 * `brT ρ x y`: the tower along `x` and `y`. `IsWSch.isTower_brT`.
 * `IsWSch.isWHomK`: the set of the accepted points is `κ`-weakly homogeneous.
-* `isWHomK_of_towers`: for a function `μ` from `Y^{<ω}` to the `κ`-additive measures, not necessarily
-  injective, the set of the `x` for which some `⟨μ_{x ↾ i_k}⟩` is a countably complete tower with
-  `(x ↾ k, x ↾ i_k) ∈ E` for all `k` is `κ`-weakly homogeneous.
+* `isWHomK_of_towers`: for a function `μ` from `Y^{<ω}` to the `κ`-additive measures, not
+  necessarily injective, the set of the `x` for which some `⟨μ_{x ↾ i_k}⟩` is a countably complete
+  tower with `(x ↾ k, x ↾ i_k) ∈ E` for all `k` is `κ`-weakly homogeneous.
 -/
 
 @[expose] public section
@@ -33,69 +31,6 @@ open FirstOrder FirstOrder.Language SetModel
 namespace DerivedModel
 
 universe u
-
-/-! ### Images of measures -/
-
-section Images
-
-variable {V : Type u} [L.Structure V] {I J U f κ A : V}
-
-section ZF
-
-variable [IsZF V]
-
-/-- The image of the ultrafilter `U` on `I` under the function `f` from `I` to `J`. -/
-noncomputable def imgM (I J f U : V) : V :=
-  sep (power J) fun A => sep I (fun u => app f u ∈ A) ∈ U
-
-@[defn] protected theorem DT.imgM {n : ℕ} {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁)
-    (h₂ : DT f₂) (h₃ : DT f₃) (h₄ : DT f₄) :
-    DT fun c => imgM (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by unfold DerivedModel.imgM; prove_def
-
-theorem mem_imgM : A ∈ imgM I J f U ↔ A ⊆ J ∧ sep I (fun u => app f u ∈ A) ∈ U := by
-  rw [imgM, mem_sep, mem_power]
-
-theorem isUltOn_imgM (hU : IsUltOn I U) (hf : IsFunc f I J) : IsUltOn J (imgM I J f U) :=
-  hU.image hf
-
-/-- A property holds almost everywhere for the image if and only if it holds at `f(u)` for almost
-all `u`. -/
-theorem imgM_ae (hf : IsFunc f I J) {P : V → Prop}
-    (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def) :
-    sep J P ∈ imgM I J f U ↔ sep I (fun u => P (app f u)) ∈ U := by
-  have hP' : DP fun c : Fin 1 → V => P (app f (c 0)) := DP.comp₁ hP (by prove_def)
-  have h1 : sep J P ⊆ J := fun z hz => ((mem_sep hP).1 hz).1
-  rw [mem_imgM, and_iff_right h1]
-  refine ae_congr (fun u hu => ?_) (by prove_def) hP'
-  rw [mem_sep hP]; exact and_iff_right (hf.app_mem hu)
-
-theorem IsMeas₁.imgM (hU : IsMeas₁ I U) (hf : IsFunc f I J) : IsMeas₁ J (imgM I J f U) :=
-  ⟨isUltOn_imgM hU.ult hf, fun F hF h1 => (imgM_ae hf (P := fun u => ∀ A, A ∈ F → u ∈ A)).2 <|
-    hU.ae_ball h1 (P := fun A u => app f u ∈ A) fun A hA => (mem_imgM.1 (hF A hA)).2⟩
-
-end ZF
-
-variable [IsZFC V]
-
-/-- Fewer than `κ` properties that hold almost everywhere hold almost everywhere together. Here `κ`
-is any set. -/
-theorem IsMeas.ae_ball' (h : IsMeas κ I U) (hJ : SizeLt J κ) {P : V → V → Prop}
-    (h1 : ∀ j, j ∈ J → sep I (P j) ∈ U)
-    (hP : DP fun c : Fin 2 → V => P (c 0) (c 1) := by prove_def) :
-    sep I (fun i => ∀ j, j ∈ J → P j i) ∈ U := by
-  have hP' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => P (f c) (g c) :=
-    fun hf hg => DP.comp₂ hP hf hg
-  have hd : DT fun c : Fin 1 → V => sep I (P (c 0)) := by prove_def
-  refine ae_mono h.ult (h.add (repl J fun j => sep I (P j)) (fun A hA => ?_)
-    (.mono (repl_leC J hd) hJ)) fun i hi h2 j hj => ?_
-  · obtain ⟨j, hj, rfl⟩ := (mem_repl hd).1 hA; exact h1 j hj
-  · exact ((mem_sep (hP' (.const j) (.var 0))).1 (h2 _ (mem_repl_of_mem hj hd))).2
-
-theorem IsMeas.imgM (hU : IsMeas κ I U) (hf : IsFunc f I J) : IsMeas κ J (imgM I J f U) :=
-  ⟨isUltOn_imgM hU.ult hf, fun F hF h1 => (imgM_ae hf (P := fun u => ∀ A, A ∈ F → u ∈ A)).2 <|
-    hU.ae_ball' h1 (P := fun A u => app f u ∈ A) fun A hA => (mem_imgM.1 (hF A hA)).2⟩
-
-end Images
 
 /-! ### Trees of measures -/
 
@@ -145,8 +80,8 @@ noncomputable def dumS (Z s : V) : V := snoc ∅ (opair Z s)
 open Classical in
 /-- The measure at `s` of the padded system. -/
 noncomputable def padM (Y Z ρ D s : V) : V :=
-  if IsNd D s then imgM (FinSeq Z) (FinSeq (padZ Y Z))
-    (lam (FinSeq Z) fun u => pad s (ofCod (dom s)) u) (app ρ (opair s (ofCod (dom s))))
+  if IsNd D s then img (FinSeq Z) (FinSeq (padZ Y Z))
+    (fun u => pad s (ofCod (dom s)) u) (app ρ (opair s (ofCod (dom s))))
   else if s = ∅ then prin (FinSeq (padZ Y Z)) ∅
   else prin (FinSeq (padZ Y Z)) (dumS Z s)
 
@@ -238,10 +173,6 @@ theorem pad_mem (hs : s ∈ FinSeq Y) (ht : t ∈ FinSeq (omega : V)) (hu : u �
       rst_mem_FinSeq' hs (rst_mem_FinSeq_of_mem_omega ht
         (succ_mem_omega (mem_omega_of_mem (dom_mem_omega hu) hj)))⟩⟩
 
-theorem isFunc_pad (hs : s ∈ FinSeq Y) (ht : t ∈ FinSeq (omega : V)) :
-    IsFunc (lam (FinSeq Z) fun u => pad s t u) (FinSeq Z) (FinSeq (padZ Y Z)) :=
-  (isFn_lam _).isFunc fun u hu => by rw [app_lam hu]; exact pad_mem hs ht hu
-
 theorem unpad_pad (hu : u ∈ FinSeq Z) : unpad (pad s t u) = u := by
   refine IsFn.ext (x := dom u) ?_ (isFunc_of_mem_FinSeq hu).isFn fun k hk => ?_
   · have h : IsFn (unpad (pad s t u)) (dom (pad s t u)) := isFn_lam _
@@ -300,9 +231,7 @@ end Lemmas
 
 namespace IsWSch
 
-section ZF
-
-variable [IsZF V] {κ Y Z ρ D s t u w x y k n i : V} (h : IsWSch κ Y Z ρ D)
+variable [IsZFC V] {κ Y Z ρ D s t u w x y k n i : V} (h : IsWSch κ Y Z ρ D)
 
 include h
 
@@ -329,28 +258,31 @@ theorem isTower_brT (hx : IsFunc x omega Y) (hy : IsFunc y omega omega)
 omit h in
 /-- The measure of the system at a pair of `D`. -/
 theorem padM_eq (ht : t ∈ FinSeq (omega : V)) (hd : dom s = cod t) (hD : opair s t ∈ D) :
-    padM Y Z ρ D s = imgM (FinSeq Z) (FinSeq (padZ Y Z)) (lam (FinSeq Z) fun u => pad s t u)
+    padM Y Z ρ D s = img (FinSeq Z) (FinSeq (padZ Y Z)) (fun u => pad s t u)
       (app ρ (opair s t)) := by
   have h1 : IsNd D s := by unfold IsNd; rw [hd, ofCod_cod ht]; exact ⟨ht, rfl, hD⟩
   rw [padM, ite_eq_left h1, hd, ofCod_cod ht]
 
-omit h in
+/-- Almost all padded sequences are finite sequences in the support of the system. -/
+theorem ae_pad_mem (hs : s ∈ FinSeq Y) (ht : t ∈ FinSeq (omega : V)) (hd : dom s = cod t)
+    (hD : opair s t ∈ D) :
+    sep (FinSeq Z) (fun u => pad s t u ∈ FinSeq (padZ Y Z)) ∈ app ρ (opair s t) :=
+  ae_of_forall (h.meas s t hs ht hd hD).2.1.ult fun _ hu => pad_mem hs ht hu
+
 /-- A property holds almost everywhere for the padded measure if and only if it holds almost
 everywhere for the padded sequences. -/
 theorem padM_ae (hs : s ∈ FinSeq Y) (ht : t ∈ FinSeq (omega : V)) (hd : dom s = cod t)
     (hD : opair s t ∈ D) {P : V → Prop} (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def) :
     sep (FinSeq (padZ Y Z)) P ∈ padM Y Z ρ D s ↔
       sep (FinSeq Z) (fun u => P (pad s t u)) ∈ app ρ (opair s t) := by
-  have hP' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DP fun c => P (f c) := fun hf =>
-    DP.comp₁ hP hf
-  rw [padM_eq ht hd hD, imgM_ae (isFunc_pad hs ht) hP]
-  exact ae_congr (fun u hu => by rw [app_lam hu]) (hP' (by prove_def)) (hP' (by prove_def))
+  rw [padM_eq ht hd hD]
+  exact ae_img_iff (h.meas s t hs ht hd hD).2.1.ult (h.ae_pad_mem hs ht hd hD) hP
 
 theorem isMeas₁_padM (hs : s ∈ FinSeq Y) : IsMeas₁ (FinSeq (padZ Y Z)) (padM Y Z ρ D s) := by
   by_cases h1 : IsNd D s
   · obtain ⟨t, ht, hd, hD⟩ := isNd_iff.1 h1
     rw [padM_eq ht hd hD]
-    exact (h.meas s t hs ht hd hD).2.1.imgM (isFunc_pad hs ht)
+    exact (h.meas s t hs ht hd hD).2.1.image (h.ae_pad_mem hs ht hd hD)
   · rw [padM, ite_eq_right h1]
     split
     · exact isMeas₁_prin (empty_mem_FinSeq _)
@@ -359,7 +291,7 @@ theorem isMeas₁_padM (hs : s ∈ FinSeq Y) : IsMeas₁ (FinSeq (padZ Y Z)) (pa
 /-- The dimension of the measure at a pair `(s, t)` of `D` is the length of `t`. -/
 theorem isDim_padM (hs : s ∈ FinSeq Y) (ht : t ∈ FinSeq (omega : V)) (hd : dom s = cod t)
     (hD : opair s t ∈ D) : IsDim (padZ Y Z) (padM Y Z ρ D s) (dom t) := by
-  refine ⟨dom_mem_omega ht, (padM_ae hs ht hd hD (P := fun u => dom u = dom t)).2 ?_⟩
+  refine ⟨dom_mem_omega ht, (h.padM_ae hs ht hd hD (P := fun u => dom u = dom t)).2 ?_⟩
   exact ae_of_mem (h.meas s t hs ht hd hD).2.1.ult (h.meas s t hs ht hd hD).2.2.2
     fun u hu => by rw [dom_pad]; exact (mem_pw.1 hu).2
 
@@ -395,7 +327,7 @@ theorem padM_last (hs : s ∈ FinSeq Y) (h0 : s ≠ ∅) :
     have h3 : dom t ≠ ∅ := fun h3 => h0 <| (dom_eq_empty_iff hs).1 <| by
       rw [hd, (dom_eq_empty_iff ht).1 h3, cod_empty]
     obtain ⟨j, hj, h4⟩ := (omega_cases (dom_mem_omega ht)).resolve_left h3
-    refine (padM_ae hs ht hd hD
+    refine (h.padM_ae hs ht hd hD
       (P := fun w => ∃ j, dom w = succ j ∧ psnd (app w j) = s)).2 ?_
     refine ae_of_mem h2.2.1.ult h2.2.2.2 fun u hu => ⟨j, ?_, ?_⟩
     · rw [dom_pad, (mem_pw.1 hu).2, h4]
@@ -447,27 +379,19 @@ theorem projects_padM (hs : s ∈ FinSeq Y) (ht : t ∈ FinSeq (omega : V)) (hd 
   rw [dom_rst ht hkd] at h3 h4
   refine ⟨h3, projects_of (h.isMeas₁_padM hs).ult (h.isMeas₁_padM hs').ult
     (h.isDim_padM hs ht hd hD) h3 hkd fun A hA => ?_⟩
-  refine (padM_ae hs ht hd hD (P := fun w => rst w k ∈ A)).2 ?_
-  have h5 := (padM_ae hs' ht' hd' hD' (P := fun w => w ∈ A)).1
+  refine (h.padM_ae hs ht hd hD (P := fun w => rst w k ∈ A)).2 ?_
+  have h5 := (h.padM_ae hs' ht' hd' hD' (P := fun w => w ∈ A)).1
     ((mem_iff_ae ((h.isMeas₁_padM hs').ult.sub _ hA)).1 hA)
   have h6 := (hp.ae_iff h1.2.1.ult h2.2.1.ult h4).1 h5
   refine ae_mono h1.2.1.ult (ae_and h1.2.1.ult h6 ((mem_iff_ae pw_subset).1 h1.2.2.2))
     fun u _ hu => ?_
   rw [rst_pad ht hu.2 hk]; exact hu.1
 
-end ZF
-
-section ZFC
-
-variable [IsZFC V] {κ Y Z ρ D s t u w x y k n i : V} (h : IsWSch κ Y Z ρ D)
-
-include h
-
 theorem isMeas_padM (hs : s ∈ FinSeq Y) : IsMeas κ (FinSeq (padZ Y Z)) (padM Y Z ρ D s) := by
   by_cases h1 : IsNd D s
   · obtain ⟨t, ht, hd, hD⟩ := isNd_iff.1 h1
     rw [padM_eq ht hd hD]
-    exact (h.meas s t hs ht hd hD).1.imgM (isFunc_pad hs ht)
+    exact (h.meas s t hs ht hd hD).1.image (h.ae_pad_mem hs ht hd hD)
   · rw [padM, ite_eq_right h1]
     split
     · exact isMeas_prin (empty_mem_FinSeq _) κ
@@ -624,7 +548,7 @@ theorem whomS_padS : whomS Y (padZ Y Z) (padS Y Z ρ D) = sep (funcs omega Y) fu
           (hy.rst_mem_FinSeq hn) (dom_rst_branch hx (cod_mem (hy.rst_mem_FinSeq hn)))
           (hyD n hn)).2.1.ult
         rw [app_lam hn, hT' hn, ← (hy2 hn).1]
-        refine (padM_ae (hx.rst_mem_FinSeq (cod_mem (hy.rst_mem_FinSeq hn)))
+        refine (h.padM_ae (hx.rst_mem_FinSeq (cod_mem (hy.rst_mem_FinSeq hn)))
           (hy.rst_mem_FinSeq hn) (dom_rst_branch hx (cod_mem (hy.rst_mem_FinSeq hn)))
           (hyD n hn) (P := fun w => unpad w ∈ app A n)).2 ?_
         exact ae_of_mem h2 h1 fun u hu => by rwa [unpad_pad (h2.sub _ h1 u hu)]
@@ -683,7 +607,7 @@ theorem whomS_padS : whomS Y (padZ Y Z) (padS Y Z ρ D) = sep (funcs omega Y) fu
         have h1 := hA n hn
         rw [hT' hn] at h1
         rw [app_lam hn, app_brT hn]
-        exact (padM_ae (hsF hn) (hy.rst_mem_FinSeq hn) (hsd hn) (hD n hn)
+        exact (h.padM_ae (hsF hn) (hy.rst_mem_FinSeq hn) (hsd hn) (hD n hn)
           (P := fun w => w ∈ app A n)).1
             ((mem_iff_ae ((h.isMeas₁_padM (hsF hn)).ult.sub _ h1)).1 h1)
     refine ⟨lam omega fun j => opair (app f j) (rst x (cod (rst y (succ j)))),
@@ -717,8 +641,6 @@ theorem isWHomK : IsWHomK κ Y (sep (funcs omega Y) fun x =>
       CtblComplete (brT ρ x y)) :=
   ⟨_, _, h.isWHomog_padS, h.whomS_padS.symm⟩
 
-end ZFC
-
 end IsWSch
 
 /-! ### Functions that are not injective -/
@@ -726,8 +648,8 @@ end IsWSch
 section Towers
 
 /-- The pairs `(s, t)` for which the entries of `t` give a tower: `t` consists of the codes of the
-pairs `(i₀, i_{j+1})`, where `μ_{s ↾ i₀}` has dimension `0` and the measures `μ_{s ↾ i_{j+1}}` have the
-dimensions `j + 1` and project to each other. The set `E` gives one more condition for each
+pairs `(i₀, i_{j+1})`, where `μ_{s ↾ i₀}` has dimension `0` and the measures `μ_{s ↾ i_{j+1}}` have
+the dimensions `j + 1` and project to each other. The set `E` gives one more condition for each
 coordinate. -/
 noncomputable def towD [IsZF V] (Y Z μ E : V) : V :=
   sep (prod (FinSeq Y) (FinSeq omega)) fun p => ∀ j, j ∈ dom (psnd p) →
@@ -855,8 +777,8 @@ theorem isWSch_tow (hμ : ∀ s, s ∈ FinSeq Y → IsMeas κ (FinSeq Z) (app μ
         exact h2.2.2.1 j h3
 
 /-- **Functions that are not injective.** For a function `μ` from `Y^{<ω}` to the `κ`-additive
-measures, the set of the `x ∈ Y^ω` such that some `⟨μ_{x ↾ i_k} : k < ω⟩` is a countably complete tower
-with `(x ↾ k, x ↾ i_k) ∈ E` for all `k` is `κ`-weakly homogeneous. -/
+measures, the set of the `x ∈ Y^ω` such that some `⟨μ_{x ↾ i_k} : k < ω⟩` is a countably complete
+tower with `(x ↾ k, x ↾ i_k) ∈ E` for all `k` is `κ`-weakly homogeneous. -/
 theorem isWHomK_of_towers (E : V) (hμ : ∀ s, s ∈ FinSeq Y → IsMeas κ (FinSeq Z) (app μ s) ∧
     IsMeas₁ (FinSeq Z) (app μ s)) :
     IsWHomK κ Y (sep (funcs omega Y) fun x => ∃ i, i ∈ Rl V ∧ IsTower Z omega (subTwr μ x i) ∧
