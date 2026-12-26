@@ -1,7 +1,7 @@
 module
 
+public import DerivedModel.Basic.UniformEvaluation
 public import DerivedModel.Section5.TreeProductionLift
-public import DerivedModel.Section5.TreeProductionNames
 public import SetModel.StationaryTower.WoodinCapturing
 
 /-!
@@ -11,13 +11,13 @@ public import SetModel.StationaryTower.WoodinCapturing
   elementary submodel of the universe with a given parameter, in an elementary extension.
   `exists_countable_elementary` is the version without a stationary set.
 * `Correct.holdsAt_iff`, `correct_of_holdsAt_iff`: let `Y` be a countable elementary submodel of the
-  universe that contains `κ`, `M`, `σ` and `a`. Then `σ''(Y ∩ M)` is generically correct if and only if the
-  truth of `φ(x, a)` in `Y[G]` and in the universe agree, for all generic filters `G` over the collapse
-  of `Y` and all reals `x ∈ Y[G]` with a name in `M`.
-* `Sub.finSeq_mem`, `Sub.colEmb_nat`, `Sub.colEmb_real`: a countable elementary submodel contains the
-  finite sequences of its elements, and its collapse fixes the natural numbers and the reals.
-* `ClubCorrect φ a κ M σ F`: condition (1) of Lemma 5.1 of J. R. Steel, *The derived model theorem*, with
-  the function `F` as a witness. `UP.correct` and `UP.clubCorrect` say that one formula defines
+  universe that contains `κ`, `M`, `σ` and `a`. Then `σ''(Y ∩ M)` is generically correct if and only
+  if the truth of `φ(x, a)` in `Y[G]` and in the universe agree, for all generic filters `G` over
+  the collapse of `Y` and all reals `x ∈ Y[G]` with a name in `M`.
+* `Sub.finSeq_mem`, `Sub.colEmb_nat`, `Sub.colEmb_real`: a countable elementary submodel contains
+  the finite sequences of its elements, and its collapse fixes the natural numbers and the reals.
+* `ClubCorrect φ a κ M σ F`: condition (1) of Lemma 5.1 of J. R. Steel, *The derived model theorem*,
+  with the function `F` as a witness. `UP.correct` and `UP.clubCorrect` say that one formula defines
   generic correctness, and this condition, in all models.
 -/
 
@@ -29,8 +29,9 @@ namespace DerivedModel
 
 universe u
 
-/-- **Countable elementary submodels.** A stationary set `S` of countable sets is captured by a countable
-elementary submodel of the universe, with a given parameter, in an elementary extension. -/
+/-- **Countable elementary submodels.** A stationary set `S` of countable sets is captured by a
+countable elementary submodel of the universe, with a given parameter, in an elementary
+extension. -/
 theorem exists_elementary_of_isStat {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {S : V}
     (hS : IsStat S) (hω : ∀ x, x ∈ S → x ≼ᶜ omega) (a : V) :
     ∃ (W : Type u) (_ : L.Structure W) (_ : Countable W) (_ : IsZFC W) (e : V ↪ₑ[L] W)
@@ -114,19 +115,16 @@ theorem rIn_collapse_iff (hφ : IsSigmaF n φ) {ℙ : ForcingNotion Y} (hP : InH
   · rfl
   · exact (hg.emb_chk b).symm
 
-omit hb hba in
-include h in
+omit h hb hba in
 theorem app_coe (w : Y) : app (σ : U) (w : U) = (app σ w : Y) :=
-  have _ := h
   ((UP.map_iff (P := fun _ c => c 0 = app (c 1) (c 2)) (by prove_up) (Sub.inc Y)
     ![app σ w, σ, w]).2 rfl).symm
 
-omit hb hba in
+omit h hb hba in
 include hy in
 /-- The elements of the image of `Y ∩ M` under `σ`. -/
 theorem mem_hullImage {u : U} : u ∈ repl (y ∩ (M : U)) (app (σ : U)) ↔
     ∃ w : Y, w ∈ M ∧ u = app (σ : U) w := by
-  have _ := h
   rw [mem_repl]
   constructor
   · rintro ⟨z, hz, rfl⟩
@@ -141,7 +139,7 @@ theorem exists_hullCollapse : ∃ c : U,
     IsFunc c (repl (y ∩ (M : U)) (app (σ : U))) (Sub.colEmb y hy M) ∧
       ∀ w : Y, w ∈ M → app c (app (σ : U) w) = Sub.colEmb y hy w := by
   have hU : HullEmb n (κ : U) (M : U) (σ : U) := (HullEmb.map_iff (Sub.inc Y)).2 h
-  have hX := fun {u} => mem_hullImage hy h (u := u)
+  have hX := fun {u} => mem_hullImage hy (M := M) (σ := σ) (u := u)
   have hc : ∀ w : Y, w ∈ M → app (lam (repl (y ∩ (M : U)) (app (σ : U))) fun u =>
       col y (sUnion (sep (y ∩ (M : U)) fun z => app (σ : U) z = u))) (app (σ : U) w) =
         Sub.colEmb y hy w := fun w hw => by
@@ -166,13 +164,13 @@ theorem Correct.holdsAt_iff (hcor : Correct φ (a : U) (κ : U) (repl (y ∩ (M 
     (hg : IsImg (Sub.colEmb y hy) G g) {τ : Y} (hτ : τ ∈ M) (hx : G.val τ ∈ Rl G.Ext) :
     HoldsAt φ (G.val τ) (G.chkEmb a) ↔ HoldsAt φ (hg.emb (G.val τ)) (a : U) := by
   have hU : HullEmb n (κ : U) (M : U) (σ : U) := (HullEmb.map_iff (Sub.inc Y)).2 h
-  have hX := fun {u} => mem_hullImage hy h (u := u)
+  have hX := fun {u} => mem_hullImage hy (M := M) (σ := σ) (u := u)
   have hcoe : ∀ {z}, z ∈ y ∩ (M : U) ↔ ∃ w : Y, w ∈ M ∧ z = w := fun {z} => by
     rw [mem_inter, hy]
     exact ⟨fun ⟨h1, h2⟩ => ⟨⟨z, h1⟩, Sub.coe_mem.1 h2, rfl⟩,
       fun ⟨w, h1, h2⟩ => h2 ▸ ⟨w.property, Sub.coe_mem.2 h1⟩⟩
   have hσκ : app (σ : U) (κ : U) = κ := hU.app_κ
-  have hσb : app (σ : U) (b : U) = a := by rw [app_coe h, hba]
+  have hσb : app (σ : U) (b : U) = a := by rw [app_coe, hba]
   have hσm : ∀ {v w : Y}, v ∈ M → w ∈ M → (app (σ : U) v ∈ app (σ : U) w ↔ v ∈ w) :=
     fun {v w} hv hw => (hU.elem.mem_app_iff (Sub.coe_mem.2 hv) (Sub.coe_mem.2 hw)).trans Sub.coe_mem
   obtain ⟨-, -, -, N, c, hN, hc, hcs, hcm, hcor⟩ := hcor
@@ -241,16 +239,17 @@ theorem Correct.holdsAt_iff (hcor : Correct φ (a : U) (κ : U) (repl (y ∩ (M 
   exact (rIn_collapse_iff hy h hb hba hφ hP hR hg hτ hx).symm.trans h2
 
 /-- The image under `σ` of `Y ∩ M` is generically correct if the truth of `φ(x, a)` in `Y[G]` and in
-the universe agree, for all generic filters over the collapse of `Y` and all reals with a name in `M`. -/
+the universe agree, for all generic filters over the collapse of `Y` and all reals with a name in
+`M`. -/
 theorem correct_of_holdsAt_iff (hyω : y ≼ᶜ omega) (hφ : IsSigmaF n φ)
     (H : ∀ (ℙ : ForcingNotion Y), InHk κ ℙ.P → ℙ.R ∈ M → ∀ (G : Generic ℙ) (g : U)
       (hg : IsImg (Sub.colEmb y hy) G g) (τ : Y), τ ∈ M → G.val τ ∈ Rl G.Ext →
         (HoldsAt φ (G.val τ) (G.chkEmb a) ↔ HoldsAt φ (hg.emb (G.val τ)) (a : U))) :
     Correct φ (a : U) (κ : U) (repl (y ∩ (M : U)) (app (σ : U))) := by
   have hU : HullEmb n (κ : U) (M : U) (σ : U) := (HullEmb.map_iff (Sub.inc Y)).2 h
-  have hX := fun {u} => mem_hullImage hy h (u := u)
+  have hX := fun {u} => mem_hullImage hy (M := M) (σ := σ) (u := u)
   have hσκ : app (σ : U) (κ : U) = κ := hU.app_κ
-  have hσb : app (σ : U) (b : U) = a := by rw [app_coe h, hba]
+  have hσb : app (σ : U) (b : U) = a := by rw [app_coe, hba]
   have hσm : ∀ {v w : Y}, v ∈ M → w ∈ M → (app (σ : U) v ∈ app (σ : U) w ↔ v ∈ w) :=
     fun {v w} hv hw => (hU.elem.mem_app_iff (Sub.coe_mem.2 hv) (Sub.coe_mem.2 hw)).trans Sub.coe_mem
   obtain ⟨c, hcf, hc⟩ := exists_hullCollapse hy h

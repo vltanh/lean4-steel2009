@@ -1,6 +1,7 @@
 module
 
 public import DerivedModel.Section5.TreeProductionHulls
+public import DerivedModel.Section5.TreeProductionNames
 public import DerivedModel.Section5.TreeProductionTrees
 
 /-!
@@ -8,8 +9,8 @@ public import DerivedModel.Section5.TreeProductionTrees
 
 * `not_mem_missK`: a countable elementary submodel `Y` for which `σ''(Y ∩ M)` is generically correct
   does not miss a real.
-* `not_isStat_missK`: if there are club many countable `X ⊆ M` such that `σ''X` is generically correct,
-  then the sets that miss a real for a poset in `H_κ` are not stationary.
+* `not_isStat_missK`: if there are club many countable `X ⊆ M` such that `σ''X` is generically
+  correct, then the sets that miss a real for a poset in `H_κ` are not stationary.
 * `exists_trees_of_clubCorrect`: such a club gives trees for the posets in `H_κ`, for `κ > ω`, whose
   branches search for a hull that misses a real.
 -/
@@ -118,8 +119,8 @@ section Stat
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {n : ℕ} {κ M σ a b F K ρ : V}
   {φ ψ : L.BoundedFormula Empty 2}
 
-/-- **The sets that miss a real are not stationary.** Suppose that `σ''X` is generically correct for all
-countable `X ⊆ M` closed under a function. Then the countable subsets of `V_{ρ+1}` that miss a
+/-- **The sets that miss a real are not stationary.** Suppose that `σ''X` is generically correct for
+all countable `X ⊆ M` closed under a function. Then the countable subsets of `V_{ρ+1}` that miss a
 real for a poset in `K ⊆ H_κ` do not form a stationary set. -/
 theorem not_isStat_missK (h : HullEmb n κ M σ) (hκω : omega ∈ κ) (hφ : IsSigmaF n φ)
     (hψ : ψ = φ ∨ ψ = ∼φ) (hF : ClubCorrect φ a κ M σ F) (hb : b ∈ M) (hba : app σ b = a)
@@ -175,9 +176,9 @@ theorem not_isStat_missK (h : HullEmb n κ M σ) (hκω : omega ∈ κ) (hφ : I
     (hup (P := fun _ c => ∀ P R, opair P R ∈ c 0 → InHk (c 1) P ∧ InHk (c 1) R)
       (by unfold DerivedModel.InHk; prove_up) ![⟨e K, hKY⟩, ⟨e κ, hκY⟩] h9) hyS
 
-/-- **Trees from generically correct hulls**, for `κ > ω`. If `σ''X` is generically correct for all countable
-`X ⊆ M` closed under a function, then the trees that search for a hull that misses a real project to
-`{x : φ(x, a)}` and to its complement in the extensions by posets in `H_κ`. -/
+/-- **Trees from generically correct hulls**, for `κ > ω`. If `σ''X` is generically correct for all
+countable `X ⊆ M` closed under a function, then the trees that search for a hull that misses a real
+project to `{x : φ(x, a)}` and to its complement in the extensions by posets in `H_κ`. -/
 theorem exists_trees_of_clubCorrect (h : HullEmb n κ M σ) (hκω : omega ∈ κ) (hφ : IsSigmaF n φ)
     (hF : ClubCorrect φ a κ M σ F) (hb : b ∈ M) (hba : app σ b = a) :
     ∃ Y Z T U, IsTreeOn T Y ∧ IsTreeOn U Z ∧ ∀ ℙ : ForcingNotion V, InHk κ ℙ.P → InHk κ ℙ.R →
