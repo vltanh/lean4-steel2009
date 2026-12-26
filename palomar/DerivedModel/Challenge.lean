@@ -722,20 +722,6 @@ def IsTr (Y Z T : V) : Prop :=
   (∀ z, z ∈ T → ∃ n, n ∈ (omega : V) ∧ ∃ s t, IsFunc s n Y ∧ IsFunc t n Z ∧ z = opair s t) ∧
     ∀ s t k, opair s t ∈ T → k ∈ (omega : V) → opair (rst s k) (rst t k) ∈ T
 
-/-- The sequence `ψ` of norms is a scale on the set `A` of reals: it is a semiscale, and its norms are
-lower semicontinuous. -/
-structure IsScale (ψ A : V) : Prop extends IsSemiscale ψ A where
-  lsc : ∀ s x, IsFunc s omega A → x ∈ Rl V → ConvR s x →
-    (∀ m, m ∈ (omega : V) → EvConst (app ψ m) s) → ∀ m, m ∈ (omega : V) →
-      ∃ N, N ∈ (omega : V) ∧ ∀ i, i ∈ (omega : V) → N ⊆ i →
-        app (app ψ m) x ⊆ app (app ψ m) (app s i)
-
-/-- The relation `ψ_n(x) ≤ ψ_n(y)` for `x, y ∈ A`, as a set of reals: the code of `(n, x, y)` is any
-real `jn z (jn x y)` with `z(0) = n`. -/
-noncomputable def scaleRel (ψ A : V) : V := sep (Rl V) fun w =>
-  evn (odd w) ∈ A ∧ odd (odd w) ∈ A ∧
-    app (app ψ (app (evn w) ∅)) (evn (odd w)) ⊆ app (app ψ (app (evn w) ∅)) (odd (odd w))
-
 end
 
 section
@@ -777,6 +763,28 @@ end
 section
 
 open FirstOrder FirstOrder.Language SetModel
+variable {V : Type u} [L.Structure V] {n : ℕ}
+variable [IsZF V]
+
+/-- The sequence `ψ` of norms is a scale on the set `A` of reals: it is a semiscale, and its norms
+are lower semicontinuous. -/
+structure IsScale (ψ A : V) : Prop extends IsSemiscale ψ A where
+  lsc : ∀ s x, IsFunc s omega A → x ∈ Rl V → ConvR s x →
+    (∀ m, m ∈ (omega : V) → EvConst (app ψ m) s) → ∀ m, m ∈ (omega : V) →
+      ∃ N, N ∈ (omega : V) ∧ ∀ i, i ∈ (omega : V) → N ⊆ i →
+        app (app ψ m) x ⊆ app (app ψ m) (app s i)
+
+/-- The relation `ψ_n(x) ≤ ψ_n(y)` for `x, y ∈ A`, as a set of reals: the code of `(n, x, y)` is any
+real `jn z (jn x y)` with `z(0) = n`. -/
+noncomputable def scaleRel (ψ A : V) : V := sep (Rl V) fun w =>
+  evn (odd w) ∈ A ∧ odd (odd w) ∈ A ∧
+    app (app ψ (app (evn w) ∅)) (evn (odd w)) ⊆ app (app ψ (app (evn w) ∅)) (odd (odd w))
+
+end
+
+section
+
+open FirstOrder FirstOrder.Language SetModel
 variable {V : Type u} [L.Structure V]
 variable [IsZF V]
 
@@ -799,10 +807,6 @@ structure WitnessesStrong (κ l : V) (M : V → Prop) (J : V → V) : Prop exten
   l_mem : l ∈ J κ
   sub : ∀ x, x ∈ Vs l → M x
 
-/-- The class `M` is closed under sequences of length `ω`. -/
-def OmegaClosed (M : V → Prop) : Prop :=
-  ∀ f, IsFn f omega → (∀ n, n ∈ (omega : V) → M (app f n)) → M f
-
 end
 
 section
@@ -821,10 +825,14 @@ open FirstOrder FirstOrder.Language SetModel
 variable (W : Type u) [L.Structure W] [IsZF W]
 variable {W}
 
-/-- The cardinal `κ < l` is `<l`-strong: it is `η`-strong for all `η < l`, by embeddings in classes that
-are closed under `ω`-sequences. -/
+/-- The cardinal `κ < l` is `<l`-strong: it is `η`-strong for all `η < l`.
+
+As in `WitnessesStrong`, the embedding `j` for `η` satisfies `η < j(κ)`, and it is definable from
+parameters. For all `η < l` together these clauses are no restriction, if `l` is a limit of
+inaccessible cardinals: an iterate of `j` satisfies the first one by Kunen's theorem, and the
+ultrapower by an extender satisfies the second one (`StrongAt.exists_witnessesStrong`). -/
 def IsLtStrong (l κ : W) : Prop := κ ∈ l ∧ IsCard κ ∧ ∀ η, η ∈ l →
-  ∃ (M : W → Prop) (J : W → W), WitnessesStrong κ η M J ∧ OmegaClosed M
+  ∃ (M : W → Prop) (J : W → W), WitnessesStrong κ η M J
 
 end
 
@@ -849,7 +857,8 @@ def IsRStar {W : Type u} [L.Structure W] [IsZFC W] (l : V) (J : Set V) (i : V �
     (e : U → W), IsInterm J i α k e ∧ ∃ y, x = e y
 
 /-- The trees `T` on `X × Y` and `U` on `X × Z` are `κ`-absolute complements: `p[T] = X^ω \ p[U]`
-holds in every generic extension of `V` by a poset of size less than `κ`. -/
+holds in every generic extension of `V` by a poset of size less than `κ`. The definition is meant for
+countable `V`, for which there are generic filters for every poset. -/
 def AbsComplE (κ X Y Z T U : V) : Prop := IsTr X Y T ∧ IsTr X Z U ∧
   ∀ P R, IsPoset P R → SizeLt P κ → ∀ G, IsGen P R G →
     ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W), IsGenExt G W i →

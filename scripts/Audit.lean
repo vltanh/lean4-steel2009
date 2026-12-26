@@ -6,39 +6,357 @@ import all DerivedModel.Basic.CollapseOmega
 import all DerivedModel.Basic.Cut
 import all DerivedModel.Basic.ForcedSets
 import all DerivedModel.Basic.HCStructure
+import all DerivedModel.Basic.Sharp
+import all DerivedModel.Basic.SharpAbsolute
+import all DerivedModel.Basic.SharpClass
+import all DerivedModel.Basic.SharpCountable
+import all DerivedModel.Basic.SharpDefs
+import all DerivedModel.Basic.SharpEnv
+import all DerivedModel.Basic.SharpExistence
+import all DerivedModel.Basic.SharpExistenceClub
+import all DerivedModel.Basic.SharpExistenceLevels
+import all DerivedModel.Basic.SharpExistenceRemarkable
+import all DerivedModel.Basic.SharpExistenceSmall
+import all DerivedModel.Basic.SharpFormula
+import all DerivedModel.Basic.SharpGam
+import all DerivedModel.Basic.SharpHC
+import all DerivedModel.Basic.SharpLocal
+import all DerivedModel.Basic.SharpRemarkable
+import all DerivedModel.Basic.SharpStretch
+import all DerivedModel.Basic.SharpTypes
+import all DerivedModel.Basic.SharpUnique
+import all DerivedModel.Basic.SharpWadge
+import all DerivedModel.Basic.SharpWadgeClosed
+import all DerivedModel.Basic.SharpWadgeClosedCollapse
+import all DerivedModel.Basic.SharpWadgeClosedEmbedding
+import all DerivedModel.Basic.SharpWadgeClosedLos
+import all DerivedModel.Basic.SharpWadgeClosedUltrafilter
+import all DerivedModel.Basic.SharpWitness
+import all DerivedModel.Basic.Shoenfield
 import all DerivedModel.Basic.UniformEvaluation
 import all DerivedModel.MainResults
+import all DerivedModel.MainResultsTransfer
 import all DerivedModel.Section2.AbsComplFormula
 import all DerivedModel.Section2.Closure
+import all DerivedModel.Section2.ClosureMeasures
+import all DerivedModel.Section2.ClosureProducts
+import all DerivedModel.Section2.ClosureSystems
 import all DerivedModel.Section2.Defs
 import all DerivedModel.Section2.MartinSolovay
+import all DerivedModel.Section2.MartinSolovayLinked
+import all DerivedModel.Section2.MartinSolovayRanks
+import all DerivedModel.Section2.MartinSolovaySmall
+import all DerivedModel.Section2.MartinSolovayTrees
+import all DerivedModel.Section2.MartinSolovayWeak
+import all DerivedModel.Section2.MeasureLemmas
 import all DerivedModel.Section2.Measures
 import all DerivedModel.Section2.Proposition2_5
+import all DerivedModel.Section2.Proposition2_5Games
+import all DerivedModel.Section2.Proposition2_5Trees
+import all DerivedModel.Section2.ProvablyDelta
+import all DerivedModel.Section2.Regularity
+import all DerivedModel.Section2.RegularityArith
+import all DerivedModel.Section2.RegularityCategory
+import all DerivedModel.Section2.RegularityCode
+import all DerivedModel.Section2.RegularityDefs
+import all DerivedModel.Section2.RegularityForcing
+import all DerivedModel.Section2.RegularityLebesgue
+import all DerivedModel.Section2.RegularityMeasure
 import all DerivedModel.Section2.Ultrapowers
 import all DerivedModel.Section2.WeakHomogeneity
+import all DerivedModel.Section2.WeakHomogeneityScheme
+import all DerivedModel.Section2.WeakHomogeneityTree
 import all DerivedModel.Section3.Closure
+import all DerivedModel.Section3.ClosureClopen
+import all DerivedModel.Section3.ClosureComb
+import all DerivedModel.Section3.ClosureExists
+import all DerivedModel.Section3.ClosureExt
+import all DerivedModel.Section3.ClosureHom
+import all DerivedModel.Section3.ClosureReal
+import all DerivedModel.Section3.ClosureRemark
+import all DerivedModel.Section3.ClosureTransfer
+import all DerivedModel.Section3.ClosureTrees
+import all DerivedModel.Section3.ClosureWadge
+import all DerivedModel.Section3.ClosureWoodin
 import all DerivedModel.Section3.Defs
+import all DerivedModel.Section3.MartinSteelFamilies
 import all DerivedModel.Section3.Theorem3_1
+import all DerivedModel.Section3.Theorem3_1Family
+import all DerivedModel.Section3.Theorem3_1Push
+import all DerivedModel.Section3.Theorem3_1Systems
 import all DerivedModel.Section4.Statements
 import all DerivedModel.Section4.Strong
+import all DerivedModel.Section4.StrongAbsorb
+import all DerivedModel.Section4.StrongAt
+import all DerivedModel.Section4.StrongBase
 import all DerivedModel.Section4.StrongCardinals
+import all DerivedModel.Section4.StrongClass
+import all DerivedModel.Section4.StrongCol
+import all DerivedModel.Section4.StrongFormulas
+import all DerivedModel.Section4.StrongHull
+import all DerivedModel.Section4.StrongIter
+import all DerivedModel.Section4.StrongLift
+import all DerivedModel.Section4.StrongMS
+import all DerivedModel.Section4.StrongPairs
+import all DerivedModel.Section4.StrongPi2
+import all DerivedModel.Section4.StrongPull
+import all DerivedModel.Section4.StrongRowbottom
+import all DerivedModel.Section4.StrongSig
+import all DerivedModel.Section4.StrongStep
+import all DerivedModel.Section4.StrongTree
+import all DerivedModel.Section4.StrongTypes
+import all DerivedModel.Section4.WoodinCollapse
+import all DerivedModel.Section4.WoodinCountable
+import all DerivedModel.Section4.WoodinGeneric
+import all DerivedModel.Section4.WoodinMeasures
+import all DerivedModel.Section4.WoodinReduction
+import all DerivedModel.Section4.WoodinReflecting
+import all DerivedModel.Section4.WoodinSubmodel
+import all DerivedModel.Section4.WoodinSums
+import all DerivedModel.Section4.WoodinTowers
 import all DerivedModel.Section5.Corollary5_6
 import all DerivedModel.Section5.Defs
 import all DerivedModel.Section5.Homogeneity
+import all DerivedModel.Section5.HomogeneityCollapse
+import all DerivedModel.Section5.HomogeneityOrdinals
+import all DerivedModel.Section5.HomogeneitySmall
+import all DerivedModel.Section5.HomogeneitySupport
+import all DerivedModel.Section5.HomogeneityTower
+import all DerivedModel.Section5.HomogeneityTrees
+import all DerivedModel.Section5.LeftmostScale
+import all DerivedModel.Section5.NormalUltrafilters
 import all DerivedModel.Section5.Theorem5_3
+import all DerivedModel.Section5.Theorem5_3FixedPoint
 import all DerivedModel.Section5.TreeProduction
+import all DerivedModel.Section5.TreeProductionAtomic
+import all DerivedModel.Section5.TreeProductionBackward
+import all DerivedModel.Section5.TreeProductionClub
+import all DerivedModel.Section5.TreeProductionCodes
+import all DerivedModel.Section5.TreeProductionForcing
+import all DerivedModel.Section5.TreeProductionForward
+import all DerivedModel.Section5.TreeProductionHulls
+import all DerivedModel.Section5.TreeProductionLevy
+import all DerivedModel.Section5.TreeProductionLift
+import all DerivedModel.Section5.TreeProductionMissed
+import all DerivedModel.Section5.TreeProductionNames
+import all DerivedModel.Section5.TreeProductionNormal
+import all DerivedModel.Section5.TreeProductionReflect
+import all DerivedModel.Section5.TreeProductionSearch
+import all DerivedModel.Section5.TreeProductionSetForcing
+import all DerivedModel.Section5.TreeProductionSigma12
+import all DerivedModel.Section5.TreeProductionStages
+import all DerivedModel.Section5.TreeProductionTower
+import all DerivedModel.Section5.TreeProductionTrees
+import all DerivedModel.Section5.TreeProductionUltrapower
+import all DerivedModel.Section5.TreeProductionUnion
+import all DerivedModel.Section6.AbsolutenessFails
+import all DerivedModel.Section6.Absorption
+import all DerivedModel.Section6.BaireOrder
+import all DerivedModel.Section6.Continuation
+import all DerivedModel.Section6.Correctness
+import all DerivedModel.Section6.DefinableReals
+import all DerivedModel.Section6.Defs
+import all DerivedModel.Section6.FlipOrder
+import all DerivedModel.Section6.HCTransfer
+import all DerivedModel.Section6.HomWadge
+import all DerivedModel.Section6.Homogeneous
+import all DerivedModel.Section6.HullAgreement
+import all DerivedModel.Section6.HullSpan
+import all DerivedModel.Section6.Indiscernibles
+import all DerivedModel.Section6.InnerOrder
+import all DerivedModel.Section6.NormalMeasures
+import all DerivedModel.Section6.OrderAbsoluteness
+import all DerivedModel.Section6.RealCorrectness
+import all DerivedModel.Section6.RealOrder
+import all DerivedModel.Section6.RstarForcing
+import all DerivedModel.Section6.Sharp
+import all DerivedModel.Section6.SharpDefs
+import all DerivedModel.Section6.SharpForcing
+import all DerivedModel.Section6.SharpHom
+import all DerivedModel.Section6.SharpLevels
+import all DerivedModel.Section6.SharpNormal
+import all DerivedModel.Section6.SharpTruth
 import all DerivedModel.Section6.Statements
+import all DerivedModel.Section6.Stretch
+import all DerivedModel.Section6.TowerHom
+import all DerivedModel.Section6.TowerHullPoints
+import all DerivedModel.Section6.UniversalFormula
+import all DerivedModel.Section7.ADPlusGames
+import all DerivedModel.Section7.ADPlusHomLt
+import all DerivedModel.Section7.ADPlusMeasure
+import all DerivedModel.Section7.ADPlusPeriodicity
+import all DerivedModel.Section7.ADPlusSuslin
+import all DerivedModel.Section7.ADPlusTransfer
+import all DerivedModel.Section7.Capturing
 import all DerivedModel.Section7.Defs
+import all DerivedModel.Section7.Footnote7
 import all DerivedModel.Section7.GenericUltrapower
 import all DerivedModel.Section7.Homstar
+import all DerivedModel.Section7.HomstarScales
+import all DerivedModel.Section7.Lemma7_4
+import all DerivedModel.Section7.Lemma7_4Case1
+import all DerivedModel.Section7.Lemma7_4Case2
+import all DerivedModel.Section7.Lemma7_4Claim
+import all DerivedModel.Section7.Lemma7_4Claim3
+import all DerivedModel.Section7.Lemma7_4Claim4
+import all DerivedModel.Section7.Lemma7_4Collapse
+import all DerivedModel.Section7.Lemma7_4Compare
+import all DerivedModel.Section7.Lemma7_4Initial
+import all DerivedModel.Section7.Lemma7_4Models
+import all DerivedModel.Section7.Lemma7_4Production
+import all DerivedModel.Section7.Lemma7_4Rank
+import all DerivedModel.Section7.Lemma7_4Sharp
+import all DerivedModel.Section7.Lemma7_4Span
+import all DerivedModel.Section7.Lemma7_4Star
+import all DerivedModel.Section7.Lemma7_4Wadge
+import all DerivedModel.Section7.Lemma7_4Witness
 import all DerivedModel.Section7.Lemma7_6
+import all DerivedModel.Section7.Lemma7_6Clauses
+import all DerivedModel.Section7.Lemma7_6Defs
+import all DerivedModel.Section7.Lemma7_6Homstar
+import all DerivedModel.Section7.Lemma7_6Hull
+import all DerivedModel.Section7.Lemma7_6Matching
+import all DerivedModel.Section7.Lemma7_6Solution
+import all DerivedModel.Section7.Lemma7_6Stages
+import all DerivedModel.Section7.Lemma7_6System
+import all DerivedModel.Section7.Lemma7_6Systems
+import all DerivedModel.Section7.Lemma7_6Transfer
+import all DerivedModel.Section7.Lemma7_6Ultrafilter
+import all DerivedModel.Section7.Lemma7_6Values
 import all DerivedModel.Section7.Reflection
+import all DerivedModel.Section7.ReflectionCodes
+import all DerivedModel.Section7.ReflectionDecided
+import all DerivedModel.Section7.ReflectionDefinability
+import all DerivedModel.Section7.ReflectionElementary
+import all DerivedModel.Section7.ReflectionHomogeneity
+import all DerivedModel.Section7.ReflectionParameters
+import all DerivedModel.Section7.ReflectionStages
+import all DerivedModel.Section7.ReflectionSwaps
 import all DerivedModel.Section7.Rstar
+import all DerivedModel.Section7.SymmetricExtensions
+import all DerivedModel.Section7.SymmetricHull
+import all DerivedModel.Section7.SymmetricMatching
 import all DerivedModel.Section7.Theorem7_1
+import all DerivedModel.Section7.Theorem7_1ADPlus
+import all DerivedModel.Section7.Theorem7_1Borel
+import all DerivedModel.Section7.Theorem7_1Codes
+import all DerivedModel.Section7.Theorem7_1Converse
+import all DerivedModel.Section7.Theorem7_1Determinacy
+import all DerivedModel.Section7.Theorem7_1Homstar
+import all DerivedModel.Section7.Theorem7_1OrdDet
+import all DerivedModel.Section7.Theorem7_2
+import all DerivedModel.Section7.Theorem7_2Choice
+import all DerivedModel.Section7.Theorem7_2Homstar
+import all DerivedModel.Section7.Theorem7_2Inner
+import all DerivedModel.Section7.Theorem7_2Model
+import all DerivedModel.Section7.Theorem7_2Norms
+import all DerivedModel.Section7.Theorem7_2Omega1
+import all DerivedModel.Section7.Theorem7_2Singular
+import all DerivedModel.Section7.Theorem7_2Suslin
+import all DerivedModel.Section7.Theorem7_2SuslinTop
+import all DerivedModel.Section7.Theorem7_2Tower
 import all DerivedModel.Section8.Defs
+import all DerivedModel.Section8.Lemma8_2
+import all DerivedModel.Section8.Lemma8_2Basis
+import all DerivedModel.Section8.Lemma8_2Counterexample
+import all DerivedModel.Section8.Lemma8_2CounterexampleDerived
+import all DerivedModel.Section8.Lemma8_2Formulas
+import all DerivedModel.Section8.Lemma8_2Model
+import all DerivedModel.Section8.Lemma8_2RealParameters
+import all DerivedModel.Section8.Lemma8_2Tree
+import all DerivedModel.Section8.Lemma8_2Union
+import all DerivedModel.Section8.Lemma8_3
+import all DerivedModel.Section8.Lemma8_3ADPlus
+import all DerivedModel.Section8.Lemma8_3Coding
+import all DerivedModel.Section8.Lemma8_3Formulas
+import all DerivedModel.Section8.Lemma8_3Levels
+import all DerivedModel.Section8.Lemma8_3OmegaLevel
+import all DerivedModel.Section8.Lemma8_3Scale
+import all DerivedModel.Section8.Lemma8_3ScaleTree
+import all DerivedModel.Section8.Lemma8_3Trees
+import all DerivedModel.Section8.Lemma8_3Wadge
 import all DerivedModel.Section8.Lemma8_8
-import all DerivedModel.Section8.Statements
-import all DerivedModel.Section9.Statements
+import all DerivedModel.Section8.Lemma8_8Defs
+import all DerivedModel.Section8.Lemma8_8Local
+import all DerivedModel.Section8.Lemma8_8Stages
+import all DerivedModel.Section8.Lemma8_8Systems
+import all DerivedModel.Section8.Measures
+import all DerivedModel.Section8.MeasuresLengths
+import all DerivedModel.Section8.MeasuresOrder
+import all DerivedModel.Section8.MeasuresSuslin
+import all DerivedModel.Section8.PartitionFlip
+import all DerivedModel.Section8.PartitionIndexed
+import all DerivedModel.Section8.Remark8_4
+import all DerivedModel.Section8.Remark8_4Definable
+import all DerivedModel.Section8.Remark8_4Hull
+import all DerivedModel.Section8.Remark8_4Inner
+import all DerivedModel.Section8.Remark8_4Level
+import all DerivedModel.Section8.Remark8_4Regular
+import all DerivedModel.Section8.Remark8_4SBound
+import all DerivedModel.Section8.Remark8_4SCompl
+import all DerivedModel.Section8.Remark8_4SDefs
+import all DerivedModel.Section8.Remark8_4SDegrees
+import all DerivedModel.Section8.Remark8_4SDegreesGame
+import all DerivedModel.Section8.Remark8_4SDerived
+import all DerivedModel.Section8.Remark8_4SEntries
+import all DerivedModel.Section8.Remark8_4SExtension
+import all DerivedModel.Section8.Remark8_4SFormula
+import all DerivedModel.Section8.Remark8_4SLarge
+import all DerivedModel.Section8.Remark8_4SLevelStar
+import all DerivedModel.Section8.Remark8_4SLevels
+import all DerivedModel.Section8.Remark8_4SLimit
+import all DerivedModel.Section8.Remark8_4SLimitCollapse
+import all DerivedModel.Section8.Remark8_4SLimitDefs
+import all DerivedModel.Section8.Remark8_4SLimitImage
+import all DerivedModel.Section8.Remark8_4SLimitSymmetric
+import all DerivedModel.Section8.Remark8_4SLimitTower
+import all DerivedModel.Section8.Remark8_4SMinimal
+import all DerivedModel.Section8.Remark8_4SModel
+import all DerivedModel.Section8.Remark8_4SPreserve
+import all DerivedModel.Section8.Remark8_4SPrikry
+import all DerivedModel.Section8.Remark8_4SReduction
+import all DerivedModel.Section8.Remark8_4SSeal
+import all DerivedModel.Section8.Remark8_4SSealModel
+import all DerivedModel.Section8.Remark8_4SSealed
+import all DerivedModel.Section8.Remark8_4SSealing
+import all DerivedModel.Section8.Remark8_4SSmall
+import all DerivedModel.Section8.Remark8_4STail
+import all DerivedModel.Section8.Remark8_4STransfer
+import all DerivedModel.Section8.Remark8_4STrees
+import all DerivedModel.Section8.Remark8_4STreesBound
+import all DerivedModel.Section8.Remark8_4SUltrapower
+import all DerivedModel.Section8.Remark8_4Singular
+import all DerivedModel.Section8.Theorem8_1
+import all DerivedModel.Section8.Theorem8_1Hull
+import all DerivedModel.Section8.Theorem8_1Level
+import all DerivedModel.Section8.Theorem8_1Reflection
+import all DerivedModel.Section8.Theorem8_1Setting
+import all DerivedModel.Section8.Theorem8_1Stage
+import all DerivedModel.Section8.Theorem8_1Types
+import all DerivedModel.Section8.Theorem8_5Codes
+import all DerivedModel.Section8.Theorem8_5Compatibility
+import all DerivedModel.Section8.Theorem8_5Game
+import all DerivedModel.Section8.Theorem8_5Norms
+import all DerivedModel.Section8.Theorem8_5Towers
+import all DerivedModel.Section8.Theorem8_5Tree
+import all DerivedModel.Section8.Theorem8_5Ultrafilter
+import all DerivedModel.Section8.Theorem8_5Witness
+import all DerivedModel.Section9.Defs
+import all DerivedModel.Section9.Lemma9_4
+import all DerivedModel.Section9.Theorem9_1
+import all DerivedModel.Section9.Theorem9_1Conditions
+import all DerivedModel.Section9.Theorem9_1Game
+import all DerivedModel.Section9.Theorem9_1Measure
+import all DerivedModel.Section9.Theorem9_1Rank
+import all DerivedModel.Section9.Theorem9_2Game
+import all DerivedModel.Section9.Theorem9_2Ultrapower
+import all DerivedModel.Section9.Theorem9_3
+import all DerivedModel.Section9.Theorem9_3Collapse
+import all DerivedModel.Section9.Theorem9_3Definable
+import all DerivedModel.Section9.Theorem9_3Extender
+import all DerivedModel.Section9.Theorem9_3Stages
+import all DerivedModel.Section9.Theorem9_3Trees
+import all DerivedModel.Section9.Theorem9_3Uniform
 import all DerivedModel.Solution
 import all SetModel.Determinacy.AdmissibleNorm
 import all SetModel.Determinacy.AxiomOfDeterminacy
@@ -384,6 +702,7 @@ meta def paperResults : List (String × Name) :=
    ("Proposition 2.5", ``DerivedModel.proposition2_5),
    ("2.5 countable", ``DerivedModel.proposition2_5_countable),
    ("Remark 2.6", ``DerivedModel.remark2_6),
+   ("Remark 2.6-absolute", ``DerivedModel.remark2_6_homogeneous),
    ("Theorem 2.7", ``DerivedModel.theorem2_7),
    ("Footnote 2", ``DerivedModel.footnote2),
    ("Footnote 2-increasing", ``DerivedModel.footnote2_increasing),
@@ -395,6 +714,8 @@ meta def paperResults : List (String × Name) :=
    ("via implies tree", ``DerivedModel.IsWHVia.isWHTree),
    ("Proposition 2.13", ``DerivedModel.isWHTree_omega_iff),
    ("tree projection", ``DerivedModel.IsWHTree.isWHomK),
+   ("provably delta12", ``DerivedModel.provablyDelta12_isUBk),
+   ("regularity", ``DerivedModel.regularity_of_isUBk),
    ("disjointness", ``DerivedModel.projM_disjoint_ext),
    ("ms projection", ``DerivedModel.projM_ms),
    ("ground functions", ``DerivedModel.exists_ground_fn),
@@ -404,20 +725,27 @@ meta def paperResults : List (String × Name) :=
    ("homogeneous complement", ``DerivedModel.IsHomogFor.absCompl),
    ("Lemma 2.19", ``DerivedModel.lemma2_19),
    ("Theorem 2.20", ``DerivedModel.theorem2_20),
+   ("tree complement", ``DerivedModel.IsWHTree.isAbsCompl),
    ("via star", ``DerivedModel.IsWHVia.star),
    ("Corollary 2.21", ``DerivedModel.corollary2_21),
    ("homogeneous weakly", ``DerivedModel.IsHomK.isWHomK),
    ("Theorem 3.1", ``DerivedModel.theorem3_1),
    ("Remark 3.2", ``DerivedModel.remark3_2),
+   ("Remark 3.2-continuous", ``DerivedModel.remark3_2_continuous),
    ("Corollary 3.3", ``DerivedModel.corollary3_3),
    ("Corollary 3.4", ``DerivedModel.corollary3_4),
    ("pd", ``DerivedModel.pd_of_isLimWoodin),
    ("pd extensions", ``DerivedModel.pd_ext),
+   ("woodin limits", ``DerivedModel.IsLimWoodin.chkEmb),
+   ("singletons", ``DerivedModel.singleton_mem_HomLt),
+   ("sequences", ``DerivedModel.exists_code_HomLt),
    ("Lemma 3.5", ``DerivedModel.lemma3_5),
+   ("3.6 trees", ``DerivedModel.theorem3_6_trees),
    ("Theorem 3.6", ``DerivedModel.theorem3_6),
    ("3.6 parameters", ``DerivedModel.theorem3_6_params),
    ("Theorem 3.7", ``DerivedModel.theorem3_7),
    ("Theorem 4.1", ``DerivedModel.theorem4_1),
+   ("Remark 4.2", ``DerivedModel.remark4_2),
    ("Remark 4.3", ``DerivedModel.remark4_3),
    ("hom eq ub", ``DerivedModel.homLt_eq_uBk),
    ("Theorem 4.4", ``DerivedModel.theorem4_4),
@@ -426,50 +754,89 @@ meta def paperResults : List (String × Name) :=
    ("Corollary 4.7a", ``DerivedModel.corollary4_7a),
    ("Corollary 4.7b", ``DerivedModel.corollary4_7b),
    ("Corollary 4.7c", ``DerivedModel.corollary4_7c),
+   ("Corollary 4.7c-wf", ``DerivedModel.corollary4_7c_wf),
    ("Corollary 4.8", ``DerivedModel.corollary4_8),
    ("Lemma 5.1", ``DerivedModel.lemma5_1),
    ("Theorem 5.2", ``DerivedModel.theorem5_2),
-   ("5.2 baire", ``DerivedModel.ProducesTrees.isUBk),
+   ("5.2 baire", ``DerivedModel.isUBk_of_genericAbs_of_towerCorrect),
+   ("leftmost scale", ``DerivedModel.isScale_leftmost),
    ("Theorem 5.3", ``DerivedModel.theorem5_3),
    ("star measure", ``DerivedModel.isMeas_ustar),
    ("Proposition 5.4", ``DerivedModel.proposition5_4),
+   ("normal ultrafilters", ``DerivedModel.normal_ultrafilters),
    ("Lemma 5.5-1", ``DerivedModel.lemma5_5_1),
    ("Lemma 5.5-claim", ``DerivedModel.lemma5_5_claim),
    ("Lemma 5.5-2", ``DerivedModel.lemma5_5_2),
    ("Lemma 5.5-2-ground", ``DerivedModel.lemma5_5_2_ground),
    ("Lemma 5.5-3", ``DerivedModel.lemma5_5_3),
+   ("Lemma 5.5-3-diagram", ``DerivedModel.lemma5_5_3_diagram),
    ("Corollary 5.6-1", ``DerivedModel.corollary5_6_1),
+   ("Corollary 5.6-weak", ``DerivedModel.corollary5_6_1_weak),
    ("Corollary 5.6-2", ``DerivedModel.corollary5_6_2),
    ("Theorem 6.1", ``DerivedModel.theorem6_1),
    ("Remark 6.2", ``DerivedModel.remark6_2),
+   ("Remark 6.2-homogeneous", ``DerivedModel.remark6_2_homogeneous),
    ("Remark 6.3", ``DerivedModel.remark6_3),
    ("Remark 6.4", ``DerivedModel.remark6_4),
+   ("Remark 6.4-necessary", ``DerivedModel.remark6_4_necessary),
+   ("no ad wellorder", ``DerivedModel.exists_wellorder_of_realsSigHom),
+   ("no ad", ``DerivedModel.not_ad_of_realsSigHom),
+   ("Remark 6.6-sharp", ``DerivedModel.remark6_6_sharp),
+   ("Remark 6.6-implication", ``DerivedModel.remark6_6_implication),
+   ("Remark 6.6-fails", ``DerivedModel.remark6_6_fails),
    ("Remark 6.6", ``DerivedModel.remark6_6),
+   ("Remark 6.6-reduction", ``DerivedModel.remark6_6_reduction),
+   ("Remark 6.6-truth", ``DerivedModel.remark6_6_truth),
    ("hom star sets", ``DerivedModel.mem_Homstar_iff_exists_isStar),
    ("theory independent", ``DerivedModel.derivedM_theory_independent),
-   ("Footnote 7", ``DerivedModel.adPlus_of_suslin),
+   ("homstar compl", ``DerivedModel.compl_mem_Homstar),
+   ("adplus suslin", ``DerivedModel.adPlus_of_suslin),
+   ("Footnote 7", ``DerivedModel.footnote7),
+   ("Footnote 10", ``SetModel.AD.exists_local_code),
+   ("Footnote 11-ordinal-determinacy", ``SetModel.AD.not_ctrOD),
+   ("Footnote 11", ``SetModel.AD.not_ctrBo),
    ("Lemma 7.3", ``DerivedModel.lemma7_3),
    ("Theorem 7.1", ``DerivedModel.theorem7_1),
    ("Theorem 7.2", ``DerivedModel.theorem7_2),
+   ("7.2 extension", ``DerivedModel.theorem7_2_extension),
+   ("7.2 lambda", ``DerivedModel.theorem7_2_lambda),
    ("Lemma 7.5", ``DerivedModel.lemma7_5),
    ("Lemma 7.7", ``DerivedModel.sublemma7_7),
    ("Lemma 7.6", ``DerivedModel.lemma7_6),
+   ("7.4 adplus", ``DerivedModel.adPlus_LCD),
    ("Lemma 7.4", ``DerivedModel.lemma7_4),
+   ("sharp", ``DerivedModel.IsSharp.exists_class),
    ("Corollary 7.8", ``DerivedModel.corollary7_8),
    ("Theorem 8.1", ``DerivedModel.theorem8_1),
    ("Lemma 8.2", ``DerivedModel.lemma8_2),
+   ("Lemma 8.2-relative", ``DerivedModel.lemma8_2_relative),
+   ("Lemma 8.2-coded", ``DerivedModel.lemma8_2_coded),
+   ("8.2 counterexample", ``DerivedModel.not_scaleProperty_countable),
+   ("8.2 counterexample derived", ``DerivedModel.derivedM_not_scaleProperty_countable),
+   ("8.2 real parameters", ``DerivedModel.not_scaleProperty_real_parameters),
+   ("Footnote 24", ``DerivedModel.exists_isDelta21_of_pair),
    ("derived scale", ``DerivedModel.derivedM_scaleProperty),
+   ("Lemma 8.3-bounded", ``DerivedModel.scaleProperty_of_bounded_trees),
    ("Lemma 8.3", ``DerivedModel.lemma8_3),
+   ("Lemma 8.3-regular", ``DerivedModel.lemma8_3_of_regular),
+   ("Lemma 8.3-adplus", ``DerivedModel.lemma8_3_adPlus),
+   ("od sigma21", ``DerivedModel.sigma21Coll_odIn),
    ("Remark 8.4", ``DerivedModel.remark8_4),
    ("Remark 8.4-od", ``DerivedModel.remark8_4_od),
    ("Theorem 8.5", ``DerivedModel.theorem8_5),
    ("Theorem 8.6", ``DerivedModel.theorem8_6),
+   ("Footnote 19", ``DerivedModel.footnote19),
+   ("Lemma 8.7-bounded", ``DerivedModel.lemma8_7_bounded),
    ("Lemma 8.7", ``DerivedModel.lemma8_7),
    ("Lemma 8.8", ``DerivedModel.lemma8_8),
+   ("hsys closed", ``DerivedModel.isClosed_HSys),
    ("Theorem 9.1", ``DerivedModel.theorem9_1),
    ("Theorem 9.2", ``DerivedModel.theorem9_2),
+   ("adr suslin", ``DerivedModel.adr_iff_suslin),
    ("Lemma 9.4", ``DerivedModel.lemma9_4),
+   ("no od scale", ``DerivedModel.exists_no_od_scale),
    ("adr iff", ``DerivedModel.adr_derivedM_iff),
+   ("homstar initial", ``DerivedModel.derivedM_eq_inL),
    ("Corollary 9.5", ``DerivedModel.corollary9_5),
    ("Theorem 9.3", ``DerivedModel.theorem9_3),
    ("consistency adr", ``DerivedModel.exists_model_adr)]
