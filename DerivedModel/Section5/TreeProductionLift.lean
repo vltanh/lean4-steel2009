@@ -83,7 +83,7 @@ theorem SigmaElem.exists_mem (h : SigmaElem n M σ) (hn : 1 ≤ n) (hM : IsTrans
   obtain ⟨y, hy, h5⟩ := rIn_ex.1 ((h.sigma1 hn hφ.ex hc).2 h4)
   exact ⟨y, hy, h3 ⟨V⟩ M _ hM (Fin.lastCases (by simpa using hy) fun i => by simpa using hc i) h5⟩
 
-/-- A subset of a set whose elements are fixed is fixed, up to elements outside that set. -/
+/-- The embedding preserves membership. -/
 theorem SigmaElem.mem_app_iff (h : SigmaElem n M σ) {x y : V} (hx : x ∈ M) (hy : y ∈ M) :
     app σ x ∈ app σ y ↔ x ∈ y := by
   have h1 := (h.of_le (Nat.zero_le n)).2 (Term.var (Sum.inr 0) ∈' Term.var (Sum.inr 1) :
@@ -91,6 +91,7 @@ theorem SigmaElem.mem_app_iff (h : SigmaElem n M σ) {x y : V} (hx : x ∈ M) (h
   rw [realize_memF] at h1
   exact h1.symm
 
+/-- The embedding is injective. -/
 theorem SigmaElem.inj (h : SigmaElem n M σ) {x y : V} (hx : x ∈ M) (hy : y ∈ M)
     (h1 : app σ x = app σ y) : x = y := by
   have h2 := (h.of_le (Nat.zero_le n)).2 (Term.var (Sum.inr 0) =' Term.var (Sum.inr 1) :

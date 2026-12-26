@@ -3,10 +3,16 @@ module
 public import DerivedModel.Section5.TreeProductionLift
 public import DerivedModel.Section5.TreeProductionNames
 public import SetModel.StationaryTower.WoodinCapturing
-public import SetModel.SetTheory.BethFixed
 
 /-!
 # Countable elementary submodels and generic correctness
+
+* `exists_elementary_of_isStat`: a stationary set of countable sets is captured by a countable
+  elementary submodel of the universe with a given parameter, in an elementary extension.
+* `Correct.holdsAt_iff`, `correct_of_holdsAt_iff`: let `Y` be a countable elementary submodel of the
+  universe that contains `κ`, `M`, `σ` and `a`. Then `σ''(Y ∩ M)` is generically correct if and only if the
+  truth of `φ(x, a)` in `Y[G]` and in the universe agree, for all generic filters `G` over the collapse
+  of `Y` and all reals `x ∈ Y[G]` with a name in `M`.
 -/
 
 @[expose] public section

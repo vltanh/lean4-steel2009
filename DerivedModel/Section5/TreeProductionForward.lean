@@ -10,6 +10,9 @@ public import DerivedModel.Section5.TreeProductionTrees
   does not miss a real.
 * `not_isStat_missK`: if there are club many countable `X ⊆ M` such that `σ''X` is generically correct,
   then the sets that miss a real for a poset in `H_κ` are not stationary.
+* `ClubCorrect φ a κ M σ F`: condition (1) of Lemma 5.1 of J. R. Steel, *The derived model theorem*, with
+  the function `F` as a witness.
+* `exists_trees_of_clubCorrect`: this condition gives trees for the posets in `H_κ`, for `κ > ω`.
 -/
 
 @[expose] public section
