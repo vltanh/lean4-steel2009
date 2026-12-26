@@ -10,7 +10,7 @@ Suslin sets, as in `SuslinTop`. Let `T` be a tree on `ω × κ` whose projection
 the norm on `X` (`TopTree`), and let `N`, `l` and `H` be the model of ZFC, the limit of Woodin
 cardinals and the generic filter of a `SymModel` for `T`. The derived model of `N` at `l` given by
 `H` is the class `L(ℝ, Γ)` of `W`, for the set `Γ` of the Suslin and co-Suslin sets of `W`
-(`SymModel.nonempty_equiv_derivedM`).
+(`SymModel.exists_equiv_derivedM`).
 
 * `SymModel.map_ptStar`, `SymModel.ptStar_not_mem`: the set `X*` that `T` gives in `ℝ*` is `X`, and
   it is not in `Hom*`, because a set in `Hom*` is co-Suslin in `W`.
@@ -25,35 +25,6 @@ open FirstOrder FirstOrder.Language SetModel
 namespace DerivedModel
 
 universe u
-
-/-! ### Isomorphisms of constructible classes -/
-
-section Iso
-
-variable {A B U : Type u} [L.Structure A] [L.Structure B] [L.Structure U] [IsZF A] [IsZF B] [IsZF U]
-
-/-- The classes `L(X)` of `A` and `L(Y)` of `B` are isomorphic, if `X` and `Y` are the same set of
-an outer model with the same ordinals. -/
-theorem nonempty_inL_equiv (e : EndEmb A U) (f : EndEmb B U) (he : ∀ α : U, IsOrd α → ∃ β, e β = α)
-    (hf : ∀ α : U, IsOrd α → ∃ β, f β = α) {X : A} {Y : B} (h : e X = f Y) :
-    Nonempty (classSub (InL X) ≃[L] classSub (InL Y)) := by
-  have h1 : ∀ x : classSub (InL X), ∃ y : classSub (InL Y), f y = e x := fun x => by
-    have h2 : InL (f Y) (e x) := h ▸ (e.inL_iff he).2 x.property
-    obtain ⟨y, hy⟩ := f.exists_of_inL hf h2
-    exact ⟨⟨y, (f.inL_iff hf).1 (hy ▸ h2)⟩, hy.symm⟩
-  have h1' : ∀ y : classSub (InL Y), ∃ x : classSub (InL X), e x = f y := fun y => by
-    have h2 : InL (e X) (f y) := h ▸ (f.inL_iff hf).2 y.property
-    obtain ⟨x, hx⟩ := e.exists_of_inL he h2
-    exact ⟨⟨x, (e.inL_iff he).1 (hx ▸ h2)⟩, hx.symm⟩
-  choose F hF using h1
-  refine ⟨equivOfMem (Equiv.ofBijective F ⟨fun x y hxy => ?_, fun y => ?_⟩) fun x y => ?_⟩
-  · exact Subtype.ext (e.inj ((hF x).symm.trans ((congrArg (fun z : classSub (InL Y) => f z) hxy).trans (hF y))))
-  · obtain ⟨x, hx⟩ := h1' y
-    exact ⟨x, Subtype.ext (f.inj ((hF x).trans hx))⟩
-  · change F x ∈ F y ↔ x ∈ y
-    rw [← SetModel.coe_mem_coe, ← SetModel.coe_mem_coe, ← f.mem_iff, hF, hF, e.mem_iff]
-
-end Iso
 
 /-! ### The complete set in the symmetric collapse -/
 
@@ -301,10 +272,11 @@ theorem map_Homstar (hA : AD W) : M.f (Homstar M.H) = M.i (scsC W) := by
     exact ⟨A, hA', h1.symm⟩
 
 /-- The derived model of `N` at `l` given by `H` is `L(ℝ, Γ)` of `W`, for the set `Γ` of the Suslin
-and co-Suslin sets of `W`. -/
-theorem nonempty_equiv_derivedM (hA : AD W) :
-    Nonempty (classSub (InL (opair (Rl W) (scsC W))) ≃[L] DerivedM M.H) :=
-  nonempty_inL_equiv M.i M.f M.ord_i M.ord_f (by
+and co-Suslin sets of `W`. Each set and its image are the same set of the outer model. -/
+theorem exists_equiv_derivedM (hA : AD W) :
+    ∃ e : classSub (InL (opair (Rl W) (scsC W))) ≃[L] DerivedM M.H,
+      ∀ x, M.f (e x : DerivedM M.H) = M.i x :=
+  exists_outer_equiv M.i M.f M.ord_i M.ord_f (by
     rw [M.i.map_opair, M.f.map_opair, M.real_eq, M.map_Homstar hS hA])
 
 end SymModel

@@ -6,16 +6,55 @@ public import DerivedModel.Section7.Theorem7_2Suslin
 /-!
 # Models of `AD⁺` as derived models
 
-Theorem 7.2 of J. R. Steel, *The derived model theorem*, a result of Woodin that the paper quotes.
-The parts of the proof are in the following files.
+Theorem 7.2 of J. R. Steel, *The derived model theorem*, a result of Woodin that the paper quotes
+without proof (`theorem7_2`), and the two sentences of the paper about the model `N` and the
+ordinal `λ` of this theorem (`theorem7_2_extension`, `theorem7_2_lambda`).
 
-* `Theorem7_2SuslinTop.lean`, `Theorem7_2Inner.lean`, `Theorem7_2Choice.lean`: an inner model
-  `L(F, ℝ)` with a largest class of Suslin sets that has the same Suslin and co-Suslin sets.
-* `Theorem7_2Norms.lean`: one Suslin set for the relations of a norm.
-* `Theorem7_2Tower.lean`, `Theorem7_2Homstar.lean`: the sets in `Hom*` are reducible to the complete
-  set or to an initial segment of its norm.
-* `Theorem7_2Model.lean`: the model `N` and the symmetric collapse.
-* `Theorem7_2Suslin.lean`: `Hom*` is the set of the Suslin and co-Suslin sets.
+## The proof
+
+Let `M` be a countable model of `AD⁺` with a set of reals that is not Suslin, and let `Γ` be the set
+of its Suslin and co-Suslin sets of reals.
+
+* `Theorem7_2SuslinTop.lean`, `Theorem7_2Inner.lean`, `Theorem7_2Choice.lean`: some inner model
+  `W = L(F, ℝ)` of `M` satisfies `AD` and dependent choice, has the same Suslin and co-Suslin sets
+  as `M`, and has a complete set `X` for its largest class of Suslin sets.
+* `Theorem7_2Norms.lean`: one tree `T` for `X` and for the relations of its norm.
+* `Theorem7_2Model.lean`: a Prikry forcing over `W` for the degrees relative to `T` gives a model
+  `N` of ZFC that contains `T`, in which `l = ω₁` of `W` is a limit of Woodin cardinals, and `ℝ` of
+  `M` is the set `ℝ*` of a symmetric collapse over `N`. A tree on an ordinal in the Prikry extension
+  gives a Suslin set in `W`.
+* `Theorem7_2Suslin.lean`: `Γ ⊆ Hom*`, because a set in `Γ` is given by two sections of `T` at
+  reals, and they are absolute complements.
+* `Theorem7_2Tower.lean`, `Theorem7_2Homstar.lean`: `Hom* ⊆ Γ`. The set `X` is not in `Hom*`,
+  because it is not co-Suslin. By the tree production lemma (Theorem 5.2) the image of `X` in some
+  generic ultrapower by the stationary tower has a new element, and by Lemma 7.6 there is an
+  ultrapower with this property that has the reals `ℝ*` and has `Hom*` as an initial segment of the
+  image of `Hom_{<l}`. The initial segments of the norm of the image of `X` belong to the image of
+  `Hom_{<l}`, and a comparison in the Wadge order shows that each set in `Hom*` is reducible to `X`
+  or to an initial segment of its norm (`homstar_form`). So it is a set of `W`, and it is Suslin and
+  co-Suslin there.
+* `Theorem7_2Omega1.lean`: the first uncountable ordinal of a derived model.
+
+## The sources
+
+The model `N` and the symmetric collapse are from P. Koellner and W. H. Woodin, *Large cardinals
+from determinacy*: Theorems 6.2 and 6.20 for the Prikry forcing through the degrees and the Woodin
+cardinals, and the proof of Theorem 6.21 for the supremum `ω₁` of the Woodin cardinals and for the
+symmetric extension. Their Theorem 8.13 states the converse of the derived model theorem for the
+models of `AD⁺` and `V = L(P(ℝ))`, as a generalization of Theorem 6.20. The proof here differs from
+theirs in the following points. The model `N` is a class `L(X)`, where they have a class HOD. The
+forcing is a forcing of the inner model `W`. The derived model is `L(ℝ, Γ)`, where they have
+`L(P(ℝ))`.
+
+That there is a largest Suslin cardinal if some set of reals is not Suslin is in P. B. Larson,
+*Extensions of the axiom of determinacy*, Corollaries 6.19 and 11.23. The set `X` replaces it here.
+
+The inclusion `Hom* ⊆ Γ` is stated by J. Steel and N. Trang, *AD⁺, derived models, and
+Σ₁-reflection*, Theorem 3 and Remark 4, for the models with a largest Suslin cardinal with reference
+to unpublished notes of Steel, and it follows from Theorem 8.13 of Koellner and Woodin. The proofs
+in the literature use sharps: a set of reals of the derived model that is not in the given model
+would give a sharp for this model in a generic extension of it. The argument here, by tree
+production, Lemma 7.6 and a comparison in the Wadge order, is a different one.
 -/
 
 @[expose] public section
@@ -26,55 +65,88 @@ namespace DerivedModel
 
 universe u
 
+variable {M : Type u} [L.Structure M] [IsZF M]
+
+/-- **The model `N` of Theorem 7.2 in a generic extension of `M`** (`text:7.2-extension`). Let `M`
+be a countable model of `AD⁺` with a set of reals that is not Suslin, and let `Γ` be the set of its
+Suslin and co-Suslin sets of reals. There are `N`, `l` and `G` as in Theorem 7.2, a forcing notion
+`ℙ` of `M`, a filter `K` on `ℙ` that is generic over `M`, and an element `X` of `M[K]` such that `N`
+is isomorphic to the class `L(X)` of `M[K]`. The isomorphism sends `l` to `ω₁` of `M`.
+
+The forcing notion is a Prikry forcing of an inner model `W` of `M`. A filter that is generic over
+`M` is generic over `W`, so it gives the model `N` by the construction over `W`. -/
+theorem theorem7_2_extension [Countable M] (h : ADPlus M) (hS : ∃ A : M, A ⊆ Rl M ∧ ¬ IsSuslin A) {Γ : M}
+    (hΓ : ∀ A, A ∈ Γ ↔ A ⊆ Rl M ∧ SCS A) :
+    ∃ (N : Type u) (_ : L.Structure N) (_ : IsZFC N) (_ : Countable N) (l : N) (G : Generic (levyCol l)),
+      IsLimWoodin l ∧
+      (∃ e : classSub (InL (opair (Rl M) Γ)) ≃[L] DerivedM G,
+        (∀ x : classSub (InL (opair (Rl M) Γ)), (x : M) = Rl M → ((e x : DerivedM G) : G.Ext) = Rstar G) ∧
+        ∀ x : classSub (InL (opair (Rl M) Γ)), (x : M) = Γ → ((e x : DerivedM G) : G.Ext) = Homstar G) ∧
+      ∃ (ℙ : ForcingNotion M) (K : Generic ℙ) (X : K.Ext) (i : N ≃[L] classSub (InL X)),
+        ∀ w, IsOmega1 w → (i l : K.Ext) = K.chkEmb w := by
+  obtain ⟨E, hE, hE'⟩ := hS
+  obtain ⟨F, -, hA, hD, S, -, hn⟩ := h.exists_suslinTop hE hE'
+  have hR := InL.emb_Rl F
+  have hO : ∀ α : M, IsOrd α → ∃ β, InL.emb (opair F (Rl M)) β = α := fun α hα => ⟨⟨α, InL.ord _ hα⟩, rfl⟩
+  have hXs : IsSuslin S.X := ⟨S.T, S.δ, S.norm.1, S.tree, S.proj_eq⟩
+  have hΓ' : InL.emb (opair F (Rl M)) (scsC _) = Γ := map_scsC_of_submodel hR h.ad hXs hn hΓ
+  -- the class `L(ℝ, Γ)` is the same in `L(F, ℝ)`
+  obtain ⟨e₁, h₁⟩ := exists_outer_equiv (X := opair (Rl M) Γ)
+    (Y := opair (Rl (classSub (InL (opair F (Rl M))))) (scsC _))
+    (EndEmb.id M) (InL.emb (opair F (Rl M))) (fun α _ => ⟨α, rfl⟩) hO
+    (by rw [(InL.emb _).map_opair, hR, hΓ']; rfl)
+  -- the symmetric collapse
+  obtain ⟨T, κ, hT⟩ := exists_topTree S
+  obtain ⟨N, ℙ, K, X, i, hi⟩ := hA.exists_symModel_outer hD hT.tree hT.ord (InL.emb (opair F (Rl M))) hO
+  obtain ⟨e₂, h₂⟩ := N.exists_equiv_derivedM hT hA
+  refine ⟨N.N, N.str, N.zfc, N.ctbl, N.l, N.H, N.lim, ⟨e₂.comp e₁, fun x hx => ?_, fun x hx => ?_⟩, ℙ, K, X, i,
+    fun w hw => ?_⟩
+  · refine N.f.inj ((h₂ (e₁ x)).trans ?_)
+    rw [N.real_eq]
+    refine congrArg N.i ((InL.emb (opair F (Rl M))).inj ((h₁ x).trans ?_))
+    rw [hR]; exact hx
+  · refine N.f.inj ((h₂ (e₁ x)).trans ?_)
+    rw [N.map_Homstar hT hA]
+    refine congrArg N.i ((InL.emb (opair F (Rl M))).inj ((h₁ x).trans ?_))
+    rw [hΓ']; exact hx
+  · obtain ⟨l, hl⟩ := exists_omega1 (V := classSub (InL (opair F (Rl M))))
+    rw [hi l hl, ((InL.emb (opair F (Rl M))).isOmega1 hR hO hl).eq hw]
+
 /-- **Theorem 7.2** (`thm:7.2`) (Woodin). Let `M` be a countable model of `AD⁺`, and let `Γ` be the
 set of the sets of reals that are Suslin and co-Suslin in `M`. If some set of reals of `M` is not
 Suslin, then `L(ℝ, Γ)` of `M` is a derived model of a model `N`: there are a model `N` of ZFC, a
 limit `l` of Woodin cardinals of `N`, a generic filter `G` on `Col(ω, <l)`, and an isomorphism of
-`L(ℝ, Γ)` with the derived model of `N` given by `G`.
+`L(ℝ, Γ)` with the derived model of `N` given by `G`, which sends `ℝ` to `ℝ*` and `Γ` to `Hom*`.
 
-The paper states the theorem, without proof, for every model `M` of `AD⁺`. If all sets of reals of
-`M` are Suslin, it says that `L(P(ℝ))` of `M` is a derived model. This is reported as open for
-regular `Θ` by Steel and Trang, *AD⁺, derived models, and Σ₁-reflection*, Remark 4.
+The generic filters are filters outside the models that they extend, and `M` is countable because
+then these filters exist.
 
-The proof starts as in the work of Woodin (P. Koellner and W. H. Woodin, *Large cardinals from
-determinacy*, and P. B. Larson, *Extensions of the axiom of determinacy*). Some `W = L(F, ℝ)` of `M`
-satisfies `AD` and dependent choice, has the same Suslin and co-Suslin sets as `M`, and has a
-complete set `X` for its largest class of Suslin sets. A Prikry forcing over `W` for the degrees
-relative to a tree `T` for `X` and its norm gives a model `N` of ZFC that contains `T`, in which
-`l = ω₁` of `W` is a limit of Woodin cardinals, and `ℝ` of `M` is the set `ℝ*` of a symmetric
-collapse over `N`. A tree on an ordinal in the Prikry extension gives a Suslin set in `W`.
+The paper states the theorem for every model `M` of `AD⁺`. The case that all sets of reals of `M`
+are Suslin is not covered. For singular `Θ` it is proved by J. Steel and N. Trang, *AD⁺, derived
+models, and Σ₁-reflection* (Theorem 3, with Lemma 25 for cofinality `ω`, and the text after Lemma
+29). For regular `Θ` the converse of the derived model theorem is stated without a proof by P.
+Koellner and W. H. Woodin, *Large cardinals from determinacy* (Theorem 8.13), and by P. B. Larson,
+*An introduction to AD⁺* (Theorem 3.15), and Steel and Trang (Remark 4) say that it is not known
+whether such a model is a derived model.
 
-It remains to show that `Hom*` is `Γ`. A set in `Γ` is given by two sections of `T` at reals, which
-are absolute complements, so `Γ ⊆ Hom*`.
-
-The argument for `Hom* ⊆ Γ` is not taken from a source: the works cited here do not contain this
-inclusion. The set `X` is not in `Hom*`, because it is not co-Suslin. By the tree production lemma
-(Theorem 5.2) the image of `X` in some generic ultrapower by the stationary tower has a new element,
-and by Lemma 7.6 there is an ultrapower with this property that has the reals `ℝ*` and has `Hom*` as
-an initial segment of the image of `Hom_{<l}`. The initial segments of the norm of the image of `X`
-belong to the image of `Hom_{<l}`, and a comparison in the Wadge order shows that each set in `Hom*`
-is reducible to `X` or to an initial segment of its norm (`homstar_form`). So it is a set of `W`,
-and it is Suslin and co-Suslin there. -/
-theorem theorem7_2 {M : Type u} [L.Structure M] [IsZF M] [Countable M] (h : ADPlus M)
-    (hS : ∃ A : M, A ⊆ Rl M ∧ ¬ IsSuslin A) {Γ : M}
+The proof and its sources are described at the beginning of this file. -/
+theorem theorem7_2 [Countable M] (h : ADPlus M) (hS : ∃ A : M, A ⊆ Rl M ∧ ¬ IsSuslin A) {Γ : M}
     (hΓ : ∀ A, A ∈ Γ ↔ A ⊆ Rl M ∧ SCS A) :
-    ∃ (N : Type u) (_ : L.Structure N) (_ : IsZFC N) (_ : Countable N) (l : N)
-      (G : Generic (levyCol l)), IsLimWoodin l ∧
-        Nonempty (classSub (InL (opair (Rl M) Γ)) ≃[L] DerivedM G) := by
-  obtain ⟨E, hE, hE'⟩ := hS
-  obtain ⟨F, -, hA, hD, S, -, hn⟩ := h.exists_suslinTop hE hE'
-  have hR := InL.emb_Rl F
-  have hXs : IsSuslin S.X := ⟨S.T, S.δ, S.norm.1, S.tree, S.proj_eq⟩
-  have hΓ' : InL.emb (opair F (Rl M)) (scsC _) = Γ := map_scsC_of_submodel hR h.ad hXs hn hΓ
-  -- the class `L(ℝ, Γ)` is the same in `L(F, ℝ)`
-  obtain ⟨e₁⟩ : Nonempty (classSub (InL (opair (Rl M) Γ)) ≃[L]
-      classSub (InL (opair (Rl (classSub (InL (opair F (Rl M))))) (scsC _)))) :=
-    nonempty_inL_equiv (EndEmb.id M) (InL.emb (opair F (Rl M))) (fun α _ => ⟨α, rfl⟩)
-      (fun α hα => ⟨⟨α, InL.ord _ hα⟩, rfl⟩) (by rw [(InL.emb _).map_opair, hR, hΓ']; rfl)
-  -- the symmetric collapse
-  obtain ⟨T, κ, hT⟩ := exists_topTree S
-  obtain ⟨N⟩ := hA.exists_symModel hD hT.tree hT.ord
-  obtain ⟨e₂⟩ := N.nonempty_equiv_derivedM hT hA
-  exact ⟨N.N, N.str, N.zfc, N.ctbl, N.l, N.H, N.lim, ⟨e₂.comp e₁⟩⟩
+    ∃ (N : Type u) (_ : L.Structure N) (_ : IsZFC N) (_ : Countable N) (l : N) (G : Generic (levyCol l)),
+      IsLimWoodin l ∧ ∃ e : classSub (InL (opair (Rl M) Γ)) ≃[L] DerivedM G,
+        (∀ x : classSub (InL (opair (Rl M) Γ)), (x : M) = Rl M → ((e x : DerivedM G) : G.Ext) = Rstar G) ∧
+        ∀ x : classSub (InL (opair (Rl M) Γ)), (x : M) = Γ → ((e x : DerivedM G) : G.Ext) = Homstar G := by
+  obtain ⟨N, i₁, i₂, i₃, l, G, h1, h2, -⟩ := theorem7_2_extension h hS hΓ
+  exact ⟨N, i₁, i₂, i₃, l, G, h1, h2⟩
+
+/-- **The ordinal `λ` of Theorem 7.2 is `ω₁` of `M`** (`text:7.2-lambda`). Every isomorphism between
+`L(ℝ, Γ)` of `M` and a derived model of a model `N` at a limit `l` of Woodin cardinals sends `ω₁` of
+`M` to `l`. This holds for every set `Γ` of `M`: the reals of `M` are the reals of `L(ℝ, Γ)`, so
+both have the same `ω₁`, and `ω₁` of the derived model is `l`. -/
+theorem theorem7_2_lambda {Γ : M} {N : Type u} [L.Structure N] [IsZFC N] [Countable N] {l : N}
+    (hl : IsLimWoodin l) (G : Generic (levyCol l)) (e : classSub (InL (opair (Rl M) Γ)) ≃[L] DerivedM G)
+    (x : classSub (InL (opair (Rl M) Γ))) (hx : IsOmega1 (x : M)) :
+    ((e x : DerivedM G) : G.Ext) = G.chkEmb l :=
+  hx.eq_of_equiv (inL_left _ _) hl G e x rfl
 
 end DerivedModel
