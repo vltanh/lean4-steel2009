@@ -5,10 +5,10 @@ public import DerivedModel.Section5.Defs
 public import DerivedModel.Section7.Homstar
 
 /-!
-# Reflection from the derived model to `Hom_{<λ}`
+# The sets `A*` and the hereditarily countable sets of the derived model
 
-Lemmas 7.3 and 7.4 and Corollary 7.8 of J. R. Steel, *The derived model theorem*, and the facts on
-derived models that are stated in the text of Section 7.
+Lemma 7.3 of J. R. Steel, *The derived model theorem*, and the facts on derived models that are stated in
+the text of Section 7.
 
 * `IsStar h A B`: for a set `A` of reals of `V[G ↾ α]`, `B` is the set `A*`: the projection `p[T] ∩ ℝ*`
   for an `l`-absolutely complemented tree `T ∈ V[G ↾ α]` with `p[T] = A`.
@@ -68,24 +68,6 @@ theorem lemma7_3 (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A : K.
     (hA : A ∈ HomLt (K.chkEmb l) omega) {A' : DerivedM G} (hA' : IsStar h A A') {n : ℕ}
     (φ : (LP 1).BoundedFormula Empty n) (c : Fin n → HC K.Ext) (c' : Fin n → HC (DerivedM G))
     (hc : ∀ i, ((c' i).1 : G.Ext) = h.emb (c i).1) : HCSat ![A] φ c ↔ HCSat ![A'] φ c' := by
-  sorry
-
-/-- **Lemma 7.4** (`lem:7.4`). Let `A ∈ Hom_{<l}` of `V[G ↾ α]`, `α < l`, and let `φ` be a sentence with two
-additional predicate symbols. If `(HC*, ∈, A*, B) ⊨ φ` for some `B ⊆ ℝ*` in `L(ℝ*, Hom*)`, then
-`(HC, ∈, A, B) ⊨ φ` in `V[G ↾ α]` for some `B ∈ Hom_{<l}` of `V[G ↾ α]`. -/
-theorem lemma7_4 (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A : K.Ext}
-    (hA : A ∈ HomLt (K.chkEmb l) omega) {A' : DerivedM G} (hA' : IsStar h A A')
-    (φ : (LP 2).BoundedFormula Empty 0)
-    (hB : ∃ B : DerivedM G, B ⊆ Rl (DerivedM G) ∧ HCSat ![A', B] φ ![]) :
-    ∃ B, B ∈ HomLt (K.chkEmb l) (omega : K.Ext) ∧ HCSat ![A, B] φ ![] := by
-  sorry
-
-/-- **Corollary 7.8** (`cor:7.8`). If `A ∈ Hom*` and there is a `B ⊆ ℝ*` in `L(ℝ*, Hom*)` with
-`(HC*, ∈, A, B) ⊨ φ`, then there is such a set in `Hom*`. -/
-theorem corollary7_8 (hl : IsLimWoodin l) (G : Generic (levyCol l)) {A : DerivedM G}
-    (hA : (A : G.Ext) ∈ Homstar G) (φ : (LP 2).BoundedFormula Empty 0)
-    (hB : ∃ B : DerivedM G, B ⊆ Rl (DerivedM G) ∧ HCSat ![A, B] φ ![]) :
-    ∃ B : DerivedM G, (B : G.Ext) ∈ Homstar G ∧ HCSat ![A, B] φ ![] := by
   sorry
 
 /-- **`AD⁺` from Suslin sets in a larger model** (`text:adplus-suslin`). Let `W ⊆ N` be models of ZF with the same

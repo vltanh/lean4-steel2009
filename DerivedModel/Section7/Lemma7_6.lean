@@ -5,7 +5,7 @@ public import DerivedModel.Section7.GenericUltrapower
 /-!
 # Generic ultrapowers with the reals of a symmetric collapse
 
-Lemma 7.6 and Theorem 7.2 of J. R. Steel, *The derived model theorem*.
+Lemma 7.6 of J. R. Steel, *The derived model theorem*.
 
 * `TowerUF.RealOf d x`: the real `d` of an ultrapower `Ult(V, G)` and the real `x` of an outer model of
   `V` are the same function on `ω`. `TowerUF.SetOf D B`: the set `D` of reals of the ultrapower and the
@@ -68,23 +68,6 @@ theorem lemma7_6 (hl : IsLimWoodin l) (H : Generic (levyCol l)) (hα : IsOrd α)
       (∀ A, A ∈ Homstar H → ∃ D, D ∈ G.j (HomLt l omega) ∧ SetOf G i D (K.chkEmb A)) ∧
       ∀ A D D', A ∈ Homstar H → SetOf G i D (K.chkEmb A) → D' ∈ G.j (HomLt l omega) → WLe D' D →
         ∃ A', A' ∈ Homstar H ∧ SetOf G i D' (K.chkEmb A') := by
-  sorry
-
-/-- **Theorem 7.2** (`thm:7.2`) (Woodin). Let `M` be a countable model of `AD⁺`, and let `Γ` be the set of the sets
-of reals that are Suslin and co-Suslin in `M`. If some set of reals of `M` is not Suslin, then `L(ℝ, Γ)`
-of `M` is a derived model of a model `N`: there are a model `N` of ZFC, a limit `l` of Woodin cardinals
-of `N`, a generic filter `G` on `Col(ω, <l)`, and an isomorphism of `L(ℝ, Γ)` with the derived model of
-`N` given by `G`.
-
-The paper states the theorem, without proof, for every model `M` of `AD⁺`. If all sets of reals of `M` are
-Suslin, it says that `L(P(ℝ))` of `M` is a derived model. This is reported as open for regular `Θ` by
-Steel and Trang, *AD⁺, derived models, and Σ₁-reflection*, Remark 4. -/
-theorem theorem7_2 {M : Type u} [L.Structure M] [IsZF M] [Countable M] (h : ADPlus M)
-    (hS : ∃ A : M, A ⊆ Rl M ∧ ¬ IsSuslin A) {Γ : M}
-    (hΓ : ∀ A, A ∈ Γ ↔ A ⊆ Rl M ∧ SCS A) :
-    ∃ (N : Type u) (_ : L.Structure N) (_ : IsZFC N) (_ : Countable N) (l : N)
-      (G : Generic (levyCol l)), IsLimWoodin l ∧
-        Nonempty (classSub (InL (opair (Rl M) Γ)) ≃[L] DerivedM G) := by
   sorry
 
 end DerivedModel
