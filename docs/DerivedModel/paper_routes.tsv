@@ -45,6 +45,7 @@ text:homogeneous-weakly	text	1	prop:2.10
 # Section 3
 thm:3.1	theorem	0	
 rem:3.2	remark	1	rem:2.6,thm:3.1
+rem:3.2-continuous	remark	0	
 cor:3.3	corollary	1	prop:2.10,thm:3.1
 cor:3.4	corollary	1	cor:3.3,text:wadge
 text:pd	text	1	cor:3.4,thm:2.7
@@ -73,7 +74,8 @@ cor:4.8	corollary	0
 lem:5.1	lemma	1	text:disjointness
 thm:5.2	theorem	1	lem:5.1
 text:5.2-baire	text	1	thm:5.2
-thm:5.3	theorem	1	thm:3.7,thm:5.2,cor:5.6-1,thm:4.1,thm:3.1
+text:leftmost-scale	text	0	
+thm:5.3	theorem	1	thm:3.7,thm:5.2,cor:5.6-1,thm:4.1,thm:3.1,text:leftmost-scale
 text:star-measure	text	0	
 prop:5.4	proposition	1	
 lem:5.5-1	lemma	1	
@@ -91,6 +93,8 @@ rem:6.2	remark	1
 rem:6.3	remark	1	rem:6.2,thm:6.1
 rem:6.4	remark	1	
 rem:6.4-necessary	text	1	rem:6.4,thm:6.1
+text:no-ad-wellorder	text	0	rem:6.4
+text:no-ad	text	0	text:no-ad-wellorder
 rem:6.6	remark	0	
 # Section 7
 text:hom-star-sets	text	0	
