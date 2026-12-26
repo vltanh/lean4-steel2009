@@ -15,7 +15,7 @@ be a limit of Woodin cardinals and `G` a `<λ`-generic filter.
 * `IsExtn.of_trees`: a criterion for `B = A^{V[G]}` in terms of trees of `V`.
 * `IsExtn.sdiff`, `IsExtn.inter`, `IsExtn.cps`, `IsClp.isExtn`, `LCP.isExtn`: the operation
   `A ↦ A^{V[G]}` commutes with the Boolean operations, with preimages under `x ↦ x ∘ a`, and with
-  clopen conditions.
+  clopen conditions. `IsExtn.singleton`: the extension of `{x}` is `{x}`.
 * `rfS φ A`: the set of the codes of the finite sequences at which the real formula `φ` holds for
   `A`.
 -/
@@ -295,6 +295,26 @@ theorem IsClp.isExtn (hA : IsClp A) (hB : IsClp B)
   exact ⟨Z, T, h1, fun y hy => (mem_sdiff.1 (h2 y hy)).2, h3⟩
 
 end Operations
+
+/-- The extension of the set `{x}` is `{x}`. -/
+theorem IsExtn.singleton (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {x : V}
+    (hx : x ∈ Rl V) : IsExtn l G (upair x x) (upair (G.chkEmb x) (G.chkEmb x)) := by
+  have hxG := G.chkEmb.mem_Rl_iff.2 hx
+  have hS : G.chkEmb (repl omega fun n => rst x n) = repl omega fun n => rst (G.chkEmb x) n := by
+    rw [G.chkEmb.map_repl (F' := fun n => rst (G.chkEmb x) n) fun n _ => G.chkEmb.map_rst x n,
+      G.chkEmb.map_omega]
+  refine .of_trees hl hℙ (HomLt.singleton hl hx) (fun y hy => ?_) (fun y hy => ?_)
+    fun y hy hy' => ?_
+  · obtain rfl : y = G.chkEmb x := by simpa using hy
+    exact hxG
+  · refine ⟨omega, clT (repl omega fun n => rst x n), isTr_clT, fun z hz => ?_, ?_⟩
+    · rwa [projM_clT, clS_rst hx] at hz
+    · rwa [map_clT, G.chkEmb.map_omega, projM_clT, hS, clS_rst hxG]
+  · refine ⟨omega, opT (repl omega fun n => rst x n), isTr_opT, fun z hz => ?_, ?_⟩
+    · rw [projM_opT, clS_rst hx] at hz
+      exact (mem_sdiff.1 hz).2
+    · rw [map_opT, G.chkEmb.map_omega, projM_opT, hS, clS_rst hxG]
+      exact mem_sdiff.2 ⟨hy, hy'⟩
 
 /-! ### Real formulas -/
 

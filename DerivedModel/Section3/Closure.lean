@@ -27,14 +27,18 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {δ l γ κ Y Z A B : V}
 `Y ⊆ meas_γ(Z)`, `|Y| < δ`. The set of the ill-founded towers in `Y^ω` is `κ`-homogeneous for all
 `κ < δ`.
 
-As in the paper, the complement of this set is `γ`-homogeneous (`isHomK_not_illfounded`), and
-Theorem 3.1 gives the homogeneity of the set.
+As in the paper, the complement of this set is `γ`-homogeneous, and Theorem 3.1 gives the
+homogeneity of the set. The system for the complement (`isHomK_not_illfounded`) corrects Remark 2.6,
+where the identity function is not a homogeneity system: the last measure of a tower of length
+`d + 1` has dimension `d`, and it is transferred to the length of the tower. The sequences that are
+not towers get measures that form countably complete towers. So neither the intersection with the
+set of all towers (footnote 4) nor a measurable cardinal is needed.
 
-Departure from the paper: the paper refers to the continuity of the construction of Theorem 3.1 in
-the weak homogeneity system of a fixed tree `T` (`remark3_2_continuous`). All weak homogeneity
-systems `μ` of a fixed tree have the same set `W_μ = p[T]`, so the continuity alone does not give
-the homogeneity of a set of towers. Theorem 3.1 is applied here to one weak homogeneity system for
-the complement, which takes its measures from the point of `Y^ω`. -/
+Departure from the paper: the paper refers to the continuity of the construction of Theorem 3.1 for
+a tree `T` given in advance (`remark3_2_continuous`). With Definition 2.11 as printed, all weak
+homogeneity systems `μ` of `T` have the same set `W_μ = p[T]`, so the continuity for one fixed tree
+does not give the claim. Theorem 3.1 is applied here to one system over `Y`, which takes its
+measures from the point of `Y^ω`. -/
 theorem remark3_2 (hδ : IsWoodin δ) (hγ : IsCard γ) (h : δ ∈ γ) (hY : Y ⊆ meas γ Z)
     (hY' : SizeLt Y δ) : ∀ κ, κ ∈ δ →
       IsHomK κ Y (sep (funcs omega Y) fun t => IsTower Z omega t ∧ ¬ CtblComplete t) := fun _ hκ =>
@@ -130,8 +134,11 @@ theorem theorem3_6 [Countable V] (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega)
 /-- The stronger form of Theorem 3.6 that the paper derives from it: finitely many sets of
 `Hom_{<l}` and real parameters are allowed. (`text:3.6-parameters`)
 
-The finitely many sets are the sections of one set in `Hom_{<l}` (`exists_isExtn_sct`). The real
-parameters are allowed because the real formulas are elementary, and not only the sentences. -/
+As in the paper, a real parameter `x` is given by the set `{x} ∈ Hom_{<l}` (`singleton_mem_HomLt`)
+as one of the finitely many sets: the extension of `{x}` is `{x}` (`IsExtn.singleton`), and `x` is
+definable from the predicate `{x}` (`exists_sentence_of_params`). The finitely many sets are the
+sections of one set in `Hom_{<l}` (`exists_isExtn_sct`), and the trees for this set give the claim
+as in Theorem 3.6. -/
 theorem theorem3_6_params [Countable V] (hl : IsLimWoodin l) {k n : ℕ} {A : Fin k → V}
     (hA : ∀ i, A i ∈ HomLt l omega) {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l) (G : Generic ℙ)
     {B : Fin k → G.Ext} (hB : ∀ i, Continues l G (A i) (B i))
