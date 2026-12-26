@@ -1,15 +1,14 @@
 module
 
-public import DerivedModel.Basic.SharpAbsolute
+public import DerivedModel.Basic.SharpFormula
 
 /-!
 # Sharps of the models `L(C, ℝ)`
 
-The theorems about the sharp `C^#` of a set `C` of reals (`IsSharp C B` says that `B` is `C^#`; the
-definition is in `DerivedModel.Basic.SharpDefs`, the theorems on the Wadge order are in
-`DerivedModel.Basic.SharpWadge`, the uniqueness is in `DerivedModel.Basic.SharpUnique`, and the passage from
-a submodel to a larger model is in `DerivedModel.Basic.SharpAbsolute`). All statements are about a model `V`
-of ZF, which need not be well-founded.
+The theorems about the sharp `C^#` of a set `C` of reals. `IsSharp C B` says that `B` is `C^#`. All statements
+are about a model `V` of ZF, which need not be well-founded. The definition is in
+`DerivedModel.Basic.SharpDefs`, and the theorems are in this file and in `SharpUnique` (uniqueness),
+`SharpWadge` (the Wadge order), `SharpAbsolute` and `SharpFormula` (definability and correctness).
 
 * `IsSharp.unique`: there is at most one sharp.
 * `exists_isSharp`: under `AD` and dependent choice for the reals, `C^#` exists if some set of reals is not
@@ -42,19 +41,6 @@ variable {V : Type u} [L.Structure V] [IsZF V] {B C D : V}
 in `L(C, ℝ)`, then `C^#` exists. -/
 theorem exists_isSharp (hAD : AD V) (hdc : DCon (Rl V)) (hC : C ⊆ Rl V) (hD : D ⊆ Rl V)
     (h : ¬ InL (opair C (Rl V)) D) : ∃ B, IsSharp C B := by
-  sorry
-
-/-- **The relation `B = C^#` is uniformly definable over `(HC, ∈, C, B)`** in the models of ZF and dependent
-choice for the reals. -/
-theorem exists_formula_isSharp : ∃ φ : (LP 2).BoundedFormula Empty 0, ∀ (A : ZModel.{u}) (C B : A),
-    DCon (Rl A) → C ⊆ Rl A → B ⊆ Rl A → (HCSat ![C, B] φ ![] ↔ IsSharp C B) := by
-  sorry
-
-/-- **Correctness.** Let `W` be a transitive model of ZF in a model `V` of ZF and dependent choice for the
-reals, and let every real of `V` be in `W`. Then `W` and `V` agree about sharps. -/
-theorem _root_.SetModel.EndEmb.isSharp_iff {W : Type u} [L.Structure W] [IsZF W] (e : EndEmb W V)
-    (hR : ∀ x, x ∈ Rl V → ∃ y, e y = x) (hdc : DCon (Rl V)) {C B : W} (hC : C ⊆ Rl W) (hB : B ⊆ Rl W) :
-    IsSharp (e C) (e B) ↔ IsSharp C B := by
   sorry
 
 end DerivedModel
