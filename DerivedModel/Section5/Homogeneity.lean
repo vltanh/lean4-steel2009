@@ -7,8 +7,8 @@ public import DerivedModel.Section7.Defs
 /-!
 # Homogeneity systems and the generic embedding
 
-Scales on the sets of `Hom_{<λ}`, and the measures of a small generic extension and of the generic
-ultrapower by the countable tower (Section 5 of J. R. Steel, *The derived model theorem*).
+The measures of a small generic extension and of the generic ultrapower by the countable tower
+(Section 5 of J. R. Steel, *The derived model theorem*).
 -/
 
 @[expose] public section
@@ -20,12 +20,6 @@ namespace DerivedModel
 universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {δ δ' l κ I μ : V}
-
-/-- **Theorem 5.3** (`thm:5.3`) (Steel). If `l` is a limit of Woodin cardinals, then every set in `Hom_{<l}` has a
-scale whose relation is in `Hom_{<l}`. -/
-theorem theorem5_3 [Countable V] (hl : IsLimWoodin l) {A : V} (hA : A ∈ HomLt l omega) :
-    ∃ ψ, IsScale ψ A ∧ scaleRel ψ A ∈ HomLt l omega := by
-  sorry
 
 /-- For a `κ`-complete ultrafilter `μ` on `I` and a `<κ`-generic extension `V[G]`, the set
 `μ* = {A ⊆ I : ∃ B ∈ μ, B ⊆ A}` is a `κ`-complete ultrafilter on `I` in `V[G]`. (`text:star-measure`) -/

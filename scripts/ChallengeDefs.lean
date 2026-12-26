@@ -24,6 +24,7 @@ import all DerivedModel.Section4.StrongCardinals
 import all DerivedModel.Section5.Corollary5_6
 import all DerivedModel.Section5.Defs
 import all DerivedModel.Section5.Homogeneity
+import all DerivedModel.Section5.Theorem5_3
 import all DerivedModel.Section5.TreeProduction
 import all DerivedModel.Section6.Statements
 import all DerivedModel.Section7.Defs
