@@ -131,11 +131,13 @@ theorem mem_proj_J_iff [Countable V] (h : StrongAt κ l i J) (hl : IsLim l) (hω
 theorem emb_exTree (J : V ↪ₑ[L] W) (T Y : V) : J (exTree T Y) = exTree (J T) (J Y) :=
   UT.map_eq (f := fun _ c => exTree (c 0) (c 1)) (by unfold exTree imgTree; prove_up) J ![T, Y]
 
-/-- **The step of Corollary 4.6.** If `T` and `U` are `l`-absolute complements in `V`, then the tree
-for `∃^ℝ p[T]` has an `l`-absolute complement in `V[G]`. -/
-theorem exists_exTree_compl [Countable V] (h : StrongAt κ l i J) (hl : IsLim l) (hκ : κ ∈ l)
-    (hsz : ∀ X, X ∈ Vs l → SizeLt X l) {ℚ : ForcingNotion V} (hQ : ℚ.P ∈ Vs l) (G : Generic ℚ)
-    (hc : G.chkEmb (power (power κ)) ≼ᶜ omega) {Y Z T U : V} (hA : AbsCompl l omega Y Z T U) :
+/-- **The step of Corollary 4.6.** Let `T` and `U` be `η`-absolute complements in `V`, for an `η ⊇ κ`
+that is greater than the sizes of the elements of `V_l`. Then the tree for `∃^ℝ p[T]` has an
+`l`-absolute complement in `V[G]`. -/
+theorem exists_exTree_compl [Countable V] (h : StrongAt κ l i J) (hl : IsLim l) (hκ : κ ∈ l) {η : V}
+    (hκη : κ ⊆ η) (hsz : ∀ X, X ∈ Vs l → SizeLt X η) {ℚ : ForcingNotion V} (hQ : ℚ.P ∈ Vs l)
+    (G : Generic ℚ) (hc : G.chkEmb (power (power κ)) ≼ᶜ omega) {Y Z T U : V}
+    (hA : AbsCompl η omega Y Z T U) :
     ∃ θ R : G.Ext, AbsCompl (G.chkEmb l) omega (G.chkEmb (prod omega Y)) θ
       (G.chkEmb (exTree T Y)) R := by
   have hω : omega ∈ l := hl.1.trans h.isInacc.2.1 hκ
@@ -159,7 +161,7 @@ theorem exists_exTree_compl [Countable V] (h : StrongAt κ l i J) (hl : IsLim l)
   obtain ⟨K, E, hE1, -⟩ := h2 H
   have h3 := hA.generic ℙ (hsz _ hP) K
   rw [K.chkEmb.map_omega] at h3
-  have h4 := h.mem_proj_J_iff hl hω K hP hR (hA.mono (hl.1.1 _ hκ)) h3 (x := E (jn x z))
+  have h4 := h.mem_proj_J_iff hl hω K hP hR (hA.mono hκη) h3 (x := E (jn x z))
   rw [← hE1, ← hE1, ← hE1, ← hE1,
     E.mem_proj_iff (H.chkEmb.isTreeOn (G.chkEmb.isTreeOn (h.isTreeOn_J hT))),
     E.mem_proj_iff (H.chkEmb.isTreeOn (G.chkEmb.isTreeOn hT))] at h4

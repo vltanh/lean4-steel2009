@@ -125,7 +125,7 @@ theorem corollary4_6 [Countable V] (hl : IsCardOf (Vs l) l) (hκ : κ ∈ l) (hJ
   have hPP : power (power κ) ∈ Vs l :=
     power_mem_Vs hl' (power_mem_Vs hl' (ord_mem_Vs hl' hκ))
   have hμl : μ ∈ l := mem_of_leC_Vs hl' hl.2.1 hPP hμ.1 hμ.2.2
-  obtain ⟨θ, R, hR⟩ := hJ'.exists_exTree_compl hl' hκ (fun X hX => sizeLt_of_mem_Vs hl' hl.2.1 hX)
+  obtain ⟨θ, R, hR⟩ := hJ'.exists_exTree_compl hl' hκ (hl'.1.1 _ hκ) (fun X hX => sizeLt_of_mem_Vs hl' hl.2.1 hX)
     (omP_mem_Vs hl' hω hμl) G ((G.chkEmb.leC hμ.2.1).trans (countable_of_colOm G)) h
   refine ⟨_, θ, _, R, hR, fun ℙ H => SetModel.ext fun x => ?_⟩
   rw [projM_omega, projM_omega, exR, mem_sep]
