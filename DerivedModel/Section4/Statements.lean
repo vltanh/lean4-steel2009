@@ -3,6 +3,7 @@ module
 public import DerivedModel.Basic.CollapseOmega
 public import DerivedModel.Section3.Defs
 public import DerivedModel.Section4.WoodinCountable
+public import DerivedModel.Section4.WoodinSubmodel
 public import DerivedModel.Section4.WoodinSums
 public import DerivedModel.Section7.Defs
 
@@ -11,7 +12,17 @@ public import DerivedModel.Section7.Defs
 
 Section 4 of J. R. Steel, *The derived model theorem*.
 
-Theorems 4.1 and 4.4, Remark 4.3, and the equality of `Hom_{<λ}` and `UB_λ`.
+* `theorem4_1`: absolutely complemented trees on `ω × Z` are weakly homogeneous, below a Woodin
+  cardinal. `remark4_2`: the measures in a countable elementary submodel of `V_θ` are witnesses.
+  `remark4_3`: trees on `Y × Z` for small sets `Y`.
+* `homLt_eq_uBk`: the equality of `Hom_{<λ}` and `UB_λ` for limits `λ` of Woodin cardinals.
+* `theorem4_4`: every tree on `ω × Z` is weakly homogeneous after a small collapse.
+
+The proofs rest on the files `Section4/Woodin*.lean`: the reduction to trees on `ω × δ`
+(`WoodinReduction`), images of towers of measures (`WoodinTowers`), the measures of a strong
+embedding (`WoodinMeasures`), the generic ultrapower (`WoodinGeneric`), the countable set of
+measures (`WoodinCountable`), elementary submodels (`WoodinSubmodel`), and sums of trees
+(`WoodinSums`).
 -/
 
 @[expose] public section
@@ -62,6 +73,48 @@ theorem theorem4_1 [Countable V] (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') {Z' 
     have h1 := hW.cTw_image (S' := repl (a ∩ meas κ κ) (cimg κ Z e)) hxf ht fun n hn =>
       (mem_repl).2 ⟨_, mem_inter.2 ⟨hta n hn, ht.1.app_mem hn⟩, rfl⟩
     exact ⟨_, hcx ▸ h1⟩
+
+/-- **Remark 4.2** (`rem:4.2`). Let `T` and `U` be `δ⁺`-absolutely complementing trees, with `T` on
+`ω × δ`, as in the proof of Theorem 4.1, and let `κ` be `T`-reflecting in `δ`. Let `X` be a
+countable elementary submodel of `V_θ` that contains `κ`, `δ` and `T`. Then the set `σ` of the
+`κ`-complete measures `μ ∈ X` that concentrate on some `T_s ∩ V_κ` witnesses that `T` is `κ`-weakly
+homogeneous: `σ` is countable, and `x ∈ p[T]` if and only if there is a countably complete tower of
+elements of `σ` that concentrates on `T_x`.
+
+"With `θ` large" means that `θ` is a limit ordinal above `δ`. The paper also puts `U` in `X`, which
+the statement does not need.
+
+Departure from the paper: the paper sketches a proof with the extender algebra at `δ`, which makes a
+real generic over an iterate of the transitive collapse of `X`, and it needs iterability. Here the
+result of the proof of Theorem 4.1 is used: some countable set of measures in `V_δ` witnesses the
+weak homogeneity, so by elementarity `X` contains such a set, and `X` contains the elements of its
+countable elements (`IsElemSub.exists_witness`). -/
+theorem remark4_2 [Countable V] (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') {Z' : V}
+    (h : AbsCompl δ' omega δ Z' T U) (hκ : κ ∈ δ)
+    (hr : ∀ l, l ∈ δ → ∃ μ N j, StrongEmb T κ l μ N j) {θ X : V} (hθ : IsLim θ) (hδθ : δ ∈ θ)
+    (hX : IsElemSub X θ) (hXω : X ≼ᶜ omega) (hκX : κ ∈ X) (hδX : δ ∈ X) (hTX : T ∈ X) :
+    let σ := sep X fun μ => μ ∈ meas κ κ ∧ ∃ s, s ∈ FinSeq (omega : V) ∧ sect κ T s ∈ μ
+    σ ≼ᶜ omega ∧ ∀ x, IsFunc x omega omega → (x ∈ projM T omega δ ↔
+      ∃ t, IsFunc t omega σ ∧ IsTower κ omega t ∧ CtblComplete t ∧
+        ∀ n, n ∈ (omega : V) → sect κ T (rst x n) ∈ app t n) := by
+  intro σ
+  have hW := woodinData_id hδ hδ' h hκ hr
+  have hσX : σ ⊆ X := fun z hz => ((mem_sep).1 hz).1
+  refine ⟨(leC_of_subset hσX).trans hXω, fun x hx => ⟨fun hxT => ?_, fun ⟨t, ht⟩ => ?_⟩⟩
+  · obtain ⟨a, -, haω, hωa, ha⟩ := hW.exists_countable rfl
+    rw [preT_id h.left] at ha
+    obtain ⟨σ₀, -, h1, h2, -, h3⟩ := hX.exists_witness hθ hδθ hW.isLim hδ.1.smallCard hκ
+      hW.lim_κ.2 h.left hκX hδX hTX (σ := a ∩ meas κ κ) (fun z hz => (mem_inter.1 hz).2)
+      ((leC_of_subset fun z hz => (mem_inter.1 hz).1).trans haω) fun x hx => by
+        have hx' := (mem_projM.1 hx).1
+        obtain ⟨t, ht, hta⟩ := ha x hx' (fun n hn => hωa _ (hx'.app_mem hn)) hx
+        exact ⟨t, ht.mono fun n hn => mem_inter.2 ⟨hta n hn, ht.1.app_mem hn⟩⟩
+    obtain ⟨t, ht⟩ := h3 x hxT
+    exact ⟨t, ht.1.isFn.isFunc fun n hn => (mem_sep).2 ⟨h1 _ (ht.1.app_mem hn),
+      h2 _ (ht.1.app_mem hn), _, hx.rst_mem_FinSeq hn, ht.2.2.2 n hn⟩, ht.2⟩
+  · obtain ⟨hx, f, hf, h1⟩ := mem_projM.1 (CTw.mem_projM (T := T) (S := σ) ht hx)
+    exact mem_projM.2 ⟨hx, f, hf.isFn.isFunc fun n hn =>
+      hW.isLim.1.1 _ hκ _ (hf.app_mem hn), h1⟩
 
 /-- **Remark 4.3** (`rem:4.3`). Theorem 4.1 also holds for trees on `Y × Z`, where `|Y| < δ`.
 
