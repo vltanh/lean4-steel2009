@@ -4,6 +4,7 @@ public import DerivedModel.Section5.Corollary5_6
 public import DerivedModel.Section5.TreeProduction
 public import DerivedModel.Section7.Lemma7_4Star
 public import DerivedModel.Section8.Remark8_4SSeal
+public import DerivedModel.Section8.Remark8_4SSealed
 
 /-!
 # Sealing of `Hom_{<l}`, and the sets of reals in `L(Hom_{<l})`
@@ -48,11 +49,12 @@ theorem SealedLt.relP_iff (hl : IsLimLimWoodin l) (hs : SealedLt l) {Φ : ∀ A 
 /-- **The sets of reals in `L(Hom_{<l})`** (Steel, Trang, Lemma 32). Let `l` be a limit of limits of Woodin cardinals,
 and let `Hom_{<l}` be sealed. Then every set of reals in `L(Hom_{<l})` belongs to `Hom_{<l}`.
 
-A new set of reals in the least level is defined there from a set in `Hom_{<l}` and a real. The formula for it satisfies
+Otherwise some set of reals outside `Hom_{<l}` is ordinal definable in `L(Hom_{<l})` from `Hom_{<l}`, a set in `Hom_{<l}`
+and a real. For the first such set the ordinals are not needed. The formula for it satisfies
 the hypotheses of the tree production lemma (Theorem 5.2) at every Woodin cardinal below `l`: generic absoluteness by
 `SealedLt.relP_iff`, and the correctness of the stationary tower by `SealedLt`. -/
 theorem SealedLt.mem_homLt_of_inL (hl : IsLimLimWoodin l) (hs : SealedLt l) {E : N} (hE : E ⊆ Rl N)
-    (h : InL (HomLt l omega) E) : E ∈ HomLt l omega := by
-  sorry
+    (h : InL (HomLt l omega) E) : E ∈ HomLt l omega :=
+  mem_homLt_of_inL_of_absolute (fun hl hs _ hΦ _ _ _ hT hr _ hℙ G => hs.relP_iff hl hΦ hT hr hℙ G) hl hs hE h
 
 end DerivedModel
