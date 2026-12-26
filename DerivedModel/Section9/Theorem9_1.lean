@@ -86,10 +86,11 @@ theorem theorem9_1 (h : AD W) (hS : ∀ A : W, A ⊆ Rl W → IsSuslin A) : ADR 
 /-- **Theorem 9.2** (`thm:9.2`) (Woodin). Under `AD⁺`, if `AD_ℝ` holds, then every set of reals is
 Suslin.
 
-The paper quotes this result without naming the base theory. Over ZF it would give that `AD_ℝ`
-implies the determinacy of the games on the ordinals below `Θ`, by Corollary 7.3 of P. Larson,
-*Extensions of the Axiom of Determinacy*, and whether this holds is Question (4) there. The derived
-models, to which the paper applies the theorem, satisfy `AD⁺`.
+The paper quotes this result without naming the base theory. ZF with dependent choice is enough
+(P. Larson, *Extensions of the Axiom of Determinacy*, Remark 6.25 and Theorem 12.12). Here the base
+theory is `AD⁺`, which holds in the derived models, to which the paper applies the theorem. Over ZF
+alone the result would give that `AD_ℝ` implies the determinacy of the games on the ordinals below
+`Θ` (Corollary 7.3 there), and whether this holds is Question (4) there.
 
 The proof plays the game of Larson, Theorems 11.6 and 11.10. The axiom `AD_ℝ` gives uniformization
 by a game with one round (Remark 6.25, `unifRl_of_isDet`). Two players build a countable part of a

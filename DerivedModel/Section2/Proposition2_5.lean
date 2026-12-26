@@ -76,8 +76,8 @@ because `t ↾ (m + 1)` determines the measure `t(m)` of dimension `m`.
 Departure from the paper: the paper takes the identity function as a homogeneity system for the set
 of the countably complete towers. The last measure of a tower of length `m + 1` has dimension `m`
 and not `m + 1`, and a sequence that is not a tower has no measures of the system. So the set is
-taken inside the closed set of the towers, as in footnote 4 of the paper, and its homogeneity is
-`remark2_6_homogeneous`, which needs a measurable cardinal. -/
+taken inside the closed set of the towers, as footnote 4 of the paper asks, and its homogeneity is
+`remark2_6_homogeneous`, which needs a measurable cardinal that is at least `κ`. -/
 theorem remark2_6 (hY : Y ⊆ meas κ Z) (hκ : IsCard κ) (h : SizeLt Y κ) :
     ∃ T, IsTr Y Z T ∧ (∀ t, t ∈ funcs omega Y → IsTower Z omega t →
       (t ∈ projM T Y Z ↔ CtblComplete t)) ∧

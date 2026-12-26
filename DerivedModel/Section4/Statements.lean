@@ -47,8 +47,9 @@ theorem WT.isWHTree_of_not_exists (hT : IsTr Y Z T) (hZ : ¬ ∃ z, z ∈ Z) : I
 
 "`κ`-weakly homogeneous" is the condition of Proposition 2.13 (`IsWHTree`): a countable set of
 `κ`-additive measures has, exactly for the `x ∈ p[T]`, a countably complete tower that concentrates
-on `T_x`. With Definition 2.11, which asks for an injective system (`IsWHVia`), the theorem is
-false: the tree of the pairs `(0^n, 0^n)` on `ω × {0}` has too few measures.
+on `T_x`. This is the notion that the paper uses. Read literally with Definition 2.11, which asks
+for an injective system (`IsWHVia`), the theorem fails for the tree of the pairs `(0^n, 0^n)` on
+`ω × {0}`, which has too few measures.
 
 The paper first replaces `T` by a tree on `ω × δ`, through the set of the nodes that are definable
 over some `V_η` from `T`, `U`, `δ` and elements of `V_δ`. This closes under all functions definable
@@ -96,10 +97,12 @@ elements of `σ` that concentrates on `T_x`.
 the statement does not need.
 
 Departure from the paper: the paper sketches another proof of Theorem 4.1, with the extender algebra
-at `δ` and iterations that make reals generic, and says that a provable form of iterability is
-enough. This sketch is not formalized; the claim is derived from the countable witness that the
-proof of Theorem 4.1 gives. By elementarity `X` contains such a witness, and it contains the
-elements of its countable elements (`IsElemSub.exists_witness`). -/
+at `δ` and iterations that make reals generic. F. Schlutzenberg and J. R. Steel, *Stationary tower
+free homogeneously Suslin scales* (arXiv 2406.02727, Remark 1.4), report a gap in the sketch, "for
+which a repair is not obvious", at the step that uses only the identities induced by strong
+extenders. So the claim is derived from the countable witness that the proof of Theorem 4.1 gives:
+by elementarity `X` contains such a witness, and it contains the elements of its countable elements
+(`IsElemSub.exists_witness`). -/
 theorem remark4_2 [Countable V] (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') {Z' : V}
     (h : AbsCompl δ' omega δ Z' T U) (hκ : κ ∈ δ)
     (hr : ∀ l, l ∈ δ → ∃ μ N j, StrongEmb T κ l μ N j) {θ X : V} (hθ : IsLim θ) (hδθ : δ ∈ θ)
@@ -187,19 +190,19 @@ theorem homLt_eq_uBk [Countable V] (hl : IsLimWoodin l) : HomLt l omega = UBk l 
 There is a `κ < δ` such that in `V^{Col(ω, κ)}` the tree `T` is `α`-weakly homogeneous for all
 `α < δ`.
 
-As in Theorem 4.1, "weakly homogeneous" is the condition of Proposition 2.13 (`IsWHTree`), and with
-Definition 2.11 the theorem is false. As in the paper, `S` is the set of the cardinals that are
-reflecting in `δ` for the tree, `κ₀` is `S`-reflecting, and `κ` is the size of `meas_κ₀(κ₀)`. In
-the extension the measures `ν(μ)*`, for `μ ∈ meas_κ₀(κ₀)`, form a countable set of witnesses
-(`exists_avgS_systems`, `SigSys.isWHTree_chk`).
+As in Theorem 4.1, "weakly homogeneous" is the condition of Proposition 2.13 (`IsWHTree`), and not
+the literal Definition 2.11. As in the paper, `S` is the set of the cardinals that are reflecting in
+`δ` for the tree, `κ₀` is `S`-reflecting, and `κ` is the size of `meas_κ₀(κ₀)`. In the extension the
+measures `ν(μ)*`, for `μ ∈ meas_κ₀(κ₀)`, form a countable set of witnesses (`exists_avgS_systems`,
+`SigSys.isWHTree_chk`).
 
-Departures from the paper:
-* `κ₀` reflects `T'` and `S` together. The paper asks only that it is `S`-reflecting, but the proof
-  uses that `j` agrees with the tree, for `Σ_{λ,j}` and for `ν(μ)(T_s) = 1`.
-* The tree is reduced to a tree `T'` on `ω × δ`, as in Theorem 4.1. The paper chooses `λ < δ` with
-  `p[T] = p[T ∩ V_λ]` in the extension, which needs this reduction. One function `e : δ → Z` serves
-  the extensions by all posets `Col(ω, κ)`, `κ < δ` (`exists_smallT_colOm`): it covers the values of
-  the branches that are chosen for the elements of `p[T]`. -/
+As in Theorem 4.1, the tree is reduced to a tree `T'` on `ω × δ`. One function `e : δ → Z` serves
+the extensions by all posets `Col(ω, κ)`, `κ < δ` (`exists_smallT_colOm`): it covers the values of
+the branches that are chosen for the elements of `p[T]`.
+
+Departure from the paper: `κ₀` reflects `T'` and `S` together. The paper asks only that it is
+`S`-reflecting, but the proof uses that `j` agrees with the tree, for `Σ_{λ,j}` and for
+`ν(μ)(T_s) = 1`. -/
 theorem theorem4_4 [Countable V] (hδ : IsWoodin δ) (hT : IsTr omega Z T) :
     ∃ κ, κ ∈ δ ∧ ∀ G : Generic (colOm κ), ∀ α, α ∈ δ →
       IsWHTree (G.chkEmb α) omega (G.chkEmb Z) (G.chkEmb T) := by

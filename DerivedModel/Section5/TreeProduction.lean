@@ -64,6 +64,10 @@ The paper asks in addition that `N` satisfies the `Σ₅` consequences of ZFC, a
 `Σ_n` elementary submodel of `V`. The first clause is not needed for the definition of the truth in
 `N[g]` (`CodA`), and the second holds for club many `X` (`Correct`).
 
+For `κ ≤ ω` the posets in `H_κ` are finite and add no set, and trees with constant branches suffice
+(`exists_goodTrees_of_le_omega`). The search tree does not serve there, since `M` need not contain
+the reals.
+
 Departures from the paper. The sequence with index `i` in the enumeration of `ω^{<ω}` has its values
 below `i`. The paper asks this of its domain, but clause (c) of the definition of `T` needs the
 values.
@@ -71,10 +75,7 @@ values.
 The enumerations of `N` by `y` and of `X` by `s` need not be one to one. The paper asks for
 isomorphisms of `(ω, E_y, 0, 1)` with `(N, ∈, κ̄, ā)` and with `(X, ∈, κ, σ⁻¹(a))`. By clause (c),
 `s(2k + 2) = F(s ∘ u_k)`, so `s` repeats a value when `F` takes it at two finite sequences of
-elements of `X`. By clause (b), `s(0) = s(1)` for `a = κ`.
-
-For `κ ≤ ω`, where there is no Shoenfield tree on `κ`, the posets in `H_κ` are finite, a finite
-poset adds no set, and trees with constant branches suffice (`exists_goodTrees_of_le_omega`). -/
+elements of `X`. By clause (b), `s(0) = s(1)` for `a = κ`. -/
 theorem lemma5_1 {n : ℕ} {φ : L.BoundedFormula Empty 2} (hφ : IsSigmaF n φ) (hκ : IsCard κ)
     (hM : IsTrans M) (hκM : κ ∈ M) (hHM : ∀ x, InHk κ x → x ∈ M) (hσ : SigmaElem (n + 5) M σ)
     (ha : ∃ b, b ∈ M ∧ app σ b = a) (hc : ∀ α, IsOrd α → α ⊆ κ → app σ α = α) :

@@ -7,10 +7,10 @@ public import DerivedModel.Section9.Lemma9_4
 /-!
 # Lemma 8.2 for `Σ²₁(A)` with real parameters
 
-The pointclass `Σ²₁(A)` in Lemma 8.2 of J. R. Steel, *The derived model theorem*, is the lightface
-one. This file shows that the statement of the lemma for Suslin and co-Suslin sets `A` also fails
-with real parameters, in every model of `AD` and dependent choice for the reals in which all sets of
-reals are Suslin.
+J. R. Steel, *The derived model theorem*, does not define the pointclass `Σ²₁(A)` of Lemma 8.2. The
+statement and the proof suggest the lightface one. This file shows that the statement of the lemma
+for Suslin and co-Suslin sets `A` also fails with real parameters, in every model of `AD` and
+dependent choice for the reals in which all sets of reals are Suslin.
 
 * `IsSigma21R A r U`: the set `U` of reals is `Σ²₁(A)` with the real `r` as a parameter.
 * `nOD W`: the set of the codes of the pairs `(x, y)` of reals with `y` not ordinal definable from

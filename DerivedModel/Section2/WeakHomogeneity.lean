@@ -334,9 +334,8 @@ theorem IsWHTree.isWHomK (h : IsWHTree κ Y Z T) : IsWHomK κ Y (projM T Y Z) :=
 countable `Z`, is weakly homogeneous (`text:closed-projection`). The measures are the principal
 measures at the elements of `Z^{<ω}`.
 
-Departure from the paper: the paper does not restrict `Z`. Every subset of `Y^ω` is the projection
-of a closed set for some `Z`, so without a restriction the remark would say that every set is weakly
-homogeneous. -/
+The paper prints `Z^ω`, a misprint for the `ω^ω` of Proposition 2.10. Every subset of `Y^ω` is the
+projection of a closed subset of `Y^ω × Z^ω` for some `Z`. -/
 theorem isWHomK_projM (hT : IsTr Y Z T) (hZ : Z ≼ᶜ omega) :
     IsWHomK κ Y (projM T Y Z) := by
   obtain ⟨e, he, he1, he2⟩ := exists_enum_omega ∅ (FinSeq_countable hZ)
@@ -454,12 +453,12 @@ theorem IsWHVia.isWHTree (h : IsWHVia κ Y Z T μ) : IsWHTree κ Y Z T := by
 if there is a countable set `σ` of `κ`-additive measures such that `x ∈ p[T]` if and only if there
 is a countably complete tower of measures `μ_n ∈ σ` with `μ_n(T_{x ↾ n}) = 1` for all `n`.
 
-Departure from the paper: the paper reads "`κ`-weakly homogeneous" as Definition 2.11, for which the
+Departure from the paper: read literally, "`κ`-weakly homogeneous" is Definition 2.11, for which the
 direction from right to left fails, because a tree with small sections has too few measures for an
 injective system. The function `μ_s = ν_{dom s}` of the paper's proof, for an enumeration `ν` of
 `σ`, is not injective, and so it is not a system in the sense of Definition 2.8. With `IsWHTree`
 every enumeration of `σ` gives the function `μ`, and the enumeration need not be injective or list
-the projections first. -/
+the projections first. The paper uses the condition of this proposition. -/
 theorem isWHTree_omega_iff (hT : IsTr omega Z T) :
     IsWHTree κ omega Z T ↔ ∃ σ, σ ⊆ meas κ Z ∧ σ ⊆ meas₁ Z ∧ σ ≼ᶜ omega ∧ ∀ x, x ∈ Rl V →
       (x ∈ projM T omega Z ↔ ∃ t, IsFunc t omega σ ∧ IsTower Z omega t ∧ CtblComplete t ∧

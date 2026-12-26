@@ -25,9 +25,8 @@ definable in `L(A, ℝ)`, and the first such member in some natural wellorder of
 sets of `L(A, ℝ)`. The wellorder used here compares the least sequences `(δ, η, β, α, ξ, m)`, where
 `δ` bounds the other ordinals. With `δ` in front, the smaller data are elements of one `L_γ` over
 the sets of Wadge rank less than some `γ < Θ`, and one set of reals decides them. The least data lie
-below `Θ` of `L(A, ℝ)`, so they define a member in this model (`least_mem_model`). In the order that
-compares `η` first, a witness for the minimality of `η` has to decide the theory of `L(A', ℝ)` for
-all sets `A'` of smaller rank, for example by their sharps.
+below `Θ` of `L(A, ℝ)`, so they define a member in this model (`least_mem_model`). The paper leaves
+the choice of the wellorder open, and this is one for which the member is `Δ²₁`.
 -/
 
 @[expose] public section

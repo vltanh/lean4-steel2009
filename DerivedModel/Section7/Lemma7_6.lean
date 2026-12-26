@@ -24,8 +24,8 @@ The steps of the proof, in the order of the paper:
   `Lemma7_6Ultrafilter`.
 * The set `Hom*`: the embeddings `σ` and `i_{γ,δ}` in `Lemma7_6Stages`, the equality
   `i_{γ,δ}(A) = A^{V[G ∩ ℚ_{<δ}]}` (`TowerStage.π_incl₂`) in `Lemma7_6Systems`, and the inclusion
-  `Hom* ⊆ i_G(Hom_{<l})` (`TowerReals.homstar_subset`) in `Lemma7_6Homstar`. The paper does not prove that
-  `Hom*` is an initial segment; `TowerReals.homstar_initial` derives it from Corollary 5.6(2).
+  `Hom* ⊆ i_G(Hom_{<l})` (`TowerReals.homstar_subset`) in `Lemma7_6Homstar`. That `Hom*` is an
+  initial segment is `TowerReals.homstar_initial`, by Corollary 5.6(2).
 -/
 
 @[expose] public section
@@ -47,8 +47,8 @@ ultrafilter `g ∋ b` on the tower `ℚ_{<l}` such that
 `i_g(Hom_{<l})` in the Wadge order.
 
 The filter `g` need not be generic for `ℚ_{<l}` (p. 308): the paper uses only the genericity of (a).
-The order `WLe` allows complements, `D' ≤ D` or `D' ≤ ℝ \ D`, so the last clause is stronger than for
-the order of continuous reducibility. The paper proves only the inclusion `Hom* ⊆ i_g(Hom_{<l})`.
+The order `WLe` allows complements, `D' ≤ D` or `D' ≤ ℝ \ D`, so the last clause is stronger than
+for the order of continuous reducibility.
 
 Departures from the paper:
 * The paper takes the hull `X` in `V_{α+ω}`. Its collapse is not a model of ZFC, which Lemma 7.5 and

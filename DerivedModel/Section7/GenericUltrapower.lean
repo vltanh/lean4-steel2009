@@ -276,11 +276,10 @@ The level here is larger than the rank of `b` and than every Woodin cardinal bel
 
 The rest of the argument is carried out as follows. The submodels capture predense sets, and maximal
 antichains are predense. They are elementary submodels of an algebra on some `V_Λ`, `Λ > l`, that
-has a function witnessing the failure of the sublemma as a parameter. The paper leaves to the reader
-that some countable stage of the chain captures all the antichains in it. Here this is an
-application of Fodor's lemma: at a stage of cofinality `ω`, the least cardinal that is not treated
-belongs to an earlier stage, and these cardinals increase strictly along the chain, while each stage
-is countable. -/
+has a function witnessing the failure of the sublemma as a parameter. Some countable stage of the
+chain captures all the antichains in it, by Fodor's lemma: at a limit stage the least cardinal that
+is not treated belongs to an earlier stage, and these cardinals increase strictly along the chain,
+while each stage is countable. -/
 theorem sublemma7_7 (hl : IsLimWoodin l) (hb : b ∈ condQ l) :
     IsStat (goodHulls l b) ∧ sUnion (goodHulls l b) = Vs l := by
   have hP : DP fun c : Fin 1 → V => c 0 ∩ sUnion b ∈ b ∧ ∀ δ A, δ ∈ c 0 → A ∈ c 0 → IsSuccWoodin δ →

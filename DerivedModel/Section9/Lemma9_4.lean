@@ -35,7 +35,7 @@ from `q` have a definable well-order, so they form a countable set.
 
 Lemma 9.4 (b) concerns definability in the models `L(B, ℝ)` for varying `B`. The model `L(B, ℝ)` is
 determined by the Wadge rank of `B`, so a real that is ordinal definable in it from `A` and `x` is
-ordinal definable from `A` and `x` in the universe (`ODIn.isOD`). The paper passes over this step.
+ordinal definable from `A` and `x` in the universe (`ODIn.isOD`).
 -/
 theorem exists_real_not_isOD (h : AD W) (q : W) : ∃ y, y ∈ Rl W ∧ ¬ IsOD q y := by
   by_contra hcon

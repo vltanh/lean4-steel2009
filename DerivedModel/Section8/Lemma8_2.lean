@@ -15,7 +15,8 @@ public import DerivedModel.Section8.MeasuresSuslin
 Lemma 8.2 of J. R. Steel, *The derived model theorem*, and its application to derived models.
 
 The paper states the lemma for `Σ²₁(A)`, for every Suslin and co-Suslin set `A`, proves it for `Σ²₁`
-and leaves the generalization to the reader. The general statement is false: see
+and leaves the generalization to the reader. It does not define `Σ²₁(A)`. In the lightface reading,
+which is the one of Theorem 8.1(2) and of the proof, the general statement is false: see
 `DerivedModel/Section8/Lemma8_2Counterexample.lean`. `lemma8_2` is the case `A = ∅`, and
 `lemma8_2_relative` is the form for `Σ²₁(A)` that the argument gives: definability from ordinals and
 a homogeneity system for `A`, in place of definability from ordinals and `A`.
@@ -108,9 +109,9 @@ contains `B`, the set `A` can be used in the induction of Lemma 8.8 with `A` as 
 This holds, for example, if `A = S_ν` in these models for a homogeneity system `ν` with a support
 below `Θ` that is ordinal definable from `A` there. Then `Σ²₁(A)` has the scale property.
 
-This is conclusion (1) of Lemma 8.2 as it is printed, for these sets `A`. For a general Suslin and
-co-Suslin set `A` the hypothesis can fail, because a homogeneity system for `A` need not be ordinal
-definable from `A`. The form `lemma8_2_relative` takes the system as a parameter. -/
+This is conclusion (1) of Lemma 8.2 for these sets `A`, in the lightface reading. For a general
+Suslin and co-Suslin set `A` the hypothesis can fail, because a homogeneity system for `A` need not
+be ordinal definable from `A`. The form `lemma8_2_relative` takes the system as a parameter. -/
 theorem lemma8_2_coded (h : ADPlus W) (hr : SCSReflection W) {A B : W} (hA : SCS A)
     (hc : IsStgCode A A B) : ScaleProperty A := by
   refine scaleProperty_of_bounded_trees h.ad h.dc hA.subset fun φ x hx ⟨C, hC, h1⟩ => ?_
@@ -123,13 +124,13 @@ theorem lemma8_2_coded (h : ADPlus W) (hr : SCSReflection W) {A B : W} (hA : SCS
 `Σ²₁` has the scale property, and every nonempty `Σ²₁` collection of sets of reals has a `Δ²₁`
 member.
 
-The paper states this for `Σ²₁(A)` and every Suslin and co-Suslin set `A` of reals. That is false
-(`not_scaleProperty_countable`): under `AD` and dependent choice for the reals there is a countable
-set `A` of reals without an element that is ordinal definable from `A`, and both conclusions fail
-for it. Conclusion (2) is also refuted in G. Goldberg, D. Hathaway, *On (Σ²₁)^uB absoluteness
-between V and HOD* (arXiv 2505.01393v3, Remark 6.2), under `ZF + AD⁺ + AD_ℝ + DC`, with `ℝ \ HOD` in
-place of the countable set. For a set `A` that is given by a homogeneity system, `lemma8_2_relative`
-holds.
+The paper states this for `Σ²₁(A)` and every Suslin and co-Suslin set `A` of reals. In the lightface
+reading that is false (`not_scaleProperty_countable`): under `AD` and dependent choice for the reals
+there is a countable set `A` of reals without an element that is ordinal definable from `A`, and
+both conclusions fail for it. Conclusion (2) is also refuted in G. Goldberg, D. Hathaway, *On
+(Σ²₁)^uB absoluteness between V and HOD* (arXiv 2505.01393v3, Remark 6.2), under
+`ZF + AD⁺ + AD_ℝ + DC`, with `ℝ \ HOD` in place of the countable set. For a set `A` that is given by
+a homogeneity system, `lemma8_2_relative` holds.
 
 The proof is the one of the paper. For a Suslin and co-Suslin witness with a homogeneity system `ν`
 in some `L(G, ℝ)`, Lemma 8.8 gives a tree that searches for a real, a homogeneity system and a
@@ -207,8 +208,8 @@ theorem scsReflection_derivedM (hl : IsLimWoodin l) (G : Generic (levyCol l)) :
 
 /-- The conclusions (1) and (2) of Theorem 8.1 hold in every derived model. (`text:derived-scale`)
 
-The paper states this for `Σ²₁(A)` and every `A ∈ Hom*`. That is false for some countable `A`, by
-`not_scaleProperty_countable`. -/
+The paper states this for `Σ²₁(A)` and every `A ∈ Hom*`. In every derived model that is false for
+some countable `A ∈ Hom*`, by `derivedM_not_scaleProperty_countable`. -/
 theorem derivedM_scaleProperty (hl : IsLimWoodin l) (G : Generic (levyCol l)) :
     ScaleProperty (∅ : DerivedM G) ∧
       ∀ S : DerivedM G → Prop, Sigma21Coll ∅ S → (∃ B, S B) → ∃ B, S B ∧ IsDelta21 ∅ B :=

@@ -83,9 +83,8 @@ theorem ms_star (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsHomog κ Y Z �
 /-- **Footnote 3** (`fn:3`). If `μ` is a homogeneity system for `T`, then `μ*` is one in a
 `<κ`-generic extension.
 
-Departure from the paper: the paper uses the projection of `ms(μ, θ)` in the extension for any
-`θ ≥ |Z|⁺`, but the cardinal `|Z|⁺` of `V` can be collapsed there. The proof takes an ordinal `θ`
-that is also at least `κ`, so that `θ` does not inject into `Z` in the extension. -/
+The proof uses the projection of `ms(μ, θ)` in the extension for one `θ ≥ |Z|⁺` that is also at
+least `κ`, so that `θ` does not inject into `Z` in the extension. -/
 theorem footnote3 (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsHomogFor κ Y Z T μ) :
     IsHomogFor (G.chkEmb κ) (G.chkEmb Y) (G.chkEmb Z) (G.chkEmb T)
       (sysStar (G.chkEmb Z) (G.chkEmb μ)) := by
@@ -180,9 +179,8 @@ end Generic
 /-- For a homogeneity system `μ` for `T`, the trees `T` and `ms(μ, θ)` are `κ`-absolute
 complements. (`text:homogeneous-complement`)
 
-Departure from the paper: the paper derives the projection of `ms(μ, θ)` in the extension from
-`θ ≥ |Z|⁺`, but the cardinal `|Z|⁺` of `V` can be collapsed there. In this case `|Z| < κ`, so that
-all measures `μ_s` are principal, all towers are countably complete, and the projection is empty
+If `|Z|⁺` of `V` is collapsed in the extension, then `|Z| < κ`, all measures `μ_s` are principal,
+all towers are countably complete, and the projection of `ms(μ, θ)` is empty
 (`IsHomog.projM_ms_chk`). -/
 theorem IsHomogFor.absCompl (hκ : IsCard κ) (h : IsHomogFor κ Y Z T μ) (hθ : IsOrd θ)
     (hZ : ¬ θ ≼ᶜ Z) (hω : omega ⊆ θ) : AbsCompl κ Y Z (msB Y Z μ θ) T (ms Y Z μ θ) := by
@@ -195,9 +193,11 @@ theorem IsHomogFor.absCompl (hκ : IsCard κ) (h : IsHomogFor κ Y Z T μ) (hθ 
 `θ ≥ |T|⁺` and `θ ≥ κ`, then `T` and `ms(μ, θ)` are `κ`-absolute complements.
 
 Departure from the paper: `θ ≥ κ` is added, because the theorem is false without it, as is
-Lemma 2.19. The lemma asks for `θ ≥ |Z|⁺`, and the theorem bounds only the size of `T`. Its argument
-is applied to the measures restricted to the nodes of `T` (`IsWHVia.projM_wms`): the second
-coordinates of the elements of `T` form a set of measure one for every `μ_s`. -/
+Lemma 2.19.
+
+Lemma 2.19 is used in the form for an ordinal `θ` that does not inject into some set of measure one
+for all `μ_s` (`IsWHVia.projM_wms`). The second coordinates of the elements of `T` form such a set,
+by the second clause of Definition 2.11. -/
 theorem theorem2_20 (hκ : IsCard κ) (h : IsWHVia κ Y Z T μ) (hθ : IsOrd θ) (hT : ¬ θ ≼ᶜ T)
     (hκθ : κ ⊆ θ) : AbsCompl κ Y Z (msB Y Z μ θ) T (wms Y Z μ θ) := by
   refine ⟨h.tree, isTr_wms, fun ℙ hℙ G => ?_⟩

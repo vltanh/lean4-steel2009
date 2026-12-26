@@ -364,11 +364,9 @@ theorem MS.stm_prin {a : V} (ha : a ∈ FinSeq Z) (h : IsMeasFor ℙ.P (FinSeq Z
 /-- **The projection of `ms(μ, θ)` in a small extension** is `Y^ω \ S_{μ*}`, for an ordinal `θ` that
 does not inject into `Z` in `V`.
 
-Departure from the paper: the paper applies the argument in `V` to `V[G]`, where `θ` can inject into
-`Z`. If `|P| ≤ |Z|`, then `θ` does not inject into `Z` in `V[G]` either, and that argument applies.
-If `|Z| < |P|`, then `|Z| < κ`, and all the measures `μ_s` are principal. The cardinal `|Z|⁺` of `V`
-can be collapsed in this case, but every tower `μ*_x` is countably complete, and both sides are
-empty. -/
+If `|P| ≤ |Z|`, then `θ` does not inject into `Z` in `V[G]`, and the argument in `V` applies there.
+If `|Z| < |P|`, then `|Z| < κ`, and all the measures `μ_s` are principal. Then every tower `μ*_x` is
+countably complete, and both sides are empty. -/
 theorem IsHomog.projM_ms_chk (h : IsHomog κ Y Z μ) (hκ : IsOrd κ) (hℙ : SizeLt ℙ.P κ)
     (hθ : IsOrd θ) (hZ : ¬ θ ≼ᶜ Z) :
     projM (G.chkEmb (ms Y Z μ θ)) (G.chkEmb Y) (G.chkEmb (msB Y Z μ θ)) =

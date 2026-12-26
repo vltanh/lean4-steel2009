@@ -28,20 +28,17 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {δ l γ κ Y Z A B : V}
 `κ < δ`.
 
 As in the paper, the complement of this set is `γ`-homogeneous, and Theorem 3.1 gives the
-homogeneity of the set.
+homogeneity of the set. The paper derives the claim from the continuity that is implicit in the
+construction of Theorem 3.1. Here this is Theorem 3.1 for one system over `Y`, which takes its
+measures from the point of `Y^ω`. The continuity for a tree given in advance is
+`remark3_2_continuous`.
 
-Departures from the paper:
-* The paper takes the homogeneity of the complement from Remark 2.6, where the system is the
-  identity function. This function is not a homogeneity system: the last measure of a tower of
-  length `d + 1` has dimension `d`. In the system of `isHomK_not_illfounded` this measure is
-  transferred to the length of the tower, and the sequences that are not towers get measures that
-  form countably complete towers. So neither the intersection with the set of all towers
-  (footnote 4) nor a measurable cardinal is needed.
-* The paper refers to the continuity of the construction of Theorem 3.1 for a tree `T` given in
-  advance (`remark3_2_continuous`). With Definition 2.11 as printed, all weak homogeneity systems
-  `μ` of `T` have the same set `W_μ = p[T]`, so the continuity for one fixed tree does not give the
-  claim. Theorem 3.1 is applied here to one system over `Y`, which takes its measures from the point
-  of `Y^ω`. -/
+Departure from the paper: the paper takes the homogeneity of the complement from Remark 2.6, where
+the system is the identity function. This function is not a homogeneity system: the last measure of
+a tower of length `d + 1` has dimension `d`. In the system of `isHomK_not_illfounded` this measure
+is transferred to the length of the tower, and the sequences that are not towers get measures that
+form countably complete towers. So neither the intersection with the set of all towers (footnote 4)
+nor a measurable cardinal is needed. -/
 theorem remark3_2 (hδ : IsWoodin δ) (hγ : IsCard γ) (h : δ ∈ γ) (hY : Y ⊆ meas γ Z)
     (hY' : SizeLt Y δ) : ∀ κ, κ ∈ δ →
       IsHomK κ Y (sep (funcs omega Y) fun t => IsTower Z omega t ∧ ¬ CtblComplete t) := fun _ hκ =>

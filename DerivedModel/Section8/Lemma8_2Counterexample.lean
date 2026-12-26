@@ -479,11 +479,12 @@ theorem sigma21Coll_singletons (hA : A ⊆ Rl W) : Sigma21Coll A fun B => ∃ x,
 `A`, such that `Σ²₁(A)` does not have the scale property, and some nonempty `Σ²₁(A)` collection of
 sets of reals has no `Δ²₁(A)` member. The collection consists of the sets `{x}` for `x ∈ A`.
 
-This refutes both conclusions of Lemma 8.2 as it is printed, for Suslin and co-Suslin sets `A`. The
-pointclass `Σ²₁(A)` is the lightface one, as in the paper: `A` is a predicate and there are no real
-parameters. With real parameters a countable set does not refute the statement, because a real that
-enumerates `A` is allowed as a parameter. That form fails for another set in the models in which
-all sets of reals are Suslin (`not_scaleProperty_real_parameters`).
+This refutes both conclusions of Lemma 8.2 for Suslin and co-Suslin sets `A`. The paper does not
+define `Σ²₁(A)`. Here it is the lightface pointclass, as in Theorem 8.1(2) and in the proof of the
+lemma: `A` is a predicate and there are no real parameters. With real parameters a countable set
+does not refute the statement, because a real that enumerates `A` is allowed as a parameter. That
+form fails for another set in the models in which all sets of reals are Suslin
+(`not_scaleProperty_real_parameters`).
 
 Conclusion (2) is refuted in G. Goldberg, D. Hathaway, *On (Σ²₁)^uB absoluteness between V and HOD*
 (arXiv 2505.01393v3, Remark 6.2), under `ZF + AD⁺ + AD_ℝ + DC`, with the set `ℝ \ HOD` and the
