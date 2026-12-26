@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Section8.Defs
+public import DerivedModel.Section8.Lemma8_3Levels
 
 /-!
 # Scales from ordinal definable trees
@@ -54,6 +54,26 @@ theorem lemma8_3 (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ)
 (`text:od-sigma21`) -/
 theorem sigma21Coll_odIn (h : AD W) (hdc : DCon (Rl W)) :
     Sigma21Coll (∅ : W) fun A => A ⊆ Rl W ∧ ∃ B, B ⊆ Rl W ∧ ODIn B ∅ A := by
-  sorry
+  obtain ⟨φ, hφ⟩ := exists_formula_of_s1.{u} (k := 3) (n := 0)
+    (Q := fun A c => LvOD (c (Fin.last 1)) ∅ (c (Fin.last 0).castSucc)) (.lvOD (.var _) .empty (.var _)) 1 2
+  have hR : ∀ E : Fin 3 → W, HCSatR E φ (![] : Fin 0 → W) ↔ HCSat E φ ![] := fun E =>
+    ⟨fun ⟨c, _, h⟩ => Subsingleton.elim c ![] ▸ h, fun h => ⟨![], fun i => i.elim0, h⟩⟩
+  have hQ : ∀ C A : W, C ⊆ Rl W → (QIn (fun A c => LvOD (c (Fin.last 1)) ∅ (c (Fin.last 0).castSucc))
+      C A (![] : Fin 0 → W) ↔ ODIn C ∅ A) := fun C A hC => by
+    rw [odIn_iff hC h hdc]
+    constructor
+    · rintro ⟨x', A', -, hA, h1⟩
+      exact ⟨∅, A', (InL.emb _).map_empty, hA, h1⟩
+    · rintro ⟨q', A', hq, hA, h1⟩
+      obtain rfl : q' = ∅ := (InL.emb (opair C (Rl W))).inj (hq.trans (InL.emb _).map_empty.symm)
+      exact ⟨![], A', fun i => i.elim0, hA, h1⟩
+  refine ⟨φ, fun A => and_congr_right fun hA => ?_⟩
+  obtain ⟨h1, h2⟩ := hφ ⟨W⟩ A ![] hdc hA fun i => i.elim0
+  constructor
+  · rintro ⟨B, hB, h3⟩
+    obtain ⟨D, hD, h4⟩ := h2 B hB ((hQ B A hB).2 h3)
+    exact ⟨D, hD, (hR _).1 (h4 ![∅, A, D] rfl rfl)⟩
+  · rintro ⟨D, hD, h3⟩
+    exact ⟨D, hD, (hQ D A hD).1 (h1 ![∅, A, D] rfl ((hR _).2 h3))⟩
 
 end DerivedModel
