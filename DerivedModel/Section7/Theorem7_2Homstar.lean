@@ -486,9 +486,8 @@ comparable with `A`. Since `X*` is not in `Hom*`, the set `A` is reducible to it
 This gives the inclusion of `Hom*` in the set of the Suslin and co-Suslin sets in the proof of
 Theorem 7.2. The inclusion is stated by J. Steel and N. Trang, *AD⁺, derived models, and
 Σ₁-reflection* (Theorem 3 and Remark 4, for the models with a largest Suslin cardinal with reference
-to unpublished notes of Steel), and it follows from Theorem 8.13 of P. Koellner and W. H. Woodin,
-*Large cardinals from determinacy*. The proofs in the literature use sharps. The argument here is a
-different one. -/
+to unpublished notes of Steel). Their proof for the models in which all sets of reals are Suslin uses
+sharps. The argument here is a different one. -/
 theorem homstar_form (hl : IsLimWoodin l) (hN : NormTree H T κ) (hne : ∃ z, z ∈ ptStar H T κ)
     (hX : ptStar H T κ ∉ Homstar H) {A : H.Ext} (hA : A ∈ Homstar H) :
     ∃ c, c ∈ Rstar H ∧ ((∃ y, y ∈ ptStar H T κ ∧ ∀ w, w ∈ Rstar H →

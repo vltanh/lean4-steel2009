@@ -51,10 +51,10 @@ That there is a largest Suslin cardinal if some set of reals is not Suslin is in
 
 The inclusion `Hom* ⊆ Γ` is stated by J. Steel and N. Trang, *AD⁺, derived models, and
 Σ₁-reflection*, Theorem 3 and Remark 4, for the models with a largest Suslin cardinal with reference
-to unpublished notes of Steel, and it follows from Theorem 8.13 of Koellner and Woodin. The proofs
-in the literature use sharps: a set of reals of the derived model that is not in the given model
-would give a sharp for this model in a generic extension of it. The argument here, by tree
-production, Lemma 7.6 and a comparison in the Wadge order, is a different one.
+to unpublished notes of Steel. Their proof for the models in which all sets of reals are Suslin uses
+sharps: a set of reals of the derived model that is not in the given model would give a sharp for
+this model in a generic extension of it. The argument here, by tree production, Lemma 7.6 and a
+comparison in the Wadge order, is a different one.
 -/
 
 @[expose] public section
