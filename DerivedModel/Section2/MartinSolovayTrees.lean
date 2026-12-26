@@ -327,14 +327,23 @@ theorem MS.isTr_map [IsZF W] [IsZF M] (e : EndEmb W M) {X Z T : W} (hT : IsTr X 
     rw [← e.map_rst, ← e.map_rst, ← e.map_opair, e.mem_iff]
     exact hT.2 s t n h2 hn'
 
-/-- The projections of two trees of a model `W` of ZFC have a common element in an end extension
-only if they have one in `W`. -/
+/-- **Absoluteness of disjointness** (`text:disjointness`) for an end extension of a model `W` of
+ZFC: the projections of two trees of `W` have a common element in the extension only if they have
+one in `W`. -/
 theorem MS.exists_mem_projM_iff [IsZFC W] [IsZF M] (e : EndEmb W M) {X Z Z' T U : W}
     (hT : IsTr X Z T) (hU : IsTr X Z' U) :
     (∃ x, x ∈ projM (e T) (e X) (e Z) ∧ x ∈ projM (e U) (e X) (e Z')) ↔
       ∃ x, x ∈ projM T X Z ∧ x ∈ projM U X Z' := by
   rw [← desc_stepT_iff (isTr_map e hT) (isTr_map e hU), ← map_stepT, e.desc_iff,
     desc_stepT_iff hT hU]
+
+/-- **Absoluteness of disjointness** (`text:disjointness`) for trees on `ω × Z` and an end extension
+of a model of ZFC. -/
+theorem MS.exists_mem_proj_iff [IsZFC W] [IsZF M] (e : EndEmb W M) {Z Z' T U : W}
+    (hT : IsTreeOn T Z) (hU : IsTreeOn U Z') :
+    (∃ x, x ∈ proj (e T) (e Z) ∧ x ∈ proj (e U) (e Z')) ↔ ∃ x, x ∈ proj T Z ∧ x ∈ proj U Z' := by
+  have h := MS.exists_mem_projM_iff e (X := omega) (T := T) (U := U) hT hU
+  rwa [e.map_omega] at h
 
 end Disjoint
 

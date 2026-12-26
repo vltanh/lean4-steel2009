@@ -17,7 +17,6 @@ weak homogeneity systems.
 * `IsWHomog.exists_homogeneous`, `IsHomog.isWHomK_proj`: the two directions of Proposition 2.10.
 * `mem_projM_of_tower`: a countably complete tower that concentrates on the sections `T_{x ↾ k}`
   gives `x ∈ p[T]`.
-* `exists_isPlusOf_subset`: `|Y|⁺ ≤ κ` for a cardinal `κ > |Y|`.
 
 The construction of injective systems is in `WeakHomogeneityScheme`, and the tree of
 Proposition 2.12 in `WeakHomogeneityTree`.
@@ -165,10 +164,10 @@ theorem footnote2_increasing (h : IsWHomog κ Y Z μ) {x i : V} (hx : x ∈ func
 
 /-! ### Projections of homogeneous sets -/
 
-/-- The direction from left to right of Proposition 2.10. A sequence of pairs, with the components
-`x` and `i`, belongs to the homogeneous set if `⟨μ_{x ↾ i_k}⟩` is a countably complete tower. This
-set is a continuous preimage of the set of the countably complete towers of the measures `μ_s`,
-which is homogeneous by Remark 2.6. -/
+/-- The direction from left to right of Proposition 2.10 (`prop:2.10`). A sequence of pairs, with
+the components `x` and `i`, belongs to the homogeneous set if `⟨μ_{x ↾ i_k}⟩` is a countably
+complete tower. This set is a continuous preimage of the set of the countably complete towers of the
+measures `μ_s`, which is homogeneous by Remark 2.6. -/
 theorem IsWHomog.exists_homogeneous (h : IsWHomog κ Y Z μ) (hκ : IsCard κ)
     (hm : ∃ κ₁, κ ⊆ κ₁ ∧ IsMeasurable κ₁) : ∃ B, IsHomK κ (prod Y omega) B ∧
       ∀ x, x ∈ whomS Y Z μ ↔ ∃ z, z ∈ B ∧ x = fstS z := by
@@ -233,7 +232,7 @@ theorem IsWHomog.exists_homogeneous (h : IsWHomog κ Y Z μ) (hκ : IsCard κ)
     obtain ⟨h1, h2, h3⟩ := hB.1 hz
     exact ⟨isFunc_fstS h1, sndS z, isFunc_sndS h1, h2, h3⟩
 
-/-- The direction from right to left of Proposition 2.10: the projection to `Y^ω` of a
+/-- The direction from right to left of Proposition 2.10 (`prop:2.10`): the projection to `Y^ω` of a
 `κ`-homogeneous subset of `Y^ω × ω^ω` is `κ`-weakly homogeneous. The measure at a pair `(s, t)` with
 `s` longer than `t` is the measure of the homogeneity system at `(s ↾ dom t, t)`. -/
 theorem IsHomog.isWHomK_proj {ν : V} (hν : IsHomog κ (prod Y omega) Z ν) :
@@ -297,9 +296,10 @@ set `A ⊆ Y^ω` is `κ`-weakly homogeneous if and only if there is a `κ`-homog
 `B ⊆ Y^ω × ω^ω` with `x ∈ A ↔ ∃ y, (x, y) ∈ B` for all `x`.
 
 Departure from the paper: the paper assumes a measurable cardinal, and does not ask that it be at
-least `κ`. If all `κ`-additive measures are principal, then `Y^ω` is the only `κ`-homogeneous subset of `Y^ω`, while the
-projections of the closed subsets of `Y^ω × ω^ω` are `κ`-weakly homogeneous (`isWHomK_projM`), so
-the direction from left to right needs the hypothesis. The paper leaves the proof to the reader. -/
+least `κ`. If all `κ`-additive measures are principal, then `Y^ω` is the only `κ`-homogeneous subset
+of `Y^ω`, while the projections of the closed subsets of `Y^ω × ω^ω` are `κ`-weakly homogeneous
+(`isWHomK_projM`), so the direction from left to right needs the hypothesis. The paper leaves the
+proof to the reader. -/
 theorem proposition2_10 (hκ : IsCard κ) (hm : ∃ κ₁, κ ⊆ κ₁ ∧ IsMeasurable κ₁)
     (hA : A ⊆ funcs omega Y) : IsWHomK κ Y A ↔ ∃ B, IsHomK κ (prod Y omega) B ∧
       ∀ x, x ∈ A ↔ ∃ z, z ∈ B ∧ x = fstS z := by
@@ -393,13 +393,6 @@ theorem proposition2_12 (hκ' : IsPlusOf Y κ') (h : IsWHomog κ' Y Z μ) :
     ∃ T, IsWHVia κ' Y Z T μ ∧ ∀ κ, IsWHomog κ Y Z μ → IsWHVia κ Y Z T μ := by
   obtain ⟨T, hT⟩ := h.exists_tree hκ'.1.1 (hκ'.1.sizeLt_iff.2 hκ'.2.1)
   exact ⟨T, hT, fun κ h' => ⟨hT.tree, h', hT.proj_eq, hT.large⟩⟩
-
-/-- For a cardinal `κ > |Y|` the cardinal `|Y|⁺` is at most `κ`. -/
-theorem exists_isPlusOf_subset (hκ : IsCard κ) (hY : SizeLt Y κ) :
-    ∃ κ', IsPlusOf Y κ' ∧ κ' ⊆ κ := by
-  obtain ⟨κ', hκ', h1⟩ := exists_hartogs Y
-  refine ⟨κ', ⟨hκ', fun h => mem_irrefl _ ((h1 κ').2 ⟨hκ'.1, h⟩), fun α hα => ((h1 α).1 hα).2⟩, ?_⟩
-  exact (hκ.1.mem_or_subset hκ'.1).resolve_left fun h => hκ.sizeLt_iff.1 hY ((h1 κ).1 h).2
 
 /-- For `κ > |Y|`, a set is `κ`-homogeneous if and only if it is `κ`-homogeneously Suslin.
 (`text:homogeneous-iff-tree`) -/

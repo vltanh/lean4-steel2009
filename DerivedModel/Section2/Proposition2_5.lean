@@ -8,7 +8,8 @@ public import DerivedModel.Section2.Proposition2_5Trees
 
 Proposition 2.5, Remark 2.6 and Theorem 2.7 of J. R. Steel, *The derived model theorem*.
 
-* `IsPlusOf Y κ`: `κ` is the cardinal `|Y|⁺`; `IsPlusOf.sizeLt`.
+* `IsPlusOf Y κ`: `κ` is the cardinal `|Y|⁺`; `IsPlusOf.sizeLt`, and `exists_isPlusOf_subset`:
+  `|Y|⁺ ≤ κ` for a cardinal `κ > |Y|`.
 * `proposition2_5`, `proposition2_5_countable`: trees for homogeneity systems, from
   `IsHomog.exists_isHomogFor`. The measures are closed under the intersections of families indexed
   by `Y^ω` (`IsMeas₁.ae_ball_funcs`), because the additivity of a nonprincipal measure is a
@@ -36,6 +37,13 @@ theorem IsPlusOf.sizeLt {κ' : V} (h : IsPlusOf Y κ') : SizeLt Y κ' := by
   rcases hc.1.mem_or_subset h.1.1 with h3 | h3
   · exact ⟨c, h3, h1⟩
   · exact absurd ((leC_of_subset h3).trans h2) h.2.1
+
+/-- For a cardinal `κ > |Y|` the cardinal `|Y|⁺` is at most `κ`. -/
+theorem exists_isPlusOf_subset (hκ : IsCard κ) (hY : SizeLt Y κ) :
+    ∃ κ', IsPlusOf Y κ' ∧ κ' ⊆ κ := by
+  obtain ⟨κ', hκ', h1⟩ := exists_hartogs Y
+  refine ⟨κ', ⟨hκ', fun h => mem_irrefl _ ((h1 κ').2 ⟨hκ'.1, h⟩), fun α hα => ((h1 α).1 hα).2⟩, ?_⟩
+  exact (hκ.1.mem_or_subset hκ'.1).resolve_left fun h => hκ.sizeLt_iff.1 hY ((h1 κ).1 h).2
 
 /-- **Proposition 2.5** (`prop:2.5`) (Woodin). If `μ` is a `|Y|⁺`-complete homogeneity system over
 `Y` with support `Z`, then there is a tree `T` on `Y × Z` with `S_μ = p[T]` and `μ_s(T_s) = 1` for
@@ -133,7 +141,7 @@ the countably complete towers in `Y^ω` is `κ`-homogeneous, and it is the proje
 not towers ill-founded. (`rem:2.6-absolute`)
 
 The set is the intersection of the closed set of the towers, which is homogeneous by
-`isHomK_closed`, and of the set of `exists_isHomK_towers`. -/
+`isHomK_closed`, and of the set of `exists_isHomK_towers`. The tree is that of Proposition 2.5. -/
 theorem remark2_6_homogeneous (hY : Y ⊆ meas κ Z) (hY₁ : Y ⊆ meas₁ Z) (hκ : IsCard κ)
     (hm : ∃ κ₁, κ ⊆ κ₁ ∧ IsMeasurable κ₁) :
     IsHomK κ Y (sep (funcs omega Y) fun t => IsTower Z omega t ∧ CtblComplete t) ∧
@@ -165,7 +173,8 @@ theorem remark2_6_homogeneous (hY : Y ⊆ meas κ Z) (hY₁ : Y ⊆ meas₁ Z) (
       exact ⟨hx, h8, (h4 x hx h8).1 h7⟩
   refine ⟨key, fun h => ?_⟩
   obtain ⟨Z', μ', hμ, h1⟩ := key
-  obtain ⟨T, hT⟩ := hμ.exists_isHomogFor hκ.1 h fun _ hs => hμ.isMeas hs
+  obtain ⟨κ', hκ', hsub⟩ := exists_isPlusOf_subset hκ h
+  obtain ⟨T, -, hT⟩ := proposition2_5 hκ' (hμ.mono hsub)
   exact ⟨Z', T, ⟨μ', hT κ hμ⟩, (hT κ hμ).proj_eq.trans h1.symm⟩
 
 /-- **Theorem 2.7** (`thm:2.7`) (Martin). If `A ⊆ Y^ω` is `|Y|⁺`-homogeneous, then the game on `Y`

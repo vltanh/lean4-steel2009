@@ -1922,7 +1922,8 @@ theorem isOrd_msB {Y : V} (hθ : IsOrd θ) (hμ : ∀ s, s ∈ FinSeq Y → IsMe
 
 /-! ### Descending sequences along a tower -/
 
-/-- **A countably complete tower has no descending sequence of ordinals.** If `f_n` represents
+/-- **A countably complete tower has no descending sequence of ordinals** (`text:complete-iff-wf`,
+the direction from left to right, for ordinals in place of the ultrapower). If `f_n` represents
 `α_n`, there is by countable completeness `t ∈ Z^ω` with `f_{n+1}(t ↾ (n+1)) ∈ f_n(t ↾ n)` for all
 `n`. -/
 theorem IsTower.not_isDescT (h : IsTower Z omega μ) (hc : CtblComplete μ) : ¬ IsDescT Z μ a := by
@@ -2005,7 +2006,8 @@ theorem IsTower.exists_desc_fn (h : IsTower Z omega μ) (hc : ¬ CtblComplete μ
     rw [rst_rst h2]; exact h1.2 k (mem_succ.2 (.inl hk))
 
 /-- **A tower that is not countably complete has a descending sequence of ordinals below the image
-of `θ`**, for every ordinal `θ` that does not inject into `Z`: `α_0 < θ`, and `α_n` is below
+of `θ`** (`text:complete-iff-wf`, the direction from right to left, for ordinals in place of the
+ultrapower), for every ordinal `θ` that does not inject into `Z`: `α_0 < θ`, and `α_n` is below
 the image `[c_θ]` of `θ` in the ultrapower by `μ_n`. -/
 theorem IsTower.exists_isDescT (h : IsTower Z omega μ) (hc : ¬ CtblComplete μ) (hθ : IsOrd θ)
     (hZ : ¬ θ ≼ᶜ Z) : ∃ a, IsDescT Z μ a ∧ app a ∅ ∈ θ ∧ ∀ n, n ∈ (omega : V) →

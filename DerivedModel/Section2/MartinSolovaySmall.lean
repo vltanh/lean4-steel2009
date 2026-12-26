@@ -73,10 +73,10 @@ theorem IsMeas₁.interCl {I μ : V} (h : IsMeas₁ I μ) : InterCl omega I μ :
 
 variable {ℙ : ForcingNotion V} (G : Generic ℙ) {I μ J A B : V}
 
-/-- **Agreement with functions of the ground model.** Let `μ ∈ V` be an ultrafilter on `I` that is
-closed under the intersections of the families indexed by the poset. A function of `V[G]` on `I`
-with values in `V` agrees with a function of `V` on a set of `μ`: the sets `{u : p decides f(u)}`
-for `p ∈ G` cover `I`, so that one of them is in `μ`. -/
+/-- **Agreement with functions of the ground model** (`text:ground-functions`). Let `μ ∈ V` be an
+ultrafilter on `I` that is closed under the intersections of the families indexed by the poset. A
+function of `V[G]` on `I` with values in `V` agrees with a function of `V` on a set of `μ`: the sets
+`{u : p decides f(u)}` for `p ∈ G` cover `I`, so that one of them is in `μ`. -/
 theorem MS.exists_agree_of_interCl (hμ : IsUltOn I μ) (hP : InterCl ℙ.P I μ) {f : G.Ext}
     (hV : ∀ u, u ∈ I → ∃ v, app f (G.chkEmb u) = G.chkEmb v) :
     ∃ g B, IsFn g I ∧ B ∈ μ ∧ ∀ u, u ∈ B → app f (G.chkEmb u) = G.chkEmb (app g u) := by
