@@ -131,7 +131,7 @@ theorem hcSat_imp {φ ψ : (LP k).BoundedFormula Empty n} :
 theorem hcSat_all {φ : (LP k).BoundedFormula Empty (n + 1)} :
     HCSat A φ.all c ↔ ∀ x : HC V, HCSat A φ (Fin.snoc (α := fun _ => HC V) c x) := Iff.rfl
 
-theorem snoc_val {x : HC V} {i : Fin (n + 1)} : ((Fin.snoc (α := fun _ => HC V) c x) i).1 =
+theorem hcSnoc_val {x : HC V} {i : Fin (n + 1)} : ((Fin.snoc (α := fun _ => HC V) c x) i).1 =
     (Fin.snoc (α := fun _ => V) (fun i => (c i).1) x.1 : Fin (n + 1) → V) i := by
   refine Fin.lastCases ?_ (fun i => ?_) i
   · rw [Fin.snoc_last, Fin.snoc_last]
@@ -338,31 +338,31 @@ theorem hcSat'_mk {V : Type u} [L.Structure V] [IsZF V] {k n : ℕ} {A : Fin k �
   · exact fun ⟨h, h1⟩ => ⟨_, fun _ => rfl, h1⟩
 
 /-- The interpretations and the parameters of a formula of `LP k`, taken from one sequence. -/
-def prd {M : Type u} {k n : ℕ} (c : Fin (k + n) → M) (i : Fin k) : M := c (Fin.castAdd n i)
+def hcPrd {M : Type u} {k n : ℕ} (c : Fin (k + n) → M) (i : Fin k) : M := c (Fin.castAdd n i)
 
 /-- The parameters of a formula of `LP k`. -/
-def par {M : Type u} {k n : ℕ} (c : Fin (k + n) → M) (i : Fin n) : M := c (Fin.natAdd k i)
+def hcPar {M : Type u} {k n : ℕ} (c : Fin (k + n) → M) (i : Fin n) : M := c (Fin.natAdd k i)
 
 /-- A sequence extended by one parameter. -/
-def sn {M : Type u} {k n : ℕ} (c : Fin (k + n) → M) (x : M) : Fin (k + (n + 1)) → M :=
+def hcSn {M : Type u} {k n : ℕ} (c : Fin (k + n) → M) (x : M) : Fin (k + (n + 1)) → M :=
   Fin.snoc (α := fun _ => M) (n := k + n) c x
 
-theorem prd_sn {M : Type u} {k n : ℕ} (c : Fin (k + n) → M) (x : M) : prd (sn c x) = prd c :=
+theorem hcPrd_sn {M : Type u} {k n : ℕ} (c : Fin (k + n) → M) (x : M) : hcPrd (hcSn c x) = hcPrd c :=
   funext fun i => Fin.snoc_castSucc (α := fun _ => M) (n := k + n) x c (Fin.castAdd n i)
 
-theorem par_sn {M : Type u} {k n : ℕ} (c : Fin (k + n) → M) (x : M) (i : Fin (n + 1)) :
-    par (sn c x) i = (Fin.snoc (α := fun _ => M) (par c) x : Fin (n + 1) → M) i := by
+theorem hcPar_sn {M : Type u} {k n : ℕ} (c : Fin (k + n) → M) (x : M) (i : Fin (n + 1)) :
+    hcPar (hcSn c x) i = (Fin.snoc (α := fun _ => M) (hcPar c) x : Fin (n + 1) → M) i := by
   refine Fin.lastCases ?_ (fun i => ?_) i
   · rw [Fin.snoc_last]
     exact Fin.snoc_last (α := fun _ => M) (n := k + n) x c
   · rw [Fin.snoc_castSucc]
     exact Fin.snoc_castSucc (α := fun _ => M) (n := k + n) x c (Fin.natAdd k i)
 
-theorem UP.par_isHC (k n : ℕ) :
-    UP.{u} fun M (c : Fin (k + n) → M) => ∀ i : Fin n, IsHC (par c i) := by
+theorem UP.hcPar_isHC (k n : ℕ) :
+    UP.{u} fun M (c : Fin (k + n) → M) => ∀ i : Fin n, IsHC (hcPar c i) := by
   have hhc : ∀ {m : ℕ} (i : Fin m), UP.{u} fun M (c : Fin m → M) => IsHC (c i) := fun i => by
     unfold IsHC; prove_up
-  have : ∀ j ≤ n, UP.{u} fun M (c : Fin (k + n) → M) => ∀ i : Fin n, i.1 < j → IsHC (par c i) := by
+  have : ∀ j ≤ n, UP.{u} fun M (c : Fin (k + n) → M) => ∀ i : Fin n, i.1 < j → IsHC (hcPar c i) := by
     intro j
     induction j with
     | zero => exact fun _ => UP.true.congr fun _ _ => by simp
@@ -377,11 +377,11 @@ theorem UP.par_isHC (k n : ℕ) :
   exact (this n le_rfl).congr fun M c => ⟨fun h i _ => h i, fun h i => h i i.2⟩
 
 /-- Satisfaction in `(HC, ∈, A)` is defined by one formula in all models. -/
-theorem UP.hcSat_par {k n : ℕ} (φ : (LP k).BoundedFormula Empty n) :
-    UP.{u} fun M (c : Fin (k + n) → M) => HCSat' (prd c) φ (par c) := by
-  have hall := UP.par_isHC.{u} k
-  suffices h : UP.{u} fun M (c : Fin (k + n) → M) => ∀ h : ∀ i, IsHC (par c i),
-      HCSat (prd c) φ fun i => ⟨par c i, h i⟩ from
+theorem UP.hcSat_hcPar {k n : ℕ} (φ : (LP k).BoundedFormula Empty n) :
+    UP.{u} fun M (c : Fin (k + n) → M) => HCSat' (hcPrd c) φ (hcPar c) := by
+  have hall := UP.hcPar_isHC.{u} k
+  suffices h : UP.{u} fun M (c : Fin (k + n) → M) => ∀ h : ∀ i, IsHC (hcPar c i),
+      HCSat (hcPrd c) φ fun i => ⟨hcPar c i, h i⟩ from
     ((hall n).and h).congr fun M c => hcSat'_mk.trans
       ⟨fun ⟨h1, h2⟩ => ⟨h1, fun _ => h2⟩, fun ⟨h1, h2⟩ => ⟨h1, h2 h1⟩⟩
   induction φ with
@@ -406,41 +406,41 @@ theorem UP.hcSat_par {k n : ℕ} (φ : (LP k).BoundedFormula Empty n) :
     exact ((hall _).imp (ih₁.imp ih₂)).congr fun M c => ⟨fun h h1 h2 _ => h h1 (h2 h1),
       fun h h1 h2 => h h1 (fun _ => h2) h1⟩
   | @all n φ ih =>
-    have h1 : UP.{u} fun M (c : Fin (k + n) → M) => ∀ x, ∀ h : ∀ i, IsHC (par (sn c x) i),
-        HCSat (prd (sn c x)) φ fun i => ⟨par (sn c x) i, h i⟩ :=
-      .all (P := fun M c x => ∀ h : ∀ i, IsHC (par (sn c x) i),
-        HCSat (prd (sn c x)) φ fun i => ⟨par (sn c x) i, h i⟩) (ih.congr fun M c => by
-          have : sn (k := k) (n := n) (Fin.init c) (c (Fin.last (k + n))) = c :=
+    have h1 : UP.{u} fun M (c : Fin (k + n) → M) => ∀ x, ∀ h : ∀ i, IsHC (hcPar (hcSn c x) i),
+        HCSat (hcPrd (hcSn c x)) φ fun i => ⟨hcPar (hcSn c x) i, h i⟩ :=
+      .all (P := fun M c x => ∀ h : ∀ i, IsHC (hcPar (hcSn c x) i),
+        HCSat (hcPrd (hcSn c x)) φ fun i => ⟨hcPar (hcSn c x) i, h i⟩) (ih.congr fun M c => by
+          have : hcSn (k := k) (n := n) (Fin.init c) (c (Fin.last (k + n))) = c :=
             Fin.snoc_init_self (α := fun _ => M) c
           rw [this])
     refine ((hall n).imp h1).congr fun M c => forall_congr' fun h => hcSat_all.trans ?_
-    have h2 : ∀ x : M, (∀ i, IsHC (par (sn c x) i)) ↔ IsHC x := fun x => by
+    have h2 : ∀ x : M, (∀ i, IsHC (hcPar (hcSn c x) i)) ↔ IsHC x := fun x => by
       refine ⟨fun h3 => ?_, fun h3 i => ?_⟩
       · have := h3 (Fin.last n)
-        rwa [par_sn, Fin.snoc_last] at this
-      · rw [par_sn]
+        rwa [hcPar_sn, Fin.snoc_last] at this
+      · rw [hcPar_sn]
         refine Fin.lastCases ?_ (fun i => ?_) i
         · rwa [Fin.snoc_last]
         · rw [Fin.snoc_castSucc]; exact h i
     refine ⟨fun h3 x h4 => ?_, fun h3 x => ?_⟩
-    · exact (HCSat.congr (prd_sn c x).symm fun i =>
-        snoc_val.trans (par_sn c x i).symm).1 (h3 ⟨x, (h2 x).1 h4⟩)
-    · exact (HCSat.congr (prd_sn c x.1) fun i =>
-        (snoc_val (c := fun i => ⟨par c i, h i⟩) (x := x)).symm ▸ par_sn c x.1 i).1 (h3 x.1 ((h2 x.1).2 x.2))
+    · exact (HCSat.congr (hcPrd_sn c x).symm fun i =>
+        hcSnoc_val.trans (hcPar_sn c x i).symm).1 (h3 ⟨x, (h2 x).1 h4⟩)
+    · exact (HCSat.congr (hcPrd_sn c x.1) fun i =>
+        (hcSnoc_val (c := fun i => ⟨hcPar c i, h i⟩) (x := x)).symm ▸ hcPar_sn c x.1 i).1 (h3 x.1 ((h2 x.1).2 x.2))
 
 /-- Satisfaction in `(HC, ∈, A)` for definable `A` and definable parameters. -/
 theorem UP.hcSat {k n m : ℕ} (φ : (LP k).BoundedFormula Empty n)
     {A : Fin k → ∀ M : ZModel.{u}, (Fin m → M) → M} {x : Fin n → ∀ M : ZModel.{u}, (Fin m → M) → M}
     (hA : ∀ i, UT (A i)) (hx : ∀ i, UT (x i)) :
     UP.{u} fun M c => HCSat' (fun i => A i M c) φ fun i => x i M c := by
-  refine ((UP.hcSat_par φ).subst (t := Fin.append A x) fun i => ?_).congr fun M c => ?_
+  refine ((UP.hcSat_hcPar φ).subst (t := Fin.append A x) fun i => ?_).congr fun M c => ?_
   · refine Fin.addCases (fun i => ?_) (fun i => ?_) i
     · rw [Fin.append_left]; exact hA i
     · rw [Fin.append_right]; exact hx i
-  · have h1 : prd (fun i => Fin.append A x i M c) = fun i => A i M c := funext fun i => by
-      rw [prd, Fin.append_left]
-    have h2 : par (fun i => Fin.append A x i M c) = fun i => x i M c := funext fun i => by
-      rw [par, Fin.append_right]
+  · have h1 : hcPrd (fun i => Fin.append A x i M c) = fun i => A i M c := funext fun i => by
+      rw [hcPrd, Fin.append_left]
+    have h2 : hcPar (fun i => Fin.append A x i M c) = fun i => x i M c := funext fun i => by
+      rw [hcPar, Fin.append_right]
     rw [h1, h2]
 
 end DerivedModel
