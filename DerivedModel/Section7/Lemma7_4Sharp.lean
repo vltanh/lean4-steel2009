@@ -144,22 +144,19 @@ theorem hcSat_shpF_iff {W : Type u} [L.Structure W] [IsZF W] {C B : W} (hdc : DC
     (hB : B ⊆ Rl W) : HCSat ![C, B] shpF.{u} ![] ↔ IsSharp C B :=
   exists_formula_isSharp.{u}.choose_spec ⟨W⟩ C B hdc hC hB
 
-/-- **Claim 1** in the proof of Lemma 7.4 (p. 313): "for all `C ∈ Hom*`, `C^#` exists and `C^# ∈ Hom*`". The set `B` is
-the sharp of `C` in a model `L(D, ℝ*)`, `D ∈ Hom*`, which has all the ordinals and all the reals of the derived model, and
-it satisfies in the derived model the formula over `(HC*, ∈, C, B)` that defines the sharp.
+/-- **Claim 1** in the proof of Lemma 7.4 (p. 313): "for all `C ∈ Hom*`, `C^#` exists and `C^# ∈ Hom*`". The last
+clause says that `C^#` satisfies the formula over `(HC*, ∈, C, C^#)` that defines the sharp, which Claim 2 uses.
 
 The proof is the one of the paper. Take `D ∈ Hom*` outside `L(C, ℝ*)`. Then `D` is not Wadge reducible to `C`, so
-`C ≤_w D` and `C ∈ L(D, ℝ*)`. This model satisfies `AD` and dependent choice for the reals, so `C^#` exists there, and
-`C^# ≤_w D`.
+`C ≤_w D` and `C ∈ L(D, ℝ*)`. This model satisfies `AD` and dependent choice for the reals, so `C^#` exists there. The
+model has all the ordinals and all the reals of the derived model, so it is correct about sharps, and `C^# ≤_w D`.
 
 Two remarks on the printed proof. It has "let `D ∈ Hom*` be such that `C ∉ L(D, ℝ*)`", which is a misprint: the argument
 needs `D ∉ L(C, ℝ*)`. And it does not say why there is such a set `D`. This is `Case2.exists_not_inL`: if `Hom*` were
 contained in `L(C, ℝ*)`, then it would be an element of this model, as an initial segment of its Wadge order. So the
 derived model would be contained in `L(C, ℝ*)`, against the hypothesis of Case 2. -/
 theorem claim7_4_1 (hl : IsLimWoodin l) (h : Case2 φ A') (hC : (C : G.Ext) ∈ Homstar G) :
-    ∃ B : DerivedM G, (B : G.Ext) ∈ Homstar G ∧ HCSat ![C, B] shpF.{u} ![] ∧
-      ∃ (D : DerivedM G) (C₀ B₀ : LCD D), (D : G.Ext) ∈ Homstar G ∧ (C₀ : DerivedM G) = C ∧ (B₀ : DerivedM G) = B ∧
-        IsSharp C₀ B₀ := by
+    ∃ B : DerivedM G, (B : G.Ext) ∈ Homstar G ∧ IsSharp C B ∧ HCSat ![C, B] shpF.{u} ![] := by
   obtain ⟨D, hD, h1⟩ := h.exists_not_inL hl hC
   -- the set `C` is Wadge reducible to `D`
   have h2 : WLe C D := (homstar_wLe_total hl hC hD).resolve_right fun h2 => by
@@ -185,7 +182,8 @@ theorem claim7_4_1 (hl : IsLimWoodin l) (h : Case2 φ A') (hC : (C : G.Ext) ∈ 
   obtain ⟨B₀, hB₀⟩ := exists_isSharp hAD hdc hCR hDR h4
   obtain ⟨f, hf, h5⟩ := hB₀.exists_pre_of_not_inL hAD hdc hDR h4
   have h6 : WLe (e B₀) D := (e.wLe_iff hR (B := D₀)).2 ⟨f, hf, .inl h5⟩
-  refine ⟨e B₀, mem_Homstar_of_wLe hl hD h6, ?_, D, C₀, B₀, hD, hC₀, rfl, hB₀⟩
+  refine ⟨e B₀, mem_Homstar_of_wLe hl hD h6, hC₀ ▸ e.isSharp_of_isSharp (fun r hr => InL.exists_real D hr)
+    (fun β hβ => InL.exists_ord _ hβ) hB₀, ?_⟩
   rw [← hC₀]
   refine (HCSat.iff_of_emb e (fun r hr => InL.exists_real D hr) (fun i x _ => ?_) shpF ![] ![] fun i => i.elim0).1
     ((hcSat_shpF_iff hdc hCR hB₀.1).2 hB₀)
@@ -280,7 +278,7 @@ defines the sharp over `(HC, ∈, C, B)` give a sharp of `C` in `Hom_{<l}`. -/
 theorem claim7_4_2 (hl : IsLimWoodin l) {A' : DerivedM H} (h : Case2 φ A') {C : V} (hC : C ∈ HomLt l omega) :
     ∃ B, B ∈ HomLt l omega ∧ IsSharp C B := by
   obtain ⟨C', hC', h1⟩ := exists_isBStar hl H hC
-  obtain ⟨B', hB', h2, -⟩ := claim7_4_1 hl h hC'
+  obtain ⟨B', hB', -, h2⟩ := claim7_4_1 hl h hC'
   obtain ⟨B, hB, h3⟩ := exists_witness_of_homstar hl h1 hB' h2
   exact ⟨B, hB, (hcSat_shpF_iff (dc_of_isZFC V (Rl V)) (mem_HomLt.1 hC).1 (mem_HomLt.1 hB).1).1 h3⟩
 
