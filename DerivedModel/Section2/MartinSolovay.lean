@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Section2.MartinSolovayTrees
+public import DerivedModel.Section2.MartinSolovayWeak
 public import DerivedModel.Section2.Proposition2_5
 
 /-!
@@ -107,7 +107,12 @@ theorem lemma2_19 (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsWHomog κ Y 
       projM (G.chkEmb (wms Y Z μ θ)) (G.chkEmb Y) (G.chkEmb (msB Y Z μ θ)) =
         funcs omega (G.chkEmb Y) \
           whomS (G.chkEmb Y) (G.chkEmb Z) (sysStar (G.chkEmb Z) (G.chkEmb μ)) := by
-  sorry
+  have _ := hω
+  have h0 := h.isSysFor hκ.1 hℙ
+  refine ⟨h0.wms_star G hθ, ?_⟩
+  rw [h0.wms_star G hθ, h0.msB_star G hθ]
+  exact (MS.isWHomog_sysS G hκ.1 hℙ h).projM_wms (G.chkEmb.isOrd_iff.2 hθ)
+    (MS.not_leC_chk G hκ hℙ hθ hκθ hZ)
 
 /-- The remark after Theorem 2.20: in a `<κ`-generic extension the tree `T` remains weakly
 homogeneous via `μ*`. (`text:via-star`) -/
