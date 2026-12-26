@@ -116,15 +116,15 @@ theorem exists_isHomogFor_wms_family (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') 
       (fun z hz => mem_union.2 (.inl hz)) h1)
     obtain ⟨Q, hQ⟩ := hc κ₁ hlim.1 hωκ₁ hκ₁
     have hD : DT fun a : Fin 1 → V =>
-        psh Y Z (funcs (FinSeq Z) c) β (a 0) (rk c) e (app Q (a 0)) := by prove_def
-    refine ⟨lam M fun μ => psh Y Z (funcs (FinSeq Z) c) β μ (rk c) e (app Q μ), fun μ hμ => ?_⟩
+        pshO Y Z (funcs (FinSeq Z) c) β (a 0) (rk c) e (app Q (a 0)) := by prove_def
+    refine ⟨lam M fun μ => pshO Y Z (funcs (FinSeq Z) c) β μ (rk c) e (app Q μ), fun μ hμ => ?_⟩
     obtain ⟨h, hβ⟩ := hM μ hμ
     have hμ₀ := hM₀.2 h
     obtain ⟨h2, h3, h4⟩ := hQ μ hμ₀
     rw [app_lam hμ hD]
     constructor
     · rw [hN hμ₀, hL hμ₀] at h2 h3
-      have h5 := isHomogFor_psh h hd he hde hθ hcθ hlim hωκ₁ hβ h2 fun x hx hxT =>
+      have h5 := isHomogFor_pshO h hd he hde hθ hcθ hlim hωκ₁ hβ h2 fun x hx hxT =>
         h3 x hx (by have := hrank hμ₀ hx hxT; rwa [hL hμ₀] at this)
       exact ⟨h5.tree, h5.sys.mono hκκ₁, h5.proj_eq, h5.large⟩
     · intro μ' hμ' s hs hag
@@ -136,7 +136,7 @@ theorem exists_isHomogFor_wms_family (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') 
       have hdes : ∀ {i}, i ∈ succ (dom (cmp e s)) → cmp d (rst (cmp e s) i) = rst s i :=
         fun {i} hi => by
           rw [cmp_rst_sys hes hi, cmpS_cmpS (isFunc_of_mem_FinSeq hs) he hde]
-      rw [app_lam hμ' hD, app_psh hs, app_psh hs, h4 μ' hμ₀' _ hes fun i hi => ?_]
+      rw [app_lam hμ' hD, app_pshO hs, app_pshO hs, h4 μ' hμ₀' _ hes fun i hi => ?_]
       · exact congrArg (fun F => img (FinSeq (funcs (FinSeq Z) c)) (FinSeq β) F
           (app (app Q μ') (cmp e s))) (funext fun u => ordM_congr fun i hi =>
             hag' i (mem_succ.2 (.inl hi)))

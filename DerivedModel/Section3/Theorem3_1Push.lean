@@ -16,9 +16,9 @@ ultrapowers by the measures `μ_{s ↾ i}`, `s = d ∘ t`, form an element of `m
 * `ordM_mem_wms`: `(s, ordM Z μ (rk c) s u) ∈ ms(μ, θ)`.
 * `cmp_mem_projM_wms`: the map on branches.
 * `IsWHomog.notMem_whomS`: `p[ms(μ, θ)] ∩ W_μ = ∅`.
-* `isTr_wms`: `ms(μ, θ)` is a tree.
-* `psh Y Z F β μ b e m`: the images of the measures `m_{e ∘ s}` under the maps `ordM`.
-  `isHomogFor_psh`: for the measures `m` of Martin and Steel they are a homogeneity system for
+* `isTr_wms_of_subset`: `ms(μ, θ)` is a tree on `Y × β` for each `β` that contains its ordinals.
+* `pshO Y Z F β μ b e m`: the images of the measures `m_{e ∘ s}` under the maps `ordM`.
+  `isHomogFor_pshO`: for the measures `m` of Martin and Steel they are a homogeneity system for
   `ms(μ, θ)`.
 -/
 
@@ -258,7 +258,7 @@ theorem IsWHomog.notMem_whomS (h : IsWHomog κ Y Z μ)
 /-! ### The tree and the images of the measures -/
 
 /-- `ms(μ, θ)` is a tree on `Y × β` for each set `β` that contains the ordinals of the tree. -/
-theorem isTr_wms {β : V} (hβ : msB Y Z μ θ ⊆ β) : IsTr Y β (wms Y Z μ θ) := by
+theorem isTr_wms_of_subset {β : V} (hβ : msB Y Z μ θ ⊆ β) : IsTr Y β (wms Y Z μ θ) := by
   refine ⟨fun z hz => ?_, fun s a k h1 hk => ?_⟩
   · obtain ⟨s, a, rfl, ⟨hs, ha⟩, hd, -⟩ := mem_wms.1 hz
     have h1 := isFunc_of_mem_FinSeq ha
@@ -287,22 +287,22 @@ theorem isTr_wms {β : V} (hβ : msB Y Z μ θ ⊆ β) : IsTr Y β (wms Y Z μ �
 
 /-- The measures on the sections of `ms(μ, θ)`: the images of the measures `m_{e ∘ s}` of the tree
 `msT` under the maps `ordM`. -/
-noncomputable def psh (Y Z F β μ b e m : V) : V := lam (FinSeq Y) fun s =>
+noncomputable def pshO (Y Z F β μ b e m : V) : V := lam (FinSeq Y) fun s =>
   img (FinSeq F) (FinSeq β) (ordM Z μ b s) (app m (cmp e s))
 
-@[defn] protected theorem DT.psh {f₁ f₂ f₃ f₄ f₅ f₆ f₇ f₈ : (Fin n → V) → V} (h₁ : DT f₁)
+@[defn] protected theorem DT.pshO {f₁ f₂ f₃ f₄ f₅ f₆ f₇ f₈ : (Fin n → V) → V} (h₁ : DT f₁)
     (h₂ : DT f₂) (h₃ : DT f₃) (h₄ : DT f₄) (h₅ : DT f₅) (h₆ : DT f₆) (h₇ : DT f₇) (h₈ : DT f₈) :
-    DT fun c => psh (f₁ c) (f₂ c) (f₃ c) (f₄ c) (f₅ c) (f₆ c) (f₇ c) (f₈ c) := by
-  unfold DerivedModel.psh img; prove_def
+    DT fun c => pshO (f₁ c) (f₂ c) (f₃ c) (f₄ c) (f₅ c) (f₆ c) (f₇ c) (f₈ c) := by
+  unfold DerivedModel.pshO img; prove_def
 
-theorem app_psh {β b e : V} (hs : s ∈ FinSeq Y) : app (psh Y Z F β μ b e m) s =
+theorem app_pshO {β b e : V} (hs : s ∈ FinSeq Y) : app (pshO Y Z F β μ b e m) s =
     img (FinSeq F) (FinSeq β) (ordM Z μ b s) (app m (cmp e s)) :=
   app_lam (F := fun s => img (FinSeq F) (FinSeq β) (ordM Z μ b s) (app m (cmp e s))) hs
     (by unfold img; prove_def)
 
 /-- **The images of the measures of Martin and Steel are a homogeneity system for `ms(μ, θ)`.** The
 hypothesis `hr` says that the sequences outside of `p[T]` are in the projection of the tree `msT`. -/
-theorem isHomogFor_psh {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d S Y)
+theorem isHomogFor_pshO {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d S Y)
     (he : IsFunc e Y S) (hde : ∀ y, y ∈ Y → app d (app e y) = y) (hθ : IsOrd θ) (hc : rk c ⊆ θ)
     (hκ : IsLim κ) (hω : omega ∈ κ) (hβ : msB Y Z μ θ ⊆ β)
     (hm : IsHomSys κ (FinSeq (funcs (FinSeq Z) c)) S (funcs (FinSeq Z) c)
@@ -310,8 +310,8 @@ theorem isHomogFor_psh {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d 
     (hr : ∀ x, IsFunc x omega S → cmp d x ∉ projM T Y Z → x ∈
       projM (msT (sysΓ S Z d T) (sysN S d μ) (sysL S Z d μ) S (funcs (FinSeq Z) c)) S
         (funcs (FinSeq Z) c)) :
-    IsHomogFor κ Y β (wms Y Z μ θ) (psh Y Z (funcs (FinSeq Z) c) β μ (rk c) e m) := by
-  have hT := isTr_wms (Y := Y) (Z := Z) (μ := μ) (θ := θ) hβ
+    IsHomogFor κ Y β (wms Y Z μ θ) (pshO Y Z (funcs (FinSeq Z) c) β μ (rk c) e m) := by
+  have hT := isTr_wms_of_subset (Y := Y) (Z := Z) (μ := μ) (θ := θ) hβ
   generalize hF : funcs (FinSeq Z) c = F at hm hr ⊢
   have hes : ∀ {s}, s ∈ FinSeq Y → cmp e s ∈ FinSeq S := fun hs => cmpS_mem hs he
   have hdes : ∀ {s}, s ∈ FinSeq Y → cmp d (cmp e s) = s := fun hs =>
@@ -332,17 +332,17 @@ theorem isHomogFor_psh {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d 
       app m (cmp e s) := fun hs =>
     ae_mono (hM hs).ult (hae hs) fun u _ h1 => (hT.of_mem h1.2).2.1
   have hΨ : ∀ {s}, s ∈ FinSeq Y → IsMeas κ (FinSeq β)
-      (app (psh Y Z F β μ (rk c) e m) s) := fun hs => by
-    rw [app_psh hs]; exact (hM hs).image (hJ hs)
+      (app (pshO Y Z F β μ (rk c) e m) s) := fun hs => by
+    rw [app_pshO hs]; exact (hM hs).image (hJ hs)
   have hiff : ∀ {s}, s ∈ FinSeq Y → ∀ {P : V → Prop}, (DP fun c : Fin 1 → V => P (c 0)) →
-      (sep (FinSeq β) P ∈ app (psh Y Z F β μ (rk c) e m) s ↔
+      (sep (FinSeq β) P ∈ app (pshO Y Z F β μ (rk c) e m) s ↔
         sep (FinSeq F) (fun u => P (ordM Z μ (rk c) s u)) ∈ app m (cmp e s)) := fun hs P hP => by
-    rw [app_psh hs]; exact ae_img_iff (hM hs).ult (hJ hs) hP
-  have hdim : ∀ {s}, s ∈ FinSeq Y → IsDim β (app (psh Y Z F β μ (rk c) e m) s) (dom s) :=
+    rw [app_pshO hs]; exact ae_img_iff (hM hs).ult (hJ hs) hP
+  have hdim : ∀ {s}, s ∈ FinSeq Y → IsDim β (app (pshO Y Z F β μ (rk c) e m) s) (dom s) :=
     fun {s} hs => ⟨dom_mem_omega hs, (hiff hs (by prove_def)).2
       (ae_of_forall (hM hs).ult fun u _ => (isFn_ordM (isFunc_of_mem_FinSeq hs)).dom_eq)⟩
-  have hsys : IsHomog κ Y β (psh Y Z F β μ (rk c) e m) := by
-    have hfn : IsFn (psh Y Z F β μ (rk c) e m) (FinSeq Y) :=
+  have hsys : IsHomog κ Y β (pshO Y Z F β μ (rk c) e m) := by
+    have hfn : IsFn (pshO Y Z F β μ (rk c) e m) (FinSeq Y) :=
       isFn_lam _ (by unfold img; prove_def)
     refine ⟨hfn.isFunc fun s hs => mem_meas₁.2 ((hΨ hs).isMeas₁ hω),
       fun s hs => mem_meas.2 (hΨ hs), fun s hs => hdim hs, fun s t hs ht hst => ?_⟩
@@ -364,7 +364,7 @@ theorem isHomogFor_psh {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d 
     rw [rst_ordM (isFunc_of_mem_FinSeq ht) h7.2.1 (dom_mem_omega hs) h1, ← h2]
     exact ((mem_sep).1 h7.1).2
   have hlarge : ∀ s, s ∈ FinSeq Y → sect β (wms Y Z μ θ) s ∈
-      app (psh Y Z F β μ (rk c) e m) s := fun s hs =>
+      app (pshO Y Z F β μ (rk c) e m) s := fun s hs =>
     (hiff hs (by prove_def)).2 (ae_mono (hM hs).ult (hae hs) fun u _ h1 => h1.2)
   refine ⟨hT, hsys, SetModel.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩, hlarge⟩
   · obtain ⟨hx, y, hy, h1⟩ := mem_projM.1 hx
