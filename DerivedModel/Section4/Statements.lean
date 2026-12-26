@@ -3,6 +3,7 @@ module
 public import DerivedModel.Basic.CollapseOmega
 public import DerivedModel.Section3.Defs
 public import DerivedModel.Section4.WoodinCountable
+public import DerivedModel.Section4.WoodinSums
 public import DerivedModel.Section7.Defs
 
 /-!
@@ -95,12 +96,31 @@ theorem remark4_3 [Countable V] (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY :
     ((hW.isLim.1.mem hW.κ_mem).1 _ hκ)
 
 /-- If `l` is a limit of Woodin cardinals, then `Hom_{<l}` is the set of the `l`-universally Baire
-sets of reals. (`text:hom-eq-ub`) -/
-theorem homLt_eq_uBk [Countable V] (hl : IsLimWoodin l) : HomLt l omega = UBk l := by
-  sorry
+sets of reals. (`text:hom-eq-ub`)
 
-/-- **Theorem 4.4** (`thm:4.4`) (Woodin). Let `δ` be a Woodin cardinal and `T` a tree on `ω × Z`. There
-is a `κ < δ` such that in `V^{Col(ω, κ)}` the tree `T` is `α`-weakly homogeneous for all `α < δ`. -/
+A set in `Hom_{<l}` is `κ`-universally Baire for all `κ < l` by Theorem 2.20, and the sums of the
+trees for all `κ < l` are `l`-absolute complements (`isUBk_of_forall`). For the other direction let
+`T` and `U` be `l`-absolute complements and `κ < δ₀ < δ₁ < l` for Woodin cardinals `δ₀` and `δ₁`. By
+Theorem 4.1 the tree `U` is `δ₀⁺`-weakly homogeneous, and by Theorem 3.1 the complement `p[T]` of
+`p[U]` is `κ`-homogeneous. -/
+theorem homLt_eq_uBk [Countable V] (hl : IsLimWoodin l) : HomLt l omega = UBk l := by
+  refine SetModel.ext fun A => ⟨fun hA => mem_UBk.2 ?_, fun hA => ?_⟩
+  · refine isUBk_of_forall hl.1 fun κ hκ => ?_
+    obtain ⟨κ', Z, T, μ, h1, h2, h3, h4, h5⟩ := HomLt.exists_tree hl hA hκ
+    obtain ⟨Z', U, h6⟩ := h4.isAbsCompl h3
+    exact ⟨Z, T, ⟨Z', U, h6.mono (h3.1.1 _ h2)⟩, h5⟩
+  · obtain ⟨Z, T, ⟨Z', U, h⟩, rfl⟩ := mem_UBk.1 hA
+    refine mem_HomLt.2 ⟨projM_subset, fun κ hκ => ?_⟩
+    obtain ⟨δ₀, δ₀', h1, h2, h3, h4⟩ := hl.exists_isPlus hκ
+    obtain ⟨δ₁, δ₁', h5, h6, h7, h8⟩ := hl.exists_isPlus h4
+    have h9 := (theorem4_1 h6 h7 (h.mono (hl.isOrd.1 _ h8)).symm δ₀' h5).isWHomK
+    have h10 := h9.sdiff h2 h3 ⟨omega, h2.1.2.1, .refl _⟩ κ h1
+    rwa [← h.ground ⟨succ ∅, hl.1.2.2 _ (empty_mem_lim hl.1), leC_of_subset fun z hz => by
+      rw [mem_upair, or_self] at hz; exact mem_succ.2 (.inr hz)⟩] at h10
+
+/-- **Theorem 4.4** (`thm:4.4`) (Woodin). Let `δ` be a Woodin cardinal and `T` a tree on `ω × Z`.
+There is a `κ < δ` such that in `V^{Col(ω, κ)}` the tree `T` is `α`-weakly homogeneous for all
+`α < δ`. -/
 theorem theorem4_4 [Countable V] (hδ : IsWoodin δ) (hT : IsTr omega Z T) :
     ∃ κ, κ ∈ δ ∧ ∀ G : Generic (colOm κ), ∀ α, α ∈ δ →
       IsWHTree (G.chkEmb α) omega (G.chkEmb Z) (G.chkEmb T) := by
