@@ -1,6 +1,8 @@
 module
 
+public import DerivedModel.Basic.SharpExistence
 public import DerivedModel.Basic.SharpFormula
+public import DerivedModel.Basic.SharpExistence
 
 /-!
 # Sharps of the models `L(C, ℝ)`
@@ -8,7 +10,8 @@ public import DerivedModel.Basic.SharpFormula
 The theorems about the sharp `C^#` of a set `C` of reals. `IsSharp C B` says that `B` is `C^#`. All statements
 are about a model `V` of ZF, which need not be well-founded. The definition is in
 `DerivedModel.Basic.SharpDefs`, and the theorems are in this file and in `SharpUnique` (uniqueness),
-`SharpWadge` (the Wadge order), `SharpAbsolute` and `SharpFormula` (definability and correctness).
+`SharpExistence`, `SharpWadge` (the Wadge order), `SharpAbsolute` and `SharpFormula` (definability and
+correctness).
 
 * `IsSharp.unique`: there is at most one sharp.
 * `exists_isSharp`: under `AD` and dependent choice for the reals, `C^#` exists if some set of reals is not
@@ -40,7 +43,7 @@ variable {V : Type u} [L.Structure V] [IsZF V] {B C D : V}
 /-- **Existence of sharps.** Assume `AD` and dependent choice for the reals. If some set `D` of reals is not
 in `L(C, ℝ)`, then `C^#` exists. -/
 theorem exists_isSharp (hAD : AD V) (hdc : DCon (Rl V)) (hC : C ⊆ Rl V) (hD : D ⊆ Rl V)
-    (h : ¬ InL (opair C (Rl V)) D) : ∃ B, IsSharp C B := by
-  sorry
+    (h : ¬ InL (opair C (Rl V)) D) : ∃ B, IsSharp C B :=
+  exists_isSharp_of_not_inL hAD hdc hC hD h
 
 end DerivedModel
