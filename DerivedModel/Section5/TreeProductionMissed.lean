@@ -9,15 +9,15 @@ public import DerivedModel.Section5.TreeProductionTower
 # Tree production with missed names
 
 Proofs of the statements of `lemma5_1` and `theorem5_2` with trees whose nodes are finite parts of a
-countable hull in `V_{ρ+1}` and of a descending sequence of conditions that force `φ(ẋ, a)` for a name `ẋ`
-in the hull. They use neither the Shoenfield tree of a `Σ¹₂` relation nor the class of the formula that
-expresses the property of the trees.
+countable hull in `V_{ρ+1}` and of a descending sequence of conditions that force `φ(ẋ, a)` for a
+name `ẋ` in the hull. They use neither the Shoenfield tree of a `Σ¹₂` relation nor the class of the
+formula that expresses the property of the trees.
 
-* `lemma5_1_missed`: a real of a generic extension with the property gives a branch through the tree. In the
-  universe, the hull of a branch that is generically correct misses no real (`not_isStat_missK`), so the
-  branch is over a real with the property (`exists_trees_of_clubCorrect`). In the other direction, the
-  trace on `M` of a countable elementary submodel that contains the trees is generically correct
-  (`exists_clubCorrect`).
+* `lemma5_1_missed`: a real of a generic extension with the property gives a branch through the
+  tree. In the universe, the hull of a branch that is generically correct misses no real
+  (`not_isStat_missK`), so the branch is over a real with the property
+  (`exists_trees_of_clubCorrect`). In the other direction, the trace on `M` of a countable
+  elementary submodel that contains the trees is generically correct (`exists_clubCorrect`).
 * `theorem5_2_missed`: the countable tower shows that the hulls that miss a real are not stationary
   (`not_isStat_missN`), and one tree serves all posets of `V_ρ`, for all limit ordinals `ρ < δ`
   (`exists_tree_holdsAt_of`).
@@ -33,11 +33,11 @@ universe u
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {δ κ a M σ : V}
 
-/-- **Trees and generically correct hulls, with missed names.** Let `φ(v₀, v₁)` be a `Σ_n` formula, `M` a
-transitive set with `H_κ ∪ {κ} ⊆ M`, and `σ : M → V` a `Σ_{n+5}`-elementary embedding with `a ∈ ran(σ)` that
-is the identity on the ordinals up to `κ`. There are club many countable `X ⊆ M` for which `σ''X` is
-`(φ, a, κ)`-generically correct if and only if there are trees `T` and `U` that project to `{x : φ(x, a)}`
-and to its complement in all generic extensions by posets in `H_κ`. -/
+/-- **Trees and generically correct hulls, with missed names.** Let `φ(v₀, v₁)` be a `Σ_n` formula,
+`M` a transitive set with `H_κ ∪ {κ} ⊆ M`, and `σ : M → V` a `Σ_{n+5}`-elementary embedding with
+`a ∈ ran(σ)` that is the identity on the ordinals up to `κ`. There are club many countable `X ⊆ M`
+for which `σ''X` is `(φ, a, κ)`-generically correct if and only if there are trees `T` and `U` that
+project to `{x : φ(x, a)}` and to its complement in all generic extensions by posets in `H_κ`. -/
 theorem lemma5_1_missed {n : ℕ} {φ : L.BoundedFormula Empty 2} (hφ : IsSigmaF n φ) (hκ : IsCard κ)
     (hM : IsTrans M) (hκM : κ ∈ M) (hHM : ∀ x, InHk κ x → x ∈ M) (hσ : SigmaElem (n + 5) M σ)
     (ha : ∃ b, b ∈ M ∧ app σ b = a) (hc : ∀ α, IsOrd α → α ⊆ κ → app σ α = α) :
@@ -60,13 +60,15 @@ theorem lemma5_1_missed {n : ℕ} {φ : L.BoundedFormula Empty 2} (hφ : IsSigma
     · obtain ⟨Y, Z, T, U, hT⟩ := exists_goodTrees_of_le_omega hκ hκω φ a
       exact exists_clubCorrect h hφ hb hba hT
 
-/-- **The tree production lemma, with missed names.** Let `δ` be a Woodin cardinal, and let the formula `φ` and
-the parameter `a` satisfy
+/-- **The tree production lemma, with missed names.** Let `δ` be a Woodin cardinal, and let the
+formula `φ` and the parameter `a` satisfy
 (1) generic absoluteness: `V[G] ⊨ φ[x, a]` if and only if `V[G][H] ⊨ φ[x, a]`, for all `<δ`-generic
 `G`, all `<δ⁺`-generic `H` over `V[G]` and all reals `x` of `V[G]`;
 (2) stationary tower correctness: `V[J] ⊨ φ[x, a]` if and only if `M ⊨ φ[x, j(a)]`, for all generic
 `J` on `ℚ_{<δ}` with the embedding `j : V → M` and all reals `x` of `V[J]`.
-There are trees that project to `{x : φ(x, a)}` and to its complement in all `<δ`-generic extensions.
+
+There are trees that project to `{x : φ(x, a)}` and to its complement in all `<δ`-generic
+extensions.
 
 One tree searches, for all limit ordinals `ρ < δ` at once, for a countable subset of `V_{ρ+1}` and a
 descending sequence of conditions of a poset in `V_ρ` that forces `φ(ẋ, a)`. The hulls are countable

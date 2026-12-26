@@ -6,8 +6,9 @@ public import DerivedModel.Section5.TreeProductionLevy
 # The forcing relation of atomic formulas is `Δ₁`
 
 * `el a`: a set that contains the possible elements of the name `a`.
-* `Exact P R S T`: on the set `T` of names, the set `S` is the forcing relation for equality. The sets of
-  this kind define the forcing relation of an equation by a `Σ₁` formula, and its negation by another.
+* `Exact P R S T`: on the set `T` of names, the set `S` is the forcing relation for equality. The
+  sets of this kind define the forcing relation of an equation by a `Σ₁` formula, and its negation
+  by another.
 * `D1.fEq`, `D1.fMem`: one `Σ₁` formula defines the forcing relation of an atomic formula in all
   models of ZF, and one defines its negation.
 -/

@@ -10,12 +10,12 @@ public import SetModel.UniversallyBaire.CountableSystem
 
 Let `σ : M → V` be a `Σ_{n+5}`-elementary embedding as in Lemma 5.1, with `M ∈ V_δ`.
 
-* `correct_image`: let `j : V → N` be an elementary embedding in an inner model of an extension `U` of `V`
-  such that `j''M` belongs to `N`. The image of `j''M` under `j(σ)` collapses to `M`. If the truth of `φ(x, a)`
-  in the generic extensions of `V` by filters in `N` agrees with the truth of `φ(x, j(a))` in `N`, then this
-  image is generically correct in `N`.
-* `exists_clubCorrect_of_tower`: under the hypotheses of Theorem 5.2, club many hulls are generically
-  correct.
+* `correct_image`: let `j : V → N` be an elementary embedding in an inner model of an extension `U`
+  of `V` such that `j''M` belongs to `N`. The image of `j''M` under `j(σ)` collapses to `M`. If the
+  truth of `φ(x, a)` in the generic extensions of `V` by filters in `N` agrees with the truth of
+  `φ(x, j(a))` in `N`, then this image is generically correct in `N`.
+* `exists_clubCorrect_of_tower`: under the hypotheses of Theorem 5.2, club many hulls are
+  generically correct.
 -/
 
 @[expose] public section
@@ -65,10 +65,10 @@ theorem col_image (i : EndEmb V U) (E : EndEmb A U) (j : V ↪ₑ[L] A) (h : Hul
 
 omit [Countable V] in
 /-- **The image of `M` in the ultrapower is generically correct.** Let `j : V → A` be an elementary
-embedding, where `V` and `A` are inner models of `U`, such that the set `u = j''M` belongs to `A` and is
-countable there. Suppose that the truth of `φ(x, a)` in `V[G]` and the truth of `φ(x, j(a))` in `A` agree, for
-the filters `G`, generic over `V` for a poset in `H_κ`, and the reals `x` of `V[G]` in `A`. Then `j(σ)''j''M`
-is generically correct in `A` for `φ`, `j(a)` and `j(κ)`. -/
+embedding, where `V` and `A` are inner models of `U`, such that the set `u = j''M` belongs to `A`
+and is countable there. Suppose that the truth of `φ(x, a)` in `V[G]` and the truth of `φ(x, j(a))`
+in `A` agree, for the filters `G`, generic over `V` for a poset in `H_κ`, and the reals `x` of
+`V[G]` in `A`. Then `j(σ)''j''M` is generically correct in `A` for `φ`, `j(a)` and `j(κ)`. -/
 theorem correct_image (i : EndEmb V U) (E : EndEmb A U) (j : V ↪ₑ[L] A) (h : HullEmb n κ M σ)
     (hφ : IsSigmaF n φ) (hb : b ∈ M) (hba : app σ b = a) {u : A} (huω : u ≼ᶜ omega)
     (hu : ∀ w, w ∈ u ↔ ∃ v, v ∈ M ∧ w = j v) {c : U}
@@ -227,8 +227,9 @@ noncomputable def _root_.SetModel.TowerUF.emb (K : TowerUF V) : V ↪ₑ[L] K.Ul
       fun c => Formula.realize_relabel_sumInr φ
     exact (key _).symm.trans ((K.realize_j _ c).trans (key _))
 
-/-- Let `V[G] ⊆ V[J]`, for a poset of size less than `δ`. By the generic absoluteness and the stationary
-tower correctness, `V[G] ⊨ φ[x, a]` if and only if `φ[x, j(a)]` holds in the ultrapower. -/
+/-- Let `V[G] ⊆ V[J]`, for a poset of size less than `δ`. By the generic absoluteness and the
+stationary tower correctness, `V[G] ⊨ φ[x, a]` if and only if `φ[x, j(a)]` holds in the
+ultrapower. -/
 theorem holdsAt_iff_ultrapower (hδ : IsInacc δ) (hl : IsLim δ)
     (h1 : ∀ ℙ : ForcingNotion V, SizeLt ℙ.P δ → ∀ (G : Generic ℙ) (ℚ : ForcingNotion G.Ext),
       ℚ.P ≼ᶜ G.chkEmb δ → ∀ (H : Generic ℚ) (x : G.Ext), x ∈ Rl G.Ext →
@@ -253,17 +254,16 @@ theorem holdsAt_iff_ultrapower (hδ : IsInacc δ) (hl : IsLim δ)
   exact h5.trans (h6.symm.trans (h2 J π hπ y
     (mem_Rl.2 (hxy ▸ hs.emb.isReal_iff.2 (mem_Rl.1 hx)))))
 
-/-- **Club many hulls are generically correct**, under the hypotheses (1) and (2) of Theorem 5.2, for a
-`Σ_n` formula `φ`, a transitive set `M ∈ V_δ` and a `Σ_{n+5}`-elementary embedding `σ : M → V` with
-`σ(b) = a`.
+/-- **Club many hulls are generically correct**, under the hypotheses (1) and (2) of Theorem 5.2,
+for a `Σ_n` formula `φ`, a transitive set `M ∈ V_δ` and a `Σ_{n+5}`-elementary embedding `σ : M → V`
+with `σ(b) = a`.
 
-If not, the set of the hulls that are not generically correct is a condition of the countable tower. Let
-`J` be generic below it, with the embedding `j : V → N`. The set `j''M` belongs to its image under `j`, so
-`j(σ)''j''M` is not generically correct in `N`. But it collapses to `M`, and for a filter `g ∈ N`, generic over
-`M` for a poset in `H_κ`, and a real `x ∈ M[g]`,
-`M[g] ⊨ φ[x, b]` if and only if `V[g] ⊨ φ[x, a]`, because `σ` lifts,
-if and only if `V[J] ⊨ φ[x, a]`, by generic absoluteness,
-if and only if `N ⊨ φ[x, j(a)]`, by stationary tower correctness. -/
+If not, the set of the hulls that are not generically correct is a condition of the countable tower.
+Let `J` be generic below it, with the embedding `j : V → N`. The set `j''M` belongs to its image
+under `j`, so `j(σ)''j''M` is not generically correct in `N`. But it collapses to `M`, and for a
+filter `g ∈ N`, generic over `M` for a poset in `H_κ`, and a real `x ∈ M[g]`, `M[g] ⊨ φ[x, b]` if
+and only if `V[g] ⊨ φ[x, a]`, because `σ` lifts, if and only if `V[J] ⊨ φ[x, a]`, by generic
+absoluteness, if and only if `N ⊨ φ[x, j(a)]`, by stationary tower correctness. -/
 theorem exists_clubCorrect_of_tower (hδ : IsInacc δ) (hδ' : HasStrongEmb δ) (hl : IsLim δ)
     (h1 : ∀ ℙ : ForcingNotion V, SizeLt ℙ.P δ → ∀ (G : Generic ℙ) (ℚ : ForcingNotion G.Ext),
       ℚ.P ≼ᶜ G.chkEmb δ → ∀ (H : Generic ℚ) (x : G.Ext), x ∈ Rl G.Ext →

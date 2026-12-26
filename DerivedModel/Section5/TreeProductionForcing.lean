@@ -5,17 +5,17 @@ public import DerivedModel.Section5.TreeProductionSetForcing
 /-!
 # The complexity of the forcing relation, and the lift of an embedding to a generic extension
 
-* `StrF φ Q`: the relation `Q` between conditions and names is a strong forcing relation for `φ`: it is
-  preserved by stronger conditions, and `φ` is true in `V[G]` if and only if `Q` holds for a
-  condition in `G`. `exists_strF_delta0`, `exists_strF`: a bounded formula has such a relation that is
-  `Σ₁` together with its negation, and a `Σ_k` formula has one that is `Σ_{k+1}`.
-* `StrN`, `StrNS`: the same over a transitive set `N` with a generic filter `g`: a formula is true in
-  `N[g]` if and only if the image of a condition in `g` satisfies the relation `Q` of the universe. For a
-  `Σ_k` formula this needs an embedding of `N` that is `Σ_{k+3}`-elementary.
-* `SigmaElem.sf_ex`: a witness for a `Σ_k` relation between elements of the range of an embedding can be
-  taken in the range.
-* `SigmaElem.lift`: a sufficiently elementary embedding lifts to the generic extensions by posets that it
-  fixes.
+* `StrF φ Q`: the relation `Q` between conditions and names is a strong forcing relation for `φ`: it
+  is preserved by stronger conditions, and `φ` is true in `V[G]` if and only if `Q` holds for a
+  condition in `G`. `exists_strF_delta0`, `exists_strF`: a bounded formula has such a relation that
+  is `Σ₁` together with its negation, and a `Σ_k` formula has one that is `Σ_{k+1}`.
+* `StrN`, `StrNS`: the same over a transitive set `N` with a generic filter `g`: a formula is true
+  in `N[g]` if and only if the image of a condition in `g` satisfies the relation `Q` of the
+  universe. For a `Σ_k` formula this needs an embedding of `N` that is `Σ_{k+3}`-elementary.
+* `SigmaElem.sf_ex`: a witness for a `Σ_k` relation between elements of the range of an embedding
+  can be taken in the range.
+* `SigmaElem.lift`: a sufficiently elementary embedding lifts to the generic extensions by posets
+  that it fixes.
 -/
 
 @[expose] public section
@@ -399,7 +399,8 @@ theorem exists_strF_delta0 {m : ℕ} {φ : L.BoundedFormula Empty m} (hφ : IsDe
 theorem UP.of_sf {k n : ℕ} {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (h : SF k P) : UP P :=
   let ⟨φ, _, h⟩ := h; ⟨φ, h⟩
 
-/-- An existential statement about the images of elements of `M` has a witness in the range of `σ`. -/
+/-- An existential statement about the images of elements of `M` has a witness in the range of
+`σ`. -/
 theorem SigmaElem.sf_ex {V : Type u} [L.Structure V] [IsZF V] {k l m : ℕ} {M σ : V}
     (h : SigmaElem l M σ) {P : ∀ A : ZModel.{u}, (Fin m → A) → A → Prop}
     (hP : SF (k + 1) fun A (c : Fin (m + 1) → A) => P A (Fin.init c) (c (Fin.last m))) (hk : k + 1 ≤ l)
@@ -649,9 +650,8 @@ theorem isTrans_sExt (h : SigmaElem n M σ) (hn : 1 ≤ n) (hM : IsTrans M) {ℙ
   exact G.mem_sExt.2 ⟨c, hM _ h2 _ (mem_el h1), rfl⟩
 
 /-- **The lift.** Let `σ : M → V` be `Σ_n`-elementary, `ℙ ∈ M` a poset whose set of conditions and
-whose conditions are fixed by `σ`, such that `σ` preserves its order, and `G` a `V`-generic filter on
-`ℙ`. The map `a_G ↦ σ(a)_G` from `M[G]` to `V[G]`
-preserves `Σ_k` formulas for `k < n`. -/
+whose conditions are fixed by `σ`, such that `σ` preserves its order, and `G` a `V`-generic filter
+on `ℙ`. The map `a_G ↦ σ(a)_G` from `M[G]` to `V[G]` preserves `Σ_k` formulas for `k < n`. -/
 theorem lift (h : SigmaElem n M σ) (hM : IsTrans M) {ℙ : ForcingNotion V} (G : Generic ℙ)
     (hP : ℙ.P ∈ M) (hR : ℙ.R ∈ M) (hσP : app σ ℙ.P = ℙ.P) (hσR : Le ℙ.P (app σ ℙ.R) = Le ℙ.P ℙ.R)
     (hσp : ∀ p, p ∈ ℙ.P → app σ p = p) {φ : L.BoundedFormula Empty m} (hφ : IsSigmaF k φ)

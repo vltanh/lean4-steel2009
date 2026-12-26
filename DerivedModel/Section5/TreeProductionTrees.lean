@@ -7,15 +7,15 @@ public import SetModel.StationaryTower.WoodinCapturing
 /-!
 # The tree of the hulls for a set of posets
 
-The construction of `SetModel.UniversallyBaire.MissedNames` for the posets in a given set `K`, instead
-of all posets in `V_ρ`.
+The construction of `SetModel.UniversallyBaire.MissedNames` for the posets in a given set `K`,
+instead of all posets in `V_ρ`.
 
-* `missK φ c K ρ`: the set of the countable `x ⊆ V_{ρ+1}` that are not generically correct for `φ` and a
-  poset of `K`: a filter that is generic over the collapse of `x` contains a condition that forces
-  `φ(τ, c)`, and the value `y` of the name `τ` is a real with `¬ φ(y, c)`.
-* `exists_tree_missK`: if `missK φ c K ρ` is not stationary, then there is a tree `S` such that `φ` holds
-  at the reals in `p[S]`, and `p[S]` contains each real of an extension by a poset of `K` at which `φ`
-  holds. The tree searches for a hull and a generic filter over its collapse.
+* `missK φ c K ρ`: the set of the countable `x ⊆ V_{ρ+1}` that are not generically correct for `φ`
+  and a poset of `K`: a filter that is generic over the collapse of `x` contains a condition that
+  forces `φ(τ, c)`, and the value `y` of the name `τ` is a real with `¬ φ(y, c)`.
+* `exists_tree_missK`: if `missK φ c K ρ` is not stationary, then there is a tree `S` such that `φ`
+  holds at the reals in `p[S]`, and `p[S]` contains each real of an extension by a poset of `K` at
+  which `φ` holds. The tree searches for a hull and a generic filter over its collapse.
 -/
 
 @[expose] public section
@@ -30,8 +30,8 @@ section ZF
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {φ : L.BoundedFormula Empty 2} {c K ρ x : V}
 
-/-- The countable subsets of `V_{ρ+1}` that are not generically correct for `φ`, the parameter `c` and a
-poset in `K`. -/
+/-- The countable subsets of `V_{ρ+1}` that are not generically correct for `φ`, the parameter `c`
+and a poset in `K`. -/
 noncomputable def missK (φ : L.BoundedFormula Empty 2) (c K ρ : V) : V :=
   sep (power (Vs (succ ρ))) fun x => x ≼ᶜ omega ∧
     ∃ P R τ s y, opair P R ∈ K ∧ IsMissN φ c ρ x P R τ s y
@@ -212,9 +212,9 @@ theorem mem_proj_kNodes [Countable V] {ℙ : ForcingNotion V} (G : Generic ℙ) 
     rw [h4, i.map_succ, h2, ← i.map_opair, i.mem_iff] at h6
     exact ((hE₁ _ _).1 h6).2
 
-/-- **The tree of the hulls.** If the countable sets that are not generically correct for the posets in
-`K` are not stationary, then there is a tree such that `φ` holds at the reals in its projection, and
-that contains each real at which `φ` holds of each extension by a poset in `K`. -/
+/-- **The tree of the hulls.** If the countable sets that are not generically correct for the posets
+in `K` are not stationary, then there is a tree such that `φ` holds at the reals in its projection,
+and that contains each real at which `φ` holds of each extension by a poset in `K`. -/
 theorem exists_tree_missK [Countable V] {ρ : V} (hρ : IsLim ρ)
     (hK : ∀ P R, opair P R ∈ K → P ∈ Vs ρ ∧ R ∈ Vs ρ)
     (h : ¬ (IsStat (missK φ c K ρ) ∧ sUnion (missK φ c K ρ) = Vs (succ ρ))) :

@@ -7,12 +7,12 @@ public import DerivedModel.Section5.Defs
 
 * `IsSigmaF.lift`: a `Σ_k` formula is equivalent in all structures to a `Σ_m` formula, for `k ≤ m`.
   `exists_isSigmaF`: every formula is equivalent to a `Σ_k` formula for some `k`.
-* `SF k P`: one `Σ_k` formula defines the predicate `P` in all models of ZF. The class is closed under
-  conjunctions, disjunctions, renaming and, for `k ≥ 1`, existential quantifiers.
+* `SF k P`: one `Σ_k` formula defines the predicate `P` in all models of ZF. The class is closed
+  under conjunctions, disjunctions, renaming and, for `k ≥ 1`, existential quantifiers.
 * `SigmaElem.realize`: a `Σ_n`-elementary embedding preserves `Σ_k` formulas, `k ≤ n`.
-  `SigmaElem.d1`: it preserves relations with a `Σ₁` definition whose negation has a `Σ₁` definition.
-  `SigmaElem.s1t`: its domain is closed under functions with a `Σ₁` graph, and it commutes with
-  them.
+  `SigmaElem.d1`: it preserves relations with a `Σ₁` definition whose negation has a `Σ₁`
+  definition. `SigmaElem.s1t`: its domain is closed under functions with a `Σ₁` graph, and it
+  commutes with them.
 -/
 
 @[expose] public section

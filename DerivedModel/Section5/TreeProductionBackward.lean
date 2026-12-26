@@ -8,12 +8,12 @@ public import SetModel.Reflection.SectionTrees
 # Generically correct hulls from trees
 
 * `emb_mem_proj`: a branch through the collapse of a tree gives a branch through the tree.
-* `forcesTrees_iff`: the property of the trees in the extensions by the posets with conditions in `H_κ` is
-  first order (`ForcesTrees`).
+* `forcesTrees_iff`: the property of the trees in the extensions by the posets with conditions in
+  `H_κ` is first order (`ForcesTrees`).
 * `correct_of_goodTrees`: if a countable elementary submodel `Y` contains trees that project to
   `{x : φ(x, a)}` and to its complement, then `σ''(Y ∩ M)` is generically correct.
-* `exists_clubCorrect`: if there are such trees, then there are club many countable `X ⊆ M` such that
-  `σ''X` is generically correct.
+* `exists_clubCorrect`: if there are such trees, then there are club many countable `X ⊆ M` such
+  that `σ''X` is generically correct.
 -/
 
 @[expose] public section
@@ -173,9 +173,9 @@ section Stat
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {n : ℕ} {κ M σ a b Y Z T U : V}
   {φ : L.BoundedFormula Empty 2}
 
-/-- **Clubs of generically correct hulls from trees.** If there are trees that project to `{x : φ(x, a)}` and to
-its complement, then `σ''X` is generically correct for club many countable `X ⊆ M`: the traces on `M` of the
-countable elementary submodels that contain the trees. -/
+/-- **Clubs of generically correct hulls from trees.** If there are trees that project to
+`{x : φ(x, a)}` and to its complement, then `σ''X` is generically correct for club many countable
+`X ⊆ M`: the traces on `M` of the countable elementary submodels that contain the trees. -/
 theorem exists_clubCorrect (h : HullEmb n κ M σ) (hφ : IsSigmaF n φ) (hb : b ∈ M) (hba : app σ b = a)
     (hT : GoodTrees φ a κ Y Z T U) : ∃ F, ClubCorrect φ a κ M σ F := by
   refine exists_clubCorrect_of_hull h (opair b (opair a (opair Y (opair Z (opair T U)))))

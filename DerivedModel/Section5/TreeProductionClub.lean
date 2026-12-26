@@ -5,16 +5,16 @@ public import DerivedModel.Section5.TreeProductionHulls
 /-!
 # Clubs of countable hulls
 
-* `exists_fn_finSeq`: closure under a function on the finite subsets of `M` follows from closure under a
-  function on the finite sequences of elements of `M`.
-* `Sub.elemSub`: the trace on `M` of an elementary submodel of the universe is an elementary submodel
-  of `M` (`ElemSub`).
+* `exists_fn_finSeq`: closure under a function on the finite subsets of `M` follows from closure
+  under a function on the finite sequences of elements of `M`.
+* `Sub.elemSub`: the trace on `M` of an elementary submodel of the universe is an elementary
+  submodel of `M` (`ElemSub`).
 * `incH φ a κ M σ`: the set of the countable `x ⊆ M` for which `σ''x` is not generically correct.
   `exists_clubCorrect_of_not_isStat`: if it is not stationary, then there are club many countable
   `X ⊆ M` such that `σ''X` is generically correct.
-* `exists_clubCorrect_of_hull`: if the traces on `M` of the countable elementary submodels with a given
-  parameter are generically correct, then there are club many countable `X ⊆ M` such that `σ''X` is
-  generically correct.
+* `exists_clubCorrect_of_hull`: if the traces on `M` of the countable elementary submodels with a
+  given parameter are generically correct, then there are club many countable `X ⊆ M` such that
+  `σ''X` is generically correct.
 -/
 
 @[expose] public section
@@ -190,8 +190,8 @@ theorem mem_incH {x : V} : x ∈ incH φ a κ M σ ↔
   rw [incH, mem_sep hP', mem_power]
 
 omit [Countable V] in
-/-- If the set of the hulls that are not generically correct is not stationary, then there are club many
-countable `X ⊆ M` for which `σ''X` is generically correct. -/
+/-- If the set of the hulls that are not generically correct is not stationary, then there are club
+many countable `X ⊆ M` for which `σ''X` is generically correct. -/
 theorem exists_clubCorrect_of_not_isStat (h : HullEmb n κ M σ)
     (hn : ¬ (IsStat (incH φ a κ M σ) ∧ sUnion (incH φ a κ M σ) = M)) :
     ∃ F, ClubCorrect φ a κ M σ F := by
@@ -201,10 +201,10 @@ theorem exists_clubCorrect_of_not_isStat (h : HullEmb n κ M σ)
   exact ⟨F, hF, fun X hX hXω hκX _ hcl => by_contra fun h3 =>
     h1 X hX hXω ⟨hκX, h3⟩ (h2 X hX hκX hcl)⟩
 
-/-- **Clubs of generically correct hulls.** Suppose that, in every elementary extension, the image under
-`σ` of the trace on `M` of a countable elementary submodel is generically correct if the submodel
-contains `κ`, `M`, `σ` and the parameter `q`. Then there are club many countable `X ⊆ M` for which
-`σ''X` is generically correct. -/
+/-- **Clubs of generically correct hulls.** Suppose that, in every elementary extension, the image
+under `σ` of the trace on `M` of a countable elementary submodel is generically correct if the
+submodel contains `κ`, `M`, `σ` and the parameter `q`. Then there are club many countable `X ⊆ M`
+for which `σ''X` is generically correct. -/
 theorem exists_clubCorrect_of_hull (h : HullEmb n κ M σ) (q : V)
     (H : ∀ (W : Type u) [L.Structure W] [Countable W] [IsZFC W] (e : V ↪ₑ[L] W)
       (Y : L.ElementarySubstructure W) (y : W), (∀ z, z ∈ y ↔ z ∈ Y) → y ≼ᶜ omega → e κ ∈ Y → e M ∈ Y →

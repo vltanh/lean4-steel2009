@@ -9,16 +9,17 @@ public import SetModel.UniversallyBaire.SmallExtensionMeasures
 /-!
 # Elementary embeddings that fix `H_κ`
 
-`HullEmb n κ M σ` lists the hypotheses of Lemma 5.1 of J. R. Steel, *The derived model theorem*, on the
-transitive set `M` and the `Σ_{n+5}`-elementary embedding `σ : M → V` with critical point above `κ`.
+`HullEmb n κ M σ` lists the hypotheses of Lemma 5.1 of J. R. Steel, *The derived model theorem*, on
+the transitive set `M` and the `Σ_{n+5}`-elementary embedding `σ : M → V` with critical point above
+`κ`.
 
 * `HullEmb.fix`: the embedding fixes the elements of `H_κ`.
 * `HullEmb.mem_of_subset`: the subsets of a set `S ∈ M` of size less than `κ` belong to `M`.
-* `HullEmb.exists_name`: for `κ > ω` and a poset with conditions in `H_κ`, each real of `V[G]` has a name
-  in `M`.
-* `HullEmb.val_app`, `HullEmb.rIn_iff`: let `G` be generic on a poset of `M` with conditions in `H_κ`.
-  A name of a real in `M` and its image have the same value, and `M[G] ⊨ φ(x, b)` if and only if
-  `V[G] ⊨ φ(x, σ(b))`, for a real `x ∈ M[G]` and a `Σ_n` formula `φ`.
+* `HullEmb.exists_name`: for `κ > ω` and a poset with conditions in `H_κ`, each real of `V[G]` has a
+  name in `M`.
+* `HullEmb.val_app`, `HullEmb.rIn_iff`: let `G` be generic on a poset of `M` with conditions in
+  `H_κ`. A name of a real in `M` and its image have the same value, and `M[G] ⊨ φ(x, b)` if and only
+  if `V[G] ⊨ φ(x, σ(b))`, for a real `x ∈ M[G]` and a `Σ_n` formula `φ`.
 * `HullEmb.map_iff`: elementary maps between models of ZFC preserve this property.
 -/
 
@@ -30,8 +31,8 @@ namespace DerivedModel
 
 universe u
 
-/-- `M` is a transitive set with `H_κ ∪ {κ} ⊆ M`, and `σ : M → V` is a `Σ_{n+5}`-elementary embedding with
-critical point above the cardinal `κ`. -/
+/-- `M` is a transitive set with `H_κ ∪ {κ} ⊆ M`, and `σ : M → V` is a `Σ_{n+5}`-elementary
+embedding with critical point above the cardinal `κ`. -/
 structure HullEmb {V : Type u} [L.Structure V] [IsZF V] (n : ℕ) (κ M σ : V) : Prop where
   card : IsCard κ
   trans : IsTrans M

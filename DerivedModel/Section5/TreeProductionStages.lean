@@ -8,9 +8,9 @@ public import SetModel.HODWoodin.BoundedWoodin
 
 * `IsStages m D`: the class `D` of limit ordinals is definable, closed and unbounded, and
   `V_Θ ≺_{Σ_m} V` for `Θ` in `D`. `exists_isStages`: there is such a class for every `m`.
-* `exists_sigmaHull`: let `μ < δ` be cardinals, `δ` inaccessible. There are a transitive set `M ∈ V_δ` that
-  contains `H_μ` and a `Σ_m`-elementary embedding `σ : M → V` that is the identity on `H_μ` and has a
-  given set in its range.
+* `exists_sigmaHull`: let `μ < δ` be cardinals, `δ` inaccessible. There are a transitive set
+  `M ∈ V_δ` that contains `H_μ` and a `Σ_m`-elementary embedding `σ : M → V` that is the identity on
+  `H_μ` and has a given set in its range.
 -/
 
 @[expose] public section
@@ -36,7 +36,8 @@ theorem IsSigmaF.succ_induction {m : ℕ} {C : ∀ {k : ℕ}, L.BoundedFormula E
   | neg h _ => obtain rfl := Nat.succ.inj hn; exact h1 _ h
   | ex _ ih => exact h2 _ (ih hn)
 
-/-- The class `D` is a definable closed unbounded class of limit ordinals `Θ` with `V_Θ ≺_{Σ_m} V`. -/
+/-- The class `D` is a definable closed unbounded class of limit ordinals `Θ` with
+`V_Θ ≺_{Σ_m} V`. -/
 structure IsStages (m : ℕ) (D : V → Prop) : Prop where
   dp : DP fun c : Fin 1 → V => D (c 0)
   lim : ∀ Θ, D Θ → IsLim Θ
@@ -103,9 +104,9 @@ theorem exists_mem_FinSeq_Vs {Θ s : V} (hΘ : IsLim Θ) (hs : s ∈ FinSeq (Vs 
       (fun z hz => mem_union.2 (.inr hz)) _ h4)⟩
 
 /-- **Stages that are `Σ_m`-elementary in the universe.** For every `m` there is a definable closed
-unbounded class of ordinals `Θ` with `V_Θ ≺_{Σ_m} V`. The class for `m + 1` consists of the closure points
-of the class `D` for `m`: a formula that is true of elements of `V_Θ` in a stage of `D` is true in a stage
-of `D` below `Θ`. -/
+unbounded class of ordinals `Θ` with `V_Θ ≺_{Σ_m} V`. The class for `m + 1` consists of the closure
+points of the class `D` for `m`: a formula that is true of elements of `V_Θ` in a stage of `D` is
+true in a stage of `D` below `Θ`. -/
 theorem exists_isStages : ∀ m : ℕ, ∃ D : V → Prop, IsStages m D
   | 0 => ⟨IsLim, by prove_def, fun _ h => h, fun Θ hΘ {k} φ hφ c hc => by
       cases hφ with
@@ -212,10 +213,10 @@ theorem InHk.mem_Vs (hμ : SmallCard μ) {x : V} (hx : InHk μ x) : x ∈ Vs μ 
     hμ.mem_Vs (.mono (leC_of_subset (subset_tc x)) hx) fun y hy =>
       ih y hy (.mono (leC_of_subset (tc_mono (subset_tc x y hy))) hx)) x hx
 
-/-- **Hulls of `Σ_m`-elementary stages.** Let `μ` be an ordinal below the inaccessible cardinal `δ`, and `a` a
-set. There are a transitive set `M ∈ V_δ` with `V_μ ⊆ M` and a `Σ_m`-elementary embedding `σ : M → V`
-that is the identity on `V_μ` and has `a` in its range: `M` is the collapse of a hull of `V_μ ∪ {a}` in a
-stage `V_Θ ≺_{Σ_m} V`. -/
+/-- **Hulls of `Σ_m`-elementary stages.** Let `μ` be an ordinal below the inaccessible cardinal `δ`,
+and `a` a set. There are a transitive set `M ∈ V_δ` with `V_μ ⊆ M` and a `Σ_m`-elementary embedding
+`σ : M → V` that is the identity on `V_μ` and has `a` in its range: `M` is the collapse of a hull of
+`V_μ ∪ {a}` in a stage `V_Θ ≺_{Σ_m} V`. -/
 theorem exists_sigmaHull (hδ : IsInacc δ) (hμ : μ ∈ δ) (a : V) (m : ℕ) : ∃ M σ, IsTrans M ∧ M ∈ Vs δ ∧
     SigmaElem m M σ ∧ (∃ b, b ∈ M ∧ app σ b = a) ∧ ∀ x, x ∈ Vs μ → x ∈ M ∧ app σ x = x := by
   obtain ⟨D, hD⟩ := exists_isStages (V := V) m

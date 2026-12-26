@@ -5,10 +5,11 @@ public import DerivedModel.Section5.TreeProductionAtomic
 /-!
 # Forcing over transitive sets
 
-`SetGen m N j P R g`: the set `N` is transitive, `j : N → V` is `Σ_m`-elementary, and `g` is an `N`-generic
-filter on the poset `(P, R)` of `N`.
+`SetGen m N j P R g`: the set `N` is transitive, `j : N → V` is `Σ_m`-elementary, and `g` is an
+`N`-generic filter on the poset `(P, R)` of `N`.
 
-* `SetGen.exists_mem`, `SetGen.dir`, `SetGen.up`, `SetGen.meets_below`: the properties of the filter.
+* `SetGen.exists_mem`, `SetGen.dir`, `SetGen.up`, `SetGen.meets_below`: the properties of the
+  filter.
 * `SetGen.ev_eq_iff`, `SetGen.ev_mem_iff`: the truth lemma for the atomic formulas.
 * `SetGen.isTrans_ext`: the extension `N[g]` is transitive.
 * `SetGen.isPoset_image`, `SetGen.le_iff`: the image of the poset under `j`.
@@ -52,8 +53,8 @@ theorem mem_ev_iff (hg : g ⊆ P) (hne : ∃ p, p ∈ g) :
 
 end Names
 
-/-- The set `N` is transitive, `j : N → V` is `Σ_m`-elementary, and `g` is an `N`-generic filter on the
-poset `(P, R)` of `N`. -/
+/-- The set `N` is transitive, `j : N → V` is `Σ_m`-elementary, and `g` is an `N`-generic filter on
+the poset `(P, R)` of `N`. -/
 structure SetGen {V : Type u} [L.Structure V] [IsZF V] (m : ℕ) (N j P R g : V) : Prop where
   trans : IsTrans N
   elem : SigmaElem m N j

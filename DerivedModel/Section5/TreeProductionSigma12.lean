@@ -6,24 +6,25 @@ public import DerivedModel.Section5.TreeProductionHulls
 /-!
 # `Σ₁` relations of reals are `Σ¹₂`
 
-A relation `P(x)` of a real `x` that is `Σ₁` in the language of set theory is a `Σ¹₂` relation: `P(x)`
-holds if and only if there is a real that codes a well-founded model, with the transitive collapse `H`,
-such that `x ∈ H` and `H ⊨ P(x)`. This file gives the relation in the normal form
+A relation `P(x)` of a real `x` that is `Σ₁` in the language of set theory is a `Σ¹₂` relation:
+`P(x)` holds if and only if there is a real that codes a well-founded model, with the transitive
+collapse `H`, such that `x ∈ H` and `H ⊨ P(x)`. This file gives the relation in the normal form
 `∃ y ∀ z ∃ n (x ↾ n, y ↾ n, z ↾ n) ∉ R` of `sig12`, with one definition of the set `R` of triples of
 finite sequences in all models of set theory.
 
 * `S1.map`, `D1.map_iff`, `S1T.map`: end embeddings preserve `Σ₁` relations, are absolute for `Δ₁`
   relations, and commute with `Σ₁` functions.
-* `DgCl F c₀ X P N`: the clauses of a diagram. The names of the elements of a set `H` are the elements
-  of `F = V_ω`, and the atoms of the diagram say which names stand for elements of others, which
-  names are equal, and which assignments satisfy which formulas. The clauses are Tarski's clauses,
-  extensionality, and the names of the elements of `V_ω` and of the real `x`.
+* `DgCl F c₀ X P N`: the clauses of a diagram. The names of the elements of a set `H` are the
+  elements of `F = V_ω`, and the atoms of the diagram say which names stand for elements of others,
+  which names are equal, and which assignments satisfy which formulas. The clauses are Tarski's
+  clauses, extensionality, and the names of the elements of `V_ω` and of the real `x`.
 * `exists_of_diagram`: a diagram without descending sequences describes a transitive set, by
   Mostowski's collapse. `exists_diagram`: each countable transitive set has a diagram.
 * `dgR F i c₀`: the set `R`. A sequence `z` lists an instance of the clauses and a candidate for a
-  descending sequence. Each clause is a statement `∃ b` about finitely many digits of `x` and `y`, so
-  a finite part of `(x, y, z)` contains the evidence (`Ctn`).
-* `S1.exists_sig12`: `P` is the `Σ¹₂` relation of the set `dgR V_ω i c₀`, for the code `c₀` of a formula.
+  descending sequence. Each clause is a statement `∃ b` about finitely many digits of `x` and `y`,
+  so a finite part of `(x, y, z)` contains the evidence (`Ctn`).
+* `S1.exists_sig12`: `P` is the `Σ¹₂` relation of the set `dgR V_ω i c₀`, for the code `c₀` of a
+  formula.
 * `S1.exists_shoenfieldTree`: for an uncountable cardinal `κ` there is a tree on `ω × (ω × κ)` that
   projects to `{x : P(x)}` in `V` and in all generic extensions by posets of size less than `κ`.
 -/
@@ -80,9 +81,9 @@ noncomputable def nmF (a : V) : V := opair ∅ a
 /-- The name of the real. -/
 noncomputable def nmX : V := opair (succ ∅) ∅
 
-/-- The clauses of a diagram of a transitive set, with the set `𝔽` of names, that contains a real `x` and
-satisfies the formula `c₀` at `x`. The predicate `X` stands for the elements of `x`, and `P` and `N`
-stand for the atoms of the diagram and for the other atoms. -/
+/-- The clauses of a diagram of a transitive set, with the set `𝔽` of names, that contains a real
+`x` and satisfies the formula `c₀` at `x`. The predicate `X` stands for the elements of `x`, and `P`
+and `N` stand for the atoms of the diagram and for the other atoms. -/
 def DgCl (F c₀ : V) (X P N : V → Prop) (a b d : V) : Prop :=
   (d ∈ FinSeq F → N (atT ∅ d)) ∧
   (d ∈ FinSeq F → a ∈ dom d → b ∈ dom d →
@@ -111,9 +112,9 @@ def LitP (F i t a : V) : Prop := a ∈ F ∧ opair (app i a) ∅ ∈ t
 def LitN (F i t a : V) : Prop :=
   a ∈ F → ∃ m, m ∈ (omega : V) ∧ m ≠ ∅ ∧ opair (app i a) m ∈ t
 
-/-- The matrix of the `Σ¹₂` definition: `s` and `t` are initial segments of the real `x` and of the code
-of the diagram, and `u` is an initial segment of a sequence of quadruples. They contain the evidence
-for the clause of the first quadruple, and that the last components do not descend. -/
+/-- The matrix of the `Σ¹₂` definition: `s` and `t` are initial segments of the real `x` and of the
+code of the diagram, and `u` is an initial segment of a sequence of quadruples. They contain the
+evidence for the clause of the first quadruple, and that the last components do not descend. -/
 def DgM (F i c₀ s t u : V) : Prop := ∃ z, z ∈ F ∧ opair ∅ z ∈ u ∧
   DgCl F c₀ (· ∈ s) (LitP F i t) (LitN F i t) (pfst (pfst z)) (pfst (psnd z)) (psnd (psnd z)) ∧
   ∃ n, n ∈ (omega : V) ∧ ∃ w, w ∈ F ∧ ∃ w', w' ∈ F ∧ opair n w ∈ u ∧ opair (succ n) w' ∈ u ∧
@@ -780,7 +781,8 @@ theorem exists_of_mem_sig12 {φ : L.BoundedFormula Empty 1} (hi : IsInj i (Vs om
     refine h4 ?_
     simpa using h1 n hn
 
-/-- A real that belongs to a countable transitive set in which the formula is true is in the `Σ¹₂` set. -/
+/-- A real that belongs to a countable transitive set in which the formula is true is in the `Σ¹₂`
+set. -/
 theorem mem_sig12_of_exists {H : V} {φ : L.BoundedFormula Empty 1} (hi : IsInj i (Vs omega) omega)
     (hx : IsFunc x omega omega) (hHω : H ≼ᶜ omega) (hH : IsTrans H) (hF : Vs omega ⊆ H) (hxH : x ∈ H)
     (h : RIn H φ ![x]) : x ∈ sig12 (Vs omega) (dgR (Vs omega) i (code φ)) := by
@@ -920,8 +922,8 @@ theorem _root_.SetModel.S1.exists_sig12 (h : S1 P) : ∃ φ : L.BoundedFormula E
     refine cast (congrArg _ (funext fun i => ?_)) h6
     fin_cases i; exact h5
 
-/-- **Shoenfield trees for `Σ₁` relations.** Let `κ` be an uncountable cardinal. For a `Σ₁` relation `P`
-of a real there is a tree on `ω × (ω × κ)` that projects to the set of the reals with the
+/-- **Shoenfield trees for `Σ₁` relations.** Let `κ` be an uncountable cardinal. For a `Σ₁` relation
+`P` of a real there is a tree on `ω × (ω × κ)` that projects to the set of the reals with the
 property `P`, in `V` and in every generic extension of `V` by a poset of size less than `κ`. -/
 theorem _root_.SetModel.S1.exists_shoenfieldTree (h : S1 P) {V : Type u} [L.Structure V] [Countable V]
     [IsZFC V] {κ : V} (hκ : IsCard κ) (hω : omega ∈ κ) :

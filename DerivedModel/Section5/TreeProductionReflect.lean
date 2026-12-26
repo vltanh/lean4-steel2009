@@ -7,16 +7,18 @@ public import DerivedModel.Section5.TreeProductionSigma12
 /-!
 # The trees of Lemma 5.1 reflect into `M`
 
-* `CodeGood φ a κ c`: the trees with the code `c` project to `{x : φ(x, a)}` and to its complement, in the
-  universe and in the generic extensions by posets with conditions in `H_κ`. For a `Σ_n` formula `φ` this
-  property is `Σ_{n+4}` (`exists_sf_goodTrees`), so such trees reflect into `M` (`exists_codeGood_mem`).
+* `CodeGood φ a κ c`: the trees with the code `c` project to `{x : φ(x, a)}` and to its complement,
+  in the universe and in the generic extensions by posets with conditions in `H_κ`. For a `Σ_n`
+  formula `φ` this property is `Σ_{n+4}` (`exists_sf_goodTrees`), so such trees reflect into `M`
+  (`exists_codeGood_mem`).
 * `SetGen.exists_forces`: a formula that is true in `N[g]` is forced by a condition in `g`.
 * `SetGen.transfer`: a `Σ₁` consequence of a formula in the extensions of the universe passes to the
   extensions of the collapse of a hull.
 * `SigmaElem.exists_isBranch`: the pointwise image of a branch is a branch of the image of the tree.
-* `correct_of_elemSub`: every countable `X ≺ M` with `κ`, `σ⁻¹(a)` and the trees is generically correct.
-* `exists_clubCorrect_of_trees`: if there are such trees, then there are club many countable `X ⊆ M` such that
-  `σ''X` is generically correct.
+* `correct_of_elemSub`: every countable `X ≺ M` with `κ`, `σ⁻¹(a)` and the trees is generically
+  correct.
+* `exists_clubCorrect_of_trees`: if there are such trees, then there are club many countable `X ⊆ M`
+  such that `σ''X` is generically correct.
 -/
 
 @[expose] public section
@@ -29,8 +31,9 @@ universe u
 
 section Complexity
 
-/-- The trees `T` on `ω × Y` and `U` on `ω × Z` with the code `c = ⟨Y, ⟨Z, ⟨T, U⟩⟩⟩` are not correct at the real
-`x`: the set `{x : φ(x, a)}` is not the projection of `T`, or its complement is not that of `U`. -/
+/-- The trees `T` on `ω × Y` and `U` on `ω × Z` with the code `c = ⟨Y, ⟨Z, ⟨T, U⟩⟩⟩` are not correct
+at the real `x`: the set `{x : φ(x, a)}` is not the projection of `T`, or its complement is not that
+of `U`. -/
 def TreesFail {V : Type u} [L.Structure V] [IsZF V] (φ : L.BoundedFormula Empty 2) (x a c : V) : Prop :=
   IsFunc x omega omega ∧
     ((((∃ b, IsBranch (pfst (psnd (psnd c))) (pfst c) x b) ∧ ¬ HoldsAt φ x a) ∨
@@ -38,8 +41,8 @@ def TreesFail {V : Type u} [L.Structure V] [IsZF V] (φ : L.BoundedFormula Empty
     (((∃ b, IsBranch (psnd (psnd (psnd c))) (pfst (psnd c)) x b) ∧ HoldsAt φ x a) ∨
       ((¬ ∃ b, IsBranch (psnd (psnd (psnd c))) (pfst (psnd c)) x b) ∧ ¬ HoldsAt φ x a)))
 
-/-- The code `c` of two trees is correct for `φ` and `a`: the trees project to the set of the reals with
-`φ(x, a)` and to its complement, in the universe and in all generic extensions by posets with
+/-- The code `c` of two trees is correct for `φ` and `a`: the trees project to the set of the reals
+with `φ(x, a)` and to its complement, in the universe and in all generic extensions by posets with
 conditions in `H_κ`. -/
 def CodeGood {V : Type u} [L.Structure V] [IsZFC V] (φ : L.BoundedFormula Empty 2) (a κ c : V) : Prop :=
   ProjTo φ a (pfst c) (pfst (psnd c)) (pfst (psnd (psnd c))) (psnd (psnd (psnd c))) ∧
@@ -47,7 +50,8 @@ def CodeGood {V : Type u} [L.Structure V] [IsZFC V] (φ : L.BoundedFormula Empty
       (G.chkEmb (pfst c)) (G.chkEmb (pfst (psnd c))) (G.chkEmb (pfst (psnd (psnd c))))
         (G.chkEmb (psnd (psnd (psnd c))))
 
-/-- The trees with the code `c` project to the set of the reals with `φ(x, a)` and to its complement. -/
+/-- The trees with the code `c` project to the set of the reals with `φ(x, a)` and to its
+complement. -/
 theorem forall_not_treesFail_iff {V : Type u} [L.Structure V] [IsZF V] {φ : L.BoundedFormula Empty 2}
     {a c : V} : (∀ x, ¬ TreesFail φ x a c) ↔ ProjTo φ a (pfst c) (pfst (psnd c)) (pfst (psnd (psnd c)))
       (psnd (psnd (psnd c))) := by
@@ -169,9 +173,9 @@ section Reflect
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {n : ℕ} {κ M σ a b c : V}
   {φ : L.BoundedFormula Empty 2}
 
-/-- **The trees reflect into `M`.** The property of the trees is `Σ_{n+4}` for a `Σ_n` formula, and `σ` is
-`Σ_{n+5}`-elementary. So if there are trees as in (2) of Lemma 5.1, then the images under `σ` of some
-trees in `M` have this property. -/
+/-- **The trees reflect into `M`.** The property of the trees is `Σ_{n+4}` for a `Σ_n` formula, and
+`σ` is `Σ_{n+5}`-elementary. So if there are trees as in (2) of Lemma 5.1, then the images under `σ`
+of some trees in `M` have this property. -/
 theorem exists_codeGood_mem (h : HullEmb n κ M σ) (hφ : IsSigmaF n φ) (hb : b ∈ M) (hba : app σ b = a)
     (hT : CodeGood φ a κ c) : ∃ d, d ∈ M ∧ CodeGood φ a κ (app σ d) := by
   obtain ⟨Q, hQ, h1⟩ := exists_sf_goodTrees.{u} hφ
@@ -251,9 +255,10 @@ theorem SetGen.exists_forces (h : SetGen m N j P R g) {k l : ℕ} (hk : k + 3 �
   obtain ⟨p, hp, h2⟩ := (h1 (A := ⟨V⟩) (h.of_le hk) v hv).1 H
   exact ⟨p, hp, fun G hG => (hQ.truth (A := ⟨V⟩) G _).2 ⟨_, hG, h2⟩⟩
 
-/-- **Transfer.** Let `N` be the collapse of a hull, with the embedding `j : N → V`, and let `x` be a real of
-`N[g]` with `N[g] ⊨ ψ[x, d]`. If the generic extensions of `V` by the image of the poset satisfy
-`ψ(y, j(d)) → E(y, j(e))` for all reals `y`, for a `Σ₁` relation `E`, then `E(x, e)` holds. -/
+/-- **Transfer.** Let `N` be the collapse of a hull, with the embedding `j : N → V`, and let `x` be
+a real of `N[g]` with `N[g] ⊨ ψ[x, d]`. If the generic extensions of `V` by the image of the poset
+satisfy `ψ(y, j(d)) → E(y, j(e))` for all reals `y`, for a `Σ₁` relation `E`, then `E(x, e)`
+holds. -/
 theorem SetGen.transfer [Countable V] (h : SetGen m N j P R g) {k : ℕ} (hk : k + 3 ≤ m) (hm : 5 ≤ m)
     {ψ : L.BoundedFormula Empty 2} (hψ : IsSigmaF k ψ)
     {E : ∀ A : ZModel.{u}, (Fin 2 → A) → Prop} (hE : S1 E) {x d e : V} (hx : x ∈ repl N (ev g))
@@ -313,7 +318,8 @@ theorem SetGen.transfer [Countable V] (h : SetGen m N j P R g) {k : ℕ} (hk : k
   refine BoundedFormula.realize_not.1 h10 ((h3 ⟨G.Ext⟩ _).1 ?_)
   exact fun h12 => h11 (mem_Rl.2 h12)
 
-/-- **The pointwise image of a branch** of a tree in a transitive set is a branch of the image of the tree. -/
+/-- **The pointwise image of a branch** of a tree in a transitive set is a branch of the image of
+the tree. -/
 theorem SigmaElem.exists_isBranch (h : SigmaElem m N j) (hm : 1 ≤ m) (hN : IsTrans N) {S Y x b : V}
     (hS : S ∈ N) (hY : Y ∈ N) (hx : IsFunc x omega omega) (hb : IsBranch S Y x b) :
     ∃ b', IsBranch (app j S) (app j Y) x b' := by
@@ -378,7 +384,8 @@ end Transfer
 
 section Correct
 
-/-- One `Σ₁` formula expresses that a tree given by a component of a code has a branch over a real. -/
+/-- One `Σ₁` formula expresses that a tree given by a component of a code has a branch over a
+real. -/
 theorem s1_exists_isBranch {S Y : ∀ A : ZModel.{u}, (Fin 1 → A) → A} (hS : S1T S) (hY : S1T Y) :
     S1 fun A (e : Fin 2 → A) => ∃ b, IsBranch (S A ![e 1]) (Y A ![e 1]) (e 0) b := by
   refine S1.ex (P := fun A (e : Fin 2 → A) b => IsBranch (S A ![e 1]) (Y A ![e 1]) (e 0) b)
@@ -393,9 +400,9 @@ theorem s1_exists_isBranch {S Y : ∀ A : ZModel.{u}, (Fin 1 → A) → A} (hS :
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {m n : ℕ} {κ M σ a b c X N j P R g x : V}
   {φ : L.BoundedFormula Empty 2}
 
-/-- Let `N[g] ⊨ ψ[x, b]`. If the reals with `ψ(y, j(b))` are in the projection of the image under `j` of a tree
-with the code `c`, in the generic extensions by the image of the poset, then `x` is in the
-projection of the image of the tree, in the universe. -/
+/-- Let `N[g] ⊨ ψ[x, b]`. If the reals with `ψ(y, j(b))` are in the projection of the image under
+`j` of a tree with the code `c`, in the generic extensions by the image of the poset, then `x` is in
+the projection of the image of the tree, in the universe. -/
 theorem SetGen.mem_proj_image (h : SetGen m N j P R g) (hm : 5 ≤ m) (hx : x ∈ repl N (ev g))
     (hxR : x ∈ Rl V) (hb : b ∈ N) (hc : c ∈ N) (hP : InHk κ (app j P))
     {S Y : ∀ A : ZModel.{u}, (Fin 1 → A) → A} (hS : S1T S) (hY : S1T Y) {k : ℕ}
@@ -425,8 +432,8 @@ theorem SetGen.mem_proj_image (h : SetGen m N j P R g) (hm : 5 ≤ m) (hx : x �
   rw [(hs hS).2, (hs hY).2] at hd'
   exact mem_proj.2 ⟨mem_Rl.1 hxR, d', hd'⟩
 
-/-- If the images under `j` of the trees in `N` are correct, the truth of `φ(x, b)` in `N[g]` and the truth
-of `φ(x, j(b))` in the universe agree. -/
+/-- If the images under `j` of the trees in `N` are correct, the truth of `φ(x, b)` in `N[g]` and
+the truth of `φ(x, j(b))` in the universe agree. -/
 theorem SetGen.rIn_iff_of_codeGood (h : SetGen (n + 5) N j P R g) (hφ : IsSigmaF n φ)
     (hx : x ∈ repl N (ev g)) (hxR : x ∈ Rl V) (hb : b ∈ N) (hc : c ∈ N) (hP : InHk κ (app j P))
     (hT : CodeGood φ (app j b) κ (app j c)) :
@@ -448,7 +455,8 @@ theorem SetGen.rIn_iff_of_codeGood (h : SetGen (n + 5) N j P R g) (hφ : IsSigma
           fun ℙ hP G y hy h3 => (hgen ℙ hP G y hy).2.2 (holdsAt_not.1 h3)) H
 
 omit [Countable V] in
-/-- The composition of the inverse of the collapse of `X ≺ M` with `σ : M → V` is `Σ_{n+5}`-elementary. -/
+/-- The composition of the inverse of the collapse of `X ≺ M` with `σ : M → V` is
+`Σ_{n+5}`-elementary. -/
 theorem ElemSub.exists_emb (hX : ElemSub X M) (h : HullEmb n κ M σ) : ∃ j,
     SigmaElem (n + 5) (repl X (col X)) j ∧ ∀ w, w ∈ X → app j (col X w) = app σ w := by
   have hext := hX.isExt h.trans
@@ -464,15 +472,16 @@ theorem ElemSub.exists_emb (hX : ElemSub X M) (h : HullEmb n κ M σ) : ∃ j,
   rw [rIn_col_iff hext ψ hw, hX.2 ψ w hw, h.elem.2 ψ hψ w fun i => hX.1 _ (hw i)]
   exact iff_of_eq (congrArg _ (funext fun i => (hjσ _ (hw i)).symm))
 
-/-- **Every countable `X ≺ M` with the trees is generically correct.** Let `κ`, `b` and the code `c` of
-two trees belong to a countable elementary submodel `X` of `M`, where `σ(b) = a` and the images
-of the trees under `σ` project to `{x : φ(x, a)}` and to its complement in the universe and in
-the generic extensions by posets with conditions in `H_κ`. Then `σ''X` is generically correct.
+/-- **Every countable `X ≺ M` with the trees is generically correct.** Let `κ`, `b` and the code `c`
+of two trees belong to a countable elementary submodel `X` of `M`, where `σ(b) = a` and the images
+of the trees under `σ` project to `{x : φ(x, a)}` and to its complement in the universe and in the
+generic extensions by posets with conditions in `H_κ`. Then `σ''X` is generically correct.
 
 Let `N` be the collapse of `X` and `j : N → V` the composition of the inverse of the collapse with
-`σ`. If `N[g] ⊨ φ[x, ā]`, then a condition in `g` forces it, and its image forces `φ(j(ẋ), a)` over `V`.
-So `x` is in the projection of the collapse of the first tree. The pointwise image of the branch under `j`
-shows that `x` is in the projection of the image of the tree under `σ`, and `φ(x, a)` holds. -/
+`σ`. If `N[g] ⊨ φ[x, ā]`, then a condition in `g` forces it, and its image forces `φ(j(ẋ), a)` over
+`V`. So `x` is in the projection of the collapse of the first tree. The pointwise image of the
+branch under `j` shows that `x` is in the projection of the image of the tree under `σ`, and
+`φ(x, a)` holds. -/
 theorem correct_of_elemSub (h : HullEmb n κ M σ) (hφ : IsSigmaF n φ) (hba : app σ b = a)
     (hX : ElemSub X M) (hXω : X ≼ᶜ omega) (hκX : κ ∈ X) (hbX : b ∈ X) (hcX : c ∈ X)
     (hT : CodeGood φ a κ (app σ c)) : Correct φ a κ (repl X (app σ)) := by
@@ -520,10 +529,10 @@ theorem correct_of_elemSub (h : HullEmb n κ M σ) (hφ : IsSigmaF n φ) (hba : 
     (by rw [hjσ _ hbX, hba, hjσ _ hcX]; exact hT)
   rwa [hjσ _ hbX, hba] at h1
 
-/-- **Trees give a club of generically correct hulls.** If there are trees that project to `{x : φ(x, a)}`
-and to its complement, then some trees in `M` have images with this property, because `σ` is
-sufficiently elementary, and every countable `X ≺ M` that contains `κ`, `σ⁻¹(a)` and these trees is
-generically correct. -/
+/-- **Trees give a club of generically correct hulls.** If there are trees that project to
+`{x : φ(x, a)}` and to its complement, then some trees in `M` have images with this property,
+because `σ` is sufficiently elementary, and every countable `X ≺ M` that contains `κ`, `σ⁻¹(a)` and
+these trees is generically correct. -/
 theorem exists_clubCorrect_of_trees {Y Z T U : V} (h : HullEmb n κ M σ) (hφ : IsSigmaF n φ) (hb : b ∈ M)
     (hba : app σ b = a) (hT : GoodTrees φ a κ Y Z T U) : ∃ F, ClubCorrect φ a κ M σ F := by
   obtain ⟨d, hd, hd'⟩ := exists_codeGood_mem h hφ hb hba (c := opair Y (opair Z (opair T U)))

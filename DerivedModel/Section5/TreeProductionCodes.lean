@@ -5,13 +5,13 @@ public import DerivedModel.Section5.TreeProductionSearch
 /-!
 # The codes of generically correct hulls
 
-* `exists_hullCode`: a transitive set `N` with a generic filter `g` and `N[g] ⊨ ψ[x, a]` has a countable
-  subset, closed under a given function, such that the real that codes its collapse is in the relation
-  `A` with `x`.
-* `genSat_of_holdsAt`: if `ψ(x, a)` holds in a generic extension by a poset in `H_κ`, then the generic
-  filter shows that `M[G] ⊨ ψ[x, σ⁻¹(a)]`.
-* `exists_searchTree`, `exists_searchTrees`: the search trees for a formula and its negation, and their
-  projections in the generic extensions by posets in `H_κ`.
+* `exists_hullCode`: a transitive set `N` with a generic filter `g` and `N[g] ⊨ ψ[x, a]` has a
+  countable subset, closed under a given function, such that the real that codes its collapse is in
+  the relation `A` with `x`.
+* `genSat_of_holdsAt`: if `ψ(x, a)` holds in a generic extension by a poset in `H_κ`, then the
+  generic filter shows that `M[G] ⊨ ψ[x, σ⁻¹(a)]`.
+* `exists_searchTree`, `exists_searchTrees`: the search trees for a formula and its negation, and
+  their projections in the generic extensions by posets in `H_κ`.
 -/
 
 @[expose] public section
@@ -122,9 +122,10 @@ def IsHullCode {V : Type u} [L.Structure V] [IsZF V] (ψ : L.BoundedFormula Empt
       ∀ n, n ∈ (omega : V) → ∀ m, m ∈ (omega : V) → (app z (pr n m) = ∅ ↔ app s n ∈ app s m)
 
 /-- **Codes.** Let `N` be a transitive set with a filter that is generic over `N`, such that
-`N[g] ⊨ ψ[x, a]`, and let `F` be a function on the finite sequences of `N`. Then a countable elementary
-submodel with `N`, `k`, `a`, `x` and `F` gives an enumeration `s` of a countable subset of `N` closed
-under `F`, and the real that codes the collapse of this subset is in the relation `A` with `x`. -/
+`N[g] ⊨ ψ[x, a]`, and let `F` be a function on the finite sequences of `N`. Then a countable
+elementary submodel with `N`, `k`, `a`, `x` and `F` gives an enumeration `s` of a countable subset
+of `N` closed under `F`, and the real that codes the collapse of this subset is in the relation `A`
+with `x`. -/
 theorem exists_hullCode {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {ψ : L.BoundedFormula Empty 2}
     {N k a x F e : V} (hG : GenSat ψ N k a x) (hF : IsFunc F (FinSeq N) N) (he : IsEnS e)
     (hx : x ∈ Rl V) : ∃ z s, IsHullCode ψ N k a x F e z s := by
@@ -245,10 +246,10 @@ theorem genSat_of_holdsAt (h : HullEmb n κ M σ) (hκω : omega ∈ κ) (hφ : 
     · exact h2.2 H
     · intro h3; exact holdsAt_not.1 H (h2.1 h3)
 
-/-- **The search tree.** The branches of the tree `T` over a real `x` search for a countable set `X ⊆ M`,
-closed under `F`, and for a filter `g`, generic over the collapse `N` of `X`, such that `x ∈ N[g]` and
-`N[g] ⊨ ψ[x, ā]`. In `V` the projection of `T` is contained in `{x | ψ(x, a)}`, and in the generic
-extensions by posets in `H_κ` it contains this set. -/
+/-- **The search tree.** The branches of the tree `T` over a real `x` search for a countable set
+`X ⊆ M`, closed under `F`, and for a filter `g`, generic over the collapse `N` of `X`, such that
+`x ∈ N[g]` and `N[g] ⊨ ψ[x, ā]`. In `V` the projection of `T` is contained in `{x | ψ(x, a)}`, and
+in the generic extensions by posets in `H_κ` it contains this set. -/
 theorem exists_searchTree (h : HullEmb n κ M σ) (hκω : omega ∈ κ) (hφ : IsSigmaF n φ)
     (hψ : ψ = φ ∨ ψ = ∼φ) (hF : ClubCorrect φ a κ M σ F) (hb : b ∈ M) (hba : app σ b = a) :
     ∃ Y T, IsTreeOn T Y ∧ (∀ x, x ∈ proj T Y → HoldsAt ψ x a) ∧
@@ -340,10 +341,10 @@ theorem exists_searchTree (h : HullEmb n κ M σ) (hκω : omega ∈ κ) (hφ : 
     rw [hu, hv, e.map_succ]
     exact h3 _ (e.mem_omega_iff.2 hk)
 
-/-- **The trees of the generically correct hulls.** Suppose that `σ''X` is generically correct for all
-countable `X ⊆ M` that contain `κ` and `b`, where `σ(b) = a`, and are closed under `F`. Then the search
-trees `T` for `φ` and `U` for `¬φ` project to complements in every generic extension by a poset
-in `H_κ`: the projections are disjoint in `V`, so they are disjoint in the extension. -/
+/-- **The trees of the generically correct hulls.** Suppose that `σ''X` is generically correct for
+all countable `X ⊆ M` that contain `κ` and `b`, where `σ(b) = a`, and are closed under `F`. Then the
+search trees `T` for `φ` and `U` for `¬φ` project to complements in every generic extension by a
+poset in `H_κ`: the projections are disjoint in `V`, so they are disjoint in the extension. -/
 theorem exists_searchTrees (h : HullEmb n κ M σ) (hκω : omega ∈ κ) (hφ : IsSigmaF n φ)
     (hF : ClubCorrect φ a κ M σ F) (hb : b ∈ M) (hba : app σ b = a) :
     ∃ Y Z T U, IsTreeOn T Y ∧ IsTreeOn U Z ∧ ∀ ℙ : ForcingNotion V, InHk κ ℙ.P → InHk κ ℙ.R →

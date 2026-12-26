@@ -140,8 +140,8 @@ def ProjTo [IsZF V] (φ : L.BoundedFormula Empty 2) (a Y Z T U : V) : Prop :=
 
 variable [IsZFC V] {φ : L.BoundedFormula Empty 2} {a κ Y Z T U : V}
 
-/-- The trees `T` on `ω × Y` and `U` on `ω × Z` project to `{x : φ(x, a)}` and to its complement in the
-universe and in all generic extensions by posets with conditions in `H_κ`. -/
+/-- The trees `T` on `ω × Y` and `U` on `ω × Z` project to `{x : φ(x, a)}` and to its complement in
+the universe and in all generic extensions by posets with conditions in `H_κ`. -/
 structure GoodTrees (φ : L.BoundedFormula Empty 2) (a κ Y Z T U : V) : Prop where
   left : IsTreeOn T Y
   right : IsTreeOn U Z
@@ -220,8 +220,8 @@ theorem inHk_of_subset_prod {P R : V} (hκ : IsCard κ) (hκω : omega ∈ κ) (
   exact mem_union.2 (.inr (mem_union.2 (.inr (opair_mem_prod.2
     ⟨subset_tc P u hu, subset_tc P v hv⟩))))
 
-/-- For `κ > ω`, trees for the posets that belong to `H_κ` project correctly in the universe and in the
-extensions by all posets with conditions in `H_κ`. -/
+/-- For `κ > ω`, trees for the posets that belong to `H_κ` project correctly in the universe and in
+the extensions by all posets with conditions in `H_κ`. -/
 theorem GoodTrees.of_small (hκ : IsCard κ) (hκω : omega ∈ κ) (hT : IsTreeOn T Y) (hU : IsTreeOn U Z)
     (h : ∀ ℙ : ForcingNotion V, InHk κ ℙ.P → InHk κ ℙ.R → ∀ G : Generic ℙ,
       ProjTo φ (G.chkEmb a) (G.chkEmb Y) (G.chkEmb Z) (G.chkEmb T) (G.chkEmb U)) :
