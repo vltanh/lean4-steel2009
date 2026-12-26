@@ -2,7 +2,7 @@ module
 
 public import DerivedModel.Section2.Ultrapowers
 public import DerivedModel.Section5.Defs
-public import DerivedModel.Section5.HomogeneitySmall
+public import DerivedModel.Section5.HomogeneityTower
 public import DerivedModel.Section7.Defs
 
 /-!
@@ -38,6 +38,10 @@ theorem proposition5_4 (hκ : IsCard κ) {ℙ : ForcingNotion V} (hℙ : SizeLt 
 
 section Tower
 
+-- The statements keep the hypotheses of the paper, also where the proof does not use them.
+set_option linter.unusedVariables false
+set_option linter.unusedSectionVars false
+
 variable [Countable V] {hl : IsLim δ} {J : Generic (towerQ δ hl)}
   {π : (J.uf (.countable hl)).Ult → J.Ext}
 
@@ -47,7 +51,9 @@ variable [Countable V] {hl : IsLim δ} {J : Generic (towerQ δ hl)}
 theorem lemma5_5_1 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
     (hμ : IsMeas δ' I μ) (d : (J.uf (.countable hl)).Ult) (hd : π d ⊆ towJ J π I) :
     π d ∈ towJ J π μ ↔ ∃ B, B ∈ μ ∧ towJ J π B ⊆ π d := by
-  sorry
+  refine (hπ.mem_iff _ _).trans ((mem_j_iff_subset (hδ'.towerQ_mem hl) hδ'.1.1
+    (hμ.isCM_self hδ'.1.1) (hπ.emb.subset_iff.1 hd)).trans ?_)
+  exact exists_congr fun B => and_congr_right fun _ => hπ.emb.subset_iff.symm
 
 /-- The claim in the proof of Lemma 5.5: each function `f : I → M` of `V[J]` agrees on a set
 `B ∈ μ` with `u ↦ h(j(u))` for a function `h ∈ M`. (`lem:5.5-claim`) -/
@@ -56,7 +62,9 @@ theorem lemma5_5_claim (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) �
     (hM : ∀ u, u ∈ I → ∃ d, π d = app f (J.chkEmb u)) :
     ∃ h B, B ∈ μ ∧ IsFn (π h) (towJ J π I) ∧
       ∀ u, u ∈ B → app f (J.chkEmb u) = app (π h) (towJ J π u) := by
-  sorry
+  obtain ⟨h, B, hB, h1, h2⟩ := exists_eq_app_j hπ (hδ'.towerQ_mem hl) (hδ'.isLim hl)
+    (hμ.isCM_self hδ'.1.1) hμ.ult hM
+  exact ⟨h, B, hB, hπ.emb.isFn_iff.2 h1, fun u hu => (h2 u hu).trans (hπ.emb.map_app _ _)⟩
 
 /-- The functions `f : I → M` of `V[J]`, where `M` is the range of `π`. -/
 def FncM (π : (J.uf (.countable hl)).Ult → J.Ext) (I : V) : Type u :=
@@ -77,14 +85,66 @@ theorem lemma5_5_2 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
           app f.1 (J.chkEmb u) = app (π h.1) (towJ J π u)) ∧
       ∀ (f g : FncM π I), (F (Quot.mk _ f)).Mem (F (Quot.mk _ g)) ↔
         MemU (J.chkEmb I) (ustar (J.chkEmb I) (J.chkEmb μ)) f.1 g.1 := by
-  sorry
+  let K := J.uf (.countable hl)
+  have hP := hδ'.towerQ_mem hl
+  have hκ := hδ'.isLim hl
+  have hC := hμ.isCM_self hδ'.1.1
+  have hj := isUltOn_j J (.countable hl) hμ.ult
+  let E : FncM π I → Fnc (K.j I) → Prop := fun f h =>
+    ∃ B, B ∈ μ ∧ ∀ u, u ∈ B → app f.1 (J.chkEmb u) = π (app h.1 (K.j u))
+  have hE : ∀ f h, E f h ↔ ∃ B, B ∈ μ ∧ ∀ u, u ∈ B →
+      app f.1 (J.chkEmb u) = app (π h.1) (towJ J π u) := fun f h =>
+    exists_congr fun B => and_congr_right fun _ => forall_congr' fun u =>
+      imp_congr_right fun _ => by rw [show app (π h.1) (towJ J π u) = _ from
+        (hπ.emb.map_app h.1 (K.j u)).symm]; rfl
+  have h1 : ∀ f, ∃ h, E f h := fun f => by
+    obtain ⟨h, B, hB, h1, h2⟩ := exists_eq_app_j hπ hP hκ hC hμ.ult f.2.2
+    exact ⟨⟨h, h1⟩, B, hB, h2⟩
+  have h2 : ∀ h, ∃ f, E f h := fun h => by
+    obtain ⟨f, hf, h3⟩ := exists_app_j hπ I h.1
+    exact ⟨⟨f, hf, fun u hu => ⟨_, (h3 u hu).symm⟩⟩, I, ult_univ_mem hμ.ult, h3⟩
+  have h3 : ∀ {f g h h'}, E f h → E g h' →
+      (EqU (J.chkEmb I) (ustar (J.chkEmb I) (J.chkEmb μ)) f.1 g.1 ↔
+        EqU (K.j I) (K.j μ) h.1 h'.1) := fun hf hg =>
+    eqU_ustar_iff hπ hP hκ.1 hC hμ.ult hf hg
+  have hrefl : ∀ f : FncM π I, EqU (J.chkEmb I) (ustar (J.chkEmb I) (J.chkEmb μ)) f.1 f.1 :=
+    fun f => by
+      obtain ⟨h, hh⟩ := h1 f
+      exact (h3 hh hh).2 ((EqU.equivalence hj).refl h)
+  choose H hH using h1
+  let F₀ : UltM π I μ → MUlt (K.j I) (K.j μ) :=
+    Quot.lift (fun f => .mk _ (H f)) fun f g hfg => (MUlt.mk_eq_iff hj).2 ((h3 (hH f) (hH g)).1 hfg)
+  have h4 : ∀ f h, F₀ (Quot.mk _ f) = .mk _ h ↔ E f h := fun f h => by
+    refine (MUlt.mk_eq_iff hj (f := H f) (g := h)).trans ⟨fun h5 => ?_, fun h5 =>
+      (h3 (hH f) h5).1 (hrefl f)⟩
+    obtain ⟨B, hB, h6⟩ := hH f
+    obtain ⟨B', hB', h7⟩ := (sep_mem_j_iff hP hκ.1 hC hμ.ult).1 h5
+    refine ⟨B ∩ B', hμ.ult.inter _ _ hB hB', fun u hu => ?_⟩
+    obtain ⟨hu1, hu2⟩ := mem_inter.1 hu
+    rw [h6 u hu1, h7 u hu2]
+  have hbij : Function.Bijective F₀ := by
+    constructor
+    · intro x y hxy
+      obtain ⟨f, rfl⟩ := Quot.exists_rep x
+      obtain ⟨g, rfl⟩ := Quot.exists_rep y
+      exact Quot.sound ((h3 (hH f) (hH g)).2 ((MUlt.mk_eq_iff hj).1 hxy))
+    · intro y
+      obtain ⟨h, rfl⟩ := MUlt.mk_surjective y
+      obtain ⟨f, hf⟩ := h2 h
+      exact ⟨Quot.mk _ f, (h4 f h).2 hf⟩
+  refine ⟨Equiv.ofBijective F₀ hbij, fun f h => (h4 f h).trans (hE f h), fun f g => ?_⟩
+  exact (MUlt.mk_mem_iff hj (f := H f) (g := H g)).trans
+    (memU_ustar_iff hπ hP hκ.1 hC hμ.ult (hH f) (hH g)).symm
 
 /-- The functions of `V[J]` from `I` to `V` represent the same elements of an ultrapower by `μ*` as
 the functions of `V`. (`lem:5.5-2-ground`) -/
 theorem lemma5_5_2_ground (hδ : IsCard δ) (hδ' : IsPlus δ δ') (hμ : IsMeas δ' I μ) {f : J.Ext}
     (hf : IsFn f (J.chkEmb I)) (hV : ∀ u, u ∈ I → ∃ v, app f (J.chkEmb u) = J.chkEmb v) :
     ∃ g B, IsFn g I ∧ B ∈ μ ∧ ∀ u, u ∈ B → app f (J.chkEmb u) = J.chkEmb (app g u) := by
-  sorry
+  obtain ⟨B, g, hB, h1⟩ := J.exists_mem_agree_on (hδ'.isLim hl) (hδ'.towerQ_mem hl)
+    (hμ.isCM_self hδ'.1.1) hV
+  refine ⟨lam I (app g), B, isFn_lam _, hB, fun u hu => ?_⟩
+  rw [h1 u hu, show app (lam I (app g)) u = _ from app_lam (hμ.ult.sub B hB u hu)]
 
 /-- **Lemma 5.5(3)** (`lem:5.5-3`). Let `p : I → K`, let `ν = {A ⊆ K : p⁻¹(A) ∈ μ}`, and let `i : Ult(V, ν) → Ult(V, μ)`
 be the embedding `[f]_ν ↦ [f ∘ p]_μ`. Then `j(i)` agrees with `i` on the ordinals: if
@@ -121,7 +181,17 @@ theorem lemma5_5_3_diagram (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable h
     (h : Fnc ((J.uf (.countable hl)).j K)) (h' : Fnc ((J.uf (.countable hl)).j I))
     (hh : h'.1 = cmp h.1 ((J.uf (.countable hl)).j p)) (he : Fν (Quot.mk _ f) = .mk _ h) :
     Fμ (Quot.mk _ g) = .mk _ h' := by
-  sorry
+  obtain ⟨B, hB, h1⟩ := (hFν f h).1 he
+  refine (hFμ g h').2 ⟨pre I p B, ?_, fun u hu => ?_⟩
+  · rw [hν] at hB; exact ((mem_sep).1 hB).2
+  obtain ⟨huI, hu⟩ := mem_pre.1 hu
+  have h2 : app h'.1 ((J.uf (.countable hl)).j u) =
+      app h.1 ((J.uf (.countable hl)).j (app p u)) := by
+    rw [hh, app_cmp_of_isFunc (isFunc_j J (.countable hl) hp) ((j_mem_iff J (.countable hl)).2 huI),
+      j_app]
+  rw [hg, app_cmp_of_isFunc (J.chkEmb.isFunc_iff.2 hp) (J.chkEmb.mem_iff.2 huI), ← J.chkEmb.map_app,
+    h1 _ hu]
+  exact (hπ.emb.map_app _ _).symm.trans ((congrArg π h2.symm).trans (hπ.emb.map_app _ _))
 
 end Tower
 
