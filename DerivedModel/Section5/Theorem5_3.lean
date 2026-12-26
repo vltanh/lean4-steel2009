@@ -177,7 +177,7 @@ theorem isUBk_leftR (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (h : IsHomog δ' 
           (J.uf (.countable hδl)) ![msB omega Z μ γ]).2 hB
       · exact (up_j_iff (P := fun _ c => IsTr omega (c 0) (c 1)) (by prove_up)
           (J.uf (.countable hδl)) ![msB omega Z μ γ, ms omega Z μ γ]).2 hT
-  have h2 := h1.isUBk hδ.1.1.isCard hδ.1.2.1
+  have h2 := h1.isUBk hδ.1.2.1
   rwa [show (sep (Rl V) fun x => φ.Realize Empty.elim ![x, ms omega Z μ γ]) =
     leftR (ms omega Z μ γ) from ?_] at h2
   refine SetModel.ext fun x => ?_
