@@ -13,7 +13,8 @@ them without proof.
   `t(s)` be the longest sequence of length at most `dom s` that is an initial segment of `f(x)` for
   all `x ⊇ s` (`exists_longest`). The measures `μ_{t(s)}`, transferred to the length `dom s`, form a
   homogeneity system for the preimage (`IsSlow`).
-* `IsHomK.iInter`: countable intersections, by the product measures of `isHomK_iInter`.
+* `IsHomK.iInter`, `IsHomK.inter`: countable and binary intersections, by the product measures of
+  `isHomK_iInter`.
 * `IsMeasurable`: measurable cardinals, with `IsMeasurable.isInacc` and `IsMeasurable.map` (upward
   absoluteness for full end embeddings). `IsMeas₁.exists_eq_prin_of_no_measurable`,
   `IsHomK.eq_funcs_of_no_measurable`: without measurable cardinals all countably additive measures
@@ -132,6 +133,40 @@ theorem IsHomK.iInter {F : V} (hF : IsFn F omega)
     (h : ∀ n, n ∈ (omega : V) → IsHomK κ Y (app F n)) :
     IsHomK κ Y (sep (funcs omega Y) fun x => ∀ n, n ∈ (omega : V) → x ∈ app F n) :=
   isHomK_iInter h
+
+/-- `Hom^Y_κ` is closed under binary intersections. -/
+theorem IsHomK.inter {A B : V} (hA : IsHomK κ Y A) (hB : IsHomK κ Y B) : IsHomK κ Y (A ∩ B) := by
+  obtain ⟨F, hF, h⟩ := exists_fn_of_unique (R := fun n y => (n = ∅ ∧ y = A) ∨ (n ≠ ∅ ∧ y = B))
+    (omega : V) (fun n _ => by
+      by_cases hn : n = ∅
+      · exact ⟨_, .inl ⟨hn, rfl⟩⟩
+      · exact ⟨_, .inr ⟨hn, rfl⟩⟩) fun n _ y z h1 h2 => by
+        rcases h1 with ⟨h1, rfl⟩ | ⟨h1, rfl⟩ <;> rcases h2 with ⟨h2, rfl⟩ | ⟨h2, rfl⟩
+        · rfl
+        · exact absurd h1 h2
+        · exact absurd h2 h1
+        · rfl
+  have h0 : app F ∅ = A := by
+    rcases h ∅ empty_mem_omega with h1 | h1
+    · exact h1.2
+    · exact absurd rfl h1.1
+  have h1 : app F (succ ∅) = B := by
+    rcases h _ (succ_mem_omega empty_mem_omega) with h1 | h1
+    · exact absurd h1.1 (succ_ne_empty _)
+    · exact h1.2
+  have h2 := IsHomK.iInter hF (κ := κ) (Y := Y) fun n hn => by
+    rcases h n hn with h2 | h2
+    · rw [h2.2]; exact hA
+    · rw [h2.2]; exact hB
+  convert h2 using 1
+  obtain ⟨Z, μ, -, hA'⟩ := hA
+  refine SetModel.ext fun x => ?_
+  rw [mem_inter, mem_sep]
+  refine ⟨fun h3 => ⟨homS_subset x (hA' ▸ h3.1), fun n hn => ?_⟩, fun h3 =>
+    ⟨h0 ▸ h3.2 _ empty_mem_omega, h1 ▸ h3.2 _ (succ_mem_omega empty_mem_omega)⟩⟩
+  rcases h n hn with h2 | h2
+  · rw [h2.2]; exact h3.1
+  · rw [h2.2]; exact h3.2
 
 /-- The cardinal `κ` is measurable: it is uncountable and carries a nonprincipal `κ`-additive
 measure. -/
