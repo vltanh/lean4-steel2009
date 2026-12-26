@@ -15,6 +15,7 @@ theorem*, and Claim 4 (p. 314). The parameter `a = ⟨⟨T, Y⟩, ⟨⟨S, Z⟩,
 * `GoodD.ext`: these hypotheses pass to small generic extensions.
 * `GoodD.claim`: the model `V` defines the minimal witness of the derived model from `Hom_{<l}`, as in the claim of
   Case 1, with Claim 3 in place of `i_G(C) = C*`.
+* `exists_segW_eq_of_towJ_ne`: the minimal set in the proof of Claim 4.
 * `claim7_4_4`: Claim 4.
 -/
 
@@ -259,8 +260,9 @@ theorem case2 (hl : IsLimWoodin l) (H : Generic (levyCol l)) : ∃ A' C' : Deriv
   · exact h.low H C hC B ((inL_derivedM_iff hl).2 hi) ((hsub B).2 hB) ((hw B hB).1 h3)
 
 /-- **The definition of the minimal witness.** The model `V` defines the minimal `φ`-witness of the derived model, with
-`Hom_{<l}` in place of `Hom*`. This is the claim of Case 1 for the witness in `L(ℝ*, Hom*)`. The paper: "where we used in
-Case 1 that `i_G(C) = C*` for generic embeddings, we use here that `i_G(Hom_{<λ}^{N[g]}) = Hom*` for such embeddings". -/
+`Hom_{<l}` in place of `Hom*`. This is the claim of Case 1 for the witness in `L(ℝ*, Hom*)`. The paper: "where we used
+in Case 1 that `i_G(C) = C*` for generic embeddings, we use here that `i_G(Hom_{<λ}^{N[g]}) = Hom*` for such
+embeddings". -/
 theorem claim (hl : IsLimWoodin l) (H : Generic (levyCol l)) : HasDef φ (Rl V) (HomLt l omega) a ∧ ∀ u, u ∈ Rl V →
     (InDef φ (Rl V) (HomLt l omega) a u ↔ InDef φ (Rstar H) (Homstar H) (H.chkEmb a) (H.chkEmb u)) := by
   let i : EndEmb (DerivedM H) H.Ext := InL.emb (opair (Rstar H) (Homstar H))
@@ -345,28 +347,18 @@ end GoodD
 
 /-! ### Claim 4 -/
 
-/-- **Claim 4** in the proof of Lemma 7.4 (p. 314): "let `δ < λ` be a successor Woodin of `N`, and `K` be
-`ℚ_{<δ}`-generic over `N`; then `i_K(Hom_{<λ}^N) = Hom_{<λ}^{N[K]}`". Here `towJ J π (Hom_{<l})` is `i_K(Hom_{<l})`, as a
-set of `V[J]`. The proof uses only that `δ` is a Woodin cardinal below `l`.
-
-The family `Hom_{<l}^{V[J]}` is an initial segment of `i_K(Hom_{<l})`, by Corollary 5.6. If they differ, then
-`Hom_{<l}^{V[J]} = {B : B <_w C}` for a Wadge minimal `C ∈ i_K(Hom_{<l}) \ Hom_{<l}^{V[J]}`. In `V[J]` there is a
-`φ`-witness for `A` in `L(ℝ, Hom_{<l})`, by the definition of the minimal witness over `V[J]` (`GoodD.claim`; the paper
-refers to Lemma 7.6). The ultrapower has the reals and the ordinals of `V[J]`, so that this is a witness for `i_K(A)` in
-`L(ℝ, {B : B <_w C})` of the ultrapower. As in the proof of Claim 3, this is against the hypothesis of Case 2. -/
-theorem claim7_4_4 (hl : IsLimWoodin l) (h : GoodD φ l a) {δ : V} (hδ : IsWoodin δ) (hδl : δ ∈ l) {hlim : IsLim δ}
+/-- **The least set outside `Hom_{<l}` of the extension.** If `i_K(Hom_{<l})` is not `Hom_{<l}^{V[J]}`, then
+`Hom_{<l}^{V[J]} = {B : B <_w C}` for a Wadge minimal `C ∈ i_K(Hom_{<l}) \ Hom_{<l}^{V[J]}`, because `Hom_{<l}^{V[J]}`
+is an initial segment of `i_K(Hom_{<l})`, by Corollary 5.6. The set `{B : B <_w C}` is computed in the ultrapower. -/
+theorem exists_segW_eq_of_towJ_ne (hl : IsLimWoodin l) {δ : V} (hδ : IsWoodin δ) (hδl : δ ∈ l) {hlim : IsLim δ}
     {J : Generic (towerQ δ hlim)} {π : (J.uf (.countable hlim)).Ult → J.Ext}
-    (hπ : J.IsCollapse (.countable hlim) π) : towJ J π (HomLt l omega) = HomLt (J.chkEmb l) omega := by
+    (hπ : J.IsCollapse (.countable hlim) π) (hne : towJ J π (HomLt l omega) ≠ HomLt (J.chkEmb l) omega) :
+    ∃ C, C ∈ (J.uf (.countable hlim)).j (HomLt l omega) ∧ hπ.emb (segW C) = HomLt (J.chkEmb l) omega := by
   let G := J.uf (.countable hlim)
   let ι : EndEmb G.Ult J.Ext := hπ.emb
   have hR : ι (Rl G.Ult) = Rl J.Ext := isCollapse_Rl hδ hπ
-  have hO : ∀ β : J.Ext, IsOrd β → ∃ β', ι β' = β := hπ.exists_eq_of_isOrd
-  have hℙ := sizeLt_towerQ hδ hδl hlim
-  have hlJ := hl.ext hℙ J
+  have hlJ := hl.ext (sizeLt_towerQ hδ hδl hlim) J
   have h1 : HomLt (J.chkEmb l) omega ⊆ ι (G.j (HomLt l omega)) := (corollary5_6_2 hδ hπ hl hδl).1
-  change ι (G.j (HomLt l omega)) = _
-  by_contra hne
-  -- the least set `C` of `i_K(Hom_{<l})` outside `Hom_{<l}`
   obtain ⟨ρ, hρ⟩ := exists_wFam_HomLt hl
   have hρ₁ : WFam (G.j (HomLt l omega)) (G.j ρ) := (up_j_iff up_wFam G ![HomLt l omega, ρ]).2 hρ
   have hρ₂ := hρ₁.map ι hR
@@ -381,7 +373,29 @@ theorem claim7_4_4 (hl : IsLimWoodin l) (h : GoodD φ l a) {δ : V} (hδ : IsWoo
       have h2 : ¬ WLe C D := fun h2 => hCQ (HomLt.of_wLe hlJ hD h2)
       exact ⟨(hρ₂.total C hCP D (h1 D hD)).resolve_left h2, h2⟩⟩
   obtain ⟨C, hC', rfl⟩ := ι.mem_map.1 hCP
-  rw [← map_segW ι hR] at hseg
+  exact ⟨C, hC', (map_segW ι hR).trans hseg⟩
+
+/-- **Claim 4** in the proof of Lemma 7.4 (p. 314): "let `δ < λ` be a successor Woodin of `N`, and `K` be
+`ℚ_{<δ}`-generic over `N`; then `i_K(Hom_{<λ}^N) = Hom_{<λ}^{N[K]}`". Here `towJ J π (Hom_{<l})` is `i_K(Hom_{<l})`, as
+a set of `V[J]`. The proof uses only that `δ` is a Woodin cardinal below `l`.
+
+If they differ, then `Hom_{<l}^{V[J]} = {B : B <_w C}` for a Wadge minimal `C ∈ i_K(Hom_{<l}) \ Hom_{<l}^{V[J]}`
+(`exists_segW_eq_of_towJ_ne`). In `V[J]` there is a `φ`-witness for `A` in `L(ℝ, Hom_{<l})`, by the definition of the
+minimal witness over `V[J]` (`GoodD.claim`; the paper refers to Lemma 7.6). The ultrapower has the reals and the
+ordinals of `V[J]`, so that this is a witness for `i_K(A)` in `L(ℝ, {B : B <_w C})` of the ultrapower. As in the proof
+of Claim 3, this is against the hypothesis of Case 2. -/
+theorem claim7_4_4 (hl : IsLimWoodin l) (h : GoodD φ l a) {δ : V} (hδ : IsWoodin δ) (hδl : δ ∈ l) {hlim : IsLim δ}
+    {J : Generic (towerQ δ hlim)} {π : (J.uf (.countable hlim)).Ult → J.Ext}
+    (hπ : J.IsCollapse (.countable hlim) π) : towJ J π (HomLt l omega) = HomLt (J.chkEmb l) omega := by
+  let G := J.uf (.countable hlim)
+  let ι : EndEmb G.Ult J.Ext := hπ.emb
+  have hR : ι (Rl G.Ult) = Rl J.Ext := isCollapse_Rl hδ hπ
+  have hO : ∀ β : J.Ext, IsOrd β → ∃ β', ι β' = β := hπ.exists_eq_of_isOrd
+  have hℙ := sizeLt_towerQ hδ hδl hlim
+  have hlJ := hl.ext hℙ J
+  by_contra hne
+  obtain ⟨C, hC', hseg⟩ := exists_segW_eq_of_towJ_ne hl hδ hδl hπ hne
+  change ι (segW C) = _ at hseg
   -- the witness in `V[J]`
   obtain ⟨H', -⟩ := exists_generic (levyCol (J.chkEmb l)) (empty_mem_colP (J.chkEmb l))
   obtain ⟨β, B, hB⟩ := ((h.ext hl hℙ J).claim hlJ H').1
