@@ -1,7 +1,6 @@
 module
 
-public import DerivedModel.Section3.Defs
-public import DerivedModel.Section7.Defs
+public import DerivedModel.Section3.ClosureHom
 
 /-!
 # The sets of `Hom_{<λ}` for a limit `λ` of Woodin cardinals
@@ -31,12 +30,12 @@ theorem remark3_2 (hδ : IsWoodin δ) (hγ : IsCard γ) (h : δ ∈ γ) (hY : Y 
 negation and continuous reducibility. -/
 theorem corollary3_4 (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) :
     exR A ∈ HomLt l omega ∧ Rl V \ A ∈ HomLt l omega ∧
-      ∀ f, IsCts f → pre (Rl V) f A ∈ HomLt l omega := by
-  sorry
+      ∀ f, IsCts f → pre (Rl V) f A ∈ HomLt l omega :=
+  ⟨HomLt.exR hl hA, HomLt.sdiff hl hA, fun _ hf => HomLt.pre hA hf⟩
 
 /-- If there is a limit of Woodin cardinals, then projective determinacy holds. (`text:pd`) -/
-theorem pd_of_isLimWoodin (hl : IsLimWoodin l) : PD V := by
-  sorry
+theorem pd_of_isLimWoodin (hl : IsLimWoodin l) : PD V :=
+  fun _ hA => HomLt.isDet hl (hA.mem_HomLt hl)
 
 /-- If `l` is a limit of Woodin cardinals, then projective determinacy holds in all `<l`-generic
 extensions. (`text:pd-extensions`) -/
@@ -51,15 +50,14 @@ theorem IsLimWoodin.chkEmb [Countable V] (hl : IsLimWoodin l) {ℙ : ForcingNoti
 
 /-- For every real `x` the set `{x}` is in `Hom_{<l}`. (`text:singletons`) -/
 theorem singleton_mem_HomLt (hl : IsLimWoodin l) {x : V} (hx : x ∈ Rl V) :
-    upair x x ∈ HomLt l omega := by
-  sorry
+    upair x x ∈ HomLt l omega := HomLt.singleton hl hx
 
 /-- Every sequence `⟨F_n : n < ω⟩` of sets in `Hom_{<l}` is coded by a single one: `x ∈ F_n` if and only
 if `(n, x) ∈ B`, where the constant sequence with value `n` stands for `n`. (`text:sequences`) -/
 theorem exists_code_HomLt (hl : IsLimWoodin l) {F : V} (hF : IsFunc F omega (HomLt l omega)) :
     ∃ B, B ∈ HomLt l omega ∧ ∀ n x, n ∈ (omega : V) → x ∈ Rl V →
-      (x ∈ app F n ↔ jn (lam omega fun _ => n) x ∈ B) := by
-  sorry
+      (x ∈ app F n ↔ jn (lam omega fun _ => n) x ∈ B) :=
+  HomLt.exists_code hl hF
 
 /-- **Lemma 3.5** (`lem:3.5`). If `(T, U)` and `(R, S)` are pairs of `κ`-absolute complements and `p[T] = p[R]` in
 `V`, then `p[T] = p[R]` in every `<κ`-generic extension. -/
@@ -67,8 +65,8 @@ theorem lemma3_5 {X Z₁ Z₂ Z₃ Z₄ T U R S : V} (h : AbsCompl κ X Z₁ Z�
     (h' : AbsCompl κ X Z₃ Z₄ R S) (hp : projM T X Z₁ = projM R X Z₃) {ℙ : ForcingNotion V}
     (hℙ : SizeLt ℙ.P κ) (G : Generic ℙ) :
     projM (G.chkEmb T) (G.chkEmb X) (G.chkEmb Z₁) =
-      projM (G.chkEmb R) (G.chkEmb X) (G.chkEmb Z₃) := by
-  sorry
+      projM (G.chkEmb R) (G.chkEmb X) (G.chkEmb Z₃) :=
+  projM_eq_ext h h' hp hℙ G
 
 /-- The trees `T_{φ,κ}` in the proof of Theorem 3.6: for a formula `φ` over the reals and `κ < l` there
 is a `κ`-homogeneous tree that projects to `{y : φ(y, A^{V[G]})}` in every `<κ`-generic extension `V[G]`.
