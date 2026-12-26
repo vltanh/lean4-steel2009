@@ -12,7 +12,7 @@ J. R. Steel, *The derived model theorem*, looks for a pair of filters: a filter 
 `Ult(V, G)` are those of the models `V[H ↾ β]`, `β < l`. This file writes the conditions on `H` and `G` as a
 set of clauses (`cl76`).
 
-* `GoodW l b δ`: the ordinal `δ < l` is a successor Woodin cardinal with `⋃b ∈ V_δ`.
+* `GoodWd l b δ`: the ordinal `δ < l` is a successor Woodin cardinal with `⋃b ∈ V_δ`.
 * `Fords l α`: the functions of `V` with domain in `ℚ_{<l}` and with ordinals `≤ α` as values.
   `Freals l`: those with reals as values. `Nreals l`: names for sets of pairs of numbers, for the posets
   `Col(ω, <β)`, `β < l`.
@@ -36,7 +36,7 @@ section Defs
 variable {V : Type u} [L.Structure V] [IsZF V]
 
 /-- The ordinal `δ < l` is a successor Woodin cardinal with `⋃b ∈ V_δ`. -/
-def GoodW (l b δ : V) : Prop := δ ∈ l ∧ IsSuccWoodin δ ∧ sUnion b ∈ Vs δ
+def GoodWd (l b δ : V) : Prop := δ ∈ l ∧ IsSuccWoodin δ ∧ sUnion b ∈ Vs δ
 
 /-- The functions with domain in `ℚ_{<l}` and values in `α + 1`. -/
 noncomputable def Fords (l α : V) : V := fnS (condQ l) (succ α)
@@ -87,9 +87,9 @@ structure IsPair (l α b : V) (H G : V → Prop) (F E : V → V → Prop) : Prop
     ∃ d, d ∈ D ∧ H d
   gb : G b
   gUp : ∀ a, a ∈ condQ l → ∀ c, c ∈ condQ l → Pr a c → G a → G c
-  gDir : ∀ δ, δ ∈ l → GoodW l b δ → ∀ a, a ∈ condQ δ → ∀ c, c ∈ condQ δ → G a → G c →
+  gDir : ∀ δ, δ ∈ l → GoodWd l b δ → ∀ a, a ∈ condQ δ → ∀ c, c ∈ condQ δ → G a → G c →
     ∃ d, d ∈ condQ δ ∧ (Pr d a ∧ Pr d c) ∧ G d
-  gGen : ∀ δ, δ ∈ l → GoodW l b δ → ∀ D, D ⊆ condQ δ → (∀ a, a ∈ condQ δ → ∃ d, d ∈ D ∧ Pr d a) →
+  gGen : ∀ δ, δ ∈ l → GoodWd l b δ → ∀ D, D ⊆ condQ δ → (∀ a, a ∈ condQ δ → ∃ d, d ∈ D ∧ Pr d a) →
     ∃ d, d ∈ D ∧ G d
   fEx : ∀ β, β ∈ succ α → ∃ f, f ∈ Fords l α ∧ F β f
   fDom : ∀ β, β ∈ succ α → ∀ f, f ∈ Fords l α → F β f → G (dom f)
@@ -152,14 +152,14 @@ theorem aE_mem {f t : V} (h : f ∈ Freals l) (ht : t ∈ Nreals l) : aE f t ∈
 
 /-- The clauses `(u, v)` of a predicate `Q` for finite sets `u` and sets `v` of finite sets of
 elements of `A`. -/
-noncomputable def clS (A : V) (Q : V → V → Prop) : V :=
+noncomputable def clauseSet (A : V) (Q : V → V → Prop) : V :=
   sep (prod (fins A) (power (fins A))) fun z => ∃ u v, z = opair u v ∧ Q u v
 
-theorem mem_clS {A u v : V} {Q : V → V → Prop} (hQ : DP fun c : Fin 2 → V => Q (c 0) (c 1)) :
-    opair u v ∈ clS A Q ↔ (u ∈ fins A ∧ v ⊆ fins A) ∧ Q u v := by
+theorem mem_clauseSet {A u v : V} {Q : V → V → Prop} (hQ : DP fun c : Fin 2 → V => Q (c 0) (c 1)) :
+    opair u v ∈ clauseSet A Q ↔ (u ∈ fins A ∧ v ⊆ fins A) ∧ Q u v := by
   have h : DP fun c : Fin 1 → V => ∃ u v, c 0 = opair u v ∧ Q u v :=
     .ex (.ex (.and (by prove_def) (hQ.comp₂ (.var 1) (.var 2))))
-  rw [clS, mem_sep h, opair_mem_prod, mem_power]
+  rw [clauseSet, mem_sep h, opair_mem_prod, mem_power]
   refine and_congr_right fun _ => ⟨?_, fun h => ⟨_, _, rfl, h⟩⟩
   rintro ⟨u', v', h1, h2⟩
   obtain ⟨rfl, rfl⟩ := opair_inj.1 h1
@@ -192,9 +192,9 @@ def ClG (l b A u v : V) : Prop :=
   (u = ∅ ∧ IsHd A v fun y => y = upair (aG b) (aG b)) ∨
   (∃ a c, (a ∈ condQ l ∧ c ∈ condQ l ∧ Pr a c) ∧ u = upair (aG a) (aG a) ∧
     IsHd A v fun y => y = upair (aG c) (aG c)) ∨
-  (∃ δ a c, (δ ∈ l ∧ GoodW l b δ ∧ a ∈ condQ δ ∧ c ∈ condQ δ) ∧ u = upair (aG a) (aG c) ∧
+  (∃ δ a c, (δ ∈ l ∧ GoodWd l b δ ∧ a ∈ condQ δ ∧ c ∈ condQ δ) ∧ u = upair (aG a) (aG c) ∧
     IsHd A v fun y => ∃ d, d ∈ condQ δ ∧ (Pr d a ∧ Pr d c) ∧ y = upair (aG d) (aG d)) ∨
-  ∃ δ D, (δ ∈ l ∧ GoodW l b δ ∧ D ⊆ condQ δ ∧ ∀ a, a ∈ condQ δ → ∃ d, d ∈ D ∧ Pr d a) ∧ u = ∅ ∧
+  ∃ δ D, (δ ∈ l ∧ GoodWd l b δ ∧ D ⊆ condQ δ ∧ ∀ a, a ∈ condQ δ → ∃ d, d ∈ D ∧ Pr d a) ∧ u = ∅ ∧
     IsHd A v fun y => ∃ d, d ∈ D ∧ y = upair (aG d) (aG d)
 
 /-- The clauses for the representation of the ordinals `≤ α`. -/
@@ -225,7 +225,7 @@ def ClE (l A u v : V) : Prop :=
       ∃ p, p ∈ colP l ∧ RefutesReal l p t ∧ y = upair (aH p) (aH p)
 
 /-- The clauses that describe the filters of Lemma 7.6. -/
-noncomputable def cl76 (l α b : V) : V := clS (atoms l α) fun u v =>
+noncomputable def cl76 (l α b : V) : V := clauseSet (atoms l α) fun u v =>
   ClH l (atoms l α) u v ∨ ClG l b (atoms l α) u v ∨ ClF l α (atoms l α) u v ∨ ClE l (atoms l α) u v
 
 theorem dp_cl76 (l α b : V) : DP fun c : Fin 2 → V => ClH l (atoms l α) (c 0) (c 1) ∨
@@ -234,7 +234,7 @@ theorem dp_cl76 (l α b : V) : DP fun c : Fin 2 → V => ClH l (atoms l α) (c 0
   generalize atoms l α = A
   refine .or ?_ (.or ?_ (.or ?_ ?_))
   · unfold ClH IsHd aH; prove_def
-  · unfold ClG IsHd aG GoodW IsSuccWoodin IsLimWoodin; prove_def
+  · unfold ClG IsHd aG GoodWd IsSuccWoodin IsLimWoodin; prove_def
   · unfold ClF IsHd aG aF Fords KMem KEq KNot; prove_def
   · unfold ClE IsHd aG aE aH Freals Nreals KVal; prove_def
 
@@ -248,12 +248,12 @@ theorem upair_mem_fins {A x y : V} (hx : x ∈ A) (hy : y ∈ A) : upair x y ∈
 
 /-- A clause of the system applies to a predicate that satisfies the system. -/
 theorem SatX.head {A : V} {Q : V → V → Prop} {𝓡 : V → Prop}
-    (hQ : DP fun c : Fin 2 → V => Q (c 0) (c 1)) (h : SatX (clS A Q) 𝓡) {u : V} (hu : u ∈ fins A)
+    (hQ : DP fun c : Fin 2 → V => Q (c 0) (c 1)) (h : SatX (clauseSet A Q) 𝓡) {u : V} (hu : u ∈ fins A)
     {P : V → Prop} (h1 : ∀ v, IsHd A v P → Q u v) (h2 : ∀ z, z ∈ u → 𝓡 z)
     (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def) : ∃ y, P y ∧ ∀ z, z ∈ y → 𝓡 z := by
   have hv : IsHd A (sep (fins A) P) P := fun y => mem_sep hP
   obtain ⟨s, hs, h3⟩ := h u (sep (fins A) P)
-    ((mem_clS hQ).2 ⟨⟨hu, fun y hy => ((hv y).1 hy).1⟩, h1 _ hv⟩) h2
+    ((mem_clauseSet hQ).2 ⟨⟨hu, fun y hy => ((hv y).1 hy).1⟩, h1 _ hv⟩) h2
   exact ⟨s, ((hv s).1 hs).2, h3⟩
 
 theorem condQ_sub {δ : V} (hl : IsOrd l) (hδ : δ ∈ l) {a : V} (ha : a ∈ condQ δ) : a ∈ condQ l := by
@@ -354,7 +354,7 @@ theorem satX_cl76 {𝓡 : V → Prop} (hl : IsOrd l) (hα : IsOrd α) (hb : b �
       · exact .inl ⟨f, hf, all_upair.1 h2⟩
       · exact .inr ⟨p, hp, h3, (all_upair.1 h2).1⟩
   · intro h u v huv hu
-    obtain ⟨-, h1 | h1 | h1 | h1⟩ := (mem_clS hQ).1 huv
+    obtain ⟨-, h1 | h1 | h1 | h1⟩ := (mem_clauseSet hQ).1 huv
     · rcases h1 with ⟨p, q, ⟨hp, hq, hpq⟩, rfl, hv⟩ | ⟨p, q, ⟨hp, hq⟩, rfl, hv⟩ | ⟨D, ⟨hD, hd⟩, rfl, hv⟩
       · have h2 := h.hUp p hp q hq hpq (all_upair.1 hu).1
         exact ⟨_, (hv _).2 ⟨fA (aH_mem hq), rfl⟩, all_upair.2 ⟨h2, h2⟩⟩
@@ -403,7 +403,7 @@ theorem satX_cl76 {𝓡 : V → Prop} (hl : IsOrd l) (hα : IsOrd α) (hb : b �
 
 /-- The premises and the conclusions of the clauses are finite sets of atoms. -/
 theorem cl76_bound (u v : V) (h : opair u v ∈ cl76 l α b) :
-    u ∈ fins (atoms l α) ∧ v ⊆ fins (atoms l α) := ((mem_clS (dp_cl76 l α b)).1 h).1
+    u ∈ fins (atoms l α) ∧ v ⊆ fins (atoms l α) := ((mem_clauseSet (dp_cl76 l α b)).1 h).1
 
 end Clauses
 
@@ -443,7 +443,7 @@ attribute [defnu] UP.isSuccWoodin
 
 theorem UP.clG (hf : UT f) (hg : UT g) (hh : UT h) {k m : ∀ A : ZModel.{u}, (Fin n → A) → A} (hk : UT k)
     (hm : UT m) : UP fun A c => ClG (f A c) (g A c) (h A c) (k A c) (m A c) := by
-  unfold ClG IsHd aG GoodW; prove_up
+  unfold ClG IsHd aG GoodWd; prove_up
 
 theorem UP.clF (hf : UT f) (hg : UT g) (hh : UT h) {k m : ∀ A : ZModel.{u}, (Fin n → A) → A} (hk : UT k)
     (hm : UT m) : UP fun A c => ClF (f A c) (g A c) (h A c) (k A c) (m A c) := by
@@ -456,7 +456,7 @@ theorem UP.clE (hf : UT f) (hg : UT g) (hh : UT h) {k : ∀ A : ZModel.{u}, (Fin
 /-- The set of the clauses is uniformly definable. -/
 @[defnu] protected theorem UT.cl76 (hf : UT f) (hg : UT g) (hh : UT h) :
     UT fun A c => cl76 (f A c) (g A c) (h A c) := by
-  unfold DerivedModel.cl76 clS
+  unfold DerivedModel.cl76 clauseSet
   have h1 : UP.{u} fun A (c : Fin 5 → A) => ClH (c 0) (atoms (c 0) (c 1)) (c 3) (c 4) ∨
       ClG (c 0) (c 2) (atoms (c 0) (c 1)) (c 3) (c 4) ∨ ClF (c 0) (c 1) (atoms (c 0) (c 1)) (c 3) (c 4) ∨
         ClE (c 0) (atoms (c 0) (c 1)) (c 3) (c 4) :=
