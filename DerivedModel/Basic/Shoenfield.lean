@@ -18,7 +18,7 @@ the ground model `V`; the `Σ¹₂` set that it defines in an extension `V[G]` i
 * `shT c Z R κ`: the Shoenfield tree on `ω × (ω × κ)`, for an injection `c` of `Z^{<ω}` in `ω`. It
   searches for `x`, for `y` and for a function `ρ : ω → κ` such that `v ↦ ρ(c(v))` is strictly
   decreasing on `R_{x,y}`.
-* `mem_shT_proj`: the projection of `shT c Z R κ` is `sig12 Z R`, if the ordinal `κ` is uncountable.
+* `projM_shT`: the projection of `shT c Z R κ` is `sig12 Z R`, if the ordinal `κ` is uncountable.
 * `EndEmb.map_shT`: the tree is the same in all outer models.
 * `exists_shoenfieldTree`: for an uncountable cardinal `κ` there is a tree in `V` on `ω × (ω × κ)`
   whose projection is the `Σ¹₂` set of `R`, in `V` and in every extension by a poset of size less than
