@@ -57,17 +57,20 @@ theorem SetCode.exists_isCollE (h : SetCode D) (hdc : DCon (Rl V)) :
     by_contra hcon
     push Not at hcon
     -- outside `B` the relation is total for trivial reasons
-    let R : V := sep (prod (Rl V) (Rl V)) fun p => ∃ a b, p = opair a b ∧ b ∈ B ∧ (a ∈ B → jn b a ∈ D)
+    let R : V := sep (prod (Rl V) (Rl V)) fun p => ∃ a b, p = opair a b ∧ b ∈ B ∧
+      (a ∈ B → jn b a ∈ D)
     have hR : ∀ a b, a ∈ Rl V → b ∈ Rl V → (opair a b ∈ R ↔ b ∈ B ∧ (a ∈ B → jn b a ∈ D)) :=
       fun a b ha hb => (mem_sep).trans ⟨fun ⟨_, a', b', h, h'⟩ => by
-        obtain ⟨rfl, rfl⟩ := opair_inj.1 h; exact h', fun h => ⟨opair_mem_prod.2 ⟨ha, hb⟩, a, b, rfl, h⟩⟩
+        obtain ⟨rfl, rfl⟩ := opair_inj.1 h; exact h', fun h =>
+          ⟨opair_mem_prod.2 ⟨ha, hb⟩, a, b, rfl, h⟩⟩
     obtain ⟨g, hg, hg0, h3⟩ := hdc R x₀ (hB _ hx₀) fun a ha => by
       by_cases haB : a ∈ B
       · obtain ⟨b, hb, hb'⟩ := hcon a haB
         exact ⟨b, hB _ hb, (hR a b ha (hB _ hb)).2 ⟨hb, fun _ => hb'⟩⟩
       · exact ⟨x₀, hB _ hx₀, (hR a x₀ ha (hB _ hx₀)).2 ⟨hx₀, fun h => absurd h haB⟩⟩
     have h4 : ∀ m, m ∈ (omega : V) → app g m ∈ B := fun m hm => by
-      refine omega_induction (P := fun m => app g m ∈ B) (by prove_def) (hg0 ▸ hx₀) (fun m hm _ => ?_) hm
+      refine omega_induction (P := fun m => app g m ∈ B) (by prove_def) (hg0 ▸ hx₀)
+        (fun m hm _ => ?_) hm
       exact ((hR _ _ (hg.app_mem hm) (hg.app_mem (succ_mem_omega hm))).1 (h3 m hm)).1
     obtain ⟨z, hz, h5⟩ := exists_sc hg
     refine h1 ⟨z, hz, fun m hm => ?_⟩
@@ -191,7 +194,8 @@ def OnlyReals (D b : V) : Prop :=
   ∀ d, d ∈ Rl V → jn d b ∈ D → ∃ y, y ∈ Rl V ∧ EqE D d (crl y)
 
 /-- The value of a real that codes only reals. -/
-theorem OnlyReals.app_eq (h : OnlyReals D b) (hf : IsCollE D N f) (hr : ∀ y, y ∈ Rl V → app f (crl y) = y)
+theorem OnlyReals.app_eq (h : OnlyReals D b) (hf : IsCollE D N f) (hr : ∀ y, y ∈ Rl V →
+    app f (crl y) = y)
     (hb : b ∈ Rl V) : app f b = cset D b := by
   refine SetModel.ext fun y => ?_
   rw [hf.mem_iff hb, mem_cset]
@@ -214,7 +218,8 @@ theorem _root_.SetModel.IsCollE.onlyReals (hf : IsCollE D N f)
 the set of reals that `b` codes, and the set of all reals. -/
 def Wit (χ : L.BoundedFormula Empty (n + 2)) (D b : V) (x : Fin n → V) : Prop :=
   SetCode D ∧ OnlyReals D b ∧ ∃ r, r ∈ Rl V ∧ (OnlyReals D r ∧ ∀ y, y ∈ Rl V → jn (crl y) r ∈ D) ∧
-    (RF.tr χ).Real D (Fin.snoc (Fin.snoc (fun i => crl (x i)) b : Fin (n + 1) → V) r : Fin (n + 2) → V)
+    (RF.tr χ).Real D (Fin.snoc (Fin.snoc (fun i => crl (x i)) b : Fin (n + 1) → V) r : Fin
+      (n + 2) → V)
 
 /-- **Soundness.** The set that `D` codes is transitive, contains the parameters, and satisfies `χ`.
 -/
@@ -226,7 +231,8 @@ theorem Wit.sound {χ : L.BoundedFormula Empty (n + 2)} (h : Wit χ D b x) (hdc 
   obtain ⟨N, f, hf, -, hfr⟩ := h1.exists_isCollE hdc
   have hrR : app f r = Rl V := (h3.app_eq hf hfr hr).trans
     (SetModel.ext fun y => mem_cset.trans (and_iff_left_of_imp (h4 y)))
-  have hc : ∀ i, (Fin.snoc (Fin.snoc (fun i => crl (x i)) b : Fin (n + 1) → V) r : Fin (n + 2) → V) i ∈
+  have hc : ∀ i, (Fin.snoc (Fin.snoc (fun i => crl (x i)) b : Fin (n + 1) → V) r : Fin
+    (n + 2) → V) i ∈
       Rl V := Fin.lastCases (by simpa using hr) (Fin.lastCases (by simpa using hb) fun i => by
         simpa using crl_mem (hx i))
   have hfc : (fun i => app f ((Fin.snoc (Fin.snoc (fun i => crl (x i)) b : Fin (n + 1) → V) r :
@@ -246,7 +252,8 @@ theorem exists_wit {χ : L.BoundedFormula Empty (n + 2)} (hN : IsTrans N) (hNR :
   obtain ⟨r, hr, hfR⟩ := hf.surj _ hR'
   have h1 : OnlyReals D b := hf.onlyReals hfr hb (hfb ▸ hB)
   have h2 : OnlyReals D r := hf.onlyReals hfr hr (hfR ▸ Subset.refl _)
-  have hc : ∀ i, (Fin.snoc (Fin.snoc (fun i => crl (x i)) b : Fin (n + 1) → V) r : Fin (n + 2) → V) i ∈
+  have hc : ∀ i, (Fin.snoc (Fin.snoc (fun i => crl (x i)) b : Fin (n + 1) → V) r : Fin
+    (n + 2) → V) i ∈
       Rl V := Fin.lastCases (by simpa using hr) (Fin.lastCases (by simpa using hb) fun i => by
         simpa using crl_mem (hx i))
   have hfc : (fun i => app f ((Fin.snoc (Fin.snoc (fun i => crl (x i)) b : Fin (n + 1) → V) r :
@@ -284,7 +291,8 @@ theorem exists_small_over {C T : V} (hC : C ⊆ Rl V) (hL : ∀ z : V, InL (opai
   have hPN := hN _ (hN _ h3 P (by simp))
   have hTN := hN _ (hN _ h2 T (by simp))
   obtain ⟨M, hM, hMN, hMR, hS⟩ :=
-    exists_hull_of_isImR (A := C) (N := Vs l) (hTI.union hP) (fun z => isODR_of_inL hC (hL z)) fun z hz =>
+    exists_hull_of_isImR (A := C) (N := Vs l) (hTI.union hP) (fun z =>
+      isODR_of_inL hC (hL z)) fun z hz =>
       (mem_union.1 hz).elim (hTN z) (hPN z)
   have hTV : TV M (Vs l) := .of_sat hMN hMR.nonempty hS
   have hTM : T ⊆ M := fun z hz => hM z (mem_union.2 (.inl hz))
@@ -296,7 +304,8 @@ theorem exists_small_over {C T : V} (hC : C ⊆ Rl V) (hL : ∀ z : V, InL (opai
   have h4 := (hTV.rIn hN χ hcM).2 (ht _ hN (fun i => hPN _ (hcP i)) htN)
   rwa [show (fun i => col M (c i)) = c from funext hcol] at h4
 
-theorem isTrans_HF_union_Rl : IsTrans (Vs (omega : V) ∪ Rl V) := fun y hy z hz => mem_union.2 (.inl (by
+theorem isTrans_HF_union_Rl : IsTrans (Vs (omega : V) ∪ Rl V) := fun y hy z hz =>
+    mem_union.2 (.inl (by
   rcases mem_union.1 hy with hy | hy
   · exact isTrans_Vs isOrd_omega y hy z hz
   · exact Rl_subset_Vs_omega hy z hz))
@@ -306,7 +315,8 @@ theorem exists_small {C : V} (hC : C ⊆ Rl V) (hL : ∀ z : V, InL (opair C (Rl
     {m : ℕ} {χ : L.BoundedFormula Empty m} {c : Fin m → V} (hc : ∀ i, c i ⊆ Vs omega ∪ Rl V)
     (h : ∃ t, ∀ N, IsTrans N → (∀ i, c i ∈ N) → t ∈ N → RIn N χ c) :
     ∃ N, IsTrans N ∧ IsImR N ∧ Rl V ⊆ N ∧ (∀ i, c i ∈ N) ∧ RIn N χ c :=
-  let ⟨N, h1, h2, h3, h4⟩ := exists_small_over hC hL isTrans_HF_union_Rl (isImR_Vs_omega.union isImR_Rl) hc h
+  let ⟨N, h1, h2, h3, h4⟩ := exists_small_over hC hL isTrans_HF_union_Rl
+    (isImR_Vs_omega.union isImR_Rl) hc h
   ⟨N, h1, h2, fun y hy => h3 y (mem_union.2 (.inr hy)), h4⟩
 
 end Witness
@@ -334,7 +344,8 @@ theorem _root_.SetModel.UR.wit (χ : L.BoundedFormula Empty (n + 2)) :
         (Fin.snoc (α := fun _ => ∀ A : ZModel.{u}, A → (Fin (n + 2) → A) → A)
           (fun i _ _ c => crl (c i.castSucc.castSucc)) fun _ _ c => c (Fin.last n).castSucc)
           fun _ _ c => c (Fin.last _))
-      (Fin.lastCases (by simpa using URT.var _) (Fin.lastCases (by simpa using URT.var _) fun i => by
+      (Fin.lastCases (by simpa using URT.var _) (Fin.lastCases
+        (by simpa using URT.var _) fun i => by
         simpa using URT.crl (.var _)))).congr fun A E c _ => iff_of_eq (congrArg _ (funext ?_))
     exact Fin.lastCases (by simp) (Fin.lastCases (by simp [Fin.init]) fun i => by simp [Fin.init])
 
@@ -358,9 +369,11 @@ theorem _root_.SetModel.S1.endEmb {P : ∀ A : ZModel.{u}, (Fin n → A) → Pro
       obtain ⟨P, h1⟩ := ih (c := Fin.init c)
       exact ⟨P ∪ upair (c (Fin.last m)) (c (Fin.last m)),
         Fin.lastCases (mem_union.2 (.inr (by simp))) fun i => mem_union.2 (.inl (h1 i))⟩
-  have h3 := ht (tc (P ∪ upair t t)) (isTrans_tc _) (fun i => subset_tc _ _ (mem_union.2 (.inl (hP i))))
+  have h3 := ht (tc (P ∪ upair t t)) (isTrans_tc _) (fun i =>
+    subset_tc _ _ (mem_union.2 (.inl (hP i))))
     (subset_tc _ _ (mem_union.2 (.inr (by simp))))
-  refine h1 ⟨U⟩ (e (tc (P ∪ upair t t))) _ ?_ (fun i => e.mem_iff.2 (subset_tc _ _ (mem_union.2 (.inl (hP i)))))
+  refine h1 ⟨U⟩ (e (tc (P ∪ upair t t))) _ ?_ (fun i => e.mem_iff.2
+    (subset_tc _ _ (mem_union.2 (.inl (hP i)))))
     ((e.rIn_iff φ c).2 h3)
   exact e.isTrans_iff.2 (isTrans_tc _)
 
@@ -382,7 +395,8 @@ theorem _root_.SetModel.EndEmb.wit_iff (e : EndEmb W U) (hR : e (Rl W) = Rl U)
   have hm : ∀ {y}, y ∈ Rl W → e y ∈ Rl U := fun h => hR ▸ e.mem_iff.2 h
   obtain ⟨ψ, hψ⟩ := UR.wit.{u} χ
   have h1 := hψ ⟨W⟩ D (Fin.snoc x b) (forall_snoc_mem hx hb)
-  have h2 := hψ ⟨U⟩ (e D) (Fin.snoc (fun i => e (x i)) (e b)) (forall_snoc_mem (fun i => hm (hx i)) (hm hb))
+  have h2 := hψ ⟨U⟩ (e D) (Fin.snoc (fun i => e (x i)) (e b))
+    (forall_snoc_mem (fun i => hm (hx i)) (hm hb))
   simp only [Fin.snoc_last, Fin.init_snoc] at h1 h2
   rw [h1, h2, ← RF.real_endEmb e (fun y hy => e.exists_eq' _ _ (hR ▸ hy : y ∈ e (Rl W))) ψ]
   exact iff_of_eq (congrArg _ (funext (Fin.lastCases (by simp) fun i => by simp)))
@@ -391,7 +405,8 @@ end Emb
 
 /-- The relation `Q` holds in the model `L(C, ℝ)` for the reals `x`, the set `B` of reals and the
 set of all reals. -/
-def QIn {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} (Q : ∀ A : ZModel.{u}, (Fin (n + 2) → A) → Prop)
+def QIn {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
+    (Q : ∀ A : ZModel.{u}, (Fin (n + 2) → A) → Prop)
     (C B : V) (x : Fin n → V) : Prop :=
   ∃ (x' : Fin n → classSub (InL (opair C (Rl V)))) (B' : classSub (InL (opair C (Rl V)))),
     (∀ i, (x' i : V) = x i) ∧ (B' : V) = B ∧
@@ -404,8 +419,10 @@ variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {B C D b : V} {x : Fin 
 
 /-- **Soundness.** If `Wit χ D b x`, and the truth of `χ` in a transitive set implies `Q`, then `Q`
 holds in `L(D, ℝ)`. -/
-theorem Wit.qIn {Q : ∀ A : ZModel.{u}, (Fin (n + 2) → A) → Prop} {χ : L.BoundedFormula Empty (n + 2)}
-    (hχ : ∀ (A : ZModel.{u}) (N : A) (c : Fin (n + 2) → A), IsTrans N → (∀ i, c i ∈ N) → RIn N χ c → Q A c)
+theorem Wit.qIn {Q : ∀ A : ZModel.{u}, (Fin (n + 2) → A) → Prop}
+    {χ : L.BoundedFormula Empty (n + 2)}
+    (hχ : ∀ (A : ZModel.{u}) (N : A) (c : Fin (n + 2) → A), IsTrans N → (∀ i, c i ∈ N) →
+      RIn N χ c → Q A c)
     (hdc : DCon (Rl V)) (hb : b ∈ Rl V) (hx : ∀ i, x i ∈ Rl V) (h : Wit χ D b x) :
     QIn Q D (cset D b) x := by
   let e := InL.emb (opair D (Rl V))
@@ -413,7 +430,8 @@ theorem Wit.qIn {Q : ∀ A : ZModel.{u}, (Fin (n + 2) → A) → Prop} {χ : L.B
   choose x' hx' using fun i => hR _ (hx i)
   obtain ⟨b', hb'⟩ := hR b hb
   have hRl : e (Rl _) = Rl V := InL.coe_Rl D
-  have hmem : ∀ {y}, e y ∈ Rl V → y ∈ Rl _ := fun {y} h => e.mem_iff.1 (hRl.symm ▸ h : e y ∈ e (Rl _))
+  have hmem : ∀ {y}, e y ∈ Rl V → y ∈ Rl _ := fun {y} h => e.mem_iff.1
+    (hRl.symm ▸ h : e y ∈ e (Rl _))
   have hxm := fun i => hmem (hx' i ▸ hx i)
   have hbm := hmem (hb' ▸ hb)
   have h1 : Wit χ (InL.set D) b' x' := (e.wit_iff hRl χ hbm hxm).1 (by
@@ -424,7 +442,8 @@ theorem Wit.qIn {Q : ∀ A : ZModel.{u}, (Fin (n + 2) → A) → Prop} {χ : L.B
 
 /-- **Completeness.** If `Q` holds in `L(C, ℝ)`, and `χ` is true in the transitive sets that contain
 some witness for `Q`, then some set of reals codes a transitive set in which `χ` is true. -/
-theorem QIn.exists_wit {Q : ∀ A : ZModel.{u}, (Fin (n + 2) → A) → Prop} {χ : L.BoundedFormula Empty (n + 2)}
+theorem QIn.exists_wit {Q : ∀ A : ZModel.{u}, (Fin (n + 2) → A) → Prop}
+    {χ : L.BoundedFormula Empty (n + 2)}
     (hχ : ∀ (A : ZModel.{u}) (c : Fin (n + 2) → A), Q A c →
       ∃ t, ∀ N, IsTrans N → (∀ i, c i ∈ N) → t ∈ N → RIn N χ c)
     (hC : C ⊆ Rl V) (hB : B ⊆ Rl V) (hx : ∀ i, x i ∈ Rl V) (h : QIn Q C B x) :
@@ -432,8 +451,10 @@ theorem QIn.exists_wit {Q : ∀ A : ZModel.{u}, (Fin (n + 2) → A) → Prop} {�
   obtain ⟨x', B', hx', rfl, h⟩ := h
   let e := InL.emb (opair C (Rl V))
   have hRl : e (Rl _) = Rl V := InL.coe_Rl C
-  have hmem : ∀ {y}, e y ∈ Rl V → y ∈ Rl _ := fun {y} h => e.mem_iff.1 (hRl.symm ▸ h : e y ∈ e (Rl _))
-  have hsub : ∀ {y}, e y ⊆ Rl V → y ⊆ Rl _ := fun {y} h => e.subset_iff.1 (hRl.symm ▸ h : e y ⊆ e (Rl _))
+  have hmem : ∀ {y}, e y ∈ Rl V → y ∈ Rl _ := fun {y} h => e.mem_iff.1
+    (hRl.symm ▸ h : e y ∈ e (Rl _))
+  have hsub : ∀ {y}, e y ⊆ Rl V → y ⊆ Rl _ := fun {y} h => e.subset_iff.1
+    (hRl.symm ▸ h : e y ⊆ e (Rl _))
   have hxm := fun i => hmem (hx' i ▸ hx i)
   have hBm : B' ⊆ Rl _ := hsub hB
   have hc : ∀ i, (Fin.snoc (Fin.snoc x' B' : Fin (n + 1) → _) (Rl _) : Fin (n + 2) → _) i ⊆
@@ -443,11 +464,14 @@ theorem QIn.exists_wit {Q : ∀ A : ZModel.{u}, (Fin (n + 2) → A) → Prop} {�
     · rw [Fin.snoc_castSucc, Fin.snoc_last]; exact fun y hy => mem_union.2 (.inr (hBm y hy))
     · rw [Fin.snoc_castSucc, Fin.snoc_castSucc]
       exact fun y hy => mem_union.2 (.inl (Rl_subset_Vs_omega (hxm i) y hy))
-  obtain ⟨N, hN, hNR, hR, hcN, h1⟩ := exists_small (C := InL.set C) (hsub hC) (InL.forall_set C) hc (hχ _ _ h)
-  obtain ⟨D, b, hD, hb, h2, h3⟩ := DerivedModel.exists_wit hN hNR hR (by simpa using hcN (Fin.last _)) hBm
+  obtain ⟨N, hN, hNR, hR, hcN, h1⟩ := exists_small (C := InL.set C) (hsub hC) (InL.forall_set C)
+    hc (hχ _ _ h)
+  obtain ⟨D, b, hD, hb, h2, h3⟩ := DerivedModel.exists_wit hN hNR hR
+    (by simpa using hcN (Fin.last _)) hBm
     (by simpa using hcN (Fin.last _).castSucc) hxm h1
   have hRl' : ∀ y, y ∈ e (Rl _) → y ∈ Rl V := fun y hy => by rwa [hRl] at hy
-  refine ⟨e D, e b, fun y hy => hRl' y (e.subset_iff.2 hD y hy), hRl' _ (e.mem_iff.2 hb), (e.map_cset hRl hb).symm.trans
+  refine ⟨e D, e b, fun y hy => hRl' y (e.subset_iff.2 hD y hy), hRl' _ (e.mem_iff.2 hb),
+    (e.map_cset hRl hb).symm.trans
     (congrArg e h2), ?_⟩
   have h4 := (e.wit_iff hRl χ hb hxm).2 h3
   rwa [show (fun i => e (x' i)) = x from funext hx'] at h4
@@ -464,12 +488,14 @@ variable {k n : ℕ}
 theorem isReal (i : Fin n) : HP fun A (_ : Fin k → A) (c : Fin n → HC A) => (c i).1 ∈ Rl A :=
   (HP.ex (P := fun _ _ c w => w.1 = omega ∧ IsFunc (c i).1 w.1 w.1)
     (.and (.of_d0 (.isOmega ⟨Fin.last n, fun _ _ => rfl⟩)) (.isFunc i.castSucc (Fin.last n)))).congr
-      fun _ _ _ => ⟨fun h => ⟨⟨omega, isHC_omega⟩, rfl, mem_Rl.1 h⟩, fun ⟨_, hw, h⟩ => mem_Rl.2 (hw ▸ h)⟩
+      fun _ _ _ => ⟨fun h => ⟨⟨omega, isHC_omega⟩, rfl, mem_Rl.1 h⟩, fun ⟨_, hw, h⟩ =>
+        mem_Rl.2 (hw ▸ h)⟩
 
 /-- A relation given by a real formula, for one of the predicates. -/
 theorem exists_ur (q : Fin k) {P : ∀ A : ZModel.{u}, A → (Fin n → A) → Prop} (h : UR P) :
     ∃ P' : ∀ A : ZModel.{u}, (Fin k → A) → (Fin n → HC A) → Prop, HP P' ∧
-      ∀ (A : ZModel.{u}) (E : Fin k → A) (c : Fin n → HC A), (∀ i, (c i).1 ∈ Rl A) → (P' A E c ↔ P A (E q) fun i => (c i).1) := by
+      ∀ (A : ZModel.{u}) (E : Fin k → A) (c : Fin n → HC A), (∀ i, (c i).1 ∈ Rl A) →
+        (P' A E c ↔ P A (E q) fun i => (c i).1) := by
   obtain ⟨ψ, hψ⟩ := h
   obtain ⟨φ, hφ⟩ := HP.exists_real.{u} q ψ
   refine ⟨fun A E c => HCSat E φ c, ⟨φ, fun _ _ _ => Iff.rfl⟩, fun A E c hc => ?_⟩
@@ -497,9 +523,11 @@ theorem exists_formula_of_s1 {k n : ℕ} {Q : ∀ A : ZModel.{u}, (Fin (n + 2) �
   obtain ⟨R, hR, hR'⟩ := HP.exists_ur (n := n + 2) q
     (P := fun _ D c => jn (crl (c (Fin.last _))) (c (Fin.last n).castSucc) ∈ D) (by prove_ur)
   obtain ⟨φ, hφ⟩ : HP fun A (E : Fin k → A) (c : Fin n → HC A) => ∃ b : HC A, b.1 ∈ Rl A ∧
-      P A E (Fin.snoc c b) ∧ ∀ y : HC A, y.1 ∈ Rl A → (R A E (Fin.snoc (Fin.snoc c b : Fin (n + 1) → HC A) y) ↔
+      P A E (Fin.snoc c b) ∧ ∀ y : HC A, y.1 ∈ Rl A →
+        (R A E (Fin.snoc (Fin.snoc c b : Fin (n + 1) → HC A) y) ↔
         y.1 ∈ E p) :=
-    .ex (.and (.isReal (Fin.last _)) (.and (hP.congr fun A E c => by simp) (.all (.imp (.isReal (Fin.last _))
+    .ex (.and (.isReal (Fin.last _)) (.and (hP.congr fun A E c => by simp)
+      (.all (.imp (.isReal (Fin.last _))
       (.iff (hR.congr fun A E c => by simp) (.pred p (Fin.last _)))))))
   -- the meaning of the formula
   have key : ∀ (A : ZModel.{u}) (E : Fin k → A) (x : Fin n → A), E p ⊆ Rl A → (∀ i, x i ∈ Rl A) →
@@ -534,7 +562,8 @@ theorem exists_formula_of_s1 {k n : ℕ} {Q : ∀ A : ZModel.{u}, (Fin (n + 2) �
       obtain ⟨b, hb, h⟩ := (hφ A E c).2 h
       exact ⟨b.1, hb, (h3 c b hc hb).1 h⟩
     · rintro ⟨b, hb, h⟩
-      refine ⟨fun i => ⟨x i, isHC_real (hx i)⟩, fun _ => rfl, (hφ A E _).1 ⟨⟨b, isHC_real hb⟩, hb, ?_⟩⟩
+      refine ⟨fun i => ⟨x i, isHC_real (hx i)⟩, fun _ => rfl,
+        (hφ A E _).1 ⟨⟨b, isHC_real hb⟩, hb, ?_⟩⟩
       exact (h3 _ ⟨b, isHC_real hb⟩ (fun _ => rfl) hb).2 h
   refine ⟨φ, fun A B x hdc hB hx => ⟨?_, fun C hC h => ?_⟩⟩
   · rintro E rfl h

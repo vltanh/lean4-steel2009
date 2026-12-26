@@ -9,12 +9,12 @@ The definitions for Lemma 8.8 of J. R. Steel, *The derived model theorem*.
 
 * A homogeneity system over `ω^k` is a homogeneity system over the set `funcs k ω`, and
   `tupR n z` is the `n`-tuple of reals that a sequence `z` of elements of `ω^n` gives.
-* `HSys k κ Y` is the set `H^k_Y` of the homogeneity systems over `ω^k` with values in the set `Y` of
-  measures on `κ^{<ω}`, and `hSys k κ Y` is the set `h^k_Y` of the finite partial systems, defined on
-  finite trees on `ω^k`.
+* `HSys k κ Y` is the set `H^k_Y` of the homogeneity systems over `ω^k` with values in the set `Y`
+  of measures on `κ^{<ω}`, and `hSys k κ Y` is the set `h^k_Y` of the finite partial systems,
+  defined on finite trees on `ω^k`.
 * `starF k κ Y π μ` is `π*(μ) = ⋃ {π(h) : h ∈ h^k_Y, h ⊆ μ}`. The function `π` is good if `π*` maps
-  `H^k_Y` to `H^n_Z`. The map `π*` is then continuous, because each value of `π*(μ)` is a value of some
-  `π(h)`.
+  `H^k_Y` to `H^n_Z`. The map `π*` is then continuous, because each value of `π*(μ)` is a value of
+  some `π(h)`.
 -/
 
 @[expose] public section

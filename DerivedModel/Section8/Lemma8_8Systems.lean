@@ -7,16 +7,18 @@ public import DerivedModel.Section8.Lemma8_8Local
 
 This file supports Lemma 8.8 of J. R. Steel, *The derived model theorem*.
 
-* `isHomog_of_isSys`, `isSys_of_isHomog`, `mem_SS_iff_homS`: under `AD` the total systems of ultrafilters over
-  `ω` (`IsSys`) are the homogeneity systems over `ω` (`IsHomog`), and they define the same sets.
-* `pbS e M ν`: the system `s ↦ ν_{e(s)}`, for a map `e` of finite sequences that preserves the length and
-  commutes with restrictions. `isHomog_pbS`, `mem_homS_pbS`. The maps `dcS`, between the sequences of numbers and
-  the sequences of `1`-tuples, and `enS`, which sends a sequence of `n`-tuples of numbers to an initial segment
-  of the real whose sections are the members of the tuple, are of this kind.
-* `SS_nex_of_dcon`: the operator "there is no `y`" on systems, with dependent choice for two sets that are
-  images of the reals in place of the axiom of dependent choice.
-* `flipS F β ν`: the system `s ↦ F(ν_s)`, for the function `F` of Lemma 8.7, with the measures restricted to
-  `β^{<ω}`. `isSys_flipS`, `mem_SS_flipS`: it is a system for the complement.
+* `isHomog_of_isSys`, `isSys_of_isHomog`, `mem_SS_iff_homS`: under `AD` the total systems of
+  ultrafilters over `ω` (`IsSys`) are the homogeneity systems over `ω` (`IsHomog`), and they define
+  the same sets.
+* `pbS e M ν`: the system `s ↦ ν_{e(s)}`, for a map `e` of finite sequences that preserves the
+  length and commutes with restrictions. `isHomog_pbS`, `mem_homS_pbS`. The maps `dcS`, between the
+  sequences of numbers and the sequences of `1`-tuples, and `enS`, which sends a sequence of
+  `n`-tuples of numbers to an initial segment of the real whose sections are the members of the
+  tuple, are of this kind.
+* `SS_nex_of_dcon`: the operator "there is no `y`" on systems, with dependent choice for two sets
+  that are images of the reals in place of the axiom of dependent choice.
+* `flipS F β ν`: the system `s ↦ F(ν_s)`, for the function `F` of Lemma 8.7, with the measures
+  restricted to `β^{<ω}`. `isSys_flipS`, `mem_SS_flipS`: it is a system for the complement.
 -/
 
 @[expose] public section
@@ -36,7 +38,8 @@ theorem AD.isMeas₁ (h : AD V) {I U : V} (hU : IsUltOn I U) : IsMeas₁ I U whe
   ult := hU
   add G hG hGc := by
     obtain ⟨f, -, h1, h2⟩ := exists_enum_omega I hGc
-    refine ae_mono hU (h.ult_countable hU fun k hk => (h1 k hk).elim (hG _) fun h3 => h3 ▸ hU.top_mem)
+    refine ae_mono hU (h.ult_countable hU fun k hk => (h1 k hk).elim (hG _) fun h3 =>
+      h3 ▸ hU.top_mem)
       fun i _ hi A hA => ?_
     obtain ⟨k, hk, rfl⟩ := h2 A hA
     exact hi k hk
@@ -56,13 +59,15 @@ theorem isHomog_of_isSys (h : AD V) (hν : IsSys κ ν) (hd : dom ν = FinSeq om
     exact hν.coh t (hd ▸ ht) _ h5 A hA
   · rw [h5, rst_dom_self ht] at h4
     subst h4
-    refine (h1 s hs).ult.sep_of ((h1 s hs).ult.inter _ _ hA (h2 s hs).2) (by prove_def) fun u hu => ?_
+    refine (h1 s hs).ult.sep_of ((h1 s hs).ult.inter _ _ hA (h2 s hs).2) (by prove_def)
+      fun u hu => ?_
     obtain ⟨hu, hu'⟩ := mem_inter.1 hu
     rwa [rst_mem_pw_self hu']
 
 theorem isSys_of_isHomog (hν : IsHomog k omega κ ν) : IsSys κ ν ∧ dom ν = FinSeq omega := by
   have hd := hν.func.dom_eq
-  refine ⟨⟨⟨_, hν.func.isFn, Subset.refl _⟩, hd ▸ empty_mem_FinSeq _, fun s i hs hi => ?_, fun s hs => ?_,
+  refine ⟨⟨⟨_, hν.func.isFn, Subset.refl _⟩, hd ▸ empty_mem_FinSeq _, fun s i hs hi => ?_,
+    fun s hs => ?_,
     fun s hs i hi X hX => ?_⟩, hd⟩ <;> rw [hd] at hs
   · rw [hd]; exact rst_mem_FinSeq_of_mem_omega hs (mem_omega_of_mem (dom_mem_omega hs) hi)
   · exact ⟨(hν.app_mem hs).ult, (hν.dim s hs).2⟩
@@ -105,7 +110,8 @@ theorem app_pbS (hs : s ∈ FinSeq Y') : app (pbS e (FinSeq Y') ν) s = app ν (
 
 theorem isHomog_pbS (hν : IsHomog k Y Z ν) : IsHomog k Y' Z (pbS e (FinSeq Y') ν) := by
   have h2 : DT fun c : Fin 1 → V => app ν (e (c 0)) := dt_app_comp he
-  refine ⟨(isFn_lam _ h2).isFunc fun s hs => ?_, fun s hs => ?_, fun s hs => ?_, fun s t hs ht hst => ?_⟩
+  refine ⟨(isFn_lam _ h2).isFunc fun s hs => ?_, fun s hs => ?_, fun s hs => ?_,
+    fun s t hs ht hst => ?_⟩
   · rw [app_lam hs h2]; exact hν.func.app_mem (h1 s hs).1
   · rw [app_pbS he hs]; exact hν.compl _ (h1 s hs).1
   · rw [app_pbS he hs, ← (h1 s hs).2.1]; exact hν.dim _ (h1 s hs).1
@@ -120,7 +126,8 @@ theorem mem_homS_pbS (hx : IsFunc x omega Y') (hy : IsFunc y omega Y)
     (h2 : ∀ m, m ∈ (omega : V) → e (rst x m) = rst y m) :
     x ∈ homS Y' (pbS e (FinSeq Y') ν) ↔ y ∈ homS Y ν := by
   rw [mem_homS, mem_homS, and_iff_right hx, and_iff_right hy]
-  have h3 : ∀ m, m ∈ (omega : V) → app (twr (pbS e (FinSeq Y') ν) x) m = app (twr ν y) m := fun m hm => by
+  have h3 : ∀ m, m ∈ (omega : V) → app (twr (pbS e (FinSeq Y') ν) x) m = app (twr ν y) m :=
+    fun m hm => by
     rw [app_twr hm, app_twr hm, app_pbS he (hx.rst_mem_FinSeq hm), h2 m hm]
   exact ⟨fun h => h.congr h3, fun h => h.congr fun m hm => (h3 m hm).symm⟩
 
@@ -128,7 +135,8 @@ end PullBack
 
 /-! ### The operator "there is no `y`" -/
 
-theorem projMs_subset_nexR (h : NexHyp κ l ρ ν) (hDC : DCon (prod omega (funcs (FinSeq κ) l))) : proj (SetModel.ms κ l ρ D ν) ρ ⊆ nexR D (SS ν) := fun x hx => by
+theorem projMs_subset_nexR (h : NexHyp κ l ρ ν) (hDC : DCon (prod omega (funcs (FinSeq κ) l))) :
+    proj (SetModel.ms κ l ρ D ν) ρ ⊆ nexR D (SS ν) := fun x hx => by
   obtain ⟨hx, a, ha, hb⟩ := mem_proj.1 hx
   refine mem_nexR.2 ⟨mem_Rl.2 hx, fun ⟨y, hy, hxy⟩ => ?_⟩
   obtain ⟨hyR, hyd, hyc⟩ := mem_SS.1 hy
@@ -158,7 +166,8 @@ theorem projMs_subset_nexR (h : NexHyp κ l ρ ν) (hDC : DCon (prod omega (func
   have hNs := mem_omega_subset hN
   rwa [hr, ha.app_rst hNs (mem_succ.2 (.inr rfl)), ha.app_rst hNs (mem_succ.2 (.inl hlt))] at h3
 
-theorem nexR_subset_SSnex (h : NexHyp κ l ρ ν) (hAD : AD V) (hDC : DCon (prod omega (power l))) (hθ : IsTheta θ) (hκ : κ ∈ θ)
+theorem nexR_subset_SSnex (h : NexHyp κ l ρ ν) (hAD : AD V) (hDC : DCon (prod omega (power l)))
+    (hθ : IsTheta θ) (hκ : κ ∈ θ)
     (hD : IsPairTree D) : nexR D (SS ν) ⊆ SS (nex κ l ρ D ν) := fun x hx => by
   obtain ⟨hxR, hxy⟩ := mem_nexR.1 hx
   have hx := mem_Rl.1 hxR
@@ -240,8 +249,10 @@ theorem nexR_subset_SSnex (h : NexHyp κ l ρ ν) (hAD : AD V) (hDC : DCon (prod
       exact key (succ_mem_omega hiω) hm (mem_succ.2 (.inr rfl)) hi
   rw [h1]; exact hgB hm
 
-/-- **The operator "there is no `y`" on systems**, with dependent choice for the sets for which it is used. -/
-theorem SS_nex_of_dcon (hN : NexHyp κ l ρ ν) (hAD : AD V) (hD1 : DCon (prod omega (funcs (FinSeq κ) l)))
+/-- **The operator "there is no `y`" on systems**, with dependent choice for the sets for which it
+is used. -/
+theorem SS_nex_of_dcon (hN : NexHyp κ l ρ ν) (hAD : AD V)
+    (hD1 : DCon (prod omega (funcs (FinSeq κ) l)))
     (hD2 : DCon (prod omega (power l))) (hθ : IsTheta θ) (hκ : κ ∈ θ) (hD : IsPairTree D) :
     SS (nex κ l ρ D ν) = nexR D (SS ν) :=
   SetModel.ext fun x => ⟨fun hx => projMs_subset_nexR hN hD1 x (hN.SS_nex_subset_proj x hx),
@@ -249,9 +260,9 @@ theorem SS_nex_of_dcon (hN : NexHyp κ l ρ ν) (hAD : AD V) (hD1 : DCon (prod o
 
 /-! ### The function of Lemma 8.7 on systems -/
 
-/-- The properties of the function `F` of Lemma 8.7 that are used for systems with support `κ`: it sends
-measures on `κ^{<ω}` to measures on `θ^{<ω}`, preserves the dimension and the projections, and exchanges
-countably complete towers with the others. -/
+/-- The properties of the function `F` of Lemma 8.7 that are used for systems with support `κ`: it
+sends measures on `κ^{<ω}` to measures on `θ^{<ω}`, preserves the dimension and the projections, and
+exchanges countably complete towers with the others. -/
 structure IsFlip (κ θ F : V) : Prop where
   func : IsFunc F (meas₁ κ) (meas₁ θ)
   dim : ∀ μ n, μ ∈ meas₁ κ → (IsDim κ μ n ↔ IsDim θ (app F μ) n)
@@ -268,7 +279,8 @@ theorem isUltOn_restr {I A U : V} (h : IsUltOn I U) (hA : A ∈ U) :
   have hm : ∀ X, X ∈ sep (power A) (fun X => X ∈ U) ↔ X ⊆ A ∧ X ∈ U := fun X => by
     rw [mem_sep, mem_power]
   have hAI := h.sub A hA
-  refine ⟨fun X hX => ((hm X).1 hX).1, fun X X' hX h1 h2 => ?_, fun X X' hX hX' => ?_, fun X hX => ?_,
+  refine ⟨fun X hX => ((hm X).1 hX).1, fun X X' hX h1 h2 => ?_, fun X X' hX hX' => ?_,
+    fun X hX => ?_,
     fun h0 => h.ne ((hm _).1 h0).2⟩
   · exact (hm _).2 ⟨h2, h.up _ _ ((hm X).1 hX).2 h1 fun z hz => hAI z (h2 z hz)⟩
   · exact (hm _).2 ⟨fun z hz => ((hm X).1 hX).1 z (mem_inter.1 hz).1,
@@ -307,7 +319,8 @@ theorem isSys_flipS : IsSys β (flipS F β ν) := by
   · rw [dom_flipS]; exact rst_mem_FinSeq_of_mem_omega hs (mem_omega_of_mem (dom_mem_omega hs) hi)
   · refine ⟨?_, (mem_app_flipS hs).2 ⟨fun _ hu => ((mem_sep).1 hu).1, ?_⟩⟩
     · rw [flipS, app_lam hs]; exact isUltOn_restr (hU s hs) (hb s hs)
-    · refine (hU s hs).up _ _ ((hU s hs).inter _ _ (hb s hs) (hD s hs).2) (fun u hu => ?_) fun u hu =>
+    · refine (hU s hs).up _ _ ((hU s hs).inter _ _ (hb s hs) (hD s hs).2)
+        (fun u hu => ?_) fun u hu =>
         hsub u ((mem_sep).1 hu).1
       obtain ⟨h1, h2⟩ := mem_inter.1 hu
       exact (mem_sep).2 ⟨h1, (mem_pw.1 h2).2⟩
@@ -316,7 +329,8 @@ theorem isSys_flipS : IsSys β (flipS F β ν) := by
     obtain ⟨h3, h4⟩ := (mem_app_flipS h1).1 hX
     have h2 := hD _ h1
     rw [dom_rst hs (subset_of_mem_omega (dom_mem_omega hs) hi)] at h2
-    have h5 := ((hF.proj _ _ (hm s hs) (hm _ h1) (hν.proj_rst hs hi')).mem_iff (hU s hs) (hU _ h1) h2
+    have h5 := ((hF.proj _ _ (hm s hs) (hm _ h1) (hν.proj_rst hs hi')).mem_iff (hU s hs)
+      (hU _ h1) h2
       ((hU _ h1).sub X h4)).1 h4
     refine (mem_app_flipS hs).2 ⟨fun _ hu => ((mem_sep).1 hu).1, ?_⟩
     refine (hU s hs).up _ _ ((hU s hs).inter _ _ (hb s hs) h5) (fun u hu => ?_) fun u hu =>
@@ -328,7 +342,8 @@ theorem isSys_flipS : IsSys β (flipS F β ν) := by
 theorem mem_SS_flipS (h : AD V) (hx : x ∈ Rl V) : x ∈ SS (flipS F β ν) ↔ x ∉ SS ν := by
   have h1 := isHomog_of_isSys h (isSys_flipS hF hν hβ hb) dom_flipS
   have hx' := mem_Rl.1 hx
-  rw [mem_SS_iff_homS h1, mem_SS_iff_homS hν, mem_homS, mem_homS, and_iff_right hx', and_iff_right hx']
+  rw [mem_SS_iff_homS h1, mem_SS_iff_homS hν, mem_homS, mem_homS, and_iff_right hx',
+    and_iff_right hx']
   have h2 := hν.isTower hx'
   have hr : ∀ m, m ∈ (omega : V) → rst x m ∈ FinSeq (omega : V) := fun m hm => hx'.rst_mem_FinSeq hm
   rw [hF.flip _ ((isFn_twr _ _).isFunc fun m hm => by
@@ -358,17 +373,20 @@ end Flip
 /-- The sequence of the `1`-tuples of the members of a sequence of numbers. -/
 noncomputable def dcS (s : V) : V := lam (dom s) fun i => lam (succ ∅) fun _ => app s i
 
-/-- The sequence of numbers that a sequence of `n`-tuples of numbers gives: an initial segment of the real whose
-section `i` is given by the `i`-th members of the tuples. -/
+/-- The sequence of numbers that a sequence of `n`-tuples of numbers gives: an initial segment of
+the real whose section `i` is given by the `i`-th members of the tuples. -/
 noncomputable def enS (s : V) : V := lam (dom s) fun m => app (app s (prr (succ m))) (prl (succ m))
 
-@[defn] protected theorem DT.dcS {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) : DT fun c => dcS (f c) := by
+@[defn] protected theorem DT.dcS {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) : DT fun c =>
+    dcS (f c) := by
   unfold DerivedModel.dcS; prove_def
 
-@[defn] protected theorem DT.enS {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) : DT fun c => enS (f c) := by
+@[defn] protected theorem DT.enS {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) : DT fun c =>
+    enS (f c) := by
   unfold DerivedModel.enS; prove_def
 
-@[defn] protected theorem DT.flipS {n : ℕ} {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
+@[defn] protected theorem DT.flipS {n : ℕ} {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g)
+    (hh : DT h) :
     DT fun c => flipS (f c) (g c) (h c) := by unfold DerivedModel.flipS; prove_def
 
 section Uniform
@@ -388,7 +406,8 @@ end Uniform
 
 theorem isFn_dcS (s : V) : IsFn (dcS s) (dom s) := isFn_lam _
 
-theorem app_dcS {i : V} (hi : i ∈ dom s) : app (dcS s) i = lam (succ ∅) fun _ => app s i := app_lam hi
+theorem app_dcS {i : V} (hi : i ∈ dom s) : app (dcS s) i = lam (succ ∅) fun _ =>
+    app s i := app_lam hi
 
 theorem isFn_enS (s : V) : IsFn (enS s) (dom s) := isFn_lam _
 
@@ -402,7 +421,8 @@ theorem dcS_spec : ∀ s, s ∈ FinSeq (omega : V) → dcS s ∈ FinSeq (funcs (
   have h1 : IsFunc (dcS s) (dom s) (funcs (num 1 : V) omega) := isFunc_lam fun i hi =>
     mem_funcs.2 (isFunc_lam fun _ _ => hf.app_mem hi)
   refine ⟨mem_FinSeq.2 ⟨_, dom_mem_omega hs, h1⟩, h1.dom_eq, fun i hi => ?_⟩
-  have hi' : i ⊆ dom s := (mem_succ.1 hi).elim (subset_of_mem_omega (dom_mem_omega hs)) fun h => h ▸ Subset.refl _
+  have hi' : i ⊆ dom s := (mem_succ.1 hi).elim (subset_of_mem_omega (dom_mem_omega hs)) fun h =>
+    h ▸ Subset.refl _
   refine IsFn.ext (x := i) ?_ (h1.rst hi').isFn fun j hj => ?_
   · have h2 := isFn_dcS (rst s i)
     rwa [dom_rst hs hi'] at h2
@@ -442,17 +462,20 @@ theorem enS_spec : ∀ s, s ∈ FinSeq (funcs k (omega : V)) → enS s ∈ FinSe
       hf.app_rst hi' (hj hiω hm)]
 
 /-- The branch of `1`-tuples that a real gives. -/
-theorem exists_dcS_branch (hx : x ∈ Rl V) : ∃ z, IsFunc z omega (funcs (num 1) (omega : V)) ∧ tupR 1 z 0 = x ∧
+theorem exists_dcS_branch (hx : x ∈ Rl V) : ∃ z, IsFunc z omega (funcs (num 1) (omega : V)) ∧
+    tupR 1 z 0 = x ∧
     (∀ m, m ∈ (omega : V) → dcS (rst x m) = rst z m) ∧
       ∀ z', IsFunc z' omega (funcs (num 1) (omega : V)) → tupR 1 z' 0 = x → z' = z := by
   have hx' := mem_Rl.1 hx
   have h0 : (num 0 : V) ∈ (succ ∅ : V) := mem_succ.2 (.inr rfl)
-  have hz : IsFunc (lam omega fun i => lam (succ ∅) fun _ => app x i) omega (funcs (num 1) (omega : V)) :=
+  have hz : IsFunc (lam omega fun i => lam (succ ∅) fun _ => app x i) omega
+    (funcs (num 1) (omega : V)) :=
     isFunc_lam fun i hi => mem_funcs.2 (isFunc_lam fun _ _ => hx'.app_mem hi)
   refine ⟨_, hz, ?_, fun m hm => ?_, fun z' hz' h1 => ?_⟩
   · have h2 : IsFunc (tupR 1 (lam omega fun i => lam (succ ∅) fun _ => app x i) 0) omega omega :=
       isFunc_lam fun i hi => by
-        rw [app_lam hi]; exact app_tuple_mem (mem_funcs.1 (hz.app_mem hi) |> fun h => by rwa [app_lam hi] at h)
+        rw [app_lam hi]; exact app_tuple_mem (mem_funcs.1 (hz.app_mem hi) |> fun h => by
+          rwa [app_lam hi] at h)
     refine h2.ext hx' fun i hi => ?_
     rw [tupR, app_lam hi, app_lam hi]; exact app_lam h0
   · have hs := hx'.rst_mem_FinSeq hm
@@ -460,7 +483,8 @@ theorem exists_dcS_branch (hx : x ∈ Rl V) : ∃ z, IsFunc z omega (funcs (num 
     refine IsFn.ext (x := m) ?_ (hz.rst (mem_omega_subset hm)).isFn fun i hi => ?_
     · have h2 := isFn_dcS (rst x m)
       rwa [hd] at h2
-    · rw [hz.app_rst (mem_omega_subset hm) hi, app_lam (mem_omega_of_mem hm hi), app_dcS (by rwa [hd])]
+    · rw [hz.app_rst (mem_omega_subset hm) hi, app_lam (mem_omega_of_mem hm hi),
+        app_dcS (by rwa [hd])]
       exact lam_congr fun _ _ => hx'.app_rst (mem_omega_subset hm) hi
   · refine hz'.ext hz fun i hi => ?_
     rw [app_lam hi]
@@ -472,8 +496,10 @@ theorem exists_dcS_branch (hx : x ∈ Rl V) : ∃ z, IsFunc z omega (funcs (num 
 
 /-- The real whose first sections are the members of an `n`-tuple of reals. -/
 theorem exists_enS_branch {n : ℕ} {z : V} (hz : IsFunc z omega (funcs (num n) (omega : V))) :
-    ∃ y, y ∈ Rl V ∧ (∀ m, m ∈ (omega : V) → enS (rst z m) = rst y m) ∧ ∀ i : Fin n, sc y (num i) = tupR n z i := by
-  have hv : ∀ m, m ∈ (omega : V) → app (app z (prr (succ m))) (prl (succ m)) ∈ (omega : V) := fun m hm => by
+    ∃ y, y ∈ Rl V ∧ (∀ m, m ∈ (omega : V) → enS (rst z m) = rst y m) ∧
+      ∀ i : Fin n, sc y (num i) = tupR n z i := by
+  have hv : ∀ m, m ∈ (omega : V) → app (app z (prr (succ m))) (prl (succ m)) ∈ (omega : V) :=
+    fun m hm => by
     obtain ⟨i, j, -, hj, -, -, h1, -⟩ := exists_pr_succ hm
     rw [h1]; exact app_tuple_mem (mem_funcs.1 (hz.app_mem hj))
   have hy := isFunc_lam (F := fun m => app (app z (prr (succ m))) (prl (succ m))) hv

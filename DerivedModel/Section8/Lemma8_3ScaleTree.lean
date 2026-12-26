@@ -35,22 +35,27 @@ variable {V : Type u} [L.Structure V] [IsZF V] {L' U T n x y : V}
 /-- The relation `x ≤_n y` that is coded in the set `L'` of reals. -/
 def RelLe (L' n x y : V) : Prop := jn (cstR n) (jn x y) ∈ L'
 
-@[defn] protected theorem DP.relLe {m : ℕ} {f₁ f₂ f₃ f₄ : (Fin m → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃)
+@[defn] protected theorem DP.relLe {m : ℕ} {f₁ f₂ f₃ f₄ : (Fin m → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
+    (h₃ : DT f₃)
     (h₄ : DT f₄) : DP fun c => RelLe (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by unfold RelLe; prove_def
 
-@[defnu] protected theorem UP.relLe {m : ℕ} {f₁ f₂ f₃ f₄ : ∀ A : ZModel.{u}, (Fin m → A) → A} (h₁ : UT f₁)
-    (h₂ : UT f₂) (h₃ : UT f₃) (h₄ : UT f₄) : UP fun A c => RelLe (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) := by
+@[defnu] protected theorem UP.relLe {m : ℕ} {f₁ f₂ f₃ f₄ : ∀ A : ZModel.{u}, (Fin m → A) → A}
+    (h₁ : UT f₁)
+    (h₂ : UT f₂) (h₃ : UT f₃) (h₄ : UT f₄) : UP fun A c => RelLe (f₁ A c) (f₂ A c) (f₃ A c)
+      (f₄ A c) := by
   unfold RelLe; prove_up
 
 /-- `ψ` is the sequence of the rank functions of the prewellorders `≤_n` of `U`. -/
 def IsRkSeq (L' U ψ : V) : Prop := IsFn ψ omega ∧ ∀ n, n ∈ (omega : V) → IsFn (app ψ n) U ∧
   ∀ x, x ∈ U → ∀ w, w ∈ app (app ψ n) x ↔ ∃ y, y ∈ U ∧ ¬ RelLe L' n x y ∧ w = app (app ψ n) y
 
-@[defnu] protected theorem UP.isRkSeq {m : ℕ} {f₁ f₂ f₃ : ∀ A : ZModel.{u}, (Fin m → A) → A} (h₁ : UT f₁)
+@[defnu] protected theorem UP.isRkSeq {m : ℕ} {f₁ f₂ f₃ : ∀ A : ZModel.{u}, (Fin m → A) → A}
+    (h₁ : UT f₁)
     (h₂ : UT f₂) (h₃ : UT f₃) : UP fun A c => IsRkSeq (f₁ A c) (f₂ A c) (f₃ A c) := by
   unfold IsRkSeq; prove_up
 
-@[defnu] protected theorem UT.smT {m : ℕ} {f₁ f₂ f₃ : ∀ A : ZModel.{u}, (Fin m → A) → A} (h₁ : UT f₁)
+@[defnu] protected theorem UT.smT {m : ℕ} {f₁ f₂ f₃ : ∀ A : ZModel.{u}, (Fin m → A) → A}
+    (h₁ : UT f₁)
     (h₂ : UT f₂) (h₃ : UT f₃) : UT fun A c => smT (f₁ A c) (f₂ A c) (f₃ A c) := by
   unfold SetModel.smT iniTree; prove_up
 
@@ -60,13 +65,17 @@ constant. Then `U` is the projection of a tree on some `ω × κ` that is ordina
 relations and `U`. -/
 theorem exists_tree_of_relLe (hc : CCRl V) (hU : U ⊆ Rl V)
     (ht : ∀ n x y, n ∈ (omega : V) → x ∈ U → y ∈ U → RelLe L' n x y ∨ RelLe L' n y x)
-    (htr : ∀ n x y z, n ∈ (omega : V) → x ∈ U → y ∈ U → z ∈ U → RelLe L' n x y → RelLe L' n y z → RelLe L' n x z)
+    (htr : ∀ n x y z, n ∈ (omega : V) → x ∈ U → y ∈ U → z ∈ U → RelLe L' n x y → RelLe L' n y z →
+      RelLe L' n x z)
     (hwf : ∀ n B, n ∈ (omega : V) → B ⊆ U → (∃ x, x ∈ B) → ∃ x, x ∈ B ∧ ∀ y, y ∈ B → RelLe L' n x y)
-    (hlim : ∀ s x, IsFunc s omega U → x ∈ Rl V → ConvR s x → (∀ n, n ∈ (omega : V) → ∃ K, K ∈ (omega : V) ∧
-      ∀ i, i ∈ (omega : V) → K ⊆ i → RelLe L' n (app s i) (app s K) ∧ RelLe L' n (app s K) (app s i)) → x ∈ U) :
+    (hlim : ∀ s x, IsFunc s omega U → x ∈ Rl V → ConvR s x →
+      (∀ n, n ∈ (omega : V) → ∃ K, K ∈ (omega : V) ∧
+      ∀ i, i ∈ (omega : V) → K ⊆ i → RelLe L' n (app s i) (app s K) ∧
+        RelLe L' n (app s K) (app s i)) → x ∈ U) :
     ∃ κ T, IsOrd κ ∧ IsTreeOn T κ ∧ proj T κ = U ∧ IsOD (opair L' U) T := by
   obtain ⟨c, hc1⟩ := exists_collapse (S := prod omega U)
-    (R := fun q p => pfst q = pfst p ∧ ¬ RelLe L' (pfst p) (psnd p) (psnd q)) (by prove_def) fun B hB ⟨p, hp⟩ => by
+    (R := fun q p => pfst q = pfst p ∧ ¬ RelLe L' (pfst p) (psnd p) (psnd q)) (by prove_def) fun B
+      hB ⟨p, hp⟩ => by
       obtain ⟨n, x, hn, hx, rfl⟩ := mem_prod.1 (hB _ hp)
       obtain ⟨y, hy, h1⟩ := hwf n (sep U fun y => opair n y ∈ B) hn (fun _ h => ((mem_sep).1 h).1)
         ⟨x, (mem_sep).2 ⟨hx, hp⟩⟩
@@ -77,7 +86,8 @@ theorem exists_tree_of_relLe (hc : CCRl V) (hU : U ⊆ Rl V)
       rw [pfst_opair, psnd_opair, psnd_opair]
       exact h1 z ((mem_sep).2 ⟨hz, hq⟩)
   have hc2 : ∀ {n x w}, n ∈ (omega : V) → x ∈ U →
-      (w ∈ app c (opair n x) ↔ ∃ y, y ∈ U ∧ ¬ RelLe L' n x y ∧ w = app c (opair n y)) := fun {n x w} hn hx => by
+      (w ∈ app c (opair n x) ↔ ∃ y, y ∈ U ∧ ¬ RelLe L' n x y ∧ w = app c (opair n y)) :=
+        fun {n x w} hn hx => by
     rw [hc1 _ (opair_mem_prod.2 ⟨hn, hx⟩)]
     constructor
     · rintro ⟨q, hq, ⟨h2, h3⟩, h4⟩
@@ -90,7 +100,8 @@ theorem exists_tree_of_relLe (hc : CCRl V) (hU : U ⊆ Rl V)
       refine ⟨_, opair_mem_prod.2 ⟨hn, hy⟩, ⟨by rw [pfst_opair, pfst_opair], ?_⟩, h4⟩
       rwa [pfst_opair, psnd_opair, psnd_opair]
   let ψ : V := lam omega fun n => lam U fun x => app c (opair n x)
-  have hψ : ∀ {n x}, n ∈ (omega : V) → x ∈ U → app (app ψ n) x = app c (opair n x) := fun hn hx => by
+  have hψ : ∀ {n x}, n ∈ (omega : V) → x ∈ U → app (app ψ n) x = app c (opair n x) :=
+    fun hn hx => by
     rw [app_lam hn, app_lam hx]
   have hrk : IsRkSeq L' U ψ := by
     refine ⟨isFn_lam _, fun n hn => ⟨by rw [app_lam hn]; exact isFn_lam _, fun x hx w => ?_⟩⟩
@@ -106,7 +117,8 @@ theorem exists_tree_of_relLe (hc : CCRl V) (hU : U ⊆ Rl V)
     · intro h1 z hz
       obtain ⟨w, hw, h2, rfl⟩ := ((hrk.2 n hn).2 x hx _).1 hz
       exact ((hrk.2 n hn).2 y hy _).2 ⟨w, hw, fun h3 => h2 (htr n x y w hn hx hy hw h1 h3), rfl⟩
-  have htrans : ∀ {n x}, n ∈ (omega : V) → x ∈ U → IsTrans (app (app ψ n) x) := fun {n x} hn hx z hz => by
+  have htrans : ∀ {n x}, n ∈ (omega : V) → x ∈ U → IsTrans (app (app ψ n) x) :=
+    fun {n x} hn hx z hz => by
     obtain ⟨w, hw, h2, rfl⟩ := ((hrk.2 n hn).2 x hx _).1 hz
     exact (hsub hn hw hx).2 ((ht n x w hn hx hw).resolve_left h2)
   have hord : ∀ {n x}, n ∈ (omega : V) → x ∈ U → IsOrd (app (app ψ n) x) := fun {n x} hn hx =>
@@ -131,14 +143,17 @@ theorem exists_tree_of_relLe (hc : CCRl V) (hU : U ⊆ Rl V)
     obtain ⟨z, hz, h2⟩ := hwf n (sep U fun x => app (app ψ' n) x ≠ app (app ψ n) x) hn
       (fun _ h => ((mem_sep).1 h).1) ⟨x, (mem_sep).2 ⟨hx, hcon⟩⟩
     obtain ⟨hzU, h3⟩ := (mem_sep).1 hz
-    have h4 : ∀ y, y ∈ U → ¬ RelLe L' n z y → app (app ψ' n) y = app (app ψ n) y := fun y hy h5 => by
+    have h4 : ∀ y, y ∈ U → ¬ RelLe L' n z y → app (app ψ' n) y = app (app ψ n) y :=
+      fun y hy h5 => by
       by_contra h6; exact h5 (h2 y ((mem_sep).2 ⟨hy, h6⟩))
     refine h3 (SetModel.ext fun w => ?_)
     rw [(h.2 n hn).2 z hzU, (hrk.2 n hn).2 z hzU]
-    exact exists_congr fun y => and_congr_right fun hy => and_congr_right fun h5 => by rw [h4 y hy h5]
+    exact exists_congr fun y => and_congr_right fun hy => and_congr_right fun h5 => by
+      rw [h4 y hy h5]
   have h2 : IsOD (opair L' U) L' := .of_opair_left (.self _)
   have h3 : IsOD (opair L' U) U := .of_opair_right (.self _)
-  have h4 : IsOD (opair L' U) ψ := IsOD.of_UP (Φ := fun A c z => IsRkSeq (c 0) (c 1) z) (k := 2) (c := ![L', U])
+  have h4 : IsOD (opair L' U) ψ := IsOD.of_UP (Φ := fun A c z => IsRkSeq (c 0) (c 1) z) (k := 2)
+    (c := ![L', U])
     (UP.isRkSeq (.var 0) (.var 1) (.var 2)) (fun i => by fin_cases i <;> assumption) huniq
   exact IsOD.op₃ (F := fun _ a b c => smT a b c) (UT.smT (.var 0) (.var 1) (.var 2)) h4 h3 (.ord hκ)
 
@@ -149,18 +164,23 @@ end Pwo
 section ScaleTree
 
 @[defnu] protected theorem UP.hcV (φ : (LP 2).BoundedFormula Empty 1) {m : ℕ}
-    {f₁ f₂ f₃ f₄ : ∀ A : ZModel.{u}, (Fin m → A) → A} (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) (h₄ : UT f₄) :
+    {f₁ f₂ f₃ f₄ : ∀ A : ZModel.{u}, (Fin m → A) → A} (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃)
+      (h₄ : UT f₄) :
     UP fun A c => HCV φ (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) :=
-  ((D1.hcV (n := 4) φ (.var 0) (.var 1) (.var 2) (.var 3)).pos.up).subst (t := ![f₁, f₂, f₃, f₄]) fun i => by
+  ((D1.hcV (n := 4) φ (.var 0) (.var 1) (.var 2) (.var 3)).pos.up).subst
+    (t := ![f₁, f₂, f₃, f₄]) fun i => by
     fin_cases i <;> assumption
 
-@[defn] protected theorem DP.hcV {V : Type u} [L.Structure V] [IsZF V] (φ : (LP 2).BoundedFormula Empty 1) {m : ℕ}
+@[defn] protected theorem DP.hcV {V : Type u} [L.Structure V] [IsZF V]
+    (φ : (LP 2).BoundedFormula Empty 1) {m : ℕ}
     {f₁ f₂ f₃ f₄ : (Fin m → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃) (h₄ : DT f₄) :
     DP fun c => HCV φ (f₁ c) (f₂ c) (f₃ c) (f₄ c) :=
-  ((D1.hcV (n := 4) φ (.var 0) (.var 1) (.var 2) (.var 3)).pos.up.dp ⟨V⟩).subst (t := ![f₁, f₂, f₃, f₄]) fun i => by
+  ((D1.hcV (n := 4) φ (.var 0) (.var 1) (.var 2) (.var 3)).pos.up.dp ⟨V⟩).subst
+    (t := ![f₁, f₂, f₃, f₄]) fun i => by
     fin_cases i <;> assumption
 
-variable {V : Type u} [L.Structure V] [IsZF V] {φ : (LP 2).BoundedFormula Empty 1} {θ q A B S U ψ : V}
+variable {V : Type u} [L.Structure V] [IsZF V] {φ : (LP 2).BoundedFormula Empty 1}
+    {θ q A B S U ψ : V}
 
 /-- **A semiscale has a tree that is definable from its relation.** If the relation `≤*` of a
 semiscale on `U` is ordinal definable from `q` in `L(B, ℝ)`, then `U` is the projection of a tree on
@@ -179,22 +199,28 @@ theorem exists_tree_odIn (hdc : DCon (Rl V)) (hψ : IsSemiscale ψ U) (h : ODIn 
     have h2 := e.mem_omega_iff.2 hn
     have h3 := e.mem_Rl_iff.2 hx
     have h4 := e.mem_Rl_iff.2 hy
-    rw [RelLe, ← e.mem_iff, e.map_jn (cstR_mem hn) (jn_mem hx hy), e.map_jn hx hy, e.map_cstR, hL', leStar, mem_sep,
-      evn_jn (cstR_mem h2) (jn_mem h3 h4), odd_jn (cstR_mem h2) (jn_mem h3 h4), evn_jn h3 h4, odd_jn h3 h4,
+    rw [RelLe, ← e.mem_iff, e.map_jn (cstR_mem hn) (jn_mem hx hy), e.map_jn hx hy, e.map_cstR, hL',
+      leStar, mem_sep,
+      evn_jn (cstR_mem h2) (jn_mem h3 h4), odd_jn (cstR_mem h2) (jn_mem h3 h4), evn_jn h3 h4,
+        odd_jn h3 h4,
       app_cstR empty_mem_omega]
     exact and_iff_right (jn_mem (cstR_mem h2) (jn_mem h3 h4))
   let U' : classSub (InL (opair B (Rl V))) := sep (Rl _) fun x => RelLe L' ∅ x x
   have hU' : ∀ {x}, x ∈ U' ↔ x ∈ Rl _ ∧ e x ∈ U := fun {x} => by
     rw [mem_sep]
-    refine and_congr_right fun hx => (hle h0 hx hx).trans ⟨And.left, fun h => ⟨h, .inr (Subset.refl _)⟩⟩
+    refine and_congr_right fun hx => (hle h0 hx hx).trans ⟨And.left, fun h =>
+      ⟨h, .inr (Subset.refl _)⟩⟩
   have hle' : ∀ {n x y}, n ∈ (omega : classSub (InL (opair B (Rl V)))) → x ∈ U' → y ∈ U' →
-      (RelLe L' n x y ↔ app (app ψ (e n)) (e x) ⊆ app (app ψ (e n)) (e y)) := fun {n x y} hn hx hy => by
+      (RelLe L' n x y ↔ app (app ψ (e n)) (e x) ⊆ app (app ψ (e n)) (e y)) :=
+        fun {n x y} hn hx hy => by
     obtain ⟨hx, hx1⟩ := hU'.1 hx
     obtain ⟨hy, hy1⟩ := hU'.1 hy
     rw [hle hn hx hy, and_iff_right hx1, or_iff_right (not_not.2 hy1)]
-  have hord : ∀ {n x}, n ∈ (omega : classSub (InL (opair B (Rl V)))) → x ∈ U' → IsOrd (app (app ψ (e n)) (e x)) :=
+  have hord : ∀ {n x}, n ∈ (omega : classSub (InL (opair B (Rl V)))) → x ∈ U' →
+    IsOrd (app (app ψ (e n)) (e x)) :=
     fun hn hx => hψ.isOrd _ _ (e.mem_omega_iff.2 hn) (hU'.1 hx).2
-  obtain ⟨κ, T, hκ, hT, hTU, hTO⟩ := exists_tree_of_relLe (L' := L') (U := U') (e.dcon_Rl hRe hdc).ccRl
+  obtain ⟨κ, T, hκ, hT, hTU, hTO⟩ := exists_tree_of_relLe (L' := L') (U := U')
+    (e.dcon_Rl hRe hdc).ccRl
     (fun x hx => (hU'.1 hx).1)
     (fun n x y hn hx hy => by
       rw [hle' hn hx hy, hle' hn hy hx]
@@ -236,7 +262,8 @@ theorem exists_tree_odIn (hdc : DCon (Rl V)) (hψ : IsSemiscale ψ U) (h : ODIn 
         rw [hle' hn' (hs.app_mem hK) (hs.app_mem hi'), e.map_app, e.map_app] at h5
         exact Subset.antisymm h4 h5)
   refine ⟨e κ, e T, e.isOrd_iff.2 hκ, e.isTreeOn hT, SetModel.ext fun x => ?_, q', T, hq, rfl, ?_⟩
-  · have h2 : ∀ {x' : classSub (InL (opair B (Rl V)))}, x' ∈ Rl _ → (e x' ∈ proj (e T) (e κ) ↔ e x' ∈ U) := fun {x'} hx => by
+  · have h2 : ∀ {x' : classSub (InL (opair B (Rl V)))}, x' ∈ Rl _ →
+      (e x' ∈ proj (e T) (e κ) ↔ e x' ∈ U) := fun {x'} hx => by
       rw [e.mem_proj_iff_of_ord hT (.of_ord hκ), hTU, hU', and_iff_right hx]
     constructor
     · intro hx
@@ -246,12 +273,15 @@ theorem exists_tree_odIn (hdc : DCon (Rl V)) (hψ : IsSemiscale ψ U) (h : ODIn 
       obtain ⟨x', rfl⟩ := hRe x (hψ.sub x hx)
       exact (h2 (e.mem_Rl_iff.1 (hψ.sub _ hx))).2 hx
   · refine IsOD.trans (.opair h1 ?_) hTO
-    exact IsOD.op₁ (F := fun (M : ZModel.{u}) (l : M) => sep (Rl M) fun x => RelLe l ∅ x x) (by prove_up) h1
+    exact IsOD.op₁ (F := fun (M : ZModel.{u}) (l : M) => sep (Rl M) fun x => RelLe l ∅ x x)
+      (by prove_up) h1
 
 /-- A set of reals that is `Σ²₁(A)` with witnesses of Wadge rank at most the rank of `B` is ordinal
 definable from `A` in `L(B, ℝ)`. -/
-theorem odIn_of_wLe (h : AD V) (hdc : DCon (Rl V)) (hA : A ⊆ Rl V) (hB : B ⊆ Rl V) (hAB : InL (opair B (Rl V)) A)
-    (hS : ∀ w, w ∈ S ↔ w ∈ Rl V ∧ ∃ C, C ⊆ Rl V ∧ WLe C B ∧ HCSatR ![A, C] φ ![w]) : ODIn B A S := by
+theorem odIn_of_wLe (h : AD V) (hdc : DCon (Rl V)) (hA : A ⊆ Rl V) (hB : B ⊆ Rl V)
+    (hAB : InL (opair B (Rl V)) A)
+    (hS : ∀ w, w ∈ S ↔ w ∈ Rl V ∧ ∃ C, C ⊆ Rl V ∧ WLe C B ∧ HCSatR ![A, C] φ ![w]) :
+      ODIn B A S := by
   let e := InL.emb (opair B (Rl V))
   have hRl : e (Rl _) = Rl V := InL.coe_Rl B
   have hRe : ∀ y, y ∈ Rl V → ∃ y', e y' = y := fun y hy => InL.exists_real B hy
@@ -260,17 +290,24 @@ theorem odIn_of_wLe (h : AD V) (hdc : DCon (Rl V)) (hA : A ⊆ Rl V) (hB : B ⊆
   have hBe : e (InL.set B) = B := rfl
   have hB' : InL.set B ⊆ Rl _ := e.subset_iff.1 (Eq.mpr (congrArg (e (InL.set B) ⊆ ·) hRl) hB)
   let N := classSub (InL (opair B (Rl V)))
-  let S' : N := sep (Rl N) fun w => ∃ C : N, C ∈ power (Rl N) ∧ wr C ∈ succ (wr (InL.set B)) ∧ HCV φ (Rl N) A' C w
-  have h1 : IsOD A' S' := IsOD.of_UT (k := 2) (f := fun (M : ZModel.{u}) (c : Fin 2 → M) => sep (Rl M) fun w =>
-    ∃ C, C ∈ power (Rl M) ∧ wr C ∈ c 1 ∧ HCV φ (Rl M) (c 0) C w) (by prove_up) (c := ![A', succ (wr (InL.set B))]) fun i => by
+  let S' : N := sep (Rl N) fun w => ∃ C : N, C ∈ power (Rl N) ∧ wr C ∈ succ (wr (InL.set B)) ∧
+    HCV φ (Rl N) A' C w
+  have h1 : IsOD A' S' := IsOD.of_UT (k := 2) (f := fun (M : ZModel.{u}) (c : Fin 2 → M) =>
+    sep (Rl M) fun w =>
+    ∃ C, C ∈ power (Rl M) ∧ wr C ∈ c 1 ∧ HCV φ (Rl M) (c 0) C w) (by prove_up) (c :=
+      ![A', succ (wr (InL.set B))]) fun i => by
       fin_cases i
       exacts [.self _, .ord (isOrd_wr _).succ]
   refine ⟨A', S', rfl, ?_, h1⟩
-  have hV : ∀ {C w : N}, C ⊆ Rl N → w ∈ Rl N → (HCV φ (Rl N) A' C w ↔ HCSatR ![e A', e C] φ ![e w]) :=
+  have hV : ∀ {C w : N}, C ⊆ Rl N → w ∈ Rl N → (HCV φ (Rl N) A' C w ↔
+    HCSatR ![e A', e C] φ ![e w]) :=
       fun {C w} hC hw => by
-    have h2 := (D1.hcV (n := 4) φ (.var 0) (.var 1) (.var 2) (.var 3)).endEmb_iff e ![Rl _, A', C, w]
-    have h3 := hcV_iff (φ := φ) hA (Eq.mp (congrArg (e C ⊆ ·) hRl) (e.subset_iff.2 hC)) (e.mem_Rl_iff.2 hw)
-    exact Iff.trans h2.symm (Iff.trans (iff_of_eq (congrArg (fun r => HCV φ r (e A') (e C) (e w)) hRl)) h3)
+    have h2 := (D1.hcV (n := 4) φ (.var 0) (.var 1) (.var 2) (.var 3)).endEmb_iff e
+      ![Rl _, A', C, w]
+    have h3 := hcV_iff (φ := φ) hA (Eq.mp (congrArg (e C ⊆ ·) hRl) (e.subset_iff.2 hC))
+      (e.mem_Rl_iff.2 hw)
+    exact Iff.trans h2.symm
+      (Iff.trans (iff_of_eq (congrArg (fun r => HCV φ r (e A') (e C) (e w)) hRl)) h3)
   have hW : ∀ {C : N}, C ⊆ Rl N → (wr C ∈ succ (wr (InL.set B)) ↔ WLe (e C) B) := fun {C} hC => by
     rw [(isOrd_wr _).mem_succ_iff (isOrd_wr _), hw.wr_subset_iff hC hB', ← e.wLe_iff hRl, hBe]
   refine SetModel.ext fun w => ?_
@@ -280,7 +317,8 @@ theorem odIn_of_wLe (h : AD V) (hdc : DCon (Rl V)) (hA : A ⊆ Rl V) (hB : B ⊆
   · rintro ⟨w, hw, rfl⟩
     obtain ⟨hw, C, hC, h2, h3⟩ := (mem_sep).1 hw
     have hC' := mem_power.1 hC
-    exact ⟨e.mem_Rl_iff.2 hw, e C, Eq.mp (congrArg (e C ⊆ ·) hRl) (e.subset_iff.2 hC'), (hW hC').1 h2,
+    exact ⟨e.mem_Rl_iff.2 hw, e C, Eq.mp (congrArg (e C ⊆ ·) hRl) (e.subset_iff.2 hC'),
+      (hW hC').1 h2,
       (hV hC' hw).1 h3⟩
   · rintro ⟨hw, C, hC, h2, h3⟩
     obtain ⟨w, rfl⟩ := hRe w hw
@@ -312,7 +350,8 @@ theorem exists_wLe_bound (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ)
     · rcases lst_eq_iff.1 (rfl : r w = r w) with ⟨-, ⟨C, hC, -, h2⟩, -⟩ | ⟨-, h2⟩
       · exact (h1 ⟨C, hC, h2⟩).elim
       · rw [h2]; exact hθ.1.1 _ hθ.omega_mem _ empty_mem_omega
-  obtain ⟨β, hβ, h1⟩ := hreg (lam (Rl V) r) ((isFn_lam _).isFunc fun w hw => by rw [app_lam hw]; exact hrθ w)
+  obtain ⟨β, hβ, h1⟩ := hreg (lam (Rl V) r) ((isFn_lam _).isFunc fun w hw => by
+    rw [app_lam hw]; exact hrθ w)
   obtain ⟨B, hB, rfl⟩ := (hw.range_wr hθ).1 hβ
   refine ⟨B, hB, fun w hwS => ?_⟩
   obtain ⟨hwR, C, hC, h2⟩ := hS w hwS

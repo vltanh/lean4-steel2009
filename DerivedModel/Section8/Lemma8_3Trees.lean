@@ -43,9 +43,11 @@ theorem isTreeOn_iff_finSeq : IsTreeOn T Y ↔
   · intro h
     refine ⟨fun z hz => ?_, fun s _ t _ n hn hst => h.2 s t n hst hn⟩
     obtain ⟨n, hn, s, t, hs, ht, rfl⟩ := h.1 z hz
-    exact ⟨s, mem_FinSeq.2 ⟨n, hn, hs⟩, t, mem_FinSeq.2 ⟨n, hn, ht⟩, hs.dom_eq.trans ht.dom_eq.symm, rfl⟩
+    exact ⟨s, mem_FinSeq.2 ⟨n, hn, hs⟩, t, mem_FinSeq.2 ⟨n, hn, ht⟩,
+      hs.dom_eq.trans ht.dom_eq.symm, rfl⟩
   · rintro ⟨h1, h2⟩
-    have h3 : ∀ z, z ∈ T → ∃ n, n ∈ (omega : V) ∧ ∃ s, ∃ t, IsFunc s n omega ∧ IsFunc t n Y ∧ z = opair s t :=
+    have h3 : ∀ z, z ∈ T → ∃ n, n ∈ (omega : V) ∧ ∃ s, ∃ t, IsFunc s n omega ∧ IsFunc t n Y ∧
+      z = opair s t :=
       fun z hz => by
         obtain ⟨s, hs, t, ht, h, rfl⟩ := h1 z hz
         obtain ⟨h4, h5⟩ := mem_FinSeq_dom hs
@@ -92,7 +94,8 @@ section S1
 
 variable {n : ℕ} {f g h k : ∀ A : ZModel.{u}, (Fin n → A) → A}
 
-theorem _root_.SetModel.D1.isTreeOn (hf : S1T f) (hg : S1T g) : D1 fun A c => IsTreeOn (f A c) (g A c) := by
+theorem _root_.SetModel.D1.isTreeOn (hf : S1T f) (hg : S1T g) : D1 fun A c =>
+    IsTreeOn (f A c) (g A c) := by
   have h : D1 fun (A : ZModel.{u}) (c : Fin 2 → A) => IsTreeOn (c 0) (c 1) :=
     D1.congr (by prove_s1) fun A c => isTreeOn_iff_finSeq
   exact h.comp (θ := ![f, g]) fun i => by fin_cases i <;> assumption
@@ -113,7 +116,8 @@ theorem _root_.SetModel.D1.inProj (hf : S1T f) (hg : S1T g) (hh : S1T h) :
       refine (h0.pos.and h1).congr fun A c => ?_
       rw [InProj, mem_proj]
       simp only [IsBranch]; tauto
-    · have h1 : S1 fun (A : ZModel.{u}) (c : Fin 3 → A) => ∃ r : A, ∀ t, t ∈ FinSeq (c 1) → ∀ k, k ∈ dom t →
+    · have h1 : S1 fun (A : ZModel.{u}) (c : Fin 3 → A) => ∃ r : A, ∀ t, t ∈ FinSeq (c 1) →
+        ∀ k, k ∈ dom t →
           opair (rst (c 2) (dom t)) t ∈ c 0 → app r t ∈ app r (rst t k) :=
         .ex (P := fun A (c : Fin 3 → A) r => ∀ t, t ∈ FinSeq (c 1) → ∀ k, k ∈ dom t →
           opair (rst (c 2) (dom t)) t ∈ c 0 → app r t ∈ app r (rst t k)) (D1.pos (by prove_s1))
@@ -125,11 +129,13 @@ theorem _root_.SetModel.D1.inProj (hf : S1T f) (hg : S1T g) (hh : S1T h) :
 
 local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine D1.inProj ?_ ?_ ?_)
 
-theorem _root_.SetModel.S1T.prod' (hf : S1T f) (hg : S1T g) : S1T fun A c => prod (f A c) (g A c) := by
+theorem _root_.SetModel.S1T.prod' (hf : S1T f) (hg : S1T g) : S1T fun A c =>
+    prod (f A c) (g A c) := by
   have h1 := hf.comp_init
   have h2 := hg.comp_init
   have h3 := h2.comp_init
-  refine S1T.congr (f := fun A c => bigU (f A c) fun a => repl (g A c) fun b => opair a b) (by prove_s1)
+  refine S1T.congr (f := fun A c => bigU (f A c) fun a => repl (g A c) fun b => opair a b)
+    (by prove_s1)
     fun A c => SetModel.ext fun z => ?_
   rw [mem_prod, mem_bigU]
   constructor
@@ -141,14 +147,17 @@ local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.pr
 /-- Substitution of `Σ₁` functions for the last three variables of a `Δ₁` relation. -/
 theorem _root_.SetModel.D1.closed₃ {C : ∀ A : ZModel.{u}, (Fin n → A) → A → A → A → Prop}
     (hC : D1 fun A (c : Fin (n + 3) → A) => C A (Fin.init (Fin.init (Fin.init c)))
-      (Fin.init (Fin.init c) (Fin.last n)) (Fin.init c (Fin.last (n + 1))) (c (Fin.last (n + 2)))) {m : ℕ}
-    (r : Fin n → Fin m) {f g h : ∀ A : ZModel.{u}, (Fin m → A) → A} (hf : S1T f) (hg : S1T g) (hh : S1T h) :
+      (Fin.init (Fin.init c) (Fin.last n)) (Fin.init c (Fin.last (n + 1)))
+        (c (Fin.last (n + 2)))) {m : ℕ}
+    (r : Fin n → Fin m) {f g h : ∀ A : ZModel.{u}, (Fin m → A) → A} (hf : S1T f) (hg : S1T g)
+      (hh : S1T h) :
     D1 fun A c => C A (fun i => c (r i)) (f A c) (g A c) (h A c) := by
   let θ : Fin (n + 3) → ∀ A : ZModel.{u}, (Fin m → A) → A :=
     Fin.snoc (α := fun _ => ∀ A : ZModel.{u}, (Fin m → A) → A)
       (Fin.snoc (α := fun _ => ∀ A : ZModel.{u}, (Fin m → A) → A)
         (Fin.snoc (α := fun _ => ∀ A : ZModel.{u}, (Fin m → A) → A) (fun i _ c => c (r i)) f) g) h
-  have hθ : ∀ i, S1T (θ i) := Fin.lastCases (by simpa [θ] using hh) (Fin.lastCases (by simpa [θ] using hg)
+  have hθ : ∀ i, S1T (θ i) := Fin.lastCases (by simpa [θ] using hh)
+    (Fin.lastCases (by simpa [θ] using hg)
     (Fin.lastCases (by simpa [θ] using hf) fun i => by simpa [θ] using S1T.var (r i)))
   exact (hC.comp hθ).congr fun A c => by simp [θ, Fin.init_def]
 
@@ -158,7 +167,8 @@ theorem _root_.SetModel.D1.dp₃ {C : ∀ A : ZModel.{u}, (Fin n → A) → A �
     (A : ZModel.{u}) (c : Fin n → A) : DP fun d : Fin 3 → A => C A c (d 0) (d 1) (d 2) := by
   let θ : Fin (n + 3) → (Fin 3 → A) → A :=
     Fin.snoc (α := fun _ => (Fin 3 → A) → A) (Fin.snoc (α := fun _ => (Fin 3 → A) → A)
-      (Fin.snoc (α := fun _ => (Fin 3 → A) → A) (fun i _ => c i) fun d => d 0) fun d => d 1) fun d => d 2
+      (Fin.snoc (α := fun _ => (Fin 3 → A) → A) (fun i _ => c i) fun d => d 0) fun d => d 1)
+        fun d => d 2
   have hθ : ∀ i, DT (θ i) := Fin.lastCases (by simpa [θ] using DT.var _)
     (Fin.lastCases (by simpa [θ] using DT.var _) (Fin.lastCases (by simpa [θ] using DT.var _)
       fun i => by simpa [θ] using DT.const (c i)))
@@ -166,14 +176,16 @@ theorem _root_.SetModel.D1.dp₃ {C : ∀ A : ZModel.{u}, (Fin n → A) → A �
   simp [θ, Fin.init_def]
 
 /-- Trees of sequences whose initial segments satisfy a `Δ₁` condition. -/
-theorem _root_.SetModel.S1T.iniTree {C : ∀ A : ZModel.{u}, (Fin n → A) → A → A → A → Prop} (hf : S1T f)
+theorem _root_.SetModel.S1T.iniTree {C : ∀ A : ZModel.{u}, (Fin n → A) → A → A → A → Prop}
+    (hf : S1T f)
     (hC : D1 fun A (c : Fin (n + 3) → A) => C A (Fin.init (Fin.init (Fin.init c)))
       (Fin.init (Fin.init c) (Fin.last n)) (Fin.init c (Fin.last (n + 1))) (c (Fin.last (n + 2)))) :
     S1T fun A c => iniTree (f A c) (C A c) := by
   have h1 := hf.comp_init
   have h2 := h1.comp_init
   have h3 := h2.comp_init
-  have h4 : D1 fun A (c : Fin (n + 1 + 1 + 1 + 1) → A) => C A (Fin.init (Fin.init (Fin.init (Fin.init c))))
+  have h4 : D1 fun A (c : Fin (n + 1 + 1 + 1 + 1) → A) =>
+    C A (Fin.init (Fin.init (Fin.init (Fin.init c))))
       (c (Fin.last _)) (rst (Fin.init (Fin.init c) (Fin.last _)) (succ (c (Fin.last _))))
         (rst (Fin.init c (Fin.last _)) (succ (c (Fin.last _)))) :=
     hC.closed₃ (fun i => i.castSucc.castSucc.castSucc.castSucc) (.var _)
@@ -181,8 +193,10 @@ theorem _root_.SetModel.S1T.iniTree {C : ∀ A : ZModel.{u}, (Fin n → A) → A
         (.rst (.var (Fin.castSucc _)) (.succ (.var _)))
   refine S1T.congr (f := fun A c => sep (prod (FinSeq (omega : A)) (FinSeq (f A c))) fun z =>
     ∃ s, s ∈ FinSeq (omega : A) ∧ ∃ t, t ∈ FinSeq (f A c) ∧ (z = opair s t ∧ dom s = dom t) ∧
-      ∀ k, k ∈ dom t → C A c k (rst s (succ k)) (rst t (succ k))) (by prove_s1) fun A c => SetModel.ext fun z => ?_
-  have hC' : ∀ {m : ℕ} {f g h : (Fin m → A) → A}, DT f → DT g → DT h → DP fun d => C A c (f d) (g d) (h d) :=
+      ∀ k, k ∈ dom t → C A c k (rst s (succ k)) (rst t (succ k))) (by prove_s1) fun A c =>
+        SetModel.ext fun z => ?_
+  have hC' : ∀ {m : ℕ} {f g h : (Fin m → A) → A}, DT f → DT g → DT h → DP fun d =>
+    C A c (f d) (g d) (h d) :=
     fun hf hg hh => (hC.dp₃ A c).subst (t := ![_, _, _]) fun i => by fin_cases i <;> assumption
   rw [mem_iniTree (hC.dp₃ A c), mem_sep]
   constructor
@@ -238,13 +252,15 @@ theorem lam_succ_mem_FinSeq {k Y : V} (ht : t ∈ FinSeq Y) (hk : k ∈ dom t) :
   obtain ⟨hd, htf⟩ := mem_FinSeq_dom ht
   have hkω := mem_omega_subset hd k hk
   have h1 := htf.rst (succ_subset_of_mem hd hk)
-  refine ⟨h1.app_mem (empty_mem_succ hkω), mem_FinSeq.2 ⟨k, hkω, (isFn_lam _).isFunc fun i hi => ?_⟩⟩
+  refine ⟨h1.app_mem (empty_mem_succ hkω), mem_FinSeq.2 ⟨k, hkω,
+    (isFn_lam _).isFunc fun i hi => ?_⟩⟩
   rw [app_lam hi]
   exact h1.app_mem (((isOrd_of_mem_omega (succ_mem_omega (mem_omega_subset hkω i hi))).mem_succ_iff
     (isOrd_of_mem_omega hkω)).2 (succ_subset_of_mem hkω hi))
 
 /-- The part of an amalgamation with sequences of elements of `γ` is an amalgamation. -/
-theorem opair_mem_amalg_congr (hF : DT fun c : Fin 1 → V => F (c 0)) (hF' : DT fun c : Fin 1 → V => F' (c 0))
+theorem opair_mem_amalg_congr (hF : DT fun c : Fin 1 → V => F (c 0)) (hF' : DT fun c : Fin 1 →
+    V => F' (c 0))
     (hγ : γ ⊆ l) (h : ∀ i, i ∈ γ → ∀ s t, t ∈ FinSeq γ → (opair s t ∈ F i ↔ opair s t ∈ F' i))
     (ht : t ∈ FinSeq γ) : opair s t ∈ amalg l F ↔ opair s t ∈ amalg γ F' := by
   rw [amalg, amalg, opair_mem_iniTree (dp_amalg hF), opair_mem_iniTree (dp_amalg hF')]
@@ -258,7 +274,8 @@ theorem trT_treeSc (hγ : γ ⊆ l) (h : ∀ s t, t ∈ FinSeq γ → (opair s t
     trT (treeSc R l) γ = treeSc R' γ := by
   have hd : ∀ R : V, DP fun c : Fin 3 → V => (∀ i, i ∈ c 0 → app (c 2) (succ i) ∈ app (c 2) ∅) ∧
       opair (rst (c 1) (c 0)) (lam (c 0) fun i => app (c 2) (succ i)) ∈ R := fun R => by prove_def
-  have key : ∀ s t, t ∈ FinSeq γ → (opair s t ∈ treeSc R l ↔ opair s t ∈ treeSc R' γ) := fun s t ht => by
+  have key : ∀ s t, t ∈ FinSeq γ → (opair s t ∈ treeSc R l ↔ opair s t ∈ treeSc R' γ) :=
+    fun s t ht => by
     rw [treeSc, treeSc, opair_mem_iniTree (hd R), opair_mem_iniTree (hd R')]
     refine and_congr (and_congr_right fun _ => and_congr_left fun _ =>
       iff_of_true (FinSeq_mono hγ _ ht) ht) (forall₂_congr fun k hk => and_congr_right fun _ => ?_)
@@ -281,7 +298,8 @@ theorem isFunc_cns {i b : V} (hi : i ∈ l) (hb : IsFunc b omega l) : IsFunc (cn
     · rw [app_cns_succ i b hj]; exact hb.app_mem hj
 
 /-- The branches of an amalgamation. -/
-theorem isBranch_amalg_iff (hF : DT fun c : Fin 1 → V => F (c 0)) {b : V} (hx : IsFunc x omega omega) :
+theorem isBranch_amalg_iff (hF : DT fun c : Fin 1 → V => F (c 0)) {b : V}
+    (hx : IsFunc x omega omega) :
     IsBranch (amalg l F) l x b ↔ IsFunc b omega l ∧
       ∀ k, k ∈ (omega : V) → opair (rst x k) (lam k fun i => app b (succ i)) ∈ F (app b ∅) := by
   rw [amalg, isBranch_iniTree_iff (dp_amalg hF) hx]
@@ -290,15 +308,18 @@ theorem isBranch_amalg_iff (hF : DT fun c : Fin 1 → V => F (c 0)) {b : V} (hx 
   have h2 : (lam k fun i => app (rst b (succ k)) (succ i)) = lam k fun i => app b (succ i) :=
     (isFn_lam _).ext (isFn_lam _) fun i hi => by
       rw [app_lam hi, app_lam hi, hb.app_rst h1 (((isOrd_of_mem_omega (succ_mem_omega
-        (mem_omega_subset hk i hi))).mem_succ_iff (isOrd_of_mem_omega hk)).2 (succ_subset_of_mem hk hi))]
+        (mem_omega_subset hk i hi))).mem_succ_iff (isOrd_of_mem_omega hk)).2
+          (succ_subset_of_mem hk hi))]
   rw [rst_rst fun z hz => mem_succ.2 (.inl hz), h2, hb.app_rst h1 (empty_mem_succ hk)]
 
-theorem rst_eq_lam {b k : V} (hb : IsFunc b omega l) (hk : k ∈ (omega : V)) : rst b k = lam k (app b) :=
+theorem rst_eq_lam {b k : V} (hb : IsFunc b omega l) (hk : k ∈ (omega : V)) :
+    rst b k = lam k (app b) :=
   (hb.rst (mem_omega_subset hk)).isFn.ext (isFn_lam _) fun i hi => by
     rw [hb.app_rst (mem_omega_subset hk) hi, app_lam hi]
 
 /-- A branch of the member `F(i)` of the family gives a branch of the amalgamation. -/
-theorem _root_.SetModel.IsBranch.cns (hF : DT fun c : Fin 1 → V => F (c 0)) {i b : V} (hx : IsFunc x omega omega)
+theorem _root_.SetModel.IsBranch.cns (hF : DT fun c : Fin 1 → V => F (c 0)) {i b : V}
+    (hx : IsFunc x omega omega)
     (hi : i ∈ l) (hb : IsBranch (F i) l x b) : IsBranch (amalg l F) l x (cns i b) := by
   refine (isBranch_amalg_iff hF hx).2 ⟨isFunc_cns hi hb.1, fun k hk => ?_⟩
   rw [app_cns_empty, show (lam k fun j => app (SetModel.cns i b) (succ j)) = rst b k from ?_]
@@ -315,7 +336,8 @@ theorem _root_.SetModel.IsBranch.of_amalg (hF : DT fun c : Fin 1 → V => F (c 0
   have h3 : IsFunc (lam omega fun i => app b (succ i)) omega l :=
     (isFn_lam _).isFunc fun k hk => by rw [app_lam hk]; exact h1.app_mem (succ_mem_omega hk)
   refine ⟨h1.app_mem empty_mem_omega, h3, fun k hk => ?_⟩
-  rw [rst_eq_lam h3 hk, show lam k (app (lam omega fun i => app b (succ i))) = lam k fun i => app b (succ i) from
+  rw [rst_eq_lam h3 hk, show lam k (app (lam omega fun i => app b (succ i))) = lam k fun i =>
+    app b (succ i) from
     (isFn_lam _).ext (isFn_lam _) fun j hj => by
       rw [app_lam hj, app_lam hj, app_lam (mem_omega_subset hk j hj)] ]
   exact h2 k hk
@@ -341,12 +363,15 @@ variable {n : ℕ} {f g h : ∀ A : ZModel.{u}, (Fin n → A) → A}
 theorem _root_.SetModel.S1T.amalg {F : ∀ A : ZModel.{u}, (Fin n → A) → A → A} (hf : S1T f)
     (hF : S1T fun A (c : Fin (n + 1) → A) => F A (Fin.init c) (c (Fin.last n))) :
     S1T fun A c => amalg (f A c) (F A c) := by
-  refine .iniTree (C := fun A c k s t => opair (rst s k) (lam k fun i => app t (succ i)) ∈ F A c (app t ∅)) hf ?_
-  have h1 : S1T fun A (c : Fin (n + 3) → A) => F A (Fin.init (Fin.init (Fin.init c))) (app (c (Fin.last _)) ∅) :=
+  refine .iniTree (C := fun A c k s t => opair (rst s k) (lam k fun i => app t (succ i)) ∈ F A c
+    (app t ∅)) hf ?_
+  have h1 : S1T fun A (c : Fin (n + 3) → A) => F A (Fin.init (Fin.init (Fin.init c)))
+    (app (c (Fin.last _)) ∅) :=
     hF.closed₁ (fun i => i.castSucc.castSucc.castSucc) (.app (.var _) .empty)
   prove_s1
 
-theorem _root_.SetModel.S1T.treeSc (hf : S1T f) (hg : S1T g) : S1T fun A c => treeSc (f A c) (g A c) := by
+theorem _root_.SetModel.S1T.treeSc (hf : S1T f) (hg : S1T g) : S1T fun A c =>
+    treeSc (f A c) (g A c) := by
   refine .iniTree (C := fun A c k s t => (∀ i, i ∈ k → app t (succ i) ∈ app t ∅) ∧
     opair (rst s k) (lam k fun i => app t (succ i)) ∈ f A c) hg ?_
   have h1 := hf.comp_init.comp_init.comp_init
@@ -365,7 +390,8 @@ variable {V : Type u} [L.Structure V] [IsZF V] {T l m u v x y b : V}
 def LexLt (u v : V) : Prop := ∃ k, k ∈ dom u ∧ rst u k = rst v k ∧ app u k ∈ app v k
 
 /-- The part of the tree `T` on `ω × l` with the sequences that are compatible with `v`. -/
-noncomputable def cmpT (T l v : V) : V := sep T fun z => ∀ s, s ∈ FinSeq (omega : V) → ∀ t, t ∈ FinSeq l →
+noncomputable def cmpT (T l v : V) : V := sep T fun z => ∀ s, s ∈ FinSeq (omega : V) →
+    ∀ t, t ∈ FinSeq l →
   z = opair s t → ∀ i, i ∈ dom t → i ∈ dom v → app t i = app v i
 
 theorem isTreeOn_cmpT (hT : IsTreeOn T l) : IsTreeOn (cmpT T l v) l := by
@@ -387,7 +413,8 @@ theorem isBranch_cmpT_iff (hx : IsFunc x omega omega) (hv : v ∈ FinSeq l) :
   obtain ⟨hd, hvf⟩ := mem_FinSeq_dom hv
   constructor
   · intro h
-    refine ⟨⟨h.1, fun n hn => ((mem_sep).1 (h.2 n hn)).1⟩, (h.1.rst (mem_omega_subset hd)).ext hvf fun i hi => ?_⟩
+    refine ⟨⟨h.1, fun n hn => ((mem_sep).1 (h.2 n hn)).1⟩, (h.1.rst (mem_omega_subset hd)).ext hvf
+      fun i hi => ?_⟩
     have h1 := h.1.rst (mem_omega_subset hd)
     exact ((mem_sep).1 (h.2 _ hd)).2 _ (mem_FinSeq.2 ⟨_, hd, hx.rst (mem_omega_subset hd)⟩) _
       (mem_FinSeq.2 ⟨_, hd, h1⟩) rfl i (h1.dom_eq.symm ▸ hi) hi
@@ -399,10 +426,13 @@ theorem isBranch_cmpT_iff (hx : IsFunc x omega omega) (hv : v ∈ FinSeq l) :
     rw [h.1.app_rst h2 hi, ← h1, h.1.app_rst (mem_omega_subset hd) hiv]
 
 /-- The rank of a sequence in the lexicographic order. -/
-theorem wrk_mem_iff_lexLt (hl : IsOrd l) (hm : m ∈ (omega : V)) (hu : IsFunc u m l) (hv : IsFunc v m l) :
-    app (wrk (kbR (memR l) l) (funcs m l)) u ∈ app (wrk (kbR (memR l) l) (funcs m l)) v ↔ LexLt u v := by
+theorem wrk_mem_iff_lexLt (hl : IsOrd l) (hm : m ∈ (omega : V)) (hu : IsFunc u m l)
+    (hv : IsFunc v m l) :
+    app (wrk (kbR (memR l) l) (funcs m l)) u ∈ app (wrk (kbR (memR l) l) (funcs m l)) v ↔
+      LexLt u v := by
   rw [(isWellOn_kbR_funcs hl hm).wrk_mem_iff (mem_funcs.2 hu) (mem_funcs.2 hv), opair_mem_kbR,
-    and_iff_right (mem_FinSeq.2 ⟨m, hm, hu⟩), and_iff_right (mem_FinSeq.2 ⟨m, hm, hv⟩), KBLt, LexLt, hu.dom_eq,
+    and_iff_right (mem_FinSeq.2 ⟨m, hm, hu⟩), and_iff_right (mem_FinSeq.2 ⟨m, hm, hv⟩), KBLt,
+      LexLt, hu.dom_eq,
     hv.dom_eq]
   refine exists_congr fun k => and_congr_right fun hk => and_congr_right fun _ => ?_
   rw [or_iff_right fun h : k = m => mem_irrefl m (h ▸ hk), and_iff_right hk, opair_mem_memR,
@@ -411,11 +441,13 @@ theorem wrk_mem_iff_lexLt (hl : IsOrd l) (hm : m ∈ (omega : V)) (hu : IsFunc u
 /-- `x` is in the projection of `T`, and `y` is not or the first `m` elements of the leftmost branch
 over `x` are at most those of the leftmost branch over `y`, in terms of the projections of parts of
 `T`. -/
-def CmpLe (T l m x y : V) : Prop := InProj T l x ∧ ∀ v, v ∈ FinSeq l → dom v = m → InProj (cmpT T l v) l y →
+def CmpLe (T l m x y : V) : Prop := InProj T l x ∧ ∀ v, v ∈ FinSeq l → dom v = m →
+    InProj (cmpT T l v) l y →
   ∃ u, u ∈ FinSeq l ∧ dom u = m ∧ ¬ LexLt v u ∧ InProj (cmpT T l u) l x
 
 /-- The strict form of `CmpLe`. -/
-def CmpLt (T l m x y : V) : Prop := InProj T l x ∧ ∀ v, v ∈ FinSeq l → dom v = m → InProj (cmpT T l v) l y →
+def CmpLt (T l m x y : V) : Prop := InProj T l x ∧ ∀ v, v ∈ FinSeq l → dom v = m →
+    InProj (cmpT T l v) l y →
   ∃ u, u ∈ FinSeq l ∧ dom u = m ∧ LexLt u v ∧ InProj (cmpT T l u) l x
 
 theorem inProj_cmpT_iff (hl : IsOrd l) (hT : IsTreeOn T l) (hv : v ∈ FinSeq l) :
@@ -424,7 +456,8 @@ theorem inProj_cmpT_iff (hl : IsOrd l) (hT : IsTreeOn T l) (hv : v ∈ FinSeq l)
   exact and_congr_right fun hx => exists_congr fun b => isBranch_cmpT_iff hx hv
 
 /-- The first elements of the leftmost branch are the least in the lexicographic order. -/
-theorem lmb_not_lexLt (hl : IsOrd l) (hm : m ∈ (omega : V)) (hx : x ∈ proj T l) (hb : IsBranch T l x b) :
+theorem lmb_not_lexLt (hl : IsOrd l) (hm : m ∈ (omega : V)) (hx : x ∈ proj T l)
+    (hb : IsBranch T l x b) :
     ¬ LexLt (rst b m) (rst (lmb T l x) m) := by
   rintro ⟨k, hk, h1, h2⟩
   have hL := isLeftmost_lmb hl hx
@@ -447,7 +480,8 @@ theorem lmb_through (hx : x ∈ proj T l) : rst (lmb T l x) (succ m) ∈ FinSeq 
   have hL := isLeftmost_lmb hl hx
   have h2 := hL.1.1.rst (mem_omega_subset h1)
   have h3 := mem_FinSeq.2 ⟨_, h1, h2⟩
-  exact ⟨h3, h2.dom_eq, (inProj_cmpT_iff hl hT h3).2 ⟨(mem_proj.1 hx).1, _, hL.1, by rw [h2.dom_eq]⟩⟩
+  exact ⟨h3, h2.dom_eq, (inProj_cmpT_iff hl hT h3).2 ⟨(mem_proj.1 hx).1, _, hL.1, by
+    rw [h2.dom_eq]⟩⟩
 
 /-- The value of the norm is the least rank of a sequence through which there is a branch. -/
 theorem tsc_subset_wrk (hu : u ∈ FinSeq l) (hud : dom u = succ m) (h : InProj (cmpT T l u) l x) :
@@ -458,7 +492,8 @@ theorem tsc_subset_wrk (hu : u ∈ FinSeq l) (hud : dom u = succ m) (h : InProj 
   rw [hud] at h7
   have h8 := (isLeftmost_lmb hl hx').1.1.rst (mem_omega_subset h1)
   have h10 : IsFunc u (succ m) l := h7 ▸ hb.1.rst (mem_omega_subset h1)
-  have hO := fun {w} (hw : IsFunc w (succ m) l) => (isWellOn_kbR_funcs hl h1).isOrd_wrk (mem_funcs.2 hw)
+  have hO := fun {w} (hw : IsFunc w (succ m) l) => (isWellOn_kbR_funcs hl h1).isOrd_wrk
+    (mem_funcs.2 hw)
   refine ⟨hx', ?_⟩
   rw [app_tsc hm hx', ← (hO h10).not_mem_iff (hO h8), wrk_mem_iff_lexLt hl h1 h10 h8, ← h7]
   exact lmb_not_lexLt hl h1 hx' hb
@@ -468,8 +503,10 @@ tree. -/
 theorem cmpLe_iff : CmpLe T l (succ m) x y ↔ x ∈ proj T l ∧ (y ∉ proj T l ∨
     app (app (tsc T l) m) x ⊆ app (app (tsc T l) m) y) := by
   have h1 := succ_mem_omega hm
-  have hf : ∀ {w}, w ∈ FinSeq l → dom w = succ m → IsFunc w (succ m) l := fun hw h => h ▸ (mem_FinSeq_dom hw).2
-  have hO := fun {w} (hw : IsFunc w (succ m) l) => (isWellOn_kbR_funcs hl h1).isOrd_wrk (mem_funcs.2 hw)
+  have hf : ∀ {w}, w ∈ FinSeq l → dom w = succ m → IsFunc w (succ m) l :=
+    fun hw h => h ▸ (mem_FinSeq_dom hw).2
+  have hO := fun {w} (hw : IsFunc w (succ m) l) => (isWellOn_kbR_funcs hl h1).isOrd_wrk
+    (mem_funcs.2 hw)
   rw [CmpLe, InProj, and_iff_right hl, and_iff_right hT]
   refine and_congr_right fun hx => ?_
   constructor
@@ -485,7 +522,8 @@ theorem cmpLe_iff : CmpLe T l (succ m) x y ↔ x ∈ proj T l ∧ (y ∉ proj T 
     obtain ⟨hy, h3⟩ := tsc_subset_wrk hl hT hm hv hvd h2
     obtain ⟨h4, h5, h6⟩ := lmb_through hl hT hm hx
     refine ⟨_, h4, h5, ?_, h6⟩
-    rw [← wrk_mem_iff_lexLt hl h1 (hf hv hvd) (hf h4 h5), (hO (hf hv hvd)).not_mem_iff (hO (hf h4 h5)),
+    rw [← wrk_mem_iff_lexLt hl h1 (hf hv hvd) (hf h4 h5), (hO (hf hv hvd)).not_mem_iff
+      (hO (hf h4 h5)),
       ← app_tsc hm hx]
     exact Subset.trans (h.resolve_left fun h => h hy) h3
 
@@ -494,8 +532,10 @@ tree. -/
 theorem cmpLt_iff : CmpLt T l (succ m) x y ↔ x ∈ proj T l ∧ (y ∉ proj T l ∨
     app (app (tsc T l) m) x ∈ app (app (tsc T l) m) y) := by
   have h1 := succ_mem_omega hm
-  have hf : ∀ {w}, w ∈ FinSeq l → dom w = succ m → IsFunc w (succ m) l := fun hw h => h ▸ (mem_FinSeq_dom hw).2
-  have hO := fun {w} (hw : IsFunc w (succ m) l) => (isWellOn_kbR_funcs hl h1).isOrd_wrk (mem_funcs.2 hw)
+  have hf : ∀ {w}, w ∈ FinSeq l → dom w = succ m → IsFunc w (succ m) l :=
+    fun hw h => h ▸ (mem_FinSeq_dom hw).2
+  have hO := fun {w} (hw : IsFunc w (succ m) l) => (isWellOn_kbR_funcs hl h1).isOrd_wrk
+    (mem_funcs.2 hw)
   rw [CmpLt, InProj, and_iff_right hl, and_iff_right hT]
   refine and_congr_right fun hx => ?_
   constructor
@@ -529,7 +569,8 @@ theorem _root_.SetModel.S1T.comp {m : ℕ} {F : ∀ A : ZModel.{u}, (Fin m → A
     {θ : Fin m → ∀ A : ZModel.{u}, (Fin n → A) → A} (hθ : ∀ i, S1T (θ i)) :
     S1T fun A c => F A fun i => θ i A c :=
   (S1.comp hF (θ := Fin.snoc (α := fun _ => ∀ A : ZModel.{u}, (Fin (n + 1) → A) → A)
-    (fun i A c => θ i A (Fin.init c)) fun _ c => c (Fin.last n)) (Fin.lastCases (by simpa using S1T.var _)
+    (fun i A c => θ i A (Fin.init c)) fun _ c => c (Fin.last n))
+      (Fin.lastCases (by simpa using S1T.var _)
       fun i => by simpa using (hθ i).comp_init)).congr fun A c => by simp [Fin.init_def]
 
 theorem _root_.SetModel.S1T.cmpT (hf : S1T f) (hg : S1T g) (hh : S1T h) :
@@ -538,8 +579,10 @@ theorem _root_.SetModel.S1T.cmpT (hf : S1T f) (hg : S1T g) (hh : S1T h) :
     unfold DerivedModel.cmpT; prove_s1
   exact h'.comp (θ := ![f, g, h]) fun i => by fin_cases i <;> assumption
 
-theorem _root_.SetModel.D1.lexLt (hf : S1T f) (hg : S1T g) : D1 fun A c => LexLt (f A c) (g A c) := by
-  have h' : D1 fun (A : ZModel.{u}) (c : Fin 2 → A) => LexLt (c 0) (c 1) := by unfold LexLt; prove_s1
+theorem _root_.SetModel.D1.lexLt (hf : S1T f) (hg : S1T g) : D1 fun A c =>
+    LexLt (f A c) (g A c) := by
+  have h' : D1 fun (A : ZModel.{u}) (c : Fin 2 → A) => LexLt (c 0) (c 1) := by
+    unfold LexLt; prove_s1
   exact h'.comp (θ := ![f, g]) fun i => by fin_cases i <;> assumption
 
 local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.cmpT ?_ ?_ ?_)

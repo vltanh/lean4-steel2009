@@ -5,19 +5,19 @@ public import DerivedModel.Section8.Lemma8_8Defs
 /-!
 # Local operators on homogeneity systems and good functions
 
-This file supports Lemma 8.8 of J. R. Steel, *The derived model theorem*. The function `π*` of a good
-function `π` is continuous: each value of `π*(μ)` is a value of some `π(h)` for a finite `h ⊆ μ`. The
-converse is the way in which the good functions of Lemma 8.8 are given here.
+This file supports Lemma 8.8 of J. R. Steel, *The derived model theorem*. The function `π*` of a
+good function `π` is continuous: each value of `π*(μ)` is a value of some `π(h)` for a finite
+`h ⊆ μ`. The converse is the way in which the good functions of Lemma 8.8 are given here.
 
-* `IsLocal HS N M E`: the function `E` on the set `HS` of functions on `N` is local: for each `s ∈ M` the value
-  of `E(μ)` at `s` depends only on the values of `μ` at finitely many elements of `N`. `IsLocal.fin`: the same
-  holds for finitely many `s`. `IsLocal.comp`: compositions.
-* `valsE HS M E`: the set of the values of the functions `E(μ)` on `M`. `IsLocal.sizeLt_vals`: if the functions in
-  `HS` have values in a set of size less than `Θ` and `E` is local, then `valsE HS M E` has size less than
-  `Θ`.
-* `piF k κ Y n Z E`: the function `h ↦ {(s, U) : E(μ)_s = U for all systems μ ⊇ h}` on finite partial systems,
-  with a bound on `s` that is given by `h`. `isGoodF_piF`, `starF_piF`: if `E` is a local function from `H^k_Y`
-  to `H^n_Z`, then `piF` is good, and `π*` is `E`.
+* `IsLocal HS N M E`: the function `E` on the set `HS` of functions on `N` is local: for each
+  `s ∈ M` the value of `E(μ)` at `s` depends only on the values of `μ` at finitely many elements of
+  `N`. `IsLocal.fin`: the same holds for finitely many `s`. `IsLocal.comp`: compositions.
+* `valsE HS M E`: the set of the values of the functions `E(μ)` on `M`. `IsLocal.sizeLt_vals`: if
+  the functions in `HS` have values in a set of size less than `Θ` and `E` is local, then
+  `valsE HS M E` has size less than `Θ`.
+* `piF k κ Y n Z E`: the function `h ↦ {(s, U) : E(μ)_s = U for all systems μ ⊇ h}` on finite
+  partial systems, with a bound on `s` that is given by `h`. `isGoodF_piF`, `starF_piF`: if `E` is a
+  local function from `H^k_Y` to `H^n_Z`, then `piF` is good, and `π*` is `E`.
 -/
 
 @[expose] public section
@@ -34,17 +34,19 @@ section Defs
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- The function `E` on the set `HS` of functions on `N` is local: for each `s ∈ M` there is a finite subset
-`d` of `N` such that the value of `E(μ)` at `s` depends only on the values of `μ` at the elements of `d`. -/
+/-- The function `E` on the set `HS` of functions on `N` is local: for each `s ∈ M` there is a
+finite subset `d` of `N` such that the value of `E(μ)` at `s` depends only on the values of `μ` at
+the elements of `d`. -/
 def IsLocal (HS N M E : V) : Prop := ∀ s, s ∈ M → ∃ d, d ∈ fins N ∧ ∀ μ μ', μ ∈ HS → μ' ∈ HS →
   (∀ u, u ∈ d → app μ u = app μ' u) → app (app E μ) s = app (app E μ') s
 
 /-- The set of the values of the functions `E(μ)`, `μ ∈ HS`, at the elements of `M`. -/
 noncomputable def valsE (HS M E : V) : V := bigU HS fun μ => repl M (app (app E μ))
 
-/-- The function on the finite partial systems over `ω^k` that a local function `E` from `H^k_Y` to `H^n_Z`
-gives: `(s, U)` is in the value at `h` if `h` is contained in a system, `E(μ)_s = U` for all systems `μ ⊇ h`,
-and `s` is in `V_m`, where `m` is the largest length of an element of the domain of `h`. -/
+/-- The function on the finite partial systems over `ω^k` that a local function `E` from `H^k_Y` to
+`H^n_Z` gives: `(s, U)` is in the value at `h` if `h` is contained in a system, `E(μ)_s = U` for all
+systems `μ ⊇ h`, and `s` is in `V_m`, where `m` is the largest length of an element of the domain of
+`h`. -/
 noncomputable def piF (k κ Y n Z E : V) : V := lam (hSys k κ Y) fun h =>
   sep (prod (FinSeq (funcs n omega)) Z) fun p => pfst p ∈ Vs (bigU (dom h) dom) ∧
     (∃ μ, μ ∈ HSys k κ Y ∧ h ⊆ μ) ∧
@@ -136,7 +138,8 @@ theorem IsLocal.fin (h : IsLocal HS N M E) (hd : d ∈ fins M) : ∃ d', d' ∈ 
 /-- The composition of a local function and an operation `G` that is local on its values. -/
 theorem IsLocal.comp (h : IsLocal HS N M E) {G : V → V} (hG : DT fun c : Fin 1 → V => G (c 0))
     (h1 : ∀ s, s ∈ K → ∃ d, d ∈ fins M ∧ ∀ μ μ', μ ∈ HS → μ' ∈ HS →
-      (∀ u, u ∈ d → app (app E μ) u = app (app E μ') u) → app (G (app E μ)) s = app (G (app E μ')) s) :
+      (∀ u, u ∈ d → app (app E μ) u = app (app E μ') u) → app (G (app E μ)) s = app
+        (G (app E μ')) s) :
     IsLocal HS N K (lam HS fun μ => G (app E μ)) := fun s hs => by
   have hG' : DT fun c : Fin 1 → V => G (app E (c 0)) := hG.subst (t := fun _ c => app E (c 0))
     fun _ => by prove_def
@@ -146,7 +149,8 @@ theorem IsLocal.comp (h : IsLocal HS N M E) {G : V → V} (hG : DT fun c : Fin 1
   rw [app_lam hμ hG', app_lam hμ' hG']
   exact h2 μ μ' hμ hμ' (h3 μ μ' hμ hμ' h4)
 
-/-- A set that injects into an ordinal and is empty or an image of the reals has size less than `Θ`. -/
+/-- A set that injects into an ordinal and is empty or an image of the reals has size less than
+`Θ`. -/
 theorem sizeLt_theta (hθ : IsTheta θ) (hX : WellOrderable X) (hI : (∃ x, x ∈ X) → IsImR X) :
     SizeLt X θ := by
   by_cases h0 : ∃ x, x ∈ X
@@ -168,7 +172,8 @@ theorem sizeLt_theta (hθ : IsTheta θ) (hX : WellOrderable X) (hI : (∃ x, x �
 theorem _root_.SetModel.SizeLt.wellOrderable (h : SizeLt X θ) (hθ : IsOrd θ) : WellOrderable X :=
   let ⟨α, hα, h⟩ := h; ⟨α, hθ.mem hα, h⟩
 
-theorem _root_.SetModel.SizeLt.isImR (h : SizeLt X θ) (hθ : IsTheta θ) (h0 : ∃ x, x ∈ X) : IsImR X := by
+theorem _root_.SetModel.SizeLt.isImR (h : SizeLt X θ) (hθ : IsTheta θ) (h0 : ∃ x, x ∈ X) :
+    IsImR X := by
   obtain ⟨α, hα, f, hf, hinj⟩ := h
   have h1 : IsImR α := (((hθ.2 α).1 hα).2).resolve_left fun h => by
     obtain ⟨x, hx⟩ := h0; exact notMem_empty _ (h ▸ hf.app_mem hx)
@@ -194,16 +199,19 @@ theorem _root_.SetModel.SizeLt.of_cover (hX : SizeLt X θ) (hθ : IsOrd θ) {T :
 theorem _root_.SetModel.SizeLt.subset' {T : V} (hX : SizeLt X θ) (h : T ⊆ X) : SizeLt T θ :=
   let ⟨α, hα, h1⟩ := hX; ⟨α, hα, (leC_of_subset h).trans h1⟩
 
-theorem _root_.SetModel.SizeLt.prod_theta {T : V} (hX : SizeLt X θ) (hT : SizeLt T θ) (hθ : IsTheta θ) :
+theorem _root_.SetModel.SizeLt.prod_theta {T : V} (hX : SizeLt X θ) (hT : SizeLt T θ)
+    (hθ : IsTheta θ) :
     SizeLt (prod X T) θ :=
   sizeLt_theta hθ ((hX.wellOrderable hθ.1).prod (hT.wellOrderable hθ.1)) fun ⟨p, hp⟩ => by
     obtain ⟨a, b, ha, hb, -⟩ := mem_prod.1 hp
     exact (hX.isImR hθ ⟨a, ha⟩).prod (hT.isImR hθ ⟨b, hb⟩)
 
-theorem _root_.SetModel.SizeLt.finSeq_theta (hX : SizeLt X θ) (hθ : IsTheta θ) : SizeLt (FinSeq X) θ := by
+theorem _root_.SetModel.SizeLt.finSeq_theta (hX : SizeLt X θ) (hθ : IsTheta θ) :
+    SizeLt (FinSeq X) θ := by
   by_cases h0 : ∃ x, x ∈ X
   · exact sizeLt_theta hθ (hX.wellOrderable hθ.1).finSeq fun _ => (hX.isImR hθ h0).FinSeq
-  · refine ⟨omega, hθ.omega_mem, LeC.trans (leC_of_subset (FinSeq_mono fun x hx => (h0 ⟨x, hx⟩).elim))
+  · refine ⟨omega, hθ.omega_mem, LeC.trans (leC_of_subset (FinSeq_mono fun x hx =>
+      (h0 ⟨x, hx⟩).elim))
       (leC_of_surj_ord isOrd_omega (F := hfe) fun b hb => exists_hfe (FinSeq_subset_Vs_omega hb))⟩
 
 theorem _root_.SetModel.SizeLt.fins_theta (hX : SizeLt X θ) (hθ : IsTheta θ) : SizeLt (fins X) θ :=
@@ -213,7 +221,8 @@ theorem _root_.SetModel.SizeLt.fins_theta (hX : SizeLt X θ) (hθ : IsTheta θ) 
     rw [← h1]; exact mem_ran.2 ⟨i, (hf.opair_mem_iff hi).2 rfl⟩
 
 /-- **The values of a local function on systems with values in a small set form a small set.** -/
-theorem IsLocal.sizeLt_vals (h : IsLocal HS N M E) (hθ : IsTheta θ) (hN : SizeLt N θ) (hM : SizeLt M θ)
+theorem IsLocal.sizeLt_vals (h : IsLocal HS N M E) (hθ : IsTheta θ) (hN : SizeLt N θ)
+    (hM : SizeLt M θ)
     (hY : SizeLt Y θ) (hHS : ∀ μ, μ ∈ HS → IsFunc μ N Y) : SizeLt (valsE HS M E) θ := by
   refine (hM.prod_theta ((hN.prod_theta hY hθ).fins_theta hθ) hθ).of_cover hθ.1
     (F := fun p => sUnion (sep (valsE HS M E) fun U => ∃ μ, μ ∈ HS ∧ psnd p ⊆ μ ∧
@@ -221,8 +230,10 @@ theorem IsLocal.sizeLt_vals (h : IsLocal HS N M E) (hθ : IsTheta θ) (hN : Size
   obtain ⟨μ, hμ, s, hs, rfl⟩ := mem_valsE.1 hU
   obtain ⟨d, hd, h1⟩ := h s hs
   have hμf := hHS μ hμ
-  refine ⟨opair s (repl d fun u => opair u (app μ u)), opair_mem_prod.2 ⟨hs, repl_mem_fins hd fun u hu =>
-    opair_mem_prod.2 ⟨fins_subset hd u hu, hμf.app_mem (fins_subset hd u hu)⟩⟩, SetModel.ext fun z => ?_⟩
+  refine ⟨opair s (repl d fun u => opair u (app μ u)), opair_mem_prod.2
+    ⟨hs, repl_mem_fins hd fun u hu =>
+    opair_mem_prod.2 ⟨fins_subset hd u hu, hμf.app_mem (fins_subset hd u hu)⟩⟩,
+      SetModel.ext fun z => ?_⟩
   rw [mem_sUnion]
   simp only [pfst_opair, psnd_opair]
   constructor
@@ -319,10 +330,12 @@ theorem rst_mem_hSys (hμ : μ ∈ HSys k κ Y) (hN : N ∈ (omega : V)) :
     rst μ (FinSeq (funcs k omega) ∩ Vs N) ∈ hSys k κ Y ∧
       dom (rst μ (FinSeq (funcs k omega) ∩ Vs N)) = FinSeq (funcs k omega) ∩ Vs N := by
   obtain ⟨hf, hH⟩ := mem_HSys.1 hμ
-  have hs : FinSeq (funcs k omega) ∩ Vs N ⊆ FinSeq (funcs k (omega : V)) := fun x hx => (mem_inter.1 hx).1
+  have hs : FinSeq (funcs k omega) ∩ Vs N ⊆ FinSeq (funcs k (omega : V)) :=
+    fun x hx => (mem_inter.1 hx).1
   have h1 := hf.rst hs
   have h2 := h1.dom_eq
-  have h3 : ∀ s, s ∈ FinSeq (funcs k omega) ∩ Vs N → app (rst μ (FinSeq (funcs k omega) ∩ Vs N)) s = app μ s :=
+  have h3 : ∀ s, s ∈ FinSeq (funcs k omega) ∩ Vs N → app (rst μ (FinSeq (funcs k omega) ∩ Vs N))
+    s = app μ s :=
     fun s hs' => hf.app_rst hs hs'
   have h4 : ∀ s i, s ∈ FinSeq (funcs k omega) ∩ Vs N → i ∈ (omega : V) →
       rst s i ∈ FinSeq (funcs k omega) ∩ Vs N := fun s i hs' hi =>
@@ -403,10 +416,12 @@ theorem app_piF_mem (hh : h ∈ hSys k κ Y) : app (piF k κ Y n Z E) h ∈ hSys
       have hH' := (mem_HSys.1 (hE μ' hμ')).2
       have h7 := hH'.proj_rst h2 hi
       rw [h4 μ' hμ' h6] at h7
-      exact h7.unique (hH.app_mem h2).ult (hH'.app_mem h5).ult (hH.app_mem h5).ult (hH.proj_rst h2 hi)
+      exact h7.unique (hH.app_mem h2).ult (hH'.app_mem h5).ult (hH.app_mem h5).ult
+        (hH.proj_rst h2 hi)
         (hH'.dim _ h5) (hH.dim _ h5)
     refine mem_hSys.2 ⟨?_, hF, hr, fun s hs' => ?_, fun s i hs' hi => ?_⟩
-    · have hfin : FinSeq (funcs n omega) ∩ Vs (bigU (dom h) dom) ∈ fins (FinSeq (funcs n (omega : V))) :=
+    · have hfin : FinSeq (funcs n omega) ∩ Vs (bigU (dom h) dom) ∈ fins
+        (FinSeq (funcs n (omega : V))) :=
         fin_nodes hm
       refine fins_of_subset (repl_mem_fins (Y := prod (FinSeq (funcs n omega)) Z) hfin
         (F := fun s => opair s (app (app E μ) s)) fun s hs' => ?_) fun p hp => ?_
@@ -456,10 +471,12 @@ theorem starF_piF (hμ : μ ∈ HSys k κ Y) : starF k κ Y (piF k κ Y n Z E) �
     obtain ⟨h7, h8⟩ := rst_mem_hSys hμ hL
     have hsub : ∀ {A}, A ⊆ L → A ∈ (omega : V) → Vs A ⊆ Vs L := fun hA hA' =>
       Vs_mono (isOrd_of_mem_omega hA') hLo hA
-    refine ⟨_, (mem_sep).2 ⟨h7, rst_subset⟩, (mem_app_piF h7).2 ⟨opair_mem_prod.2 ⟨hs, hf.app_mem hs⟩,
+    refine ⟨_, (mem_sep).2 ⟨h7, rst_subset⟩, (mem_app_piF h7).2
+      ⟨opair_mem_prod.2 ⟨hs, hf.app_mem hs⟩,
       ?_, ⟨μ, hμ, rst_subset⟩, fun μ' hμ' h9 => ?_⟩⟩
     · rw [pfst_opair, h8]
-      refine mem_Vs'.2 ⟨K, (mem_bigU).2 ⟨_, mem_inter.2 ⟨hz, hsub h6 hM _ (h4 _ (by simp))⟩, ?_⟩, h3⟩
+      refine mem_Vs'.2 ⟨K, (mem_bigU).2 ⟨_, mem_inter.2 ⟨hz, hsub h6 hM _ (h4 _ (by simp))⟩, ?_⟩,
+        h3⟩
       rw [(isFn_lam _).dom_eq]; exact mem_succ.2 (.inr rfl)
     · rw [pfst_opair, psnd_opair]
       refine h1 μ' μ hμ' hμ fun u hu => ?_

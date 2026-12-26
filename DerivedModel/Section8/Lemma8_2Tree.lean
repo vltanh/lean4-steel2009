@@ -5,17 +5,20 @@ public import DerivedModel.Section8.Lemma8_8
 /-!
 # The tree of systems for Lemma 8.2
 
-This file supports Lemma 8.2 of J. R. Steel, *The derived model theorem*. Let `Y` be a set of measures on `κ^{<ω}` of
-size less than `Θ`, and suppose that a local function `E` gives, for each system `μ ∈ H^1_Y`, a system for the
-complement of a set `P_μ` of reals (`StgF`). The paper searches for a real `x`, a system `μ` and a sequence of ordinals
-that descends in the ultrapowers by the measures `E(μ)_{x ↾ m}`. Such a sequence exists if and only if `x ∈ P_μ`.
+This file supports Lemma 8.2 of J. R. Steel, *The derived model theorem*. Let `Y` be a set of
+measures on `κ^{<ω}` of size less than `Θ`, and suppose that a local function `E` gives, for each
+system `μ ∈ H^1_Y`, a system for the complement of a set `P_μ` of reals (`StgF`). The paper searches
+for a real `x`, a system `μ` and a sequence of ordinals that descends in the ultrapowers by the
+measures `E(μ)_{x ↾ m}`. Such a sequence exists if and only if `x ∈ P_μ`.
 
-* `exists_tree_of_closed`: a closed relation between the reals and the sequences of elements of a set `Z`, with an
-  injection of `Z` into the ordinals, is the set of the branches of a tree on the ordinals.
+* `exists_tree_of_closed`: a closed relation between the reals and the sequences of elements of a
+  set `Z`, with an injection of `Z` into the ordinals, is the set of the branches of a tree on the
+  ordinals.
 * `witM κ Y β E l x`: the sequences that code a system `μ` and a descending sequence along `x`.
   `closed_witM`: they form a closed set, jointly with `x`.
-* `StgF.exists_tree`: the tree `T`. It is ordinal definable if `Y` is, and `p[T] = {x : ∃ μ ∈ H^1_Y, x ∈ P_μ}`. If `x` is
-  ordinal definable and `x ∈ p[T]`, then the leftmost branch over `x` gives an ordinal definable system `μ`.
+* `StgF.exists_tree`: the tree `T`. It is ordinal definable if `Y` is, and
+  `p[T] = {x : ∃ μ ∈ H^1_Y, x ∈ P_μ}`. If `x` is ordinal definable and `x ∈ p[T]`, then the leftmost
+  branch over `x` gives an ordinal definable system `μ`.
 -/
 
 @[expose] public section
@@ -32,17 +35,20 @@ section Closed
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {Z δ r G p : V}
 
-/-- The tree of the initial segments of the pairs in `G`, with the values of `r` in the second coordinate. -/
+/-- The tree of the initial segments of the pairs in `G`, with the values of `r` in the second
+coordinate. -/
 noncomputable def segTr (r G : V) : V := repl (prod G omega) fun q =>
   opair (rst (pfst (pfst q)) (psnd q)) (lam (psnd q) fun i => app r (app (psnd (pfst q)) i))
 
 @[defn] protected theorem DT.segTr {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
     DT fun c => segTr (f c) (g c) := by unfold DerivedModel.segTr; prove_def
 
-@[defnu] protected theorem UT.segTr {f g : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f) (hg : UT g) :
+@[defnu] protected theorem UT.segTr {f g : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f)
+    (hg : UT g) :
     UT fun A c => segTr (f A c) (g A c) := by unfold DerivedModel.segTr; prove_up
 
-theorem opair_mem_segTr {s t : V} (hG : ∀ w, w ∈ G → ∃ x c, x ∈ Rl V ∧ IsFunc c omega Z ∧ w = opair x c) :
+theorem opair_mem_segTr {s t : V} (hG : ∀ w, w ∈ G → ∃ x c, x ∈ Rl V ∧ IsFunc c omega Z ∧
+    w = opair x c) :
     opair s t ∈ segTr r G ↔ ∃ x c m, opair x c ∈ G ∧ m ∈ (omega : V) ∧ s = rst x m ∧
       t = lam m fun i => app r (app c i) := by
   rw [segTr, mem_repl]
@@ -55,18 +61,21 @@ theorem opair_mem_segTr {s t : V} (hG : ∀ w, w ∈ G → ∃ x c, x ∈ Rl V �
   · rintro ⟨x, c, m, hw, hm, rfl, rfl⟩
     exact ⟨opair (opair x c) m, opair_mem_prod.2 ⟨hw, hm⟩, by simp only [pfst_opair, psnd_opair]⟩
 
-/-- **A closed relation is the set of the branches of a tree.** Let `G` be a closed set of pairs of a real and a
-sequence of elements of `Z`, and let `r` be an injection of `Z` into the ordinal `δ`. -/
+/-- **A closed relation is the set of the branches of a tree.** Let `G` be a closed set of pairs of
+a real and a sequence of elements of `Z`, and let `r` be an injection of `Z` into the ordinal
+`δ`. -/
 theorem exists_tree_of_closed (hr : IsInj r Z δ)
     (hG : ∀ w, w ∈ G → ∃ x c, x ∈ Rl V ∧ IsFunc c omega Z ∧ w = opair x c)
     (hcl : ∀ x c, x ∈ Rl V → IsFunc c omega Z → (∀ m, m ∈ (omega : V) → ∃ x' c', opair x' c' ∈ G ∧
-      rst x' m = rst x m ∧ ∀ i, i ∈ m → app c' i = app c i) → opair x c ∈ G) (hro : IsOD p r) (hGo : IsOD p G) :
+      rst x' m = rst x m ∧ ∀ i, i ∈ m → app c' i = app c i) → opair x c ∈ G) (hro : IsOD p r)
+        (hGo : IsOD p G) :
     ∃ T, IsTreeOn T δ ∧ IsOD p T ∧ ∀ x, x ∈ Rl V → (x ∈ proj T δ ↔ ∃ c, opair x c ∈ G) := by
   have hG' : ∀ {x c}, opair x c ∈ G → x ∈ Rl V ∧ IsFunc c omega Z := fun {x c} h => by
     obtain ⟨x', c', h1, h2, h3⟩ := hG _ h
     obtain ⟨rfl, rfl⟩ := opair_inj.1 h3
     exact ⟨h1, h2⟩
-  have hl : ∀ {c m : V}, IsFunc c omega Z → m ∈ (omega : V) → IsFunc (lam m fun i => app r (app c i)) m δ :=
+  have hl : ∀ {c m : V}, IsFunc c omega Z → m ∈ (omega : V) →
+    IsFunc (lam m fun i => app r (app c i)) m δ :=
     fun hc hm => isFunc_lam fun i hi => hr.1.app_mem (hc.app_mem (mem_omega_subset hm i hi))
   refine ⟨segTr r G, ⟨fun z hz => ?_, fun s t m hst hm => ?_⟩,
     .op₂ (F := fun _ r G => segTr r G) (by prove_up) hro hGo, fun x hx => ?_⟩
@@ -114,7 +123,8 @@ theorem exists_tree_of_closed (hr : IsInj r Z δ)
           obtain ⟨hz', h6⟩ := (mem_sep).1 hz'
           rwa [← hr.2 _ _ hz' hz (h6.trans h5)]
         · exact fun hw' => ⟨_, (mem_sep).2 ⟨hz, h5.symm⟩, hw'⟩
-      have hc : IsFunc (lam omega fun i => SetModel.sUnion (sep Z fun z => app r z = app y i)) omega Z :=
+      have hc : IsFunc (lam omega fun i => SetModel.sUnion (sep Z fun z =>
+        app r z = app y i)) omega Z :=
         isFunc_lam fun i hi => by obtain ⟨z, hz, -, h4⟩ := h3 i hi; rwa [h4]
       refine ⟨_, hcl x _ hx hc fun m hm => ?_⟩
       obtain ⟨x', c', hw, h4, h5⟩ := h2 m hm
@@ -149,11 +159,12 @@ noncomputable def unTup (t : V) : V := lam (dom t) fun i => app (app t i) ∅
 noncomputable def sysC (c : V) : V :=
   lam (FinSeq (funcs (num 1) omega)) fun t => pfst (app c (cod (unTup t)))
 
-/-- The sequence of the pairs of the value of `μ` at the node with the code `i` and the value of `a` at `i`. -/
+/-- The sequence of the pairs of the value of `μ` at the node with the code `i` and the value of `a`
+at `i`. -/
 noncomputable def codC (μ a : V) : V := lam omega fun i => opair (app μ (dcS (nodeC i))) (app a i)
 
-/-- The sequences `c` that code a system `μ` in `H^1_Y` and a sequence of ordinals that descends along `x` in the
-ultrapowers by the measures of `E(μ)`. -/
+/-- The sequences `c` that code a system `μ` in `H^1_Y` and a sequence of ordinals that descends
+along `x` in the ultrapowers by the measures of `E(μ)`. -/
 noncomputable def witM (κ Y β E l x : V) : V :=
   sep (funcs omega (prod (meas₁ κ) (jS (FinSeq β) l (Ults (FinSeq β))))) fun c =>
     sysC c ∈ HSys (num 1) κ Y ∧ ∀ m, m ∈ (omega : V) → psnd (app c (succ m)) ∈
@@ -172,9 +183,11 @@ noncomputable def witM (κ Y β E l x : V) : V :=
 @[defn] protected theorem DT.codC {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
     DT fun c => codC (f c) (g c) := by unfold DerivedModel.codC; prove_def
 
-@[defn] protected theorem DT.witM {f₁ f₂ f₃ f₄ f₅ f₆ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃)
+@[defn] protected theorem DT.witM {f₁ f₂ f₃ f₄ f₅ f₆ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
+    (h₃ : DT f₃)
     (h₄ : DT f₄) (h₅ : DT f₅) (h₆ : DT f₆) :
-    DT fun c => witM (f₁ c) (f₂ c) (f₃ c) (f₄ c) (f₅ c) (f₆ c) := by unfold DerivedModel.witM; prove_def
+    DT fun c => witM (f₁ c) (f₂ c) (f₃ c) (f₄ c) (f₅ c) (f₆ c) := by
+      unfold DerivedModel.witM; prove_def
 
 @[defnu] protected theorem UT.unTup {f : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f) :
     UT fun A c => unTup (f A c) := by unfold DerivedModel.unTup; prove_up
@@ -182,12 +195,14 @@ noncomputable def witM (κ Y β E l x : V) : V :=
 @[defnu] protected theorem UT.sysC {f : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f) :
     UT fun A c => sysC (f A c) := by unfold DerivedModel.sysC; prove_up
 
-@[defnu] protected theorem UT.witM {f₁ f₂ f₃ f₄ f₅ f₆ : ∀ A : ZModel.{u}, (Fin n → A) → A} (h₁ : UT f₁)
+@[defnu] protected theorem UT.witM {f₁ f₂ f₃ f₄ f₅ f₆ : ∀ A : ZModel.{u}, (Fin n → A) → A}
+    (h₁ : UT f₁)
     (h₂ : UT f₂) (h₃ : UT f₃) (h₄ : UT f₄) (h₅ : UT f₅) (h₆ : UT f₆) :
     UT fun A c => witM (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) (f₅ A c) (f₆ A c) := by
   unfold DerivedModel.witM; prove_up
 
-theorem nodeC_cod {s : V} (hs : s ∈ FinSeq (omega : V)) : nodeC (cod s) = s := SetModel.ext fun z => by
+theorem nodeC_cod {s : V} (hs : s ∈ FinSeq (omega : V)) : nodeC (cod s) = s :=
+    SetModel.ext fun z => by
   rw [nodeC, mem_sUnion]
   constructor
   · rintro ⟨v, hv, hz⟩
@@ -228,7 +243,8 @@ theorem sysC_codC (hμ : IsFunc μ (FinSeq (funcs (num 1) omega)) Y) : sysC (cod
     rw [app_sysC ht, codC, app_lam (cod_mem h1), pfst_opair, nodeC_cod h1, dcS_unTup ht]
 
 theorem mem_witM : c ∈ witM κ Y β E l x ↔
-    IsFunc c omega (prod (meas₁ κ) (jS (FinSeq β) l (Ults (FinSeq β)))) ∧ sysC c ∈ HSys (num 1) κ Y ∧
+    IsFunc c omega (prod (meas₁ κ) (jS (FinSeq β) l (Ults (FinSeq β)))) ∧
+      sysC c ∈ HSys (num 1) κ Y ∧
     ∀ m, m ∈ (omega : V) → psnd (app c (succ m)) ∈
       jj (FinSeq β) l (app (app E (sysC c)) (rst x m)) (app (app E (sysC c)) (rst x (succ m))) m
         (psnd (app c m)) := by rw [witM, mem_sep, mem_funcs]
@@ -243,19 +259,23 @@ theorem exists_bound_fins {d : V} (hd : d ∈ fins (omega : V)) : ∃ N, N ∈ (
   · rw [mem_upair, or_self] at hz
     exact mem_union.2 (.inr (hz ▸ mem_succ.2 (.inr rfl)))
 
-/-- **The pairs of a real and an element of `witM` form a closed set.** The set `H^1_Y` is closed, and each value of
-`E(μ)` depends on finitely many values of `μ`. -/
-theorem closed_witM (hl : IsLocal (HSys (num 1) κ Y) (FinSeq (funcs (num 1) omega)) (FinSeq omega) E)
+/-- **The pairs of a real and an element of `witM` form a closed set.** The set `H^1_Y` is closed,
+and each value of `E(μ)` depends on finitely many values of `μ`. -/
+theorem closed_witM (hl : IsLocal (HSys (num 1) κ Y) (FinSeq (funcs (num 1) omega))
+    (FinSeq omega) E)
     (hx : x ∈ Rl V) (hc : IsFunc c omega (prod (meas₁ κ) (jS (FinSeq β) l (Ults (FinSeq β)))))
     (h : ∀ m, m ∈ (omega : V) → ∃ x' c', c' ∈ witM κ Y β E l x' ∧ rst x' m = rst x m ∧
       ∀ i, i ∈ m → app c' i = app c i) : c ∈ witM κ Y β E l x := by
-  have hcm : ∀ {t}, t ∈ FinSeq (funcs (num 1) (omega : V)) → cod (unTup t) ∈ (omega : V) := fun ht =>
+  have hcm : ∀ {t}, t ∈ FinSeq (funcs (num 1) (omega : V)) →
+    cod (unTup t) ∈ (omega : V) := fun ht =>
     cod_mem (unTup_mem ht)
   -- for finitely many nodes some system has the values of `sysC c`, with other data as above
   have key : ∀ d m, d ∈ fins (FinSeq (funcs (num 1) (omega : V))) → m ∈ (omega : V) → ∃ x' c' k,
-      c' ∈ witM κ Y β E l x' ∧ k ∈ (omega : V) ∧ m ∈ k ∧ rst x' k = rst x k ∧ (∀ i, i ∈ k → app c' i = app c i) ∧
+      c' ∈ witM κ Y β E l x' ∧ k ∈ (omega : V) ∧ m ∈ k ∧ rst x' k = rst x k ∧
+        (∀ i, i ∈ k → app c' i = app c i) ∧
         ∀ t, t ∈ d → app (sysC c') t = app (sysC c) t := fun d m hd hm => by
-    obtain ⟨N, hN, h1⟩ := exists_bound_fins (repl_mem_fins (F := fun t => cod (unTup t)) hd fun t ht =>
+    obtain ⟨N, hN, h1⟩ := exists_bound_fins (repl_mem_fins (F := fun t => cod (unTup t))
+      hd fun t ht =>
       hcm (fins_subset hd t ht))
     have hk := isOrd_omega.union_mem hN (succ_mem_omega hm)
     obtain ⟨x', c', h2, h3, h4⟩ := h _ hk
@@ -272,7 +292,8 @@ theorem closed_witM (hl : IsLocal (HSys (num 1) κ Y) (FinSeq (funcs (num 1) ome
     have h6 := (mem_witM.1 h4).2.1
     have h7 := mem_funcs.1 (HSys_subset _ h6)
     have hd' := fins_subset hd
-    refine (mem_sdiff.1 (h3 _ (HSys_subset _ h6) ((h7.rst hd').ext (hf.rst hd') fun t ht => ?_))).2 h6
+    refine (mem_sdiff.1 (h3 _ (HSys_subset _ h6) ((h7.rst hd').ext (hf.rst hd') fun t ht => ?_))).2
+      h6
     rw [h7.app_rst hd' ht, hf.app_rst hd' ht, h5 t ht]
   refine mem_witM.2 ⟨hc, hs, fun m hm => ?_⟩
   have hsm := succ_mem_omega hm
@@ -296,12 +317,14 @@ section Tree
 
 variable {V : Type u} [L.Structure V] [IsZF V] {p κ θ Y : V} {P : V → V → Prop}
 
-/-- **The tree of the paper.** Let `Y` be a set of measures on `κ^{<ω}` of size less than `Θ` that is ordinal
-definable from `p`, and let a stage give systems for the complements of the sets `{x : P μ x}`, `μ ∈ H^1_Y`. There is a
-tree `T` on the ordinals that is ordinal definable from `p` and projects to `{x : ∃ μ ∈ H^1_Y, P μ x}`. If this set
-contains a real `x` that is ordinal definable from `p`, then `P μ x` holds for a system `μ ∈ H^1_Y` that is ordinal
-definable from `p`. -/
-theorem StgF.exists_tree (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hκ : κ ∈ θ) (hY : IsOD p Y)
+/-- **The tree of the paper.** Let `Y` be a set of measures on `κ^{<ω}` of size less than `Θ` that
+is ordinal definable from `p`, and let a stage give systems for the complements of the sets
+`{x : P μ x}`, `μ ∈ H^1_Y`. There is a tree `T` on the ordinals that is ordinal definable from `p`
+and projects to `{x : ∃ μ ∈ H^1_Y, P μ x}`. If this set contains a real `x` that is ordinal
+definable from `p`, then `P μ x` holds for a system `μ ∈ H^1_Y` that is ordinal definable from
+`p`. -/
+theorem StgF.exists_tree (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hκ : κ ∈ θ)
+    (hY : IsOD p Y)
     (hP : StgF p κ Y θ fun μ x => ¬ P μ x) :
     ∃ δ T, IsOrd δ ∧ IsTreeOn T δ ∧ IsOD p T ∧
       (∀ x, x ∈ Rl V → (x ∈ proj T δ ↔ ∃ μ, μ ∈ HSys (num 1) κ Y ∧ P μ x)) ∧
@@ -332,7 +355,8 @@ theorem StgF.exists_tree (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (h�
   have hw1 : ∀ {x c}, x ∈ Rl V → c ∈ witM κ Y β E (lPC β) x → P (sysC c) x := fun {x c} hx hc => by
     obtain ⟨-, h2, h3⟩ := mem_witM.1 hc
     refine (hcc h2 hx).2 fun h4 => ?_
-    refine (hco h2 hx).not_descending (l := lPC β) (a := lam omega fun m => psnd (app c m)) (fun m hm => ?_)
+    refine (hco h2 hx).not_descending (l := lPC β) (a := lam omega fun m => psnd (app c m))
+      (fun m hm => ?_)
       ((isImR_omega.prod hF).dcon hdc) h4 fun m hm => ?_
     · rw [app_lam hm]; exact hul (hU h2 hx hm)
     · rw [app_lam hm, app_lam hm, app_lam (succ_mem_omega hm), app_lam (succ_mem_omega hm)]
@@ -340,10 +364,12 @@ theorem StgF.exists_tree (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (h�
   have hw2 : ∀ {x μ}, x ∈ Rl V → μ ∈ HSys (num 1) κ Y → P μ x → ∃ c, c ∈ witM κ Y β E (lPC β) x :=
       fun {x μ} hx hμ h2 => by
     obtain ⟨a, ha, h3⟩ := (hco hμ hx).exists_descending (l := lPC β)
-      (fun m hm => by rw [app_lam hm]; exact hul (hU hμ hx hm)) hβO hω hpc.2.2.1 hβl ((hcc hμ hx).1 h2)
+      (fun m hm => by rw [app_lam hm]; exact hul (hU hμ hx hm)) hβO hω hpc.2.2.1 hβl
+        ((hcc hμ hx).1 h2)
     have hμ' := mem_HSys.1 hμ
     have h4 : sysC (codC μ a) = μ := sysC_codC hμ'.1
-    refine ⟨codC μ a, mem_witM.2 ⟨isFunc_lam fun i hi => opair_mem_prod.2 ⟨?_, ?_⟩, by rwa [h4], fun m hm => ?_⟩⟩
+    refine ⟨codC μ a, mem_witM.2 ⟨isFunc_lam fun i hi => opair_mem_prod.2 ⟨?_, ?_⟩, by
+      rwa [h4], fun m hm => ?_⟩⟩
     · exact hμ'.2.func.app_mem (dcS_spec _ (nodeC_mem i)).1
     · refine mem_jS.2 ⟨_, hU hμ hx hi, ?_⟩
       have := (h3 i hi).1
@@ -372,22 +398,27 @@ theorem StgF.exists_tree (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (h�
       obtain ⟨h5, h6⟩ := snoc_inj (snoc_mem_FinSeq (empty_mem_FinSeq _) (h2 hμ hα).1)
         (snoc_mem_FinSeq (empty_mem_FinSeq _) (h2 hν hγ).1) (h2 hμ hα).2 (h2 hν hγ).2
         (seqIso_inj hΛ (h3 hμ hα) (h3 hν hγ) h4)
-      obtain ⟨-, h7⟩ := snoc_inj (empty_mem_FinSeq _) (empty_mem_FinSeq _) (h2 hμ hα).1 (h2 hν hγ).1 h5
+      obtain ⟨-, h7⟩ := snoc_inj (empty_mem_FinSeq _) (empty_mem_FinSeq _) (h2 hμ hα).1
+        (h2 hν hγ).1 h5
       rw [h6, AD.measIx_inj hAD hdc hθ hκ hμ hν h7]
   -- definability
   have hoβ : IsOD p β := .ord hβO
   have hoκ : IsOD p κ := .ord hκO
   have hoE : IsOD p E := hOD hY
-  let G := sep (prod (Rl V) (funcs omega (prod (meas₁ κ) J))) fun w => psnd w ∈ witM κ Y β E (lPC β) (pfst w)
+  let G := sep (prod (Rl V) (funcs omega (prod (meas₁ κ) J))) fun w =>
+    psnd w ∈ witM κ Y β E (lPC β) (pfst w)
   have hG : ∀ x c, opair x c ∈ G ↔ x ∈ Rl V ∧ c ∈ witM κ Y β E (lPC β) x := fun x c => by
     rw [show G = sep _ _ from rfl, mem_sep, opair_mem_prod, pfst_opair, psnd_opair, and_assoc]
     exact and_congr_right fun _ => and_iff_right_of_imp fun h => mem_funcs.2 (mem_witM.1 h).1
-  have hGo : IsOD p G := IsOD.of_UT (f := fun A c => sep (prod (Rl A) (funcs omega (prod (meas₁ (c 0))
+  have hGo : IsOD p G := IsOD.of_UT (f := fun A c =>
+    sep (prod (Rl A) (funcs omega (prod (meas₁ (c 0))
       (jS (FinSeq (c 2)) (lPC (c 2)) (Ults (FinSeq (c 2))))))) fun w =>
-        psnd w ∈ witM (c 0) (c 1) (c 2) (c 3) (lPC (c 2)) (pfst w)) (by prove_up) (c := ![κ, Y, β, E]) fun i => by
+        psnd w ∈ witM (c 0) (c 1) (c 2) (c 3) (lPC (c 2)) (pfst w)) (by prove_up) (c :=
+          ![κ, Y, β, E]) fun i => by
     fin_cases i <;> [exact hoκ; exact hY; exact hoβ; exact hoE]
   have hGc : ∀ x c, x ∈ Rl V → IsFunc c omega (prod (meas₁ κ) J) → (∀ m, m ∈ (omega : V) →
-      ∃ x' c', opair x' c' ∈ G ∧ rst x' m = rst x m ∧ ∀ i, i ∈ m → app c' i = app c i) → opair x c ∈ G :=
+      ∃ x' c', opair x' c' ∈ G ∧ rst x' m = rst x m ∧ ∀ i, i ∈ m → app c' i = app c i) →
+        opair x c ∈ G :=
       fun x c hx hc h => (hG x c).2 ⟨hx, closed_witM hl hx hc fun m hm => by
     obtain ⟨x', c', h2, h3⟩ := h m hm
     exact ⟨x', c', ((hG x' c').1 h2).2, h3⟩⟩
@@ -397,9 +428,11 @@ theorem StgF.exists_tree (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (h�
     exact ⟨x, c, hx, mem_funcs.1 hc, rfl⟩) hGc (IsOD.of_UT (f := fun A c =>
       lam (prod (meas₁ (c 0)) (jS (FinSeq (c 1)) (lPC (c 1)) (Ults (FinSeq (c 1))))) fun q =>
         app (seqIso (c 2 ∪ jS (FinSeq (c 1)) (lPC (c 1)) (Ults (FinSeq (c 1)))))
-          (snoc (snoc ∅ (measIx (c 0) (pfst q))) (psnd q))) (by prove_up) (c := ![κ, β, θ]) fun i => by
+          (snoc (snoc ∅ (measIx (c 0) (pfst q))) (psnd q))) (by prove_up) (c :=
+            ![κ, β, θ]) fun i => by
     fin_cases i <;> [exact hoκ; exact hoβ; exact .ord hθ.isOrd]) hGo
-  refine ⟨_, T, isOrd_seqOrd hΛ, hT, hTo, fun x hx => (hT1 x hx).trans ⟨fun ⟨c, hc⟩ => ?_, fun ⟨μ, hμ, h2⟩ => ?_⟩,
+  refine ⟨_, T, isOrd_seqOrd hΛ, hT, hTo, fun x hx => (hT1 x hx).trans ⟨fun ⟨c, hc⟩ => ?_,
+    fun ⟨μ, hμ, h2⟩ => ?_⟩,
     fun x hx hxo ⟨μ, hμ, h2⟩ => ?_⟩
   · have hc := ((hG x c).1 hc).2
     exact ⟨_, (mem_witM.1 hc).2.1, hw1 hx hc⟩
@@ -407,7 +440,8 @@ theorem StgF.exists_tree (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (h�
     exact ⟨c, (hG x c).2 ⟨hx, hc⟩⟩
   · -- the leftmost branch over `x`
     have h3 : ∀ c, IsFunc c omega (prod (meas₁ κ) J) → (∀ m, m ∈ (omega : V) →
-        ∃ c', c' ∈ witM κ Y β E (lPC β) x ∧ rst c' m = rst c m) → c ∈ witM κ Y β E (lPC β) x := fun c hc h =>
+        ∃ c', c' ∈ witM κ Y β E (lPC β) x ∧ rst c' m = rst c m) → c ∈ witM κ Y β E (lPC β) x :=
+          fun c hc h =>
       closed_witM hl hx hc fun m hm => by
         obtain ⟨c', h3, h4⟩ := h m hm
         refine ⟨x, c', h3, rfl, fun i hi => ?_⟩
@@ -416,8 +450,10 @@ theorem StgF.exists_tree (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (h�
     obtain ⟨c, hc, hco'⟩ := exists_isOD_of_closed (P := p) (C := witM κ Y β E (lPC β) x)
       (A := prod (meas₁ κ) J) (fun q hq => by
         obtain ⟨μ, α, hμ, hα, rfl⟩ := mem_prod.1 hq
-        exact .opair (AD.isOD_meas₁ hAD hdc hθ hκ hμ p) (.ord (hJ.mem hα))) (IsOD.of_UT (f := fun _ c =>
-        witM (c 0) (c 1) (c 2) (c 3) (lPC (c 2)) (c 4)) (by prove_up) (c := ![κ, Y, β, E, x]) fun i => by
+        exact .opair (AD.isOD_meas₁ hAD hdc hθ hκ hμ p) (.ord (hJ.mem hα)))
+          (IsOD.of_UT (f := fun _ c =>
+        witM (c 0) (c 1) (c 2) (c 3) (lPC (c 2)) (c 4)) (by prove_up) (c :=
+          ![κ, Y, β, E, x]) fun i => by
           fin_cases i <;> [exact hoκ; exact hY; exact hoβ; exact hoE; exact hxo])
       (fun c hc => (mem_witM.1 hc).1) h3 (hw2 hx hμ h2)
     exact ⟨sysC c, (mem_witM.1 hc).2.1, hw1 hx hc, .op₁ (F := fun _ c => sysC c) (by prove_up) hco'⟩

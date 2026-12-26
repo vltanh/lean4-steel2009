@@ -40,7 +40,8 @@ theorem scaleProperty_of_bounded_trees (h : AD W) (hdc : DCon (Rl W)) (hA : A �
     constructor
     · rintro ⟨hx, h1⟩
       obtain ⟨κ, T, B, F, hκ, hT1, hxT, hB, hBT, hF, hw⟩ := hT φ x hx h1
-      obtain ⟨μ, η, β, α, ξ, m, T', hμ, hη, hβ, h2, h3⟩ := exists_isLeaf h hdc hθ hA hκ hT1 hxT hB hBT hF hw
+      obtain ⟨μ, η, β, α, ξ, m, T', hμ, hη, hβ, h2, h3⟩ :=
+        exists_isLeaf h hdc hθ hA hκ hT1 hxT hB hBT hF hw
       exact h3.mem_proj_scTree (h.isWadgeWo hdc) hθ hμ hη hβ h2
     · exact exists_of_mem_proj_scTree (h.isWadgeWo hdc) hA
   exact hU ▸ hasScale21_proj_scTree h hdc hθ hA
@@ -113,10 +114,12 @@ theorem lemma8_3_of_regular (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsThe
 theorem sigma21Coll_odIn (h : AD W) (hdc : DCon (Rl W)) :
     Sigma21Coll (∅ : W) fun A => A ⊆ Rl W ∧ ∃ B, B ⊆ Rl W ∧ ODIn B ∅ A := by
   obtain ⟨φ, hφ⟩ := exists_formula_of_s1.{u} (k := 3) (n := 0)
-    (Q := fun A c => LvOD (c (Fin.last 1)) ∅ (c (Fin.last 0).castSucc)) (.lvOD (.var _) .empty (.var _)) 1 2
+    (Q := fun A c => LvOD (c (Fin.last 1)) ∅ (c (Fin.last 0).castSucc))
+      (.lvOD (.var _) .empty (.var _)) 1 2
   have hR : ∀ E : Fin 3 → W, HCSatR E φ (![] : Fin 0 → W) ↔ HCSat E φ ![] := fun E =>
     ⟨fun ⟨c, _, h⟩ => Subsingleton.elim c ![] ▸ h, fun h => ⟨![], fun i => i.elim0, h⟩⟩
-  have hQ : ∀ C A : W, C ⊆ Rl W → (QIn (fun A c => LvOD (c (Fin.last 1)) ∅ (c (Fin.last 0).castSucc))
+  have hQ : ∀ C A : W, C ⊆ Rl W →
+    (QIn (fun A c => LvOD (c (Fin.last 1)) ∅ (c (Fin.last 0).castSucc))
       C A (![] : Fin 0 → W) ↔ ODIn C ∅ A) := fun C A hC => by
     rw [odIn_iff hC h hdc]
     constructor

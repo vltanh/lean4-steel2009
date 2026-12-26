@@ -5,21 +5,22 @@ public import DerivedModel.Section8.Defs
 /-!
 # The scale property fails for `Σ²₁(A)` for some countable `A`
 
-J. R. Steel, *The derived model theorem*, states Lemma 8.2 for `Σ²₁(A)`, for every Suslin and co-Suslin set
-`A` of reals. This file refutes the general statement.
+J. R. Steel, *The derived model theorem*, states Lemma 8.2 for `Σ²₁(A)`, for every Suslin and
+co-Suslin set `A` of reals. This file refutes the general statement.
 
-* `hcT`, `hcSat_iff`, `UP.hcT`: truth in `(HC, ∈, A_0, …, A_{k-1})` as a predicate of the model, given by one
-  formula in all models of ZF. `IsSigma21.isOD`: a `Σ²₁(A)` set is ordinal definable from `A`.
-* `exists_degree_not_isOD`: under AD there is a real `z` such that no real of the same degree as `z` is ordinal
-  definable from the degree `{x : x ≡ z}`. Otherwise the first real of the degree that is ordinal definable
-  from it is a function of the degree with values in the reals, and by the theorem of Martin it is constant on
-  a cone.
+* `hcT`, `hcSat_iff`, `UP.hcT`: truth in `(HC, ∈, A_0, …, A_{k-1})` as a predicate of the model,
+  given by one formula in all models of ZF. `IsSigma21.isOD`: a `Σ²₁(A)` set is ordinal definable
+  from `A`.
+* `exists_degree_not_isOD`: under AD there is a real `z` such that no real of the same degree as `z`
+  is ordinal definable from the degree `{x : x ≡ z}`. Otherwise the first real of the degree that is
+  ordinal definable from it is a function of the degree with values in the reals, and by the theorem
+  of Martin it is constant on a cone.
 * `scs_of_enum`: a set of reals that is enumerated by the natural numbers is Suslin and co-Suslin.
-* `IsScale.exists_isOD`: a nonempty set of reals with a scale has an element that is ordinal definable from
-  the relation `≤*` of the scale.
-* `not_scaleProperty_countable`: under AD there is a countable Suslin and co-Suslin set `A` of reals without an
-  element that is ordinal definable from `A`, such that `Σ²₁(A)` does not have the scale property, and a nonempty
-  `Σ²₁(A)` collection of sets of reals has no `Δ²₁(A)` member.
+* `IsScale.exists_isOD`: a nonempty set of reals with a scale has an element that is ordinal
+  definable from the relation `≤*` of the scale.
+* `not_scaleProperty_countable`: under AD there is a countable Suslin and co-Suslin set `A` of reals
+  without an element that is ordinal definable from `A`, such that `Σ²₁(A)` does not have the scale
+  property, and a nonempty `Σ²₁(A)` collection of sets of reals has no `Δ²₁(A)` member.
 -/
 
 @[expose] public section
@@ -42,7 +43,8 @@ def tixP {k n : ℕ} : (LP k).Term (Empty ⊕ Fin n) → Fin n
   | .var (.inl e) => e.elim
   | .func f _ => nomatch f
 
-/-- The truth of a formula in the hereditarily countable sets, with the quantifiers restricted to them. -/
+/-- The truth of a formula in the hereditarily countable sets, with the quantifiers restricted to
+them. -/
 def hcT (P : Fin k → V) : ∀ {n : ℕ}, (LP k).BoundedFormula Empty n → (Fin n → V) → Prop
   | _, .falsum, _ => False
   | _, .equal s t, c => c (tixP s) = c (tixP t)
@@ -51,7 +53,8 @@ def hcT (P : Fin k → V) : ∀ {n : ℕ}, (LP k).BoundedFormula Empty n → (Fi
   | _, .imp φ ψ, c => hcT P φ c → hcT P ψ c
   | _, .all φ, c => ∀ x, IsHC x → hcT P φ (Fin.snoc c x)
 
-theorem hcSat_iff (P : Fin k → V) : ∀ {n : ℕ} (φ : (LP k).BoundedFormula Empty n) (c : Fin n → HC V),
+theorem hcSat_iff (P : Fin k → V) : ∀ {n : ℕ} (φ : (LP k).BoundedFormula Empty n)
+    (c : Fin n → HC V),
     HCSat P φ c ↔ hcT P φ fun i => (c i).1 := by
   let _ := hcStr P
   have ht : ∀ {n : ℕ} (t : (LP k).Term (Empty ⊕ Fin n)) (c : Fin n → HC V),
@@ -71,7 +74,8 @@ theorem hcSat_iff (P : Fin k → V) : ∀ {n : ℕ} (φ : (LP k).BoundedFormula 
     intro c
     cases R with
     | mem =>
-      change ((ts 0).realize (Sum.elim Empty.elim c)).1 ∈ ((ts 1).realize (Sum.elim Empty.elim c)).1 ↔ _
+      change ((ts 0).realize (Sum.elim Empty.elim c)).1 ∈ ((ts 1).realize
+        (Sum.elim Empty.elim c)).1 ↔ _
       rw [ht, ht]; rfl
     | pred i =>
       change ((ts 0).realize (Sum.elim Empty.elim c)).1 ∈ P i ↔ _
@@ -85,7 +89,8 @@ theorem hcSat_iff (P : Fin k → V) : ∀ {n : ℕ} (φ : (LP k).BoundedFormula 
       refine Fin.lastCases ?_ (fun i => ?_) i
       · rw [Fin.snoc_last, Fin.snoc_last]
       · rw [Fin.snoc_castSucc, Fin.snoc_castSucc]
-    refine Iff.trans (forall_congr' fun x => (ih (Fin.snoc c x)).trans (iff_of_eq (congrArg _ (hs x))))
+    refine Iff.trans (forall_congr' fun x => (ih (Fin.snoc c x)).trans
+      (iff_of_eq (congrArg _ (hs x))))
       ⟨fun h x hx => h ⟨x, hx⟩, fun h x => h x.1 x.2⟩
 
 theorem hcSatR_iff {P : Fin k → V} {φ : (LP k).BoundedFormula Empty n} {x : Fin n → V} :
@@ -109,7 +114,8 @@ protected theorem UP.hcT : ∀ {n : ℕ} (φ : (LP k).BoundedFormula Empty n) {m
   | _, .rel (.pred i) _, _, _, _, hP, ht => UP.mem (ht _) (hP i)
   | _, .imp φ ψ, _, _, _, hP, ht => (UP.hcT φ hP ht).imp (UP.hcT ψ hP ht)
   | n, .all φ, m, P, t, hP, ht => by
-    refine UP.all (P := fun A c x => IsHC x → hcT (fun i => P i A c) φ (Fin.snoc (fun i => t i A c) x))
+    refine UP.all (P := fun A c x => IsHC x → hcT (fun i => P i A c) φ
+      (Fin.snoc (fun i => t i A c) x))
       ((UP.isHC (.var _)).imp ?_)
     refine (UP.hcT φ (P := fun i A c => P i A (Fin.init c))
       (t := Fin.snoc (fun i A c => t i A (Fin.init c)) fun A c => c (Fin.last m))
@@ -148,9 +154,11 @@ theorem IsSigma21.isOD (h : IsSigma21 A U) : IsOD A U := by
           (Fin 3 → M) → M) i M c) = ![c 0, c 2] from funext fun i => by fin_cases i <;> rfl,
           show (fun i => (![fun _ c => c 1] : Fin 1 → ∀ M : ZModel.{u}, (Fin 3 → M) → M) i M c) =
           ![c 1] from funext fun i => by fin_cases i; rfl]
-  have h1 := IsOD.op₁ (P := A) (F := fun M A => sep (Rl M) fun x => ∃ B, B ⊆ Rl M ∧ hcT ![A, B] φ ![x])
+  have h1 := IsOD.op₁ (P := A) (F := fun M A => sep (Rl M) fun x => ∃ B, B ⊆ Rl M ∧
+    hcT ![A, B] φ ![x])
     (by
-      refine UT.sep (by prove_up) (P := fun M (c : Fin 1 → M) x => ∃ B, B ⊆ Rl M ∧ hcT ![c 0, B] φ ![x])
+      refine UT.sep (by prove_up) (P := fun M (c : Fin 1 → M) x => ∃ B, B ⊆ Rl M ∧
+        hcT ![c 0, B] φ ![x])
         (UP.ex (P := fun M (c : Fin 2 → M) B => B ⊆ Rl M ∧ hcT ![Fin.init c 0, B] φ ![c 1])
           (UP.and (by prove_up) ?_))
       exact hφ) (.self A)
@@ -158,7 +166,8 @@ theorem IsSigma21.isOD (h : IsSigma21 A U) : IsOD A U := by
     DP.ex (P := fun (c : Fin 1 → V) B => B ⊆ Rl V ∧ hcT ![A, B] φ ![c 0])
       (DP.and (by prove_def) ((hφ.dp ⟨V⟩).subst (t := ![fun _ => A, fun c => c 0, fun c => c 1])
         fun i => by fin_cases i <;> [exact .const _; exact .var _; exact .var _]))
-  rwa [show sep (Rl V) (fun x => ∃ B, B ⊆ Rl V ∧ hcT ![A, B] φ ![x]) = U from SetModel.ext fun x => by
+  rwa [show sep (Rl V) (fun x => ∃ B, B ⊆ Rl V ∧ hcT ![A, B] φ ![x]) = U
+    from SetModel.ext fun x => by
     rw [mem_sep hd, h]
     refine and_congr_right fun hx => exists_congr fun B => and_congr_right fun _ => ?_
     rw [hcSatR_iff]
@@ -213,7 +222,8 @@ theorem scs_of_enum (hf : IsFunc f omega (Rl V)) : SCS (repl omega (app f)) := b
         obtain ⟨k, hk, h⟩ := h
         exact ((nev hv ((mem_Rl.1 (odd_mem hv)).app_mem hk)).and (nod hv hk)).mono
           fun w _ ⟨h2, h3⟩ h4 => h4 k hk (by rw [h3, h2, h])).ex
-    rwa [show (sep (Rl V) fun y => ∃ z, z ∈ Rl V ∧ jn y z ∈ sep (Rl V) fun w => ∀ k, k ∈ (omega : V) →
+    rwa [show (sep (Rl V) fun y => ∃ z, z ∈ Rl V ∧ jn y z ∈ sep (Rl V) fun w =>
+      ∀ k, k ∈ (omega : V) →
       app (evn w) (app (odd w) k) ≠ app (app f k) (app (odd w) k)) = Rl V \ repl omega (app f) from
         SetModel.ext fun y => by
       rw [mem_sep, mem_sdiff, mem_repl]
@@ -222,15 +232,18 @@ theorem scs_of_enum (hf : IsFunc f omega (Rl V)) : SCS (repl omega (app f)) := b
         have h := ((mem_sep).1 h).2 k hk
         rw [evn_jn hy hz, odd_jn hy hz] at h
         exact h rfl
-      · have h2 : ∀ k, k ∈ (omega : V) → lst (fun j => j ∈ (omega : V) ∧ app y j ≠ app (app f k) j) ∈
+      · have h2 : ∀ k, k ∈ (omega : V) → lst (fun j => j ∈ (omega : V) ∧
+          app y j ≠ app (app f k) j) ∈
             (omega : V) ∧ app y (lst fun j => j ∈ (omega : V) ∧ app y j ≠ app (app f k) j) ≠
-              app (app f k) (lst fun j => j ∈ (omega : V) ∧ app y j ≠ app (app f k) j) := fun k hk => by
+              app (app f k) (lst fun j => j ∈ (omega : V) ∧ app y j ≠ app (app f k) j) :=
+                fun k hk => by
           obtain ⟨j, hj, h1⟩ : ∃ j, j ∈ (omega : V) ∧ app y j ≠ app (app f k) j := by
             by_contra hcon
             exact h ⟨k, hk, Rl_ext hy (hfm _ hk) fun j hj => by_contra fun h1 => hcon ⟨j, hj, h1⟩⟩
           exact (lst_spec (P := fun j => j ∈ (omega : V) ∧ app y j ≠ app (app f k) j)
             (isOrd_of_mem_omega hj) ⟨hj, h1⟩).2.1
-        have hz : (lam omega fun k => lst fun j => j ∈ (omega : V) ∧ app y j ≠ app (app f k) j) ∈ Rl V :=
+        have hz : (lam omega fun k => lst fun j => j ∈ (omega : V) ∧
+          app y j ≠ app (app f k) j) ∈ Rl V :=
           mem_Rl.2 ((isFn_lam _).isFunc fun k hk => by rw [app_lam hk]; exact (h2 k hk).1)
         refine ⟨_, hz, (mem_sep).2 ⟨jn_mem hy hz, fun k hk => ?_⟩⟩
         rw [evn_jn hy hz, odd_jn hy hz, app_lam hk]
@@ -239,7 +252,8 @@ theorem scs_of_enum (hf : IsFunc f omega (Rl V)) : SCS (repl omega (app f)) := b
 /-- The set of the reals of the same degree as `z`. -/
 noncomputable def dgS (z : V) : V := sep (Rl V) fun x => Dg x z ∧ Dg z x
 
-@[defn] protected theorem DT.dgS {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) : DT fun c => dgS (f c) := by
+@[defn] protected theorem DT.dgS {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) : DT fun c =>
+    dgS (f c) := by
   unfold DerivedModel.dgS; prove_def
 
 theorem mem_dgS {z x : V} : x ∈ dgS z ↔ x ∈ Rl V ∧ Dg x z ∧ Dg z x := (mem_sep)
@@ -263,8 +277,8 @@ theorem exists_enum_dgS {z : V} (hz : z ∈ Rl V) :
   · rintro ⟨t, ht, rfl⟩
     rw [app_lam ht hd]; exact h1 t
 
-/-- Under `AD` there is a real `z` such that no real of the degree of `z` is ordinal definable from the
-set of the reals of this degree. -/
+/-- Under `AD` there is a real `z` such that no real of the degree of `z` is ordinal definable from
+the set of the reals of this degree. -/
 theorem exists_degree_not_isOD (h : AD V) :
     ∃ z, z ∈ Rl V ∧ ∀ x, x ∈ dgS z → ¬ IsOD (dgS z) x := by
   by_contra hcon
@@ -272,7 +286,8 @@ theorem exists_degree_not_isOD (h : AD V) :
   have h1 : ∀ z, z ∈ Rl V → pick (dgS z) (fun x => x ∈ dgS z) ∈ dgS z := fun z hz => by
     obtain ⟨x, hx, hx'⟩ := hcon z hz
     exact (pick_spec (P := dgS z) (𝒜 := fun x => x ∈ dgS z) ⟨x, hx', hx⟩).1
-  obtain ⟨c, hc, r, hr, h2⟩ := h.cn_const_Rl isDegree_Dg (F := fun z => pick (dgS z) fun x => x ∈ dgS z)
+  obtain ⟨c, hc, r, hr, h2⟩ := h.cn_const_Rl isDegree_Dg (F := fun z =>
+    pick (dgS z) fun x => x ∈ dgS z)
     (.of_forall fun z hz => (mem_dgS.1 (h1 z hz)).1) fun x y hx hy hxy hyx => by
       rw [show dgS x = dgS y from SetModel.ext fun w => by
         rw [mem_dgS, mem_dgS]
@@ -295,7 +310,8 @@ section Leftmost
 
 variable {V : Type u} [L.Structure V] [IsZF V] {ψ A m a b : V}
 
-/-- The code of the relations `evn a = evn b = 0` and `odd a ≤*_m odd b ∈ U`, for the code `R` of `≤*`. -/
+/-- The code of the relations `evn a = evn b = 0` and `odd a ≤*_m odd b ∈ U`, for the code `R` of
+`≤*`. -/
 noncomputable def lfC (R : V) : V := sep (Rl V) fun w =>
   (evn (evn (odd w)) = cstR ∅ ∧ evn (odd (odd w)) = cstR ∅) ∧
     mk (tg w) (jn (odd (evn (odd w))) (odd (odd (odd w)))) ∈ R ∧
@@ -313,7 +329,8 @@ theorem scLe_lfC (hm : m ∈ (omega : V)) (ha : a ∈ Rl V) (hb : b ∈ Rl V) :
       odd a ∈ A ∧ odd b ∈ A ∧ app (app ψ m) (odd a) ⊆ app (app ψ m) (odd b) := by
   have h1 := jn_mem ha hb
   rw [ScLe, lfC, mem_sep, and_iff_right (mk_mem hm h1), odd_mk hm h1, evn_jn ha hb, odd_jn ha hb,
-    tg_mk hm h1, mk_mem_leStar hm (odd_mem ha) (odd_mem hb), mk_mem_leStar hm (odd_mem hb) (odd_mem hb)]
+    tg_mk hm h1, mk_mem_leStar hm (odd_mem ha) (odd_mem hb), mk_mem_leStar hm (odd_mem hb)
+      (odd_mem hb)]
   have h2 : app (app ψ m) (odd b) ⊆ app (app ψ m) (odd b) := fun _ h => h
   tauto
 
@@ -328,7 +345,8 @@ theorem scaleOn_lfC (h : IsScale ψ A) :
     have ha := ((mem_sep).1 ha).1; have hb := ((mem_sep).1 hb).1; have hc := ((mem_sep).1 hc).1
     rw [scLe_lfC hm ha hb] at h1
     rw [scLe_lfC hm hb hc] at h2
-    exact (scLe_lfC hm ha hc).2 ⟨⟨h1.1.1, h2.1.2⟩, h1.2.1, h2.2.2.1, fun x hx => h2.2.2.2 x (h1.2.2.2 x hx)⟩
+    exact (scLe_lfC hm ha hc).2 ⟨⟨h1.1.1, h2.1.2⟩, h1.2.1, h2.2.2.1, fun x hx =>
+      h2.2.2.2 x (h1.2.2.2 x hx)⟩
   total m a b hm ha hb := by
     obtain ⟨ha, h1, h2⟩ := (mem_sep).1 ha
     obtain ⟨hb, h3, h4⟩ := (mem_sep).1 hb
@@ -342,13 +360,15 @@ theorem scaleOn_lfC (h : IsScale ψ A) :
     refine ⟨a, ha, fun b hb => ?_⟩
     obtain ⟨ha', h2, h3⟩ := (mem_sep).1 (hX a ha)
     obtain ⟨hb', h4, h5⟩ := (mem_sep).1 (hX b hb)
-    exact (scLe_lfC hm ha' hb').2 ⟨⟨h2, h4⟩, h3, h5, ((h.isOrd m _ hm h5).mem_or_subset hβ).resolve_left
+    exact (scLe_lfC hm ha' hb').2 ⟨⟨h2, h4⟩, h3, h5,
+      ((h.isOrd m _ hm h5).mem_or_subset hβ).resolve_left
       fun h6 => h1 _ h6 ⟨b, hb, rfl⟩⟩
   lim a x ha hx hc hev := by
     have haE : ∀ i, i ∈ (omega : V) →
         app a i ∈ Rl V ∧ evn (app a i) = cstR ∅ ∧ odd (app a i) ∈ A := fun i hi =>
       (mem_sep).1 (ha.app_mem hi)
-    have hs : IsFunc (lam omega fun i => odd (app a i)) omega A := (isFn_lam _).isFunc fun i hi => by
+    have hs : IsFunc (lam omega fun i => odd (app a i)) omega A :=
+      (isFn_lam _).isFunc fun i hi => by
       rw [app_lam hi]; exact (haE i hi).2.2
     have hcs : ConvR (lam omega fun i => odd (app a i)) (odd x) := fun k hk => by
       obtain ⟨N, hN, h1⟩ := hc _ (succ_mem_omega (dbl_mem hk))
@@ -375,20 +395,22 @@ theorem scaleOn_lfC (h : IsScale ψ A) :
     have h2 := h1 i hi hNi
     rwa [app_lam hi] at h2
 
-/-- A nonempty set of reals with a scale has an element that is ordinal definable from the relation `≤*` of
-the scale. -/
+/-- A nonempty set of reals with a scale has an element that is ordinal definable from the relation
+`≤*` of the scale. -/
 theorem IsScale.exists_isOD (hdc : DCon (Rl V)) (h : IsScale ψ A) (hA : ∃ x, x ∈ A) :
     ∃ x, x ∈ A ∧ IsOD (leStar ψ A) x := by
   have h0 := cstR_mem (V := V) empty_mem_omega
   have hE := (scaleOn_lfC h).unif hdc
-  have h1 : ∀ z, z ∈ Rl V → (jn (cstR ∅) z ∈ (sep (Rl V) fun w => evn w = cstR ∅ ∧ odd w ∈ A) ↔ z ∈ A) :=
+  have h1 : ∀ z, z ∈ Rl V → (jn (cstR ∅) z ∈ (sep (Rl V) fun w => evn w = cstR ∅ ∧
+    odd w ∈ A) ↔ z ∈ A) :=
     fun z hz => by
       rw [mem_sep, and_iff_right (jn_mem h0 hz), evn_jn h0 hz, odd_jn h0 hz, and_iff_right rfl]
   obtain ⟨x, hx⟩ := hA
   obtain ⟨z, ⟨hz, h2⟩, h3⟩ := hE.2 _ h0 ⟨x, h.sub x hx, (h1 x (h.sub x hx)).2 hx⟩
   refine ⟨z, (h1 z hz).1 (hE.1 _ h2), ?_⟩
   refine IsOD.of_UP (k := 1) (c := ![leStar ψ A])
-    (Φ := fun M c z => z ∈ Rl M ∧ jn (cstR ∅) z ∈ UnS (lfC (c 0))) ?_ (fun i => by fin_cases i; exact .self _)
+    (Φ := fun M c z => z ∈ Rl M ∧ jn (cstR ∅) z ∈ UnS (lfC (c 0))) ?_ (fun i => by
+      fin_cases i; exact .self _)
     fun y => ⟨h3 y, fun h => h ▸ ⟨hz, h2⟩⟩
   unfold UnS ScLt ScLtAt ScEq ScLe lfC
   prove_up
@@ -402,12 +424,14 @@ section Counterexample
 variable {W : Type u} [L.Structure W] [IsZF W] {A x : W}
 
 theorem isSigma21_self (hA : A ⊆ Rl W) : IsSigma21 A A := by
-  refine ⟨.rel (.pred 0) ![.var (.inr 0)], fun x => ⟨fun hx => ⟨hA x hx, ∅, fun _ h => (notMem_empty _ h).elim,
+  refine ⟨.rel (.pred 0) ![.var (.inr 0)], fun x =>
+    ⟨fun hx => ⟨hA x hx, ∅, fun _ h => (notMem_empty _ h).elim,
     hcSatR_iff.2 ⟨fun i => by fin_cases i; exact isHC_of_real (hA x hx), hx⟩⟩, ?_⟩⟩
   rintro ⟨-, B, -, h⟩
   exact (hcSatR_iff.1 h).2
 
-/-- The formula of `LP 3` that says that the second predicate is `{x}` for an element `x` of the first one. -/
+/-- The formula of `LP 3` that says that the second predicate is `{x}` for an element `x` of the
+first one. -/
 def sglF : (LP 3).BoundedFormula Empty 0 :=
   .ex (.rel (RelP.pred 0 : (LP 3).Relations 1) ![.var (.inr 0)] ⊓
     .all ((BoundedFormula.rel (RelP.pred 1 : (LP 3).Relations 1) ![.var (.inr 1)]).iff
@@ -422,7 +446,8 @@ theorem hcT_sglF {A B C : W} : hcT ![A, B, C] sglF ![] ↔
   simp only [iff_def]
 
 /-- The collection of the sets `{x}` for `x ∈ A` is `Σ²₁(A)`. -/
-theorem sigma21Coll_singletons (hA : A ⊆ Rl W) : Sigma21Coll A fun B => ∃ x, x ∈ A ∧ B = upair x x := by
+theorem sigma21Coll_singletons (hA : A ⊆ Rl W) : Sigma21Coll A fun B => ∃ x, x ∈ A ∧
+    B = upair x x := by
   refine ⟨sglF, fun B => ⟨?_, ?_⟩⟩
   · rintro ⟨x, hx, rfl⟩
     refine ⟨fun y hy => ?_, ∅, fun _ h => (notMem_empty _ h).elim, (hcSat_iff _ _ _).2 ?_⟩
@@ -431,17 +456,18 @@ theorem sigma21Coll_singletons (hA : A ⊆ Rl W) : Sigma21Coll A fun B => ∃ x,
       exact ⟨x, isHC_of_real (hA x hx), hx, fun y _ => by rw [mem_upair, or_self]⟩
   · rintro ⟨hB, C, -, h⟩
     have h := (hcSat_iff _ _ _).1 h
-    rw [show (fun i => ((![] : Fin 0 → HC W) i).1) = ![] from funext fun i => i.elim0, hcT_sglF] at h
+    rw [show (fun i => ((![] : Fin 0 → HC W) i).1) = ![] from funext fun i => i.elim0,
+      hcT_sglF] at h
     obtain ⟨x, hx, hxA, h⟩ := h
     refine ⟨x, hxA, SetModel.ext fun y => ?_⟩
     rw [mem_upair, or_self]
     exact ⟨fun hy => (h y (isHC_of_real (hB y hy))).1 hy, fun hy => (h y (hy ▸ hx)).2 hy⟩
 
-/-- **The scale property fails for `Σ²₁(A)` for some countable set `A`** (`text:8.2-counterexample`).
-Under `AD` and dependent choice for the reals there is a countable set `A` of reals, hence a Suslin
-and co-Suslin one, without an element that is ordinal definable from `A`, such that `Σ²₁(A)` does
-not have the scale property, and some nonempty `Σ²₁(A)` collection of sets of reals has no `Δ²₁(A)`
-member. The collection consists of the sets `{x}` for `x ∈ A`.
+/-- **The scale property fails for `Σ²₁(A)` for some countable set `A`**
+(`text:8.2-counterexample`). Under `AD` and dependent choice for the reals there is a countable set
+`A` of reals, hence a Suslin and co-Suslin one, without an element that is ordinal definable from
+`A`, such that `Σ²₁(A)` does not have the scale property, and some nonempty `Σ²₁(A)` collection of
+sets of reals has no `Δ²₁(A)` member. The collection consists of the sets `{x}` for `x ∈ A`.
 
 This refutes both conclusions of Lemma 8.2 as it is printed, for Suslin and co-Suslin sets `A`. The
 pointclass `Σ²₁(A)` is the lightface one, as in the paper: `A` is a predicate and there are no real
@@ -457,14 +483,16 @@ theorem not_scaleProperty_countable (h : AD W) (hdc : DCon (Rl W)) :
   have hA : dgS z ⊆ Rl W := fun x hx => (mem_dgS.1 hx).1
   refine ⟨dgS z, hA, ?_, h2 ▸ scs_of_enum hf, h1, fun hs => ?_, _, sigma21Coll_singletons hA,
     ⟨_, z, hzz, rfl⟩, ?_⟩
-  · exact LeC.trans (leC_of_subset fun x hx => (mem_sep).2 ⟨hA x hx, (mem_dgS.1 hx).2.1⟩) (Dg.countable z)
+  · exact LeC.trans (leC_of_subset fun x hx => (mem_sep).2 ⟨hA x hx, (mem_dgS.1 hx).2.1⟩)
+      (Dg.countable z)
   · obtain ⟨ψ, hψ, h3, -⟩ := hs _ (isSigma21_self hA)
     obtain ⟨x, hx, h4⟩ := hψ.exists_isOD hdc ⟨z, hzz⟩
     exact h1 x hx (h3.isOD.trans h4)
   · rintro _ ⟨x, hx, rfl⟩ h3
     refine h1 x hx ?_
     have h4 := h3.1.isOD.sUnion
-    rwa [show sUnion (upair x x) = x from SetModel.ext fun u => by simp [mem_sUnion, mem_upair] ] at h4
+    rwa [show sUnion (upair x x) = x from SetModel.ext fun u => by
+      simp [mem_sUnion, mem_upair] ] at h4
 
 end Counterexample
 

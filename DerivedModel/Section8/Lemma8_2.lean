@@ -14,11 +14,11 @@ public import DerivedModel.Section8.MeasuresSuslin
 
 Lemma 8.2 of J. R. Steel, *The derived model theorem*, and its application to derived models.
 
-The paper states the lemma for `Σ²₁(A)`, for every Suslin and co-Suslin set `A`, proves it for `Σ²₁` and
-leaves the generalization to the reader. The general statement is false: see
+The paper states the lemma for `Σ²₁(A)`, for every Suslin and co-Suslin set `A`, proves it for `Σ²₁`
+and leaves the generalization to the reader. The general statement is false: see
 `DerivedModel/Section8/Lemma8_2Counterexample.lean`. `lemma8_2` is the case `A = ∅`, and
-`lemma8_2_relative` is the form for `Σ²₁(A)` that the argument gives: definability from ordinals and a
-homogeneity system for `A`, in place of definability from ordinals and `A`.
+`lemma8_2_relative` is the form for `Σ²₁(A)` that the argument gives: definability from ordinals and
+a homogeneity system for `A`, in place of definability from ordinals and `A`.
 -/
 
 @[expose] public section
@@ -31,24 +31,29 @@ universe u
 
 variable {W : Type u} [L.Structure W] [IsZF W]
 
-/-- A sentence with the predicates `∅`, `B` and `C`, for the sections `B` and `C` of a set `D` of reals, is given by a
-real formula for `D`. -/
-theorem exists_real_pair (φ : (LP 3).BoundedFormula Empty 0) : ∃ ψ : RF 0, ∀ (A : ZModel.{u}) (D : A), D ⊆ Rl A →
+/-- A sentence with the predicates `∅`, `B` and `C`, for the sections `B` and `C` of a set `D` of
+reals, is given by a real formula for `D`. -/
+theorem exists_real_pair (φ : (LP 3).BoundedFormula Empty 0) : ∃ ψ :
+    RF 0, ∀ (A : ZModel.{u}) (D : A), D ⊆ Rl A →
     (ψ.Real D ![] ↔ HCSat ![∅, secR D (num 0), secR D (num 1)] φ ![]) := by
   obtain ⟨χ, hχ⟩ := HP.subst.{u} φ (fun A (E : Fin 2 → A) => ![∅, E 0, E 1]) fun i {m} j => by
     fin_cases i
-    exacts [HP.false.congr fun _ _ _ => iff_of_false (notMem_empty _) not_false, .pred 0 j, .pred 1 j]
+    exacts [HP.false.congr fun _ _ _ => iff_of_false (notMem_empty _) not_false,
+      .pred 0 j, .pred 1 j]
   obtain ⟨ψ, hψ⟩ := exists_real_of_HCSatR.{u} χ
   refine ⟨ψ, fun A D hD => ?_⟩
   rw [← hψ A D ![] hD fun i => i.elim0]
   refine Iff.trans ⟨fun ⟨c, _, h⟩ => ?_, fun h => ⟨![], fun i => i.elim0, h⟩⟩ (hχ A _ ![]).symm
   rwa [show c = ![] from funext fun i => i.elim0] at h
 
-/-- **An ordinal definable member.** Assume `AD⁺` and the reflection hypothesis, and let the set `A` of reals be Suslin
-and co-Suslin and given by stages with the parameter `p`. If `(HC, ∈, A, B, C) ⊨ φ` for some sets `B` and `C` of reals,
-then this is true for the sections of some set `D` of reals that is ordinal definable from `p` in some `L(G, ℝ)`. -/
-theorem exists_odIn_pair (h : ADPlus W) (hr : SCSReflection W) {A p E B C : W} (hA : SCS A) (hE : IsStgCode A p E)
-    (φ : (LP 3).BoundedFormula Empty 0) (hB : B ⊆ Rl W) (hC : C ⊆ Rl W) (h1 : HCSat ![A, B, C] φ ![]) :
+/-- **An ordinal definable member.** Assume `AD⁺` and the reflection hypothesis, and let the set `A`
+of reals be Suslin and co-Suslin and given by stages with the parameter `p`. If
+`(HC, ∈, A, B, C) ⊨ φ` for some sets `B` and `C` of reals, then this is true for the sections of
+some set `D` of reals that is ordinal definable from `p` in some `L(G, ℝ)`. -/
+theorem exists_odIn_pair (h : ADPlus W) (hr : SCSReflection W) {A p E B C : W} (hA : SCS A)
+    (hE : IsStgCode A p E)
+    (φ : (LP 3).BoundedFormula Empty 0) (hB : B ⊆ Rl W) (hC : C ⊆ Rl W)
+      (h1 : HCSat ![A, B, C] φ ![]) :
     ∃ G D, G ⊆ Rl W ∧ D ⊆ Rl W ∧ ODIn G p D ∧ HCSat ![A, secR D (num 0), secR D (num 1)] φ ![] := by
   obtain ⟨χ, hχ⟩ := exists_pair_formula.{u} φ
   have h0 : cstR ∅ ∈ Rl W := cstR_mem empty_mem_omega
@@ -58,14 +63,15 @@ theorem exists_odIn_pair (h : ADPlus W) (hr : SCSReflection W) {A p E B C : W} (
   obtain ⟨D', hD', h4, h5⟩ := h3 rfl
   exact ⟨G, D', hG, hD', h4, (hχ ⟨W⟩ A D' (cstR ∅) h0).1 h5⟩
 
-/-- Under `AD` and dependent choice for the reals, the set `S_ν` of a homogeneity system `ν` with a support below `Θ`
-is Suslin and co-Suslin: its complement is Suslin by the Martin-Solovay tree, and it is the complement of the set of the
-system `F ∘ ν`, for the function `F` of Lemma 8.7. -/
+/-- Under `AD` and dependent choice for the reals, the set `S_ν` of a homogeneity system `ν` with a
+support below `Θ` is Suslin and co-Suslin: its complement is Suslin by the Martin-Solovay tree, and
+it is the complement of the set of the system `F ∘ ν`, for the function `F` of Lemma 8.7. -/
 theorem scs_of_isHomog (h : AD W) (hdc : DCon (Rl W)) {θ κ ν : W} (hθ : IsTheta θ) (hκ : κ ∈ θ)
     (hν : IsHomog omega omega κ ν) : SCS (homS omega ν) := by
   obtain ⟨F, -, hF1, hF2, hF3, hF4, hF5⟩ := lemma8_7_bounded h hdc hθ hκ
   have hF : IsFlip κ θ F := ⟨hF1, hF3, hF4, hF5⟩
-  have hY : ∀ s, s ∈ FinSeq (omega : W) → app ν s ∈ repl omega fun i => app ν (nodeC i) := fun s hs =>
+  have hY : ∀ s, s ∈ FinSeq (omega : W) → app ν s ∈ repl omega fun i =>
+    app ν (nodeC i) := fun s hs =>
     (mem_repl).2 ⟨cod s, cod_mem hs, by rw [nodeC_cod hs]⟩
   obtain ⟨β, hβ, h1⟩ := hF2 (repl omega fun i => app ν (nodeC i)) (fun μ hμ => by
       obtain ⟨i, -, rfl⟩ := (mem_repl).1 hμ
@@ -73,7 +79,8 @@ theorem scs_of_isHomog (h : AD W) (hdc : DCon (Rl W)) {θ κ ν : W} (hθ : IsTh
     ⟨omega, hθ.omega_mem, repl_leC_of_leC_ord isOrd_omega (leC_of_subset (Subset.refl _))⟩
   have hβs := hθ.1.1 _ hβ
   have hb := fun s hs => h1 _ (hY s hs)
-  have h2 : IsHomog omega omega β (flipS F β ν) := isHomog_of_isSys h (isSys_flipS hF hν hβs hb) dom_flipS
+  have h2 : IsHomog omega omega β (flipS F β ν) := isHomog_of_isSys h
+    (isSys_flipS hF hν hβs hb) dom_flipS
   refine ⟨?_, AD.isSuslin_compl_homS h hdc hθ hκ hν⟩
   rw [show homS omega ν = Rl W \ homS omega (flipS F β ν) from SetModel.ext fun x => ?_]
   · exact AD.isSuslin_compl_homS h hdc hθ hβ h2
@@ -102,18 +109,20 @@ theorem lemma8_2_coded (h : ADPlus W) (hr : SCSReflection W) {A B : W} (hA : SCS
     exists_innerTree h.ad h.dc hc φ hD hx h2
   exact ⟨δ, T, G, F, hδ, hT, hxT, hG, hTo, hF, h3⟩
 
-/-- **Lemma 8.2** (`lem:8.2`) (Woodin). Assume `AD⁺` and the reflection hypothesis. The pointclass `Σ²₁` has the
-scale property, and every nonempty `Σ²₁` collection of sets of reals has a `Δ²₁` member.
+/-- **Lemma 8.2** (`lem:8.2`) (Woodin). Assume `AD⁺` and the reflection hypothesis. The pointclass
+`Σ²₁` has the scale property, and every nonempty `Σ²₁` collection of sets of reals has a `Δ²₁`
+member.
 
 The paper states this for `Σ²₁(A)` and every Suslin and co-Suslin set `A` of reals. That is false
-(`not_scaleProperty_countable`): under `AD` there is a countable set `A` of reals without an element that is
-ordinal definable from `A`, and both conclusions fail for it. For a set `A` that is given by a homogeneity
-system, `lemma8_2_relative` holds.
+(`not_scaleProperty_countable`): under `AD` there is a countable set `A` of reals without an element
+that is ordinal definable from `A`, and both conclusions fail for it. For a set `A` that is given by
+a homogeneity system, `lemma8_2_relative` holds.
 
-The proof is the one of the paper. For a Suslin and co-Suslin witness with a homogeneity system `ν` in some
-`L(G, ℝ)`, Lemma 8.8 gives a tree that searches for a real, a homogeneity system and a descending sequence in the
-ultrapowers of the system for the negation (`exists_innerTree`). These trees give the scales by Lemma 8.3, and the
-leftmost branch over `0` gives an ordinal definable member of a projective collection.
+The proof is the one of the paper. For a Suslin and co-Suslin witness with a homogeneity system `ν`
+in some `L(G, ℝ)`, Lemma 8.8 gives a tree that searches for a real, a homogeneity system and a
+descending sequence in the ultrapowers of the system for the negation (`exists_innerTree`). These
+trees give the scales by Lemma 8.3, and the leftmost branch over `0` gives an ordinal definable
+member of a projective collection.
 
 Departures from the paper: Lemma 8.3 is used in the form with bounded witnesses,
 `scaleProperty_of_bounded_trees`. The `Δ²₁` member is the one of least Wadge rank and first
@@ -131,13 +140,13 @@ theorem lemma8_2 (h : ADPlus W) (hr : SCSReflection W) : ScaleProperty (∅ : W)
   obtain ⟨E, hE, h3, h4⟩ := hDo.exists_isDelta21 h.ad h.dc hG hD ((hψ ⟨W⟩ D hD).2 h2)
   exact exists_isDelta21_of_pair hφ h4 ((hψ ⟨W⟩ E hE).1 h3)
 
-/-- **Lemma 8.2 for `Σ²₁(A)`** (`lem:8.2-relative`). Assume `AD⁺` and the reflection hypothesis, and let `A = S_ν`
-for a homogeneity system `ν` with support `κ < Θ`. Every `Σ²₁(A)` set of reals is the projection of a tree on
-some `ω × γ` that is ordinal definable from `ν`, and every nonempty `Σ²₁(A)` collection of sets of reals has a
-member that is ordinal definable from `ν`.
+/-- **Lemma 8.2 for `Σ²₁(A)`** (`lem:8.2-relative`). Assume `AD⁺` and the reflection hypothesis, and
+let `A = S_ν` for a homogeneity system `ν` with support `κ < Θ`. Every `Σ²₁(A)` set of reals is the
+projection of a tree on some `ω × γ` that is ordinal definable from `ν`, and every nonempty `Σ²₁(A)`
+collection of sets of reals has a member that is ordinal definable from `ν`.
 
-The trees for the elements of the set are those of `lemma8_2`, with `ν` as a parameter, and their amalgamation is the
-tree for the set (`exists_isOD_tree_of_local`). -/
+The trees for the elements of the set are those of `lemma8_2`, with `ν` as a parameter, and their
+amalgamation is the tree for the set (`exists_isOD_tree_of_local`). -/
 theorem lemma8_2_relative (h : ADPlus W) (hr : SCSReflection W) {θ κ ν : W} (hθ : IsTheta θ)
     (hκ : κ ∈ θ) (hν : IsHomog omega omega κ ν) :
     (∀ U, IsSigma21 (homS omega ν) U →
@@ -146,7 +155,8 @@ theorem lemma8_2_relative (h : ADPlus W) (hr : SCSReflection W) {θ κ ν : W} (
   have h0 := scs_of_isHomog h.ad h.dc hθ hκ hν
   obtain ⟨E, hc⟩ := exists_isStgCode_homS h.ad hθ hκ hν
   refine ⟨fun U hU => ?_, fun S hS ⟨B, hB⟩ => ?_⟩
-  · have hUo : IsOD ν U := (IsOD.op₁ (F := fun _ ν => homS omega ν) (by prove_up) (.self ν)).trans hU.isOD
+  · have hUo : IsOD ν U := (IsOD.op₁ (F := fun _ ν => homS omega ν) (by prove_up)
+      (.self ν)).trans hU.isOD
     obtain ⟨φ, hφ⟩ := hU
     refine exists_isOD_tree_of_local hUo fun x hx => ?_
     obtain ⟨hxR, C, hC, h1⟩ := (hφ x).1 hx
@@ -166,8 +176,8 @@ section DerivedModels
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V}
 
-/-- Every derived model satisfies the reflection hypothesis of Lemma 8.2: its Suslin and co-Suslin sets are the
-sets in `Hom*`. -/
+/-- Every derived model satisfies the reflection hypothesis of Lemma 8.2: its Suslin and co-Suslin
+sets are the sets in `Hom*`. -/
 theorem scsReflection_derivedM (hl : IsLimWoodin l) (G : Generic (levyCol l)) :
     SCSReflection (DerivedM G) := fun φ A hA hA' hB => by
   obtain ⟨-, h1⟩ := theorem7_1 hl G
