@@ -51,7 +51,8 @@ def IsRStar {W : Type u} [L.Structure W] [IsZFC W] (l : V) (J : Set V) (i : V �
     (e : U → W), IsInterm J i α k e ∧ ∃ y, x = e y
 
 /-- The trees `T` on `X × Y` and `U` on `X × Z` are `κ`-absolute complements: `p[T] = X^ω \ p[U]`
-holds in every generic extension of `V` by a poset of size less than `κ`. -/
+holds in every generic extension of `V` by a poset of size less than `κ`. The definition is meant for
+countable `V`, for which there are generic filters for every poset. -/
 def AbsComplE (κ X Y Z T U : V) : Prop := IsTr X Y T ∧ IsTr X Z U ∧
   ∀ P R, IsPoset P R → SizeLt P κ → ∀ G, IsGen P R G →
     ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W), IsGenExt G W i →
