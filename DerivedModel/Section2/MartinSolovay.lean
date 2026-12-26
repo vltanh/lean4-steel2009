@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Section2.MartinSolovaySmall
 public import DerivedModel.Section2.Proposition2_5
 
 /-!
@@ -41,20 +42,26 @@ then `f` agrees `μ*`-almost everywhere with a function of `V`. (`text:ground-fu
 theorem exists_ground_fn (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) {I : V} (hμ : IsMeas κ I μ)
     {f : G.Ext} (hf : IsFn f (G.chkEmb I))
     (hV : ∀ u, u ∈ I → ∃ v, app f (G.chkEmb u) = G.chkEmb v) :
-    ∃ g B, IsFn g I ∧ B ∈ μ ∧ ∀ u, u ∈ B → app f (G.chkEmb u) = G.chkEmb (app g u) := by
-  sorry
+    ∃ g B, IsFn g I ∧ B ∈ μ ∧ ∀ u, u ∈ B → app f (G.chkEmb u) = G.chkEmb (app g u) :=
+  have _ := hf
+  MS.exists_agree_of_interCl G hμ.ult (hμ.interCl hκ.1 hℙ) hV
 
 /-- A `κ`-complete homogeneity system `μ` extends to a homogeneity system `μ*` in a `<κ`-generic
 extension. (`text:homogeneity-star`) -/
 theorem IsHomog.star (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsHomog κ Y Z μ) :
-    IsHomog (G.chkEmb κ) (G.chkEmb Y) (G.chkEmb Z) (sysStar (G.chkEmb Z) (G.chkEmb μ)) := by
-  sorry
+    IsHomog (G.chkEmb κ) (G.chkEmb Y) (G.chkEmb Z) (sysStar (G.chkEmb Z) (G.chkEmb μ)) :=
+  MS.isHomog_sysS G hκ.1 hℙ h
 
 /-- `ms(μ, θ)` is the same tree in `V` and, for `μ*`, in a `<κ`-generic extension. (`text:ms-star`) -/
 theorem ms_star (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsHomog κ Y Z μ) (hθ : IsOrd θ) :
     G.chkEmb (ms Y Z μ θ) =
-      ms (G.chkEmb Y) (G.chkEmb Z) (sysStar (G.chkEmb Z) (G.chkEmb μ)) (G.chkEmb θ) := by
-  sorry
+      ms (G.chkEmb Y) (G.chkEmb Z) (sysStar (G.chkEmb Z) (G.chkEmb μ)) (G.chkEmb θ) :=
+  (h.isSysFor hκ.1 hℙ).ms_star G hθ fun s n hs hn => by
+    have h1 := subset_of_mem_omega (dom_mem_omega hs) hn
+    have h2 := mem_omega_of_mem (dom_mem_omega hs) hn
+    have h3 := h.proj_rst (rst_mem_FinSeq_of_mem_omega hs h2)
+      (mem_omega_of_mem h2 (mem_succ.2 (.inr rfl)))
+    rwa [rst_rst (subset_succ n)] at h3
 
 /-- **Footnote 3** (`fn:3`). If `μ` is a homogeneity system for `T`, then `μ*` is one in a `<κ`-generic
 extension. -/
