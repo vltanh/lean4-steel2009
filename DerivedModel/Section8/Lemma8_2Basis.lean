@@ -325,7 +325,7 @@ theorem IsDelta21.sct (h : IsDelta21 ∅ D) (i : ℕ) : IsDelta21 ∅ (DerivedMo
     exact and_congr_right fun hy => by
       rw [and_iff_right hy, and_iff_right (jn_mem (cstR_mem (num_mem_omega i)) hy)]
 
-/-- **A set paired with its witness** (`text:fn24`). Let `S` be the collection of the sets `B` of reals such that
+/-- **A set paired with its witness** (`fn:24`). Let `S` be the collection of the sets `B` of reals such that
 `(HC, ∈, ∅, B, C) ⊨ φ` for some set `C` of reals. If a `Δ²₁` set `D` codes a pair `(B, C)` with
 `(HC, ∈, ∅, B, C) ⊨ φ`, then `B` is a `Δ²₁` member of `S`. So a `Δ²₁` basis for the projective collections of sets of
 reals gives a `Δ²₁` basis for the `Σ²₁` collections. -/

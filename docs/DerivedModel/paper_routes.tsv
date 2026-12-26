@@ -95,6 +95,7 @@ cor:5.6-2	corollary	1	cor:5.6-1,prop:5.4
 # Section 6
 thm:6.1	theorem	1	thm:3.6,cor:5.6-2
 rem:6.2	remark	1	
+rem:6.2-homogeneous	text	0	
 rem:6.3	remark	1	rem:6.2,thm:6.1
 rem:6.4	remark	1	
 rem:6.4-necessary	text	1	rem:6.4,thm:6.1
@@ -107,8 +108,11 @@ text:theory-independent	text	0
 text:homstar-compl	text	0	
 text:adplus-suslin	text	0	
 fn:7	text	0	
+fn:10	text	0	
+fn:11-ordinal-determinacy	text	0	
+fn:11	text	0	
 lem:7.3	lemma	1	thm:3.6
-thm:7.1	theorem	1	lem:7.4,lem:7.3,thm:2.7,thm:5.3,cor:3.4
+thm:7.1	theorem	1	lem:7.4,lem:7.3,thm:2.7,thm:5.3,cor:3.4,fn:10,fn:11,fn:11-ordinal-determinacy
 thm:7.2	theorem	0	
 lem:7.5	lemma	1	
 lem:7.7	sublemma	1	
@@ -124,6 +128,7 @@ thm:8.1	theorem	0
 # Theorem 9.3 needs.
 lem:8.2	lemma	1	lem:8.3-bounded,thm:8.5,thm:8.6,lem:8.8
 lem:8.2-relative	lemma	1	thm:8.5,thm:8.6,lem:8.8
+fn:24	text	0	
 text:derived-scale	text	1	lem:8.2,cor:7.8,thm:7.1
 # The proof of Lemma 8.3 needs a common bound for the witnesses. lem:8.3-bounded is its construction of the
 # scale under this hypothesis; Lemma 8.2 has the bound.
@@ -134,12 +139,14 @@ rem:8.4	remark	0
 rem:8.4-od	text	1	rem:8.4
 thm:8.5	theorem	0	
 thm:8.6	theorem	1	
+fn:19	text	0	
 # The proof of Lemma 8.8 uses the function that the proof of Lemma 8.7 constructs, with a common bound for
 # a small set of measures (lem:8.7-bounded). Clause (b) of the lemma, from right to left, needs a change
 # of this function that uses Theorem 8.6.
 lem:8.7-bounded	lemma	1	
 lem:8.7	lemma	1	thm:8.6
 lem:8.8	lemma	1	lem:8.7-bounded
+text:hsys-closed	text	0	
 # Section 9
 thm:9.1	theorem	0	
 thm:9.2	theorem	0	
