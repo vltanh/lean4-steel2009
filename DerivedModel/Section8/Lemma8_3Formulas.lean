@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.HCStructure
+public import DerivedModel.Section6.HCTransfer
 
 /-!
 # Formulas over the hereditarily countable sets and real formulas
@@ -12,9 +12,9 @@ directions one formula serves for all models of ZF.
 * `HP P`: one formula of `LP k` over the hereditarily countable sets defines `P` in all models. The
   quantifiers over the reals become quantifiers over the hereditarily countable functions from `ω` to `ω`
   (`realH`).
-* `Cd z x`: the real `z` codes the hereditarily countable set `x`. The relation `Rel z` on `ω` is
+* `NodeCode z x`: the real `z` codes the hereditarily countable set `x`. The relation `NodeRel z` on `ω` is
   well-founded, and `x` is the value of the node `0` in its collapse. Equality of the coded sets is
-  bisimilarity (`Bis`), and "`z` codes the real `y`" is a relation between reals (`cd_real_iff`).
+  bisimilarity (`Bis`), and "`z` codes the real `y`" is a relation between reals (`nodeCode_real_iff`).
 * `sct E i` is the set of the reals `y` with `jn (cstR i) y ∈ E`. The `k` predicates are given as the
   sections of one set `E` of reals.
 * `exists_real_of_HCSatR`: from formulas over `HC` to real formulas.
@@ -37,10 +37,6 @@ variable {k n : ℕ}
 def HP (P : ∀ A : ZModel.{u}, (Fin k → A) → (Fin n → HC A) → Prop) : Prop :=
   ∃ φ : (LP k).BoundedFormula Empty n, ∀ (A : ZModel.{u}) (E : Fin k → A) (c : Fin n → HC A),
     P A E c ↔ HCSat E φ c
-
-/-- The elements of a hereditarily countable set are hereditarily countable. -/
-theorem IsHC.mem {V : Type u} [L.Structure V] [IsZF V] {x y : V} (h : IsHC x) (hy : y ∈ x) : IsHC y :=
-  (leC_of_subset (tc_mono (subset_tc x y hy))).trans h
 
 namespace HP
 
@@ -122,17 +118,11 @@ section RealH
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- A subset of a countable transitive set is hereditarily countable. -/
-theorem isHC_of_leC {x t : V} (ht : IsTrans t) (hx : x ⊆ t) (h : t ≼ᶜ omega) : IsHC x :=
-  (leC_of_subset (tc_subset ht hx)).trans h
-
-theorem isHC_omega : IsHC (omega : V) := isHC_of_leC isOrd_omega.1 (Subset.refl _) (.refl _)
-
 theorem leC_Vs_omega : Vs (omega : V) ≼ᶜ omega :=
   leC_of_surj_ord isOrd_omega (F := hfe) fun _ h => exists_hfe h
 
 theorem isHC_of_subset_Vs {x : V} (h : x ⊆ Vs omega) : IsHC x :=
-  isHC_of_leC (isTrans_Vs isOrd_omega) h leC_Vs_omega
+  isHC_of_subset (isTrans_Vs isOrd_omega) h leC_Vs_omega
 
 theorem isHC_real {x : V} (h : x ∈ Rl V) : IsHC x := isHC_of_subset_Vs (Rl_subset_Vs_omega h)
 
@@ -187,7 +177,7 @@ theorem realH_iff {E : V} : ∀ {n : ℕ} (φ : RF n) {c : Fin n → HC V}, (∀
     · rintro ⟨D, hD, h⟩
       refine ⟨⟨upair D D, ?_⟩, fun D' hD' => ?_, D, by simp, h⟩
       · have hD' := Rl_subset_Vs_omega hD
-        refine isHC_of_leC (t := upair D D ∪ Vs omega) (fun a ha b hb => mem_union.2 (.inr ?_))
+        refine isHC_of_subset (t := upair D D ∪ Vs omega) (fun a ha b hb => mem_union.2 (.inr ?_))
           (fun a ha => mem_union.2 (.inl ha)) (union_leC_omega (leC_of_surj_ord isOrd_omega
             (F := fun _ => D) fun a ha => ⟨∅, empty_mem_omega, ?_⟩) leC_Vs_omega)
         · rcases mem_union.1 ha with ha | ha
@@ -289,24 +279,24 @@ variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 /-! ### Codes of hereditarily countable sets -/
 
 /-- The real `z` as a relation on `ω`: the pair of `i` and `j`. -/
-def Rel (z i j : V) : Prop := app z (pr i j) = ∅
+def NodeRel (z i j : V) : Prop := app z (pr i j) = ∅
 
-@[defn] protected theorem DP.rel {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
-    DP fun c => Rel (f c) (g c) (h c) := by unfold DerivedModel.Rel; prove_def
+@[defn] protected theorem DP.nodeRel {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
+    DP fun c => NodeRel (f c) (g c) (h c) := by unfold DerivedModel.NodeRel; prove_def
 
 /-- The relation of `z` has no descending sequence. -/
 def WFR (z : V) : Prop :=
-  ¬ ∃ d, d ∈ Rl V ∧ ∀ m, m ∈ (omega : V) → Rel z (app d (succ m)) (app d m)
+  ¬ ∃ d, d ∈ Rl V ∧ ∀ m, m ∈ (omega : V) → NodeRel z (app d (succ m)) (app d m)
 
 /-- The function `c` is the collapse of the relation of `z`. -/
 def IsCo (z c : V) : Prop :=
-  ∀ i, i ∈ (omega : V) → ∀ w, w ∈ app c i ↔ ∃ j, j ∈ (omega : V) ∧ Rel z j i ∧ w = app c j
+  ∀ i, i ∈ (omega : V) → ∀ w, w ∈ app c i ↔ ∃ j, j ∈ (omega : V) ∧ NodeRel z j i ∧ w = app c j
 
 /-- The nodes `i` of `a` and `j` of `b` are related by a bisimulation. -/
-def Bis (a i b j : V) : Prop := ∃ s, s ∈ Rl V ∧ Rel s i j ∧
-  ∀ i', i' ∈ (omega : V) → ∀ j', j' ∈ (omega : V) → Rel s i' j' →
-    (∀ p, p ∈ (omega : V) → Rel a p i' → ∃ q, q ∈ (omega : V) ∧ Rel b q j' ∧ Rel s p q) ∧
-      ∀ q, q ∈ (omega : V) → Rel b q j' → ∃ p, p ∈ (omega : V) ∧ Rel a p i' ∧ Rel s p q
+def Bis (a i b j : V) : Prop := ∃ s, s ∈ Rl V ∧ NodeRel s i j ∧
+  ∀ i', i' ∈ (omega : V) → ∀ j', j' ∈ (omega : V) → NodeRel s i' j' →
+    (∀ p, p ∈ (omega : V) → NodeRel a p i' → ∃ q, q ∈ (omega : V) ∧ NodeRel b q j' ∧ NodeRel s p q) ∧
+      ∀ q, q ∈ (omega : V) → NodeRel b q j' → ∃ p, p ∈ (omega : V) ∧ NodeRel a p i' ∧ NodeRel s p q
 
 /-- A definable function from numbers to numbers is a real. -/
 theorem lam_mem_Rl {F : V → V} (h : ∀ m, m ∈ (omega : V) → F m ∈ (omega : V))
@@ -315,17 +305,17 @@ theorem lam_mem_Rl {F : V → V} (h : ∀ m, m ∈ (omega : V) → F m ∈ (omeg
 
 /-- A nonempty set of numbers has a minimal element for a relation without descending sequences. -/
 theorem WFR.exists_min {z B : V} (h : WFR z) (hB : B ⊆ omega) (h0 : ∃ i, i ∈ B) :
-    ∃ i, i ∈ B ∧ ∀ j, j ∈ B → ¬ Rel z j i := by
+    ∃ i, i ∈ B ∧ ∀ j, j ∈ B → ¬ NodeRel z j i := by
   by_contra hcon
   push Not at hcon
   obtain ⟨i₀, hi₀⟩ := h0
-  have hS : ∀ i, i ∈ B → lst (fun j => j ∈ B ∧ Rel z j i) ∈ B ∧
-      Rel z (lst fun j => j ∈ B ∧ Rel z j i) i := fun i hi => by
+  have hS : ∀ i, i ∈ B → lst (fun j => j ∈ B ∧ NodeRel z j i) ∈ B ∧
+      NodeRel z (lst fun j => j ∈ B ∧ NodeRel z j i) i := fun i hi => by
     obtain ⟨j, hj, hji⟩ := hcon i hi
-    exact lst_spec (P := fun j => j ∈ B ∧ Rel z j i) (isOrd_omega.mem (hB _ hj)) ⟨hj, hji⟩ (by prove_def) |>.2.1
-  let d : V → V := natRec i₀ fun _ a => lst fun j => j ∈ B ∧ Rel z j a
+    exact lst_spec (P := fun j => j ∈ B ∧ NodeRel z j i) (isOrd_omega.mem (hB _ hj)) ⟨hj, hji⟩ (by prove_def) |>.2.1
+  let d : V → V := natRec i₀ fun _ a => lst fun j => j ∈ B ∧ NodeRel z j a
   have hd0 : d ∅ = i₀ := natRec_empty (by prove_def)
-  have hds : ∀ m, m ∈ (omega : V) → d (succ m) = lst fun j => j ∈ B ∧ Rel z j (d m) :=
+  have hds : ∀ m, m ∈ (omega : V) → d (succ m) = lst fun j => j ∈ B ∧ NodeRel z j (d m) :=
     fun m hm => natRec_succ (by prove_def) hm
   have hdB : ∀ m, m ∈ (omega : V) → d m ∈ B := fun m hm =>
     omega_induction (P := fun m => d m ∈ B) (by prove_def) (hd0 ▸ hi₀)
@@ -336,11 +326,11 @@ theorem WFR.exists_min {z B : V} (h : WFR z) (hB : B ⊆ omega) (h0 : ∃ i, i �
 
 /-- A relation without descending sequences has a collapse. -/
 theorem WFR.exists_co {z : V} (h : WFR z) : ∃ c, IsCo z c :=
-  exists_collapse (S := omega) (R := fun j i => Rel z j i) (by prove_def) fun _ => h.exists_min
+  exists_collapse (S := omega) (R := fun j i => NodeRel z j i) (by prove_def) fun _ => h.exists_min
 
 /-- Every definable relation on the numbers is the relation of a real. -/
-theorem exists_rel (P : V → V → Prop) (hP : DP fun c : Fin 2 → V => P (c 0) (c 1) := by prove_def) :
-    ∃ z, z ∈ Rl V ∧ ∀ i j, i ∈ (omega : V) → j ∈ (omega : V) → (Rel z i j ↔ P i j) := by
+theorem exists_nodeRel (P : V → V → Prop) (hP : DP fun c : Fin 2 → V => P (c 0) (c 1) := by prove_def) :
+    ∃ z, z ∈ Rl V ∧ ∀ i j, i ∈ (omega : V) → j ∈ (omega : V) → (NodeRel z i j ↔ P i j) := by
   have hP' : ∀ {m : ℕ} {f g : (Fin m → V) → V}, DT f → DT g → DP fun c => P (f c) (g c) :=
     fun hf hg => DP.comp₂ hP hf hg
   let Q : V → Prop := fun k => ∃ i j, i ∈ (omega : V) ∧ j ∈ (omega : V) ∧ k = pr i j ∧ P i j
@@ -358,7 +348,7 @@ theorem exists_rel (P : V → V → Prop) (hP : DP fun c : Fin 2 → V => P (c 0
     · have h1 : F k = succ ∅ := SetModel.ext fun y => (mem_sep).trans (and_iff_left h)
       rw [h1]; exact succ_mem_omega empty_mem_omega
   refine ⟨lam omega F, lam_mem_Rl (fun k _ => hF2 k) hF, fun i j hi hj => ?_⟩
-  rw [Rel, app_lam (pr_mem hi hj) hF, hF1]
+  rw [NodeRel, app_lam (pr_mem hi hj) hF, hF1]
   constructor
   · rintro ⟨i', j', hi', hj', h1, h2⟩
     obtain ⟨rfl, rfl⟩ := pr_inj hi hj hi' hj' h1
@@ -371,12 +361,12 @@ theorem WFR.bis_iff {a b ca cb i j : V} (h : WFR a) (ha : IsCo a ca) (hb : IsCo 
   constructor
   · rintro ⟨s, -, hij, hs⟩
     by_contra hne
-    have hB : ∀ i, i ∈ sep omega (fun i => ∃ j, j ∈ (omega : V) ∧ Rel s i j ∧ app ca i ≠ app cb j) ↔
-        i ∈ (omega : V) ∧ ∃ j, j ∈ (omega : V) ∧ Rel s i j ∧ app ca i ≠ app cb j :=
+    have hB : ∀ i, i ∈ sep omega (fun i => ∃ j, j ∈ (omega : V) ∧ NodeRel s i j ∧ app ca i ≠ app cb j) ↔
+        i ∈ (omega : V) ∧ ∃ j, j ∈ (omega : V) ∧ NodeRel s i j ∧ app ca i ≠ app cb j :=
       fun i => mem_sep
     obtain ⟨i', hi', hmin⟩ := h.exists_min (fun i hi => ((hB i).1 hi).1) ⟨i, (hB i).2 ⟨hi, j, hj, hij, hne⟩⟩
     obtain ⟨hi', j', hj', hij', hne'⟩ := (hB i').1 hi'
-    have key : ∀ p q, p ∈ (omega : V) → q ∈ (omega : V) → Rel a p i' → Rel s p q → app ca p = app cb q :=
+    have key : ∀ p q, p ∈ (omega : V) → q ∈ (omega : V) → NodeRel a p i' → NodeRel s p q → app ca p = app cb q :=
       fun p q hp hq h1 h2 => by_contra fun h3 => hmin p ((hB p).2 ⟨hp, q, hq, h2, h3⟩) h1
     obtain ⟨h1, h2⟩ := hs i' hi' j' hj' hij'
     refine hne' (SetModel.ext fun w => ?_)
@@ -390,7 +380,7 @@ theorem WFR.bis_iff {a b ca cb i j : V} (h : WFR a) (ha : IsCo a ca) (hb : IsCo 
       exact ⟨p, hp, hpi, (key p q hp hq hpi hpq).symm⟩
   · intro hij
     obtain ⟨s, hs, hs'⟩ : ∃ s, s ∈ Rl V ∧ ∀ i' j', i' ∈ (omega : V) → j' ∈ (omega : V) →
-        (Rel s i' j' ↔ app ca i' = app cb j') := exists_rel (fun i' j' => app ca i' = app cb j')
+        (NodeRel s i' j' ↔ app ca i' = app cb j') := exists_nodeRel (fun i' j' => app ca i' = app cb j')
     refine ⟨s, hs, (hs' i j hi hj).2 hij, fun i' hi' j' hj' h1 => ?_⟩
     replace h1 := (hs' i' j' hi' hj').1 h1
     constructor
@@ -403,12 +393,12 @@ theorem WFR.bis_iff {a b ca cb i j : V} (h : WFR a) (ha : IsCo a ca) (hb : IsCo 
 
 /-- The real `z` codes the set `x`: the relation of `z` is well-founded, and `x` is the value of the
 node `0`. -/
-def Cd (z x : V) : Prop := z ∈ Rl V ∧ WFR z ∧ ∃ c, IsCo z c ∧ app c ∅ = x
+def NodeCode (z x : V) : Prop := z ∈ Rl V ∧ WFR z ∧ ∃ c, IsCo z c ∧ app c ∅ = x
 
 /-- A real codes a hereditarily countable set. -/
-theorem Cd.isHC {z x : V} (h : Cd z x) : IsHC x := by
+theorem NodeCode.isHC {z x : V} (h : NodeCode z x) : IsHC x := by
   obtain ⟨-, -, c, hc, rfl⟩ := h
-  refine isHC_of_leC (t := repl omega (app c)) (fun a ha b hb => ?_) (fun a ha => ?_)
+  refine isHC_of_subset (t := repl omega (app c)) (fun a ha b hb => ?_) (fun a ha => ?_)
     (leC_of_surj_ord isOrd_omega (F := app c) fun b hb => (mem_repl).1 hb |>.imp fun _ h => ⟨h.1, h.2.symm⟩)
   · obtain ⟨i, hi, rfl⟩ := (mem_repl).1 ha
     obtain ⟨j, hj, -, rfl⟩ := (hc i hi b).1 hb
@@ -417,7 +407,7 @@ theorem Cd.isHC {z x : V} (h : Cd z x) : IsHC x := by
     exact (mem_repl).2 ⟨j, hj, rfl⟩
 
 /-- Every hereditarily countable set has a code. -/
-theorem IsHC.exists_cd {x : V} (h : IsHC x) : ∃ z, Cd z x := by
+theorem IsHC.exists_nodeCode {x : V} (h : IsHC x) : ∃ z, NodeCode z x := by
   obtain ⟨g, hg⟩ := h
   -- an enumeration `e` of the transitive closure of `{x}` with the value `x` at `0`
   obtain ⟨e, he0, he, het⟩ : ∃ e : V, app e ∅ = x ∧
@@ -440,7 +430,7 @@ theorem IsHC.exists_cd {x : V} (h : IsHC x) : ∃ z, Cd z x := by
     rw [app_lam hi] at hu
     have hu' := ((hF _ _).1 hu).1
     exact ⟨_, succ_mem_omega (hgt u hu'), by rw [app_lam (succ_mem_omega (hgt u hu')), hFw u hu']⟩
-  obtain ⟨z, hz, hz'⟩ := exists_rel fun i j => app e i ∈ app e j
+  obtain ⟨z, hz, hz'⟩ := exists_nodeRel fun i j => app e i ∈ app e j
   refine ⟨z, hz, ?_, e, fun i hi w => ⟨fun hw => ?_, ?_⟩, he0⟩
   · rintro ⟨d, hd, h1⟩
     have hdm : ∀ {m}, m ∈ (omega : V) → app d m ∈ (omega : V) := fun hm => (mem_Rl.1 hd).app_mem hm
@@ -454,16 +444,16 @@ theorem IsHC.exists_cd {x : V} (h : IsHC x) : ∃ z, Cd z x := by
   · rintro ⟨j, hj, h1, rfl⟩
     exact (hz' j i hj hi).1 h1
 /-- The set of the node `j` of `z` is an element of the set of the node `i`. -/
-def MemN (z j i : V) : Prop := ∃ j', j' ∈ (omega : V) ∧ Rel z j' i ∧ Bis z j z j'
+def MemN (z j i : V) : Prop := ∃ j', j' ∈ (omega : V) ∧ NodeRel z j' i ∧ Bis z j z j'
 
 /-- The sequence `d` lists nodes of `z` whose sets are the numbers. -/
 def NumN (z d : V) : Prop := ∀ m, m ∈ (omega : V) →
-  (∀ j, j ∈ (omega : V) → Rel z j (app d m) → ∃ k, k ∈ (omega : V) ∧ k ∈ m ∧ Bis z j z (app d k)) ∧
+  (∀ j, j ∈ (omega : V) → NodeRel z j (app d m) → ∃ k, k ∈ (omega : V) ∧ k ∈ m ∧ Bis z j z (app d k)) ∧
     ∀ k, k ∈ (omega : V) → k ∈ m → MemN z (app d k) (app d m)
 
 /-- The set of the node `q` of `z` is the pair of the sets of the nodes `a` and `b`. -/
 def PairN (z q a b : V) : Prop :=
-  (∀ j, j ∈ (omega : V) → Rel z j q → Bis z j z a ∨ Bis z j z b) ∧ MemN z a q ∧ MemN z b q
+  (∀ j, j ∈ (omega : V) → NodeRel z j q → Bis z j z a ∨ Bis z j z b) ∧ MemN z a q ∧ MemN z b q
 
 /-- The set of the node `p` of `z` is the ordered pair of the sets of the nodes `a` and `b`. -/
 def OpN (z p a b : V) : Prop := ∃ q, q ∈ (omega : V) ∧ ∃ r, r ∈ (omega : V) ∧
@@ -471,8 +461,8 @@ def OpN (z p a b : V) : Prop := ∃ q, q ∈ (omega : V) ∧ ∃ r, r ∈ (omega
 
 /-- The set of the node `0` of `z` is the real `y`. -/
 def RealN (z d y : V) : Prop :=
-  (∀ j, j ∈ (omega : V) → Rel z j ∅ → ∃ m, m ∈ (omega : V) ∧ OpN z j (app d m) (app d (app y m))) ∧
-    ∀ m, m ∈ (omega : V) → ∃ j, j ∈ (omega : V) ∧ Rel z j ∅ ∧ OpN z j (app d m) (app d (app y m))
+  (∀ j, j ∈ (omega : V) → NodeRel z j ∅ → ∃ m, m ∈ (omega : V) ∧ OpN z j (app d m) (app d (app y m))) ∧
+    ∀ m, m ∈ (omega : V) → ∃ j, j ∈ (omega : V) ∧ NodeRel z j ∅ ∧ OpN z j (app d m) (app d (app y m))
 
 section Nodes
 
@@ -545,8 +535,8 @@ theorem NumN.app_eq (hd : NumN z d) (h : WFR z) (hc : IsCo z c) (hdR : d ∈ Rl 
   exact key m hm m hm (.inr rfl)
 
 /-- The real `z` codes the real `y` if and only if `RealN` holds for a sequence of nodes for the numbers. -/
-theorem cd_real_iff (hz : z ∈ Rl V) (h : WFR z) (hy : y ∈ Rl V) :
-    Cd z y ↔ ∃ d, d ∈ Rl V ∧ NumN z d ∧ RealN z d y := by
+theorem nodeCode_real_iff (hz : z ∈ Rl V) (h : WFR z) (hy : y ∈ Rl V) :
+    NodeCode z y ↔ ∃ d, d ∈ Rl V ∧ NumN z d ∧ RealN z d y := by
   have hyf := mem_Rl.1 hy
   have hmem : ∀ w, w ∈ y ↔ ∃ m, m ∈ (omega : V) ∧ w = opair m (app y m) := fun w => by
     rw [hyf.mem_iff]
@@ -603,15 +593,15 @@ noncomputable def sct {V : Type u} [L.Structure V] [IsZF V] (E i : V) : V :=
   sep (Rl V) fun y => jn (cstR i) y ∈ E
 
 /-- Two codes code the same set if and only if their nodes `0` are bisimilar. -/
-theorem Cd.bis_iff {V : Type u} [L.Structure V] [IsZF V] {a b x y : V} (ha : Cd a x) (hb : Cd b y) :
+theorem NodeCode.bis_iff {V : Type u} [L.Structure V] [IsZF V] {a b x y : V} (ha : NodeCode a x) (hb : NodeCode b y) :
     Bis a ∅ b ∅ ↔ x = y := by
   obtain ⟨-, h, c, hc, rfl⟩ := ha
   obtain ⟨-, -, d, hd, rfl⟩ := hb
   exact h.bis_iff hc hd empty_mem_omega empty_mem_omega
 
 /-- The set coded by `a` is an element of the set coded by `b`, in terms of the nodes. -/
-theorem Cd.mem_iff {V : Type u} [L.Structure V] [IsZF V] {a b x y : V} (ha : Cd a x) (hb : Cd b y) :
-    (∃ j, j ∈ (omega : V) ∧ Rel b j ∅ ∧ Bis a ∅ b j) ↔ x ∈ y := by
+theorem NodeCode.mem_iff {V : Type u} [L.Structure V] [IsZF V] {a b x y : V} (ha : NodeCode a x) (hb : NodeCode b y) :
+    (∃ j, j ∈ (omega : V) ∧ NodeRel b j ∅ ∧ Bis a ∅ b j) ↔ x ∈ y := by
   obtain ⟨-, h, c, hc, rfl⟩ := ha
   obtain ⟨-, -, d, hd, rfl⟩ := hb
   rw [hd _ empty_mem_omega]
@@ -622,10 +612,10 @@ section Real
 
 variable {f g h l : ∀ A : ZModel.{u}, A → (Fin n → A) → A}
 
-theorem _root_.SetModel.UR.rel (hf : URT f) (hg : URN g) (hh : URN h) :
-    UR fun A E c => Rel (f A E c) (g A E c) (h A E c) := .eqN (.app hf (.pr hg hh)) .empty
+theorem _root_.SetModel.UR.nodeRel (hf : URT f) (hg : URN g) (hh : URN h) :
+    UR fun A E c => NodeRel (f A E c) (g A E c) (h A E c) := .eqN (.app hf (.pr hg hh)) .empty
 
-local macro_rules | `(tactic| ur_step) => `(tactic| with_reducible refine UR.rel ?_ ?_ ?_)
+local macro_rules | `(tactic| ur_step) => `(tactic| with_reducible refine UR.nodeRel ?_ ?_ ?_)
 
 theorem _root_.SetModel.UR.wfr (hf : URT f) : UR fun A E c => WFR (f A E c) := by
   have h : UR fun A _ (c : Fin 1 → A) => WFR (c 0) := by unfold WFR; prove_ur
@@ -674,26 +664,26 @@ theorem _root_.SetModel.UR.realN (i j l : Fin n) :
     UR fun A _ (c : Fin n → A) => RealN (c i) (c j) (c l) := by
   unfold RealN; prove_ur
 
-theorem _root_.SetModel.UR.cd (i j : Fin n) :
-    UR fun A _ (c : Fin n → A) => WFR (c i) → Cd (c i) (c j) := by
+theorem _root_.SetModel.UR.nodeCode (i j : Fin n) :
+    UR fun A _ (c : Fin n → A) => WFR (c i) → NodeCode (c i) (c j) := by
   have h : UR fun A _ (c : Fin 2 → A) => ∃ d, d ∈ Rl A ∧ NumN (c 0) d ∧ RealN (c 0) d (c 1) :=
     .ex (.and (.numN 0 (Fin.last _)) (.realN 0 (Fin.last _) 1))
   refine ((UR.wfr (.var i)).imp (h.rename ![i, j])).congr fun A E c hc => imp_congr_right fun h1 => ?_
-  exact cd_real_iff (hc i) h1 (hc j)
+  exact nodeCode_real_iff (hc i) h1 (hc j)
 
 theorem _root_.SetModel.UR.memCode (i j : Fin n) : UR fun A _ (c : Fin n → A) =>
-    ∃ l, l ∈ (omega : A) ∧ Rel (c j) l ∅ ∧ Bis (c i) ∅ (c j) l := by
+    ∃ l, l ∈ (omega : A) ∧ NodeRel (c j) l ∅ ∧ Bis (c i) ∅ (c j) l := by
   prove_ur
 
 end Real
 
 /-- A formula over the hereditarily countable sets is given by a real formula on the codes. -/
 theorem exists_real_on_codes {n : ℕ} (φ : (LP k).BoundedFormula Empty n) : ∃ ψ : RF n,
-    ∀ (A : ZModel.{u}) (E : A) (z : Fin n → A) (c : Fin n → HC A), (∀ i, Cd (z i) (c i).1) →
+    ∀ (A : ZModel.{u}) (E : A) (z : Fin n → A) (c : Fin n → HC A), (∀ i, NodeCode (z i) (c i).1) →
       (HCSat (fun i : Fin k => sct E (num i)) φ c ↔ ψ.Real E z) := by
   -- it suffices to find a real relation
   suffices h : ∃ P : ∀ A : ZModel.{u}, A → (Fin n → A) → Prop, UR P ∧
-      ∀ (A : ZModel.{u}) (E : A) (z : Fin n → A) (c : Fin n → HC A), (∀ i, Cd (z i) (c i).1) →
+      ∀ (A : ZModel.{u}) (E : A) (z : Fin n → A) (c : Fin n → HC A), (∀ i, NodeCode (z i) (c i).1) →
         (HCSat (fun i : Fin k => sct E (num i)) φ c ↔ P A E z) by
     obtain ⟨P, ⟨ψ, hψ⟩, h⟩ := h
     exact ⟨ψ, fun A E z c hz => (h A E z c hz).trans (hψ A E z fun i => (hz i).1)⟩
@@ -710,20 +700,15 @@ theorem exists_real_on_codes {n : ℕ} (φ : (LP k).BoundedFormula Empty n) : �
       match h0 : ts 0, h1 : ts 1 with
       | .var (.inr i), .var (.inr j) =>
         refine ⟨_, .memCode i j, fun A E z c hz => ?_⟩
-        refine Iff.trans ?_ ((hz i).mem_iff (hz j)).symm
-        change (@Term.realize _ _ (hcStr _) _ (Sum.elim Empty.elim c) (ts 0)).1 ∈
-          (@Term.realize _ _ (hcStr _) _ (Sum.elim Empty.elim c) (ts 1)).1 ↔ _
-        rw [h0, h1]; rfl
+        exact (hcSat_mem h0 h1).trans ((hz i).mem_iff (hz j)).symm
     | pred p =>
       match h0 : ts 0 with
       | .var (.inr i) =>
-        refine ⟨fun A E z => ∃ y, y ∈ Rl A ∧ jn (cstR (num p)) y ∈ E ∧ (WFR (z i) → Cd (z i) y), ?_,
+        refine ⟨fun A E z => ∃ y, y ∈ Rl A ∧ jn (cstR (num p)) y ∈ E ∧ (WFR (z i) → NodeCode (z i) y), ?_,
           fun A E z c hz => ?_⟩
-        · refine .ex (.and (by prove_ur) (.cd i.castSucc (Fin.last _)))
+        · refine .ex (.and (by prove_ur) (.nodeCode i.castSucc (Fin.last _)))
         · have h2 : HCSat (fun i : Fin k => sct E (num i)) (.rel (RelP.pred p) ts) c ↔
-              (c i).1 ∈ sct E (num p) := by
-            change (@Term.realize _ _ (hcStr _) _ (Sum.elim Empty.elim c) (ts 0)).1 ∈ _ ↔ _
-            rw [h0]; rfl
+              (c i).1 ∈ sct E (num p) := hcSat_pred h0
           rw [h2, sct, mem_sep]
           constructor
           · exact fun h => ⟨_, h.1, h.2, fun _ => hz i⟩
@@ -744,16 +729,16 @@ theorem exists_real_on_codes {n : ℕ} (φ : (LP k).BoundedFormula Empty n) : �
     obtain ⟨P, hP, h⟩ := ih
     refine ⟨fun A E z => ∀ y, y ∈ Rl A → WFR y → P A E (Fin.snoc z y), .all (.imp (.wfr (.var (Fin.last _)))
       (hP.congr fun A E c _ => by simp)), fun A E z c hz => ?_⟩
-    have h1 : ∀ (y : A) (x : HC A), Cd y x.1 → (HCSat (fun i : Fin k => sct E (num i)) φ (Fin.snoc c x) ↔
+    have h1 : ∀ (y : A) (x : HC A), NodeCode y x.1 → (HCSat (fun i : Fin k => sct E (num i)) φ (Fin.snoc c x) ↔
         P A E (Fin.snoc z y)) := fun y x hx =>
       h A E _ _ (Fin.lastCases (by simpa using hx) fun i => by simpa using hz i)
     constructor
     · intro h2 y hy hw
       obtain ⟨d, hd⟩ := hw.exists_co
-      have h3 : Cd y (app d ∅) := ⟨hy, hw, d, hd, rfl⟩
+      have h3 : NodeCode y (app d ∅) := ⟨hy, hw, d, hd, rfl⟩
       exact (h1 y ⟨_, h3.isHC⟩ h3).1 (h2 ⟨_, h3.isHC⟩)
     · intro h2 x
-      obtain ⟨y, hy⟩ := x.2.exists_cd
+      obtain ⟨y, hy⟩ := x.2.exists_nodeCode
       exact (h1 y x hy).2 (h2 y hy.1 hy.2.1)
 
 /-- Finitely many real quantifiers. -/
@@ -788,13 +773,13 @@ theorem exists_real_of_HCSatR (φ : (LP k).BoundedFormula Empty n) : ∃ ψ : RF
       (HCSatR (fun i : Fin k => sct E (num i)) φ x ↔ ψ.Real E x) := by
   obtain ⟨ψ, hψ⟩ := exists_real_on_codes.{u} φ
   obtain ⟨χ, hχ⟩ : UR fun A E (x : Fin n → A) => ∃ z : Fin n → A, (∀ i, z i ∈ Rl A) ∧
-      (∀ i, WFR (z i) ∧ (WFR (z i) → Cd (z i) (x i))) ∧ ψ.Real E z :=
-    ur_exFin (.and (ur_allFin fun i => .and (.wfr (.var _)) (.cd _ _))
+      (∀ i, WFR (z i) ∧ (WFR (z i) → NodeCode (z i) (x i))) ∧ ψ.Real E z :=
+    ur_exFin (.and (ur_allFin fun i => .and (.wfr (.var _)) (.nodeCode _ _))
       (UR.rename (P := fun A E z => ψ.Real E z) ⟨ψ, fun _ _ _ _ => Iff.rfl⟩ _))
   refine ⟨χ, fun A E x _ hx => Iff.trans ?_ (hχ A E x hx)⟩
   constructor
   · rintro ⟨c, hc, h⟩
-    choose z hz using fun i => (c i).2.exists_cd
+    choose z hz using fun i => (c i).2.exists_nodeCode
     exact ⟨z, fun i => (hz i).1, fun i => ⟨(hz i).2.1, fun _ => hc i ▸ hz i⟩, (hψ A E z c hz).1 h⟩
   · rintro ⟨z, -, hz, h⟩
     have h1 := fun i => (hz i).2 (hz i).1
