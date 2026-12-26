@@ -61,6 +61,8 @@ def claims() -> dict[str, list[str]]:
                 elif re.match(r"end\b", line) and stack:
                     stack.pop()
             name = ".".join([s for s in stack if s] + [decl.group(1)])
+            if decl.group(1).startswith("_root_."):
+                name = decl.group(1).removeprefix("_root_.")
             for label in labels:
                 found.setdefault(label, []).append(name)
     return found
