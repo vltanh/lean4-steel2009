@@ -7,16 +7,19 @@ public import DerivedModel.Section7.Theorem7_2Tower
 /-!
 # `Hom*` and the complete set
 
-Let `l` be a limit of Woodin cardinals, `H` a generic filter on `Col(ω, <l)`, and `T` a tree on `ω × κ` whose
-projection codes the relations of a norm on a set of reals, for the elements of `ℝ*` (`NormTree`). Let `X*` be
-the subset of `ℝ*` that is given by `T`. If `X*` is not in `Hom*`, then every set in `Hom*` is Wadge reducible in
-`ℝ*` to a proper initial segment of the norm, or to `X*` (`homstar_form`).
+Let `l` be a limit of Woodin cardinals, `H` a generic filter on `Col(ω, <l)`, and `T` a tree on
+`ω × κ` whose projection codes the relations of a norm on a set of reals, for the elements of `ℝ*`
+(`NormTree`). Let `X*` be the subset of `ℝ*` that is given by `T`. If `X*` is not in `Hom*`, then
+every set in `Hom*` is Wadge reducible in `ℝ*` to a proper initial segment of the norm, or to `X*`
+(`homstar_form`).
 
-* `gsc_mem_HomLt_of_nRel`: the initial segments of the norm at the elements of `V` are in `Hom_{<l}`.
-* `Cor`: a real of an ultrapower as in Lemma 7.6 is equal to an element of `ℝ*`. `TowerReals.cor_transfer`,
-  `TowerReals.cor_fun`: absolute relations and functions of reals agree. `TowerReals.cor_proj`: the projections of
-  the tree and of its image.
-* `exists_minimal_of_homstar`: a relation in `Hom*` without descending sequences in `ℝ*` is well-founded.
+* `gsc_mem_HomLt_of_nRel`: the initial segments of the norm at the elements of `V` are in
+  `Hom_{<l}`.
+* `Cor`: a real of an ultrapower as in Lemma 7.6 is equal to an element of `ℝ*`.
+  `TowerReals.cor_transfer`, `TowerReals.cor_fun`: absolute relations and functions of reals agree.
+  `TowerReals.cor_proj`: the projections of the tree and of its image.
+* `exists_minimal_of_homstar`: a relation in `Hom*` without descending sequences in `ℝ*` is
+  well-founded.
 * `homstar_form`: the statement.
 -/
 
@@ -45,9 +48,9 @@ theorem ctblLevels_ground (hl : IsLimWoodin l) (H : Generic (levyCol l)) :
     ⟨_, h1 _ (hl.1.1.mem hγ) (mem_succ.2 (.inr rfl)) K⟩
   exact ⟨y.1, y.2.leC, hy.trans (hK.emb_chk _)⟩
 
-/-- **Trees whose projections are complements in `ℝ*`.** If the trees `T` and `U` of `V` have disjoint projections
-in `V`, and every element of `ℝ*` is in the projection of one of them, then the projection of `T` in `V` is in
-`Hom_{<l}`. -/
+/-- **Trees whose projections are complements in `ℝ*`.** If the trees `T` and `U` of `V` have
+disjoint projections in `V`, and every element of `ℝ*` is in the projection of one of them, then the
+projection of `T` in `V` is in `Hom_{<l}`. -/
 theorem proj_mem_HomLt (hl : IsLimWoodin l) (H : Generic (levyCol l)) (hκ : IsOrd κ) (hT : IsTreeOn T κ)
     (hU : IsTreeOn U κ) (hd : ∀ x, x ∈ proj T κ → x ∉ proj U κ)
     (hc : ∀ x, x ∈ Rstar H → x ∈ proj (H.chkEmb T) (H.chkEmb κ) ∨ x ∈ proj (H.chkEmb U) (H.chkEmb κ)) :
@@ -93,9 +96,9 @@ theorem chk_mem_Rstar (hl : IsLimWoodin l) (H : Generic (levyCol l)) {x : V} (hx
   rw [← hK.emb_chk]
   exact (hK.emb_mem_Rstar hl.1.1 h0).2 (K.chkEmb.mem_Rl_iff.2 hx)
 
-/-- **The initial segments of the norm are in `Hom_{<l}`.** Let the relations of the norm hold for the reals in
-`ℝ*`. For `y ∈ X` in `V` the set of the codes of the pairs `u <* v` with `v ≤* y`, and the set of the `u <* y`,
-belong to `Hom_{<l}`. -/
+/-- **The initial segments of the norm are in `Hom_{<l}`.** Let the relations of the norm hold for
+the reals in `ℝ*`. For `y ∈ X` in `V` the set of the codes of the pairs `u <* v` with `v ≤* y`, and
+the set of the `u <* y`, belong to `Hom_{<l}`. -/
 theorem gsc_mem_HomLt_of_nRel (hl : IsLimWoodin l) (H : Generic (levyCol l)) (hκ : IsOrd κ) (hT : IsTreeOn T κ)
     (hN : NRel (Rstar H) (proj (H.chkEmb T) (H.chkEmb κ))) {y : V} (hy : y ∈ Rl V) (hyP : PtA (proj T κ) y) :
     gsc (num 3) (proj T κ) y ∈ HomLt l omega ∧ gsc (num 1) (proj T κ) y ∈ HomLt l omega := by
@@ -266,7 +269,8 @@ theorem cor_rows {d : G.Ult} {y : H.Ext} (hd : Cor K d y) {n : G.Ult} (hn : n �
   · have h5 : Cor K (row (succ (app (cstR n) ∅)) d) (row (succ (app c ∅)) y) := h4
     rwa [h1] at h5
 
-/-- **The tree.** An element of `ℝ*` in the projection of `T` is in the projection of the image of `T`. -/
+/-- **The tree.** An element of `ℝ*` in the projection of `T` is in the projection of the image of
+`T`. -/
 theorem cor_proj (hT : IsTreeOn T κ) {d : G.Ult} {y : H.Ext} (hd : Cor K d y)
     (hy : y ∈ proj (H.chkEmb T) (H.chkEmb κ)) : d ∈ proj (G.j T) (G.j κ) := by
   obtain ⟨δ, hδ, t, z, hz⟩ := h.exists_common_cor hl (d := ![d]) (y := ![y]) fun j => by
@@ -299,9 +303,9 @@ section Minimal
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V} {H : Generic (levyCol l)}
 
-/-- **Minimal elements.** Let `A ∈ Hom*` be a relation on `ℝ*` without descending sequences in `ℝ*`. Every
-nonempty set `Y ⊆ ℝ*` of `V[H]` has a minimal element: by `DC` for the reals in the derived model, the relation is
-well-founded there, so it has a collapsing function. -/
+/-- **Minimal elements.** Let `A ∈ Hom*` be a relation on `ℝ*` without descending sequences in `ℝ*`.
+Every nonempty set `Y ⊆ ℝ*` of `V[H]` has a minimal element: by `DC` for the reals in the derived
+model, the relation is well-founded there, so it has a collapsing function. -/
 theorem exists_minimal_of_homstar (hl : IsLimWoodin l) {A Y : H.Ext} (hA : A ∈ Homstar H)
     (hwf : ∀ r, r ∈ Rstar H → ∃ n, n ∈ (omega : H.Ext) ∧ jn (row (succ n) r) (row n r) ∉ A)
     (hY : Y ⊆ Rstar H) (hne : ∃ y, y ∈ Y) : ∃ x, x ∈ Y ∧ ∀ u, u ∈ Y → jn u x ∉ A := by
@@ -360,8 +364,9 @@ variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l T κ : V} {H : 
 theorem mem_ptStar {y : H.Ext} :
     y ∈ ptStar H T κ ↔ y ∈ Rstar H ∧ PtA (proj (H.chkEmb T) (H.chkEmb κ)) y := mem_sep
 
-/-- The hypotheses on the tree `T` on `ω × κ`: its projection codes the relations of a norm on a set of reals, for
-the elements of `ℝ*`, and every nonempty set of reals of `V` has an element of least norm. -/
+/-- The hypotheses on the tree `T` on `ω × κ`: its projection codes the relations of a norm on a set
+of reals, for the elements of `ℝ*`, and every nonempty set of reals of `V` has an element of least
+norm. -/
 structure NormTree (H : Generic (levyCol l)) (T κ : V) : Prop where
   ord : IsOrd κ
   tree : IsTreeOn T κ
@@ -418,7 +423,8 @@ theorem TowerReals.cor_norm {d e : G.Ult} {y w : H.Ext} (hd : Cor K d y) (he : C
     h.cor_proj hl hN.tree (h.cor_mk hl 3 (h.cor_jn hl hd he)),
     h.cor_proj hl hN.tree (h.cor_mk hl 4 (h.cor_jn hl hd he))⟩
 
-/-- For `y ∈ X*` the initial segment of the norm at `y` is the same in `ℝ*` and in the ultrapower. -/
+/-- For `y ∈ X*` the initial segment of the norm at `y` is the same in `ℝ*` and in the ultrapower.
+-/
 theorem TowerReals.cor_riA_iff {d e : G.Ult} {y w : H.Ext} (hd : Cor K d y) (he : Cor K e w)
     (hy : PtA (proj (H.chkEmb T) (H.chkEmb κ)) y) :
     RiA (proj (G.j T) (G.j κ)) d e ↔ RiA (proj (H.chkEmb T) (H.chkEmb κ)) y w := by
@@ -449,8 +455,8 @@ theorem TowerReals.setOf_of_cor {C : G.Ult} {B : H.Ext} (hC : C ⊆ Rl G.Ult) (h
     rw [h1 d y hy, K.chkEmb.mem_iff]
 
 omit hN in
-/-- **A set below `X*`.** If a set in the image of `Hom_{<l}` is Wadge reducible to the image of a set in `Hom*`
-and has the elements of `X*`, then `X* ∈ Hom*`. -/
+/-- **A set below `X*`.** If a set in the image of `Hom_{<l}` is Wadge reducible to the image of a
+set in `Hom*` and has the elements of `X*`, then `X* ∈ Hom*`. -/
 theorem TowerReals.ptStar_mem_of_wLe {A : H.Ext} {C D : G.Ult} (hA : A ∈ Homstar H)
     (hD : SetOf G (K.chkEmb.comp H.chkEmb) D (K.chkEmb A)) (hC : C ∈ G.j (HomLt l omega)) (hCD : WLe C D)
     (h1 : ∀ d y, Cor K d y → (d ∈ C ↔ y ∈ ptStar H T κ)) : ptStar H T κ ∈ Homstar H := by
@@ -460,18 +466,23 @@ theorem TowerReals.ptStar_mem_of_wLe {A : H.Ext} {C D : G.Ult} (hA : A ∈ Homst
 
 omit h hl hN
 
-/-- **The sets in `Hom*`.** Let `T` be a tree whose projection codes the relations of a norm on a set of reals,
-with `X*` nonempty and not in `Hom*`. Every set in `Hom*` is Wadge reducible in `ℝ*` to a proper initial segment
-of the norm, or to `X*`. The code of the reduction is a real of `ℝ*`.
+/-- **The sets in `Hom*`.** Let `T` be a tree whose projection codes the relations of a norm on a
+set of reals, with `X*` nonempty and not in `Hom*`. Every set in `Hom*` is Wadge reducible in `ℝ*`
+to a proper initial segment of the norm, or to `X*`. The code of the reduction is a real of `ℝ*`.
 
-The ultrapower `Ult(V, G)` has a new element `d₀` in the image of `X*`. The image of `Hom_{<l}` contains the
-initial segments of the norm of the ultrapower, it is linearly ordered by Wadge reducibility, and it has `Hom*` as
-an initial segment. Suppose that `A ∈ Hom*` is not reducible to an initial segment given by an element of `X*`. If
-the initial segment at a new element `v` is reducible to `A`, then it is in `Hom*`; the derived model satisfies
-dependent choice for reals, so there is a new element of least norm, and the elements below it are those of `X*`,
-which puts `X*` in `Hom*`. Otherwise let `v` be the element of least norm in the ultrapower whose initial segment
-is not reducible to `A`. The set of the elements of smaller norm has the elements of `X*`, and it is comparable
-with `A`. Since `X*` is not in `Hom*`, the set `A` is reducible to it. -/
+The ultrapower `Ult(V, G)` has a new element `d₀` in the image of `X*`. The image of `Hom_{<l}`
+contains the initial segments of the norm of the ultrapower, it is linearly ordered by Wadge
+reducibility, and it has `Hom*` as an initial segment. Suppose that `A ∈ Hom*` is not reducible to
+an initial segment given by an element of `X*`. If the initial segment at a new element `v` is
+reducible to `A`, then it is in `Hom*`; the derived model satisfies dependent choice for reals, so
+there is a new element of least norm, and the elements below it are those of `X*`, which puts `X*`
+in `Hom*`. Otherwise let `v` be the element of least norm in the ultrapower whose initial segment is
+not reducible to `A`. The set of the elements of smaller norm has the elements of `X*`, and it is
+comparable with `A`. Since `X*` is not in `Hom*`, the set `A` is reducible to it.
+
+The argument is not taken from a source. The works cited for the other parts of Theorem 7.2 do not
+contain the inclusion of `Hom*` in the set of the Suslin and co-Suslin sets, for which this theorem
+is used. -/
 theorem homstar_form (hl : IsLimWoodin l) (hN : NormTree H T κ) (hne : ∃ z, z ∈ ptStar H T κ)
     (hX : ptStar H T κ ∉ Homstar H) {A : H.Ext} (hA : A ∈ Homstar H) :
     ∃ c, c ∈ Rstar H ∧ ((∃ y, y ∈ ptStar H T κ ∧ ∀ w, w ∈ Rstar H →

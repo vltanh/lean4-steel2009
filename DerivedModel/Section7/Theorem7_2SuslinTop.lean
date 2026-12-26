@@ -6,21 +6,21 @@ public import SetModel.Suslin.LargestSuslin
 /-!
 # The largest class of Suslin sets under Ordinal Determinacy
 
-Let `W` be a model of ZF, `AD`, dependent choice and Ordinal Determinacy in which some `∞`-Borel set of
-reals is not Suslin. Then the Suslin sets of `W` have the structure `SuslinTop`: there is a complete Suslin
-set whose complement is not Suslin, with a norm whose relations are Suslin
+Let `W` be a model of ZF, `AD`, dependent choice and Ordinal Determinacy in which some `∞`-Borel set
+of reals is not Suslin. Then the Suslin sets of `W` have the structure `SuslinTop`: there is a
+complete Suslin set whose complement is not Suslin, with a norm whose relations are Suslin
 (`nonempty_suslinTop_of_ordDet`).
 
-The library proves this (`AD.nonempty_suslinTop`) for a model `W` with a larger model in which all sets of
-reals of `W` are Suslin and co-Suslin. The larger model is used for the determinacy of a game on a set of
-ordinals and for an infinitary code of one set of reals that is not Suslin. Ordinal Determinacy and the
-`∞`-Borel set give both in `W`.
+The library proves this (`AD.nonempty_suslinTop`) for a model `W` with a larger model in which all
+sets of reals of `W` are Suslin and co-Suslin. The larger model is used for the determinacy of a
+game on a set of ordinals and for an infinitary code of one set of reals that is not Suslin. Ordinal
+Determinacy and the `∞`-Borel set give both in `W`.
 
 * `OrdDet.isDet`: determinacy of the games on the sets that inject into an ordinal below `Θ`.
 * `OrdDet.susOfCodes`: Suslin representations from infinitary codes.
 * `isSus_type_of_ordDet`, `exists_isSus_types_of_ordDet`, `not_isSuslin_compl_of_ordDet`,
-  `smallCodes_of_ordDet`, `exists_isCritNode_of_code`: the steps of the proof of the library that use the
-  larger model.
+  `smallCodes_of_ordDet`, `exists_isCritNode_of_code`: the steps of the proof of the library that
+  use the larger model.
 -/
 
 @[expose] public section
@@ -59,7 +59,8 @@ theorem seqMap_seqMap {p m : V} (hb : IsFunc b l M) (hb' : IsFunc b' M l)
   (isFunc_seqMap hb (isFunc_seqMap hb' hp)).ext hp fun i hi => by
     rw [app_seqMap (isFunc_seqMap hb' hp) hi, app_seqMap hp hi, h _ (hp.app_mem hi)]
 
-/-- A winning strategy for a game on `l` gives one for the game on a set `M` in bijection with `l`. -/
+/-- A winning strategy for a game on `l` gives one for the game on a set `M` in bijection with `l`.
+-/
 theorem exists_wins_of_bij (hb : IsFunc b l M) (hb' : IsFunc b' M l)
     (h' : ∀ a, a ∈ l → app b' (app b a) = a) (h : Wins l σ E A')
     (hA : ∀ x, IsFunc x omega M → seqMap b' x ∈ A' → x ∈ A) : ∃ τ, Wins M τ E A := by
@@ -161,9 +162,9 @@ end Transfer
 
 section Codes
 
-/-- **Suslin representations from infinitary codes**, from Ordinal Determinacy. A union of at most `κ` sets
-of reals with infinitary codes, whose indexings have ordinals at most `κ`, is the projection of a tree on
-`ω × κ`, for an infinite ordinal `κ < Θ`. -/
+/-- **Suslin representations from infinitary codes**, from Ordinal Determinacy. A union of at most
+`κ` sets of reals with infinitary codes, whose indexings have ordinals at most `κ`, is the
+projection of a tree on `ω × κ`, for an infinite ordinal `κ < Θ`. -/
 theorem OrdDet.susOfCodes (hO : OrdDet V) (hA : AD V) (hDC : DC V) : (EndEmb.id V).SusOfCodes := by
   intro θ κ D κ₁ c ρ S l R G I hθ hκ hω hD hκ₁ hc hρ hS hDD
   have hκO : IsOrd κ := hθ.1.mem hκ
@@ -196,8 +197,8 @@ theorem OrdDet.susOfCodes (hO : OrdDet V) (hA : AD V) (hDC : DC V) : (EndEmb.id 
 
 variable {T κ θ ν C κ₁ c₁ Γ F B : V}
 
-/-- Every type over `T` and its complement are `ν`-Suslin, if `ν < Θ` bounds the ordinal of the standard
-indexing of the code of the types of finite sequences. -/
+/-- Every type over `T` and its complement are `ν`-Suslin, if `ν < Θ` bounds the ordinal of the
+standard indexing of the code of the types of finite sequences. -/
 theorem isSus_type_of_ordDet (hO : OrdDet V) (hA : AD V) (hDC : DC V) (hκ : IsOrd κ)
     (hω : omega ⊆ κ) (hT : IsTreeOn T κ) (hκ₁ : IsOmega1 κ₁) (hc₁ : IsUltRk κ₁ c₁) (hθ : IsTheta θ)
     (hν : ν ∈ θ) (hle : app c₁ (gmN (tcS T κ) (tcL T κ)) ⊆ ν) (hC : IsType T κ C) :
@@ -209,9 +210,9 @@ theorem isSus_type_of_ordDet (hO : OrdDet V) (hA : AD V) (hDC : DC V) (hκ : IsO
   exact ⟨EndEmb.SusOfCodes.single hs hθ hν h4 (SetModel.isType_iff.1 hC).1 hκ₁ hc₁ hS hi hI hle h2.symm,
     EndEmb.SusOfCodes.single hs hθ hν h4 (fun x hx => (mem_sdiff.1 hx).1) hκ₁ hc₁ hS hj hI hle h3.symm⟩
 
-/-- **Types are Suslin below the supremum of the lengths.** Let `Γ` be a pointclass that is closed under
-complements and contains a uniformization `F` of the relation of the classes. Then there is an ordinal
-`ν < supNm Γ` such that all types over `T` and their complements are `ν`-Suslin. -/
+/-- **Types are Suslin below the supremum of the lengths.** Let `Γ` be a pointclass that is closed
+under complements and contains a uniformization `F` of the relation of the classes. Then there is an
+ordinal `ν < supNm Γ` such that all types over `T` and their complements are `ν`-Suslin. -/
 theorem exists_isSus_types_of_ordDet (hO : OrdDet V) (hA : AD V) (hDC : DC V) (hΓ : IsSdPtCl Γ)
     (hκ : IsOrd κ) (hω : omega ⊆ κ) (hT : IsTreeOn T κ) (hF : F ∈ Γ)
     (hFQ : F ⊆ clQ (tcS T κ) (tcL T κ))
@@ -227,9 +228,10 @@ theorem exists_isSus_types_of_ordDet (hO : OrdDet V) (hA : AD V) (hDC : DC V) (h
     ((hθ.2 ν).2 ⟨h4.isOrd, .inr h4.isImR⟩) (h5 ▸ Subset.refl _) hC⟩
 
 /-- **A Suslin set whose complement is not Suslin.** Let `δ` be the supremum of the lengths of the
-prewellorders in the largest good class, and let `T` be a tree on `ω × δ` whose projection is not in this
-class. Suppose that every pointclass that is closed under complements and contains the largest good class
-and the projection has a prewellorder of length `δ`. Then the complement of the projection is not Suslin. -/
+prewellorders in the largest good class, and let `T` be a tree on `ω × δ` whose projection is not in
+this class. Suppose that every pointclass that is closed under complements and contains the largest
+good class and the projection has a prewellorder of length `δ`. Then the complement of the
+projection is not Suslin. -/
 theorem not_isSuslin_compl_of_ordDet (hO : OrdDet V) (h : AD V) (hDC : DC V)
     {T : V} (hT : IsTreeOn T (supNm (gdM V))) (hY : proj T (supNm (gdM V)) ∉ gdM V)
     (hL : ∀ Γ : V, IsSdPtCl Γ → gdM V ⊆ Γ → proj T (supNm (gdM V)) ∈ Γ → supNm (gdM V) ∈ supNm Γ) :
@@ -299,8 +301,8 @@ theorem not_isSuslin_compl_of_ordDet (hO : OrdDet V) (h : AD V) (hDC : DC V)
     subst hA
     exact ⟨⟨ν, hν, (h12 _ (hF.1 i hi)).1⟩, ν, hν, (h12 _ (hF.1 i hi)).2⟩) Y (h4.2 (.inl rfl)))
 
-/-- **The largest good class satisfies the assumptions on small codes**, if it does not contain all sets of
-reals. -/
+/-- **The largest good class satisfies the assumptions on small codes**, if it does not contain all
+sets of reals. -/
 theorem smallCodes_of_ordDet (hO : OrdDet V) (h : AD V) (hDC : DC V) (hB : B ⊆ Rl V) (hn : B ∉ gdM V) :
     SmallCodes (supNm (gdM V)) (gdM V) := by
   have hD := hDC (power (Rl V))
@@ -346,9 +348,9 @@ theorem smallCodes_of_ordDet (hO : OrdDet V) (h : AD V) (hDC : DC V) (hB : B ⊆
       obtain ⟨h6, -, h8⟩ := h2 hi
       rw [h6, h8, h5]
 
-/-- **An `∞`-Borel set that is not in the class of the evaluated codes gives a critical node.** If an
-`∞`-Borel set of reals is not in the union `gdM V` of the good classes, then some code has a critical node
-for the supremum of the lengths of the prewellorders in `gdM V`. -/
+/-- **An `∞`-Borel set that is not in the class of the evaluated codes gives a critical node.** If
+an `∞`-Borel set of reals is not in the union `gdM V` of the good classes, then some code has a
+critical node for the supremum of the lengths of the prewellorders in `gdM V`. -/
 theorem exists_isCritNode_of_code (h : AD V) (hD : DCon (power (Rl V))) (hB : IsInfBorel B)
     (hn : B ∉ gdM V) : ∃ S l i : V, IsCritNode (supNm (gdM V)) S l i := by
   have hΓ : IsSdPtCl (gdM V) := (h.isGoodCl_gdM hD).1
@@ -364,9 +366,9 @@ theorem exists_isCritNode_of_code (h : AD V) (hD : DCon (power (Rl V))) (hB : Is
   exact h9 ▸ h.cdA_mem_of_supNm hΓ (hH.isCode_cpC hS')
     ((hδ.sizeLt_iff_col fun a ha => hH.isOrd hS' ha).1 h3) (col_mem_col hiH hiH)
 
-/-- **The largest class of Suslin sets.** Let `V` be a model of `AD`, dependent choice and Ordinal Determinacy
-in which some `∞`-Borel set of reals is not Suslin. Then the Suslin sets of `V` have the structure
-`SuslinTop`. -/
+/-- **The largest class of Suslin sets.** Let `V` be a model of `AD`, dependent choice and Ordinal
+Determinacy in which some `∞`-Borel set of reals is not Suslin. Then the Suslin sets of `V` have the
+structure `SuslinTop`. -/
 theorem nonempty_suslinTop_of_ordDet (h : AD V) (hDC : DC V) (hO : OrdDet V)
     (hE : ∃ E : V, IsInfBorel E ∧ ¬ IsSuslin E) : Nonempty (SuslinTop V) := by
   have hD := hDC (power (Rl V))

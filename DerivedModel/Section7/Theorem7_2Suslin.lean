@@ -5,14 +5,15 @@ public import DerivedModel.Section7.Theorem7_2Model
 /-!
 # The Suslin and co-Suslin sets of a model of determinacy as a set `Hom*`
 
-Let `W` be a countable model of `AD` and `DC` with a complete set `X` for the largest class of Suslin sets, as in
-`SuslinTop`. Let `T` be a tree on `ω × κ` whose projection codes the relations of the norm on `X` (`TopTree`), and
-let `N`, `l` and `H` be the model of ZFC, the limit of Woodin cardinals and the generic filter of a `SymModel`
-for `T`. The derived model of `N` at `l` given by `H` is the class `L(ℝ, Γ)` of `W`, for the set `Γ` of the Suslin
-and co-Suslin sets of `W` (`SymModel.nonempty_equiv_derivedM`).
+Let `W` be a countable model of `AD` and `DC` with a complete set `X` for the largest class of
+Suslin sets, as in `SuslinTop`. Let `T` be a tree on `ω × κ` whose projection codes the relations of
+the norm on `X` (`TopTree`), and let `N`, `l` and `H` be the model of ZFC, the limit of Woodin
+cardinals and the generic filter of a `SymModel` for `T`. The derived model of `N` at `l` given by
+`H` is the class `L(ℝ, Γ)` of `W`, for the set `Γ` of the Suslin and co-Suslin sets of `W`
+(`SymModel.nonempty_equiv_derivedM`).
 
-* `SymModel.map_ptStar`, `SymModel.ptStar_not_mem`: the set `X*` that `T` gives in `ℝ*` is `X`, and it is not in
-  `Hom*`, because a set in `Hom*` is co-Suslin in `W`.
+* `SymModel.map_ptStar`, `SymModel.ptStar_not_mem`: the set `X*` that `T` gives in `ℝ*` is `X`, and
+  it is not in `Hom*`, because a set in `Hom*` is co-Suslin in `W`.
 * `SymModel.exists_scs_of_mem_Homstar`: `Hom* ⊆ Γ`, by `homstar_form`.
 * `SymModel.exists_mem_Homstar_of_scs`: `Γ ⊆ Hom*`.
 -/
@@ -31,8 +32,8 @@ section Iso
 
 variable {A B U : Type u} [L.Structure A] [L.Structure B] [L.Structure U] [IsZF A] [IsZF B] [IsZF U]
 
-/-- The classes `L(X)` of `A` and `L(Y)` of `B` are isomorphic, if `X` and `Y` are the same set of an outer model
-with the same ordinals. -/
+/-- The classes `L(X)` of `A` and `L(Y)` of `B` are isomorphic, if `X` and `Y` are the same set of
+an outer model with the same ordinals. -/
 theorem nonempty_inL_equiv (e : EndEmb A U) (f : EndEmb B U) (he : ∀ α : U, IsOrd α → ∃ β, e β = α)
     (hf : ∀ α : U, IsOrd α → ∃ β, f β = α) {X : A} {Y : B} (h : e X = f Y) :
     Nonempty (classSub (InL X) ≃[L] classSub (InL Y)) := by
@@ -60,8 +61,8 @@ section Main
 
 variable {W : Type u} [L.Structure W] [IsZF W] {T κ : W}
 
-/-- The tree `T` on `ω × κ` projects to a set that codes the relations of the norm of the complete Suslin set `X`,
-as in `SuslinTop.exists_nmSet`. -/
+/-- The tree `T` on `ω × κ` projects to a set that codes the relations of the norm of the complete
+Suslin set `X`, as in `SuslinTop.exists_nmSet`. -/
 structure TopTree (S : SuslinTop W) (T κ : W) : Prop where
   ord : IsOrd κ
   tree : IsTreeOn T κ
@@ -172,8 +173,8 @@ theorem ptStar_nonempty : ∃ x, x ∈ ptStar M.H M.T' M.κ' := by
 theorem ptStar_not_mem : ptStar M.H M.T' M.κ' ∉ Homstar M.H := fun h => S.not_sus
   (mem_scsC.1 (M.scs_of_mem_Homstar h S.sub (M.map_ptStar hS))).2
 
-/-- The tree satisfies the hypotheses of `homstar_form`. The element of least norm of a set of reals of `N` is the
-element of least norm in `W`. -/
+/-- The tree satisfies the hypotheses of `homstar_form`. The element of least norm of a set of reals
+of `N` is the element of least norm in `W`. -/
 theorem normTree : NormTree M.H M.T' M.κ' := by
   refine ⟨M.ord' hS, M.tree' hS, ?_, fun Z hZ hne hZP => ?_⟩
   · refine (nRel_map_iff M.f (M.mem_pr_iff hS) fun x hx => M.mem_Rl hx).1 ?_
@@ -199,9 +200,10 @@ theorem normTree : NormTree M.H M.T' M.κ' := by
     refine (M.norm_iff hS (M.H.chkEmb.mem_Rl_iff.2 (hZ a ha)) (M.H.chkEmb.mem_Rl_iff.2 (hZ b hb)) hz hw
       hz' hw').2.1.2 ((hS.le z w hz hw).2 ⟨(h3 ha hz').2, .inr (h4 b z w hb hz'.symm hw'.symm)⟩)
 
-/-- **`Hom*` is contained in the set of the Suslin and co-Suslin sets of `W`.** By `homstar_form` a set in `Hom*`
-is the preimage of the complete set, or of a proper initial segment of its norm, under a continuous function with a
-code in `ℝ*`, or the complement of such a set. So it is a set of `W`. -/
+/-- **`Hom*` is contained in the set of the Suslin and co-Suslin sets of `W`.** By `homstar_form` a
+set in `Hom*` is the preimage of the complete set, or of a proper initial segment of its norm, under
+a continuous function with a code in `ℝ*`, or the complement of such a set. So it is a set of `W`.
+-/
 theorem exists_scs_of_mem_Homstar {A : M.H.Ext} (hA : A ∈ Homstar M.H) : ∃ B, B ∈ scsC W ∧ M.f A = M.i B := by
   suffices h : ∃ B, B ⊆ Rl W ∧ M.f A = M.i B from
     let ⟨B, hB, h1⟩ := h
@@ -230,9 +232,9 @@ theorem exists_scs_of_mem_Homstar {A : M.H.Ext} (hA : A ∈ Homstar M.H) : ∃ B
     rw [h1 x hx, mem_rd, and_iff_right hz, htg, ← hS.pt _ hz',
       (M.norm_iff hS hx' hx' hz' hz' (hcf hxz) (hcf hxz)).1]
 
-/-- **The Suslin and co-Suslin sets of `W` are in `Hom*`.** The set and its complement are preimages of the
-complete set under continuous functions. The codes of the functions belong to some `N[H ↾ α]`, and there the
-sections of the tree at the codes are absolute complements. -/
+/-- **The Suslin and co-Suslin sets of `W` are in `Hom*`.** The set and its complement are preimages
+of the complete set under continuous functions. The codes of the functions belong to some
+`N[H ↾ α]`, and there the sections of the tree at the codes are absolute complements. -/
 theorem exists_mem_Homstar_of_scs (hA : AD W) {B : W} (hB : B ∈ scsC W) :
     ∃ A, A ∈ Homstar M.H ∧ M.f A = M.i B := by
   have hBs := mem_scsC.1 hB
@@ -298,8 +300,8 @@ theorem map_Homstar (hA : AD W) : M.f (Homstar M.H) = M.i (scsC W) := by
     obtain ⟨A, hA', h1⟩ := M.exists_mem_Homstar_of_scs hS hA hB
     exact ⟨A, hA', h1.symm⟩
 
-/-- The derived model of `N` at `l` given by `H` is `L(ℝ, Γ)` of `W`, for the set `Γ` of the Suslin and co-Suslin
-sets of `W`. -/
+/-- The derived model of `N` at `l` given by `H` is `L(ℝ, Γ)` of `W`, for the set `Γ` of the Suslin
+and co-Suslin sets of `W`. -/
 theorem nonempty_equiv_derivedM (hA : AD W) :
     Nonempty (classSub (InL (opair (Rl W) (scsC W))) ≃[L] DerivedM M.H) :=
   nonempty_inL_equiv M.i M.f M.ord_i M.ord_f (by

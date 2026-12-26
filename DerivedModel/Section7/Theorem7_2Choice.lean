@@ -8,14 +8,14 @@ public import DerivedModel.Section7.Theorem7_2Inner
 Let `V` be a model of `AD⁺` with a set `E` of reals that is not Suslin.
 
 * `leSt X φ`: the relation `x ≤* y` of a norm `φ` on `X`.
-* `exists_normBound`: there is an ordinal below `Θ` that contains the lengths of the norms `φ` such that
-  `≤*` is Wadge reducible to a given set of reals.
-* `ADPlus.exists_suslinTop`: there is a set `F` of reals such that `L(F, ℝ)` satisfies `AD` and dependent
-  choice and has a largest class of Suslin sets, whose complete set `X` is Suslin in `V` and whose complement
-  is not Suslin in `V`.
-* `scs_iff_of_suslinTop`: a set of reals of `V` is Suslin and co-Suslin if and only if this set and its
-  complement are continuous preimages of `X`, so these sets belong to `L(F, ℝ)` and are the Suslin and
-  co-Suslin sets of `L(F, ℝ)`.
+* `exists_normBound`: there is an ordinal below `Θ` that contains the lengths of the norms `φ` such
+  that `≤*` is Wadge reducible to a given set of reals.
+* `ADPlus.exists_suslinTop`: there is a set `F` of reals such that `L(F, ℝ)` satisfies `AD` and
+  dependent choice and has a largest class of Suslin sets, whose complete set `X` is Suslin in `V`
+  and whose complement is not Suslin in `V`.
+* `scs_iff_of_suslinTop`: a set of reals of `V` is Suslin and co-Suslin if and only if this set and
+  its complement are continuous preimages of `X`, so these sets belong to `L(F, ℝ)` and are the
+  Suslin and co-Suslin sets of `L(F, ℝ)`.
 -/
 
 @[expose] public section
@@ -32,8 +32,8 @@ section LeSt
 
 variable {V : Type u} [L.Structure V] [IsZF V] {X X' φ φ' δ δ' E θ x y : V}
 
-/-- The set of the reals that code `x`, `y` with `x ≤* y` for the norm `φ` on `X`: `x` is in `X`, and `y` is
-not in `X` or `φ(x) ≤ φ(y)`. -/
+/-- The set of the reals that code `x`, `y` with `x ≤* y` for the norm `φ` on `X`: `x` is in `X`,
+and `y` is not in `X` or `φ(x) ≤ φ(y)`. -/
 noncomputable def leSt (X φ : V) : V :=
   sep (Rl V) fun w => evn w ∈ X ∧ (odd w ∉ X ∨ app φ (evn w) ⊆ app φ (odd w))
 
@@ -60,7 +60,8 @@ theorem leSt_unique (hX : X ⊆ Rl V) (hX' : X' ⊆ Rl V) (h : IsNm X φ δ) (h'
     exact or_iff_right (not_not_intro hy)
   rw [← h2, he, h2]
 
-/-- **The lengths of the norms whose relation is Wadge reducible to a set of reals are bounded below `Θ`.** -/
+/-- **The lengths of the norms whose relation is Wadge reducible to a set of reals are bounded below
+`Θ`.** -/
 theorem exists_normBound (hE : E ⊆ Rl V) (hθ : IsTheta θ) :
     ∃ β, β ∈ θ ∧ ∀ X φ δ, X ⊆ Rl V → IsNm X φ δ → WLe (leSt X φ) E → δ ⊆ β := by
   obtain ⟨B, hB⟩ : ∃ B, B = sep θ fun γ => ∃ X φ δ, X ⊆ Rl V ∧ IsNm X φ δ ∧ WLe (leSt X φ) E ∧ γ ∈ δ :=
@@ -115,8 +116,8 @@ theorem map_leSt (hR : e (Rl W) = Rl V) (X φ : W) : e (leSt X φ) = leSt (e X) 
   exact e.map_sep fun w _ => by
     rw [← e.map_evn, ← e.map_odd, e.mem_iff, e.mem_iff, ← e.map_app, ← e.map_app, e.subset_iff]
 
-/-- A set of reals of the submodel that is the projection of a tree on an ordinal `κ` of `V` that is contained
-in an ordinal below the `Θ` of the submodel is Suslin in the submodel. -/
+/-- A set of reals of the submodel that is the projection of a tree on an ordinal `κ` of `V` that is
+contained in an ordinal below the `Θ` of the submodel is Suslin in the submodel. -/
 theorem isSuslin_of_isSus (hR : e (Rl W) = Rl V) (hA : AD V) {κ' : V} {κ B : W} (hκ : IsOrd κ)
     (hI : IsImR κ) (hω : omega ⊆ κ) (hκ' : κ' ⊆ e κ) (h : IsSus κ' (e B)) : IsSuslin B :=
   ((EndEmb.isSus_iff_of_AD hR hA hκ hI hω).1 (h.mono (leC_of_subset hκ'))).isSuslin hκ
@@ -129,9 +130,10 @@ section Choice
 
 variable {V : Type u} [L.Structure V] [IsZF V] {E : V}
 
-/-- **The inner model with a largest Suslin class.** Let `V` be a model of `AD⁺` with a set of reals that is
-not Suslin. There is a set `F` of reals such that `L(F, ℝ)` satisfies `AD` and dependent choice, and its Suslin
-sets have a largest class with a complete set `X` that is Suslin in `V`, while `ℝ \ X` is not Suslin in `V`. -/
+/-- **The inner model with a largest Suslin class.** Let `V` be a model of `AD⁺` with a set of reals
+that is not Suslin. There is a set `F` of reals such that `L(F, ℝ)` satisfies `AD` and dependent
+choice, and its Suslin sets have a largest class with a complete set `X` that is Suslin in `V`,
+while `ℝ \ X` is not Suslin in `V`. -/
 theorem ADPlus.exists_suslinTop (h : ADPlus V) (hE : E ⊆ Rl V) (hn : ¬ IsSuslin E) :
     ∃ F, F ⊆ Rl V ∧ AD (classSub (InL (opair F (Rl V)))) ∧ DC (classSub (InL (opair F (Rl V)))) ∧
       ∃ S : SuslinTop (classSub (InL (opair F (Rl V)))), IsSuslin (InL.emb (opair F (Rl V)) S.X) ∧
@@ -213,9 +215,10 @@ theorem exists_pre_of_isSuslin (hA : AD V) {X B : V} (hX : X ⊆ Rl V) (hn : ¬ 
     rw [h, mem_pre, mem_sdiff, and_iff_right hx, and_iff_right (hf.1.app_mem hx), not_not]
   exact h1 ▸ hB.pre hf
 
-/-- **The Suslin and co-Suslin sets of `V` are those of the submodel.** Let `W` be a submodel with the same
-reals and a Suslin set `X` such that `ℝ \ X` is not Suslin in `V`. A set of reals of `V` is Suslin and
-co-Suslin if and only if it is the image of a set of `W` that is Suslin and co-Suslin in `W`. -/
+/-- **The Suslin and co-Suslin sets of `V` are those of the submodel.** Let `W` be a submodel with
+the same reals and a Suslin set `X` such that `ℝ \ X` is not Suslin in `V`. A set of reals of `V` is
+Suslin and co-Suslin if and only if it is the image of a set of `W` that is Suslin and co-Suslin in
+`W`. -/
 theorem scs_iff_of_submodel (hR : e (Rl W) = Rl V) (hA : AD V) {X : W} (hX : IsSuslin X)
     (hn : ¬ IsSuslin (Rl V \ e X)) {B : V} : SCS B ↔ ∃ B' : W, SCS B' ∧ e B' = B := by
   constructor

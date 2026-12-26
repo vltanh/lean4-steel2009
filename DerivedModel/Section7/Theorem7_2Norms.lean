@@ -7,16 +7,18 @@ public import SetModel.Suslin.GoodTree
 /-!
 # One Suslin set for the relations of a norm
 
-Let `X` be a complete Suslin set with a norm `φ` whose relations `≤*` and `<*` are Suslin. One Suslin set `A` of
-reals codes the set `X`, the relations `≤*`, `<*`, their restrictions to initial segments, and the continuous
-preimages of `X`. The first digit of an element of `A` says which part it belongs to.
+Let `X` be a complete Suslin set with a norm `φ` whose relations `≤*` and `<*` are Suslin. One
+Suslin set `A` of reals codes the set `X`, the relations `≤*`, `<*`, their restrictions to initial
+segments, and the continuous preimages of `X`. The first digit of an element of `A` says which part
+it belongs to.
 
 * `PtA A z`: the real `z` belongs to `X`. `LtA A u v`: `u <* v`. `LeA A v u`: `v ≤* u`.
-* `RiA A y w`: the real `w` codes a pair `u <* v` with `v ≤* y`. `RoA A y w`: `y ∈ X`, and `w` does not code such a
-  pair. For `y ∈ X` the sections of `A` at `y` given by `RiA` and `RoA` are complements.
+* `RiA A y w`: the real `w` codes a pair `u <* v` with `v ≤* y`. `RoA A y w`: `y ∈ X`, and `w` does
+  not code such a pair. For `y ∈ X` the sections of `A` at `y` given by `RiA` and `RoA` are
+  complements.
 * `UnA A c w`: the value at `w` of the function with the code `c` belongs to `X`.
-* `NRel R A`: the relations between these parts for the reals in `R`. `WfA A`: a nonempty subset of `X` has a
-  `≤*`-least element.
+* `NRel R A`: the relations between these parts for the reals in `R`. `WfA A`: a nonempty subset of
+  `X` has a `≤*`-least element.
 * `SuslinTop.exists_nmSet`: such a set `A` exists for the complete set of a largest Suslin class.
 * `nRel_map_iff`: the relations pass between models along end embeddings.
 -/
@@ -45,7 +47,8 @@ def LeA (A v u : V) : Prop := mk (num 2) (jn v u) ∈ A
 /-- The real `w` codes a pair `u <* v` with `v ≤* y`. -/
 def RiA (A y w : V) : Prop := mk (num 3) (jn y w) ∈ A
 
-/-- The real `y` belongs to the complete set, and `w` does not code a pair `u <* v` with `v ≤* y`. -/
+/-- The real `y` belongs to the complete set, and `w` does not code a pair `u <* v` with `v ≤* y`.
+-/
 def RoA (A y w : V) : Prop := mk (num 4) (jn y w) ∈ A
 
 /-- The value at `w` of the function with the code `c` belongs to the complete set. -/

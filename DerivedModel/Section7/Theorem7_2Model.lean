@@ -6,17 +6,18 @@ public import SetModel.Reflection.StationaryMissedSets
 /-!
 # A symmetric collapse with the reals of a model of determinacy
 
-Let `W` be a countable model of `AD` and `DC`, and let `T` be a tree on `ω × κ` in `W`, `κ` an ordinal. The library
-gives a model `N` of ZFC that contains `T`, in an extension of `W` by the Prikry forcing for the degrees relative
-to `T`, such that `l = ω₁` of `W` is a limit of Woodin cardinals in `N` (`AD.exists_woodinModel`), and a generic
-filter `H` on `Col(ω, <l)` over `N` such that the reals of `W` are the elements of `ℝ*`
-(`RealLevels.exists_symmetric`).
+Let `W` be a countable model of `AD` and `DC`, and let `T` be a tree on `ω × κ` in `W`, `κ` an
+ordinal. The library gives a model `N` of ZFC that contains `T`, in an extension of `W` by the
+Prikry forcing for the degrees relative to `T`, such that `l = ω₁` of `W` is a limit of Woodin
+cardinals in `N` (`AD.exists_woodinModel`), and a generic filter `H` on `Col(ω, <l)` over `N` such
+that the reals of `W` are the elements of `ℝ*` (`RealLevels.exists_symmetric`).
 
-* `SymModel T κ`: such a model `N` and such a filter `H`, with an outer model `U` that contains `N[H]` and `W`.
-* `exists_tree_outer`: the models `N[H ↾ α]`, `α < l`, are submodels of the Prikry extension, because `H ↾ α` is
-  coded by elements of `ℝ*`, which are reals of `W`.
-* `AD.exists_symModel`: the existence of a `SymModel`. A tree of `N[H ↾ α]` gives a Suslin set in `W`, because
-  every tree on an ordinal in the Prikry extension does (`isSuslin_of_prikP`).
+* `SymModel T κ`: such a model `N` and such a filter `H`, with an outer model `U` that contains
+  `N[H]` and `W`.
+* `exists_tree_outer`: the models `N[H ↾ α]`, `α < l`, are submodels of the Prikry extension,
+  because `H ↾ α` is coded by elements of `ℝ*`, which are reals of `W`.
+* `AD.exists_symModel`: the existence of a `SymModel`. A tree of `N[H ↾ α]` gives a Suslin set in
+  `W`, because every tree on an ordinal in the Prikry extension does (`isSuslin_of_prikP`).
 -/
 
 @[expose] public section
@@ -80,9 +81,9 @@ theorem map_Rstar_eq (h2 : ∀ y : U, (∃ z, z ∈ Rl W ∧ y = k (j z)) ↔ y 
     rw [← h4] at hy ⊢
     exact ⟨_, (mem_Rstar hl.1.1 H).2 ⟨f.mem_Rl_iff.1 hy, α, hα, a, rfl⟩, rfl⟩
 
-/-- **The models `N[H ↾ α]` are submodels of `U₀`**, if `ℝ*` is the set of the reals of a submodel `W` of `U₀`:
-the filter `H ↾ α` is coded by reals of `ℝ*`. So a set of reals of `W` that is given by a tree of `N[H ↾ α]` is
-given by a tree of `U₀` on an ordinal. -/
+/-- **The models `N[H ↾ α]` are submodels of `U₀`**, if `ℝ*` is the set of the reals of a submodel
+`W` of `U₀`: the filter `H ↾ α` is coded by reals of `ℝ*`. So a set of reals of `W` that is given by
+a tree of `N[H ↾ α]` is given by a tree of `U₀` on an ordinal. -/
 theorem exists_tree_outer (hR : f (Rstar H) = k (j (Rl W))) (hO : ∀ α : U₀, IsOrd α → ∃ β, j β = α) {α : N}
     (hα : α ∈ l) {K : Generic (levyCol α)} (h : IsRestr H K) {S Y : K.Ext} {B : W} (hS : IsTreeOn S Y)
     (hx : ∀ x, x ∈ Rl W → (x ∈ B ↔ k (j x) ∈ proj (f (h.emb S)) (f (h.emb Y)))) :
@@ -128,10 +129,10 @@ end Outer
 
 section Model
 
-/-- A symmetric collapse over a model `N` of ZFC at a limit `l` of Woodin cardinals such that `ℝ*` is the set of
-the reals of `W`. The models `N[H]` and `W` are submodels of a model `U` with the same ordinals. The tree `T` on
-`ω × κ` of `W` belongs to `N`. The field `sus` says that a tree of some `N[H ↾ α]`, `α < l`, gives a Suslin set in
-`W`. -/
+/-- A symmetric collapse over a model `N` of ZFC at a limit `l` of Woodin cardinals such that `ℝ*`
+is the set of the reals of `W`. The models `N[H]` and `W` are submodels of a model `U` with the same
+ordinals. The tree `T` on `ω × κ` of `W` belongs to `N`. The field `sus` says that a tree of some
+`N[H ↾ α]`, `α < l`, gives a Suslin set in `W`. -/
 structure SymModel {W : Type u} [L.Structure W] [IsZF W] (T κ : W) where
   /-- The model with Woodin cardinals. -/
   N : Type u
@@ -168,11 +169,11 @@ attribute [instance] SymModel.str SymModel.zfc SymModel.ctbl SymModel.strU SymMo
 
 variable {W : Type u} [L.Structure W] [IsZF W] [Countable W] {T κ : W}
 
-/-- **The symmetric collapse of a model with Woodin cardinals.** Let `W` be a countable model of `AD` and `DC`,
-and let `T` be a tree on `ω × κ` in `W`, `κ` an ordinal. The Prikry forcing for the degrees relative to `T` gives a
-model `N` of ZFC that contains `T`, in which `ω₁` of `W` is a limit of Woodin cardinals, and `ℝ` of `W` is the set
-of the reals of a symmetric collapse over `N`. Every tree on an ordinal in the Prikry extension gives a Suslin set
-in `W`. -/
+/-- **The symmetric collapse of a model with Woodin cardinals.** Let `W` be a countable model of
+`AD` and `DC`, and let `T` be a tree on `ω × κ` in `W`, `κ` an ordinal. The Prikry forcing for the
+degrees relative to `T` gives a model `N` of ZFC that contains `T`, in which `ω₁` of `W` is a limit
+of Woodin cardinals, and `ℝ` of `W` is the set of the reals of a symmetric collapse over `N`. Every
+tree on an ordinal in the Prikry extension gives a Suslin set in `W`. -/
 theorem _root_.SetModel.AD.exists_symModel (hA : AD W) (hD : DC W) (hT : IsTreeOn T κ) (hκ : IsOrd κ) :
     Nonempty (SymModel T κ) := by
   obtain ⟨l, hl⟩ := exists_omega1 (V := W)

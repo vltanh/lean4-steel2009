@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Section7.ADPlusGames
 public import DerivedModel.Section7.Theorem7_1OrdDet
 public import DerivedModel.Section7.Theorem7_2SuslinTop
 
@@ -8,12 +9,13 @@ public import DerivedModel.Section7.Theorem7_2SuslinTop
 
 Let `V` be a model of `AD⁺`.
 
-* `IsInfBorel.exists_small_code`: every `∞`-Borel set of reals has a code on an ordinal below `Θ`. The nodes
-  of an irredundant code that can be reached from a given node are images of finite sequences of reals.
+* `IsInfBorel.exists_small_code`: every `∞`-Borel set of reals has a code on an ordinal below `Θ`.
+  The nodes of an irredundant code that can be reached from a given node are images of finite
+  sequences of reals.
 * `OrdDet.of_submodel`: Ordinal Determinacy passes to the transitive submodels with the same reals.
-* `ADPlus.exists_inner`: for a set `D` of reals, an `∞`-Borel set `E` and an ordinal below `Θ` there is a set
-  `F` of reals such that `L(F, ℝ)` satisfies `AD`, dependent choice and Ordinal Determinacy and contains `D`,
-  `E` with a code of `E`, and the subsets of the ordinal.
+* `ADPlus.exists_inner`: for a set `D` of reals, an `∞`-Borel set `E` and an ordinal below `Θ` there
+  is a set `F` of reals such that `L(F, ℝ)` satisfies `AD`, dependent choice and Ordinal Determinacy
+  and contains `D`, `E` with a code of `E`, and the subsets of the ordinal.
 -/
 
 @[expose] public section
@@ -54,8 +56,8 @@ theorem ndAt_congr {s s' n : V} (hn : n ∈ (omega : V)) (h : ∀ m, m ∈ n →
     (by prove_def) (fun _ => by rw [ndAt_empty, ndAt_empty]) (fun n hn ih h => ?_) hn h
   rw [ndAt_succ hn, ndAt_succ hn, ih fun m hm => h m (mem_succ.2 (.inl hm)), h n (mem_succ.2 (.inr rfl))]
 
-/-- The nodes that can be reached from `i` in an irredundant code, with the atoms, form a part of the code
-that is an image of the reals. -/
+/-- The nodes that can be reached from `i` in an irredundant code, with the atoms, form a part of
+the code that is an image of the reals. -/
 theorem exists_part_isImR (hS : IsCode S l) (hi : i ∈ l) :
     ∃ H, IsCdPart (irr S l) l H ∧ i ∈ H ∧ IsImR H := by
   have hS' := hS.irr
@@ -101,8 +103,8 @@ section Submodel
 
 variable {W V : Type u} [L.Structure W] [L.Structure V] [IsZF W] [IsZF V] {e : EndEmb W V}
 
-/-- The subsets of a set that injects into an infinite ordinal below the `Θ` of the submodel are the same
-in both models, by the Coding Lemma. -/
+/-- The subsets of a set that injects into an infinite ordinal below the `Θ` of the submodel are the
+same in both models, by the Coding Lemma. -/
 theorem exists_eq_of_subset_of_isImR (hR : e (Rl W) = Rl V) (hA : AD V) {κ Y : W} (hκ : IsOrd κ)
     (hI : IsImR κ) (hY : Y ≼ᶜ κ) {S : V} (hS : S ⊆ e Y) : ∃ S', S' ⊆ Y ∧ S = e S' := by
   obtain ⟨g, hg⟩ := (isImR_iff_exists_isNm hκ).1 hI
@@ -112,64 +114,12 @@ theorem exists_eq_of_subset_of_isImR (hR : e (Rl W) = Rl V) (hA : AD V) {κ Y : 
 theorem OrdDet.of_submodel (hR : e (Rl W) = Rl V) (hA : AD V) (hO : OrdDet V) : OrdDet W := by
   intro θ l f A hθ hl hl0 hf hAR
   have hlO : IsOrd l := hθ.1.mem hl
-  -- the subsets of the sets that inject into the infinite ordinal `l ∪ ω`
-  obtain ⟨κ, hκe⟩ : ∃ κ, κ = l ∪ omega := ⟨_, rfl⟩
-  have hκ : IsOrd κ := hκe ▸ hlO.union isOrd_omega
-  have hκI : IsImR κ := hκe ▸ (hθ.isImR hl hl0).union isImR_omega
-  have hκω : omega ⊆ κ := fun z hz => hκe ▸ mem_union.2 (.inr hz)
-  have hlκ : l ≼ᶜ κ := leC_of_subset fun z hz => hκe ▸ mem_union.2 (.inl hz)
-  have hP : ∀ {Y : W} {S : V}, Y ≼ᶜ κ → S ⊆ e Y → ∃ S', S' ⊆ Y ∧ S = e S' :=
-    fun hY hS => exists_eq_of_subset_of_isImR hR hA hκ hκI hY hS
-  have hsq : ∀ {a b : W}, a ≼ᶜ κ → b ≼ᶜ κ → prod a b ≼ᶜ κ := fun ha hb =>
-    (prod_leC ha hb).trans (square_leC_ord hκ hκω)
-  -- the plays and the strategies
-  have hplay : ∀ p, IsFunc p omega (e l) → ∃ p', IsFunc p' omega l ∧ p = e p' := fun p hp => by
-    obtain ⟨p', -, rfl⟩ := hP (Y := prod omega l) (hsq (leC_of_subset hκω) hlκ) (S := p) fun z hz => by
-      rw [e.map_prod, e.map_omega]; exact hp.1 z hz
-    exact ⟨p', e.isFunc_iff.1 (by rw [e.map_omega]; exact hp), rfl⟩
-  have hstr : ∀ σ, IsFunc σ (FinSeq (e l)) (e l) → ∃ σ', IsFunc σ' (FinSeq l) l ∧ σ = e σ' := fun σ hσ => by
-    obtain ⟨σ', -, rfl⟩ := hP (Y := prod (FinSeq l) l)
-      (hsq (FinSeq_leC_of_leC hlκ hκ hκω) hlκ) (S := σ) fun z hz => by
-        rw [e.map_prod, e.map_FinSeq]; exact hσ.1 z hz
-    exact ⟨σ', e.isFunc_iff.1 (by rw [e.map_FinSeq]; exact hσ), rfl⟩
-  have hfun : e (funcs omega l) = funcs omega (e l) := e.eq_of fun p => by
-    constructor
-    · intro hp
-      obtain ⟨p', hp', rfl⟩ := hplay p (mem_funcs.1 hp)
-      exact ⟨p', mem_funcs.2 hp', rfl⟩
-    · rintro ⟨p', hp', rfl⟩
-      have h1 := e.isFunc_iff.2 (mem_funcs.1 hp')
-      rw [e.map_omega] at h1
-      exact mem_funcs.2 h1
-  have hcts : IsCtsM (e l) (e f) := by
-    refine ⟨by rw [← hfun, ← hR, e.isFunc_iff]; exact hf.1, fun p k hp hk => ?_⟩
-    rw [← hfun] at hp
-    obtain ⟨p, hp', rfl⟩ := e.mem_map.1 hp
-    obtain ⟨k, hk', rfl⟩ := e.exists_omega hk
-    obtain ⟨m, hm, h1⟩ := hf.2 p k hp' hk'
-    refine ⟨e m, e.mem_omega_iff.2 hm, fun q hq h2 => ?_⟩
-    rw [← hfun] at hq
-    obtain ⟨q, hq', rfl⟩ := e.mem_map.1 hq
-    rw [← e.map_rst, ← e.map_rst, e.eq_iff] at h2
-    rw [← e.map_app, ← e.map_app, ← e.map_app, ← e.map_app, h1 q hq' h2]
-  have hpay : e (sep (funcs omega l) fun p => app f p ∈ A) =
-      sep (funcs omega (e l)) fun p => app (e f) p ∈ e A := by
-    rw [← hfun]
-    exact e.map_sep fun p _ => by rw [← e.map_app, e.mem_iff]
-  have hwin : ∀ {σ : V} {E B : W}, Wins (e l) σ (e E) (e B) → ∃ τ, Wins l τ E B := fun {σ E B} h => by
-    obtain ⟨τ, hτ, rfl⟩ := hstr σ h.1
-    refine ⟨τ, hτ, fun x hx hx' => e.mem_iff.1 (h.2 (e x) ?_ fun n hn hnE => ?_)⟩
-    · have h1 := e.isFunc_iff.2 hx
-      rwa [e.map_omega] at h1
-    · obtain ⟨n, hn', rfl⟩ := e.exists_omega hn
-      rw [← e.map_app, hx' n hn' (e.mem_iff.1 hnE), e.map_app, e.map_rst]
+  have hlI := hθ.isImR hl hl0
   obtain ⟨θ', hθ'⟩ := exists_isTheta (V := V)
-  have h1 := hO θ' (e l) (e f) (e A) hθ'
-    (hθ'.mem_of_isImR (e.isOrd_iff.2 hlO) (e.isImR hR (hθ.isImR hl hl0)))
-    (fun h => hl0 (e.inj (by rw [h, e.map_empty]))) hcts (by rw [← hR]; exact e.subset_iff.2 hAR)
-  rw [← hpay, ← e.map_evs] at h1
-  refine h1.imp (fun ⟨σ, hσ⟩ => hwin hσ) fun ⟨σ, hσ⟩ => hwin (σ := σ) ?_
-  rwa [e.map_sdiff, e.map_sdiff, e.map_omega, hfun]
+  exact isDet_of_submodel hR hA hlO hlI (hO θ' (e l) (e f) (e A) hθ'
+    (hθ'.mem_of_isImR (e.isOrd_iff.2 hlO) (e.isImR hR hlI))
+    (fun h => hl0 (e.inj (by rw [h, e.map_empty]))) (isCtsM_of_submodel hR hA hlO hlI hf)
+    (by rw [← hR]; exact e.subset_iff.2 hAR))
 
 /-- An infinitary code on an ordinal below the `Θ` of the submodel belongs to the submodel. -/
 theorem exists_code_of_submodel (hR : e (Rl W) = Rl V) (hA : AD V) {S i : V} {l : W} (hl : IsOrd l)
@@ -181,7 +131,8 @@ theorem exists_code_of_submodel (hR : e (Rl W) = Rl V) (hA : AD V) {S i : V} {l 
   obtain ⟨i, hi', rfl⟩ := e.mem_map.1 hi
   exact ⟨cdA S i, ⟨S, l, i, hS', hi', rfl⟩, e.map_cdA hR⟩
 
-/-- A norm of `V` on the reals whose relation belongs to the submodel has a length of the submodel. -/
+/-- A norm of `V` on the reals whose relation belongs to the submodel has a length of the submodel.
+-/
 theorem exists_isNm_of_submodel (hR : e (Rl W) = Rl V) {g α : V} {R : W} (hg : IsNm (Rl V) g α)
     (h : e R = nmR g) : ∃ g' α' : W, IsNm (Rl W) g' α' ∧ e α' = α ∧ e g' = g := by
   have hr : ∀ {x}, x ∈ Rl W → e x ∈ Rl V := fun hx => hR ▸ e.mem_iff.2 hx
@@ -226,10 +177,11 @@ variable {V : Type u} [L.Structure V] [IsZF V] {D E F lam θ : V}
 theorem InL.emb_Rl (F : V) : InL.emb (opair F (Rl V)) (Rl _) = Rl V :=
   (InL.emb (opair F (Rl V))).map_Rl_eq fun _ hx => InL.exists_real F hx
 
-/-- **The inner models.** Let `V` be a model of `AD⁺`, `D` and `E` sets of reals and `lam < Θ`. There is a
-set `F` of reals such that `L(F, ℝ)` satisfies `AD`, dependent choice and Ordinal Determinacy, contains `D`,
-and contains `E` with an infinitary code of `E`. An infinite ordinal below the `Θ` of `L(F, ℝ)` is at least
-`lam`, so all the subsets of `lam` in `V` belong to `L(F, ℝ)` (`exists_eq_of_subset_of_isImR`). -/
+/-- **The inner models.** Let `V` be a model of `AD⁺`, `D` and `E` sets of reals and `lam < Θ`.
+There is a set `F` of reals such that `L(F, ℝ)` satisfies `AD`, dependent choice and Ordinal
+Determinacy, contains `D`, and contains `E` with an infinitary code of `E`. An infinite ordinal
+below the `Θ` of `L(F, ℝ)` is at least `lam`, so all the subsets of `lam` in `V` belong to `L(F, ℝ)`
+(`exists_eq_of_subset_of_isImR`). -/
 theorem ADPlus.exists_inner (h : ADPlus V) (hD : D ⊆ Rl V) (hE : E ⊆ Rl V) (hθ : IsTheta θ)
     (hlam : lam ∈ θ) : ∃ F, F ⊆ Rl V ∧ AD (classSub (InL (opair F (Rl V)))) ∧
       DC (classSub (InL (opair F (Rl V)))) ∧ OrdDet (classSub (InL (opair F (Rl V)))) ∧

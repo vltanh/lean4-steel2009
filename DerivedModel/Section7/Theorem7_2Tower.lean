@@ -7,16 +7,18 @@ public import DerivedModel.Section7.Theorem7_2Norms
 /-!
 # New elements of the complete set in a tower ultrapower
 
-Let `l` be a limit of Woodin cardinals, `H` a generic filter on `Col(ω, <l)`, and `T` a tree on `ω × κ` whose
-projection codes the relations of a norm on a set of reals (`Theorem7_2Norms`). The set `ptStar H T κ` consists of
-the elements of `ℝ*` that `T` puts in the set. If this set is not in `Hom*`, then the image of the set in the
-ultrapower by some tower ultrafilter as in Lemma 7.6 has a new element in `ℝ*` (`exists_new_point`).
+Let `l` be a limit of Woodin cardinals, `H` a generic filter on `Col(ω, <l)`, and `T` a tree on
+`ω × κ` whose projection codes the relations of a norm on a set of reals (`Theorem7_2Norms`). The
+set `ptStar H T κ` consists of the elements of `ℝ*` that `T` puts in the set. If this set is not in
+`Hom*`, then the image of the set in the ultrapower by some tower ultrafilter as in Lemma 7.6 has a
+new element in `ℝ*` (`exists_new_point`).
 
-* `exists_absCompl_of_tower`: if the generic ultrapowers by `ℚ_{<δ}` have no new elements, then the tree
-  production lemma (Theorem 5.2) gives absolute complements for the set.
+* `exists_absCompl_of_tower`: if the generic ultrapowers by `ℚ_{<δ}` have no new elements, then the
+  tree production lemma (Theorem 5.2) gives absolute complements for the set.
 * `ptStar_mem_Homstar`: such trees for cofinally many `δ < l` put the set in `Hom*`.
-* `DigB`, `digB_cls`: the digits of a real of the generic ultrapower, in terms of the filter and the function. A
-  condition that forces a property of this real gives the property for the filter of Lemma 7.6.
+* `DigB`, `digB_cls`: the digits of a real of the generic ultrapower, in terms of the filter and the
+  function. A condition that forces a property of this real gives the property for the filter of
+  Lemma 7.6.
 -/
 
 @[expose] public section
@@ -46,9 +48,9 @@ section Production
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l T κ δ : V}
 
-/-- **Trees for the complement of the complete set.** Let `δ` be a Woodin cardinal such that the image of the
-complete set in the generic ultrapower by `ℚ_{<δ}` has no new elements. Then there are absolute complements for
-`<δ`-generic extensions that project to the complete set. -/
+/-- **Trees for the complement of the complete set.** Let `δ` be a Woodin cardinal such that the
+image of the complete set in the generic ultrapower by `ℚ_{<δ}` has no new elements. Then there are
+absolute complements for `<δ`-generic extensions that project to the complete set. -/
 theorem exists_absCompl_of_tower (hT : IsTreeOn T κ) (hδ : IsWoodin δ) (hl : IsLim δ)
     (h : ∀ (J : Generic (towerQ δ hl)) (π : (J.uf (.countable hl)).Ult → J.Ext),
       J.IsCollapse (.countable hl) π → ∀ d, π d ∈ Rl J.Ext →
@@ -93,8 +95,8 @@ theorem exists_absCompl_of_tower (hT : IsTreeOn T κ) (hδ : IsWoodin δ) (hl : 
   · rintro ⟨hR, hx⟩
     exact (h2 ℙ hℙ G x hR).1.2 (by_contra fun h' => hx ((h2 ℙ hℙ G x hR).2.2 h'))
 
-/-- If absolute complements as in `exists_absCompl_of_tower` exist for cofinally many `δ < l`, then `X*` belongs
-to `Hom*`. -/
+/-- If absolute complements as in `exists_absCompl_of_tower` exist for cofinally many `δ < l`, then
+`X*` belongs to `Hom*`. -/
 theorem ptStar_mem_Homstar (hl : IsLimWoodin l) (H : Generic (levyCol l)) (hT : IsTreeOn T κ)
     (h : ∀ β, β ∈ l → ∃ δ, δ ∈ l ∧ β ∈ δ ∧ IsWoodin δ ∧ ∃ Y Z S U, AbsCompl δ omega Y Z S U ∧
       ∀ ℙ : ForcingNotion V, SizeLt ℙ.P δ → ∀ (G : Generic ℙ) (x : G.Ext), x ∈ Rl G.Ext →
@@ -158,8 +160,8 @@ end Production
 
 section Digits
 
-/-- The digits of the real `r` are those of the class of the function `F` with domain `a`, in the generic
-ultrapower by the filter `γ` on a tower. -/
+/-- The digits of the real `r` are those of the class of the function `F` with domain `a`, in the
+generic ultrapower by the filter `γ` on a tower. -/
 def DigB {W : Type u} [L.Structure W] [IsZF W] (γ F a r : W) : Prop :=
   ∀ n, n ∈ (omega : W) → ∀ m, m ∈ (omega : W) →
     (app r n = m ↔ ∃ c, c ∈ γ ∧ Pr c a ∧ ∀ x, x ∈ c → app (app F (x ∩ sUnion a)) n = m)
@@ -216,8 +218,8 @@ section Point
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l T κ : V}
 
-/-- **New elements.** If `X*` is not in `Hom*`, then for some ultrafilter `G` as in Lemma 7.6 the image of the
-complete set in `Ult(V, G)` has an element that is a real of `ℝ*` outside `X*`. -/
+/-- **New elements.** If `X*` is not in `Hom*`, then for some ultrafilter `G` as in Lemma 7.6 the
+image of the complete set in `Ult(V, G)` has an element that is a real of `ℝ*` outside `X*`. -/
 theorem exists_new_point (hl : IsLimWoodin l) (H : Generic (levyCol l)) (hT : IsTreeOn T κ)
     (hX : ptStar H T κ ∉ Homstar H) : ∃ (ℍ : ForcingNotion H.Ext) (K : Generic ℍ) (g : K.Ext) (G : TowerUF V),
       TowerReals G l (K.chkEmb.comp H.chkEmb) g (K.chkEmb (Rstar H)) ∧
