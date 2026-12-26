@@ -1954,7 +1954,7 @@ theorem IsTower.not_isDescT (h : IsTower Z omega μ) (hc : CtblComplete μ) : ¬
   rwa [rst_rst (subset_succ n)] at h2
 
 /-- **A tower that is not countably complete has a descending sequence of functions with values
-below `θ`**, for every ordinal `θ ≥ ω` that does not inject into `Z`: one function `f`, the rank
+below `θ`**, for every ordinal `θ` that does not inject into `Z`: one function `f`, the rank
 in the tree of the finite sequences whose initial segments are in sets `A_n` that witness the
 incompleteness. The set `Z` is uncountable, since towers on a countable set are countably
 complete, so that this tree is no larger than `Z`. -/
@@ -2005,7 +2005,7 @@ theorem IsTower.exists_desc_fn (h : IsTower Z omega μ) (hc : ¬ CtblComplete μ
     rw [rst_rst h2]; exact h1.2 k (mem_succ.2 (.inl hk))
 
 /-- **A tower that is not countably complete has a descending sequence of ordinals below the image
-of `θ`**, for every ordinal `θ ≥ ω` that does not inject into `Z`: `α_0 < θ`, and `α_n` is below
+of `θ`**, for every ordinal `θ` that does not inject into `Z`: `α_0 < θ`, and `α_n` is below
 the image `[c_θ]` of `θ` in the ultrapower by `μ_n`. -/
 theorem IsTower.exists_isDescT (h : IsTower Z omega μ) (hc : ¬ CtblComplete μ) (hθ : IsOrd θ)
     (hZ : ¬ θ ≼ᶜ Z) : ∃ a, IsDescT Z μ a ∧ app a ∅ ∈ θ ∧ ∀ n, n ∈ (omega : V) →
