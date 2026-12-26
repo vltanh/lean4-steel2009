@@ -269,7 +269,7 @@ theorem exists_witness_of_homstar (hl : IsLimWoodin l) {C : V} {C' B' : DerivedM
   have h4 := (hcSat_isStar_pair hl hγ h' h3 hB₁ φ ![] ![] fun i => i.elim0).2 h1
   have hC₀ : projM T omega Y ∈ HomLt l omega := by
     rw [homLt_eq_uBk hl, mem_UBk]; exact ⟨Y, T, hT, rfl⟩
-  exact (theorem6_1 hl hC₀ hs K ⟨Y, T, hT, rfl, rfl⟩ φ).2
+  exact (sigHom_iff_ext hl hC₀ hs K ⟨Y, T, hT, rfl, rfl⟩ φ).2
     (h.exists_witness_down hl h0 hγ h' h0γ hT₀ ⟨B₀, hB₀, h4⟩)
 
 /-- **Claim 2** in the proof of Lemma 7.4: "for any `g ∈ HC*`, `Hom_{<λ}^{V[g]}` is closed under sharps". Here the ground
@@ -292,25 +292,34 @@ theorem mem_segW {W : Type u} [L.Structure W] [IsZF W] {A C : W} : A ∈ segW C 
   rw [segW, mem_sep, mem_power]
   exact and_iff_right_of_imp fun h => h.1.subset
 
+section SameReals
+
+variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] {C : W}
+
+/-- A transitive model with all the reals has the sets of reals that are below one of its sets in the Wadge order. -/
+theorem exists_of_wLe_emb (e : EndEmb W U) (hR : e (Rl W) = Rl U) {D : U} (h : WLe D (e C)) : ∃ D', e D' = D := by
+  obtain ⟨a, ha, -, rfl⟩ := h.exists_rd
+  rw [← hR] at ha
+  obtain ⟨a, -, rfl⟩ := e.mem_map.1 ha
+  exact ⟨rd C a, e.map_rd hR _ _⟩
+
+/-- Two transitive models with the same reals have the same sets strictly below `C`. -/
+theorem map_segW (e : EndEmb W U) (hR : e (Rl W) = Rl U) : e (segW C) = segW (e C) := SetModel.ext fun x => by
+  rw [mem_segW]
+  constructor
+  · intro hx
+    obtain ⟨A, hA, rfl⟩ := e.mem_map.1 hx
+    have h2 := mem_segW.1 hA
+    exact ⟨(e.wLe_iff hR).2 h2.1, fun h3 => h2.2 ((e.wLe_iff hR).1 h3)⟩
+  · rintro ⟨h2, h3⟩
+    obtain ⟨D, rfl⟩ := exists_of_wLe_emb e hR h2
+    exact e.mem_iff.2 (mem_segW.2 ⟨(e.wLe_iff hR).1 h2, fun h5 => h3 ((e.wLe_iff hR).2 h5)⟩)
+
+end SameReals
+
 /-- The sets strictly below `C` form an element of `L(C, ℝ)`. -/
-theorem inL_segW {W : Type u} [L.Structure W] [IsZF W] (C : W) :
-    InL (opair C (Rl W)) (segW C) := by
-  let e := InL.emb (opair C (Rl W))
-  have hR : e (Rl _) = Rl W := InL.coe_Rl C
-  have h1 : e (segW (InL.set C)) = segW C := SetModel.ext fun x => by
-    rw [mem_segW]
-    constructor
-    · intro hx
-      obtain ⟨A, hA, rfl⟩ := e.mem_map.1 hx
-      have h2 := mem_segW.1 hA
-      exact ⟨(e.wLe_iff hR).2 h2.1, fun h3 => h2.2 ((e.wLe_iff hR).1 h3)⟩
-    · rintro ⟨h2, h3⟩
-      obtain ⟨a, ha, -, rfl⟩ := h2.exists_rd
-      obtain ⟨a, rfl⟩ := InL.exists_real C ha
-      have h4 : e (rd (InL.set C) a) = rd C (e a) := e.map_rd hR _ _
-      rw [← h4] at h2 h3 ⊢
-      exact e.mem_iff.2 (mem_segW.2 ⟨(e.wLe_iff hR).1 h2, fun h5 => h3 ((e.wLe_iff hR).2 h5)⟩)
-  exact h1 ▸ (segW (InL.set C)).property
+theorem inL_segW {W : Type u} [L.Structure W] [IsZF W] (C : W) : InL (opair C (Rl W)) (segW C) :=
+  map_segW (C := InL.set C) (InL.emb (opair C (Rl W))) (InL.coe_Rl C) ▸ (segW (InL.set C)).property
 
 /-- **The end of the proof of Claim 3.** Let the hypothesis of Case 2 hold for `A*`. If `C ∈ Hom_{<l}`, then there is no
 `φ`-witness for `A` in `L(ℝ, {B : B <_w C})`. Such a witness is a set of reals in `L(C, ℝ)`, so it is a continuous

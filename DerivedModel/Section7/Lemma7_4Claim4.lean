@@ -133,25 +133,7 @@ end Absolute
 
 section SameReals
 
-variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] {P ρ C : W}
-
-/-- A transitive model with all the reals has the sets of reals that are below one of its sets in the Wadge order. -/
-theorem exists_of_wLe_emb (e : EndEmb W U) (hR : e (Rl W) = Rl U) {D : U} (h : WLe D (e C)) : ∃ D', e D' = D := by
-  obtain ⟨a, ha, -, rfl⟩ := h.exists_rd
-  rw [← hR] at ha
-  obtain ⟨a, -, rfl⟩ := e.mem_map.1 ha
-  exact ⟨rd C a, e.map_rd hR _ _⟩
-
-theorem map_segW (e : EndEmb W U) (hR : e (Rl W) = Rl U) : e (segW C) = segW (e C) := SetModel.ext fun x => by
-  rw [mem_segW]
-  constructor
-  · intro hx
-    obtain ⟨A, hA, rfl⟩ := e.mem_map.1 hx
-    have h2 := mem_segW.1 hA
-    exact ⟨(e.wLe_iff hR).2 h2.1, fun h3 => h2.2 ((e.wLe_iff hR).1 h3)⟩
-  · rintro ⟨h2, h3⟩
-    obtain ⟨D, rfl⟩ := exists_of_wLe_emb e hR h2
-    exact e.mem_iff.2 (mem_segW.2 ⟨(e.wLe_iff hR).1 h2, fun h5 => h3 ((e.wLe_iff hR).2 h5)⟩)
+variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] {P ρ : W}
 
 /-- The Wadge ranks are the same in two transitive models with the same reals. -/
 theorem WFam.map (h : WFam P ρ) (e : EndEmb W U) (hR : e (Rl W) = Rl U) : WFam (e P) (e ρ) where
