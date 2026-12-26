@@ -66,7 +66,7 @@ rem:4.2	remark	1
 rem:4.3	remark	0	
 # The equality of the two classes is the summary at the start of Section 3.
 text:hom-eq-ub	text	1	cor:2.21,thm:4.1,thm:3.1
-thm:4.4	theorem	1	text:ground-functions,prop:2.13
+thm:4.4	theorem	1	text:ground-functions,text:complete-iff-wf,prop:2.13
 thm:4.5	theorem	1	text:ground-functions
 cor:4.6	corollary	1	thm:4.5,text:disjointness
 cor:4.7a	corollary	1	cor:4.6

@@ -6,11 +6,44 @@
 # Throughout
 *	+text:disjointness	the paper says after Definition 2.15 that it uses the absoluteness of disjoint projections again and again, and does not cite it each time
 *	+text:hom-eq-ub	the paper states Hom_{<l} = UB_l at the start of Section 3 and uses it without a citation, for example where it speaks of A^{V[G]} for A in Hom_{<l}
+*	+text:wadge	the paper says after Definition 2.4 that the class of the k-homogeneous sets is clearly closed downward under continuous reducibility, and uses it without a citation, for example for the codes of pairs of reals
+*	+text:homogeneous-iff-tree	the paper says after Proposition 2.12 that for countable Y a set is homogeneous if and only if it is the projection of a homogeneous tree, and that this applies in the sequel
+*	+text:homogeneous-complement	A^{V[G]} for a homogeneous set A is defined on p. 289 from absolute complements, and the review of the Martin-Solovay construction on p. 286 gives them
+*	+lem:3.5	the notation A^{V[G]} on p. 289 rests on Lemma 3.5: the set does not depend on the trees
+*	+text:homogeneous-weakly	the paper says at the end of Section 2 that homogeneous sets are weakly homogeneous, and applies Theorem 3.1 to homogeneous sets without a citation
+*	+text:tree-projection	the paper passes from a weakly homogeneous tree to its projection without a word: it is a part of Definition 2.11, and a lemma for the condition of Proposition 2.13, which the Lean statements use
 # Section 2
+rem:2.6	-prop:2.5	departure: the identity function is not a homogeneity system, because the last measure of a tower of length m + 1 has dimension m and a sequence that is not a tower has no measures; the tree is made by the construction of Proposition 2.5, and the form through Proposition 2.5 is rem:2.6-absolute
 # Section 3
+rem:3.2	-rem:2.6	departure: the system of Remark 2.6 is not a homogeneity system; the Lean proof uses a corrected system, in which the measures of a tower are transferred to its length
+text:pd	+text:closed-projection	the closed sets, from which the projective sets are generated, are in Hom_{<l} because the open sets are weakly homogeneous by the remark after Proposition 2.10; the paper leaves this implicit
+text:3.6-trees	+text:closed-projection	the Lean induction starts with the atomic formulas, and those without the predicate for A define clopen sets; the paper leaves the trees for these formulas implicit
+text:3.6-trees	+cor:3.4	departure: the paper takes the given trees for A for the formulas at the start of the induction, but these trees only settle the formula y in A; the Lean proof uses that the sets which the atomic formulas and the conjunctions define are in Hom_{<l}
+text:3.6-trees	+text:intersections	departure: conjunctions are a step of the Lean induction, by the closure of Hom_{<l} under intersections; the induction of the paper has only the step for a negated real quantifier
+text:3.6-trees	+prop:2.13	the tree S of the paper has the condition of Proposition 2.13 and need not be weakly homogeneous via its system in the sense of Definition 2.11
+text:3.6-trees	+prop:2.12	departure: Theorem 2.20 is applied to the tree that Proposition 2.12 gives for the system, because the tree S of the paper need not be weakly homogeneous via the system in the sense of Definition 2.11
+text:3.6-trees	+text:tree-complement	the tree S has an absolute complement, so that Lemma 3.5 applies to S and the tree from Proposition 2.12
+thm:3.6	+cor:3.4	the paper treats formulas with finitely many real variables; the Lean trees are for one real that codes them, by continuous preimages
+thm:3.7	-cor:3.4	departure: the sets of the descending sequence are homogeneous for one cardinal below l only, so that Corollary 3.4 does not apply to them; the Lean proof takes complements by Theorem 3.1, with a larger cardinal for each step
+thm:3.7	+text:intersections	departure: the payoff sets of the games are intersections of preimages of the sets of the sequence and of their complements; the paper gets their determinacy from projective determinacy relative to the first set, which its hypotheses do not give
 # Section 4
 # Section 5
+thm:5.3	+text:homogeneity-star	Corollary 5.6(1) has the hypothesis that the measures in V[G] form a homogeneity system there; the paper does not mention it
+lem:5.5-3-diagram	-lem:5.5-2	the statement is about the isomorphisms of Lemma 5.5(2), which are given in its hypotheses by the property that characterizes them
+lem:5.5-3-diagram	-lem:5.5-claim	the paper uses the functions h_f of the claim through the isomorphisms of Lemma 5.5(2); their property is in the hypotheses of the statement
+cor:5.6-2	+thm:3.7	the paper says that the corollary follows at once from Lemma 5.5; the embedding j may be discontinuous at l, and Theorem 3.7 gives one cardinal below l at which homogeneity suffices
+cor:5.6-2	+cor:3.4	an initial segment in the Wadge order is closed under continuous preimages and, since the order also compares a set with complements, under complements
+cor:5.6-2	+text:woodin-limits	Corollary 3.4 is applied in V[G], where l is still a limit of Woodin cardinals
 # Section 6
+thm:6.1	+text:3.6-parameters	the paper cites Theorem 3.6 for the direction from left to right; there are two sets A and B, so this is the form of Theorem 3.6 with finitely many sets
+thm:6.1	+text:singletons	the form of the theorem with real parameters, which footnote 5 uses, is the theorem for the singleton of a real that codes the parameters, as on p. 289
+rem:6.3	-rem:6.2	the property of M_omega from Remark 6.2 is the hypothesis of the statement; its failure in M[G] is footnote 5, whose proof is by Theorem 6.1
+rem:6.3	+cor:3.4	the Lean proof replaces the definitions of the reals by the indices of one universal relation, and uses that the sets which real formulas define from sets in Hom_{<l} are in Hom_{<l}
+rem:6.4	+cor:3.4	the paper states without a proof that there is a wellorder; the Lean proof orders the reals by the least Wadge degree of a set in Hom_{<l} below which they have a definition, and uses the closure of Hom_{<l}
+rem:6.4	+text:3.6-trees	the paper states without a proof that there is a wellorder; the Lean proof uses that the sets which real formulas define from sets in Hom_{<l} are in Hom_{<l}
+rem:6.4	+thm:2.7	the Wadge order of Hom_{<l}, by which the Lean proof orders the reals, is linear and well-founded by the determinacy of games with homogeneous payoff
+rem:6.4	+thm:3.1	the payoff sets of the Wadge games are defined from complements of homogeneous sets, which are homogeneous by Theorem 3.1
+rem:6.4	+text:intersections	the payoff sets of the Wadge games are defined from intersections of homogeneous sets
 # Section 7
 *	+text:hom-star-sets	the paper gives Hom* on p. 305 also as the set of the A* for A in Hom_{<l} of some V[G|a], and its proofs use this description without a citation
 lem:7.6	+lem:3.5	the proof writes A^{V[G]} for the continuation of a set A; that it does not depend on the trees for A is Lemma 3.5
