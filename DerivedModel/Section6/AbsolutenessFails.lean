@@ -24,8 +24,8 @@ namespace DerivedModel
 
 universe u
 
-/-- One sentence `φ` has the following property. If every real is ordinal definable in `L(ℝ)`, then `φ` is true in `L(ℝ)`,
-and it is false in the `L(ℝ)` of every extension by a homogeneous poset that has a new real. -/
+/-- One sentence `φ` has the following property. If every real is ordinal definable in `L(ℝ)`, then `φ` is true in
+`L(ℝ)`, and it is false in the `L(ℝ)` of every extension by a homogeneous poset that has a new real. -/
 theorem exists_sentence_not_absolute : ∃ φ : L.BoundedFormula Empty 0,
     ∀ {V : Type u} [L.Structure V] [IsZFC V] [Countable V],
       (∀ x : classSub (InL (Rl V)), x ∈ Rl (classSub (InL (Rl V))) → IsOD ∅ x) →
@@ -49,16 +49,17 @@ theorem exists_sentence_not_absolute : ∃ φ : L.BoundedFormula Empty 0,
       (w := ![fun _ c => c 1, fun _ c => c 2, fun _ c => c 3, fun _ c => c 4]) (by prove_up) fun i => ?_).congr
         fun A c => iff_of_eq (congrArg _ (funext fun i => by fin_cases i <;> rfl))
     fin_cases i <;> exact .var _
-  have key : ∀ y : classSub (InL (Rl G.Ext)), RC (InL (Rl G.Ext)) χ ![G.chkEmb α', G.chkEmb β', G.chkEmb n', (y : G.Ext)] ↔
-      IsDefAt α β n ∅ y := fun y => by
+  have key : ∀ y : classSub (InL (Rl G.Ext)),
+      RC (InL (Rl G.Ext)) χ ![G.chkEmb α', G.chkEmb β', G.chkEmb n', (y : G.Ext)] ↔ IsDefAt α β n ∅ y := fun y => by
     rw [hα', hβ', hn']
     have h3 := rC_iff χ ![α, β, n, y]
-    rw [show (fun i => ((![α, β, n, y] : Fin 4 → classSub (InL (Rl G.Ext))) i : G.Ext)) = ![e α, e β, e n, (y : G.Ext)] from
-      funext fun i => by fin_cases i <;> rfl] at h3
+    rw [show (fun i => ((![α, β, n, y] : Fin 4 → classSub (InL (Rl G.Ext))) i : G.Ext)) =
+      ![e α, e β, e n, (y : G.Ext)] from funext fun i => by fin_cases i <;> rfl] at h3
     exact h3.trans (hχ ⟨_⟩ ![α, β, n, y]).symm
   obtain ⟨y, hy⟩ := hh.exists_ground G hQ ![α', β', n'] (prod omega omega) (x := x) (fun z hz => by
       rw [G.chkEmb.map_prod, G.chkEmb.map_omega]; exact (mem_Rl.1 hx).1 z hz) fun w _ => by
-    change _ ↔ ∃ y, InL (Rl G.Ext) y ∧ RC (InL (Rl G.Ext)) χ ![G.chkEmb α', G.chkEmb β', G.chkEmb n', y] ∧ G.chkEmb w ∈ y
+    change _ ↔ ∃ y, InL (Rl G.Ext) y ∧ RC (InL (Rl G.Ext)) χ ![G.chkEmb α', G.chkEmb β', G.chkEmb n', y] ∧
+      G.chkEmb w ∈ y
     constructor
     · exact fun h3 => ⟨x, hxL, (key x₀).2 h2, h3⟩
     · rintro ⟨y, hy, h3, h4⟩

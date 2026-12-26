@@ -9,7 +9,11 @@ Let `C` be a set of reals. The sharp `C^#` is the type of a closed unbounded cla
 `L(C, ℝ)`, in the language of set theory with names for `C` and for the reals, coded as a set of
 reals. The definition is made inside a model `V` of ZF. A proper class of indiscernibles is given by its
 initial segments: for each limit ordinal `α` there is a function `i` on `α` that lists the first `α`
-indiscernibles.
+indiscernibles. By `IsSharp.exists_class` a sharp in the sense of this definition is the type of such a class.
+
+Departure from the paper: J. R. Steel, *The derived model theorem*, p. 312, has names only for the reals. The proof of
+Claim 3 of Lemma 7.4 there uses that every set of reals in `L(C, ℝ)` is reducible to `C^#` (`IsSharp.exists_pre`), and
+the terms for these sets contain `C`. So the language here has a name for `C` too.
 
 The codes of the formulas are hereditarily finite sets, and `hfe k` is the hereditarily finite set with
 the number `k`.
@@ -24,7 +28,8 @@ the number `k`.
   `s` the set `B` is the type of the finite sequences of the indiscernibles.
 * `Sharp.IsGam c s B α i`: in addition, the sequence `i` is continuous, and for each limit `γ ≤ α` every
   element of a level `L_{i(ξ)}(c, s)`, `ξ < γ`, is the value of a term at a real in `s` and finitely many
-  of the first `γ` indiscernibles. This is the property that Kanamori calls remarkable.
+  of the first `γ` indiscernibles. By the last condition two sequences with the same type and the same length
+  are equal (`Sharp.IsGam.eq_of_isGam`), so that the sequences of different lengths form one class.
 * `IsSharp C B`: the set `B` of reals is `C^#`.
 
 A real `y` in `B` stands for the triple of the numbers `n`, `k` and the real `r` with
@@ -82,8 +87,9 @@ structure IsInd (c s B α i : V) : Prop where
   type : ∀ y, y ∈ s → ∀ v, IncS v (succ (tg y)) α →
     (y ∈ B ↔ Tr (opair c s) (cmp i v) (tg y) (tg (odd y)) (odd (odd y)))
 
-/-- The sequence `i` lists the first `α` elements of a closed unbounded class of indiscernibles for
-`L(c, s)`, and `B` is their type for the reals in `s`. -/
+/-- The ordinals `i(ξ)`, `ξ < α`, are indiscernibles for the levels of `L(c, s)`, and `B` is their type for the reals
+in `s`. The sequence `i` is continuous, and for each limit `γ ≤ α` the reals in `s` and the first `γ` indiscernibles
+generate the levels `L_{i(ξ)}(c, s)`, `ξ < γ`. -/
 structure IsGam (c s B α i : V) : Prop extends IsInd c s B α i where
   cont : ∀ γ, γ ∈ α → IsLim γ → ∀ δ, δ ∈ app i γ → ∃ ξ, ξ ∈ γ ∧ δ ∈ app i ξ
   gen : ∀ γ, γ ∈ succ α → IsLim γ → ∀ ξ, ξ ∈ γ → ∀ x, x ∈ Lv (opair c s) (app i ξ) →

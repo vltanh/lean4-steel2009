@@ -274,7 +274,11 @@ theorem exists_witness_of_homstar (hl : IsLimWoodin l) {C : V} {C' B' : DerivedM
 
 /-- **Claim 2** in the proof of Lemma 7.4: "for any `g ∈ HC*`, `Hom_{<λ}^{V[g]}` is closed under sharps". Here the ground
 model `V` stands for `V[g]`. By Claim 1 the sharp of `C*` is in `Hom*`, and Lemma 7.3 and Theorem 6.1 for the formula that
-defines the sharp over `(HC, ∈, C, B)` give a sharp of `C` in `Hom_{<l}`. -/
+defines the sharp over `(HC, ∈, C, B)` give a sharp of `C` in `Hom_{<l}`.
+
+Departure from the paper: the paper says that the relation `X = Y^#` is uniformly `Π¹₁` in `X`, `Y`. This is false (see
+`exists_formula_isSharp`). The proof uses only that one formula over `(HC, ∈, C, B)` defines the relation in all
+models. -/
 theorem claim7_4_2 (hl : IsLimWoodin l) {A' : DerivedM H} (h : Case2 φ A') {C : V} (hC : C ∈ HomLt l omega) :
     ∃ B, B ∈ HomLt l omega ∧ IsSharp C B := by
   obtain ⟨C', hC', h1⟩ := exists_isBStar hl H hC

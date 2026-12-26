@@ -77,8 +77,8 @@ theorem exists_decode (n : ℕ) : ∃ τ : L.BoundedFormula Empty (3 + n), ∀ (
 
 /-- **The sharp of `ℝ` and truth in `L(ℝ)`.** There are formulas `τ n`, one for each number `n` of free variables, with
 the following property. Let `φ` be a formula with `n` free variables, and let `K` be the number of the formula
-`atReal (τ n) φ`. In all models of ZF in which the sharp `B` of `ℝ` exists, `φ` is true in `L(ℝ)` at the reals `x` if and
-only if the real that codes `0`, `K` and `x` is in `B`. -/
+`atReal (τ n) φ`. In all models of ZF in which the sharp `B` of `ℝ` exists, `φ` is true in `L(ℝ)` at the reals `x` if
+and only if the real that codes `0`, `K` and `x` is in `B`. -/
 theorem exists_sharp_number : ∃ τ : ∀ n : ℕ, L.BoundedFormula Empty (3 + n),
     ∀ {V : Type u} [L.Structure V] [IsZF V] {B : V}, IsSharp ∅ B → ∀ {n : ℕ} (φ : L.BoundedFormula Empty n) (K : ℕ),
       (hfe (num K) : V) = code (atReal (τ n) φ) → ∀ x : Fin n → classSub (InL (Rl V)), (∀ i, (x i : V) ∈ Rl V) →

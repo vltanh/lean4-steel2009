@@ -80,7 +80,15 @@ theorem HP.locC : HP fun (A : ZModel.{u}) (E : Fin 2 → A) (_ : Fin 0 → HC A)
 end Sharp
 
 /-- **The relation `B = C^#` is uniformly definable over `(HC, ∈, C, B)`** in the models of ZF and dependent
-choice for the reals. -/
+choice for the reals.
+
+Departure from the paper: J. R. Steel, *The derived model theorem*, p. 313, says that the relation `X = Y^#` is
+uniformly `Π¹₁` in `X`, `Y`. This is false. Let `V = L[U]` for a normal measure `U`, let `V[G]` be the extension by a
+Cohen real, and let `X` be the sharp of `ℝ` in `V[G]`. The set `X ∩ V` is in `V` by homogeneity, and a `Π¹₁` formula
+that holds for `X` in `V[G]` holds for `X ∩ V` in `V`, so that `L(ℝ)` would have the same theory in `V` and in `V[G]`.
+But the sentence "every real is ordinal definable" is true in `L(ℝ)` of `V` and false in `L(ℝ)` of `V[G]`. The proof of
+Claim 2 of Lemma 7.4 uses only that one formula over the hereditarily countable sets defines the relation in all models,
+which is this theorem. -/
 theorem exists_formula_isSharp : ∃ φ : (LP 2).BoundedFormula Empty 0, ∀ (A : ZModel.{u}) (C B : A),
     DCon (Rl A) → C ⊆ Rl A → B ⊆ Rl A → (HCSat ![C, B] φ ![] ↔ IsSharp C B) := by
   obtain ⟨φ, hφ⟩ := Sharp.HP.locC.{u}

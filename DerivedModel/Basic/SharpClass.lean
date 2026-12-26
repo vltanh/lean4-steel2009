@@ -158,8 +158,8 @@ of the length `n`, the real that codes `n`, `K` and `r` is in `B` if and only if
 indiscernible. Every formula has a number `K`, which is the same in all models (`Sharp.Nb.code`). One real `r` codes
 finitely many names for reals.
 
-Departure from the paper: the pair `(C, ℝ)` is a parameter, so that the language has a name for `C`. The paper names only
-the reals, but its proof of Claim 3 of Lemma 7.4 uses that the sets of reals in `L(C, ℝ)` are reducible to `C^#`
+Departure from the paper: the pair `(C, ℝ)` is a parameter, so that the language has a name for `C`. The paper names
+only the reals, but its proof of Claim 3 of Lemma 7.4 uses that the sets of reals in `L(C, ℝ)` are reducible to `C^#`
 (`IsSharp.exists_pre`), and the terms for these sets contain `C`.
 
 The converse, that the type of every such class is a sharp in the sense of `IsSharp`, is not stated here. -/
