@@ -292,6 +292,7 @@ import all DerivedModel.Section8.Remark8_4Inner
 import all DerivedModel.Section8.Remark8_4Level
 import all DerivedModel.Section8.Remark8_4Regular
 import all DerivedModel.Section8.Remark8_4SBound
+import all DerivedModel.Section8.Remark8_4SClass
 import all DerivedModel.Section8.Remark8_4SCompl
 import all DerivedModel.Section8.Remark8_4SDefs
 import all DerivedModel.Section8.Remark8_4SDegrees
@@ -305,7 +306,6 @@ import all DerivedModel.Section8.Remark8_4SLevelStar
 import all DerivedModel.Section8.Remark8_4SLevels
 import all DerivedModel.Section8.Remark8_4SLimit
 import all DerivedModel.Section8.Remark8_4SLimitCollapse
-import all DerivedModel.Section8.Remark8_4SLimitDefs
 import all DerivedModel.Section8.Remark8_4SLimitImage
 import all DerivedModel.Section8.Remark8_4SLimitSymmetric
 import all DerivedModel.Section8.Remark8_4SLimitTower
