@@ -40,8 +40,8 @@ theorem sigHom_iff' {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {l : V}
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V]
 
-/-- **Definable reals of a homogeneous extension.** A real of `V[G]` that is `(Σ²₁)^{Hom_{<l}}` in an
-ordinal, for an ordinal `l` of `V`, belongs to `V`, if `ℙ` is homogeneous. -/
+/-- **Definable reals of a homogeneous extension.** A real of `V[G]` that is `(Σ²₁)^{Hom_{<l}}` in
+an ordinal, for an ordinal `l` of `V`, belongs to `V`, if `ℙ` is homogeneous. -/
 theorem exists_chk_of_sigHom {ℙ : ForcingNotion V} (hh : IsHomogP ℙ) (G : Generic ℙ) {l : V}
     {x : HC G.Ext} (hx : x.1 ∈ Rl G.Ext) {φ : (LP 1).BoundedFormula Empty 2} {α : HC G.Ext}
     (hα : IsOrd α.1)
@@ -99,8 +99,8 @@ theorem exists_notMem_dom_omP {κ p : V} (hp : p ∈ omP κ) : ∃ n, n ∈ (ome
   exact (mem_repl).2 ⟨_, hb, by rw [pfst_opair]⟩
 
 omit [Countable V] in
-/-- An extension by `Col(ω, κ)` has a new real, if `κ` has two elements: the set of the arguments at which
-the generic function has a given value. -/
+/-- An extension by `Col(ω, κ)` has a new real, if `κ` has two elements: the set of the arguments at
+which the generic function has a given value. -/
 theorem exists_new_real_colOm {κ : V} (h : ∃ a b, a ∈ κ ∧ b ∈ κ ∧ a ≠ b) (G : Generic (colOm κ)) :
     ∃ x, x ∈ Rl G.Ext ∧ ∀ y, x ≠ G.chkEmb y := by
   classical

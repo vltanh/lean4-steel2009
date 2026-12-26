@@ -5,13 +5,13 @@ public import DerivedModel.Section6.RealCorrectness
 /-!
 # `Hom_{<l}` of a generic extension by the countable tower
 
-Remark 6.3 of J. R. Steel, *The derived model theorem*. Let `δ` be a Woodin cardinal below the limit `l` of
-Woodin cardinals, `J` generic for `ℚ_{<δ}`, and `j : V → N` the generic embedding.
+Remark 6.3 of J. R. Steel, *The derived model theorem*. Let `δ` be a Woodin cardinal below the limit
+`l` of Woodin cardinals, `J` generic for `ℚ_{<δ}`, and `j : V → N` the generic embedding.
 
 * `exists_new_real_tower`: the extension `V[J]` has a new real.
 * `IdxOf.map`: an index defines the same real in a larger model with the same reals.
-* `homLt_ne_towJ`: if every real of `V` is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal, then `Hom_{<l}` of `V[J]`
-  is not `j(Hom_{<l})`.
+* `homLt_ne_towJ`: if every real of `V` is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal, then
+  `Hom_{<l}` of `V[J]` is not `j(Hom_{<l})`.
 -/
 
 @[expose] public section
@@ -64,9 +64,9 @@ theorem exists_new_real_tower (hδ : IsWoodin δ) (J : Generic (towerQ δ hlim))
   exact not_power_leC omega ((power_omega_leC_Rl.trans (leC_of_subset h2)).trans
     (J.chk_leC_omega hδ.hasStrongEmb h1))
 
-/-- **Remark 6.3.** If every real of `V` is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal, then this holds in the
-generic ultrapower `N` for `j(Hom_{<l})`. The models `N` and `V[J]` have the same reals, and it is false in
-`V[J]` for `Hom_{<l}` by footnote 5. -/
+/-- **Remark 6.3.** If every real of `V` is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal, then this
+holds in the generic ultrapower `N` for `j(Hom_{<l})`. The models `N` and `V[J]` have the same
+reals, and it is false in `V[J]` for `Hom_{<l}` by footnote 5. -/
 theorem homLt_ne_towJ (hl : IsLimWoodin l) (h : RealsSigHom l) (hδ : IsWoodin δ) (hδl : δ ∈ l)
     (hπ : J.IsCollapse (.countable hlim) π) :
     HomLt (J.chkEmb l) omega ≠ towJ J π (HomLt l omega) := fun hne => by

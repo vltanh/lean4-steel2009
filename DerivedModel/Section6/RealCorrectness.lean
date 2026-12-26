@@ -9,12 +9,12 @@ public import DerivedModel.Section7.ReflectionParameters
 /-!
 # Correctness for real formulas, and reals that are definable in small extensions
 
-* `exists_UR_iff_ext`: Theorem 6.1 of J. R. Steel, *The derived model theorem*, for relations that one real
-  formula defines, with real parameters.
+* `exists_UR_iff_ext`: Theorem 6.1 of J. R. Steel, *The derived model theorem*, for relations that
+  one real formula defines, with real parameters.
 * `exists_isImg_colOm`: every generic filter on a poset of size less than `l`, `l` a limit of Woodin
   cardinals, belongs to an extension by a collapse `Col(ω, κ)`, `κ < l`.
-* `exists_chk_of_index`: footnote 5 of the paper. If a real of `V[G]` is `(Σ²₁)^{Hom_{<l}}` in a countable
-  ordinal, by the universal formula, then it belongs to `V`.
+* `exists_chk_of_index`: footnote 5 of the paper. If a real of `V[G]` is `(Σ²₁)^{Hom_{<l}}` in a
+  countable ordinal, by the universal formula, then it belongs to `V`.
 -/
 
 @[expose] public section
@@ -35,8 +35,8 @@ theorem URT.vals : ∀ {n : ℕ} (i : Fin n) {m : ℕ} {f : ∀ A : ZModel.{u}, 
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V} {ℙ : ForcingNotion V}
 
-/-- **Theorem 6.1 for real formulas.** For a relation `P` that one real formula defines, there is a set
-`E ∈ Hom_{<l}` with `P(E, c)` in `V` if and only if there is one in `V[G]`. -/
+/-- **Theorem 6.1 for real formulas.** For a relation `P` that one real formula defines, there is a
+set `E ∈ Hom_{<l}` with `P(E, c)` in `V` if and only if there is one in `V[G]`. -/
 theorem exists_UR_iff_ext (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {n : ℕ}
     {P : ∀ A : ZModel.{u}, A → (Fin n → A) → Prop} (hP : UR P) {c : Fin n → V} (hc : ∀ i, c i ∈ Rl V) :
     (∃ E, E ∈ HomLt l omega ∧ P ⟨V⟩ E c) ↔
@@ -133,8 +133,8 @@ theorem IdxOf.ext (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Generic ℙ)
 
 /-! ### Absorption in a collapse, and footnote 5 -/
 
-/-- **Absorption in `Col(ω, κ)`.** A generic filter on a poset of size less than `l` belongs to an extension
-by `Col(ω, κ)` for some `κ < l`. -/
+/-- **Absorption in `Col(ω, κ)`.** A generic filter on a poset of size less than `l` belongs to an
+extension by `Col(ω, κ)` for some `κ < l`. -/
 theorem exists_isImg_colOm (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) :
     ∃ κ, κ ∈ l ∧ SizeLt (colOm κ).P l ∧ ∃ (K : Generic (colOm κ)) (s : K.Ext), IsImg K.chkEmb G s := by
   obtain ⟨α, hα, h1⟩ := hℙ
@@ -159,9 +159,9 @@ theorem exists_isImg_colOm (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Gen
   obtain ⟨H, hH⟩ := K.chkEmb.genIn_iff.1 hs
   exact ⟨K, H, s, IsImg.mem_iff (e := K.chkEmb) hH |>.1 hps, hH⟩
 
-/-- **Footnote 5.** A real of `V[G]` that has an index in `V[G]` belongs to `V`. The filter `G` belongs to
-the extension by a collapse `Col(ω, κ)`, `κ < l`. By Theorem 6.1 the index defines the same real there, so
-the real is definable from ordinals in a homogeneous extension. -/
+/-- **Footnote 5.** A real of `V[G]` that has an index in `V[G]` belongs to `V`. The filter `G`
+belongs to the extension by a collapse `Col(ω, κ)`, `κ < l`. By Theorem 6.1 the index defines the
+same real there, so the real is definable from ordinals in a homogeneous extension. -/
 theorem exists_chk_of_index (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {a x : G.Ext}
     (ha : a ∈ Rl G.Ext) (hI : IsIdx a) (hx : x ∈ Rl G.Ext) (h : IdxOf (HomLt (G.chkEmb l) omega) a x) :
     ∃ y, x = G.chkEmb y := by

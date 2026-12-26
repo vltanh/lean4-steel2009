@@ -10,10 +10,10 @@ public import DerivedModel.Section6.RealOrder
 Remark 6.4 of J. R. Steel, *The derived model theorem*. Let `l` be a limit of Woodin cardinals.
 
 * `UP.realLt`: one formula defines the order `RealLt Hom_{<l}` in all models.
-* `realLt_iff_ext`: for reals of a model, the order is the same in the model and in its extensions by posets
-  of size less than `l`.
-* `not_isUBk_realLt`: if all reals are `(Σ²₁)^{Hom_{<l}}` in countable ordinals, then the order is not
-  `δ`-universally Baire, for `δ > ω`.
+* `realLt_iff_ext`: for reals of a model, the order is the same in the model and in its extensions
+  by posets of size less than `l`.
+* `not_isUBk_realLt`: if all reals are `(Σ²₁)^{Hom_{<l}}` in countable ordinals, then the order is
+  not `δ`-universally Baire, for `δ > ω`.
 -/
 
 @[expose] public section
@@ -45,8 +45,8 @@ variable {n : ℕ} {f g h : ∀ A : ZModel.{u}, (Fin n → A) → A}
 
 end Up
 
-/-- The order `RealLt Hom_{<l}` of the reals of `V` is the same in the extensions by posets of size less than
-`l`. -/
+/-- The order `RealLt Hom_{<l}` of the reals of `V` is the same in the extensions by posets of size
+less than `l`. -/
 theorem realLt_iff_ext {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l x y : V} {ℙ : ForcingNotion V}
     (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) (hx : x ∈ Rl V) (hy : y ∈ Rl V) :
     RealLt (HomLt l omega) x y ↔ RealLt (HomLt (G.chkEmb l) omega) (G.chkEmb x) (G.chkEmb y) :=

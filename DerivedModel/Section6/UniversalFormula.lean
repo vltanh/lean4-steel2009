@@ -7,19 +7,20 @@ public import DerivedModel.Section7.Theorem7_1Codes
 /-!
 # One formula for all `(Σ²₁)^{Hom_{<l}}` definitions of reals
 
-In a model as in Remark 6.2 of J. R. Steel, *The derived model theorem*, every real is `(Σ²₁)^{Hom_{<l}}` in
-a countable ordinal, by a formula that depends on the real. Remarks 6.3 and 6.4 quantify over these
-definitions, so they need one formula.
+In a model as in Remark 6.2 of J. R. Steel, *The derived model theorem*, every real is
+`(Σ²₁)^{Hom_{<l}}` in a countable ordinal, by a formula that depends on the real. Remarks 6.3 and
+6.4 quantify over these definitions, so they need one formula.
 
 * `rfCode ψ`: the number of the real formula `ψ`.
-* `TrStep E k n x`, `IsTrSeq E K`: the set `E` of reals codes the truth values of the formulas in stages
-  `k ≤ K`, `mk (pr k n) x ∈ E` for the truth of the formula with the number `n` at the sections of `x`.
-  Stage `k` is right for the formulas of depth at most `k` (`exists_depth`).
-* `exists_isTrSeq`: for a set in `Hom_{<l}` and a standard `K` there is such a set `E` in `Hom_{<l}`.
-* `UnRel E a y`: the universal relation. The index `a` is a real that consists of the number of a formula
-  and a code of an ordinal. `UR.unRel`: one real formula defines it in all models.
-* `RealsSigHom.exists_index`: if every real is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal, then every real
-  is the unique `y` with `∃ E ∈ Hom_{<l}, UnRel E a y` for some index `a`.
+* `TrStep E k n x`, `IsTrSeq E K`: the set `E` of reals codes the truth values of the formulas in
+  stages `k ≤ K`, `mk (pr k n) x ∈ E` for the truth of the formula with the number `n` at the
+  sections of `x`. Stage `k` is right for the formulas of depth at most `k` (`exists_depth`).
+* `exists_isTrSeq`: for a set in `Hom_{<l}` and a standard `K` there is such a set `E` in
+  `Hom_{<l}`.
+* `UnRel E a y`: the universal relation. The index `a` is a real that consists of the number of a
+  formula and a code of an ordinal. `UR.unRel`: one real formula defines it in all models.
+* `RealsSigHom.exists_index`: if every real is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal, then every
+  real is the unique `y` with `∃ E ∈ Hom_{<l}, UnRel E a y` for some index `a`.
 -/
 
 @[expose] public section
@@ -36,8 +37,9 @@ section Step
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- The truth value at `x` of the formula with the number `n` in the stage `k`, in terms of the stage
-before `k`. The first part of `E`, with the tag `0`, is the set of reals that the formulas are about. -/
+/-- The truth value at `x` of the formula with the number `n` in the stage `k`, in terms of the
+stage before `k`. The first part of `E`, with the tag `0`, is the set of reals that the formulas are
+about. -/
 def TrStep (E k n x : V) : Prop :=
   (∃ i, i ∈ (omega : V) ∧ n = pr (num 0) i ∧ mk (num 0) (sc x i) ∈ E) ∨
   (∃ i, i ∈ (omega : V) ∧ ∃ j, j ∈ (omega : V) ∧ ∃ m, m ∈ (omega : V) ∧ n = pr (num 1) (pr i (pr j m)) ∧
@@ -416,8 +418,8 @@ theorem exists_trBase (hl : IsLimWoodin l) (hB : B ∈ HomLt l omega) :
     have hy := HomLt.subset hB y h
     exact ⟨hy, mk_mem h0 hy, tg_mk h0 hy, by rwa [odd_mk h0 hy]⟩
 
-/-- For a set in `Hom_{<l}` and a standard number `K` some set in `Hom_{<l}` codes the truth values in the
-stages up to `K`. -/
+/-- For a set in `Hom_{<l}` and a standard number `K` some set in `Hom_{<l}` codes the truth values
+in the stages up to `K`. -/
 theorem exists_isTrSeq (hl : IsLimWoodin l) (hB : B ∈ HomLt l omega) (K : ℕ) :
     ∃ E, E ∈ HomLt l omega ∧ trBase E = B ∧ IsTrSeq E (num K) := by
   have h0 := num_mem_omega (V := V) 0
@@ -460,12 +462,12 @@ section Index
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- The real `a` is an index: its odd part codes an ordinal. The first digit of `a` is the number of a
-formula together with a stage. -/
+/-- The real `a` is an index: its odd part codes an ordinal. The first digit of `a` is the number of
+a formula together with a stage. -/
 def IsIdx (a : V) : Prop := ∃ α, NodeCode (odd a) α ∧ IsOrd α
 
-/-- The universal relation: the set `E` codes truth values, and the formula of the index `a` is true at the
-ordinal of `a` and at `y`. -/
+/-- The universal relation: the set `E` codes truth values, and the formula of the index `a` is true
+at the ordinal of `a` and at `y`. -/
 def UnRel (E a y : V) : Prop := ∃ K, K ∈ (omega : V) ∧ ∃ n, n ∈ (omega : V) ∧ tg a = pr K n ∧ IsTrSeq E K ∧
   ∃ x, x ∈ Rl V ∧ WFR (sc x ∅) ∧ Bis (sc x ∅) ∅ (odd a) ∅ ∧ sc x (num 1) = y ∧ mk (pr K n) x ∈ E
 
@@ -527,8 +529,9 @@ section Exists
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {l : V}
 
-/-- For every formula over `HC` with one predicate there is an index for each code `z` of a set: for the sets
-in `Hom_{<l}` the universal relation at this index is the relation that the formula defines. -/
+/-- For every formula over `HC` with one predicate there is an index for each code `z` of a set: for
+the sets in `Hom_{<l}` the universal relation at this index is the relation that the formula
+defines. -/
 theorem exists_index_of_formula (hl : IsLimWoodin l) (φ : (LP 1).BoundedFormula Empty 2) (α : HC V) :
     ∃ a, a ∈ Rl V ∧ NodeCode (odd a) α.1 ∧ ∀ y : HC V, y.1 ∈ Rl V →
       ((∃ E, E ∈ HomLt l omega ∧ UnRel E a y.1) ↔ SigHom l φ ![α, y]) := by
@@ -615,8 +618,8 @@ where
     · rw [show (num 1 : V) = succ ∅ from rfl, sc_succ empty_mem_omega, sc_empty,
         odd_jn hz (jn_mem hy hy), evn_jn hy hy]
 
-/-- If every real is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal, then the universal relation defines every
-real from an index. -/
+/-- If every real is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal, then the universal relation defines
+every real from an index. -/
 theorem RealsSigHom.exists_index (hl : IsLimWoodin l) (h : RealsSigHom l) {x : V} (hx : x ∈ Rl V) :
     ∃ a, a ∈ Rl V ∧ IsIdx a ∧ ∀ y, y ∈ Rl V → ((∃ E, E ∈ HomLt l omega ∧ UnRel E a y) ↔ y = x) := by
   obtain ⟨φ, α, hα, h1⟩ := h ⟨x, isHC_of_mem_Rl hx⟩ hx

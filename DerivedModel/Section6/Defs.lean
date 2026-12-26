@@ -26,8 +26,8 @@ variable {V : Type u} [L.Structure V] [IsZF V]
 def SigHom {n : ℕ} (l : V) (φ : (LP 1).BoundedFormula Empty n) (c : Fin n → HC V) : Prop :=
   ∃ B, B ∈ HomLt l omega ∧ HCSat ![B] φ c
 
-/-- Every real is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal: for some `φ` and some `α < ω₁` it is the
-unique real `x` with the property `φ(α, x)`. -/
+/-- Every real is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal: for some `φ` and some `α < ω₁` it is
+the unique real `x` with the property `φ(α, x)`. -/
 def RealsSigHom (l : V) : Prop := ∀ x : HC V, x.1 ∈ Rl V →
   ∃ (φ : (LP 1).BoundedFormula Empty 2) (α : HC V), IsOrd α.1 ∧
     ∀ y : HC V, y.1 ∈ Rl V → (SigHom l φ ![α, y] ↔ y = x)

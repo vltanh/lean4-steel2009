@@ -115,8 +115,8 @@ theorem isTreeOn_ovT {V : Type u} [L.Structure V] [IsZF V] {T X Y x : V} (hT : I
     rw [h5, ← rst_rst_inter]
     exact hT.2 _ _ _ h4 hn
 
-/-- A point `x` is in the projection of a tree if and only if the tree of the attempts over `x` has a
-branch. -/
+/-- A point `x` is in the projection of a tree if and only if the tree of the attempts over `x` has
+a branch. -/
 theorem mem_projM_iff_ovT {V : Type u} [L.Structure V] [IsZF V] {T X Y x : V} :
     x ∈ projM T X Y ↔ IsFunc x omega X ∧ lam omega (fun _ => ∅) ∈ proj (ovT T Y x) Y := by
   have h0 : IsFunc (lam omega fun _ => (∅ : V)) omega omega := isFunc_lam fun _ _ => empty_mem_omega
@@ -223,8 +223,8 @@ theorem Continues.chk_mem_iff {G : Generic ℙ} {A' : G.Ext} (h : Continues l G 
   have := G.chkEmb.mem_projM_iff (x := x) h1.left
   rwa [G.chkEmb.map_omega] at this
 
-/-- **Continuations in two steps.** If `V[J]` is an extension of `V[G]` by `J'`, then the continuation
-of `A` in `V[J]` is the continuation of `A^{V[G]}`. -/
+/-- **Continuations in two steps.** If `V[J]` is an extension of `V[G]` by `J'`, then the
+continuation of `A` in `V[J]` is the continuation of `A^{V[G]}`. -/
 theorem Continues.exists_step (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) {G : Generic ℙ} {A' : G.Ext}
     (h : Continues l G A A') {ℚ : ForcingNotion V} (J : Generic ℚ) {𝕋 : ForcingNotion G.Ext}
     (J' : Generic 𝕋) (e : J'.Ext ≃[L] J.Ext) (he : ∀ x, e (J'.chkEmb (G.chkEmb x)) = J.chkEmb x) :

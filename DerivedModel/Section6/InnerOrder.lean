@@ -7,11 +7,11 @@ public import DerivedModel.Section6.RealOrder
 /-!
 # The wellorder of the reals in `L(ℝ, Hom_{<l})`
 
-Let `l` be a limit of Woodin cardinals such that every real is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal. The
-order `RealLt Hom_{<l}` of the reals is given by a real formula and by the set `Hom_{<l}`, so it has the same
-meaning in every transitive model that contains the reals and `Hom_{<l}` (`realLt_iff_of_emb`). Therefore the
-model `L(ℝ, Hom_{<l})` has a wellorder of its reals (`exists_isWellOn_inner`). A wellorder of the reals
-contradicts AD (`not_ad_of_isWellOn`).
+Let `l` be a limit of Woodin cardinals such that every real is `(Σ²₁)^{Hom_{<l}}` in a countable
+ordinal. The order `RealLt Hom_{<l}` of the reals is given by a real formula and by the set
+`Hom_{<l}`, so it has the same meaning in every transitive model that contains the reals and
+`Hom_{<l}` (`realLt_iff_of_emb`). Therefore the model `L(ℝ, Hom_{<l})` has a wellorder of its reals
+(`exists_isWellOn_inner`). A wellorder of the reals contradicts AD (`not_ad_of_isWellOn`).
 -/
 
 @[expose] public section
@@ -22,8 +22,8 @@ namespace DerivedModel
 
 universe u
 
-/-- The order of the reals that is given by a set `H` of sets of reals is the same in all transitive models
-with the same reals. -/
+/-- The order of the reals that is given by a set `H` of sets of reals is the same in all transitive
+models with the same reals. -/
 theorem realLt_iff_of_emb {W V : Type u} [L.Structure W] [L.Structure V] [IsZF W] [IsZF V] (e : EndEmb W V)
     (he : ∀ x, x ∈ Rl V → ∃ a, e a = x) {H x y : W} (hx : x ∈ Rl W) (hy : y ∈ Rl W) :
     RealLt (e H) (e x) (e y) ↔ RealLt H x y := by

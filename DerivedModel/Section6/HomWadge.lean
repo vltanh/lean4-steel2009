@@ -6,15 +6,15 @@ public import SetModel.Determinacy.WadgeDeterminacy
 /-!
 # The Wadge order of `Hom_{<l}`
 
-Let `l` be a limit of Woodin cardinals. The sets in `Hom_{<l}` are determined and `Hom_{<l}` is closed under
-the operations of real formulas. So the Wadge order prewellorders `Hom_{<l}`.
+Let `l` be a limit of Woodin cardinals. The sets in `Hom_{<l}` are determined and `Hom_{<l}` is
+closed under the operations of real formulas. So the Wadge order prewellorders `Hom_{<l}`.
 
 * `HomLt.of_wLe`: `Hom_{<l}` is an initial segment of the Wadge order.
-* `HomLt.wLe_total`, `HomLt.exists_wLe_min`: any two sets in `Hom_{<l}` are comparable, and every nonempty
-  subset of `Hom_{<l}` has a least element.
+* `HomLt.wLe_total`, `HomLt.exists_wLe_min`: any two sets in `Hom_{<l}` are comparable, and every
+  nonempty subset of `Hom_{<l}` has a least element.
 * `HomLt.false_of_flip`: no set in `Hom_{<l}` is a flip set.
-* `UR.exWLe`, `UR.exWLt`: a quantifier over the sets below a set `E` of reals, or strictly below it, in the
-  Wadge order is a quantifier over the reals.
+* `UR.exWLe`, `UR.exWLt`: a quantifier over the sets below a set `E` of reals, or strictly below it,
+  in the Wadge order is a quantifier over the reals.
 -/
 
 @[expose] public section
@@ -106,7 +106,8 @@ theorem UR.ctsCode : UR.{u} fun A _ (c : Fin 1 → A) => IsCts (lam (Rl A) (cf (
   rw [app_lam hx, app_lam hy]
   exact imp_congr_left ⟨fun h => encn_congr hy hx hn h, fun h => (encn_inj hy hx hn hn h).2⟩
 
-/-- A relation of a set with a code relative to `E` is given by a real formula with the predicate `E`. -/
+/-- A relation of a set with a code relative to `E` is given by a real formula with the predicate
+`E`. -/
 theorem UR.of_rd {P : ∀ A : ZModel.{u}, A → (Fin n → A) → Prop} (hP : UR P) :
     UR fun A E (c : Fin (n + 1) → A) => P A (rd E (c (Fin.last n))) (Fin.init c) := by
   obtain ⟨φ, hφ⟩ := hP.init

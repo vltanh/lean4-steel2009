@@ -5,9 +5,9 @@ public import DerivedModel.Basic.UniformEvaluation
 /-!
 # Absorption of a small extension in a generic extension
 
-* `exists_isImg_of_dense`: suppose that for every condition `p` of `ℙ` some extension by `ℚ` contains
-  a `V`-generic filter on `ℙ` with the element `p`. Then every `V`-generic filter on `ℙ` belongs to
-  an extension of `V` by `ℚ`.
+* `exists_isImg_of_dense`: suppose that for every condition `p` of `ℙ` some extension by `ℚ`
+  contains a `V`-generic filter on `ℙ` with the element `p`. Then every `V`-generic filter on `ℙ`
+  belongs to an extension of `V` by `ℚ`.
 * `exists_isImg_towerQ`: if `δ` is a Woodin cardinal and `ℙ ∈ V_δ`, then every `V`-generic filter on
   `ℙ` belongs to `V[J]` for some generic filter `J` on the countable tower `ℚ_{<δ}`.
 * `exists_quotient_equiv`: if a `V`-generic filter `G` belongs to `V[J]`, then `V[J]` is a generic
@@ -42,8 +42,8 @@ def equivEmb {W U : Type u} [L.Structure W] [L.Structure U] (e : W ≃[L] U) : E
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
-/-- **The quotient as an extension.** If the `V`-generic filter `G` belongs to `V[J]`, then `V[J]` is
-a generic extension of `V[G]`, by a subset of the conditions for `J`. -/
+/-- **The quotient as an extension.** If the `V`-generic filter `G` belongs to `V[J]`, then `V[J]`
+is a generic extension of `V[G]`, by a subset of the conditions for `J`. -/
 theorem exists_quotient_equiv [Countable V] {ℙ ℚ : ForcingNotion V} {G : Generic ℙ} {J : Generic ℚ}
     {s : J.Ext} (hs : IsImg J.chkEmb G s) :
     ∃ 𝕋 : ForcingNotion G.Ext, 𝕋.P ⊆ G.chkEmb ℚ.P ∧ ∃ (J' : Generic 𝕋) (e : J'.Ext ≃[L] J.Ext),

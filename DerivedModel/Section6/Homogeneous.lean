@@ -8,14 +8,15 @@ public import DerivedModel.Section6.Absorption
 
 * `IsHomogP ℙ`: for every condition `p` and every generic extension `V[G]` by `ℙ` there is a generic
   filter `G'` with `p ∈ G'` and an isomorphism of `V[G']` with `V[G]` over `V`.
-* `IsAut ℙ f`, `IsWkHomog ℙ`: the automorphisms of `ℙ`, and the usual definition of a weakly homogeneous
-  poset by automorphisms. `IsWkHomog.isHomogP`: such a poset is homogeneous.
-* `IsFinFun ℙ`: the conditions of `ℙ` are functions, ordered by reverse inclusion, and they are closed
-  under subsets and under the modification of a condition along another one. `IsFinFun.isHomogP`: such a
-  poset is homogeneous, by a change of the generic function on the domain of a condition.
+* `IsAut ℙ f`, `IsWkHomog ℙ`: the automorphisms of `ℙ`, and the usual definition of a weakly
+  homogeneous poset by automorphisms. `IsWkHomog.isHomogP`: such a poset is homogeneous.
+* `IsFinFun ℙ`: the conditions of `ℙ` are functions, ordered by reverse inclusion, and they are
+  closed under subsets and under the modification of a condition along another one.
+  `IsFinFun.isHomogP`: such a poset is homogeneous, by a change of the generic function on the
+  domain of a condition.
 * `isHomogP_colOm`, `isHomogP_levyCol`: the collapses `Col(ω, κ)` and `Col(ω, <δ)` are homogeneous.
-* `IsHomogP.exists_ground`: a subset of a set of `V` that is definable in `V[G]` from elements of `V`
-  belongs to `V`, if `ℙ` is homogeneous.
+* `IsHomogP.exists_ground`: a subset of a set of `V` that is definable in `V[G]` from elements of
+  `V` belongs to `V`, if `ℙ` is homogeneous.
 -/
 
 @[expose] public section
@@ -28,8 +29,8 @@ universe u
 
 variable {V : Type u} [L.Structure V]
 
-/-- The poset `ℙ` is homogeneous: each condition belongs to a generic filter with the same extension as
-a given one, up to an isomorphism over `V`. -/
+/-- The poset `ℙ` is homogeneous: each condition belongs to a generic filter with the same extension
+as a given one, up to an isomorphism over `V`. -/
 def IsHomogP [IsZF V] (ℙ : ForcingNotion V) : Prop := ∀ (G : Generic ℙ) (p : V), p ∈ ℙ.P →
   ∃ (G' : Generic ℙ) (e : G'.Ext ≃[L] G.Ext), p ∈ G' ∧ ∀ x, e (G'.chkEmb x) = G.chkEmb x
 
@@ -55,8 +56,8 @@ structure IsAut [IsZF V] (ℙ : ForcingNotion V) (f : V) : Prop where
   surj : ∀ q, q ∈ ℙ.P → ∃ p, p ∈ ℙ.P ∧ app f p = q
   le_iff : ∀ p q, p ∈ ℙ.P → q ∈ ℙ.P → (Le ℙ.P ℙ.R (app f p) (app f q) ↔ Le ℙ.P ℙ.R p q)
 
-/-- The poset `ℙ` is weakly homogeneous: for all conditions `p` and `q` some automorphism maps `p` to a
-condition that is compatible with `q`. -/
+/-- The poset `ℙ` is weakly homogeneous: for all conditions `p` and `q` some automorphism maps `p`
+to a condition that is compatible with `q`. -/
 def IsWkHomog [IsZF V] (ℙ : ForcingNotion V) : Prop := ∀ p q, p ∈ ℙ.P → q ∈ ℙ.P →
   ∃ f, IsAut ℙ f ∧ ∃ r, Le ℙ.P ℙ.R r (app f p) ∧ Le ℙ.P ℙ.R r q
 
@@ -344,8 +345,8 @@ theorem isHomogP_levyCol [IsZFC V] (δ : V) : IsHomogP (levyCol δ) := (isFinFun
 
 /-! ### Definable subsets of the ground model -/
 
-/-- **Homogeneity and definability.** Let `ℙ` be homogeneous. If a subset `x ∈ V[G]` of a set `a ∈ V` is
-definable in `V[G]` from elements of `V`, then `x` belongs to `V`. -/
+/-- **Homogeneity and definability.** Let `ℙ` be homogeneous. If a subset `x ∈ V[G]` of a set
+`a ∈ V` is definable in `V[G]` from elements of `V`, then `x` belongs to `V`. -/
 theorem IsHomogP.exists_ground [Countable V] [IsZFC V] {ℙ : ForcingNotion V} (hh : IsHomogP ℙ)
     (G : Generic ℙ) {n : ℕ} {Q : ∀ M : ZModel.{u}, (Fin (n + 1) → M) → Prop} (hQ : UP.{u} Q)
     (v : Fin n → V) (a : V) {x : G.Ext} (hx : x ⊆ G.chkEmb a)

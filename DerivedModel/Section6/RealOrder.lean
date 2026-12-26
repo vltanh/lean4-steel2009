@@ -5,19 +5,19 @@ public import DerivedModel.Section6.HomWadge
 /-!
 # The wellorder of the reals from their definitions
 
-Remark 6.4 of J. R. Steel, *The derived model theorem*. Let `l` be a limit of Woodin cardinals such that every
-real is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal. An index `a` defines the real `x` below a set `C`, if `x`
-is the only real `y` with `UnRel D a y` for some `D ≤ C` in the Wadge order (`BddIdx C a x`). The reals are
-ordered by the least Wadge degree of a set `C` below which they have an index, and then by the least index
-below `C`.
+Remark 6.4 of J. R. Steel, *The derived model theorem*. Let `l` be a limit of Woodin cardinals such
+that every real is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal. An index `a` defines the real `x`
+below a set `C`, if `x` is the only real `y` with `UnRel D a y` for some `D ≤ C` in the Wadge order
+(`BddIdx C a x`). The reals are ordered by the least Wadge degree of a set `C` below which they have
+an index, and then by the least index below `C`.
 
-* `RealLtBy C x y`: the real `x` comes before `y`, where `C` has the least Wadge degree for `y`. All its
-  quantifiers range over the reals (`UR.realLtBy`), since a set below `C` is given by a real.
+* `RealLtBy C x y`: the real `x` comes before `y`, where `C` has the least Wadge degree for `y`. All
+  its quantifiers range over the reals (`UR.realLtBy`), since a set below `C` is given by a real.
 * `RealLt H x y`: `RealLtBy C x y` for some `C ∈ H`.
 * `realLt_total`, `realLt_irrefl`, `realLt_trans`, `exists_realLt_min`: for `H = Hom_{<l}` this is a
   wellorder of the reals.
-* `exists_sigHom_of_UR`: the statement `∃ B ∈ Hom_{<l}, P B c`, for a relation `P` that is given by a real
-  formula, is a `(Σ²₁)^{Hom_{<l}}` statement.
+* `exists_sigHom_of_UR`: the statement `∃ B ∈ Hom_{<l}, P B c`, for a relation `P` that is given by
+  a real formula, is a `(Σ²₁)^{Hom_{<l}}` statement.
 -/
 
 @[expose] public section
@@ -181,7 +181,8 @@ theorem BddIdx.unique (hx : x ∈ Rl V) {b α : V} (h : BddIdx C a x) (h' : BddI
   obtain ⟨D, h1, h2⟩ := (h.2 x hx).2 rfl
   exact ⟨D, h1, (ha.unRel_congr hb hab).1 h2⟩
 
-/-- The set `C` has the least Wadge degree among the sets in `Hom_{<l}` below which `x` has an index. -/
+/-- The set `C` has the least Wadge degree among the sets in `Hom_{<l}` below which `x` has an
+index. -/
 def IsMinFor (l C x : V) : Prop :=
   C ∈ HomLt l omega ∧ HasBdd C x ∧ ∀ D, D ∈ HomLt l omega → HasBdd D x → WLe C D
 
@@ -193,8 +194,8 @@ theorem isMinFor_iff (hl : IsLimWoodin l) (hC : C ∈ HomLt l omega) :
   by_contra h4
   exact h2 ⟨D, (HomLt.wLe_total hl hC hD).resolve_left h4, fun h => h4 ((wLeR_iff hs).1 h), h3⟩
 
-/-- For a nonempty set `S` of reals there is a set `C` in `Hom_{<l}` of least Wadge degree below which some
-real in `S` has an index. -/
+/-- For a nonempty set `S` of reals there is a set `C` in `Hom_{<l}` of least Wadge degree below
+which some real in `S` has an index. -/
 theorem RealsSigHom.exists_min_hom (hl : IsLimWoodin l) (h : RealsSigHom l) {S : V} (hS : S ⊆ Rl V)
     (h0 : ∃ x, x ∈ S) : ∃ C, C ∈ HomLt l omega ∧ (∃ x, x ∈ S ∧ HasBdd C x) ∧
       ∀ D, D ∈ HomLt l omega → (∃ x, x ∈ S ∧ HasBdd D x) → WLe C D := by

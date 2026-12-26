@@ -9,8 +9,8 @@ public import DerivedModel.Section2.MeasureLemmas
 
 * `isHC_iff`, `IsHC.mem`, `IsHC.upair`, `IsHC.opair`, `isHC_of_mem_Rl`, `IsHC.of_countable`: closure
   properties of the hereditarily countable sets.
-* `EndEmb.exists_of_isHC`: if every real of `U` belongs to `W`, then every hereditarily countable set
-  of `U` belongs to `W`. `EndEmb.isHC_iff`: in this case `W` and `U` have the same hereditarily
+* `EndEmb.exists_of_isHC`: if every real of `U` belongs to `W`, then every hereditarily countable
+  set of `U` belongs to `W`. `EndEmb.isHC_iff`: in this case `W` and `U` have the same hereditarily
   countable sets.
 * `HCSat.iff_of_emb`: in this case the structures `(HC, ∈, A)` of the two models satisfy the same
   formulas.
@@ -276,8 +276,8 @@ theorem _root_.SetModel.EndEmb.isHC_iff (hR : ∀ r, r ∈ Rl U → ∃ x, e x =
   obtain ⟨y, hy, h1⟩ := e.exists_of_isHC hR h
   exact e.eq_iff.1 h1 ▸ hy
 
-/-- **The structures `(HC, ∈, A)` of two models with the same reals.** If every real of `U` belongs to
-`W` and `B_i ∩ W = A_i` on the hereditarily countable sets, then the structures satisfy the same
+/-- **The structures `(HC, ∈, A)` of two models with the same reals.** If every real of `U` belongs
+to `W` and `B_i ∩ W = A_i` on the hereditarily countable sets, then the structures satisfy the same
 formulas. -/
 theorem HCSat.iff_of_emb (hR : ∀ r, r ∈ Rl U → ∃ x, e x = r) {k : ℕ} {A : Fin k → W} {B : Fin k → U}
     (hAB : ∀ i x, IsHC x → (e x ∈ B i ↔ x ∈ A i)) {n : ℕ} (φ : (LP k).BoundedFormula Empty n)
