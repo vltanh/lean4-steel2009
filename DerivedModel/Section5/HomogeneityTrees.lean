@@ -174,8 +174,8 @@ theorem exists_omega {n : (J.uf hℙ).Ult} (hn : n ∈ (omega : (J.uf hℙ).Ult)
 theorem map_FinSeq_omega : π (FinSeq omega) = FinSeq omega :=
   (H.col.emb.map_FinSeq omega).trans (congrArg _ H.col.emb.map_omega)
 
-/-- Lemma 5.5(3) for ordinals of `M`: if `f(u) = h(j(u))` for almost all `u`, then `[h]_{j(μ)}` is
-`[f]_{μ*}`. -/
+/-- Lemma 5.5(2) on the ordinals (`j_uord`) for measures on `Z^{<ω}`: if `f(u) = h(j(u))` for almost
+all `u`, then `[h]_{j(μ)}` is `[f]_{μ*}`. -/
 theorem uord_eq (hμ : IsMeas κ (FinSeq Z) μ) {β h : (J.uf hℙ).Ult} (hβ : IsOrd β) {f : J.Ext}
     (hh : IsFunc h (FinSeq ((J.uf hℙ).j Z)) β) (hf : IsFunc f (FinSeq (J.chkEmb Z)) (π β))
     (hhf : ∃ B, B ∈ μ ∧ ∀ u, u ∈ B → app f (J.chkEmb u) = π (app h ((J.uf hℙ).j u))) :
@@ -219,9 +219,9 @@ theorem exists_rep (hμ : IsMeas κ (FinSeq Z) μ) {β : (J.uf hℙ).Ult} (hβ :
   · rw [hv _ (by rw [← j_FinSeq]; exact (j_mem_iff J hℙ).2 (hμ.ult.sub B hB u hu)),
       sUnion_upair_inter (hBv u hu), h1 u hu]
 
-/-- **The maps `π_{ν,μ}` of `V[J]` and of `M` agree.** If `μ` projects to `ν`, then the map between the
-ultrapowers by `ν*` and `μ*` agrees with the map between the ultrapowers of `M` by `j(ν)` and
-`j(μ)` on the ordinals. -/
+/-- **The maps `π_{ν,μ}` of `V[J]` and of `M` agree**: Lemma 5.5(3) (`lem:5.5-3`) for the map
+`u ↦ u ↾ m`. If `μ` projects to `ν`, then the map between the ultrapowers by `ν*` and `μ*` agrees
+with the map between the ultrapowers of `M` by `j(ν)` and `j(μ)` on the ordinals. -/
 theorem piMap_iff (hμ : IsMeas κ (FinSeq Z) μ) (hν : IsMeas κ (FinSeq Z) ν) (hp : Projects Z μ ν)
     {α α' : J.Ext} : PiMap (J.chkEmb Z) (starM J Z ν) (starM J Z μ) α α' ↔
       ∃ b b', α = π b ∧ α' = π b' ∧
@@ -420,7 +420,7 @@ theorem exists_pair {θ : (J.uf hℙ).Ult} (hθ : IsOrd θ) {s a : J.Ext} (hs : 
   exact ⟨s₀, a₀, h1, h2⟩
 
 /-- **The Martin-Solovay trees of the systems `⟨μ_s*⟩`, in `V[J]`, and `⟨j(μ_s)⟩`, in `M`, are
-equal.** -/
+equal** (`cor:5.6-1`, the first clause). -/
 theorem ms_eq (hp : ∀ s t, s ∈ FinSeq (omega : J.Ext) → t ∈ FinSeq (omega : J.Ext) → s ⊆ t →
       Projects (J.chkEmb Z) (app (sysStar (J.chkEmb Z) m) t) (app (sysStar (J.chkEmb Z) m) s))
     {θ : (J.uf hℙ).Ult} (hθ : IsOrd θ) :
@@ -656,7 +656,8 @@ theorem subTwr_val {x i : (J.uf hℙ).Ult} (hx : IsFunc x omega omega) (hi : IsF
     (H.col.emb.map_rst _ _).trans (congrArg _ (H.col.emb.map_app _ _))] at h1 h2
   exact ⟨μ, hμ, by rw [app_lam hn', h1], by rw [app_subTwr hn', h2], by rw [app_subTwr hn, h3]⟩
 
-/-- **The sets `S_{μ*}`, in `V[J]`, and `S_{j(μ)}`, in `M`, are equal.** -/
+/-- **The sets `S_{μ*}`, in `V[J]`, and `S_{j(μ)}`, in `M`, are equal** (`cor:5.6-1`, the second
+clause). -/
 theorem homS_eq {κ' : J.Ext} (hs : IsHomog κ' omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m)) :
     homS omega (sysStar (J.chkEmb Z) m) = π (homS omega d) := by
   have key : ∀ x, IsFunc x omega omega →

@@ -318,8 +318,8 @@ theorem IsMeas.exists_ground_subset (h : IsMeas (G.chkEmb κ) (G.chkEmb I) ν) (
   · rw [show G.chkEmb (sep I fun u => opair p u ∈ T) = _ from h2]; exact h1
   · exact (hQ1 u).1 ⟨p, hp, ((hT p u).1 ((mem_sep).1 hu).2).2⟩
 
-/-- **Proposition 5.4.** Every `κ`-additive measure of `V[G]` on a set `I ∈ V` is `μ*` for some
-`κ`-additive measure `μ ∈ V` on `I`.
+/-- **Proposition 5.4** (`prop:5.4`). Every `κ`-additive measure of `V[G]` on a set `I ∈ V` is `μ*`
+for some `κ`-additive measure `μ ∈ V` on `I`.
 
 The Boolean value of the statement `C ∈ ν` is represented by the set `bv C` of the conditions that
 force some set `D ⊆ C` to be in `ν`, which increases with `C`. If no set `B ∈ ν ∩ V` is such that

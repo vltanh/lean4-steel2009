@@ -29,8 +29,8 @@ theorem isMeas_ustar (hκ : IsCard κ) (h : IsMeas κ I μ) {ℙ : ForcingNotion
     IsMeas (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) :=
   h.ustar_chk hκ.1 hℙ G
 
-/-- **Proposition 5.4** (`prop:5.4`). Every `κ`-complete ultrafilter on a set `I ∈ V` in a `<κ`-generic extension
-is `μ*` for some `μ ∈ V`. -/
+/-- **Proposition 5.4** (`prop:5.4`). Every `κ`-complete ultrafilter on a set `I ∈ V` in a
+`<κ`-generic extension is `μ*` for some `μ ∈ V`. -/
 theorem proposition5_4 (hκ : IsCard κ) {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P κ) (G : Generic ℙ)
     {ν : G.Ext} (h : IsMeas (G.chkEmb κ) (G.chkEmb I) ν) :
     ∃ μ, IsMeas κ I μ ∧ ν = ustar (G.chkEmb I) (G.chkEmb μ) :=
@@ -45,9 +45,9 @@ set_option linter.unusedSectionVars false
 variable [Countable V] {hl : IsLim δ} {J : Generic (towerQ δ hl)}
   {π : (J.uf (.countable hl)).Ult → J.Ext}
 
-/-- **Lemma 5.5(1)** (`lem:5.5-1`). Let `μ` be a `δ⁺`-complete ultrafilter on `I`, `δ` a Woodin cardinal, and
-`j : V → M ⊆ V[J]` the generic embedding. A set `A ⊆ j(I)` of `M` is in `j(μ)` if and only if
-`j(B) ⊆ A` for some `B ∈ μ`. -/
+/-- **Lemma 5.5(1)** (`lem:5.5-1`). Let `μ` be a `δ⁺`-complete ultrafilter on `I`, `δ` a Woodin
+cardinal, and `j : V → M ⊆ V[J]` the generic embedding. A set `A ⊆ j(I)` of `M` is in `j(μ)` if and
+only if `j(B) ⊆ A` for some `B ∈ μ`. -/
 theorem lemma5_5_1 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
     (hμ : IsMeas δ' I μ) (d : (J.uf (.countable hl)).Ult) (hd : π d ⊆ towJ J π I) :
     π d ∈ towJ J π μ ↔ ∃ B, B ∈ μ ∧ towJ J π B ⊆ π d := by

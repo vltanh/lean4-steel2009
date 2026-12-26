@@ -79,7 +79,8 @@ section Tower
 variable {δ : V} {ℙ : ForcingNotion V} {hℙ : SetModel.IsTower δ ℙ} {J : Generic ℙ}
   {π : (J.uf hℙ).Ult → J.Ext} {κ I μ : V}
 
-/-- A set `A ⊆ j(I)` of `M` is in `j(μ)` if and only if `j(B) ⊆ A` for some `B ∈ μ`. The set `A` is
+/-- Lemma 5.5(1) (`lem:5.5-1`) for a stationary tower whose conditions form an element of `V_κ`: a
+set `A ⊆ j(I)` of `M` is in `j(μ)` if and only if `j(B) ⊆ A` for some `B ∈ μ`. The set `A` is
 represented by a function `f` on a condition `q` with `f(x) ∈ μ` for `x ∈ q`, and `B` is the
 intersection of the sets `f(x)`. -/
 theorem mem_j_iff_subset (hP : ℙ.P ∈ Vs κ) (hκ : IsOrd κ) (hμ : IsCM κ I μ) {d : (J.uf hℙ).Ult}
@@ -152,10 +153,11 @@ theorem sep_mem_j_iff (hP : ℙ.P ∈ Vs κ) (hκ : IsOrd κ) (hμ : IsCM κ I �
   exact and_iff_right ((up_j_iff (P := fun _ c => c 0 ∈ c 1) (by prove_up) (J.uf hℙ) ![u, I]).2
     (hμ.sub B hB u hu))
 
-/-- A function `f : I → M` of `V[J]` agrees on a set `B ∈ μ` with `u ↦ h(j(u))` for a function
-`h ∈ M`. The value `f(u)` is represented by a function `f_u`. The sequence `⟨f_u⟩` and the
-domains of the functions are first replaced, on a set `B ∈ μ`, by a sequence of `V` and by one
-condition `a ∈ J`. Then `h` is represented by the function `X ↦ ⟨f_u(X) : u ∈ I⟩` on `a`. -/
+/-- The claim in the proof of Lemma 5.5 (`lem:5.5-claim`): a function `f : I → M` of `V[J]` agrees
+on a set `B ∈ μ` with `u ↦ h(j(u))` for a function `h ∈ M`. The value `f(u)` is represented by a
+function `f_u`. The sequence `⟨f_u⟩` and the domains of the functions are first replaced, on a set
+`B ∈ μ`, by a sequence of `V` and by one condition `a ∈ J`. Then `h` is represented by the function
+`X ↦ ⟨f_u(X) : u ∈ I⟩` on `a`. -/
 theorem exists_eq_app_j (hπ : J.IsCollapse hℙ π) (hP : ℙ.P ∈ Vs κ) (hκ : IsLim κ)
     (hμ : IsCM κ I μ) (hμ' : IsUltOn I μ) {f : J.Ext}
     (hM : ∀ u, u ∈ I → ∃ d, π d = app f (J.chkEmb u)) :

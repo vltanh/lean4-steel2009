@@ -206,8 +206,9 @@ section Tower
 variable {V : Type u} [L.Structure V] [IsZFC V] {δ : V} {ℙ : ForcingNotion V}
   {hℙ : SetModel.IsTower δ ℙ} {J : Generic ℙ} {π : (J.uf hℙ).Ult → J.Ext} {κ I μ : V}
 
-/-- **The ordinals `[h]_{j(μ)}` and `[f]_{μ*}`.** If `f(u) = h(j(u))` for almost all `u`, then the
-ordinal `[h]_{j(μ)}`, computed in `M`, is the ordinal `[f]_{μ*}`, computed in `V[J]`. -/
+/-- **The ordinals `[h]_{j(μ)}` and `[f]_{μ*}`**: Lemma 5.5(2) (`lem:5.5-2`) on the ordinals. If
+`f(u) = h(j(u))` for almost all `u`, then the ordinal `[h]_{j(μ)}`, computed in `M`, is the ordinal
+`[f]_{μ*}`, computed in `V[J]`. -/
 theorem j_uord (hπ : J.IsCollapse hℙ π) (hκ : IsLim κ) (hω : omega ∈ κ) (hP : SizeLt ℙ.P κ)
     (hP' : ℙ.P ∈ Vs κ) (hμ : IsMeas κ I μ) {β h : (J.uf hℙ).Ult} (hβ : IsOrd β) {f : J.Ext}
     (hh : IsFunc h ((J.uf hℙ).j I) β) (hf : IsFunc f (J.chkEmb I) (π β))
