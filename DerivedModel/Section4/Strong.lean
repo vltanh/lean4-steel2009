@@ -2,6 +2,8 @@ module
 
 public import DerivedModel.Basic.CollapseOmega
 public import DerivedModel.Section3.Defs
+public import DerivedModel.Section4.StrongCol
+public import DerivedModel.Section4.StrongPairs
 
 /-!
 # Trees from strong cardinals
@@ -12,7 +14,6 @@ Theorem 4.5 and Corollary 4.6 of J. R. Steel, *The derived model theorem*.
   definable transitive class `M`.
 * `WitnessesStrong κ l M J`: the embedding `J : V → M` witnesses that `κ` is `l`-strong: it has the
   critical point `κ`, `l < J(κ)` and `V_l ⊆ M`.
-* `IsStrongTo κ l`: the cardinal `κ` is `l`-strong. `IsStrongCard κ`: it is `l`-strong for all `l`.
 * `IsCardOf x μ`: the cardinal `μ` is the cardinality of the set `x`.
 -/
 
@@ -58,17 +59,54 @@ def IsCardOf (x μ : V) : Prop := IsCard μ ∧ x ≼ᶜ μ ∧ μ ≼ᶜ x
 
 end Defs
 
+namespace WitnessesStrong
+
+variable [IsZF V] {κ l : V} {M : V → Prop} {J : V → V} (h : WitnessesStrong κ l M J)
+
+/-- The embedding of the universe in the class `M`. -/
+noncomputable def emb : V ↪ₑ[L] classSub M :=
+  elemOf (fun x => ⟨J x, h.map x⟩) fun _ φ c => (h.elem φ c).symm
+
+theorem strongAt : StrongAt κ l (classEmb h.trans) h.emb where
+  isOrd := h.isOrd
+  crit := h.crit
+  moved := h.moved
+  l_mem := h.l_mem
+  sub _ hx := ⟨⟨_, h.sub _ hx⟩, rfl⟩
+  amen X := ⟨lam X J, fun _ hx => app_lam (F := J) (hF := h.dt) hx⟩
+
+end WitnessesStrong
+
 variable [IsZFC V] {κ l μ Y Z T U : V} {M : V → Prop} {J : V → V}
 
+set_option linter.unusedVariables false in
 /-- **Theorem 4.5** (`thm:4.5`) (Woodin). Let `κ < l = |V_l|`, let `J : V → M` witness that `κ` is `l`-strong, with `M`
 closed under `ω`-sequences, and let `T` be a tree on `ω × Z`. If `G` is generic for `Col(ω, 2^(2^κ))`,
-then `J(T)` has an `l`-absolute complement in `V[G]`. -/
+then `J(T)` has an `l`-absolute complement in `V[G]`.
+
+The closure of `M` under `ω`-sequences is not used: a sequence of ordinals that descends along a tower
+of measures is moved to `V` by the absoluteness of well-foundedness. -/
 theorem theorem4_5 [Countable V] (hl : IsCardOf (Vs l) l) (hκ : κ ∈ l) (hJ : WitnessesStrong κ l M J)
     (hM : OmegaClosed M) (hT : IsTr omega Z T) (hμ : IsCardOf (power (power κ)) μ)
     (G : Generic (colOm μ)) :
     IsAbsCompl (G.chkEmb l) omega (G.chkEmb (J Z)) (G.chkEmb (J T)) := by
-  sorry
+  have : IsZFC (classSub M) := isZFC_of_emb hJ.emb
+  have hJ' := hJ.strongAt
+  have hω : omega ∈ l := hl.1.1.trans hJ'.isInacc.2.1 hκ
+  have hl' : IsLim l := isLim_of_isCard_omega hl.1 hω
+  have hPP : power (power κ) ∈ Vs l :=
+    power_mem_Vs hl' (power_mem_Vs hl' (ord_mem_Vs hl' hκ))
+  have hμl : μ ∈ l := mem_of_leC_Vs hl' hl.2.1 hPP hμ.1 hμ.2.2
+  obtain ⟨S, θ, hS, h⟩ := hJ'.exists_compl hl' hω (omP_mem_Vs hl' hω hμl) G
+    ((G.chkEmb.leC hμ.2.1).trans (countable_of_colOm G)) hT
+  refine ⟨θ, S, G.chkEmb.isTreeOn (hJ'.isTreeOn_J hT), hS, fun 𝕊 h𝕊 H => SetModel.ext fun x => ?_⟩
+  rw [H.chkEmb.map_omega, projM_omega, projM_omega, mem_sdiff, mem_funcs]
+  by_cases hx : IsFunc x omega omega
+  · rw [and_iff_right hx, h 𝕊 h𝕊 H x hx]
+    exact not_not.symm
+  · exact iff_of_false (fun h => hx (mem_proj.1 h).1) fun h => hx h.1
 
+set_option linter.unusedVariables false in
 /-- **Corollary 4.6** (`cor:4.6`). Let `κ` be `l`-strong, `κ < l = |V_l|`, and let `T` and `U` be `l`-absolute
 complements, where `p[T]` is regarded as a set of pairs of reals. If `G` is generic for
 `Col(ω, 2^(2^κ))`, then there are in `V[G]` `l`-absolute complements `S` and `R` such that
@@ -80,6 +118,17 @@ theorem corollary4_6 [Countable V] (hl : IsCardOf (Vs l) l) (hκ : κ ∈ l) (hJ
       ∀ (ℙ : ForcingNotion G.Ext) (H : Generic ℙ),
         projM (H.chkEmb S) omega (H.chkEmb Y) =
           exR (projM (H.chkEmb (G.chkEmb T)) omega (H.chkEmb (G.chkEmb Z))) := by
-  sorry
+  have : IsZFC (classSub M) := isZFC_of_emb hJ.emb
+  have hJ' := hJ.strongAt
+  have hω : omega ∈ l := hl.1.1.trans hJ'.isInacc.2.1 hκ
+  have hl' : IsLim l := isLim_of_isCard_omega hl.1 hω
+  have hPP : power (power κ) ∈ Vs l :=
+    power_mem_Vs hl' (power_mem_Vs hl' (ord_mem_Vs hl' hκ))
+  have hμl : μ ∈ l := mem_of_leC_Vs hl' hl.2.1 hPP hμ.1 hμ.2.2
+  obtain ⟨θ, R, hR⟩ := hJ'.exists_exTree_compl hl' hκ (fun X hX => sizeLt_of_mem_Vs hl' hl.2.1 hX)
+    (omP_mem_Vs hl' hω hμl) G ((G.chkEmb.leC hμ.2.1).trans (countable_of_colOm G)) h
+  refine ⟨_, θ, _, R, hR, fun ℙ H => SetModel.ext fun x => ?_⟩
+  rw [projM_omega, projM_omega, exR, mem_sep]
+  exact (H.chkEmb.comp G.chkEmb).mem_proj_exTree h.left
 
 end DerivedModel
