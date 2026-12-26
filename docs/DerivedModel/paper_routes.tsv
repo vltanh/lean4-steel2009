@@ -113,10 +113,13 @@ thm:8.1	theorem	0
 # The paper states Lemma 8.2 for every Suslin and co-Suslin set A and proves it for the empty set. For other
 # sets it is false; lem:8.2-relative is the form relative to a homogeneity system, which the proof of
 # Theorem 9.3 needs.
-lem:8.2	lemma	1	lem:8.3,thm:8.5,thm:8.6,lem:8.8
+lem:8.2	lemma	1	lem:8.3-bounded,thm:8.5,thm:8.6,lem:8.8
 lem:8.2-relative	lemma	1	thm:8.5,thm:8.6,lem:8.8
 text:derived-scale	text	1	lem:8.2,cor:7.8,thm:7.1
-lem:8.3	lemma	1	
+# The proof of Lemma 8.3 needs a common bound for the witnesses. lem:8.3-bounded is its construction of the
+# scale under this hypothesis; Lemma 8.2 has the bound.
+lem:8.3-bounded	lemma	1	
+lem:8.3	lemma	1	lem:8.3-bounded
 text:od-sigma21	text	0	
 rem:8.4	remark	0	
 rem:8.4-od	text	1	rem:8.4
