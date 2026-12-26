@@ -35,8 +35,9 @@ theorem URT.vals : ∀ {n : ℕ} (i : Fin n) {m : ℕ} {f : ∀ A : ZModel.{u}, 
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V} {ℙ : ForcingNotion V}
 
-/-- **Theorem 6.1 for real formulas.** For a relation `P` that one real formula defines, there is a
-set `E ∈ Hom_{<l}` with `P(E, c)` in `V` if and only if there is one in `V[G]`. -/
+/-- **Theorem 6.1 for real formulas** (`thm:6.1`). For a relation `P` that one real formula
+defines, there is a set `E ∈ Hom_{<l}` with `P(E, c)` in `V` if and only if there is one in
+`V[G]`. -/
 theorem exists_UR_iff_ext (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {n : ℕ}
     {P : ∀ A : ZModel.{u}, A → (Fin n → A) → Prop} (hP : UR P) {c : Fin n → V} (hc : ∀ i, c i ∈ Rl V) :
     (∃ E, E ∈ HomLt l omega ∧ P ⟨V⟩ E c) ↔

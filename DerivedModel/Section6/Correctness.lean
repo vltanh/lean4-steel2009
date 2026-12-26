@@ -221,11 +221,11 @@ theorem sigHom_of_ext (hl : IsLimWoodin l) (hδ : IsWoodin δ) (hδl : δ ∈ l)
   rw [hA₂.eq_towJ hδ hδl hπ] at h3
   exact exists_hcSat_of_towJ hδ hπ φ ((corollary5_6_2 hδ hπ hl hδl).1 _ h2) h3
 
-/-- The two directions together, for every poset of size `< l`. In the direction from `V[G]` to `V`
-the generic filter for the tower comes from an isomorphic copy of the poset, whose conditions are
-ordinals and which belongs to `V_δ` for a Woodin cardinal `δ < l`. -/
-theorem sigHom_iff_ext (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (hℙ : SizeLt ℙ.P l) (G : Generic ℙ)
-    {A' : G.Ext} (hA' : Continues l G A A') (φ : (LP 2).BoundedFormula Empty 0) :
+/-- Theorem 6.1 (`thm:6.1`), the two directions together, for every poset of size `< l`. In the
+direction from `V[G]` to `V` the generic filter for the tower comes from an isomorphic copy of the
+poset, whose conditions are ordinals and which belongs to `V_δ` for a Woodin cardinal `δ < l`. -/
+theorem sigHom_iff_ext (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (hℙ : SizeLt ℙ.P l)
+    (G : Generic ℙ) {A' : G.Ext} (hA' : Continues l G A A') (φ : (LP 2).BoundedFormula Empty 0) :
     (∃ B, B ∈ HomLt l omega ∧ HCSat ![A, B] φ ![]) ↔
       ∃ B, B ∈ HomLt (G.chkEmb l) omega ∧ HCSat ![A', B] φ ![] := by
   refine ⟨sigHom_ext hl hA hℙ G hA' φ, fun h => ?_⟩

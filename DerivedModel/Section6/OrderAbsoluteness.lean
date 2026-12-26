@@ -53,7 +53,9 @@ theorem realLt_iff_ext {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l x
   exists_UR_iff_ext hl hℙ G (P := fun _ E c => RealLtBy E (c 0) (c 1)) UR.realLtBy (c := ![x, y])
     fun i => by fin_cases i <;> assumption
 
-/-- The order `RealLt Hom_{<l}`, as a set of reals, is not `δ`-universally Baire for `δ > ω`. -/
+/-- The second claim of Remark 6.4 (`rem:6.4`) for universally Baire sets: the order
+`RealLt Hom_{<l}`, as a set of reals, is not `δ`-universally Baire for `δ > ω`, since it does not
+have the property of Baire. -/
 theorem not_isUBk_realLt {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l δ : V}
     (hl : IsLimWoodin l) (h : RealsSigHom l) (hδ : omega ∈ δ) :
     ¬ IsUBk δ omega (sep (Rl V) fun z => RealLt (HomLt l omega) (evn z) (odd z)) := by
