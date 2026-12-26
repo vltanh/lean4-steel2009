@@ -6,6 +6,7 @@ public import DerivedModel.Section3.Defs
 public import DerivedModel.Section5.Defs
 public import DerivedModel.Section6.Correctness
 public import DerivedModel.Section6.DefinableReals
+public import DerivedModel.Section6.TowerHom
 public import DerivedModel.Section7.Defs
 
 /-!
@@ -35,20 +36,8 @@ theorem theorem6_1 (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) {ℙ : Forcin
     (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {A' : G.Ext} (hA' : Continues l G A A')
     (φ : (LP 2).BoundedFormula Empty 0) :
     (∃ B, B ∈ HomLt l omega ∧ HCSat ![A, B] φ ![]) ↔
-      ∃ B, B ∈ HomLt (G.chkEmb l) omega ∧ HCSat ![A', B] φ ![] := by
-  refine ⟨sigHom_ext hl hA hℙ G hA' φ, fun h => ?_⟩
-  -- replace the poset by a copy whose conditions are ordinals
-  obtain ⟨α, hα, h1⟩ := hℙ
-  obtain ⟨ℙ', G', e, hP, -, he⟩ := exists_small_copy h1 G
-  obtain ⟨δ, hδl, hαδ, -, hδ⟩ := hl.exists_above hα hα
-  have hlim : IsLim δ := hδ.1.1.1
-  have hℙ' : SizeLt ℙ'.P l := ⟨α, hα, leC_of_subset hP⟩
-  refine sigHom_of_ext hl hδ hδl (isTrans_mem_Vs hlim hP (ord_mem_Vs hlim hαδ)) hℙ' G'
-    (hA'.of_equiv e he) φ ?_
-  obtain ⟨B, hB, h2⟩ := h
-  refine ⟨e.symm B, (mem_HomLt_equiv e).1 ?_, (hcSat_equiv e).2 ?_⟩
-  · rwa [e.apply_symm_apply, he]
-  · rwa [e.apply_symm_apply, e.apply_symm_apply]
+      ∃ B, B ∈ HomLt (G.chkEmb l) omega ∧ HCSat ![A', B] φ ![] :=
+  sigHom_iff_ext hl hA hℙ G hA' φ
 
 /-- **Remark 6.2** (`rem:6.2`). Let `l` be a limit of Woodin cardinals and let `κ < l` have at least two
 elements. In every generic extension by `Col(ω, κ)` the statement "every real is
@@ -74,8 +63,8 @@ cardinal, with the generic embedding `j : V → N`. Then `Hom_{<l}` of `V[J]` is
 theorem remark6_3 (hl : IsLimWoodin l) (h : RealsSigHom l) {δ : V} (hδ : IsWoodin δ) (hδl : δ ∈ l)
     {hlim : IsLim δ} (J : Generic (towerQ δ hlim))
     {π : (J.uf (.countable hlim)).Ult → J.Ext} (hπ : J.IsCollapse (.countable hlim) π) :
-    HomLt (J.chkEmb l) omega ≠ towJ J π (HomLt l omega) := by
-  sorry
+    HomLt (J.chkEmb l) omega ≠ towJ J π (HomLt l omega) :=
+  homLt_ne_towJ hl h hδ hδl hπ
 
 /-- **Remark 6.4** (`rem:6.4`). In a model as in Remark 6.2 there is a wellorder of the reals that is
 `(Σ²₁)^{Hom_{<l}}`. It does not belong to `Hom_{<l}`. -/

@@ -13,9 +13,10 @@ Let `δ` be a Woodin cardinal below the limit `l` of Woodin cardinals, `J` gener
 
 * `sizeLt_towerQ`: the countable tower at `δ` has size less than `l`.
 * `Continues.eq_towJ`: `A^{V[J]} = j(A)` for `A ∈ Hom_{<l}`.
-* `exists_sigHom_of_towJ`: if some `B ∈ j(Hom_{<l})` satisfies `(HC, ∈, j(A), B) ⊨ φ` in `V[J]`, then some
+* `exists_hcSat_of_towJ`: if some `B ∈ j(Hom_{<l})` satisfies `(HC, ∈, j(A), B) ⊨ φ` in `V[J]`, then some
   `B ∈ Hom_{<l}` satisfies `(HC, ∈, A, B) ⊨ φ` in `V`.
 * `Continues.of_equiv`: continuations and isomorphic extensions.
+* `sigHom_iff_ext`: Theorem 6.1.
 -/
 
 @[expose] public section
@@ -218,5 +219,25 @@ theorem sigHom_of_ext (hl : IsLimWoodin l) (hδ : IsWoodin δ) (hδl : δ ∈ l)
   have h3 := (hcSat_equiv e).1 h1
   rw [hA₂.eq_towJ hδ hδl hπ] at h3
   exact exists_hcSat_of_towJ hδ hπ φ ((corollary5_6_2 hδ hπ hl hδl).1 _ h2) h3
+
+/-- The two directions together, for every poset of size `< l`. Departure from the paper: the poset is
+first replaced by an isomorphic copy whose conditions are ordinals, so that it belongs to `V_δ` for a Woodin
+cardinal `δ < l`. The paper takes a poset in `V_δ` from the start. -/
+theorem sigHom_iff_ext (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (hℙ : SizeLt ℙ.P l) (G : Generic ℙ)
+    {A' : G.Ext} (hA' : Continues l G A A') (φ : (LP 2).BoundedFormula Empty 0) :
+    (∃ B, B ∈ HomLt l omega ∧ HCSat ![A, B] φ ![]) ↔
+      ∃ B, B ∈ HomLt (G.chkEmb l) omega ∧ HCSat ![A', B] φ ![] := by
+  refine ⟨sigHom_ext hl hA hℙ G hA' φ, fun h => ?_⟩
+  obtain ⟨α, hα, h1⟩ := hℙ
+  obtain ⟨ℙ', G', e, hP, -, he⟩ := exists_small_copy h1 G
+  obtain ⟨δ, hδl, hαδ, -, hδ⟩ := hl.exists_above hα hα
+  have hlim : IsLim δ := hδ.1.1.1
+  have hℙ' : SizeLt ℙ'.P l := ⟨α, hα, leC_of_subset hP⟩
+  refine sigHom_of_ext hl hδ hδl (isTrans_mem_Vs hlim hP (ord_mem_Vs hlim hαδ)) hℙ' G'
+    (hA'.of_equiv e he) φ ?_
+  obtain ⟨B, hB, h2⟩ := h
+  refine ⟨e.symm B, (mem_HomLt_equiv e).1 ?_, (hcSat_equiv e).2 ?_⟩
+  · rwa [e.apply_symm_apply, he]
+  · rwa [e.apply_symm_apply, e.apply_symm_apply]
 
 end DerivedModel
