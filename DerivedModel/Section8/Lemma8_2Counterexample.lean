@@ -8,6 +8,10 @@ public import DerivedModel.Section8.Defs
 J. R. Steel, *The derived model theorem*, states Lemma 8.2 for `Σ²₁(A)`, for every Suslin and
 co-Suslin set `A` of reals. This file refutes the general statement.
 
+G. Goldberg and D. Hathaway refute conclusion (2) of the lemma under `ZF + AD⁺ + AD_ℝ + DC`, with
+the set `ℝ \ HOD` and the collection of its scales. The set in this file is countable, the only
+hypotheses are `AD` and dependent choice for the reals, and conclusion (1) fails for it as well.
+
 * `hcT`, `hcSat_iff`, `UP.hcT`: truth in `(HC, ∈, A_0, …, A_{k-1})` as a predicate of the model,
   given by one formula in all models of ZF. `IsSigma21.isOD`: a `Σ²₁(A)` set is ordinal definable
   from `A`.
@@ -22,6 +26,11 @@ co-Suslin set `A` of reals. This file refutes the general statement.
   Suslin and co-Suslin set `A` of reals without an element that is ordinal definable from `A`, such
   that `Σ²₁(A)` does not have the scale property, and a nonempty `Σ²₁(A)` collection of sets of
   reals has no `Δ²₁(A)` member.
+
+## References
+
+* G. Goldberg, D. Hathaway, *On (Σ²₁)^uB absoluteness between V and HOD*, arXiv 2505.01393v3, Remark
+  6.2.
 -/
 
 @[expose] public section
@@ -474,7 +483,12 @@ This refutes both conclusions of Lemma 8.2 as it is printed, for Suslin and co-S
 pointclass `Σ²₁(A)` is the lightface one, as in the paper: `A` is a predicate and there are no real
 parameters. With real parameters a countable set does not refute the statement, because a real that
 enumerates `A` is allowed as a parameter. That form fails for another set in the models in which
-all sets of reals are Suslin (`not_scaleProperty_real_parameters`). -/
+all sets of reals are Suslin (`not_scaleProperty_real_parameters`).
+
+Conclusion (2) is refuted in G. Goldberg, D. Hathaway, *On (Σ²₁)^uB absoluteness between V and HOD*
+(arXiv 2505.01393v3, Remark 6.2), under `ZF + AD⁺ + AD_ℝ + DC`, with the set `ℝ \ HOD` and the
+collection of its scales. The theorem here has a countable set, assumes only `AD` and dependent
+choice for the reals, and refutes conclusion (1) as well. -/
 theorem not_scaleProperty_countable (h : AD W) (hdc : DCon (Rl W)) :
     ∃ A : W, A ⊆ Rl W ∧ A ≼ᶜ omega ∧ SCS A ∧ (∀ x, x ∈ A → ¬ IsOD A x) ∧ ¬ ScaleProperty A ∧
       ∃ S : W → Prop, Sigma21Coll A S ∧ (∃ B, S B) ∧ ∀ B, S B → ¬ IsDelta21 A B := by

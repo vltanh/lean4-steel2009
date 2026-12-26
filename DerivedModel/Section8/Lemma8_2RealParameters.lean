@@ -19,6 +19,16 @@ reals are Suslin.
 * `IsUnifOf A B`: `B` is the graph of a function on the reals, and it is contained in `A`. The
   collection of these sets `B` is `Σ²₁(A)` (`sigma21Coll_isUnifOf`).
 * `not_scaleProperty_real_parameters`: the two conclusions of the lemma fail for `nOD W`.
+
+For the lightface pointclass, G. Goldberg and D. Hathaway refute conclusion (2) under
+`ZF + AD⁺ + AD_ℝ + DC`, with the set `ℝ \ HOD` and the collection of its scales, and
+`not_scaleProperty_countable` refutes both conclusions with a countable set, under `AD` and
+dependent choice for the reals.
+
+## References
+
+* G. Goldberg, D. Hathaway, *On (Σ²₁)^uB absoluteness between V and HOD*, arXiv 2505.01393v3, Remark
+  6.2.
 -/
 
 @[expose] public section
