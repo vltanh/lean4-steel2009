@@ -165,7 +165,7 @@ theorem succ_subset_of_mem_omega (hn : n ∈ (omega : V)) (hi : i ∈ n) : succ 
   · exact (isOrd_of_mem_omega hn).trans h1 hi
   · exact hi
 
-theorem subset_of_mem_succ_omega (hn : n ∈ (omega : V)) (hk : k ∈ succ n) : k ⊆ n := by
+private theorem subset_of_mem_succ_omega (hn : n ∈ (omega : V)) (hk : k ∈ succ n) : k ⊆ n := by
   rcases mem_succ.1 hk with h1 | rfl
   · exact subset_of_mem_omega hn h1
   · exact Subset.refl _

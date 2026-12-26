@@ -16,8 +16,8 @@ ordinal definable enumeration `measIx κ` of the measures on `κ^{<ω}`.
 * `cdp θ a e`: the code of the pair of ordinals `a`, `e` below `θ`, the rank of the pair in the order of
   `θ × θ` in which the maximum comes first. For `θ = Θ` the codes are below `Θ` (`cdp_mem_theta`), and the
   codes of the pairs of elements of `γ` are below the code of `(γ, γ)` (`cdp_mem_cdp`).
-* `cdS κ θ μ s`: the sequence of the codes of the pairs of `s(i)` and the index of `mprj κ (i + 1) μ`.
-* `ixM κ l θ μ`: the image of `F(μ)` under `cdS κ θ μ`. `ixF κ l θ`: this function on `meas₁ κ`.
+* `ixS κ θ μ s`: the sequence of the codes of the pairs of `s(i)` and the index of `mprj κ (i + 1) μ`.
+* `ixM κ l θ μ`: the image of `F(μ)` under `ixS κ θ μ`. `ixF κ l θ`: this function on `meas₁ κ`.
 * `AD.projects_ixM_iff`: `μ` projects to `ν` if and only if `ixM κ l θ μ` projects to `ixM κ l θ ν`.
 * `AD.ctblComplete_ixM_iff`: for a tower the images under `ixM` and under `flM` are both countably complete
   or both not.
@@ -53,17 +53,17 @@ noncomputable def cdp (θ a e : V) : V := app (wrk (gpR θ) (prod θ θ)) (opair
 
 /-- The sequence of the codes of the pairs of `s(i)` and the index of the projection of `μ` to
 `κ^{i+1}`. -/
-noncomputable def cdS (κ θ μ s : V) : V :=
+noncomputable def ixS (κ θ μ s : V) : V :=
   lam (dom s) fun i => cdp θ (app s i) (measIx κ (mprj κ (succ i) μ))
 
-@[defn] protected theorem DT.cdS {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
-    (h₃ : DT f₃) (h₄ : DT f₄) : DT fun c => cdS (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
-  unfold DerivedModel.cdS; prove_def
+@[defn] protected theorem DT.ixS {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
+    (h₃ : DT f₃) (h₄ : DT f₄) : DT fun c => ixS (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
+  unfold DerivedModel.ixS; prove_def
 
 /-- The image of the measure `F(μ)` under the map that joins the index of the projection of `μ` to each
 coordinate. -/
 noncomputable def ixM (κ l θ μ : V) : V := sep (power (FinSeq θ)) fun A =>
-  sep (FinSeq θ) (fun s => cdS κ θ μ s ∈ A) ∈ flM κ l θ μ
+  sep (FinSeq θ) (fun s => ixS κ θ μ s ∈ A) ∈ flM κ l θ μ
 
 @[defn] protected theorem DT.ixM {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
     (h₃ : DT f₃) (h₄ : DT f₄) : DT fun c => ixM (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
@@ -88,8 +88,8 @@ variable {n : ℕ} {f₁ f₂ f₃ f₄ : ∀ A : ZModel.{u}, (Fin n → A) → 
 @[defnu] protected theorem UT.cdp (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) :
     UT fun A c => cdp (f₁ A c) (f₂ A c) (f₃ A c) := by unfold DerivedModel.cdp; prove_up
 
-@[defnu] protected theorem UT.cdS (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) (h₄ : UT f₄) :
-    UT fun A c => cdS (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) := by unfold DerivedModel.cdS; prove_up
+@[defnu] protected theorem UT.ixS (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) (h₄ : UT f₄) :
+    UT fun A c => ixS (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) := by unfold DerivedModel.ixS; prove_up
 
 @[defnu] protected theorem UT.ixM (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) (h₄ : UT f₄) :
     UT fun A c => ixM (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) := by unfold DerivedModel.ixM; prove_up
@@ -165,23 +165,23 @@ theorem cdp_mem_theta (hθ : IsTheta θ) (ha : a ∈ θ) (he : e ∈ θ) : cdp �
 
 /-! ### The measures with indices -/
 
-theorem dom_cdS : dom (cdS κ θ μ s) = dom s := (isFn_lam _).dom_eq
+theorem dom_ixS : dom (ixS κ θ μ s) = dom s := (isFn_lam _).dom_eq
 
-theorem app_cdS {i : V} (hi : i ∈ dom s) :
-    app (cdS κ θ μ s) i = cdp θ (app s i) (measIx κ (mprj κ (succ i) μ)) := app_lam hi
+theorem app_ixS {i : V} (hi : i ∈ dom s) :
+    app (ixS κ θ μ s) i = cdp θ (app s i) (measIx κ (mprj κ (succ i) μ)) := app_lam hi
 
 theorem mem_ixM : A ∈ ixM κ l θ μ ↔
-    A ⊆ FinSeq θ ∧ sep (FinSeq θ) (fun s => cdS κ θ μ s ∈ A) ∈ flM κ l θ μ := by
+    A ⊆ FinSeq θ ∧ sep (FinSeq θ) (fun s => ixS κ θ μ s ∈ A) ∈ flM κ l θ μ := by
   rw [ixM, mem_sep, mem_power]
 
 theorem app_ixF (hμ : μ ∈ meas₁ κ) : app (ixF κ l θ) μ = ixM κ l θ μ := app_lam hμ
 
 /-- The sequence of codes of a restriction, for the projection of the measure. -/
-theorem cdS_rst (hs : s ∈ FinSeq θ) (hm : m ∈ (omega : V)) (hmd : m ⊆ dom s) :
-    cdS κ θ (mprj κ m μ) (rst s m) = rst (cdS κ θ μ s) m := by
+theorem ixS_rst (hs : s ∈ FinSeq θ) (hm : m ∈ (omega : V)) (hmd : m ⊆ dom s) :
+    ixS κ θ (mprj κ m μ) (rst s m) = rst (ixS κ θ μ s) m := by
   have hsF := isFunc_of_mem_FinSeq hs
   have hd : dom (rst s m) = m := (hsF.rst hmd).dom_eq
-  rw [cdS, cdS, SetModel.rst_lam (by prove_def) hmd, hd]
+  rw [ixS, ixS, SetModel.rst_lam (by prove_def) hmd, hd]
   exact lam_congr fun i hi => by
     rw [hsF.app_rst hmd hi, mprj_mprj hm (succ_subset_of_mem_omega hm hi)]
 
@@ -195,7 +195,7 @@ theorem AD.measIx_mprj_mem (hμ : IsMeas₁ (FinSeq κ) μ) (hm : m ∈ (omega :
     measIx κ (mprj κ m μ) ∈ θ :=
   AD.measIx_mem_theta hA hdc hθ hκ (mem_meas₁.2 (hμ.mprj hm))
 
-theorem AD.cdS_mem (hμ : IsMeas₁ (FinSeq κ) μ) (hs : s ∈ FinSeq θ) : cdS κ θ μ s ∈ FinSeq θ := by
+theorem AD.ixS_mem (hμ : IsMeas₁ (FinSeq κ) μ) (hs : s ∈ FinSeq θ) : ixS κ θ μ s ∈ FinSeq θ := by
   have hd := dom_mem_omega hs
   exact mem_FinSeq.2 ⟨dom s, hd, (isFn_lam _).isFunc fun i hi => by
     rw [app_lam hi]
@@ -206,12 +206,12 @@ theorem AD.cdS_mem (hμ : IsMeas₁ (FinSeq κ) μ) (hs : s ∈ FinSeq θ) : cdS
 for almost all sequences. -/
 theorem AD.ae_ixM_iff (hμ : IsMeas₁ (FinSeq κ) μ) {P : V → Prop}
     (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def) :
-    sep (FinSeq θ) P ∈ ixM κ l θ μ ↔ sep (FinSeq θ) (fun s => P (cdS κ θ μ s)) ∈ flM κ l θ μ := by
-  have hP' : DP fun c : Fin 1 → V => P (cdS κ θ μ (c 0)) := DP.comp₁ hP (by prove_def)
+    sep (FinSeq θ) P ∈ ixM κ l θ μ ↔ sep (FinSeq θ) (fun s => P (ixS κ θ μ s)) ∈ flM κ l θ μ := by
+  have hP' : DP fun c : Fin 1 → V => P (ixS κ θ μ (c 0)) := DP.comp₁ hP (by prove_def)
   have hs : sep (FinSeq θ) P ⊆ FinSeq θ := fun _ hz => ((mem_sep hP).1 hz).1
   rw [mem_ixM, and_iff_right hs]
   refine ae_congr (fun s hs => ?_) (by prove_def) hP'
-  rw [mem_sep hP, and_iff_right (AD.cdS_mem hA hdc hθ hκ hμ hs)]
+  rw [mem_sep hP, and_iff_right (AD.ixS_mem hA hdc hθ hκ hμ hs)]
 
 end
 
@@ -221,13 +221,13 @@ include hA hdc hθ hκ hF
 
 theorem AD.isMeas₁_ixM (hμ : IsMeas₁ (FinSeq κ) μ) : IsMeas₁ (FinSeq θ) (ixM κ l θ μ) := by
   have h1 := hF.isMeas₁_flM hμ
-  refine ⟨h1.ult.map (F := cdS κ θ μ) (by prove_def) fun s hs => AD.cdS_mem hA hdc hθ hκ hμ hs,
+  refine ⟨h1.ult.map (F := ixS κ θ μ) (by prove_def) fun s hs => AD.ixS_mem hA hdc hθ hκ hμ hs,
     fun F hF' hFc => (AD.ae_ixM_iff hA hdc hθ hκ hμ).2 ?_⟩
-  exact h1.ae_ball hFc (P := fun A s => cdS κ θ μ s ∈ A) fun A hA => (mem_ixM.1 (hF' A hA)).2
+  exact h1.ae_ball hFc (P := fun A s => ixS κ θ μ s ∈ A) fun A hA => (mem_ixM.1 (hF' A hA)).2
 
 theorem AD.isDim_ixM (hμ : IsMeas₁ (FinSeq κ) μ) (hn : IsDim κ μ n) : IsDim θ (ixM κ l θ μ) n :=
   ⟨hn.1, (AD.ae_ixM_iff hA hdc hθ hκ hμ).2 (ae_mono (hF.isMeas₁_flM hμ).ult
-    (hF.isDim_flM hμ.ult hn).ae_dom fun _ _ h1 => dom_cdS.trans h1)⟩
+    (hF.isDim_flM hμ.ult hn).ae_dom fun _ _ h1 => dom_ixS.trans h1)⟩
 
 theorem AD.isDim_ixM_iff (hμ : IsMeas₁ (FinSeq κ) μ) : IsDim κ μ n ↔ IsDim θ (ixM κ l θ μ) n := by
   obtain ⟨m, hm⟩ := hμ.exists_isDim
@@ -246,7 +246,7 @@ theorem AD.mprj_ixM (hμ : IsMeas₁ (FinSeq κ) μ) (hn : IsDim κ μ n) (hm : 
   refine mem_mprj.2 ⟨hAs, (AD.ae_ixM_iff hA hdc hθ hκ hμ).2 ?_⟩
   have hU := (hF.isMeas₁_flM hμ).ult
   refine ae_mono hU (ae_and hU (mem_mprj.1 h1).2 (hF.isDim_flM hμ.ult hn).ae_dom) fun s hs h2 => ?_
-  rw [← cdS_rst hs hm (by rw [h2.2]; exact hmn)]; exact ((mem_sep).1 h2.1).2
+  rw [← ixS_rst hs hm (by rw [h2.2]; exact hmn)]; exact ((mem_sep).1 h2.1).2
 
 /-- The last coordinate of almost all sequences of codes contains the index of the measure. -/
 theorem AD.ae_ixM_last {j : V} (hμ : IsMeas₁ (FinSeq κ) μ) (hj : IsDim κ μ (succ j)) :
@@ -254,7 +254,7 @@ theorem AD.ae_ixM_last {j : V} (hμ : IsMeas₁ (FinSeq κ) μ) (hj : IsDim κ �
   refine (AD.ae_ixM_iff hA hdc hθ hκ hμ).2 (ae_mono (hF.isMeas₁_flM hμ).ult
     (hF.isDim_flM hμ.ult hj).ae_dom fun s hs h1 => ?_)
   have hjs : j ∈ dom s := h1 ▸ mem_succ.2 (.inr rfl)
-  exact ⟨app s j, (isFunc_of_mem_FinSeq hs).app_mem hjs, by rw [app_cdS hjs, mprj_self hμ.ult hj]⟩
+  exact ⟨app s j, (isFunc_of_mem_FinSeq hs).app_mem hjs, by rw [app_ixS hjs, mprj_self hμ.ult hj]⟩
 
 /-- **The function with indices is injective.** -/
 theorem AD.ixM_inj (hμ : IsMeas₁ (FinSeq κ) μ) (hν : IsMeas₁ (FinSeq κ) ν)
@@ -336,16 +336,16 @@ theorem AD.ctblComplete_ixM_iff (ht : IsTower κ omega t) :
     AD.measIx_mem_theta hA hdc hθ hκ (mem_meas₁.2 (ht.isMeas₁ (succ_mem_omega hi)))
   -- the sequence of codes for the measures of the tower
   have hcd : ∀ {n s i}, n ∈ (omega : V) → dom s = n → i ∈ n →
-      app (cdS κ θ (app t n) s) i = cdp θ (app s i) (measIx κ (app t (succ i))) :=
+      app (ixS κ θ (app t n) s) i = cdp θ (app s i) (measIx κ (app t (succ i))) :=
     fun {n s i} hn hs hi => by
-      rw [app_cdS (hs.symm ▸ hi), ht.mprj_eq hn (succ_mem_omega (mem_omega_of_mem hn hi))
+      rw [app_ixS (hs.symm ▸ hi), ht.mprj_eq hn (succ_mem_omega (mem_omega_of_mem hn hi))
         (succ_subset_of_mem_omega hn hi)]
   constructor
   · intro hc A hA'
     obtain ⟨B, hB⟩ : ∃ B, ∀ n, n ∈ (omega : V) → app B n = sep (FinSeq θ) fun u =>
-        ∃ s, s ∈ FinSeq θ ∧ dom s = n ∧ s ∈ app A n ∧ u = cdS κ θ (app t n) s :=
+        ∃ s, s ∈ FinSeq θ ∧ dom s = n ∧ s ∈ app A n ∧ u = ixS κ θ (app t n) s :=
       ⟨lam omega fun n => sep (FinSeq θ) fun u =>
-        ∃ s, s ∈ FinSeq θ ∧ dom s = n ∧ s ∈ app A n ∧ u = cdS κ θ (app t n) s, fun n hn => app_lam hn⟩
+        ∃ s, s ∈ FinSeq θ ∧ dom s = n ∧ s ∈ app A n ∧ u = ixS κ θ (app t n) s, fun n hn => app_lam hn⟩
     obtain ⟨y, hy, h1⟩ := hc B fun n hn => by
       have h2 := hA' n hn
       have hU := (hF.isMeas₁_flM (ht.isMeas₁ hn)).ult
@@ -380,8 +380,8 @@ theorem AD.ctblComplete_ixM_iff (ht : IsTower κ omega t) :
     rw [h4]; exact hsA
   · intro hc A hA'
     obtain ⟨B, hB⟩ : ∃ B, ∀ n, n ∈ (omega : V) → app B n = sep (FinSeq θ) fun s =>
-        dom s = n ∧ cdS κ θ (app t n) s ∈ app A n :=
-      ⟨lam omega fun n => sep (FinSeq θ) fun s => dom s = n ∧ cdS κ θ (app t n) s ∈ app A n,
+        dom s = n ∧ ixS κ θ (app t n) s ∈ app A n :=
+      ⟨lam omega fun n => sep (FinSeq θ) fun s => dom s = n ∧ ixS κ θ (app t n) s ∈ app A n,
         fun n hn => app_lam hn⟩
     obtain ⟨x, hx, h1⟩ := hc B fun n hn => by
       have h2 := hA' n hn
@@ -395,9 +395,9 @@ theorem AD.ctblComplete_ixM_iff (ht : IsTower κ omega t) :
     obtain ⟨-, hd, h3⟩ := (mem_sep).1 h2
     have hnω := mem_omega_subset hn
     have h4 : rst (lam omega fun i => cdp θ (app x i) (measIx κ (app t (succ i)))) n =
-        cdS κ θ (app t n) (rst x n) := by
-      have h5 : IsFn (cdS κ θ (app t n) (rst x n)) n := by
-        have h6 : IsFn (cdS κ θ (app t n) (rst x n)) (dom (rst x n)) := isFn_lam _
+        ixS κ θ (app t n) (rst x n) := by
+      have h5 : IsFn (ixS κ θ (app t n) (rst x n)) n := by
+        have h6 : IsFn (ixS κ θ (app t n) (rst x n)) (dom (rst x n)) := isFn_lam _
         rwa [hd] at h6
       exact ((isFn_lam _).rst hnω).ext h5 fun i hi => by
         rw [(isFn_lam _).app_rst hnω hi, app_lam (hnω i hi), hcd hn hd hi, hx.app_rst hnω hi]
