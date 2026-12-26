@@ -92,7 +92,7 @@ theorem inL_homD (hl : IsLimWoodin l) (x : DerivedM G) : InL (opair (Rl (Derived
 variable {A' C : DerivedM G}
 
 /-- **Sets outside `L(C, ℝ*)`.** In Case 2, for every `C ∈ Hom*` there is a set in `Hom*` that is not in `L(C, ℝ*)`. The
-paper begins the proof of Claim 1 with such a set.
+proof of Claim 1 in the paper begins with such a set, and does not argue that there is one.
 
 If `Hom* ⊆ L(C, ℝ*)`, then `Hom* ∈ L(C, ℝ*)`: either `Hom*` is the family of all sets of reals of `L(C, ℝ*)`, or there
 is a set `E` that is least in the Wadge order of `L(C, ℝ*)` among the sets outside `Hom*`, and then `Hom*` consists of
@@ -144,36 +144,51 @@ theorem hcSat_shpF_iff {W : Type u} [L.Structure W] [IsZF W] {C B : W} (hdc : DC
     (hB : B ⊆ Rl W) : HCSat ![C, B] shpF.{u} ![] ↔ IsSharp C B :=
   exists_formula_isSharp.{u}.choose_spec ⟨W⟩ C B hdc hC hB
 
-/-- **Claim 1** in the proof of Lemma 7.4: "for all `C ∈ Hom*`, `C^#` exists and `C^# ∈ Hom*`". The set `B` is the sharp
-of `C` in a model `L(E, ℝ*)`, `E ∈ Hom*`, which has all the ordinals and all the reals of the derived model, and it
-satisfies in the derived model the formula over `(HC*, ∈, C, B)` that defines the sharp.
+/-- **Claim 1** in the proof of Lemma 7.4 (p. 313): "for all `C ∈ Hom*`, `C^#` exists and `C^# ∈ Hom*`". The set `B` is
+the sharp of `C` in a model `L(D, ℝ*)`, `D ∈ Hom*`, which has all the ordinals and all the reals of the derived model, and
+it satisfies in the derived model the formula over `(HC*, ∈, C, B)` that defines the sharp.
 
-The set `E` is a join of `C` and of a set `D ∈ Hom*` outside `L(C, ℝ*)`. The paper takes `L(D, ℝ*)`, which contains `C`
-because `C ≤_w D`. -/
+The proof is the one of the paper. Take `D ∈ Hom*` outside `L(C, ℝ*)`. Then `D` is not Wadge reducible to `C`, so
+`C ≤_w D` and `C ∈ L(D, ℝ*)`. This model satisfies `AD` and dependent choice for the reals, so `C^#` exists there, and
+`C^# ≤_w D`.
+
+Two remarks on the printed proof. It has "let `D ∈ Hom*` be such that `C ∉ L(D, ℝ*)`", which is a misprint: the argument
+needs `D ∉ L(C, ℝ*)`. And it does not say why there is such a set `D`. This is `Case2.exists_not_inL`: if `Hom*` were
+contained in `L(C, ℝ*)`, then it would be an element of this model, as an initial segment of its Wadge order. So the
+derived model would be contained in `L(C, ℝ*)`, against the hypothesis of Case 2. -/
 theorem claim7_4_1 (hl : IsLimWoodin l) (h : Case2 φ A') (hC : (C : G.Ext) ∈ Homstar G) :
     ∃ B : DerivedM G, (B : G.Ext) ∈ Homstar G ∧ HCSat ![C, B] shpF.{u} ![] ∧
-      ∃ (E : DerivedM G) (C₀ B₀ : LCD E), (E : G.Ext) ∈ Homstar G ∧ (C₀ : DerivedM G) = C ∧ (B₀ : DerivedM G) = B ∧
+      ∃ (D : DerivedM G) (C₀ B₀ : LCD D), (D : G.Ext) ∈ Homstar G ∧ (C₀ : DerivedM G) = C ∧ (B₀ : DerivedM G) = B ∧
         IsSharp C₀ B₀ := by
   obtain ⟨D, hD, h1⟩ := h.exists_not_inL hl hC
-  obtain ⟨E, hE, h2, h3, -⟩ := exists_join_Homstar hl (empty_mem_lim hl.1) hC hD
-  let e := InL.emb (opair E (Rl (DerivedM G)))
-  have hR : e (Rl (LCD E)) = Rl (DerivedM G) := emb_Rl_LCD E
-  have hAD := ad_LCD hl hE
-  have hdc := dcon_LCD hl hE
-  let C₀ : LCD E := tsec 0 (InL.set E)
-  let D₀ : LCD E := tsec 1 (InL.set E)
-  have hC₀ : e C₀ = C := (map_tsec_of_eq hR 0 _).trans h2
-  have hD₀ : e D₀ = D := (map_tsec_of_eq hR 1 _).trans h3
-  have h4 : ¬ InL (opair C₀ (Rl (LCD E))) D₀ := fun h5 => h1 (by
+  -- the set `C` is Wadge reducible to `D`
+  have h2 : WLe C D := (homstar_wLe_total hl hC hD).resolve_right fun h2 => by
+    obtain ⟨c, hc, -, rfl⟩ := h2.exists_rd
+    obtain ⟨c, rfl⟩ := InL.exists_real C hc
+    have h3 := (rd (InL.set C) c).property
+    rw [show ((rd (InL.set C) c : LCD C) : DerivedM G) = _ from
+      (InL.emb (opair C (Rl (DerivedM G)))).map_rd (emb_Rl_LCD C) _ _] at h3
+    exact h1 h3
+  let e := InL.emb (opair D (Rl (DerivedM G)))
+  have hR : e (Rl (LCD D)) = Rl (DerivedM G) := emb_Rl_LCD D
+  have hAD := ad_LCD hl hD
+  have hdc := dcon_LCD hl hD
+  obtain ⟨C₀, hC₀, hCR⟩ : ∃ C₀ : LCD D, e C₀ = C ∧ C₀ ⊆ Rl (LCD D) := by
+    obtain ⟨c, hc, -, rfl⟩ := h2.exists_rd
+    obtain ⟨c, rfl⟩ := InL.exists_real D hc
+    exact ⟨rd (InL.set D) c, e.map_rd hR _ _, rd_subset _ _⟩
+  let D₀ : LCD D := InL.set D
+  have hDR : D₀ ⊆ Rl (LCD D) := (subset_Rl_iff_of_emb e hR).1 (subset_Rl_of_mem_Homstar hl hD)
+  have h4 : ¬ InL (opair C₀ (Rl (LCD D))) D₀ := fun h5 => h1 (by
     have h6 := (e.inL_iff fun β hβ => InL.exists_ord _ hβ).2 h5
-    rwa [e.map_opair, hC₀, hD₀, hR] at h6)
-  obtain ⟨B₀, hB₀⟩ := exists_isSharp hAD hdc (tsec_subset _ _) (tsec_subset _ _) h4
-  obtain ⟨f, hf, h5⟩ := hB₀.exists_pre_of_not_inL hAD hdc (tsec_subset _ _) h4
-  have h6 : WLe (e B₀) D := hD₀ ▸ (e.wLe_iff hR).2 ⟨f, hf, .inl h5⟩
-  refine ⟨e B₀, mem_Homstar_of_wLe hl hD h6, ?_, E, C₀, B₀, hE, hC₀, rfl, hB₀⟩
+    rwa [e.map_opair, hC₀, hR] at h6)
+  obtain ⟨B₀, hB₀⟩ := exists_isSharp hAD hdc hCR hDR h4
+  obtain ⟨f, hf, h5⟩ := hB₀.exists_pre_of_not_inL hAD hdc hDR h4
+  have h6 : WLe (e B₀) D := (e.wLe_iff hR (B := D₀)).2 ⟨f, hf, .inl h5⟩
+  refine ⟨e B₀, mem_Homstar_of_wLe hl hD h6, ?_, D, C₀, B₀, hD, hC₀, rfl, hB₀⟩
   rw [← hC₀]
-  refine (HCSat.iff_of_emb e (fun r hr => InL.exists_real E hr) (fun i x _ => ?_) shpF ![] ![] fun i => i.elim0).1
-    ((hcSat_shpF_iff hdc (tsec_subset _ _) hB₀.1).2 hB₀)
+  refine (HCSat.iff_of_emb e (fun r hr => InL.exists_real D hr) (fun i x _ => ?_) shpF ![] ![] fun i => i.elim0).1
+    ((hcSat_shpF_iff hdc hCR hB₀.1).2 hB₀)
   fin_cases i
   exacts [e.mem_iff, e.mem_iff]
 
