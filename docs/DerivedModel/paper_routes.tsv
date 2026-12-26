@@ -110,10 +110,13 @@ lem:7.4	lemma	1	thm:6.1,lem:7.5,lem:7.6,lem:7.3,thm:5.2
 cor:7.8	corollary	1	lem:7.4,lem:7.3
 # Section 8
 thm:8.1	theorem	0	
-lem:8.2	lemma	1	lem:8.3-relative,thm:8.5,thm:8.6,lem:8.8
+# The paper states Lemma 8.2 for every Suslin and co-Suslin set A and proves it for the empty set. For other
+# sets it is false; lem:8.2-relative is the form relative to a homogeneity system, which the proof of
+# Theorem 9.3 needs.
+lem:8.2	lemma	1	lem:8.3,thm:8.5,thm:8.6,lem:8.8
+lem:8.2-relative	lemma	1	thm:8.5,thm:8.6,lem:8.8
 text:derived-scale	text	1	lem:8.2,cor:7.8,thm:7.1
-lem:8.3-relative	lemma	1	
-lem:8.3	lemma	1	lem:8.3-relative
+lem:8.3	lemma	1	
 text:od-sigma21	text	0	
 rem:8.4	remark	0	
 rem:8.4-od	text	1	rem:8.4
@@ -134,5 +137,5 @@ text:no-od-scale	text	1	lem:9.4
 text:adr-iff	text	1	thm:9.1,thm:9.2,thm:7.1
 text:homstar-initial	text	0	
 cor:9.5	corollary	1	lem:9.4,thm:7.1,text:homstar-initial
-thm:9.3	theorem	1	cor:9.5,thm:9.1,lem:8.2,cor:7.8,thm:4.5,lem:7.4,lem:7.3
+thm:9.3	theorem	1	cor:9.5,thm:9.1,lem:8.2-relative,cor:7.8,thm:4.5,lem:7.4,lem:7.3
 text:consistency-adr	text	1	thm:9.3
