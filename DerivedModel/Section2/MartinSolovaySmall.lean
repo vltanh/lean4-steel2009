@@ -352,6 +352,11 @@ theorem MS.map_pw {W : Type*} {U : Type*} [L.Structure W] [L.Structure U] [IsZF 
   rw [pw, pw, ← e.map_FinSeq]
   exact e.map_sep fun u _ => by rw [← e.map_dom, e.eq_iff]
 
+theorem MS.map_sect {W : Type*} {U : Type*} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U]
+    (e : EndEmb W U) (Z T s : W) : e (sect Z T s) = sect (e Z) (e T) (e s) := by
+  rw [sect, sect, ← e.map_FinSeq]
+  exact e.map_sep fun u _ => by rw [← e.map_opair, e.mem_iff]
+
 /-- The filter `μ*` for a measure `μ` on `Z^{<ω}`. -/
 noncomputable abbrev MS.stm (Z μ : V) : G.Ext := ustar (FinSeq (G.chkEmb Z)) (G.chkEmb μ)
 

@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Section2.MartinSolovaySmall
+public import DerivedModel.Section2.MartinSolovayTrees
 public import DerivedModel.Section2.Proposition2_5
 
 /-!
@@ -25,13 +25,18 @@ extension. -/
 theorem projM_disjoint_ext {Z' : V} (hT : IsTr X Z T) (hU : IsTr X Z' U)
     (h : ∀ x, x ∈ projM T X Z → x ∉ projM U X Z') {ℙ : ForcingNotion V} (G : Generic ℙ) :
     ∀ x, x ∈ projM (G.chkEmb T) (G.chkEmb X) (G.chkEmb Z) →
-      x ∉ projM (G.chkEmb U) (G.chkEmb X) (G.chkEmb Z') := by
-  sorry
+      x ∉ projM (G.chkEmb U) (G.chkEmb X) (G.chkEmb Z') := fun x hx hx' => by
+  obtain ⟨y, h1, h2⟩ := (MS.exists_mem_projM_iff G.chkEmb hT hU).1 ⟨x, hx, hx'⟩
+  exact h y h1 h2
 
 /-- For `θ ≥ |Z|⁺`, `p[ms(μ, θ)] = Y^ω \ S_μ`. (`text:ms-projection`) -/
 theorem projM_ms (h : IsHomog κ Y Z μ) (hθ : IsOrd θ) (hZ : ¬ θ ≼ᶜ Z) (hω : omega ⊆ θ) :
     projM (ms Y Z μ θ) Y (msB Y Z μ θ) = funcs omega Y \ homS Y μ := by
-  sorry
+  have _ := hω
+  refine SetModel.ext fun x => ⟨fun hx => mem_sdiff.2 ⟨mem_funcs.2 (mem_projM.1 hx).1, fun h1 =>
+    h.notMem_projM_ms h1 hx⟩, fun hx => ?_⟩
+  obtain ⟨hx, hxS⟩ := mem_sdiff.1 hx
+  exact h.mem_projM_ms_of_notMem hθ hZ (mem_funcs.1 hx) hxS
 
 section Generic
 
@@ -68,7 +73,29 @@ extension. -/
 theorem footnote3 (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsHomogFor κ Y Z T μ) :
     IsHomogFor (G.chkEmb κ) (G.chkEmb Y) (G.chkEmb Z) (G.chkEmb T)
       (sysStar (G.chkEmb Z) (G.chkEmb μ)) := by
-  sorry
+  have h0 := h.sys.isSysFor hκ.1 hℙ
+  have hs := h.sys.star G hκ hℙ
+  have hl : ∀ s, s ∈ FinSeq (G.chkEmb Y) → sect (G.chkEmb Z) (G.chkEmb T) s ∈
+      app (sysStar (G.chkEmb Z) (G.chkEmb μ)) s := fun s hs => by
+    rw [← G.chkEmb.map_FinSeq] at hs
+    obtain ⟨s, hs', rfl⟩ := G.chkEmb.mem_map.1 hs
+    rw [h0.app_sysS G hs', ← MS.map_sect, MS.stm_eq, MS.chk_mem_ustar_iff G (h.sys.app_mem hs').ult]
+    exact h.large s hs'
+  refine ⟨MS.isTr_map G.chkEmb h.tree, hs, SetModel.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩, hl⟩
+  · -- the projections of `T` and `ms(μ, θ)` are disjoint, for a large ordinal `θ`
+    obtain ⟨θ, hθ, h1⟩ := exists_hartogs Z
+    have hZ : ¬ θ ≼ᶜ Z := fun h2 => mem_irrefl θ ((h1 θ).2 ⟨hθ.1, h2⟩)
+    have h2 := projM_disjoint_ext h.tree isTr_ms
+      (fun x hx => h.sys.notMem_projM_ms (θ := θ) (h.proj_eq ▸ hx)) G x hx
+    rw [h.sys.projM_ms_chk G hκ.1 hℙ hθ.1 hZ, mem_sdiff, not_and, not_not] at h2
+    exact h2 (mem_funcs.2 (mem_projM.1 hx).1)
+  · -- the measures `μ*_{x ↾ n}` concentrate on the sections of `T`
+    obtain ⟨hxf, -⟩ := mem_homS.1 hx
+    obtain ⟨f, hf, h1⟩ := (hs.mem_homS_iff hxf).1 hx
+      (lam omega fun n => sect (G.chkEmb Z) (G.chkEmb T) (rst x n)) fun n hn => by
+        rw [app_lam hn]; exact hl _ (hxf.rst_mem_FinSeq hn)
+    exact mem_projM_iff_sect.2 ⟨hxf, f, hf, fun n hn => by
+      have h2 := h1 n hn; rwa [app_lam hn] at h2⟩
 
 /-- **Lemma 2.19** (`lem:2.19`). Let `μ` be a `κ`-complete weak homogeneity system over `Y` with support `Z`, and
 `θ ≥ |Z|⁺`, `θ ≥ κ`. In a `<κ`-generic extension the tree `ms(μ, θ)` is `ms(μ*, θ)`, and its projection is
@@ -95,7 +122,14 @@ end Generic
 complements. (`text:homogeneous-complement`) -/
 theorem IsHomogFor.absCompl (hκ : IsCard κ) (h : IsHomogFor κ Y Z T μ) (hθ : IsOrd θ)
     (hZ : ¬ θ ≼ᶜ Z) (hω : omega ⊆ θ) : AbsCompl κ Y Z (msB Y Z μ θ) T (ms Y Z μ θ) := by
-  sorry
+  have _ := hω
+  refine ⟨h.tree, isTr_ms, fun ℙ hℙ G => ?_⟩
+  have hs := footnote3 G hκ hℙ h
+  rw [h.sys.projM_ms_chk G hκ.1 hℙ hθ hZ, hs.proj_eq]
+  refine SetModel.ext fun x => ⟨fun hx => mem_sdiff.2 ⟨homS_subset x hx, fun h1 =>
+    (mem_sdiff.1 h1).2 hx⟩, fun hx => ?_⟩
+  obtain ⟨h1, h2⟩ := mem_sdiff.1 hx
+  exact not_not.1 fun h3 => h2 (mem_sdiff.2 ⟨h1, h3⟩)
 
 /-- **Theorem 2.20** (`thm:2.20`) (Martin, Solovay). If `T` is `κ`-weakly homogeneous via `μ`, `θ ≥ |T|⁺` and `θ ≥ κ`, then
 `T` and `ms(μ, θ)` are `κ`-absolute complements. -/
