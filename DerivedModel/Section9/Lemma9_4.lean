@@ -6,15 +6,15 @@ public import DerivedModel.Section8.Lemma8_3Levels
 /-!
 # A relation without ordinal definable uniformization
 
-Lemma 9.4 of J. R. Steel, *The derived model theorem*. The relation is `NotOD A x y`: the real `y` is not
-ordinal definable from `A` and `x` in any `L(B, ℝ)`.
+Lemma 9.4 of J. R. Steel, *The derived model theorem*. The relation is `NotOD A x y`: the real `y`
+is not ordinal definable from `A` and `x` in any `L(B, ℝ)`.
 
-* `isPi21_notOD`: the relation is `Π²₁(A)`, because a set of reals can code a transitive set with a level of
-  the hierarchy over a closed family in which `y` is defined from `A` and `x`.
-* `exists_notOD`: it is total. The reals that are ordinal definable from `A` and `x` have a definable
-  well-order, so they form a countable set under `AD`.
-* `not_exists_unif`: a uniformization that is ordinal definable from `A` and `x₀` in `L(B, ℝ)` has an ordinal
-  definable value at `x₀`.
+* `isPi21_notOD`: the relation is `Π²₁(A)`, because a set of reals can code a transitive set with a
+  level of the hierarchy over a closed family in which `y` is defined from `A` and `x`.
+* `exists_notOD`: it is total. The reals that are ordinal definable from `A` and `x` have a
+  definable well-order, so they form a countable set under `AD`.
+* `not_exists_unif`: a uniformization that is ordinal definable from `A` and `x₀` in `L(B, ℝ)` has
+  an ordinal definable value at `x₀`.
 * `not_exists_scale`: a scale with this kind of definition gives such a value too.
 -/
 
@@ -30,8 +30,13 @@ section NoUnif
 
 variable {W : Type u} [L.Structure W] [IsZF W] {A B x y z f : W}
 
-/-- Under `AD` some real is not ordinal definable from `q`: the reals that are ordinal definable from `q` have a
-definable well-order, so they form a countable set. -/
+/-- Under `AD` some real is not ordinal definable from `q`: the reals that are ordinal definable
+from `q` have a definable well-order, so they form a countable set.
+
+Lemma 9.4 (b) concerns definability in the models `L(B, ℝ)` for varying `B`. The model `L(B, ℝ)` is
+determined by the Wadge rank of `B`, so a real that is ordinal definable in it from `A` and `x` is
+ordinal definable from `A` and `x` in the universe (`ODIn.isOD`). The paper passes over this step.
+-/
 theorem exists_real_not_isOD (h : AD W) (q : W) : ∃ y, y ∈ Rl W ∧ ¬ IsOD q y := by
   by_contra hcon
   push Not at hcon
@@ -166,7 +171,8 @@ theorem _root_.SetModel.EndEmb.map_scC {W' : Type u} [L.Structure W'] [IsZF W'] 
   rw [← h1, h2, ← e.map_odd, ← e.map_evn, ← e.map_odd, ← e.map_app, ← e.map_app, ← e.map_app,
     ← e.map_dom, e.mem_iff, e.mem_iff, e.subset_iff]
 
-/-- The uniformization given by the relations of a scale is absolute between models with the same reals. -/
+/-- The uniformization given by the relations of a scale is absolute between models with the same
+reals. -/
 theorem _root_.SetModel.EndEmb.jn_mem_unS_scC {W' : Type u} [L.Structure W'] [IsZF W'] (e : EndEmb W' W)
     (hR : e (Rl W') = Rl W) {ψ x z : W'} (hx : x ∈ Rl W') : (z ∈ Rl W' ∧ jn x z ∈ UnS (scC ψ)) ↔
       e z ∈ Rl W ∧ jn (e x) (e z) ∈ UnS (scC (e ψ)) := by
@@ -174,8 +180,9 @@ theorem _root_.SetModel.EndEmb.jn_mem_unS_scC {W' : Type u} [L.Structure W'] [Is
   refine and_congr_right fun hz => ?_
   rw [← e.map_jn hx hz, e.mem_iff]
 
-/-- The set of the pairs in the relation `R` has no scale that is ordinal definable from `A` and a real in some
-`L(B, ℝ)`: such a scale gives a uniformization, and its value at the real is ordinal definable. -/
+/-- The set of the pairs in the relation `R` has no scale that is ordinal definable from `A` and a
+real in some `L(B, ℝ)`: such a scale gives a uniformization, and its value at the real is ordinal
+definable. -/
 theorem not_exists_scale (h : AD W) (hdc : DCon (Rl W)) :
     ¬ ∃ ψ B x₀, IsScale ψ (sep (Rl W) fun z => NotOD A (evn z) (odd z)) ∧ B ⊆ Rl W ∧ x₀ ∈ Rl W ∧
       ODIn B (opair A x₀) ψ := by
@@ -210,10 +217,17 @@ end NoUnif
 
 variable {W : Type u} [L.Structure W] [IsZF W]
 
-/-- **Lemma 9.4** (`lem:9.4`) (Kechris, Solovay). Assume `AD` and dependent choice for the reals, and let `A` be a
-set of reals. The relation `R(x, y)`: "`y` is not ordinal definable from `A` and `x` in any `L(B, ℝ)`"
-(a) is `Π²₁(A)`, (b) is total, and (c) has no uniformization that is ordinal definable from `A` and a
-real in some `L(B, ℝ)`. -/
+/-- **Lemma 9.4** (`lem:9.4`) (Kechris, Solovay). Assume `AD` and dependent choice for the reals,
+and let `A` be a set of reals. The relation `R(x, y)`: "`y` is not ordinal definable from `A` and
+`x` in any `L(B, ℝ)`"
+(a) is `Π²₁(A)`, (b) is total, and (c) has no uniformization that is ordinal definable from `A` and
+a real in some `L(B, ℝ)`. Only the models `L(B, ℝ)` that contain `A` count, which is part of `ODIn`.
+
+For (b) the paper says that the reals `y` with `¬ R(x, y)` are ordinal definable from `A` and `x`,
+so that they form a countable set. By definition they are ordinal definable in models `L(B, ℝ)` for
+varying `B`. The model `L(B, ℝ)` is determined by the Wadge rank of `B`, so they are ordinal
+definable from `A` and `x` in the universe (`ODIn.isOD`). This uses `AD` and dependent choice for
+the reals. -/
 theorem lemma9_4 (h : AD W) (hdc : DCon (Rl W)) {A : W} (hA : A ⊆ Rl W) :
     IsPi21 A (sep (Rl W) fun z => NotOD A (evn z) (odd z)) ∧
       (∀ x, x ∈ Rl W → ∃ y, NotOD A x y) ∧
@@ -221,8 +235,8 @@ theorem lemma9_4 (h : AD W) (hdc : DCon (Rl W)) {A : W} (hA : A ⊆ Rl W) :
           ∀ x, x ∈ Rl W → NotOD A x (app f x) :=
   ⟨isPi21_notOD h hdc hA, fun x _ => exists_notOD h hdc x, not_exists_unif⟩
 
-/-- For every set `A` of reals there is a `Π²₁(A)` set with no scale that is ordinal definable from `A`
-and a real in some `L(B, ℝ)`. (`text:no-od-scale`) -/
+/-- For every set `A` of reals there is a `Π²₁(A)` set with no scale that is ordinal definable from
+`A` and a real in some `L(B, ℝ)`. (`text:no-od-scale`) -/
 theorem exists_no_od_scale (h : AD W) (hdc : DCon (Rl W)) {A : W} (hA : A ⊆ Rl W) :
     ∃ U, IsPi21 A U ∧ U ⊆ Rl W ∧ ¬ ∃ ψ B x₀, IsScale ψ U ∧ B ⊆ Rl W ∧ x₀ ∈ Rl W ∧
       ODIn B (opair A x₀) ψ :=

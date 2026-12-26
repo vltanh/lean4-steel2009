@@ -5,16 +5,18 @@ public import DerivedModel.Section8.Lemma8_3Formulas
 /-!
 # Transitive sets coded by sets of reals
 
-A set of reals of the form `{x : ∃ C ⊆ ℝ, L(C, ℝ) ⊨ Q(x)}`, for a `Σ₁` relation `Q`, is `Σ²₁`: a set `D` of reals
-codes a transitive set that is an image of the reals and in which the relation has a witness.
+A set of reals of the form `{x : ∃ C ⊆ ℝ, L(C, ℝ) ⊨ Q(x)}`, for a `Σ₁` relation `Q`, is `Σ²₁`: a set
+`D` of reals codes a transitive set that is an image of the reals and in which the relation has a
+witness.
 
-* `SetCode D`: the relation `jn x y ∈ D` between the reals is well-founded, and the reals `cnum m` and
-  `crl y` code the natural number `m` and the real `y`. By dependent choice for the reals such a relation
-  collapses to a transitive set that contains the reals (`SetCode.exists_isCollE`), and every transitive
-  set that is an image of the reals and contains them has a code (`exists_setCode`).
-* `Wit χ D b x`: the set `D` codes a transitive set in which the formula `χ` is true at the reals `x`, the set
-  of reals that the real `b` codes, and the set of all reals. `Wit.qIn` and `QIn.exists_wit`: soundness and
-  completeness, for the models `L(C, ℝ)`.
+* `SetCode D`: the relation `jn x y ∈ D` between the reals is well-founded, and the reals `cnum m`
+  and `crl y` code the natural number `m` and the real `y`. By dependent choice for the reals such a
+  relation collapses to a transitive set that contains the reals (`SetCode.exists_isCollE`), and
+  every transitive set that is an image of the reals and contains them has a code
+  (`exists_setCode`).
+* `Wit χ D b x`: the set `D` codes a transitive set in which the formula `χ` is true at the reals
+  `x`, the set of reals that the real `b` codes, and the set of all reals. `Wit.qIn` and
+  `QIn.exists_wit`: soundness and completeness, for the models `L(C, ℝ)`.
 * `exists_formula_of_s1`: the formula over the hereditarily countable sets.
 -/
 
@@ -30,9 +32,9 @@ section Codes
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {D N f b B r : V}
 
-/-- The relation `jn x y ∈ D` between the reals has no descending sequence and only depends on the elements
-of the sets that are coded, and the reals `cnum m` and `crl y` code the natural number `m` and the
-real `y`. -/
+/-- The relation `jn x y ∈ D` between the reals has no descending sequence and only depends on the
+elements of the sets that are coded, and the reals `cnum m` and `crl y` code the natural number `m`
+and the real `y`. -/
 def SetCode (D : V) : Prop :=
   (¬ ∃ z, z ∈ Rl V ∧ ∀ m, m ∈ (omega : V) → jn (sc z (succ m)) (sc z m) ∈ D) ∧
   (∀ a, a ∈ Rl V → ∀ a', a' ∈ Rl V → ∀ b, b ∈ Rl V → EqE D a a' → jn a b ∈ D → jn a' b ∈ D) ∧
@@ -43,8 +45,9 @@ def SetCode (D : V) : Prop :=
       ∀ y, y ∈ Rl V → ∀ a,
         a ∈ Rl V → (jn a (crl y) ∈ D ↔ ∃ m, m ∈ (omega : V) ∧ OpE D a (cnum m) (cnum (app y m)))
 
-/-- **Collapse of a code.** By dependent choice for the reals, the relation of a set `D` with `SetCode D`
-collapses to membership in a transitive set, and the collapse has the prescribed values. -/
+/-- **Collapse of a code.** By dependent choice for the reals, the relation of a set `D` with
+`SetCode D` collapses to membership in a transitive set, and the collapse has the prescribed values.
+-/
 theorem SetCode.exists_isCollE (h : SetCode D) (hdc : DCon (Rl V)) :
     ∃ N f, IsCollE D N f ∧ (∀ m, m ∈ (omega : V) → app f (cnum m) = m) ∧
       ∀ y, y ∈ Rl V → app f (crl y) = y := by
@@ -93,8 +96,8 @@ theorem SetCode.exists_isCollE (h : SetCode D) (hdc : DCon (Rl V)) :
   have hn := fun m hm => hf.app_cnum h3' h4' (m := m) hm
   exact ⟨_, _, hf, hn, fun y hy => hf.app_crl hn h5' h6' hy⟩
 
-/-- The clauses of `SetCode` hold for the relation of a map of the reals onto a transitive set that has the
-prescribed values. -/
+/-- The clauses of `SetCode` hold for the relation of a map of the reals onto a transitive set that
+has the prescribed values. -/
 theorem _root_.SetModel.IsCollE.setCode (h : IsCollE D N f)
     (h1 : ∀ m, m ∈ (omega : V) → app f (cnum m) = m) (h2 : ∀ y, y ∈ Rl V → app f (crl y) = y) :
     SetCode D := by
@@ -207,13 +210,14 @@ theorem _root_.SetModel.IsCollE.onlyReals (hf : IsCollE D N f)
     have h2 := h _ ((hf.iff _ _ hd hb).1 h1)
     ⟨_, h2, (hf.eqE_iff hd (crl_mem h2)).2 (hr _ h2).symm⟩
 
-/-- The set `D` of reals codes a transitive set in which the formula `χ` is true at the reals `x`, the set
-of reals that `b` codes, and the set of all reals. -/
+/-- The set `D` of reals codes a transitive set in which the formula `χ` is true at the reals `x`,
+the set of reals that `b` codes, and the set of all reals. -/
 def Wit (χ : L.BoundedFormula Empty (n + 2)) (D b : V) (x : Fin n → V) : Prop :=
   SetCode D ∧ OnlyReals D b ∧ ∃ r, r ∈ Rl V ∧ (OnlyReals D r ∧ ∀ y, y ∈ Rl V → jn (crl y) r ∈ D) ∧
     (RF.tr χ).Real D (Fin.snoc (Fin.snoc (fun i => crl (x i)) b : Fin (n + 1) → V) r : Fin (n + 2) → V)
 
-/-- **Soundness.** The set that `D` codes is transitive, contains the parameters, and satisfies `χ`. -/
+/-- **Soundness.** The set that `D` codes is transitive, contains the parameters, and satisfies `χ`.
+-/
 theorem Wit.sound {χ : L.BoundedFormula Empty (n + 2)} (h : Wit χ D b x) (hdc : DCon (Rl V))
     (hb : b ∈ Rl V) (hx : ∀ i, x i ∈ Rl V) : ∃ N, IsTrans N ∧
       (∀ i, (Fin.snoc (Fin.snoc x (cset D b) : Fin (n + 1) → V) (Rl V) : Fin (n + 2) → V) i ∈ N) ∧
@@ -231,7 +235,8 @@ theorem Wit.sound {χ : L.BoundedFormula Empty (n + 2)} (h : Wit χ D b x) (hdc 
       fun i => by simpa using hfr _ (hx i)))
   exact ⟨N, hf.trans, fun i => hfc ▸ hf.mem _ (hc i), hfc ▸ (hf.real_tr χ hc).1 h5⟩
 
-/-- **Completeness.** A transitive set that is an image of the reals and satisfies `χ` has a code. -/
+/-- **Completeness.** A transitive set that is an image of the reals and satisfies `χ` has a code.
+-/
 theorem exists_wit {χ : L.BoundedFormula Empty (n + 2)} (hN : IsTrans N) (hNR : IsImR N)
     (hR : Rl V ⊆ N) (hR' : Rl V ∈ N) (hB : B ⊆ Rl V) (hBN : B ∈ N) (hx : ∀ i, x i ∈ Rl V)
     (h : RIn N χ (Fin.snoc (Fin.snoc x B : Fin (n + 1) → V) (Rl V) : Fin (n + 2) → V)) :
@@ -252,9 +257,9 @@ theorem exists_wit {χ : L.BoundedFormula Empty (n + 2)} (hN : IsTrans N) (hNR :
     ⟨h2, fun y hy => (hf.iff _ _ (crl_mem hy) hr).2 (by rw [hfr y hy, hfR]; exact hy)⟩,
     (hf.real_tr χ hc).2 (hfc ▸ h)⟩
 
-/-- If every set is in `L(C, ℝ)`, then a formula that is true in all transitive sets with a certain element
-is true in a transitive set that is an image of the reals. The parameters are reals and sets of
-reals. -/
+/-- If every set is in `L(C, ℝ)`, then a formula that is true in all transitive sets with a certain
+element is true in a transitive set that is an image of the reals. The parameters are reals and sets
+of reals. -/
 theorem exists_small {C : V} (hC : C ⊆ Rl V) (hL : ∀ z : V, InL (opair C (Rl V)) z)
     {m : ℕ} {χ : L.BoundedFormula Empty m} {c : Fin m → V} (hc : ∀ i, c i ⊆ Vs omega ∪ Rl V)
     (h : ∃ t, ∀ N, IsTrans N → (∀ i, c i ∈ N) → t ∈ N → RIn N χ c) :
@@ -377,8 +382,8 @@ theorem _root_.SetModel.EndEmb.wit_iff (e : EndEmb W U) (hR : e (Rl W) = Rl U)
 
 end Emb
 
-/-- The relation `Q` holds in the model `L(C, ℝ)` for the reals `x`, the set `B` of reals and the set of all
-reals. -/
+/-- The relation `Q` holds in the model `L(C, ℝ)` for the reals `x`, the set `B` of reals and the
+set of all reals. -/
 def QIn {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} (Q : ∀ A : ZModel.{u}, (Fin (n + 2) → A) → Prop)
     (C B : V) (x : Fin n → V) : Prop :=
   ∃ (x' : Fin n → classSub (InL (opair C (Rl V)))) (B' : classSub (InL (opair C (Rl V)))),
@@ -390,8 +395,8 @@ section Main
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {B C D b : V} {x : Fin n → V}
 
-/-- **Soundness.** If `Wit χ D b x`, and the truth of `χ` in a transitive set implies `Q`, then `Q` holds in
-`L(D, ℝ)`. -/
+/-- **Soundness.** If `Wit χ D b x`, and the truth of `χ` in a transitive set implies `Q`, then `Q`
+holds in `L(D, ℝ)`. -/
 theorem Wit.qIn {Q : ∀ A : ZModel.{u}, (Fin (n + 2) → A) → Prop} {χ : L.BoundedFormula Empty (n + 2)}
     (hχ : ∀ (A : ZModel.{u}) (N : A) (c : Fin (n + 2) → A), IsTrans N → (∀ i, c i ∈ N) → RIn N χ c → Q A c)
     (hdc : DCon (Rl V)) (hb : b ∈ Rl V) (hx : ∀ i, x i ∈ Rl V) (h : Wit χ D b x) :
@@ -410,8 +415,8 @@ theorem Wit.qIn {Q : ∀ A : ZModel.{u}, (Fin (n + 2) → A) → Prop} {χ : L.B
   refine ⟨x', cset (InL.set D) b', hx', ?_, hχ ⟨_⟩ N _ hN hc h6⟩
   exact (e.map_cset hRl hbm).trans (by rw [hb']; rfl)
 
-/-- **Completeness.** If `Q` holds in `L(C, ℝ)`, and `χ` is true in the transitive sets that contain some
-witness for `Q`, then some set of reals codes a transitive set in which `χ` is true. -/
+/-- **Completeness.** If `Q` holds in `L(C, ℝ)`, and `χ` is true in the transitive sets that contain
+some witness for `Q`, then some set of reals codes a transitive set in which `χ` is true. -/
 theorem QIn.exists_wit {Q : ∀ A : ZModel.{u}, (Fin (n + 2) → A) → Prop} {χ : L.BoundedFormula Empty (n + 2)}
     (hχ : ∀ (A : ZModel.{u}) (c : Fin (n + 2) → A), Q A c →
       ∃ t, ∀ N, IsTrans N → (∀ i, c i ∈ N) → t ∈ N → RIn N χ c)
@@ -468,11 +473,12 @@ theorem exists_ur (q : Fin k) {P : ∀ A : ZModel.{u}, A → (Fin n → A) → P
 
 end HP
 
-/-- **`Σ₁` relations in the models `L(C, ℝ)` are `Σ²₁`.** Let `Q` be a `Σ₁` relation, and let `p` and `q` be two of
-the predicates. There is a formula `φ` over the hereditarily countable sets such that for reals `x` and
-every set `B` of reals as the predicate `p` the following holds. If `φ(x)` is true for a set `D` of reals as
-the predicate `q`, then `Q` holds in `L(D, ℝ)` for `x`, `B` and `ℝ`. If `Q` holds in some `L(C, ℝ)` for `x`, `B` and
-`ℝ`, then `φ(x)` is true for some set `D` of reals as the predicate `q`. -/
+/-- **`Σ₁` relations in the models `L(C, ℝ)` are `Σ²₁`.** Let `Q` be a `Σ₁` relation, and let `p`
+and `q` be two of the predicates. There is a formula `φ` over the hereditarily countable sets such
+that for reals `x` and every set `B` of reals as the predicate `p` the following holds. If `φ(x)` is
+true for a set `D` of reals as the predicate `q`, then `Q` holds in `L(D, ℝ)` for `x`, `B` and `ℝ`.
+If `Q` holds in some `L(C, ℝ)` for `x`, `B` and `ℝ`, then `φ(x)` is true for some set `D` of reals
+as the predicate `q`. -/
 theorem exists_formula_of_s1 {k n : ℕ} {Q : ∀ A : ZModel.{u}, (Fin (n + 2) → A) → Prop} (hQ : S1 Q)
     (p q : Fin k) : ∃ φ : (LP k).BoundedFormula Empty n, ∀ (A : ZModel.{u}) (B : A) (x : Fin n → A),
       DCon (Rl A) → B ⊆ Rl A → (∀ i, x i ∈ Rl A) →

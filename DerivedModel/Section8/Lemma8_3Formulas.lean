@@ -5,18 +5,19 @@ public import DerivedModel.Section6.HCTransfer
 /-!
 # Formulas over the hereditarily countable sets and real formulas
 
-A property of reals that a formula defines over `(HC, ∈, A_0, …, A_{k-1})`, for sets `A_i` of reals, is
-given by a real formula (`RF`), whose quantifiers range over the reals, and conversely. In both
+A property of reals that a formula defines over `(HC, ∈, A_0, …, A_{k-1})`, for sets `A_i` of reals,
+is given by a real formula (`RF`), whose quantifiers range over the reals, and conversely. In both
 directions one formula serves for all models of ZF.
 
 * `HP P`: one formula of `LP k` over the hereditarily countable sets defines `P` in all models. The
-  quantifiers over the reals become quantifiers over the hereditarily countable functions from `ω` to `ω`
-  (`realH`).
-* `NodeCode z x`: the real `z` codes the hereditarily countable set `x`. The relation `NodeRel z` on `ω` is
-  well-founded, and `x` is the value of the node `0` in its collapse. Equality of the coded sets is
-  bisimilarity (`Bis`), and "`z` codes the real `y`" is a relation between reals (`nodeCode_real_iff`).
-* `sct E i` is the set of the reals `y` with `jn (cstR i) y ∈ E`. The `k` predicates are given as the
-  sections of one set `E` of reals.
+  quantifiers over the reals become quantifiers over the hereditarily countable functions from `ω`
+  to `ω` (`realH`).
+* `NodeCode z x`: the real `z` codes the hereditarily countable set `x`. The relation `NodeRel z` on
+  `ω` is well-founded, and `x` is the value of the node `0` in its collapse. Equality of the coded
+  sets is bisimilarity (`Bis`), and "`z` codes the real `y`" is a relation between reals
+  (`nodeCode_real_iff`).
+* `sct E i` is the set of the reals `y` with `jn (cstR i) y ∈ E`. The `k` predicates are given as
+  the sections of one set `E` of reals.
 * `exists_real_of_HCSatR`: from formulas over `HC` to real formulas.
 * `exists_HCSatR_of_real`: from real formulas to formulas over `HC`.
 -/
@@ -33,7 +34,8 @@ variable {k n : ℕ}
 
 /-! ### Properties given by one formula over `HC` -/
 
-/-- One formula over the hereditarily countable sets with `k` predicates defines `P` in all models. -/
+/-- One formula over the hereditarily countable sets with `k` predicates defines `P` in all models.
+-/
 def HP (P : ∀ A : ZModel.{u}, (Fin k → A) → (Fin n → HC A) → Prop) : Prop :=
   ∃ φ : (LP k).BoundedFormula Empty n, ∀ (A : ZModel.{u}) (E : Fin k → A) (c : Fin n → HC A),
     P A E c ↔ HCSat E φ c
@@ -126,22 +128,22 @@ theorem isHC_of_subset_Vs {x : V} (h : x ⊆ Vs omega) : IsHC x :=
 
 theorem isHC_real {x : V} (h : x ∈ Rl V) : IsHC x := isHC_of_subset_Vs (Rl_subset_Vs_omega h)
 
-/-- The bounded part of `SecH`: `h` is the sequence of the places in `y` that lead to the digit `m` of the
-section with the number `n`. -/
+/-- The bounded part of `SecH`: `h` is the sequence of the places in `y` that lead to the digit `m`
+of the section with the number `n`. -/
 def SecB (w x y D o n m h : V) : Prop :=
   IsFunc h w w ∧ (∀ a, a ∈ w → a = app D m → a = app h o) ∧
     (∀ r, r ∈ w → ∀ r', r' ∈ w → r' = succ r → ∀ a, a ∈ w → a = app h r →
       ∀ b, b ∈ w → b = app D a → ∀ b', b' ∈ w → b' = succ b → b' = app h r') ∧
       ∀ a, a ∈ w → a = app h n → ∀ b, b ∈ w → b = app y a → b = app x m
 
-/-- The relation that `x` is the section of `y` whose number is the first digit of `z`, with quantifiers
-over hereditarily countable sets. -/
+/-- The relation that `x` is the section of `y` whose number is the first digit of `z`, with
+quantifiers over hereditarily countable sets. -/
 def SecH (w x y z : V) : Prop :=
   ∃ D : HC V, RF.DblV w D.1 ∧ ∀ o : HC V, o.1 ∈ w → (∀ t, t ∉ o.1) → ∀ n : HC V, n.1 ∈ w →
     n.1 = app z o.1 → ∀ m : HC V, m.1 ∈ w → ∃ h : HC V, SecB w x y D.1 o.1 n.1 m.1 h.1
 
-/-- Truth of a real formula, with the quantifiers over the hereditarily countable sets that are functions
-from `w` to `w`. -/
+/-- Truth of a real formula, with the quantifiers over the hereditarily countable sets that are
+functions from `w` to `w`. -/
 def realH (w E : V) : ∀ {n : ℕ}, RF n → (Fin n → HC V) → Prop
   | _, .falsum, _ => False
   | _, .mem i, c => (c i).1 ∈ E
@@ -534,7 +536,8 @@ theorem NumN.app_eq (hd : NumN z d) (h : WFR z) (hc : IsCo z c) (hdR : d ∈ Rl 
           rwa [ih w hw' (mem_succ.1 hw |>.symm.elim (fun h => .inr h) .inl)] at h2
   exact key m hm m hm (.inr rfl)
 
-/-- The real `z` codes the real `y` if and only if `RealN` holds for a sequence of nodes for the numbers. -/
+/-- The real `z` codes the real `y` if and only if `RealN` holds for a sequence of nodes for the
+numbers. -/
 theorem nodeCode_real_iff (hz : z ∈ Rl V) (h : WFR z) (hy : y ∈ Rl V) :
     NodeCode z y ↔ ∃ d, d ∈ Rl V ∧ NumN z d ∧ RealN z d y := by
   have hyf := mem_Rl.1 hy
@@ -588,7 +591,8 @@ theorem nodeCode_real_iff (hz : z ∈ Rl V) (h : WFR z) (hy : y ∈ Rl V) :
 
 end Nodes
 
-/-- The section of the set `E` of reals at the number `i`: the reals `y` with `jn (cstR i) y ∈ E`. -/
+/-- The section of the set `E` of reals at the number `i`: the reals `y` with `jn (cstR i) y ∈ E`.
+-/
 noncomputable def sct {V : Type u} [L.Structure V] [IsZF V] (E i : V) : V :=
   sep (Rl V) fun y => jn (cstR i) y ∈ E
 
@@ -765,9 +769,9 @@ theorem ur_allFin {n : ℕ} : ∀ {m : ℕ} {P : Fin m → ∀ A : ZModel.{u}, A
   | 0, _, _ => UR.true.congr fun _ _ _ _ => by simp
   | _ + 1, _, h => ((h 0).and (ur_allFin fun i => h i.succ)).congr fun _ _ _ _ => Fin.forall_fin_succ
 
-/-- **From formulas over `HC` to real formulas.** For every formula `φ` over the hereditarily countable
-sets with `k` predicates there is a real formula that is true for a set `E` of reals at the reals `x`
-if and only if `φ` holds at `x`, where the predicates are the sections of `E`. -/
+/-- **From formulas over `HC` to real formulas.** For every formula `φ` over the hereditarily
+countable sets with `k` predicates there is a real formula that is true for a set `E` of reals at
+the reals `x` if and only if `φ` holds at `x`, where the predicates are the sections of `E`. -/
 theorem exists_real_of_HCSatR (φ : (LP k).BoundedFormula Empty n) : ∃ ψ : RF n,
     ∀ (A : ZModel.{u}) (E : A) (x : Fin n → A), E ⊆ Rl A → (∀ i, x i ∈ Rl A) →
       (HCSatR (fun i : Fin k => sct E (num i)) φ x ↔ ψ.Real E x) := by
@@ -785,9 +789,9 @@ theorem exists_real_of_HCSatR (φ : (LP k).BoundedFormula Empty n) : ∃ ψ : RF
     have h1 := fun i => (hz i).2 (hz i).1
     exact ⟨fun i => ⟨x i, (h1 i).isHC⟩, fun _ => rfl, (hψ A E z _ h1).2 h⟩
 
-/-- **From real formulas to formulas over `HC`.** For every real formula `ψ` there is a formula over the
-hereditarily countable sets with one predicate that holds at reals `x`, for a set `E` of reals as the
-predicate, if and only if `ψ` is true for `E` at `x`. -/
+/-- **From real formulas to formulas over `HC`.** For every real formula `ψ` there is a formula over
+the hereditarily countable sets with one predicate that holds at reals `x`, for a set `E` of reals
+as the predicate, if and only if `ψ` is true for `E` at `x`. -/
 theorem exists_HCSatR_of_real (ψ : RF n) : ∃ φ : (LP 1).BoundedFormula Empty n,
     ∀ (A : ZModel.{u}) (E : A) (x : Fin n → A), E ⊆ Rl A → (∀ i, x i ∈ Rl A) →
       (HCSatR ![E] φ x ↔ ψ.Real E x) :=

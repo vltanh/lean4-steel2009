@@ -8,16 +8,17 @@ public import DerivedModel.Section8.Lemma8_3Wadge
 
 The construction of the scale in the proof of Lemma 8.3 of J. R. Steel, *The derived model theorem*.
 
-* `IsLeaf φ R A X Y β α ξ m T`: the tree `T` on `ω × β` is defined from `A` by `(α, ξ, m)` in `L_β(X)`, and every
-  real in `p[T]` has a witness for `φ` in `Y`. For the scale, `X` and `Y` are the sets of the sets of reals of
-  Wadge rank less than `η` and less than `μ`.
-* `am6`: the amalgamation of these trees over all `(μ, η, β, α, ξ, m)`. `scTree φ θ A`: the tree of the scale, whose
-  branches start with a bound of all their elements.
-* `isSigma21_of_wkOn`: a set of reals is `Σ²₁(A)` if membership is decided by a `Δ₁` relation of every long enough
-  initial segment of the Wadge order.
-* `hasScale21_proj_scTree`: the norms of the leftmost branches of `scTree φ θ A` are a `Σ²₁(A)` scale.
-* `exists_isLeaf`: a tree with bounded witnesses that is ordinal definable from `A` in some `L(B, ℝ)` can be replaced
-  by a tree that belongs to the amalgamation.
+* `IsLeaf φ R A X Y β α ξ m T`: the tree `T` on `ω × β` is defined from `A` by `(α, ξ, m)` in
+  `L_β(X)`, and every real in `p[T]` has a witness for `φ` in `Y`. For the scale, `X` and `Y` are
+  the sets of the sets of reals of Wadge rank less than `η` and less than `μ`.
+* `am6`: the amalgamation of these trees over all `(μ, η, β, α, ξ, m)`. `scTree φ θ A`: the tree of
+  the scale, whose branches start with a bound of all their elements.
+* `isSigma21_of_wkOn`: a set of reals is `Σ²₁(A)` if membership is decided by a `Δ₁` relation of
+  every long enough initial segment of the Wadge order.
+* `hasScale21_proj_scTree`: the norms of the leftmost branches of `scTree φ θ A` are a `Σ²₁(A)`
+  scale.
+* `exists_isLeaf`: a tree with bounded witnesses that is ordinal definable from `A` in some `L(B,
+  ℝ)` can be replaced by a tree that belongs to the amalgamation.
 -/
 
 @[expose] public section
@@ -41,8 +42,8 @@ def HCV (φ : (LP 2).BoundedFormula Empty 1) (R A C y : V) : Prop :=
 /-- The set of the elements of `P` with a rank in `η`. -/
 noncomputable def lvl (c P η : V) : V := sep P fun B => app c B ∈ η
 
-/-- The tree `T` on `ω × β` is defined from `A` by `(α, ξ, m)` in `L_β(X)`, and every real in its projection has a
-witness for `φ` in `Y`. -/
+/-- The tree `T` on `ω × β` is defined from `A` by `(α, ξ, m)` in `L_β(X)`, and every real in its
+projection has a witness for `φ` in `Y`. -/
 def IsLeaf (φ : (LP 2).BoundedFormula Empty 1) (R A X Y β α ξ m T : V) : Prop :=
   LvDef X A β α ξ m T ∧ IsTreeOn T β ∧ ∀ y, y ∈ R → InProj T β y → ∃ C, C ∈ Y ∧ HCV φ R A C y
 
@@ -66,15 +67,15 @@ noncomputable def am3 (φ : (LP 2).BoundedFormula Empty 1) (l R A X Y β : V) : 
 noncomputable def am4 (φ : (LP 2).BoundedFormula Empty 1) (l R A X Y : V) : V :=
   amalg l fun β => am3 φ l R A X Y β
 
-/-- The amalgamation over `η` of the trees that are defined over the initial segment of rank `η` of the Wadge
-order. -/
+/-- The amalgamation over `η` of the trees that are defined over the initial segment of rank `η` of
+the Wadge order. -/
 noncomputable def am5 (φ : (LP 2).BoundedFormula Empty 1) (l R A c P Y : V) : V :=
   amalg l fun η => am4 φ l R A (lvl c P η) Y
 
-/-- **The amalgamation of the trees with bounded witnesses.** The first elements of a branch are `μ`, `η`, `β`,
-`α`, `ξ` and `m`. The rest is a branch of the tree that `(α, ξ, m)` defines from `A` in `L_β(P_η)`, where `P_η`
-is the set of the sets of reals of Wadge rank less than `η`, if all reals in the projection of this tree have
-witnesses of Wadge rank less than `μ`. -/
+/-- **The amalgamation of the trees with bounded witnesses.** The first elements of a branch are
+`μ`, `η`, `β`, `α`, `ξ` and `m`. The rest is a branch of the tree that `(α, ξ, m)` defines from `A`
+in `L_β(P_η)`, where `P_η` is the set of the sets of reals of Wadge rank less than `η`, if all reals
+in the projection of this tree have witnesses of Wadge rank less than `μ`. -/
 noncomputable def am6 (φ : (LP 2).BoundedFormula Empty 1) (l R A c P : V) : V :=
   amalg l fun μ => am5 φ l R A c P (lvl c P μ)
 
@@ -192,7 +193,8 @@ theorem mem_proj_am6 : x ∈ proj (am6 φ l R A c P) l ↔ ∃ μ, μ ∈ l ∧ 
   refine exists_congr fun ξ => and_congr_right fun _ => ?_
   rw [am1, mem_proj_amalg (dt_leaf φ)]
 
-/-- The part of the amalgamation with sequences of elements of `γ` depends only on the levels below `γ`. -/
+/-- The part of the amalgamation with sequences of elements of `γ` depends only on the levels below
+`γ`. -/
 theorem opair_mem_am6_congr (hγ : γ ⊆ l) (h : ∀ i, i ∈ γ → lvl c P i = lvl c' P' i) (ht : t ∈ FinSeq γ) :
     opair s t ∈ am6 φ l R A c P ↔ opair s t ∈ am6 φ γ R A c' P' := by
   refine opair_mem_amalg_congr (dt_am5 φ) (dt_am5 φ) hγ (fun μ hμ s t ht => ?_) ht
@@ -265,8 +267,9 @@ theorem exists_mem_all {V : Type u} [L.Structure V] [IsZF V] : ∀ {m : ℕ} (c 
     ⟨P ∪ upair (c (Fin.last m)) (c (Fin.last m)),
       Fin.lastCases (mem_union.2 (.inr (by simp))) fun i => mem_union.2 (.inl (h i))⟩
 
-/-- **Small witnesses.** If every set is in `L(C, ℝ)`, and a `Σ₁` relation holds of reals and sets of reals `c`
-and some sets, then it holds of `c` and some elements of a transitive set that is an image of the reals. -/
+/-- **Small witnesses.** If every set is in `L(C, ℝ)`, and a `Σ₁` relation holds of reals and sets
+of reals `c` and some sets, then it holds of `c` and some elements of a transitive set that is an
+image of the reals. -/
 theorem exists_small_witness {V : Type u} [L.Structure V] [IsZF V] {C : V} (hC : C ⊆ Rl V)
     (hL : ∀ z : V, InL (opair C (Rl V)) z) {k j : ℕ} {P : ∀ A : ZModel.{u}, (Fin (k + j) → A) → Prop} (hP : S1 P)
     {c : Fin k → V} (hc : ∀ i, c i ⊆ Vs omega ∪ Rl V) {w : Fin j → V} (h : P ⟨V⟩ (Fin.append c w)) :
@@ -331,13 +334,14 @@ theorem WkOn.lvl_eq (hW : WkOn (Rl V) c P γ) (h : IsWadgeWo V) (hγ : IsOrd γ)
     exact ⟨hW.1.2.1 _ h2, h1⟩
 
 variable (φ) in
-/-- **The tree of the scale**, on `ω × θ`: the tree with bounds of the amalgamation of the trees with bounded
-witnesses. -/
+/-- **The tree of the scale**, on `ω × θ`: the tree with bounds of the amalgamation of the trees
+with bounded witnesses. -/
 noncomputable def scTree (θ A : V) : V := treeSc (am6 φ θ (Rl V) A (wrF V) (power (Rl V))) θ
 
 theorem isTreeOn_scTree : IsTreeOn (scTree φ θ A) θ := isTreeOn_treeSc
 
-/-- The part of the tree of the scale below `γ` is defined from the initial segment of the Wadge order. -/
+/-- The part of the tree of the scale below `γ` is defined from the initial segment of the Wadge
+order. -/
 theorem trT_scTree (h : IsWadgeWo V) (hγ : γ ⊆ θ) (hγo : IsOrd γ) (hW : WkOn (Rl V) c P γ) :
     trT (scTree φ θ A) γ = treeSc (am6 φ γ (Rl V) A c P) γ :=
   trT_treeSc hγ fun _ _ => opair_mem_am6_congr hγ fun _ hi => hW.lvl_eq h hγo hi
@@ -346,9 +350,9 @@ end Scale
 
 /-! ### `Σ²₁` definitions from initial segments of the Wadge order -/
 
-/-- **A criterion for `Σ²₁(A)`.** Let `Q` be a `Δ₁` relation of an ordinal `γ`, the set of reals, the set `A`, the
-initial segment of the Wadge order with the length `γ`, and a real `w`. If `w ∈ S` implies `Q` for all large
-`γ < Θ`, and is implied by `Q` for some `γ < Θ`, then `S` is `Σ²₁(A)`. -/
+/-- **A criterion for `Σ²₁(A)`.** Let `Q` be a `Δ₁` relation of an ordinal `γ`, the set of reals,
+the set `A`, the initial segment of the Wadge order with the length `γ`, and a real `w`. If `w ∈ S`
+implies `Q` for all large `γ < Θ`, and is implied by `Q` for some `γ < Θ`, then `S` is `Σ²₁(A)`. -/
 theorem isSigma21_of_wkOn {V : Type u} [L.Structure V] [IsZF V] {θ A S : V} (h : AD V) (hdc : DCon (Rl V))
     (hθ : IsTheta θ) (hA : A ⊆ Rl V) (hS : S ⊆ Rl V) {Q : ∀ M : ZModel.{u}, (Fin 6 → M) → Prop} (hQ : D1 Q)
     (hQo : ∀ (M : ZModel.{u}) (c : Fin 6 → M), Q M c → IsOrd (c 0))
@@ -419,9 +423,9 @@ section Star
 
 variable {V : Type u} [L.Structure V] [IsZF V] {φ : (LP 2).BoundedFormula Empty 1} {θ A : V}
 
-/-- **The norms of the leftmost branches of the tree of the scale are a `Σ²₁(A)` scale.** The relations of the
-norms are decided in the part of the tree below any large ordinal `γ < Θ`, and this part is defined from the
-initial segment of the Wadge order of length `γ`. -/
+/-- **The norms of the leftmost branches of the tree of the scale are a `Σ²₁(A)` scale.** The
+relations of the norms are decided in the part of the tree below any large ordinal `γ < Θ`, and this
+part is defined from the initial segment of the Wadge order of length `γ`. -/
 theorem hasScale21_proj_scTree (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hA : A ⊆ Rl V) :
     HasScale21 A (proj (scTree φ θ A) θ) := by
   have hw := h.isWadgeWo hdc
@@ -510,8 +514,8 @@ section Proj
 variable {V : Type u} [L.Structure V] [IsZF V] {φ : (LP 2).BoundedFormula Empty 1}
   {θ A T Y Y' x μ η β α ξ m : V}
 
-/-- The projection of a tree on `ω × Y'` does not depend on the set of which the second components are
-sequences. -/
+/-- The projection of a tree on `ω × Y'` does not depend on the set of which the second components
+are sequences. -/
 theorem _root_.SetModel.IsTreeOn.proj_subset (hT : IsTreeOn T Y') : proj T Y ⊆ proj T Y' := fun x hx => by
   rw [← projM_omega] at hx ⊢
   exact Leftmost.projM_subset_of_isTr hT x hx
@@ -550,8 +554,8 @@ theorem exists_common_bound (hθ : IsLim θ) : ∀ {n : ℕ} (c : Fin n → V), 
       exact hco.1 _ h _ (h1 i)
     · refine ⟨_, hθ.2.2 _ hδ, Fin.lastCases ((hco.mem_succ_iff hδo).2 h) fun i => mem_succ.2 (.inl (h1 i))⟩
 
-/-- The projections of the trees in the amalgamation are contained in the projection of the tree of the
-scale. -/
+/-- The projections of the trees in the amalgamation are contained in the projection of the tree of
+the scale. -/
 theorem IsLeaf.mem_proj_scTree (hθ : IsTheta θ) (hμ : μ ∈ θ) (hη : η ∈ θ) (hβ : β ∈ θ)
     (h : IsLeaf φ (Rl V) A (lvl (wrF V) (power (Rl V)) η) (lvl (wrF V) (power (Rl V)) μ) β α ξ m T)
     (hx : x ∈ proj T β) : x ∈ proj (scTree φ θ A) θ := by
@@ -603,8 +607,8 @@ theorem wInit_power : WInit (Rl V) (power (Rl V)) :=
   ⟨fun _ hB => mem_power.1 hB, fun B hB a ha => ⟨_, mem_power.2 (rd_subset B a),
     (rdV_iff (rd_subset B a) (mem_power.1 hB) ha).2 fun _ => rfl⟩⟩
 
-/-- An initial segment of the Wadge order that is an image of the reals is the set of the sets of reals with a
-Wadge rank below some ordinal below `Θ`. -/
+/-- An initial segment of the Wadge order that is an image of the reals is the set of the sets of
+reals with a Wadge rank below some ordinal below `Θ`. -/
 theorem WInit.exists_eq_lvl (hW : WInit (Rl V) X) (h : IsWadgeWo V) (hθ : IsTheta θ)
     (hX : (∃ B, B ∈ X) → IsImR X) : ∃ η, η ∈ θ ∧ X = lvl (wrF V) (power (Rl V)) η := by
   have hm : ∀ z, z ∈ repl X wr ↔ ∃ B, B ∈ X ∧ z = wr B := fun z => mem_repl
@@ -632,8 +636,8 @@ theorem WInit.exists_eq_lvl (hW : WInit (Rl V) X) (h : IsWadgeWo V) (hθ : IsThe
       obtain ⟨B', hB', h2⟩ := (hm _).1 h1
       exact hd B' B hB' hB ((h.wr_eq_iff hB (hW.1 _ hB')).1 h2).1
 
-/-- A set that is ordinal definable from `A` in `L(B, ℝ)` is defined from `A` in a level of the hierarchy over an
-initial segment of the Wadge order that belongs to `L(B, ℝ)`. -/
+/-- A set that is ordinal definable from `A` in `L(B, ℝ)` is defined from `A` in a level of the
+hierarchy over an initial segment of the Wadge order that belongs to `L(B, ℝ)`. -/
 theorem ODIn.exists_level (hB : B ⊆ Rl V) (h : ODIn B A T) : ∃ X β α ξ m, InL (opair B (Rl V)) X ∧
     LvDef X A β α ξ m T ∧ WInit (Rl V) X ∧ ∀ ζ, IsOrd ζ → ζ ∈ Lv X β → ζ ∈ β := by
   obtain ⟨A', T', rfl, rfl, h1⟩ := h
@@ -666,8 +670,8 @@ theorem inL_section {a : V} (ha : a ∈ Rl V) : InL (opair D (Rl V)) (sep (Rl V)
     exact e.mem_iff
   exact h1 ▸ (sep (Rl _) fun y => jn a' y ∈ InL.set D : classSub (InL (opair D (Rl V)))).2
 
-/-- For an image `F` of the reals there is one set `D` of reals such that `L(D, ℝ)` contains `B` and all sets of
-reals in `F`. -/
+/-- For an image `F` of the reals there is one set `D` of reals such that `L(D, ℝ)` contains `B` and
+all sets of reals in `F`. -/
 theorem exists_inL_of_isImR (hB : B ⊆ Rl V) (hF : IsImR F) : ∃ D, D ⊆ Rl V ∧ InL (opair D (Rl V)) B ∧
     ∀ C, C ∈ F → C ⊆ Rl V → InL (opair D (Rl V)) C := by
   obtain ⟨g, hg, hgs⟩ := hF
@@ -700,8 +704,9 @@ section Exists
 variable {V : Type u} [L.Structure V] [IsZF V] {φ : (LP 2).BoundedFormula Empty 1}
   {θ A B F T κ x : V}
 
-/-- The relation of the reflection argument: the tree `c 9` is defined from `c 1` by the data `c 3` to `c 8`, its
-projection contains `c 0`, and `c 3` and `c 4` are initial segments of the Wadge order. -/
+/-- The relation of the reflection argument: the tree `c 9` is defined from `c 1` by the data `c 3`
+to `c 8`, its projection contains `c 0`, and `c 3` and `c 4` are initial segments of the Wadge
+order. -/
 def SmallRel (φ : (LP 2).BoundedFormula Empty 1) (M : ZModel.{u}) (c : Fin (3 + 7) → M) : Prop :=
   (IsLeaf φ (c 2) (c 1) (c 3) (c 4) (c 5) (c 6) (c 7) (c 8) (c 9) ∧ InProj (c 9) (c 5) (c 0)) ∧
     WInit (c 2) (c 3) ∧ WInit (c 2) (c 4)
@@ -712,15 +717,16 @@ theorem d1_smallRel : D1 (SmallRel.{u} φ) :=
       fin_cases i <;> exact .var _) (.inProj (.var _) (.var _) (.var _)))
     (.and (.wInit (.var _) (.var _)) (.wInit (.var _) (.var _)))
 
-/-- **Trees with bounded witnesses have small definitions.** Let `T` be a tree that is ordinal definable from `A` in
-some `L(B, ℝ)`, such that the reals in its projection have witnesses for `φ` in an image `F` of the reals. For
-every real `x` in the projection there is a tree with the same properties and with `x` in its projection that is
-defined from `A` in a level `L_β(P)`, where `β < Θ` and `P` is the set of the sets of reals of Wadge rank less
-than some `η < Θ`.
+/-- **Trees with bounded witnesses have small definitions.** Let `T` be a tree that is ordinal
+definable from `A` in some `L(B, ℝ)`, such that the reals in its projection have witnesses for `φ`
+in an image `F` of the reals. For every real `x` in the projection there is a tree with the same
+properties and with `x` in its projection that is defined from `A` in a level `L_β(P)`, where `β <
+Θ` and `P` is the set of the sets of reals of Wadge rank less than some `η < Θ`.
 
-Departure from the paper: the paper compares the levels only after the Wadge ranks. The bounds of `β` and `η`
-below `Θ` are needed for the comparison of two reals, because the statement that no smaller data work for the
-second real quantifies over all smaller data, and one set of reals has to witness it. -/
+Departure from the paper: the paper compares the levels only after the Wadge ranks. The bounds of
+`β` and `η` below `Θ` are needed for the comparison of two reals, because the statement that no
+smaller data work for the second real quantifies over all smaller data, and one set of reals has to
+witness it. -/
 theorem exists_isLeaf (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hA : A ⊆ Rl V) (hκ : IsOrd κ)
     (hT : IsTreeOn T κ) (hx : x ∈ proj T κ) (hB : B ⊆ Rl V) (hBT : ODIn B A T) (hF : IsImR F)
     (hw : ∀ y, y ∈ proj T κ → ∃ C, C ∈ F ∧ C ⊆ Rl V ∧ HCSatR ![A, C] φ ![y]) :

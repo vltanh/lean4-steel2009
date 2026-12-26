@@ -7,15 +7,16 @@ public import SetModel.Suslin.SecondPeriodicity
 /-!
 # Trees, amalgamations and leftmost branches in `Σ₁` form
 
-* `InProj T Y x`: the real `x` is in the projection of the tree `T` on `ω × Y`, for an ordinal `Y`. This is a
-  `Δ₁` relation (`D1.inProj`): outside the projection some function decreases along the tree over `x`
-  (`notMem_proj_iff_exists_rank`).
-* `amalg l F`: the amalgamation of the trees `F(i)` on `ω × l`, for `i ∈ l`. Its projection is the union of the
-  projections (`mem_proj_amalg`).
-* `trT_treeSc`: the part below `γ` of a tree with bounds (`treeSc`) is the tree with bounds of the part.
-* `CmpLe T l m x y`, `CmpLt T l m x y`: the relations `x ≤* y` and `x <* y` of the norms of the leftmost
-  branches of `T`, in terms of the projections of parts of `T` (`cmpLe_iff`, `cmpLt_iff`). They are `Δ₁`
-  relations (`D1.cmpLe`, `D1.cmpLt`).
+* `InProj T Y x`: the real `x` is in the projection of the tree `T` on `ω × Y`, for an ordinal `Y`.
+  This is a `Δ₁` relation (`D1.inProj`): outside the projection some function decreases along the
+  tree over `x` (`notMem_proj_iff_exists_rank`).
+* `amalg l F`: the amalgamation of the trees `F(i)` on `ω × l`, for `i ∈ l`. Its projection is the
+  union of the projections (`mem_proj_amalg`).
+* `trT_treeSc`: the part below `γ` of a tree with bounds (`treeSc`) is the tree with bounds of the
+  part.
+* `CmpLe T l m x y`, `CmpLt T l m x y`: the relations `x ≤* y` and `x <* y` of the norms of the
+  leftmost branches of `T`, in terms of the projections of parts of `T` (`cmpLe_iff`, `cmpLt_iff`).
+  They are `Δ₁` relations (`D1.cmpLe`, `D1.cmpLt`).
 -/
 
 @[expose] public section
@@ -55,8 +56,8 @@ theorem isTreeOn_iff_finSeq : IsTreeOn T Y ↔
     obtain ⟨rfl, rfl⟩ := opair_inj.1 h4
     exact h2 s (mem_FinSeq.2 ⟨k, hk, hs⟩) t (mem_FinSeq.2 ⟨k, hk, ht⟩) n hn hst
 
-/-- A real is outside the projection of a tree on `ω × Y`, for an ordinal `Y`, if and only if some function
-decreases along the tree over the real. -/
+/-- A real is outside the projection of a tree on `ω × Y`, for an ordinal `Y`, if and only if some
+function decreases along the tree over the real. -/
 theorem notMem_proj_iff_exists_rank (hY : IsOrd Y) (hT : IsTreeOn T Y) (hx : x ∈ Rl V) :
     x ∉ proj T Y ↔ ∃ r : V, ∀ t, t ∈ FinSeq Y → ∀ k, k ∈ dom t → opair (rst x (dom t)) t ∈ T →
       app r t ∈ app r (rst t k) := by
@@ -217,8 +218,8 @@ theorem opair_mem_iniTree {Y : V} {C : V → V → V → Prop}
     obtain ⟨h6, h7⟩ := mem_FinSeq_dom ht
     exact ⟨_, h6, s, t, h5 ▸ (mem_FinSeq_dom hs).2, h7, rfl, h⟩
 
-/-- **Amalgamation of trees.** The tree of the sequences `⟨i⟩ ⌢ t`, for `i ∈ l`, where `t` is a sequence in the
-tree `F(i)`. -/
+/-- **Amalgamation of trees.** The tree of the sequences `⟨i⟩ ⌢ t`, for `i ∈ l`, where `t` is a
+sequence in the tree `F(i)`. -/
 noncomputable def amalg (l : V) (F : V → V) : V :=
   iniTree l fun k s t => opair (rst s k) (lam k fun i => app t (succ i)) ∈ F (app t ∅)
 
@@ -407,8 +408,9 @@ theorem wrk_mem_iff_lexLt (hl : IsOrd l) (hm : m ∈ (omega : V)) (hu : IsFunc u
   rw [or_iff_right fun h : k = m => mem_irrefl m (h ▸ hk), and_iff_right hk, opair_mem_memR,
     and_iff_right (hu.app_mem hk), and_iff_right (hv.app_mem hk)]
 
-/-- `x` is in the projection of `T`, and `y` is not or the first `m` elements of the leftmost branch over `x` are
-at most those of the leftmost branch over `y`, in terms of the projections of parts of `T`. -/
+/-- `x` is in the projection of `T`, and `y` is not or the first `m` elements of the leftmost branch
+over `x` are at most those of the leftmost branch over `y`, in terms of the projections of parts of
+`T`. -/
 def CmpLe (T l m x y : V) : Prop := InProj T l x ∧ ∀ v, v ∈ FinSeq l → dom v = m → InProj (cmpT T l v) l y →
   ∃ u, u ∈ FinSeq l ∧ dom u = m ∧ ¬ LexLt v u ∧ InProj (cmpT T l u) l x
 
@@ -461,7 +463,8 @@ theorem tsc_subset_wrk (hu : u ∈ FinSeq l) (hud : dom u = succ m) (h : InProj 
   rw [app_tsc hm hx', ← (hO h10).not_mem_iff (hO h8), wrk_mem_iff_lexLt hl h1 h10 h8, ← h7]
   exact lmb_not_lexLt hl h1 hx' hb
 
-/-- **The relation `≤*` of the norm with the number `m`** in terms of projections of parts of the tree. -/
+/-- **The relation `≤*` of the norm with the number `m`** in terms of projections of parts of the
+tree. -/
 theorem cmpLe_iff : CmpLe T l (succ m) x y ↔ x ∈ proj T l ∧ (y ∉ proj T l ∨
     app (app (tsc T l) m) x ⊆ app (app (tsc T l) m) y) := by
   have h1 := succ_mem_omega hm
@@ -486,7 +489,8 @@ theorem cmpLe_iff : CmpLe T l (succ m) x y ↔ x ∈ proj T l ∧ (y ∉ proj T 
       ← app_tsc hm hx]
     exact Subset.trans (h.resolve_left fun h => h hy) h3
 
-/-- **The relation `<*` of the norm with the number `m`** in terms of projections of parts of the tree. -/
+/-- **The relation `<*` of the norm with the number `m`** in terms of projections of parts of the
+tree. -/
 theorem cmpLt_iff : CmpLt T l (succ m) x y ↔ x ∈ proj T l ∧ (y ∉ proj T l ∨
     app (app (tsc T l) m) x ∈ app (app (tsc T l) m) y) := by
   have h1 := succ_mem_omega hm

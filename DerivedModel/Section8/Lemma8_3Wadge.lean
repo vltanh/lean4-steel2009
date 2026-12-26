@@ -6,14 +6,14 @@ public import DerivedModel.Section8.Lemma8_3Levels
 # Initial segments of the Wadge order in `Σ₁` form
 
 * `join2 R B C`: one set of reals that codes the two sets `B` and `C` of reals.
-* `WLeV R B C`, `RdV R B C c`: the relations "`B` is below `C` in the Wadge order" and "if `c` is a code, then
-  `B` is the set with the code `c` relative to `C`", with a set `R` in place of the set of reals. They are given
-  by real formulas about `join2 R B C`, so they are `Δ₁` relations.
-* `WkOn R c P γ`: the set `P` is an initial segment of the Wadge order, and `c : P → γ` is its rank function.
-  This is a `Δ₁` relation (`D1.wkOn`). For the set of all reals, `P` is the set of the sets of reals with a
-  Wadge rank in `γ` (`WkOn.mem_iff`).
-* `WkOn.map`, `exists_wkOn_inL`: initial segments of the Wadge order of `L(C, ℝ)` are initial segments of the
-  Wadge order of the universe, and the one below `C` belongs to `L(C, ℝ)`.
+* `WLeV R B C`, `RdV R B C c`: the relations "`B` is below `C` in the Wadge order" and "if `c` is a
+  code, then `B` is the set with the code `c` relative to `C`", with a set `R` in place of the set
+  of reals. They are given by real formulas about `join2 R B C`, so they are `Δ₁` relations.
+* `WkOn R c P γ`: the set `P` is an initial segment of the Wadge order, and `c : P → γ` is its rank
+  function. This is a `Δ₁` relation (`D1.wkOn`). For the set of all reals, `P` is the set of the
+  sets of reals with a Wadge rank in `γ` (`WkOn.mem_iff`).
+* `WkOn.map`, `exists_wkOn_inL`: initial segments of the Wadge order of `L(C, ℝ)` are initial
+  segments of the Wadge order of the universe, and the one below `C` belongs to `L(C, ℝ)`.
 -/
 
 @[expose] public section
@@ -26,8 +26,8 @@ universe u
 
 /-! ### Real formulas about two sets of reals -/
 
-/-- The set of the reals `w` with `odd w ∈ B` if `w(0) = 0`, and `odd w ∈ C` if `w(0) = 1`, where `w(0)` is the
-first digit of `evn w`. -/
+/-- The set of the reals `w` with `odd w ∈ B` if `w(0) = 0`, and `odd w ∈ C` if `w(0) = 1`, where
+`w(0)` is the first digit of `evn w`. -/
 noncomputable def join2 {V : Type u} [L.Structure V] [IsZF V] (R B C : V) : V :=
   sep R fun w => (app (evn w) ∅ = ∅ ∧ odd w ∈ B) ∨ (app (evn w) ∅ = succ ∅ ∧ odd w ∈ C)
 
@@ -92,7 +92,8 @@ def CtsCode {V : Type u} [L.Structure V] [IsZF V] (c : V) : Prop :=
   ∀ x, x ∈ Rl V → ∀ k, k ∈ (omega : V) → ∃ m, m ∈ (omega : V) ∧ ∀ y, y ∈ Rl V →
     (∀ i, i ∈ (omega : V) → i ∈ m → app y i = app x i) → app (cf (odd c) y) k = app (cf (odd c) x) k
 
-/-- For all reals `x`, `x ∈ B` if and only if `x` is in the set with the code `c` relative to `C`. -/
+/-- For all reals `x`, `x ∈ B` if and only if `x` is in the set with the code `c` relative to `C`.
+-/
 def IsRd {V : Type u} [L.Structure V] [IsZF V] (B C c : V) : Prop :=
   ∀ x, x ∈ Rl V → (x ∈ B ↔ (app c ∅ = ∅ ↔ cf (odd c) x ∈ C))
 
@@ -148,7 +149,8 @@ theorem exists_wLeF : ∃ φ : RF 0, ∀ (A : ZModel.{u}) (E : A) (c : Fin 0 →
       ∃ c, c ∈ Rl A ∧ CtsCode c ∧ IsRd (sct E ∅) (sct E (succ ∅)) c := by unfold CtsCode IsRd; prove_ur
   exact h
 
-/-- The bounded form of "if `c` is a code, then `B` is the set with the code `c` relative to `C`". -/
+/-- The bounded form of "if `c` is a code, then `B` is the set with the code `c` relative to `C`".
+-/
 def RdV {V : Type u} [L.Structure V] [IsZF V] (R B C c : V) : Prop :=
   exists_rdF.{u}.choose.realV R omega (join2 R B C) ![c]
 
@@ -196,9 +198,9 @@ end S1
 
 /-! ### Initial segments of the Wadge order -/
 
-/-- `P` is an initial segment of the Wadge order of the sets of elements of `R`, and `c` is the rank function
-of `P`, with the range `γ`. For the set `R` of all reals this says that `γ` is a set of Wadge ranks and `P` is
-the set of the sets of reals with a Wadge rank in `γ` (`WkOn.mem_iff`). -/
+/-- `P` is an initial segment of the Wadge order of the sets of elements of `R`, and `c` is the rank
+function of `P`, with the range `γ`. For the set `R` of all reals this says that `γ` is a set of
+Wadge ranks and `P` is the set of the sets of reals with a Wadge rank in `γ` (`WkOn.mem_iff`). -/
 def WkOn {V : Type u} [L.Structure V] [IsZF V] (R c P γ : V) : Prop :=
   (IsFunc c P γ ∧ (∀ B, B ∈ P → B ⊆ R) ∧ ∀ ζ, ζ ∈ γ → ∃ B, B ∈ P ∧ app c B = ζ) ∧
     (∀ B, B ∈ P → ∀ z, z ∈ app c B → ∃ B', B' ∈ P ∧ ¬ WLeV R B B' ∧ z = app c B') ∧

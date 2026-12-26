@@ -5,16 +5,17 @@ public import DerivedModel.Section8.Lemma8_3Scale
 /-!
 # The tree of a `Σ²₁` scale
 
-The direction from the scale property to trees in Lemma 8.3 of J. R. Steel, *The derived model theorem*.
+The direction from the scale property to trees in Lemma 8.3 of J. R. Steel, *The derived model
+theorem*.
 
-* `exists_tree_of_relLe`: the tree of a sequence of prewellorders with the limit property of a semiscale is ordinal
-  definable from the relation of the sequence.
-* `exists_tree_odIn`: if the relation of a semiscale on `U` is ordinal definable from `q` in `L(B, ℝ)`, then `U` is
-  the projection of a tree that is ordinal definable from `q` in `L(B, ℝ)`.
-* `odIn_of_wLe`: a `Σ²₁(A)` set with witnesses that are at most `B` in the Wadge order is ordinal definable from `A` in
-  `L(B, ℝ)`.
-* `exists_wLe_bound`: if every function from the reals to `Θ` is bounded, then one set `B` bounds the witnesses for
-  all elements of a set of reals.
+* `exists_tree_of_relLe`: the tree of a sequence of prewellorders with the limit property of a
+  semiscale is ordinal definable from the relation of the sequence.
+* `exists_tree_odIn`: if the relation of a semiscale on `U` is ordinal definable from `q` in `L(B,
+  ℝ)`, then `U` is the projection of a tree that is ordinal definable from `q` in `L(B, ℝ)`.
+* `odIn_of_wLe`: a `Σ²₁(A)` set with witnesses that are at most `B` in the Wadge order is ordinal
+  definable from `A` in `L(B, ℝ)`.
+* `exists_wLe_bound`: if every function from the reals to `Θ` is bounded, then one set `B` bounds
+  the witnesses for all elements of a set of reals.
 -/
 
 @[expose] public section
@@ -53,9 +54,10 @@ def IsRkSeq (L' U ψ : V) : Prop := IsFn ψ omega ∧ ∀ n, n ∈ (omega : V) �
     (h₂ : UT f₂) (h₃ : UT f₃) : UT fun A c => smT (f₁ A c) (f₂ A c) (f₃ A c) := by
   unfold SetModel.smT iniTree; prove_up
 
-/-- **The tree of a sequence of prewellorders.** Let `≤_n` be prewellorders of a set `U` of reals such that a limit
-of elements of `U` belongs to `U` if their ranks in every `≤_n` are eventually constant. Then `U` is the
-projection of a tree on some `ω × κ` that is ordinal definable from the relations and `U`. -/
+/-- **The tree of a sequence of prewellorders.** Let `≤_n` be prewellorders of a set `U` of reals
+such that a limit of elements of `U` belongs to `U` if their ranks in every `≤_n` are eventually
+constant. Then `U` is the projection of a tree on some `ω × κ` that is ordinal definable from the
+relations and `U`. -/
 theorem exists_tree_of_relLe (hc : CCRl V) (hU : U ⊆ Rl V)
     (ht : ∀ n x y, n ∈ (omega : V) → x ∈ U → y ∈ U → RelLe L' n x y ∨ RelLe L' n y x)
     (htr : ∀ n x y z, n ∈ (omega : V) → x ∈ U → y ∈ U → z ∈ U → RelLe L' n x y → RelLe L' n y z → RelLe L' n x z)
@@ -160,9 +162,9 @@ section ScaleTree
 
 variable {V : Type u} [L.Structure V] [IsZF V] {φ : (LP 2).BoundedFormula Empty 1} {θ q A B S U ψ : V}
 
-/-- **A semiscale has a tree that is definable from its relation.** If the relation `≤*` of a semiscale on `U` is
-ordinal definable from `q` in `L(B, ℝ)`, then `U` is the projection of a tree on some `ω × κ` that is ordinal
-definable from `q` in `L(B, ℝ)`. -/
+/-- **A semiscale has a tree that is definable from its relation.** If the relation `≤*` of a
+semiscale on `U` is ordinal definable from `q` in `L(B, ℝ)`, then `U` is the projection of a tree on
+some `ω × κ` that is ordinal definable from `q` in `L(B, ℝ)`. -/
 theorem exists_tree_odIn (hdc : DCon (Rl V)) (hψ : IsSemiscale ψ U) (h : ODIn B q (leStar ψ U)) :
     ∃ κ T, IsOrd κ ∧ IsTreeOn T κ ∧ proj T κ = U ∧ ODIn B q T := by
   obtain ⟨q', L', hq, hL, h1⟩ := h
@@ -246,8 +248,8 @@ theorem exists_tree_odIn (hdc : DCon (Rl V)) (hψ : IsSemiscale ψ U) (h : ODIn 
   · refine IsOD.trans (.opair h1 ?_) hTO
     exact IsOD.op₁ (F := fun (M : ZModel.{u}) (l : M) => sep (Rl M) fun x => RelLe l ∅ x x) (by prove_up) h1
 
-/-- A set of reals that is `Σ²₁(A)` with witnesses of Wadge rank at most the rank of `B` is ordinal definable from
-`A` in `L(B, ℝ)`. -/
+/-- A set of reals that is `Σ²₁(A)` with witnesses of Wadge rank at most the rank of `B` is ordinal
+definable from `A` in `L(B, ℝ)`. -/
 theorem odIn_of_wLe (h : AD V) (hdc : DCon (Rl V)) (hA : A ⊆ Rl V) (hB : B ⊆ Rl V) (hAB : InL (opair B (Rl V)) A)
     (hS : ∀ w, w ∈ S ↔ w ∈ Rl V ∧ ∃ C, C ⊆ Rl V ∧ WLe C B ∧ HCSatR ![A, C] φ ![w]) : ODIn B A S := by
   let e := InL.emb (opair B (Rl V))
@@ -289,9 +291,9 @@ theorem odIn_of_wLe (h : AD V) (hdc : DCon (Rl V)) (hA : A ⊆ Rl V) (hB : B ⊆
     have hw' := e.mem_Rl_iff.1 hw
     exact ⟨w, (mem_sep).2 ⟨hw', C, mem_power.2 hC', (hW hC').2 h2, (hV hC' hw').2 h3⟩, rfl⟩
 
-/-- **One bound for the witnesses.** Let every function from the reals to `Θ` be bounded. If every element of a set
-`S` of reals has a witness for `φ`, then there is a set `B` of reals such that every element of `S` has a witness
-that is at most `B` in the Wadge order. -/
+/-- **One bound for the witnesses.** Let every function from the reals to `Θ` be bounded. If every
+element of a set `S` of reals has a witness for `φ`, then there is a set `B` of reals such that
+every element of `S` has a witness that is at most `B` in the Wadge order. -/
 theorem exists_wLe_bound (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ)
     (hreg : ∀ f, IsFunc f (Rl V) θ → ∃ β, β ∈ θ ∧ ∀ x, x ∈ Rl V → app f x ∈ β) (hA : A ⊆ Rl V)
     (hS : ∀ w, w ∈ S → w ∈ Rl V ∧ ∃ C, C ⊆ Rl V ∧ HCSatR ![A, C] φ ![w]) :

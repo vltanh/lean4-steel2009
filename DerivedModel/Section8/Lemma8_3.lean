@@ -18,14 +18,15 @@ universe u
 
 variable {W : Type u} [L.Structure W] [IsZF W] {A κ : W}
 
-/-- **From trees with bounded witnesses to the scale property of `Σ²₁(A)`** (`lem:8.3-bounded`). Assume `AD`
-and dependent choice for the reals, and let `A` be a set of reals. Suppose that whenever `(HC, ∈, A, C) ⊨ φ[x]`
-for some set `C` of reals, there are a tree `T` on some `ω × κ` with `x ∈ p[T]` that is ordinal definable from
-`A` in some `L(B, ℝ)`, and an image `F` of the reals, such that every `y ∈ p[T]` has a set `C ∈ F` of reals with
-`(HC, ∈, A, C) ⊨ φ[y]`. Then `Σ²₁(A)` has the scale property.
+/-- **From trees with bounded witnesses to the scale property of `Σ²₁(A)`** (`lem:8.3-bounded`).
+Assume `AD` and dependent choice for the reals, and let `A` be a set of reals. Suppose that whenever
+`(HC, ∈, A, C) ⊨ φ[x]` for some set `C` of reals, there are a tree `T` on some `ω × κ` with `x ∈
+p[T]` that is ordinal definable from `A` in some `L(B, ℝ)`, and an image `F` of the reals, such that
+every `y ∈ p[T]` has a set `C ∈ F` of reals with `(HC, ∈, A, C) ⊨ φ[y]`. Then `Σ²₁(A)` has the scale
+property.
 
-Departure from the paper: the paper asks only for `p[T] ⊆ U`. The family `F` is what allows one set of
-reals to witness this inclusion, which the comparison of the norms of two reals requires. -/
+Departure from the paper: the paper asks only for `p[T] ⊆ U`. The family `F` is what allows one set
+of reals to witness this inclusion, which the comparison of the norms of two reals requires. -/
 theorem scaleProperty_of_bounded_trees (h : AD W) (hdc : DCon (Rl W)) (hA : A ⊆ Rl W)
     (hT : ∀ (φ : (LP 2).BoundedFormula Empty 1) (x : W), x ∈ Rl W →
       (∃ C, C ⊆ Rl W ∧ HCSatR ![A, C] φ ![x]) →
@@ -44,15 +45,15 @@ theorem scaleProperty_of_bounded_trees (h : AD W) (hdc : DCon (Rl W)) (hA : A �
     · exact exists_of_mem_proj_scTree hA
   exact hU ▸ hasScale21_proj_scTree h hdc hθ hA
 
-/-- **Lemma 8.3** (`lem:8.3`) (Woodin). Assume `AD` and dependent choice for the reals, and let every function
-from the reals to `Θ` be bounded. The pointclass `Σ²₁` has the scale property if and only if for every
-`Σ²₁` set `U` and every `x ∈ U` there is a tree `T` on some `ω × κ` with `x ∈ p[T] ⊆ U` that is ordinal
-definable in `L(A, ℝ)` for some set `A` of reals.
+/-- **Lemma 8.3** (`lem:8.3`) (Woodin). Assume `AD` and dependent choice for the reals, and let
+every function from the reals to `Θ` be bounded. The pointclass `Σ²₁` has the scale property if and
+only if for every `Σ²₁` set `U` and every `x ∈ U` there is a tree `T` on some `ω × κ` with `x ∈ p[T]
+⊆ U` that is ordinal definable in `L(A, ℝ)` for some set `A` of reals.
 
-The paper states the lemma under `AD` and dependent choice for the reals alone. Both directions of its
-proof need one bound below `Θ` for the sets of reals that witness `Σ²₁` facts about the elements of a set
-of reals. The hypothesis `hreg`, that `Θ` is regular, gives this bound. For singular `Θ` no argument is
-known to this formalization, and the statement is neither proved nor refuted here. -/
+The paper states the lemma under `AD` and dependent choice for the reals alone. Both directions of
+its proof need one bound below `Θ` for the sets of reals that witness `Σ²₁` facts about the elements
+of a set of reals. The hypothesis `hreg`, that `Θ` is regular, gives this bound. For singular `Θ` no
+argument is known to this formalization, and the statement is neither proved nor refuted here. -/
 theorem lemma8_3 (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ)
     (hreg : ∀ f, IsFunc f (Rl W) θ → ∃ β, β ∈ θ ∧ ∀ x, x ∈ Rl W → app f x ∈ β) :
     ScaleProperty (∅ : W) ↔
