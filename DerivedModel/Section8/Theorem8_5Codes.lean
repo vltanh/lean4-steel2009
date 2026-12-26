@@ -22,13 +22,19 @@ real `σ` codes a Lipschitz function `σ*`.
   such functions with disjoint ranges.
 * `mix N h d b`: the amalgamation. The code `b` is embedded by `embR N h`, and outside the range of the
   embedding the values are those of `d`. `lpa_mix_embR`, `lpa_mix_of_notMem`, `app_mix_low`,
-  `app_mix_congr`.
+  `app_mix_congr`. `mixF N H d B`: the same for a sequence of codes `B_i`, which are embedded by the functions
+  `H_i` with pairwise disjoint ranges (`IsFam`, `exists_isFam`).
 * `exists_isLip_fix`: a strategy of the second player from an equation for the answer.
+
+Departure from the source: on p. 5 of the preprint the ranges of the embeddings form a partition of the values
+at the digit at which a real leaves the domain of `ρ*`. Here the ranges are disjoint, and the values outside the
+ranges are those of a default code, as in Claim 3 of the source.
 
 ## Reference
 
 * D. A. Martin and J. R. Steel, *The tree of a Moschovakis scale is homogeneous*, in *Games, scales and
-  Suslin cardinals: The Cabal Seminar, Volume I*.
+  Suslin cardinals: The Cabal Seminar, Volume I*. The page numbers in the files on Theorem 8.5 are those of the
+  authors' preprint of December 2, 2002.
 -/
 
 @[expose] public section
@@ -39,7 +45,7 @@ namespace DerivedModel
 
 universe u
 
-variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {N N' b b' d d' e e' h i j k m x y σ σ' τ τ' : V}
+variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {N N' B B' H b b' d d' e e' h i j k m v v' x y σ σ' τ τ' : V}
 
 /-! ### Numbers and codes -/
 
@@ -526,6 +532,193 @@ theorem app_mix_congr (hb : b ∈ Rl V) (hb' : b' ∈ Rl V) (hj : j ∈ (omega :
       h3 ⟨_, y, k, hy, hk, h4, h5, rfl⟩, h1]
 
 end Mix
+
+/-! ### Amalgamations of sequences of codes -/
+
+/-- The functions `H_i` give embeddings as in `IsSh`, and their ranges are pairwise disjoint. -/
+structure IsFam (N H : V) : Prop where
+  sh : ∀ i, i ∈ (omega : V) → IsSh N (app H i)
+  dj : ∀ i i' a a', i ∈ (omega : V) → i' ∈ (omega : V) → a ∈ (omega : V) → a' ∈ (omega : V) →
+    app (app H i) a = app (app H i') a' → i = i'
+
+/-- There is such a sequence: split the range of one function by the pairing of numbers. -/
+theorem exists_isFam (hN : N ∈ (omega : V)) : ∃ H, IsFam N H := by
+  obtain ⟨h, -, hh, -, -⟩ := exists_isSh_pair hN
+  have h1 : ∀ {i a}, i ∈ (omega : V) → a ∈ (omega : V) →
+      app (app (lam omega fun i => lam omega fun a => app h (pr i a)) i) a = app h (pr i a) :=
+    fun hi ha => by rw [app_lam hi, app_lam ha]
+  refine ⟨lam omega fun i => lam omega fun a => app h (pr i a), fun i hi => ⟨?_, fun a a' ha ha' h2 => ?_,
+    fun a ha => ?_, fun a ha => ?_⟩, fun i i' a a' hi hi' ha ha' h2 => ?_⟩
+  · rw [app_lam hi]
+    exact (isFn_lam _).isFunc fun a ha => by rw [app_lam ha]; exact hh.func.app_mem (pr_mem hi ha)
+  · rw [h1 hi ha, h1 hi ha'] at h2
+    exact (pr_inj hi ha hi ha' (hh.inj _ _ (pr_mem hi ha) (pr_mem hi ha') h2)).2
+  · rw [h1 hi ha]
+    exact (isOrd_of_mem_omega (hh.func.app_mem (pr_mem hi ha))).trans (mem_pr hi ha).2 (hh.lt _ (pr_mem hi ha))
+  · rw [h1 hi ha]; exact hh.le _ (pr_mem hi ha)
+  · rw [h1 hi ha, h1 hi' ha'] at h2
+    exact (pr_inj hi ha hi' ha' (hh.inj _ _ (pr_mem hi ha) (pr_mem hi' ha') h2)).1
+
+/-- The digit `j` of the amalgamation is the digit `v` of one of the embedded codes `B_i`. -/
+def MixF (N H B j v : V) : Prop := ∃ i, i ∈ (omega : V) ∧ MixP N (app H i) (app B i) j v
+
+@[defn] protected theorem DP.mixF {f₁ f₂ f₃ f₄ f₅ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
+    (h₃ : DT f₃) (h₄ : DT f₄) (h₅ : DT f₅) :
+    DP fun c => MixF (f₁ c) (f₂ c) (f₃ c) (f₄ c) (f₅ c) := by unfold DerivedModel.MixF; prove_def
+
+open Classical in
+/-- The digit `j` of the amalgamation of the codes `B_i`. -/
+noncomputable def mxF (N H d B j : V) : V :=
+  if ∃ v, MixF N H B j v then sUnion (sep omega (MixF N H B j)) else app d j
+
+open Classical in
+@[defn] protected theorem DT.mxF {f₁ f₂ f₃ f₄ f₅ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
+    (h₃ : DT f₃) (h₄ : DT f₄) (h₅ : DT f₅) :
+    DT fun c => mxF (f₁ c) (f₂ c) (f₃ c) (f₄ c) (f₅ c) := by
+  unfold DerivedModel.mxF; exact .ite (by prove_def) (by prove_def) (by prove_def)
+
+/-- **The amalgamation of a sequence of codes.** The code `B_i` is embedded by `embR N H_i`, and the values
+outside the ranges of the embeddings are those of `d`. -/
+noncomputable def mixF (N H d B : V) : V := lam omega (mxF N H d B)
+
+@[defn] protected theorem DT.mixF {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃)
+    (h₄ : DT f₄) : DT fun c => mixF (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by unfold DerivedModel.mixF; prove_def
+
+section MixF
+
+variable (hN : N ∈ (omega : V)) (hH : IsFam N H)
+include hN hH
+
+/-- Each digit comes from one of the embedded codes only. -/
+theorem MixP.idx {i' b' : V} (hi : i ∈ (omega : V)) (hi' : i' ∈ (omega : V)) (h1 : MixP N (app H i) b j v)
+    (h2 : MixP N (app H i') b' j v') : i = i' := by
+  obtain ⟨y, k, hy, hk, h3, rfl, -⟩ := h1
+  obtain ⟨y', k', hy', hk', h3', h4, -⟩ := h2
+  have hs := hH.sh i hi
+  have hs' := hH.sh i' hi'
+  have hR := embR_mem (N := N) hs.func hy
+  have hR' := embR_mem (N := N) hs'.func hy'
+  obtain ⟨h5, h6⟩ := encn_inj hR hR' (succ_mem_omega hk) (succ_mem_omega hk') h4
+  obtain rfl := succ_inj h5
+  have hks := succ_mem_omega hk
+  replace h6 := (rst_real_iff hR hR' hks).1 h6
+  obtain ⟨e, he⟩ := exists_isEx hN hy
+  obtain ⟨e', he'⟩ := exists_isEx hN hy'
+  have hek : e ∈ succ k := (nat_mem_or_subset he.1 hks).resolve_right fun h7 => h3 ((he.dm hN hy hks).2 h7)
+  have h7 := (he.embR hN hs hy).congr fun i hi => h6 i ((mem_succ.1 hi).elim
+    (subset_of_mem_nat hks hek i) fun h => h ▸ hek)
+  obtain rfl := h7.unique (he'.embR hN hs' hy') hN hR'
+  have h8 := h6 e hek
+  rw [app_emb_of_isEx _ he, app_emb_of_isEx _ he'] at h8
+  exact hH.dj i i' _ _ hi hi' ((mem_Rl.1 hy).app_mem he.1) ((mem_Rl.1 hy').app_mem he.1) h8
+
+variable (hB : ∀ i, i ∈ (omega : V) → app B i ∈ Rl V)
+include hB
+
+theorem app_mixF_of (h1 : MixF N H B j v) : app (mixF N H d B) j = v := by
+  obtain ⟨i, hi, h2⟩ := id h1
+  have key : ∀ w, MixF N H B j w → w = v := fun w ⟨i', hi', h3⟩ => by
+    obtain rfl := MixP.idx hN hH hi hi' h2 h3
+    rw [← app_mix_of_mixP (d := ∅) hN (hH.sh i hi) (hB i hi) h3,
+      ← app_mix_of_mixP (d := ∅) hN (hH.sh i hi) (hB i hi) h2]
+  have hj : j ∈ (omega : V) ∧ v ∈ (omega : V) := by
+    obtain ⟨y, k, hy, hk, -, rfl, rfl⟩ := h2
+    exact ⟨encn_mem (embR_mem (hH.sh i hi).func hy) (succ_mem_omega hk),
+      (mem_Rl.1 (hB i hi)).app_mem (encn_mem hy (succ_mem_omega hk))⟩
+  rw [mixF, app_lam hj.1, mxF, ite_eq_left ⟨v, h1⟩]
+  refine SetModel.ext fun z => mem_sUnion.trans ⟨fun ⟨w, hw, hz⟩ => ?_, fun hz =>
+    ⟨v, (mem_sep).2 ⟨hj.2, h1⟩, hz⟩⟩
+  exact key w ((mem_sep).1 hw).2 ▸ hz
+
+omit hN hH hB in
+theorem app_mixF_of_not (hj : j ∈ (omega : V)) (h1 : ¬ ∃ v, MixF N H B j v) :
+    app (mixF N H d B) j = app d j := by rw [mixF, app_lam hj, mxF, ite_eq_right h1]
+
+theorem mixF_mem (hd : d ∈ Rl V) : mixF N H d B ∈ Rl V :=
+  mem_Rl.2 ((isFn_lam _).isFunc fun j hj => by
+    change app (mixF N H d B) j ∈ _
+    by_cases h1 : ∃ v, MixF N H B j v
+    · obtain ⟨v, h1⟩ := h1
+      rw [app_mixF_of hN hH hB h1]
+      obtain ⟨i, hi, y, k, hy, hk, -, -, rfl⟩ := h1
+      exact (mem_Rl.1 (hB i hi)).app_mem (encn_mem hy (succ_mem_omega hk))
+    · rw [app_mixF_of_not hj h1]; exact (mem_Rl.1 hd).app_mem hj)
+
+omit hB in
+theorem app_mixF_low (hj : j ∈ N) : app (mixF N H d B) j = app d j := by
+  refine app_mixF_of_not (mem_omega_of_mem hN hj) ?_
+  rintro ⟨-, i, hi, y, k, hy, hk, h2, rfl, -⟩
+  have hh := hH.sh i hi
+  obtain ⟨e, he⟩ := exists_isEx hN hy
+  have hk' := succ_mem_omega hk
+  have hek : e ∈ succ k := (nat_mem_or_subset he.1 hk').resolve_right fun h7 => h2 ((he.dm hN hy hk').2 h7)
+  have h3 := digit_mem_encn (embR_mem (N := N) hh.func hy) hk' hek
+  rw [app_emb_of_isEx _ he] at h3
+  exact mem_irrefl _ (hh.le _ ((mem_Rl.1 hy).app_mem he.1) _ ((isOrd_of_mem_omega hN).trans h3 hj))
+
+/-- Along the embedding `i` the amalgamation is `B_i`. -/
+theorem lpa_mixF_embR (hdB : ∀ i, i ∈ (omega : V) → ∀ j, j ∈ N → app d j = app (app B i) j)
+    (hi : i ∈ (omega : V)) (hy : y ∈ Rl V) :
+    lpa (mixF N H d B) (embR N (app H i) y) = lpa (app B i) y := by
+  have hh := hH.sh i hi
+  rw [← lpa_mix_embR (d := d) hN hh hN (Subset.refl _) (hB i hi) (hdB i hi) hy]
+  refine (isFn_lam _).ext (isFn_lam _) fun k hk => ?_
+  change app (lpa _ _) k = app (lpa _ _) k
+  have hk' := succ_mem_omega hk
+  rw [app_lpa _ _ hk, app_lpa _ _ hk]
+  by_cases h1 : InDm N (encn y (succ k))
+  · obtain ⟨e, he⟩ := exists_isEx hN hy
+    have h2 := (he.dm hN hy hk').1 h1
+    have h3 : encn (embR N (app H i) y) (succ k) = encn y (succ k) := encn_congr' hk' fun i hi =>
+      app_emb_of_ne _ hN hy he (mem_omega_of_mem hk' hi) fun h4 => mem_irrefl e (h2 e (h4 ▸ hi))
+    have h4 := (inDm_encn_succ hy hk).1 h1
+    rw [h3, app_mixF_low hN hH h4, app_mix_low hN hh hN h4]
+  · have h5 : MixP N (app H i) (app B i) (encn (embR N (app H i) y) (succ k)) (app (app B i) (encn y (succ k))) :=
+      ⟨y, k, hy, hk, h1, rfl, rfl⟩
+    rw [app_mixF_of hN hH hB ⟨i, hi, h5⟩, app_mix_of_mixP hN hh (hB i hi) h5]
+
+omit hB in
+/-- Outside the ranges the amalgamation is `d`. -/
+theorem lpa_mixF_of_not (hx : x ∈ Rl V)
+    (h1 : ∀ i y, i ∈ (omega : V) → y ∈ Rl V → embR N (app H i) y ≠ x) : lpa (mixF N H d B) x = lpa d x := by
+  refine (isFn_lam _).ext (isFn_lam _) fun k hk => ?_
+  change app (lpa _ _) k = app (lpa _ _) k
+  have hk' := succ_mem_omega hk
+  rw [app_lpa _ _ hk, app_lpa _ _ hk]
+  refine app_mixF_of_not (encn_mem hx hk') ?_
+  rintro ⟨-, i, hi, y, m, hy, hm, h2, h3, -⟩
+  -- two constant codes with different values
+  have h0 := cstR_mem (empty_mem_omega (V := V))
+  have h01 := cstR_mem (succ_mem_omega (empty_mem_omega (V := V)))
+  have h4 := lpa_mix_of_notMem (d := cstR ∅) (b := cstR (succ ∅)) hN (hH.sh i hi) hx fun y hy => h1 i y hi hy
+  have h5 : app (lpa (mix N (app H i) (cstR ∅) (cstR (succ ∅))) x) k = app (lpa (cstR ∅) x) k := by rw [h4]
+  rw [app_lpa _ _ hk, app_lpa _ _ hk, app_cstR (encn_mem hx hk'),
+    app_mix_of_mixP hN (hH.sh i hi) h01 ⟨y, m, hy, hm, h2, h3, rfl⟩,
+    app_cstR (encn_mem hy (succ_mem_omega hm))] at h5
+  exact succ_ne_empty _ h5
+
+/-- The digit `j` depends on the digit `j` of `d` and on the digits of the embedded codes before `j`. -/
+theorem app_mixF_congr (hB' : ∀ i, i ∈ (omega : V) → app B' i ∈ Rl V) (hj : j ∈ (omega : V))
+    (h1 : app d j = app d' j)
+    (h2 : ∀ i, i ∈ (omega : V) → ∀ m, m ∈ j → app (app B i) m = app (app B' i) m) :
+    app (mixF N H d B) j = app (mixF N H d' B') j := by
+  have key : ∀ i y k, i ∈ (omega : V) → y ∈ Rl V → k ∈ (omega : V) → ¬ InDm N (encn y (succ k)) →
+      j = encn (embR N (app H i) y) (succ k) →
+      app (app B i) (encn y (succ k)) = app (app B' i) (encn y (succ k)) := fun i y k hi hy hk h4 h5 => by
+    have hk' := succ_mem_omega hk
+    obtain ⟨e, he⟩ := exists_isEx hN hy
+    have hek : e ∈ succ k := (nat_mem_or_subset he.1 hk').resolve_right fun h7 => h4 ((he.dm hN hy hk').2 h7)
+    exact h2 i hi _ (h5 ▸ encn_mem_encn_embR hN (hH.sh i hi) he hy hk' hek)
+  by_cases h3 : ∃ v, MixF N H B j v
+  · obtain ⟨v, h3⟩ := h3
+    rw [app_mixF_of hN hH hB h3]
+    obtain ⟨i, hi, y, k, hy, hk, h4, h5, rfl⟩ := h3
+    rw [app_mixF_of hN hH hB' ⟨i, hi, y, k, hy, hk, h4, h5, rfl⟩]
+    exact key i y k hi hy hk h4 h5
+  · rw [app_mixF_of_not hj h3, app_mixF_of_not hj fun ⟨_, i, hi, y, k, hy, hk, h4, h5, _⟩ =>
+      h3 ⟨_, i, hi, y, k, hy, hk, h4, h5, rfl⟩, h1]
+
+end MixF
 
 /-! ### Strategies from equations -/
 

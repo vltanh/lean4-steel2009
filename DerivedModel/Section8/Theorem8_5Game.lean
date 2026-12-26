@@ -21,14 +21,20 @@ tree on `ω × κ` that projects to the complement of `A`.
 * `GmHyp A φ Θ l S κ`: the hypotheses. `Θ` is the sequence of the norms on `A*` that the relations `Gle φ m`
   give, with values below the ordinal `l`.
 * `Win A Θ S κ N X σ τ`: the second player wins the run with the codes `σ` of the first player and `τ` of the
-  second player in the game `G_ρ(X)`, for a finite code `ρ` of length `N`.
+  second player in the game `G_ρ(X)`, for a finite code `ρ` of length `N`. `SrcWin`: the same condition as it is
+  printed in the source.
 * `gmM A Θ l S κ ρ`: the set `μ_ρ` of the sets `X` for which the second player has a winning strategy, and
   `gmS A Θ l S κ`, the system `ρ ↦ μ_ρ`.
 * `thT A Θ l`: the tree of the norms `Θ` on `A*`.
 
-Departure from the source: the payoff conditions (1) and (2) for `σ ∉ A*` compare the leftmost witnesses. Here
-the condition is that for each witness for `τ` there is a witness for `σ` that is not larger up to the exit.
-The two forms are equivalent, by the leftmost witnesses.
+Departures from the source, in form only:
+
+* The game `G(u, σ, τ)` on p. 3 of the preprint has the norm `φ_{dom(u)}`, and `Gle φ m` has the norm `φ_m` for the
+  code `m` of `u`. The later norms refine the earlier ones, and the proof uses only that the norm at an extension
+  of `u` refines the norm at `u`.
+* Condition (2) of the payoff on p. 4 compares the leftmost witnesses for `σ ∉ A*` and `τ ∉ A*`. Here the
+  condition is that for each witness for `τ` there is a witness for `σ` that is not larger up to the exit. The
+  two forms are equivalent (`win_iff_src` in `Theorem8_5Witness`).
 -/
 
 @[expose] public section
@@ -99,7 +105,10 @@ noncomputable def thS (Θ N σ : V) : V := lam N fun m => app (app Θ m) σ
 @[defn] protected theorem DT.thS {f₁ f₂ f₃ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃) :
     DT fun c => thS (f₁ c) (f₂ c) (f₃ c) := by unfold DerivedModel.thS; prove_def
 
-/-- The second player wins the run `(σ, τ)` of the game `G_ρ(X)`, for a finite code `ρ` of length `N`. -/
+/-- The second player wins the run `(σ, τ)` of the game `G_ρ(X)`, for a finite code `ρ` of length `N`. For each
+witness that `τ ∉ A*` there is a witness that `σ ∉ A*` that is not larger up to the exit from the domain. If
+`σ ∈ A*`, the norms at the elements of the domain do not drop, and the sequence of the norms of `τ` is in `X`. This is
+the condition `SrcWin` of the source (`win_iff_src`). -/
 def Win (A Θ S κ N X σ τ : V) : Prop :=
   (∀ P, Wtn S κ τ P → ∃ Q, Wtn S κ σ Q ∧ Tle κ N Q P) ∧
     (σ ∈ stA A → (∀ m, m ∈ (omega : V) → InDm N m → app (app Θ m) σ ⊆ app (app Θ m) τ) ∧ thS Θ N τ ∈ X)
@@ -108,6 +117,26 @@ def Win (A Θ S κ N X σ τ : V) : Prop :=
     (h₃ : DT f₃) (h₄ : DT f₄) (h₅ : DT f₅) (h₆ : DT f₆) (h₇ : DT f₇) (h₈ : DT f₈) :
     DP fun c => Win (f₁ c) (f₂ c) (f₃ c) (f₄ c) (f₅ c) (f₆ c) (f₇ c) (f₈ c) := by
   unfold DerivedModel.Win; prove_def
+
+/-- The sequence `P` is the leftmost witness that `σ` is not in `A*`. -/
+def IsLmWtn (S κ σ P : V) : Prop := Wtn S κ σ P ∧ ∀ Q, Wtn S κ σ Q → Lle κ P Q
+
+/-- The lexicographic order of the finite sequences `P ↾ (e + 1)` and `Q ↾ (e' + 1)`: they are equal, or the first is
+smaller at the first place at which they differ. -/
+def ExLex (κ P e Q e' : V) : Prop := (e = e' ∧ rst P (succ e) = rst Q (succ e')) ∨
+  ∃ i, i ∈ succ e ∧ i ∈ succ e' ∧ rst P i = rst Q i ∧
+    opair (app P i) (app Q i) ∈ lexR (memR omega) omega (memR κ) κ
+
+/-- The winning condition of the second player in the game `G_ρ(X)` as on p. 4 of the preprint. (1) Only the code
+`σ` is outside of `A*`. (2) Both codes are outside of `A*`, and the leftmost witness for `σ` is not larger than the
+one for `τ`, both cut after the digit at which they leave the domain. (3) Both codes are in `A*`, the norms do not
+drop, and the norms of `τ` are in `X`. -/
+def SrcWin (A Θ S κ N X σ τ : V) : Prop :=
+  (σ ∉ stA A ∧ τ ∈ stA A) ∨
+  (σ ∉ stA A ∧ τ ∉ stA A ∧ ∃ P Q e e', IsLmWtn S κ σ P ∧ IsLmWtn S κ τ Q ∧ IsEx N (fsq P) e ∧
+    IsEx N (fsq Q) e' ∧ ExLex κ P e Q e') ∨
+  (σ ∈ stA A ∧ τ ∈ stA A ∧ (∀ m, m ∈ (omega : V) → InDm N m → app (app Θ m) σ ⊆ app (app Θ m) τ) ∧
+    thS Θ N τ ∈ X)
 
 /-- The Lipschitz function `f` is a winning strategy of the second player in the game `G_ρ(X)`. The players
 choose codes that extend `ρ`. -/

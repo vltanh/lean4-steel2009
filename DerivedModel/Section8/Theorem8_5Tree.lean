@@ -104,18 +104,10 @@ theorem GmHyp.isDim_gmM (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega :
     IsDim l (gmM A Θ l S κ ρ) (dom ρ) :=
   ⟨dom_mem_omega hρ, gmM_up (H.sect_mem_gmM hρ) isTr_thT.sect_subset_pw pw_subset⟩
 
-/-- The measures of the game form a homogeneity system. They are countably additive, as all
-ultrafilters are under `AD`. -/
+/-- The measures of the game form a homogeneity system, by the Claims 1, 2 and 3. -/
 theorem GmHyp.isHomog_gmS (H : GmHyp A φ Θ l S κ) : IsHomog omega omega l (gmS A Θ l S κ) := by
   have h1 : ∀ ρ, ρ ∈ FinSeq (omega : V) → IsMeas₁ (FinSeq l) (app (gmS A Θ l S κ) ρ) := fun ρ hρ => by
-    rw [app_gmS hρ]
-    have hU := H.isUltOn_gmM hρ
-    refine ⟨hU, fun G hG hGc => ?_⟩
-    obtain ⟨f, -, h2, h3⟩ := exists_enum_omega (FinSeq l) hGc
-    refine ae_mono hU (H.ad.ult_countable hU fun k hk => (h2 k hk).elim (hG _) fun h4 =>
-      h4 ▸ hU.top_mem) fun u _ hu B hB => ?_
-    obtain ⟨k, hk, rfl⟩ := h3 B hB
-    exact hu k hk
+    rw [app_gmS hρ]; exact H.isMeas₁_gmM hρ
   refine ⟨(isFn_lam _).isFunc fun ρ hρ => mem_meas₁.2 (h1 ρ hρ), fun ρ hρ =>
     meas₁_subset_meas (Subset.refl _) _ (mem_meas₁.2 (h1 ρ hρ)), fun ρ hρ => ?_, fun s t hs ht hst => ?_⟩
   · rw [app_gmS hρ]; exact H.isDim_gmM hρ

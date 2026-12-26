@@ -209,7 +209,8 @@ theorem gle_of_mix (hmono : ∀ m k u v, m ∈ (omega : V) → k ∈ (omega : V)
 
 omit hNN in
 /-- **The default code is below the amalgamation** in the relations `Gle φ m` for the numbers `m < N'` that are not in
-the domain. The second player copies the moves of the first player. -/
+the domain. The second player copies the moves of the first player. The payoff for `ρ` asks for this inequality, and
+p. 10 of the preprint does not mention it. -/
 theorem gle_mix_of_notInDm (hmN : ¬ InDm N m) (hm : m ∈ N') : Gle φ m d (mix N h d b) := by
   refine ⟨_, isLip_id, fun x k hx hk hxk => ?_⟩
   rw [app_lam hx]

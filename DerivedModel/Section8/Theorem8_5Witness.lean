@@ -14,6 +14,8 @@ Facts on the game of `Theorem8_5Game` that the claims in the proof of Theorem 8.
 * `wtn_mix_cases`: a witness for an amalgamation is a witness for the default code, or it comes from a witness
   for the embedded code that is smaller at the exit. `wtn_mix_of_wtn`, `mem_stA_of_mix`, `mix_mem_stA`.
 * `gle_mix`: over a finite code the embedded code is below the amalgamation in the relations `Gle φ m`.
+* `wtn_mixF_cases`, `mem_stA_of_mixF`, `gle_mixF`: the same for the amalgamation of a sequence of codes.
+* `win_iff_src`: the winning condition `Win` is the one of the source.
 -/
 
 @[expose] public section
@@ -25,7 +27,7 @@ namespace DerivedModel
 universe u
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
-  {A φ Θ l S κ N N' X Y P P' Q R b d e x y f h i j k m p q r ρ σ τ : V}
+  {A φ Θ l S κ N N' B H X Y P P' Q R b d e e' x y f h i j k m p q r ρ σ τ : V}
 
 theorem fsq_mem (hP : IsFunc P omega (prod omega κ)) : fsq P ∈ Rl V := mem_Rl.2 (isFunc_fsq hP)
 
@@ -267,5 +269,106 @@ theorem mix_mem_stA (h1 : d ∈ stA A) (h2 : b ∈ stA A) : mix N h d b ∈ stA 
     · rw [lpa_mix_of_notMem hN hh hx fun y hy h4 => h3 ⟨y, hy, h4⟩]; exact (mem_stA.1 h1).2 x hx⟩
 
 end Mix
+
+section MixF
+
+variable (hN : N ∈ (omega : V)) (hH : IsFam N H) (hB : ∀ i, i ∈ (omega : V) → app B i ∈ Rl V)
+  (hdB : ∀ i, i ∈ (omega : V) → ∀ j, j ∈ N → app d j = app (app B i) j)
+include hN hH hB hdB
+
+/-- A witness for the amalgamation of the codes `B_i` is a witness for the default code, or it comes from a
+witness for some `B_i` that is smaller at the exit. -/
+theorem wtn_mixF_cases (hQ : Wtn S κ (mixF N H d B) Q) : Wtn S κ d Q ∨
+    ∃ i P e, i ∈ (omega : V) ∧ Wtn S κ (app B i) P ∧ IsEx N (fsq P) e ∧ rst P e = rst Q e ∧
+      app (fsq P) e ∈ app (fsq Q) e := by
+  have hx := fsq_mem hQ.1
+  by_cases h1 : ∃ i y, i ∈ (omega : V) ∧ y ∈ Rl V ∧ embR N (app H i) y = fsq Q
+  · obtain ⟨i, y, hi, hy, h1⟩ := h1
+    have h2 : lpa (mixF N H d B) (fsq Q) = lpa (mix N (app H i) d (app B i)) (fsq Q) := by
+      rw [← h1, lpa_mixF_embR hN hH hB hdB hi hy,
+        lpa_mix_embR hN (hH.sh i hi) hN (Subset.refl _) (hB i hi) (hdB i hi) hy]
+    rcases wtn_mix_cases hN hN (Subset.refl _) (hH.sh i hi) (hB i hi) (hdB i hi)
+      (Q := Q) (S := S) (κ := κ) ⟨hQ.1, fun n hn => h2 ▸ hQ.2 n hn⟩ with h3 | ⟨P, e, h3, h4, -, h5, -, h6⟩
+    · exact .inl h3
+    · exact .inr ⟨i, P, e, hi, h3, h4, h5, h6⟩
+  · refine .inl ⟨hQ.1, fun n hn => ?_⟩
+    rw [← lpa_mixF_of_not (B := B) hN hH hx fun i y hi hy h2 => h1 ⟨i, y, hi, hy, h2⟩]; exact hQ.2 n hn
+
+/-- The amalgamation is above each embedded code in the relations for the elements of the domain. -/
+theorem gle_mixF (hi : i ∈ (omega : V)) (hmN : InDm N m) : Gle φ m (app B i) (mixF N H d B) := by
+  refine ⟨_, isLip_embR (N := N) (hH.sh i hi), fun x k hx hk hxk => ?_⟩
+  rw [app_lam hx, lpa_mixF_embR hN hH hB hdB hi hx]
+  obtain ⟨e, he⟩ := exists_isEx hN hx
+  refine ⟨?_, Subset.refl _⟩
+  rw [← hxk] at hmN ⊢
+  have h1 := (he.dm hN hx hk).1 hmN
+  exact encn_congr' hk fun i hi => app_emb_of_ne _ hN hx he (mem_omega_of_mem hk hi) fun h2 =>
+    mem_irrefl e (h1 e (h2 ▸ hi))
+
+/-- The embedded codes of an amalgamation in `A*` are in `A*`. -/
+theorem mem_stA_of_mixF (hi : i ∈ (omega : V)) (h1 : mixF N H d B ∈ stA A) : app B i ∈ stA A :=
+  mem_stA.2 ⟨hB i hi, fun y hy => by
+    rw [← lpa_mixF_embR hN hH hB hdB hi hy]
+    exact (mem_stA.1 h1).2 _ (embR_mem (hH.sh i hi).func hy)⟩
+
+end MixF
+
+/-! ### The payoff of the source -/
+
+/-- The order up to the exit is the lexicographic order of the pairs that end with the exit. -/
+theorem tle_iff_exLex (hκ : IsOrd κ) (hN : N ∈ (omega : V)) (hP : IsFunc P omega (prod omega κ))
+    (hQ : IsFunc Q omega (prod omega κ)) (he : IsEx N (fsq P) e) (he' : IsEx N (fsq Q) e') :
+    Tle κ N P Q ↔ ExLex κ P e Q e' := by
+  have hse := succ_mem_omega he.1
+  constructor
+  · intro h
+    rcases exists_ne_at hP hQ hse with h1 | ⟨i, hi, h1, h2⟩
+    · have h3 : e = e' := (he.congr (fsq_congr hP hQ hse h1)).unique he' hN (fsq_mem hQ)
+      exact .inl ⟨h3, h3 ▸ h1⟩
+    · have hiω := mem_omega_of_mem hse hi
+      have h3 : InDm N (encn (fsq P) i) := (he.dm hN (fsq_mem hP) hiω).2
+        ((mem_succ.1 hi).elim (subset_of_mem_nat he.1) fun h => h ▸ Subset.refl _)
+      have h4 : InDm N (encn (fsq Q) i) := by
+        rwa [← encn_congr' hiω (fsq_congr hP hQ hiω h1)]
+      have h5 := (he'.dm hN (fsq_mem hQ) hiω).1 h4
+      exact .inr ⟨i, hi, mem_succ.2 ((nat_subset_iff hiω he'.1).1 h5), h1, (h i hiω h3 h1).resolve_left h2⟩
+  · intro h i hi hd h1
+    have hie : i ∈ succ e := mem_succ.2 ((nat_subset_iff hi he.1).1 ((he.dm hN (fsq_mem hP) hi).1 hd))
+    rcases h with ⟨rfl, h2⟩ | ⟨j, hj, -, h2, h3⟩
+    · left; rw [← hP.app_rst (mem_omega_subset hse) hie, h2, hQ.app_rst (mem_omega_subset hse) hie]
+    · have hjω := mem_omega_of_mem hse hj
+      rcases (isOrd_of_mem_omega hi).trichotomy (isOrd_of_mem_omega hjω) with h4 | rfl | h4
+      · left; rw [← hP.app_rst (mem_omega_subset hjω) h4, h2, hQ.app_rst (mem_omega_subset hjω) h4]
+      · exact .inr h3
+      · have h5 : app P j = app Q j := by
+          rw [← hP.app_rst (mem_omega_subset hi) h4, h1, hQ.app_rst (mem_omega_subset hi) h4]
+        rw [h5] at h3
+        exact ((isWellOn_ple hκ).irrefl (hQ.app_mem hjω) h3).elim
+
+/-- **The payoff is the one of the source**: the conditions (1), (2) and (3) on p. 4 of the preprint. -/
+theorem win_iff_src (H : GmHyp A φ Θ l S κ) (hN : N ∈ (omega : V)) (hσ : σ ∈ Rl V) (hτ : τ ∈ Rl V) :
+    Win A Θ S κ N X σ τ ↔ SrcWin A Θ S κ N X σ τ := by
+  have hσ' := H.mem_stA_iff hσ
+  have hτ' := H.mem_stA_iff hτ
+  constructor
+  · rintro ⟨h1, h2⟩
+    by_cases hs : σ ∈ stA A
+    · refine .inr (.inr ⟨hs, hτ'.2 fun ⟨P, hP⟩ => ?_, h2 hs⟩)
+      obtain ⟨Q, hQ, -⟩ := h1 P hP
+      exact hσ'.1 hs ⟨Q, hQ⟩
+    · by_cases ht : τ ∈ stA A
+      · exact .inl ⟨hs, ht⟩
+      · obtain ⟨P, hP⟩ := exists_leftmost_wtn H.ordS hσ (not_not.1 fun h => hs (hσ'.2 h))
+        obtain ⟨Q, hQ⟩ := exists_leftmost_wtn H.ordS hτ (not_not.1 fun h => ht (hτ'.2 h))
+        obtain ⟨e, he⟩ := exists_isEx hN (fsq_mem hP.1.1)
+        obtain ⟨e', he'⟩ := exists_isEx hN (fsq_mem hQ.1.1)
+        obtain ⟨R, hR, h3⟩ := h1 Q hQ.1
+        exact .inr (.inl ⟨hs, ht, P, Q, e, e', hP, hQ, he, he', (tle_iff_exLex H.ordS hN hP.1.1 hQ.1.1 he he').1
+          ((hP.2 R hR).trans_tle H.ordS hN hP.1.1 hR.1 hQ.1.1 h3)⟩)
+  · rintro (⟨hs, ht⟩ | ⟨hs, ht, P, Q, e, e', hP, hQ, he, he', h⟩ | ⟨hs, ht, h⟩)
+    · exact ⟨fun P hP => (hτ'.1 ht ⟨P, hP⟩).elim, fun h => (hs h).elim⟩
+    · refine ⟨fun R hR => ⟨P, hP.1, ?_⟩, fun h => (hs h).elim⟩
+      exact ((tle_iff_exLex H.ordS hN hP.1.1 hQ.1.1 he he').2 h).trans_lle H.ordS hN hP.1.1 hQ.1.1 hR.1 (hQ.2 R hR)
+    · exact ⟨fun P hP => (hτ'.1 ht ⟨P, hP⟩).elim, fun _ => h⟩
 
 end DerivedModel

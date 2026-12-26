@@ -3,18 +3,16 @@ module
 public import DerivedModel.Section8.Theorem8_5Witness
 
 /-!
-# The homogeneity measures are ultrafilters
+# The homogeneity measures are measures
 
 Claims 1 and 2 in the proof of Theorem 1.1 of D. A. Martin and J. R. Steel, *The tree of a Moschovakis scale is
 homogeneous*, for Theorem 8.5 of J. R. Steel, *The derived model theorem*.
 
 * `mix₂ N h h' σ ψ`: the amalgamation of the codes `σ` and `ψ`, with embeddings that have disjoint ranges.
   `wtn_mix₂_cases`, `gle_mix₂_left`, `gle_mix₂_right`, `mix₂_mem_stA`.
-* `GmHyp.gmM_dich`: Claim 1. `GmHyp.gmM_inter`: Claim 2 for two sets. `GmHyp.isUltOn_gmM`.
+* `GmHyp.gmM_dich`: Claim 1. `GmHyp.gmM_iInter`: Claim 2. `GmHyp.isMeas₁_gmM`: the set `μ_ρ` is a countably complete
+  measure.
 * `GmHyp.sect_mem_gmM`: the measure `μ_ρ` concentrates on the section of the tree at `ρ`.
-
-Departure from the source: Claim 2 is proved for two sets. The countable additivity holds for all ultrafilters
-under `AD` (`AD.ult_countable`).
 -/
 
 @[expose] public section
@@ -26,7 +24,7 @@ namespace DerivedModel
 universe u
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
-  {A φ Θ l S κ N X Y P Q R d e f h h' i j k m x y ρ σ σ' τ τ' ψ ψ' : V}
+  {A φ Θ l S κ N X Y P Q R d e h h' i j k m x y ρ σ σ' τ τ' ψ ψ' : V}
 
 /-! ### The amalgamation of two codes -/
 
@@ -259,36 +257,50 @@ theorem GmHyp.gmM_dich (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega : 
     rw [jn_mem_gmP hσ (hf.1.app_mem hσ), and_iff_right hσρ] at h2
     exact by_contra fun h3 => h2 fun h4 h5 => h3 ⟨h4, h5⟩
 
-/-- **Claim 2**, for two sets. The answer `τ` to `σ` amalgamates the answers of the two strategies to the
-amalgamation of `σ` and `τ`. -/
-theorem GmHyp.gmM_inter (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega : V)) (hX : X ∈ gmM A Θ l S κ ρ)
-    (hY : Y ∈ gmM A Θ l S κ ρ) : X ∩ Y ∈ gmM A Θ l S κ ρ := by
+/-- **Claim 2.** The measure `μ_ρ` is closed under countable intersections. Let `f_i` be winning strategies for the
+sets `X_i`. The answer `τ` to `σ` amalgamates the answers `f_i(ϕ)`, where `ϕ` amalgamates `σ` and `τ`. The strategies
+are coded by reals and chosen by countable choice for reals, which follows from `AD`. -/
+theorem GmHyp.gmM_iInter (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega : V))
+    (hX : ∀ i, i ∈ (omega : V) → app X i ∈ gmM A Θ l S κ ρ) :
+    sep (FinSeq l) (fun u => ∀ i, i ∈ (omega : V) → u ∈ app X i) ∈ gmM A Θ l S κ ρ := by
   have hN := mem_omega_dom hρ
   obtain ⟨N, hNe⟩ : ∃ N, N = dom ρ := ⟨_, rfl⟩
-  obtain ⟨hXl, f₀, hf₀, hX1⟩ := mem_gmM.1 hX
-  obtain ⟨-, f₁, hf₁, hY1⟩ := mem_gmM.1 hY
-  rw [← hNe] at hN hX1 hY1
+  have h0ω := empty_mem_omega (V := V)
+  obtain ⟨c, hc, hc1⟩ := H.ad.exists_seq
+      (P := fun i c => Str A Θ S κ ρ (app X i) (lam (Rl V) (lpa c))) fun i hi => by
+    obtain ⟨-, f, hf⟩ := mem_gmM.1 (hX i hi)
+    obtain ⟨c, hc, h2⟩ := isSegC_sgc.exists_lip hf.1
+    refine ⟨c, hc, ?_⟩
+    rwa [(isFn_lam _).ext hf.1.1.isFn fun x hx => (app_lam hx).trans ((lpa_eq_lip hx).trans (h2 x hx))]
+  rw [← hNe] at hN
   obtain ⟨h, h', hh, hh', hd⟩ := exists_isSh_pair hN
+  obtain ⟨F, hF⟩ := exists_isFam hN
+  have hcR : ∀ {i x}, i ∈ (omega : V) → x ∈ Rl V → lpa (app c i) x ∈ Rl V := fun hi hx =>
+    lpa_mem (hc.app_mem hi) hx
+  let W : V → V := fun ϕ => lam omega fun i => lpa (app c i) ϕ
+  have hWd : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => W (f c) := fun hf => by prove_def
+  have hW : ∀ {i ϕ}, i ∈ (omega : V) → app (W ϕ) i = lpa (app c i) ϕ := fun hi => app_lam hi
+  have hWR : ∀ {ϕ}, ϕ ∈ Rl V → ∀ i, i ∈ (omega : V) → app (W ϕ) i ∈ Rl V := fun hϕ i hi => by
+    rw [hW hi]; exact hcR hi hϕ
   have hm := fun {σ τ : V} (hσ : σ ∈ Rl V) (hτ : τ ∈ Rl V) => mix₂_mem hN hh hh' hσ hτ
-  have hm₀ := fun {σ τ : V} (hσ : σ ∈ Rl V) (hτ : τ ∈ Rl V) => hf₀.1.app_mem (hm hσ hτ)
-  have hm₁ := fun {σ τ : V} (hσ : σ ∈ Rl V) (hτ : τ ∈ Rl V) => hf₁.1.app_mem (hm hσ hτ)
   obtain ⟨f, hf, hfix⟩ := exists_isLip_fix
-    (G := fun σ τ => mix₂ N h h' (app f₀ (mix₂ N h h' σ τ)) (app f₁ (mix₂ N h h' σ τ)))
-    (fun σ τ hσ hτ => hm (hm₀ hσ hτ) (hm₁ hσ hτ))
+    (G := fun σ τ => mixF N F (app (W (mix₂ N h h' σ τ)) ∅) (W (mix₂ N h h' σ τ)))
+    (fun σ τ hσ hτ => mixF_mem hN hF (hWR (hm hσ hτ)) (hWR (hm hσ hτ) _ h0ω))
     (fun σ σ' τ τ' k hσ hσ' hτ hτ' hk h1 h2 => by
-      have hk' := succ_mem_omega hk
-      have h3 : rst (mix₂ N h h' σ τ) (succ k) = rst (mix₂ N h h' σ' τ') (succ k) :=
-        (rst_real_iff (hm hσ hτ) (hm hσ' hτ') hk').2 fun i hi => by
-          have h4 : ∀ j, j ∈ i → j ∈ k := fun j hj => (mem_succ.1 hi).elim
-            (fun h5 => (isOrd_of_mem_omega hk).trans hj h5) fun h5 => h5 ▸ hj
-          exact app_mix₂_congr hN hh hh' hσ hσ' hτ hτ' (mem_omega_of_mem hk' hi) (fun j hj =>
-            h1 j ((mem_succ.1 hj).elim (fun h5 => mem_succ.2 (.inl (h4 j h5))) fun h5 => h5 ▸ hi))
-            fun j hj => h2 j (h4 j hj)
-      exact app_mix₂_congr hN hh hh' (hm₀ hσ hτ) (hm₀ hσ' hτ') (hm₁ hσ hτ) (hm₁ hσ' hτ') hk
-        ((rst_real_iff (hm₀ hσ hτ) (hm₀ hσ' hτ') hk').1 (hf₀.2 _ _ _ (hm hσ hτ) (hm hσ' hτ') hk' h3))
-        fun i hi => (rst_real_iff (hm₁ hσ hτ) (hm₁ hσ' hτ') hk').1
-          (hf₁.2 _ _ _ (hm hσ hτ) (hm hσ' hτ') hk' h3) i (mem_succ.2 (.inl hi)))
-  refine mem_gmM.2 ⟨fun z hz => hXl z (mem_inter.1 hz).1, f, hf, fun σ hσ hσρ => ?_⟩
+      have h3 : ∀ j, j ∈ succ k → app (mix₂ N h h' σ τ) j = app (mix₂ N h h' σ' τ') j := fun j hj => by
+        have hjk : j ⊆ k := (mem_succ.1 hj).elim (subset_of_mem_nat hk) fun h => h ▸ Subset.refl _
+        exact app_mix₂_congr hN hh hh' hσ hσ' hτ hτ' (mem_omega_of_mem (succ_mem_omega hk) hj)
+          (fun a ha => h1 a ((mem_succ.1 ha).elim (fun h => mem_succ.2 (.inl (hjk a h))) fun h => h ▸ hj))
+          fun a ha => h2 a (hjk a ha)
+      have h4 : ∀ i j, i ∈ (omega : V) → j ∈ succ k →
+          app (app (W (mix₂ N h h' σ τ)) i) j = app (app (W (mix₂ N h h' σ' τ')) i) j := fun i j hi hj => by
+        rw [hW hi, hW hi]
+        exact app_lpa_congr (mem_omega_of_mem (succ_mem_omega hk) hj) fun a ha => h3 a ((mem_succ.1 ha).elim
+          (fun h => (isOrd_of_mem_omega (succ_mem_omega hk)).trans h hj) fun h => h ▸ hj)
+      exact app_mixF_congr hN hF (hWR (hm hσ hτ)) (hWR (hm hσ' hτ')) hk
+        (h4 _ _ h0ω (mem_succ.2 (.inr rfl))) fun i hi a ha => h4 i a hi (mem_succ.2 (.inl ha)))
+    (by prove_def)
+  refine mem_gmM.2 ⟨fun z hz => ((mem_sep).1 hz).1, f, hf, fun σ hσ hσρ => ?_⟩
   have hτ := hf.1.app_mem hσ
   have h2 := hfix σ hσ
   obtain ⟨τ, hτe⟩ : ∃ τ, τ = app f σ := ⟨_, rfl⟩
@@ -298,28 +310,28 @@ theorem GmHyp.gmM_inter (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega :
   rw [← hNe] at hσρ ⊢
   have h3 : rst ϕ N = ρ := by
     rw [← hσρ]; exact (rst_real_iff hϕ hσ hN).2 fun i hi => by rw [hϕe, app_mix₂_low hN hh hh' hi]
-  obtain ⟨h4, hW₀⟩ := hX1 ϕ hϕ h3
-  obtain ⟨h5, hW₁⟩ := hY1 ϕ hϕ h3
-  have hψ₀ := hf₀.1.app_mem hϕ
-  have hψ₁ := hf₁.1.app_mem hϕ
   rw [← hϕe] at h2
-  obtain ⟨ψ₀, he₀⟩ : ∃ ψ, ψ = app f₀ ϕ := ⟨_, rfl⟩
-  obtain ⟨ψ₁, he₁⟩ : ∃ ψ, ψ = app f₁ ϕ := ⟨_, rfl⟩
-  rw [← he₀] at h2 h4 hW₀ hψ₀
-  rw [← he₁] at h2 h5 hW₁ hψ₁
-  have h01 : ∀ i, i ∈ N → app ψ₀ i = app ψ₁ i := (rst_real_iff hψ₀ hψ₁ hN).1 (h4.trans h5.symm)
+  obtain ⟨B, hBe⟩ : ∃ B, B = W ϕ := ⟨_, rfl⟩
+  have hBR : ∀ i, i ∈ (omega : V) → app B i ∈ Rl V := hBe ▸ hWR hϕ
+  -- the answer of each strategy to `ϕ`
+  have hw : ∀ i, i ∈ (omega : V) → rst (app B i) N = ρ ∧ Win A Θ S κ N (app X i) ϕ (app B i) := fun i hi => by
+    have h4 := (hc1 i hi).2 ϕ hϕ (hNe ▸ h3)
+    rw [app_lam hϕ, ← hNe, ← hW hi, ← hBe] at h4
+    exact h4
+  rw [← hBe] at h2
+  have hdB : ∀ i, i ∈ (omega : V) → ∀ j, j ∈ N → app (app B ∅) j = app (app B i) j := fun i hi =>
+    (rst_real_iff (hBR _ h0ω) (hBR i hi) hN).1 ((hw _ h0ω).1.trans (hw i hi).1.symm)
   have h6 : rst τ N = ρ := by
-    rw [← h4]; exact (rst_real_iff hτ hψ₀ hN).2 fun i hi => by rw [h2, app_mix₂_low hN hh hh' hi]
+    rw [← (hw _ h0ω).1]
+    exact (rst_real_iff hτ (hBR _ h0ω) hN).2 fun i hi => by rw [h2, app_mixF_low hN hF hi]
   have hστ : ∀ i, i ∈ N → app σ i = app τ i := (rst_real_iff hσ hτ hN).1 (hσρ.trans h6.symm)
   have ht := fun {P Q R : V} (hP : IsFunc P omega (prod omega κ)) (hQ : IsFunc Q omega (prod omega κ))
     (hR : IsFunc R omega (prod omega κ)) => Tle.trans (N := N) H.ordS hN hP hQ hR
-  -- a witness for `τ` is not smaller than some witness for `ϕ`
   have h7 : ∀ P, Wtn S κ τ P → ∃ R, Wtn S κ ϕ R ∧ Tle κ N R P := by
     intro P hP
-    rcases wtn_mix₂_cases hN hh hh' hψ₀ hψ₁ h01 (h2 ▸ hP) with ⟨Q, hQ, h7⟩ | ⟨Q, e, hQ, he, h7, h8⟩
-    · obtain ⟨R, hR, h8⟩ := hW₀.1 Q hQ
-      exact ⟨R, hR, ht hR.1 hQ.1 hP.1 h8 h7⟩
-    · obtain ⟨R, hR, h9⟩ := hW₁.1 Q hQ
+    rcases wtn_mixF_cases hN hF hBR hdB (h2 ▸ hP) with hQ | ⟨i, Q, e, hi, hQ, he, h7, h8⟩
+    · exact (hw _ h0ω).2.1 P hQ
+    · obtain ⟨R, hR, h9⟩ := (hw i hi).2.1 Q hQ
       exact ⟨R, hR, ht hR.1 hQ.1 hP.1 h9 (tle_of_exit hN hQ.1 hP.1 he h7 h8)⟩
   have h8 : ∀ P, Wtn S κ τ P → ∃ Q, Wtn S κ σ Q ∧ Tle κ N Q P := by
     intro P hP
@@ -337,34 +349,53 @@ theorem GmHyp.gmM_inter (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega :
     obtain ⟨Q, hQ, -⟩ := h8 P hP
     exact (H.mem_stA_iff hσ).1 hσA ⟨Q, hQ⟩
   have hϕA : ϕ ∈ stA A := hϕe ▸ mix₂_mem_stA hN hh hh' hσ hτ hστ hσA hτA
-  have hψ₀A : ψ₀ ∈ stA A := (H.mem_stA_iff hψ₀).2 fun ⟨P, hP⟩ => by
-    obtain ⟨Q, hQ, -⟩ := hW₀.1 P hP
-    exact (H.mem_stA_iff hϕ).1 hϕA ⟨Q, hQ⟩
-  have hψ₁A : ψ₁ ∈ stA A := mem_stA_of_mix₂ hN hh hh' hψ₁ h01 (h2 ▸ hτA)
+  have hBA : ∀ i, i ∈ (omega : V) → app B i ∈ stA A := fun i hi =>
+    mem_stA_of_mixF hN hF hBR hdB hi (h2 ▸ hτA)
   have hτϕ : ∀ m, m ∈ (omega : V) → InDm N m → app (app Θ m) τ ⊆ app (app Θ m) ϕ := fun m hm hmN =>
     (H.le_iff m τ ϕ hm hτA hϕA).2 (hϕe ▸ gle_mix₂_right hN hh hh' hτ hστ hmN)
-  have h₀ : ∀ m, m ∈ (omega : V) → InDm N m → app (app Θ m) ψ₀ ⊆ app (app Θ m) τ := fun m hm hmN =>
-    (H.le_iff m ψ₀ τ hm hψ₀A hτA).2 (h2 ▸ gle_mix₂_left hN hh hh' hψ₀ hd hmN)
-  have h₁ : ∀ m, m ∈ (omega : V) → InDm N m → app (app Θ m) ψ₁ ⊆ app (app Θ m) τ := fun m hm hmN =>
-    (H.le_iff m ψ₁ τ hm hψ₁A hτA).2 (h2 ▸ gle_mix₂_right hN hh hh' hψ₁ h01 hmN)
+  have hBτ : ∀ i m, i ∈ (omega : V) → m ∈ (omega : V) → InDm N m →
+      app (app Θ m) (app B i) ⊆ app (app Θ m) τ := fun i m hi hm hmN =>
+    (H.le_iff m _ τ hm (hBA i hi) hτA).2 (h2 ▸ gle_mixF hN hF hBR hdB hi hmN)
   refine ⟨fun m hm hmN => Subset.trans ((H.le_iff m σ ϕ hm hσA hϕA).2
     (hϕe ▸ gle_mix₂_left hN hh hh' hσ hd hmN))
-      (Subset.trans ((hW₀.2 hϕA).1 m hm hmN) (h₀ m hm hmN)), mem_inter.2 ⟨?_, ?_⟩⟩
-  · have h9 : thS Θ N τ = thS Θ N ψ₀ := lam_congr fun m hmN =>
-      Subset.antisymm (Subset.trans (hτϕ m (mem_omega_of_mem hN hmN) (.inr hmN))
-        ((hW₀.2 hϕA).1 m (mem_omega_of_mem hN hmN) (.inr hmN))) (h₀ m (mem_omega_of_mem hN hmN) (.inr hmN))
-    rw [h9]; exact (hW₀.2 hϕA).2
-  · have h9 : thS Θ N τ = thS Θ N ψ₁ := lam_congr fun m hmN =>
-      Subset.antisymm (Subset.trans (hτϕ m (mem_omega_of_mem hN hmN) (.inr hmN))
-        ((hW₁.2 hϕA).1 m (mem_omega_of_mem hN hmN) (.inr hmN))) (h₁ m (mem_omega_of_mem hN hmN) (.inr hmN))
-    rw [h9]; exact (hW₁.2 hϕA).2
+      (Subset.trans (((hw _ h0ω).2.2 hϕA).1 m hm hmN) (hBτ _ m h0ω hm hmN)),
+    (mem_sep).2 ⟨thS_mem H hN hτA, fun i hi => ?_⟩⟩
+  have h9 : thS Θ N τ = thS Θ N (app B i) := lam_congr fun m hmN =>
+    Subset.antisymm (Subset.trans (hτϕ m (mem_omega_of_mem hN hmN) (.inr hmN))
+      (((hw i hi).2.2 hϕA).1 m (mem_omega_of_mem hN hmN) (.inr hmN)))
+        (hBτ i m hi (mem_omega_of_mem hN hmN) (.inr hmN))
+  rw [h9]; exact ((hw i hi).2.2 hϕA).2
+
+/-- Claim 2 for a countable set of sets. -/
+theorem GmHyp.gmM_ball (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega : V)) {G : V}
+    (hG : ∀ X, X ∈ G → X ∈ gmM A Θ l S κ ρ) (hGc : G ≼ᶜ omega) :
+    sep (FinSeq l) (fun u => ∀ X, X ∈ G → u ∈ X) ∈ gmM A Θ l S κ ρ := by
+  obtain ⟨f, -, h2, h3⟩ := exists_enum_omega (FinSeq l) hGc
+  refine gmM_up (H.gmM_iInter hρ (X := f) fun k hk => (h2 k hk).elim (hG _) fun h4 =>
+    h4 ▸ gmM_up (H.sect_mem_gmM hρ) sect_subset (Subset.refl _)) (fun u hu => ?_) fun u hu => ((mem_sep).1 hu).1
+  obtain ⟨hu, h4⟩ := (mem_sep).1 hu
+  refine (mem_sep).2 ⟨hu, fun X hX => ?_⟩
+  obtain ⟨k, hk, rfl⟩ := h3 X hX
+  exact h4 k hk
 
 theorem GmHyp.isUltOn_gmM (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega : V)) :
     IsUltOn (FinSeq l) (gmM A Θ l S κ ρ) where
   sub _ hZ := (mem_gmM.1 hZ).1
   up _ _ hZ h1 h2 := gmM_up hZ h1 h2
-  inter _ _ hZ hZ' := H.gmM_inter hρ hZ hZ'
+  inter X Y hX hY := by
+    refine gmM_up (H.gmM_ball hρ (G := upair X Y) (fun Z hZ => ?_) ?_) (fun u hu => ?_) fun u hu =>
+      (mem_gmM.1 hX).1 u (mem_inter.1 hu).1
+    · rcases mem_upair.1 hZ with rfl | rfl
+      · exact hX
+      · exact hY
+    · exact upair_leC_omega X Y
+    · have h1 := ((mem_sep).1 hu).2
+      exact mem_inter.2 ⟨h1 X (mem_upair.2 (.inl rfl)), h1 Y (mem_upair.2 (.inr rfl))⟩
   dich _ hZ := H.gmM_dich hρ hZ
   ne := H.empty_notMem_gmM hρ
+
+/-- **The set `μ_ρ` is a countably complete measure.** -/
+theorem GmHyp.isMeas₁_gmM (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega : V)) :
+    IsMeas₁ (FinSeq l) (gmM A Θ l S κ ρ) := ⟨H.isUltOn_gmM hρ, fun _ hG hGc => H.gmM_ball hρ hG hGc⟩
 
 end DerivedModel

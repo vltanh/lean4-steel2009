@@ -11,13 +11,13 @@ homogeneous*, for Theorem 8.5 of J. R. Steel, *The derived model theorem*: the t
 
 The winning strategies `Σ_n` for the games `G_{σ ↾ n}(X_n)` are played against each other: the codes `τ_n`
 extend `σ ↾ n`, and `τ_n` is the answer of `Σ_n` to `τ_{n+1}`. All `τ_n` are in `A*`, because otherwise their
-leftmost witnesses converge to a witness for `σ`. So the norms of the `τ_n` decrease and are eventually
-constant, and the eventual values are the required sequence.
+leftmost witnesses converge to a witness for `σ`. So the norms of the `τ_n` do not increase and are
+eventually constant, and the eventual values are the required sequence.
 
 * `exists_answers`: the codes `τ_n` for a sequence of Lipschitz functions.
 * `exists_const_of_ple`: a sequence of pairs in `ω × κ` that does not increase in the lexicographic order is
   eventually constant.
-* `exists_wtn_of_lim`: witnesses for the `τ_n` that decrease up to the exits converge to a witness for `σ`.
+* `exists_wtn_of_lim`: witnesses for the `τ_n` that do not increase up to the exits converge to a witness for `σ`.
 * `exists_nat_bound`: a common bound for finitely many conditions that hold from some number on.
 * `GmHyp.exists_thread`: Claim 4.
 -/
