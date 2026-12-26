@@ -4,6 +4,7 @@ public import DerivedModel.Basic.HCStructure
 public import DerivedModel.Section5.Defs
 public import DerivedModel.Section7.ReflectionCodes
 public import DerivedModel.Section7.ReflectionDefinability
+public import DerivedModel.Section7.ReflectionElementary
 public import DerivedModel.Section7.ReflectionStages
 
 /-!
@@ -104,13 +105,79 @@ theorem derivedM_theory_independent (hl : IsLimWoodin l) (G H : Generic (levyCol
   rw [h1, h1]
   exact generic_iff hl.1 G H hU ∅ ∅
 
+/-- **The union of the elementary chain.** For `l`-absolutely complemented trees `T_i` of `V[G ↾ α]`, the
+structure `(HC, ∈, p[T_i])` of `V[G ↾ α]` is an elementary substructure of `(HC*, ∈, p[T_i] ∩ ℝ*)`. The proof
+is by induction on the formula, for all `α < l` at the same time: the structures of the models
+`V[G ↾ β]` form an elementary chain (`hcSat_step`), and `HC*` is their union. -/
+theorem hcSat_star_iff (hl : IsLimWoodin l) {k : ℕ} {B : Fin k → DerivedM G} {n : ℕ}
+    (φ : (LP k).BoundedFormula Empty n) : ∀ {α : V} (_ : α ∈ l) {K : Generic (levyCol α)}
+      (h : IsRestr G K) {Y T : Fin k → K.Ext} (_ : ∀ i, IsAbsCompl (K.chkEmb l) omega (Y i) (T i))
+      (_ : ∀ i, (B i : G.Ext) = proj (h.emb (T i)) (h.emb (Y i)) ∩ Rstar G) (c : Fin n → HC K.Ext)
+      (c' : Fin n → HC (DerivedM G)) (_ : ∀ i, ((c' i).1 : G.Ext) = h.emb (c i).1),
+        HCSat (fun i => proj (T i) (Y i)) φ c ↔ HCSat B φ c' := by
+  induction φ with
+  | falsum => exact fun _ _ _ _ _ _ _ _ _ _ => Iff.rfl
+  | equal t₁ t₂ =>
+    intro α hα K h Y T hT hB c c' hc
+    obtain ⟨i, rfl⟩ := exists_var_LP t₁
+    obtain ⟨j, rfl⟩ := exists_var_LP t₂
+    rw [hcSat_equal, hcSat_equal, Subtype.ext_iff, hc, hc, h.emb.eq_iff]
+  | rel R ts =>
+    intro α hα K h Y T hT hB c c' hc
+    cases R with
+    | mem =>
+      obtain ⟨i, hi⟩ := exists_var_LP (ts 0)
+      obtain ⟨j, hj⟩ := exists_var_LP (ts 1)
+      refine (hcSat_mem hi hj).trans (Iff.trans ?_ (hcSat_mem hi hj).symm)
+      rw [← SetModel.coe_mem_coe, hc, hc, h.emb.mem_iff]
+    | pred p =>
+      obtain ⟨i, hi⟩ := exists_var_LP (ts 0)
+      refine (hcSat_pred hi).trans (Iff.trans ?_ (hcSat_pred hi).symm)
+      obtain ⟨_, _, hS⟩ := hT p
+      have h1 := h.emb.mem_projM_iff (x := (c i).1) hS.left
+      rw [h.emb.map_omega] at h1
+      rw [← SetModel.coe_mem_coe, hc, hB, mem_inter, h.emb_mem_Rstar hl.1.1 hα]
+      exact ⟨fun h2 => ⟨h1.2 h2, projM_subset _ h2⟩, fun h2 => h1.1 h2.1⟩
+  | imp φ ψ ih₁ ih₂ =>
+    exact fun hα K h Y T hT hB c c' hc => hcSat_imp.trans ((imp_congr (ih₁ hα h hT hB c c' hc)
+      (ih₂ hα h hT hB c c' hc)).trans hcSat_imp.symm)
+  | @all n φ ih =>
+    intro α hα K h Y T hT hB c c' hc
+    have hs : ∀ {β : V} {K : Generic (levyCol β)} (h : IsRestr G K) {c : Fin n → HC K.Ext} {x : HC K.Ext}
+        {x' : HC (DerivedM G)}, (∀ i, ((c' i).1 : G.Ext) = h.emb (c i).1) → (x'.1 : G.Ext) = h.emb x.1 →
+          ∀ i : Fin (n + 1), (((Fin.snoc (α := fun _ => HC (DerivedM G)) c' x' i).1 : DerivedM G) : G.Ext) =
+            h.emb (Fin.snoc (α := fun _ => HC K.Ext) c x i).1 := fun {β K} h {c x x'} hc hx i => by
+      refine Fin.lastCases ?_ (fun i => ?_) i
+      · rwa [Fin.snoc_last, Fin.snoc_last]
+      · rw [Fin.snoc_castSucc, Fin.snoc_castSucc]; exact hc i
+    constructor
+    · refine fun h1 => hcSat_all.2 fun x' => ?_
+      obtain ⟨β, hβ, K₁, h₁, y, hy⟩ := exists_hc_ext hl x'
+      obtain ⟨γ, hγ, hαγ, hβγ, K', h'⟩ := exists_later G hl.1.1 hα hβ
+      have h2 := (hcSat_step hl hα hγ h h' hαγ hT φ.all c
+        (fun i => ⟨_, (h.step h' hαγ).isHC (c i).2⟩) fun _ => rfl).1 h1
+      refine (ih hγ h' (fun i => (hT i).step hl hα hγ h h' hαγ) (fun i => ?_) _ _ (hs h' (fun i => ?_) ?_)).1
+        (hcSat_all.1 h2 ⟨_, (h₁.step h' hβγ).isHC y.2⟩)
+      · rw [hB, h.emb_step h' hαγ, h.emb_step h' hαγ]
+      · rw [hc, h.emb_step h' hαγ]
+      · rw [hy, h₁.emb_step h' hβγ]
+    · refine fun h1 => hcSat_all.2 fun x => ?_
+      obtain ⟨x', hx⟩ := exists_hc_derivedM hl hα h x
+      exact (ih hα h hT hB _ _ (hs h hc hx)).2 (hcSat_all.1 h1 x')
+
 /-- **Lemma 7.3** (`lem:7.3`). For `α < l` and `A ∈ Hom_{<l}` of `V[G ↾ α]`, the structure `(HC, ∈, A)` of
 `V[G ↾ α]` is an elementary substructure of `(HC*, ∈, A*)`. -/
 theorem lemma7_3 (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A : K.Ext}
     (hA : A ∈ HomLt (K.chkEmb l) omega) {A' : DerivedM G} (hA' : IsStar h A A') {n : ℕ}
     (φ : (LP 1).BoundedFormula Empty n) (c : Fin n → HC K.Ext) (c' : Fin n → HC (DerivedM G))
     (hc : ∀ i, ((c' i).1 : G.Ext) = h.emb (c i).1) : HCSat ![A] φ c ↔ HCSat ![A'] φ c' := by
-  sorry
+  obtain ⟨Y, T, hT, rfl, h1⟩ := hA'
+  have h2 := hcSat_star_iff hl (B := ![A']) φ hα h (Y := fun _ => Y) (T := fun _ => T) (fun _ => hT)
+    (fun i => by have hi : i = 0 := Subsingleton.elim _ _
+                 subst hi; exact h1) c c' hc
+  rwa [show ![proj T Y] = fun _ : Fin 1 => proj T Y from funext fun i => by
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst hi; rfl]
 
 /-- **`AD⁺` from Suslin sets in a larger model** (`text:adplus-suslin`). Let `W ⊆ N` be models of ZF with the same
 reals, `N` a model of AD. If every set of reals of `W` is Suslin in `N`, then `W` satisfies `AD⁺`. The
