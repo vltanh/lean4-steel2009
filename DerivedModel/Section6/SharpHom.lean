@@ -8,11 +8,10 @@ public import DerivedModel.Section7.Lemma7_4Production
 /-!
 # The sharp of the reals from a normal measure, and `Hom_{<l}`
 
-Let `κ` be a measurable cardinal above a limit `l` of Woodin cardinals.
+Let `κ` be a measurable cardinal above a limit `l` of Woodin cardinals. By `NrmBase.isSharp_shp` the set `shp κ B`, for
+the base `B` of a normal ultrafilter on `κ`, is the sharp of `ℝ`.
 
-* `shp κ B`: the set of the reals that code a formula, a real and a natural number `n` such that the
-  formula is true in `L_κ(ℝ)` at the real and at `n` indiscernibles, for the base `B` of a normal
-  ultrafilter on `κ`.
+* `InShp y`: the real `y` belongs to the sharp of `ℝ`.
 * `mem_shp_iff_ext`: the set `shp κ B` has the same meaning in `V` and in its extensions by partial
   orders of size less than `l`.
 * `exists_isSharp_homLt`: the sharp of `ℝ` exists and belongs to `Hom_{<l}`.
@@ -115,17 +114,6 @@ theorem IsNormalUlt.isInacc_chk {ν : V} (h : IsNormalUlt κ ν) (hκ : IsInacc 
   obtain ⟨α, hα', rfl⟩ := G.chkEmb.mem_map.1 hα
   rw [← G.chkEmb.map_upair, MS.chk_mem_ustar_iff G h.meas.ult] at h3
   exact h.nonprincipal α hα' h3
-
-omit [Countable V] in
-theorem IsNormalUlt.isMeasurable {ν : V} (h : IsNormalUlt κ ν) : IsMeasurable κ :=
-  ⟨h.card, h.omega_mem, ν, h.meas, fun α h1 => h.nonprincipal α (h.meas.ult.sub _ h1 _ (by simp)) h1⟩
-
-omit [Countable V] in
-/-- A measurable cardinal remains measurable in the extensions by partial orders of smaller size. -/
-theorem IsMeasurable.chk_of_sizeLt (h : IsMeasurable κ) {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P κ)
-    (G : Generic ℙ) : IsMeasurable (G.chkEmb κ) := by
-  obtain ⟨ν, hν⟩ := h.exists_isNormalUlt
-  exact (hν.star G h.isInacc hℙ (hν.isInacc_chk h.isInacc hℙ G)).isMeasurable
 
 omit [Countable V] in
 theorem NrmBase.of_subset {B' : V} (h : NrmBase κ B) (h1 : B' ⊆ B)

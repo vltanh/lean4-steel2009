@@ -4,6 +4,7 @@ public import DerivedModel.Basic.CollapseOmega
 public import DerivedModel.Section2.Closure
 public import DerivedModel.Section3.Defs
 public import DerivedModel.Section5.Defs
+public import DerivedModel.Section6.AbsolutenessFails
 public import DerivedModel.Section6.BaireOrder
 public import DerivedModel.Section6.Correctness
 public import DerivedModel.Section6.DefinableReals
@@ -20,7 +21,8 @@ Section 6 of J. R. Steel, *The derived model theorem*.
 
 The definitions of `SigHom` and `RealsSigHom` are in the module `Defs` of this section. By Remark
 6.2 the minimal mouse `M_ω` with infinitely many Woodin cardinals has the property `RealsSigHom`.
-Remarks 6.2 to 6.4 are proved for every model with it.
+Remarks 6.3 and 6.4 are proved for every model with it. The part of Remark 6.2 on generic extensions
+is proved for all models.
 -/
 
 @[expose] public section
@@ -146,13 +148,14 @@ theorem not_ad_of_realsSigHom (hl : IsLimWoodin l) (h : RealsSigHom l) :
 
 /-- **Remark 6.6** (`rem:6.6`). If `l` is a limit of Woodin cardinals and there is a measurable
 cardinal above `l`, then the first order theory of `L(ℝ)`, with real parameters, is `<l`-generically
-absolute. -/
+absolute. The proof is the one of the paper: the sharp of `ℝ` is in `Hom_{<l}` (`remark6_6_sharp`), and
+this implies the absoluteness (`remark6_6_implication`). -/
 theorem remark6_6 (hl : IsLimWoodin l) {κ : V} (hκ : l ∈ κ) (hm : IsMeasurable κ)
     {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {n : ℕ}
     (φ : L.BoundedFormula Empty n) (x : Fin n → classSub (InL (Rl V)))
     (y : Fin n → classSub (InL (Rl G.Ext))) (hx : ∀ i, (x i : V) ∈ Rl V)
     (hxy : ∀ i, (y i : G.Ext) = G.chkEmb (x i)) :
     φ.Realize Empty.elim x ↔ φ.Realize Empty.elim y :=
-  realize_inL_iff_ext hl hκ hm hℙ G φ x y hx hxy
+  remark6_6_implication hl (remark6_6_sharp hl hκ hm) hℙ G φ x y hx hxy
 
 end DerivedModel

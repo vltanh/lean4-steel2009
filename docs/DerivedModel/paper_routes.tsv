@@ -102,7 +102,9 @@ rem:6.4-necessary	text	1	rem:6.4,thm:6.1
 text:no-ad-wellorder	text	0	rem:6.4
 text:no-ad	text	0	text:no-ad-wellorder
 rem:6.6-sharp	text	0	
-rem:6.6	remark	1	rem:6.6-sharp,thm:6.1
+rem:6.6-implication	text	0	thm:6.1
+rem:6.6-fails	text	0	
+rem:6.6	remark	1	rem:6.6-sharp,rem:6.6-implication
 rem:6.6-reduction	text	0	rem:6.6-sharp
 rem:6.6-truth	text	0	rem:6.6-sharp
 # Section 7
