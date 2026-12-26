@@ -53,17 +53,17 @@ theorem IsExtn.iUnion (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Generic 
 /-- Finitely many sets and their extensions are the sections of one set and its extension. -/
 theorem exists_isExtn_sct (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) {k : ℕ} {A : Fin k → V}
     {B : Fin k → G.Ext} (h : ∀ i, IsExtn l G (A i) (B i)) :
-    ∃ E E', IsExtn l G E E' ∧ (∀ i : Fin k, sct E (num i) = A i) ∧
-      ∀ i : Fin k, sct E' (num i) = B i := by
+    ∃ E E', IsExtn l G E E' ∧ (∀ i : Fin k, secR E (num i) = A i) ∧
+      ∀ i : Fin k, secR E' (num i) = B i := by
   have hφ : ∀ i : ℕ, UR.{u} fun W E (c : Fin 1 → W) =>
       app (c 0) ∅ = num i ∧ odd (c 0) ∈ E := fun i => by
     prove_ur
   choose φ hφ using hφ
   have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {E : W} {A : Fin k → W}, (∀ i, A i ⊆ Rl W) →
       (∀ x, x ∈ E ↔ ∃ i : Fin k, x ∈ sep (Rl W) fun y => (φ i).Real (A i) ![y]) →
-        ∀ i : Fin k, sct E (num i) = A i := fun {W} _ _ {E A} hA h i => SetModel.ext fun y => by
+        ∀ i : Fin k, secR E (num i) = A i := fun {W} _ _ {E A} hA h i => SetModel.ext fun y => by
     have hd : DP fun c : Fin 1 → W => jn (cstR (num i)) (c 0) ∈ E := by prove_def
-    rw [sct, mem_sep hd, h]
+    rw [secR, mem_sep hd, h]
     have h1 : ∀ (j : Fin k), y ∈ Rl W →
         (jn (cstR (num i)) y ∈ (sep (Rl W) fun y => (φ j).Real (A j) ![y]) ↔
         j = i ∧ y ∈ A j) := fun j hy => by
@@ -139,8 +139,8 @@ theorem hcSat_sentence_iff_ext (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) {k :
   obtain ⟨ψ, hψ⟩ := exists_real_of_HCSatR.{u} φ
   have h4 := hψ ⟨V⟩ E ![] (HomLt.subset h1.1) fun i => i.elim0
   have h5 := hψ ⟨G.Ext⟩ E' (fun i => G.chkEmb (![] i)) h1.subset fun i => i.elim0
-  rw [show (fun i : Fin k => sct E (num i)) = A from funext h2] at h4
-  rw [show (fun i : Fin k => sct E' (num i)) = B from funext h3] at h5
+  rw [show (fun i : Fin k => secR E (num i)) = A from funext h2] at h4
+  rw [show (fun i : Fin k => secR E' (num i)) = B from funext h3] at h5
   exact hcSatR_zero.symm.trans (h4.trans
     ((h1.real_iff hl hℙ ψ fun i => i.elim0).symm.trans (h5.symm.trans hcSatR_zero)))
 
@@ -173,11 +173,11 @@ theorem exists_real_of_HCSat (φ : (LP 1).BoundedFormula Empty 0) : ∃ ψ : RF 
     exact and_congr_right fun hx => (hθ W A ![x] fun i => by
       obtain rfl : i = 0 := Subsingleton.elim _ _
       exact hx).symm
-  have h2 : (fun i : Fin 1 => sct (θ.ext A ((![] : Fin 0 → W) ∘ Fin.elim0)) (num i)) = ![A] := by
+  have h2 : (fun i : Fin 1 => secR (θ.ext A ((![] : Fin 0 → W) ∘ Fin.elim0)) (num i)) = ![A] := by
     funext i
     obtain rfl : i = 0 := Subsingleton.elim _ _
     refine SetModel.ext fun y => ?_
-    rw [sct, mem_sep]
+    rw [secR, mem_sep]
     have hn := cstR_mem (num_mem_omega (V := W) ((0 : Fin 1) : ℕ))
     constructor
     · rintro ⟨hy, h3⟩

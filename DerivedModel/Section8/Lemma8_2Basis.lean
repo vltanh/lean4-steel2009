@@ -15,7 +15,7 @@ has a member that is ordinal definable in some `L(B, ℝ)`, then it has a `Δ²�
 * `exists_isDelta21_of_basAt`: the set with the lexicographically least data is `Δ²₁`, by the criterion
   `isSigma21_of_wkOn`: every long enough initial segment of the Wadge order decides membership.
 * `ODIn.exists_isDelta21`: the two together.
-* `IsDelta21.sct`, `exists_isDelta21_of_pair`: the sections of `Δ²₁` sets, and the footnote on `Σ²₁` collections.
+* `IsDelta21.secR`, `exists_isDelta21_of_pair`: the sections of `Δ²₁` sets, and the footnote on `Σ²₁` collections.
 
 Departure from the paper: the paper takes a Wadge minimal set `A` such that `S` has a member that is ordinal definable
 in `L(A, ℝ)`, and the first such member in a natural wellorder of the ordinal definable sets of `L(A, ℝ)`. The
@@ -283,7 +283,7 @@ section Pair
 variable {V : Type u} [L.Structure V] [IsZF V] {U D : V}
 
 /-- The sections of a `Σ²₁` set of reals are `Σ²₁`. -/
-theorem IsSigma21.sct (h : IsSigma21 ∅ U) (i : ℕ) : IsSigma21 ∅ (DerivedModel.sct U (num i)) := by
+theorem IsSigma21.secR (h : IsSigma21 ∅ U) (i : ℕ) : IsSigma21 ∅ (DerivedModel.secR U (num i)) := by
   obtain ⟨φ, hφ⟩ := h
   obtain ⟨ψ, hψ⟩ := exists_real_of_HCSatR.{u} φ
   obtain ⟨χ, hχ⟩ : UR fun A E (c : Fin 1 → A) => (∀ y, y ∈ Rl A → jn (cstR (num 0)) y ∉ E) ∧
@@ -296,7 +296,7 @@ theorem IsSigma21.sct (h : IsSigma21 ∅ U) (i : ℕ) : IsSigma21 ∅ (DerivedMo
   obtain ⟨φ', hφ'⟩ := HP.exists_real.{u} (1 : Fin 2) χ
   have h0 : (∅ : V) ⊆ Rl V := fun _ h => (notMem_empty _ h).elim
   refine ⟨φ', fun x => ?_⟩
-  rw [DerivedModel.sct, mem_sep]
+  rw [DerivedModel.secR, mem_sep]
   refine and_congr_right fun hx => ?_
   have hx' : ∀ j, (![x] : Fin 1 → V) j ∈ Rl V := fun j => by fin_cases j; exact hx
   have hj : jn (cstR (num i)) x ∈ Rl V := jn_mem (cstR_mem (num_mem_omega i)) hx
@@ -307,21 +307,21 @@ theorem IsSigma21.sct (h : IsSigma21 ∅ U) (i : ℕ) : IsSigma21 ∅ (DerivedMo
     refine ⟨glB ∅ B, glB_subset, (hφ' ⟨V⟩ ![∅, glB ∅ B] ![x] hx').2 ((hχ ⟨V⟩ (glB ∅ B) ![x] hx').1 ⟨fun y hy h2 => ?_, ?_⟩)⟩
     · exact ((jn_mem_glB (num_mem_omega 0) hy).1 h2).elim (fun h => notMem_empty _ h.2) fun h => h.1 rfl
     · refine (hψ ⟨V⟩ (glB ∅ B) ![jn (cstR (num i)) x] glB_subset hj').1 ?_
-      exact Eq.mpr (congrArg (fun E => HCSatR E φ ![jn (cstR (num i)) x]) (sct_glB h0 hB)) h1
+      exact Eq.mpr (congrArg (fun E => HCSatR E φ ![jn (cstR (num i)) x]) (secR_glB h0 hB)) h1
   · rintro ⟨E, hE, h1⟩
     obtain ⟨h2, h3⟩ := (hχ ⟨V⟩ E ![x] hx').2 ((hφ' ⟨V⟩ ![∅, E] ![x] hx').1 h1)
-    refine ⟨DerivedModel.sct E (num 1), fun y hy => ((mem_sep).1 hy).1, ?_⟩
+    refine ⟨DerivedModel.secR E (num 1), fun y hy => ((mem_sep).1 hy).1, ?_⟩
     refine Eq.mp (congrArg (fun E => HCSatR E φ ![jn (cstR (num i)) x]) (funext fun j => ?_))
       ((hψ ⟨V⟩ E ![jn (cstR (num i)) x] hE hj').2 h3)
     fin_cases j
     · exact eq_empty_iff.2 fun y hy => h2 y ((mem_sep).1 hy).1 ((mem_sep).1 hy).2
     · rfl
 
-theorem IsDelta21.sct (h : IsDelta21 ∅ D) (i : ℕ) : IsDelta21 ∅ (DerivedModel.sct D (num i)) := by
-  refine ⟨h.1.sct i, ?_⟩
-  rw [show Rl V \ DerivedModel.sct D (num i) = DerivedModel.sct (Rl V \ D) (num i) from SetModel.ext fun y => ?_]
-  · exact h.2.sct i
-  · rw [mem_sdiff, DerivedModel.sct, DerivedModel.sct, mem_sep, mem_sep, mem_sdiff]
+theorem IsDelta21.secR (h : IsDelta21 ∅ D) (i : ℕ) : IsDelta21 ∅ (DerivedModel.secR D (num i)) := by
+  refine ⟨h.1.secR i, ?_⟩
+  rw [show Rl V \ DerivedModel.secR D (num i) = DerivedModel.secR (Rl V \ D) (num i) from SetModel.ext fun y => ?_]
+  · exact h.2.secR i
+  · rw [mem_sdiff, DerivedModel.secR, DerivedModel.secR, mem_sep, mem_sep, mem_sdiff]
     exact and_congr_right fun hy => by
       rw [and_iff_right hy, and_iff_right (jn_mem (cstR_mem (num_mem_omega i)) hy)]
 
@@ -331,9 +331,9 @@ theorem IsDelta21.sct (h : IsDelta21 ∅ D) (i : ℕ) : IsDelta21 ∅ (DerivedMo
 reals gives a `Δ²₁` basis for the `Σ²₁` collections. -/
 theorem exists_isDelta21_of_pair {φ : (LP 3).BoundedFormula Empty 0} {S : V → Prop}
     (hS : ∀ B, S B ↔ B ⊆ Rl V ∧ ∃ C, C ⊆ Rl V ∧ HCSat ![∅, B, C] φ ![]) (hD : IsDelta21 ∅ D)
-    (h : HCSat ![∅, DerivedModel.sct D (num 0), DerivedModel.sct D (num 1)] φ ![]) : ∃ B, S B ∧ IsDelta21 ∅ B :=
-  have hs : ∀ i, DerivedModel.sct D i ⊆ Rl V := fun _ _ hy => ((mem_sep).1 hy).1
-  ⟨_, (hS _).2 ⟨hs _, _, hs _, h⟩, hD.sct 0⟩
+    (h : HCSat ![∅, DerivedModel.secR D (num 0), DerivedModel.secR D (num 1)] φ ![]) : ∃ B, S B ∧ IsDelta21 ∅ B :=
+  have hs : ∀ i, DerivedModel.secR D i ⊆ Rl V := fun _ _ hy => ((mem_sep).1 hy).1
+  ⟨_, (hS _).2 ⟨hs _, _, hs _, h⟩, hD.secR 0⟩
 
 end Pair
 

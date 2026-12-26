@@ -159,9 +159,9 @@ theorem lemma8_8 (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ) {n :
     ∃ β Z π, β ∈ θ ∧ Z ⊆ meas₁ β ∧ SizeLt Z θ ∧ IsGoodF (num 1) κ Y (num n) β Z π ∧
       (∀ μ, μ ∈ HSys (num 1 : W) κ Y → ∀ z, z ∈ funcs omega (funcs (num n : W) omega) →
         (z ∈ homS (funcs (num n : W) omega) (starF (num 1) κ Y π μ) ↔
-          φ.Real (repl (homS (funcs (num 1 : W) omega) μ) fun z => tup 1 z 0) (tup n z))) ∧
+          φ.Real (repl (homS (funcs (num 1 : W) omega) μ) fun z => tupR 1 z 0) (tupR n z))) ∧
       (IsOD ∅ Y → IsOD ∅ Z ∧ IsOD ∅ π ∧ IsOD ∅ (starFn (num 1) κ Y π)) := by
-  obtain ⟨β, E, ⟨hβ, hω⟩, hE, h1, hl, hOD⟩ := Stg.real (p := ∅) h hdc hθ hκ hY' hne (Stg.base hθ hκ) φ
+  obtain ⟨β, E, ⟨hβ, hω⟩, hE, h1, hl, hOD⟩ := StgF.real (p := ∅) h hdc hθ hκ hY' hne (StgF.base hθ hκ) φ
   have he : DT fun c : Fin 1 → W => enS (c 0) := by prove_def
   have hn : (num n : W) ∈ (omega : W) := num_mem_omega n
   have hH : ∀ μ, μ ∈ HSys (num 1) κ Y → IsHomog omega (funcs (num n) omega) β

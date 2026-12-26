@@ -7,14 +7,14 @@ public import DerivedModel.Section8.Lemma8_8
 
 This file supports Lemma 8.2 of J. R. Steel, *The derived model theorem*. Let `Y` be a set of measures on `κ^{<ω}` of
 size less than `Θ`, and suppose that a local function `E` gives, for each system `μ ∈ H^1_Y`, a system for the
-complement of a set `P_μ` of reals (`Stg`). The paper searches for a real `x`, a system `μ` and a sequence of ordinals
+complement of a set `P_μ` of reals (`StgF`). The paper searches for a real `x`, a system `μ` and a sequence of ordinals
 that descends in the ultrapowers by the measures `E(μ)_{x ↾ m}`. Such a sequence exists if and only if `x ∈ P_μ`.
 
 * `exists_tree_of_closed`: a closed relation between the reals and the sequences of elements of a set `Z`, with an
   injection of `Z` into the ordinals, is the set of the branches of a tree on the ordinals.
 * `witM κ Y β E l x`: the sequences that code a system `μ` and a descending sequence along `x`.
   `closed_witM`: they form a closed set, jointly with `x`.
-* `Stg.exists_tree`: the tree `T`. It is ordinal definable if `Y` is, and `p[T] = {x : ∃ μ ∈ H^1_Y, x ∈ P_μ}`. If `x` is
+* `StgF.exists_tree`: the tree `T`. It is ordinal definable if `Y` is, and `p[T] = {x : ∃ μ ∈ H^1_Y, x ∈ P_μ}`. If `x` is
   ordinal definable and `x ∈ p[T]`, then the leftmost branch over `x` gives an ordinal definable system `μ`.
 -/
 
@@ -301,8 +301,8 @@ definable from `p`, and let a stage give systems for the complements of the sets
 tree `T` on the ordinals that is ordinal definable from `p` and projects to `{x : ∃ μ ∈ H^1_Y, P μ x}`. If this set
 contains a real `x` that is ordinal definable from `p`, then `P μ x` holds for a system `μ ∈ H^1_Y` that is ordinal
 definable from `p`. -/
-theorem Stg.exists_tree (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hκ : κ ∈ θ) (hY : IsOD p Y)
-    (hP : Stg p κ Y θ fun μ x => ¬ P μ x) :
+theorem StgF.exists_tree (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hκ : κ ∈ θ) (hY : IsOD p Y)
+    (hP : StgF p κ Y θ fun μ x => ¬ P μ x) :
     ∃ δ T, IsOrd δ ∧ IsTreeOn T δ ∧ IsOD p T ∧
       (∀ x, x ∈ Rl V → (x ∈ proj T δ ↔ ∃ μ, μ ∈ HSys (num 1) κ Y ∧ P μ x)) ∧
       ∀ x, x ∈ Rl V → IsOD p x → (∃ μ, μ ∈ HSys (num 1) κ Y ∧ P μ x) →

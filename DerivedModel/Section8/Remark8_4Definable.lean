@@ -93,9 +93,9 @@ theorem exists_odIn_of_lvDef (hAD : AD V) (hdc : DCon (Rl V)) (hP : P ⊆ power 
   have hO : ∀ {γ : V}, IsOrd γ → ∃ γ', e γ' = γ := fun hγ => he ▸ InL.exists_ord _ hγ
   have heB : e (InL.set B) = B := by rw [he]; rfl
   obtain ⟨C', hC'⟩ : ∃ C', e C' = C :=
-    ⟨DerivedModel.sct (InL.set B) (num 0), by rw [map_sct₂ e hR, heB, hB, sct_jn2_zero hC]⟩
+    ⟨DerivedModel.secR (InL.set B) (num 0), by rw [map_sct₂ e hR, heB, hB, sct_jn2_zero hC]⟩
   obtain ⟨D', hD'⟩ : ∃ D', e D' = D :=
-    ⟨DerivedModel.sct (InL.set B) (num 1), by rw [map_sct₂ e hR, heB, hB, sct_jn2_one hDR]⟩
+    ⟨DerivedModel.secR (InL.set B) (num 1), by rw [map_sct₂ e hR, heB, hB, sct_jn2_one hDR]⟩
   obtain ⟨P', hP'⟩ : ∃ P', e P' = P := ⟨repl D' (rd C'), SetModel.ext fun z => by
     rw [hPD, e.mem_map]
     constructor

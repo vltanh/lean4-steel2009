@@ -34,7 +34,7 @@ variable {W : Type u} [L.Structure W] [IsZF W]
 /-- A sentence with the predicates `∅`, `B` and `C`, for the sections `B` and `C` of a set `D` of reals, is given by a
 real formula for `D`. -/
 theorem exists_real_pair (φ : (LP 3).BoundedFormula Empty 0) : ∃ ψ : RF 0, ∀ (A : ZModel.{u}) (D : A), D ⊆ Rl A →
-    (ψ.Real D ![] ↔ HCSat ![∅, sct D (num 0), sct D (num 1)] φ ![]) := by
+    (ψ.Real D ![] ↔ HCSat ![∅, secR D (num 0), secR D (num 1)] φ ![]) := by
   obtain ⟨χ, hχ⟩ := HP.subst.{u} φ (fun A (E : Fin 2 → A) => ![∅, E 0, E 1]) fun i {m} j => by
     fin_cases i
     exacts [HP.false.congr fun _ _ _ => iff_of_false (notMem_empty _) not_false, .pred 0 j, .pred 1 j]
@@ -49,11 +49,11 @@ and co-Suslin and given by stages with the parameter `p`. If `(HC, ∈, A, B, C)
 then this is true for the sections of some set `D` of reals that is ordinal definable from `p` in some `L(G, ℝ)`. -/
 theorem exists_odIn_pair (h : ADPlus W) (hr : SCSReflection W) {A p E B C : W} (hA : SCS A) (hE : IsStgCode A p E)
     (φ : (LP 3).BoundedFormula Empty 0) (hB : B ⊆ Rl W) (hC : C ⊆ Rl W) (h1 : HCSat ![A, B, C] φ ![]) :
-    ∃ G D, G ⊆ Rl W ∧ D ⊆ Rl W ∧ ODIn G p D ∧ HCSat ![A, sct D (num 0), sct D (num 1)] φ ![] := by
+    ∃ G D, G ⊆ Rl W ∧ D ⊆ Rl W ∧ ODIn G p D ∧ HCSat ![A, secR D (num 0), secR D (num 1)] φ ![] := by
   obtain ⟨χ, hχ⟩ := exists_pair_formula.{u} φ
   have h0 : cstR ∅ ∈ Rl W := cstR_mem empty_mem_omega
   obtain ⟨D, hD, h2⟩ := hr.at_real χ hA (C := glB B C) glB_subset h0
-    ((hχ ⟨W⟩ A (glB B C) (cstR ∅) h0).2 (by rwa [sct_glB_zero hB, sct_glB_one hC]))
+    ((hχ ⟨W⟩ A (glB B C) (cstR ∅) h0).2 (by rwa [secR_glB_zero hB, secR_glB_one hC]))
   obtain ⟨G, -, -, -, hG, -, -, -, -, -, -, h3⟩ := exists_innerTree h.ad h.dc hE χ hD h0 h2
   obtain ⟨D', hD', h4, h5⟩ := h3 rfl
   exact ⟨G, D', hG, hD', h4, (hχ ⟨W⟩ A D' (cstR ∅) h0).1 h5⟩
@@ -142,9 +142,9 @@ theorem lemma8_2_relative (h : ADPlus W) (hr : SCSReflection W) {θ κ ν : W} (
   · obtain ⟨φ, hφ⟩ := hS
     obtain ⟨hBR, C, hC, h1⟩ := (hφ B).1 hB
     obtain ⟨G, D, hG, -, hDo, h2⟩ := exists_odIn_pair h hr h0 hc φ hBR hC h1
-    have hs : ∀ i, sct D i ⊆ Rl W := fun _ _ hy => ((mem_sep).1 hy).1
+    have hs : ∀ i, secR D i ⊆ Rl W := fun _ _ hy => ((mem_sep).1 hy).1
     refine ⟨_, (hφ _).2 ⟨hs _, _, hs _, h2⟩, ?_⟩
-    exact .op₁ (F := fun _ D => sct D (num 0)) (by unfold sct; prove_up) (hDo.isOD h.ad h.dc hG)
+    exact .op₁ (F := fun _ D => secR D (num 0)) (by unfold secR; prove_up) (hDo.isOD h.ad h.dc hG)
 
 section DerivedModels
 

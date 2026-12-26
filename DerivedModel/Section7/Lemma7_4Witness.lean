@@ -90,11 +90,11 @@ variable {V : Type u} [L.Structure V] [IsZF V] {φ : (LP 2).BoundedFormula Empty
   {R A X q β α ξ m B β' α' ξ' m' B' : V}
 
 theorem witV_iff (hA : A ⊆ Rl V) (hB : B ⊆ Rl V) : WitV φ (Rl V) A B ↔ HCSat ![A, B] φ ![] := by
-  obtain ⟨h1, h2⟩ := sct_join2 hA hB
+  obtain ⟨h1, h2⟩ := secR_join2 hA hB
   have h3 := (exists_real_of_HCSatR.{u} φ).choose_spec ⟨V⟩ (join2 (Rl V) A B) ![] join2_subset fun i => i.elim0
   rw [WitV, RF.realV_iff (fun _ h => h) _ fun i => i.elim0]
   refine h3.symm.trans ?_
-  rw [show (fun i : Fin 2 => sct (join2 (Rl V) A B) (num i)) = ![A, B] from funext (Fin.forall_fin_two.2 ⟨h1, h2⟩)]
+  rw [show (fun i : Fin 2 => secR (join2 (Rl V) A B) (num i)) = ![A, B] from funext (Fin.forall_fin_two.2 ⟨h1, h2⟩)]
   constructor
   · rintro ⟨c, -, h⟩; rwa [Subsingleton.elim ![] c]
   · exact fun h => ⟨![], fun i => i.elim0, h⟩

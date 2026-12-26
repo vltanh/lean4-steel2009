@@ -130,18 +130,18 @@ theorem sigHom_iff_ext_real (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (h�
     (∃ B, B ∈ HomLt l omega ∧ HCSatR ![A, B] φ ![x]) ↔
       ∃ B, B ∈ HomLt (G.chkEmb l) omega ∧ HCSatR ![A', B] φ ![G.chkEmb x] := by
   obtain ⟨χ, hχ⟩ : HP.{u} fun M (E : Fin 2 → M) (_ : Fin 0 → HC M) => ∃ y : HC M,
-      y.1 ∈ sct (E 0) (num 1) ∧ HCSat ![sct (E 0) (num 0), E 1] φ ![y] := by
-    refine .ex (.and (.mem_sct 0 1 (Fin.last 0)) ?_)
-    refine (HP.subst φ (fun M E => ![sct (E 0) (num 0), E 1]) fun i {m} j => ?_).congr
+      y.1 ∈ secR (E 0) (num 1) ∧ HCSat ![secR (E 0) (num 0), E 1] φ ![y] := by
+    refine .ex (.and (.mem_secR 0 1 (Fin.last 0)) ?_)
+    refine (HP.subst φ (fun M E => ![secR (E 0) (num 0), E 1]) fun i {m} j => ?_).congr
       fun M E c => iff_of_eq (congrArg _ (funext fun i => by fin_cases i; rfl))
     fin_cases i
-    · exact .mem_sct 0 0 j
+    · exact .mem_secR 0 0 j
     · exact .pred 1 j
-  have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {E D B x : W}, sct E (num 0) = D →
-      sct E (num 1) = upair x x → (HCSat ![E, B] χ ![] ↔ HCSatR ![D, B] φ ![x]) := by
+  have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {E D B x : W}, secR E (num 0) = D →
+      secR E (num 1) = upair x x → (HCSat ![E, B] χ ![] ↔ HCSatR ![D, B] φ ![x]) := by
     intro W _ _ E D B x h0 h1
     rw [← hχ ⟨W⟩ ![E, B] ![] ]
-    change (∃ y : HC W, y.1 ∈ sct E (num 1) ∧ HCSat ![sct E (num 0), B] φ ![y]) ↔ _
+    change (∃ y : HC W, y.1 ∈ secR E (num 1) ∧ HCSat ![secR E (num 0), B] φ ![y]) ↔ _
     rw [h0, h1]
     constructor
     · rintro ⟨y, hy, h1⟩

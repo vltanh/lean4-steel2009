@@ -6,22 +6,22 @@ public import DerivedModel.Section8.Lemma8_8Systems
 # The induction for Lemma 8.8
 
 This file supports Lemma 8.8 of J. R. Steel, *The derived model theorem*. Fix `κ < Θ` and a set `Y` of measures on
-`κ^{<ω}` of size less than `Θ`. `Stg p κ Y θ P` says that some local function `E` sends each system
+`κ^{<ω}` of size less than `Θ`. `StgF p κ Y θ P` says that some local function `E` sends each system
 `μ ∈ H^1_Y` to a system over `ω`, with one support `β < Θ` for all `μ`, that defines the set of the reals `x`
 with `P μ x`, and that `E` can be chosen ordinal definable from `p` if `Y` is ordinal definable from `p`.
 
-* `Stg.base`: the given set `S_μ`. `Stg.full`: the set of all reals.
-* `Stg.not`: the complement, by the function `F` of Lemma 8.7. One `β` serves for all `μ`, because the
+* `StgF.base`: the given set `S_μ`. `StgF.full`: the set of all reals.
+* `StgF.not`: the complement, by the function `F` of Lemma 8.7. One `β` serves for all `μ`, because the
   values of the systems `E(μ)` form a set of size less than `Θ`.
-* `Stg.all`: the quantifier over the reals. For a closed relation `R`, the set of the `x` such that `P μ y` holds
+* `StgF.all`: the quantifier over the reals. For a closed relation `R`, the set of the `x` such that `P μ y` holds
   for all `y` with `R(x, y)`. The operator `nex` gives a system for `{x : there is no y ∈ S_ν with R(x, y)}`, and it is
   applied to the systems `ν` for the complement of the set for `P`. This is the construction of the paper:
   there the measure `μ_s` concentrates on the sequences of ordinals that descend along the measures
   `F(π(μ))_t`, for the sequences `t` with a code below the length of `s`.
-* `Stg.glue`: two systems side by side, for conjunctions.
-* `Stg.const`: a fixed set that is given by a homogeneity system.
-* `Stg.real`: the induction on the real formula, for a set of reals that is itself given by a stage.
-* `Stg.at`: the passage from a real `y` to its first section.
+* `StgF.glue`: two systems side by side, for conjunctions.
+* `StgF.const`: a fixed set that is given by a homogeneity system.
+* `StgF.real`: the induction on the real formula, for a set of reals that is itself given by a stage.
+* `StgF.at`: the passage from a real `y` to its first section.
 -/
 
 @[expose] public section
@@ -36,13 +36,13 @@ variable {V : Type u} [L.Structure V] [IsZF V] {p κ θ Y : V} {P Q : V → V �
 
 /-- Some local function `E` sends each system `μ ∈ H^1_Y` to a system over `ω` with support `β < Θ` that
 defines the set of the reals `x` with `P μ x`. If `Y` is ordinal definable from `p`, then so is `E`. -/
-def Stg (p κ Y θ : V) (P : V → V → Prop) : Prop := ∃ β E, (β ∈ θ ∧ omega ⊆ β) ∧ IsFn E (HSys (num 1) κ Y) ∧
+def StgF (p κ Y θ : V) (P : V → V → Prop) : Prop := ∃ β E, (β ∈ θ ∧ omega ⊆ β) ∧ IsFn E (HSys (num 1) κ Y) ∧
   (∀ μ, μ ∈ HSys (num 1) κ Y → IsSys β (app E μ) ∧ dom (app E μ) = FinSeq omega ∧
     ∀ x, x ∈ Rl V → (x ∈ SS (app E μ) ↔ P μ x)) ∧
   IsLocal (HSys (num 1) κ Y) (FinSeq (funcs (num 1) omega)) (FinSeq omega) E ∧ (IsOD p Y → IsOD p E)
 
-theorem Stg.congr (h : Stg p κ Y θ P) (h1 : ∀ μ x, μ ∈ HSys (num 1) κ Y → x ∈ Rl V → (P μ x ↔ Q μ x)) :
-    Stg p κ Y θ Q :=
+theorem StgF.congr (h : StgF p κ Y θ P) (h1 : ∀ μ x, μ ∈ HSys (num 1) κ Y → x ∈ Rl V → (P μ x ↔ Q μ x)) :
+    StgF p κ Y θ Q :=
   let ⟨β, E, h2, h3, h4, h5⟩ := h
   ⟨β, E, h2, h3, fun μ hμ => ⟨(h4 μ hμ).1, (h4 μ hμ).2.1, fun x hx =>
     ((h4 μ hμ).2.2 x hx).trans (h1 μ x hμ hx)⟩, h5⟩
@@ -77,14 +77,14 @@ theorem isOD_HSys (hκ : IsOrd κ) (hY : IsOD p Y) : IsOD p (HSys (num 1) κ Y) 
   .op₂ (F := fun _ κ Y => HSys (num 1) κ Y) (by prove_up) (.ord hκ) hY
 
 /-- The set `S_μ`, as a set of reals. -/
-noncomputable def rlS (μ : V) : V := repl (homS (funcs (num 1) omega) μ) fun z => tup 1 z 0
+noncomputable def rlS (μ : V) : V := repl (homS (funcs (num 1) omega) μ) fun z => tupR 1 z 0
 
 theorem mem_rlS {μ x : V} (hx : x ∈ Rl V) : x ∈ rlS μ ↔ x ∈ homS omega (pbS dcS (FinSeq omega) μ) := by
   obtain ⟨z, hz, h1, h2, h3⟩ := exists_dcS_branch hx
-  rw [mem_homS_pbS (by prove_def) (mem_Rl.1 hx) hz h2, rlS, mem_repl (by unfold tup; prove_def)]
+  rw [mem_homS_pbS (by prove_def) (mem_Rl.1 hx) hz h2, rlS, mem_repl (by unfold tupR; prove_def)]
   exact ⟨fun ⟨z', h4, h5⟩ => h3 z' (mem_homS.1 h4).1 h5.symm ▸ h4, fun h => ⟨z, h, h1.symm⟩⟩
 
-theorem Stg.base (hθ : IsTheta θ) (hκ : κ ∈ θ) : Stg p κ Y θ fun μ x => x ∈ rlS μ := by
+theorem StgF.base (hθ : IsTheta θ) (hκ : κ ∈ θ) : StgF p κ Y θ fun μ x => x ∈ rlS μ := by
   have hs1 : κ ⊆ κ ∪ omega := fun z hz => mem_union.2 (.inl hz)
   have hH : ∀ μ, μ ∈ HSys (num 1) κ Y → IsHomog omega omega κ (pbS dcS (FinSeq omega) μ) := fun μ hμ =>
     isHomog_pbS (by prove_def) dcS_spec (mem_HSys.1 hμ).2
@@ -106,8 +106,8 @@ theorem Stg.base (hθ : IsTheta θ) (hκ : κ ∈ θ) : Stg p κ Y θ fun μ x =
       (isOD_HSys (hθ.isOrd.mem hκ) hY) (.ord (hθ.isOrd.mem hκ))
 
 /-- A fixed set of reals that is given by a homogeneity system. -/
-theorem Stg.const {κ₀ ν : V} (hθ : IsTheta θ) (hκ : κ ∈ θ) (hκ₀ : κ₀ ∈ θ) (hν : IsHomog omega omega κ₀ ν)
-    (hp : IsOD p ν) : Stg p κ Y θ fun _ x => x ∈ homS omega ν := by
+theorem StgF.const {κ₀ ν : V} (hθ : IsTheta θ) (hκ : κ ∈ θ) (hκ₀ : κ₀ ∈ θ) (hν : IsHomog omega omega κ₀ ν)
+    (hp : IsOD p ν) : StgF p κ Y θ fun _ x => x ∈ homS omega ν := by
   have hs1 : κ₀ ⊆ κ₀ ∪ omega := fun z hz => mem_union.2 (.inl hz)
   obtain ⟨h1, h2⟩ := isSys_of_isHomog hν
   refine ⟨κ₀ ∪ omega, lam (HSys (num 1) κ Y) fun _ => pushSys κ₀ (κ₀ ∪ omega) ν,
@@ -125,7 +125,7 @@ variable (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hκ : κ ∈ θ) (
   (hne : ∃ μ, μ ∈ HSys (num 1 : V) κ Y)
 
 include hθ hκ in
-theorem Stg.full : Stg p κ Y θ fun _ _ => True := by
+theorem StgF.full : StgF p κ Y θ fun _ _ => True := by
   have h0 : (∅ : V) ∈ (omega : V) := empty_mem_omega
   refine ⟨omega, lam (HSys (num 1) κ Y) fun _ => fullSys omega, ⟨hθ.omega_mem, Subset.refl _⟩, isFn_lam _,
     fun μ hμ => ?_, fun s hs => ⟨∅, empty_mem_fins _, fun μ μ' hμ hμ' _ => ?_⟩, fun hY => ?_⟩
@@ -145,7 +145,7 @@ theorem vals_sizeLt {E : V} (hl : IsLocal (HSys (num 1) κ Y) (FinSeq (funcs (nu
     fun _ hμ => (mem_HSys.1 hμ).1
 
 /-- **The negation step**, by the function `F` of Lemma 8.7. -/
-theorem Stg.not (hP : Stg p κ Y θ P) : Stg p κ Y θ fun μ x => ¬ P μ x := by
+theorem StgF.not (hP : StgF p κ Y θ P) : StgF p κ Y θ fun μ x => ¬ P μ x := by
   obtain ⟨β, E, ⟨hβ, hω⟩, hE, h1, hl, hOD⟩ := hP
   obtain ⟨F, hF, hF1, hF2, hF3, hF4, hF5⟩ := lemma8_7_bounded hAD hdc hθ hβ
   have hH : ∀ μ, μ ∈ HSys (num 1) κ Y → IsHomog omega omega β (app E μ) := fun μ hμ =>
@@ -175,8 +175,8 @@ theorem Stg.not (hP : Stg p κ Y θ P) : Stg p κ Y θ fun μ x => ¬ P μ x := 
 include hne in
 /-- **The operator of the quantifier step.** The set of the reals `x` for which there is no `y` with `P μ y`
 and `R(x, y)`, for a closed relation `R`. -/
-theorem Stg.nex (R : Cl) (hP : Stg p κ Y θ P) :
-    Stg p κ Y θ fun μ x => ¬ ∃ y, y ∈ Rl V ∧ P μ y ∧ R.rel x y := by
+theorem StgF.nex (R : Cl) (hP : StgF p κ Y θ P) :
+    StgF p κ Y θ fun μ x => ¬ ∃ y, y ∈ Rl V ∧ P μ y ∧ R.rel x y := by
   obtain ⟨β, E, ⟨hβ, hω⟩, hE, h1, hl, hOD⟩ := hP
   obtain ⟨hlθ, hβl, hpc⟩ := hAD.lPC_spec hθ hβ
   have hlO := hθ.isOrd.mem hlθ
@@ -219,8 +219,8 @@ theorem Stg.nex (R : Cl) (hP : Stg p κ Y θ P) :
 
 omit hAD hdc hY' in
 /-- Two systems side by side. -/
-theorem Stg.glue (hP : Stg p κ Y θ P) (hQ : Stg p κ Y θ Q) :
-    Stg p κ Y θ fun μ x => (app x ∅ = ∅ ∧ P μ x) ∨ (app x ∅ ≠ ∅ ∧ Q μ x) := by
+theorem StgF.glue (hP : StgF p κ Y θ P) (hQ : StgF p κ Y θ Q) :
+    StgF p κ Y θ fun μ x => (app x ∅ = ∅ ∧ P μ x) ∨ (app x ∅ ≠ ∅ ∧ Q μ x) := by
   obtain ⟨β, E, ⟨hβ, hω⟩, hE, h1, hl, hOD⟩ := hP
   obtain ⟨γ, G, ⟨hγ, -⟩, hG, h1', hl', hOD'⟩ := hQ
   have hs1 : β ⊆ β ∪ γ := fun z hz => mem_union.2 (.inl hz)
@@ -254,7 +254,7 @@ include hne
 
 /-- The intersection of the sets: the reals `x` that are not the odd half of a real `z`, where `z` begins
 with `0` and `x` is not in the first set, or `z` does not begin with `0` and `x` is not in the second set. -/
-theorem Stg.and (hP : Stg p κ Y θ P) (hQ : Stg p κ Y θ Q) : Stg p κ Y θ fun μ x => P μ x ∧ Q μ x := by
+theorem StgF.and (hP : StgF p κ Y θ P) (hQ : StgF p κ Y θ Q) : StgF p κ Y θ fun μ x => P μ x ∧ Q μ x := by
   have h1 := hP.nex hAD hdc hθ hκ hY' hne .odd
   have h2 := hQ.nex hAD hdc hθ hκ hY' hne .odd
   refine ((h1.glue hθ hκ h2).nex hAD hdc hθ hκ hY' hne .half).congr fun μ x hμ hx => ?_
@@ -276,23 +276,23 @@ theorem Stg.and (hP : Stg p κ Y θ P) (hQ : Stg p κ Y θ Q) : Stg p κ Y θ fu
     · exact (h3 hz).1 h6 (h7.symm ▸ h5)
 
 /-- A closed condition on one real. -/
-theorem Stg.closed (R : Cl) {C : V → Prop} (hC : ∀ x y : V, R.rel x y ↔ x = y ∧ C x) : Stg p κ Y θ fun _ x => C x :=
-  (((Stg.full hθ hκ).nex hAD hdc hθ hκ hY' hne R).not hAD hdc hθ hκ hY').congr fun μ x hμ hx => by
+theorem StgF.closed (R : Cl) {C : V → Prop} (hC : ∀ x y : V, R.rel x y ↔ x = y ∧ C x) : StgF p κ Y θ fun _ x => C x :=
+  (((StgF.full hθ hκ).nex hAD hdc hθ hκ hY' hne R).not hAD hdc hθ hκ hY').congr fun μ x hμ hx => by
     rw [not_not]
     exact ⟨fun ⟨y, _, _, h⟩ => ((hC x y).1 h).2, fun h => ⟨x, hx, trivial, (hC x x).2 ⟨rfl, h⟩⟩⟩
 
 /-- The preimage of a set under the odd half. -/
-theorem Stg.odd (hP : Stg p κ Y θ P) : Stg p κ Y θ fun μ x => P μ (SetModel.odd x) :=
+theorem StgF.odd (hP : StgF p κ Y θ P) : StgF p κ Y θ fun μ x => P μ (SetModel.odd x) :=
   ((hP.nex hAD hdc hθ hκ hY' hne .odd).not hAD hdc hθ hκ hY').congr fun _ x _ hx =>
     (not_congr (not_congr ⟨fun ⟨y, _, hy, h⟩ => (show y = SetModel.odd x from h) ▸ hy,
       fun h => ⟨_, odd_mem hx, h, rfl⟩⟩)).trans not_not
 
 /-- **The induction on the real formula** for Lemma 8.8. Let the set `B(μ)` of reals be given by a stage. Then so
 is the set of the reals whose sections satisfy the formula for `B(μ)`. -/
-theorem Stg.real {B : V → V} (hB : Stg p κ Y θ fun μ x => x ∈ B μ) {n : ℕ} (φ : RF n) :
-    Stg p κ Y θ fun μ x => φ.Real (B μ) fun i => sc x (num i) := by
+theorem StgF.real {B : V → V} (hB : StgF p κ Y θ fun μ x => x ∈ B μ) {n : ℕ} (φ : RF n) :
+    StgF p κ Y θ fun μ x => φ.Real (B μ) fun i => sc x (num i) := by
   induction φ with
-  | falsum => exact ((Stg.full hθ hκ).not hAD hdc hθ hκ hY').congr fun _ _ _ _ => by simp [RF.Real]
+  | falsum => exact ((StgF.full hθ hκ).not hAD hdc hθ hκ hY').congr fun _ _ _ _ => by simp [RF.Real]
   | mem i =>
     refine (((hB.not hAD hdc hθ hκ hY').nex hAD hdc hθ hκ hY' hne (.sec i))).congr
       fun μ x hμ hx => ?_
@@ -300,10 +300,10 @@ theorem Stg.real {B : V → V} (hB : Stg p κ Y θ fun μ x => x ∈ B μ) {n : 
       ⟨fun ⟨y, _, hy, h⟩ => (show y = sc x (num i) from h) ▸ hy,
         fun h => ⟨_, sc_mem hx (num_mem_omega _), h, rfl⟩⟩
     exact (not_congr h1).trans not_not
-  | jn i j k => exact Stg.closed hAD hdc hθ hκ hY' hne (.atJn i j k) fun _ _ => Iff.rfl
-  | sec i j k => exact Stg.closed hAD hdc hθ hκ hY' hne (.atSec i j k) fun _ _ => Iff.rfl
-  | val i j k => exact Stg.closed hAD hdc hθ hκ hY' hne (.atVal i j k) fun _ _ => Iff.rfl
-  | suc i j => exact Stg.closed hAD hdc hθ hκ hY' hne (.atSuc i j) fun _ _ => Iff.rfl
+  | jn i j k => exact StgF.closed hAD hdc hθ hκ hY' hne (.atJn i j k) fun _ _ => Iff.rfl
+  | sec i j k => exact StgF.closed hAD hdc hθ hκ hY' hne (.atSec i j k) fun _ _ => Iff.rfl
+  | val i j k => exact StgF.closed hAD hdc hθ hκ hY' hne (.atVal i j k) fun _ _ => Iff.rfl
+  | suc i j => exact StgF.closed hAD hdc hθ hκ hY' hne (.atSuc i j) fun _ _ => Iff.rfl
   | imp φ χ ihφ ihχ =>
     exact ((ihφ.and hAD hdc hθ hκ hY' hne (ihχ.not hAD hdc hθ hκ hY')).not hAD hdc hθ hκ hY').congr
       fun μ x hμ hx => by simp only [RF.Real]; tauto
@@ -337,8 +337,8 @@ theorem Stg.real {B : V → V} (hB : Stg p κ Y θ fun μ x => x ∈ B μ) {n : 
 
 omit hAD hdc hθ hκ hY' hne in
 /-- The passage from a real `y` to its first section. -/
-theorem Stg.at {P : V → V → Prop} (hAD : AD V) (hP : Stg p κ Y θ fun μ y => P μ (sc y (num 0))) (hθ : IsTheta θ)
-    (hκ : κ ∈ θ) : Stg p κ Y θ P := by
+theorem StgF.at {P : V → V → Prop} (hAD : AD V) (hP : StgF p κ Y θ fun μ y => P μ (sc y (num 0))) (hθ : IsTheta θ)
+    (hκ : κ ∈ θ) : StgF p κ Y θ P := by
   obtain ⟨β, E, h0, hE, h1, hl, hOD⟩ := hP
   have he : DT fun c : Fin 1 → V => enS (dcS (c 0)) := by prove_def
   have he1 : ∀ s, s ∈ FinSeq (omega : V) → enS (dcS s) ∈ FinSeq (omega : V) ∧ dom (enS (dcS s)) = dom s ∧

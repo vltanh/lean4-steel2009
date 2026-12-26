@@ -442,19 +442,19 @@ theorem enS_spec : ∀ s, s ∈ FinSeq (funcs k (omega : V)) → enS s ∈ FinSe
       hf.app_rst hi' (hj hiω hm)]
 
 /-- The branch of `1`-tuples that a real gives. -/
-theorem exists_dcS_branch (hx : x ∈ Rl V) : ∃ z, IsFunc z omega (funcs (num 1) (omega : V)) ∧ tup 1 z 0 = x ∧
+theorem exists_dcS_branch (hx : x ∈ Rl V) : ∃ z, IsFunc z omega (funcs (num 1) (omega : V)) ∧ tupR 1 z 0 = x ∧
     (∀ m, m ∈ (omega : V) → dcS (rst x m) = rst z m) ∧
-      ∀ z', IsFunc z' omega (funcs (num 1) (omega : V)) → tup 1 z' 0 = x → z' = z := by
+      ∀ z', IsFunc z' omega (funcs (num 1) (omega : V)) → tupR 1 z' 0 = x → z' = z := by
   have hx' := mem_Rl.1 hx
   have h0 : (num 0 : V) ∈ (succ ∅ : V) := mem_succ.2 (.inr rfl)
   have hz : IsFunc (lam omega fun i => lam (succ ∅) fun _ => app x i) omega (funcs (num 1) (omega : V)) :=
     isFunc_lam fun i hi => mem_funcs.2 (isFunc_lam fun _ _ => hx'.app_mem hi)
   refine ⟨_, hz, ?_, fun m hm => ?_, fun z' hz' h1 => ?_⟩
-  · have h2 : IsFunc (tup 1 (lam omega fun i => lam (succ ∅) fun _ => app x i) 0) omega omega :=
+  · have h2 : IsFunc (tupR 1 (lam omega fun i => lam (succ ∅) fun _ => app x i) 0) omega omega :=
       isFunc_lam fun i hi => by
         rw [app_lam hi]; exact app_tuple_mem (mem_funcs.1 (hz.app_mem hi) |> fun h => by rwa [app_lam hi] at h)
     refine h2.ext hx' fun i hi => ?_
-    rw [tup, app_lam hi, app_lam hi]; exact app_lam h0
+    rw [tupR, app_lam hi, app_lam hi]; exact app_lam h0
   · have hs := hx'.rst_mem_FinSeq hm
     have hd := dom_rst_branch hx' hm
     refine IsFn.ext (x := m) ?_ (hz.rst (mem_omega_subset hm)).isFn fun i hi => ?_
@@ -467,12 +467,12 @@ theorem exists_dcS_branch (hx : x ∈ Rl V) : ∃ z, IsFunc z omega (funcs (num 
     refine (mem_funcs.1 (hz'.app_mem hi)).isFn.ext (isFn_lam _) fun j hj => ?_
     obtain rfl : j = ∅ := (mem_succ.1 hj).resolve_left (notMem_empty j)
     rw [← h1]
-    refine Eq.trans ?_ (app_lam (F := fun _ => app (tup 1 z' 0) i) h0).symm
+    refine Eq.trans ?_ (app_lam (F := fun _ => app (tupR 1 z' 0) i) h0).symm
     exact (app_lam (F := fun m => app (app z' m) ∅) hi).symm
 
 /-- The real whose first sections are the members of an `n`-tuple of reals. -/
 theorem exists_enS_branch {n : ℕ} {z : V} (hz : IsFunc z omega (funcs (num n) (omega : V))) :
-    ∃ y, y ∈ Rl V ∧ (∀ m, m ∈ (omega : V) → enS (rst z m) = rst y m) ∧ ∀ i : Fin n, sc y (num i) = tup n z i := by
+    ∃ y, y ∈ Rl V ∧ (∀ m, m ∈ (omega : V) → enS (rst z m) = rst y m) ∧ ∀ i : Fin n, sc y (num i) = tupR n z i := by
   have hv : ∀ m, m ∈ (omega : V) → app (app z (prr (succ m))) (prl (succ m)) ∈ (omega : V) := fun m hm => by
     obtain ⟨i, j, -, hj, -, -, h1, -⟩ := exists_pr_succ hm
     rw [h1]; exact app_tuple_mem (mem_funcs.1 (hz.app_mem hj))

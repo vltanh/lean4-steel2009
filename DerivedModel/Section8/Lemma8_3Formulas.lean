@@ -16,7 +16,7 @@ directions one formula serves for all models of ZF.
   `ω` is well-founded, and `x` is the value of the node `0` in its collapse. Equality of the coded
   sets is bisimilarity (`Bis`), and "`z` codes the real `y`" is a relation between reals
   (`nodeCode_real_iff`).
-* `sct E i` is the set of the reals `y` with `jn (cstR i) y ∈ E`. The `k` predicates are given as
+* `secR E i` is the set of the reals `y` with `jn (cstR i) y ∈ E`. The `k` predicates are given as
   the sections of one set `E` of reals.
 * `exists_real_of_HCSatR`: from formulas over `HC` to real formulas.
 * `exists_HCSatR_of_real`: from real formulas to formulas over `HC`.
@@ -593,7 +593,7 @@ end Nodes
 
 /-- The section of the set `E` of reals at the number `i`: the reals `y` with `jn (cstR i) y ∈ E`.
 -/
-noncomputable def sct {V : Type u} [L.Structure V] [IsZF V] (E i : V) : V :=
+noncomputable def secR {V : Type u} [L.Structure V] [IsZF V] (E i : V) : V :=
   sep (Rl V) fun y => jn (cstR i) y ∈ E
 
 /-- Two codes code the same set if and only if their nodes `0` are bisimilar. -/
@@ -684,11 +684,11 @@ end Real
 /-- A formula over the hereditarily countable sets is given by a real formula on the codes. -/
 theorem exists_real_on_codes {n : ℕ} (φ : (LP k).BoundedFormula Empty n) : ∃ ψ : RF n,
     ∀ (A : ZModel.{u}) (E : A) (z : Fin n → A) (c : Fin n → HC A), (∀ i, NodeCode (z i) (c i).1) →
-      (HCSat (fun i : Fin k => sct E (num i)) φ c ↔ ψ.Real E z) := by
+      (HCSat (fun i : Fin k => secR E (num i)) φ c ↔ ψ.Real E z) := by
   -- it suffices to find a real relation
   suffices h : ∃ P : ∀ A : ZModel.{u}, A → (Fin n → A) → Prop, UR P ∧
       ∀ (A : ZModel.{u}) (E : A) (z : Fin n → A) (c : Fin n → HC A), (∀ i, NodeCode (z i) (c i).1) →
-        (HCSat (fun i : Fin k => sct E (num i)) φ c ↔ P A E z) by
+        (HCSat (fun i : Fin k => secR E (num i)) φ c ↔ P A E z) by
     obtain ⟨P, ⟨ψ, hψ⟩, h⟩ := h
     exact ⟨ψ, fun A E z c hz => (h A E z c hz).trans (hψ A E z fun i => (hz i).1)⟩
   induction φ with
@@ -711,9 +711,9 @@ theorem exists_real_on_codes {n : ℕ} (φ : (LP k).BoundedFormula Empty n) : �
         refine ⟨fun A E z => ∃ y, y ∈ Rl A ∧ jn (cstR (num p)) y ∈ E ∧ (WFR (z i) → NodeCode (z i) y), ?_,
           fun A E z c hz => ?_⟩
         · refine .ex (.and (by prove_ur) (.nodeCode i.castSucc (Fin.last _)))
-        · have h2 : HCSat (fun i : Fin k => sct E (num i)) (.rel (RelP.pred p) ts) c ↔
-              (c i).1 ∈ sct E (num p) := hcSat_pred h0
-          rw [h2, sct, mem_sep]
+        · have h2 : HCSat (fun i : Fin k => secR E (num i)) (.rel (RelP.pred p) ts) c ↔
+              (c i).1 ∈ secR E (num p) := hcSat_pred h0
+          rw [h2, secR, mem_sep]
           constructor
           · exact fun h => ⟨_, h.1, h.2, fun _ => hz i⟩
           · rintro ⟨y, hy, hyE, h3⟩
@@ -733,7 +733,7 @@ theorem exists_real_on_codes {n : ℕ} (φ : (LP k).BoundedFormula Empty n) : �
     obtain ⟨P, hP, h⟩ := ih
     refine ⟨fun A E z => ∀ y, y ∈ Rl A → WFR y → P A E (Fin.snoc z y), .all (.imp (.wfr (.var (Fin.last _)))
       (hP.congr fun A E c _ => by simp)), fun A E z c hz => ?_⟩
-    have h1 : ∀ (y : A) (x : HC A), NodeCode y x.1 → (HCSat (fun i : Fin k => sct E (num i)) φ (Fin.snoc c x) ↔
+    have h1 : ∀ (y : A) (x : HC A), NodeCode y x.1 → (HCSat (fun i : Fin k => secR E (num i)) φ (Fin.snoc c x) ↔
         P A E (Fin.snoc z y)) := fun y x hx =>
       h A E _ _ (Fin.lastCases (by simpa using hx) fun i => by simpa using hz i)
     constructor
@@ -774,7 +774,7 @@ countable sets with `k` predicates there is a real formula that is true for a se
 the reals `x` if and only if `φ` holds at `x`, where the predicates are the sections of `E`. -/
 theorem exists_real_of_HCSatR (φ : (LP k).BoundedFormula Empty n) : ∃ ψ : RF n,
     ∀ (A : ZModel.{u}) (E : A) (x : Fin n → A), E ⊆ Rl A → (∀ i, x i ∈ Rl A) →
-      (HCSatR (fun i : Fin k => sct E (num i)) φ x ↔ ψ.Real E x) := by
+      (HCSatR (fun i : Fin k => secR E (num i)) φ x ↔ ψ.Real E x) := by
   obtain ⟨ψ, hψ⟩ := exists_real_on_codes.{u} φ
   obtain ⟨χ, hχ⟩ : UR fun A E (x : Fin n → A) => ∃ z : Fin n → A, (∀ i, z i ∈ Rl A) ∧
       (∀ i, WFR (z i) ∧ (WFR (z i) → NodeCode (z i) (x i))) ∧ ψ.Real E z :=

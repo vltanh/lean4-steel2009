@@ -511,7 +511,7 @@ theorem UR.isIdx : UR.{u} fun A _ (c : Fin 1 → A) => IsIdx (c 0) := by
     · exact iff_of_eq (congrArg (ψ.Real E) (funext fun i => by fin_cases i; rfl))
   refine h1.congr fun A E c hc => ?_
   have h2 : ∀ {α}, NodeCode (odd (c 0)) α → (IsOrd α ↔ ψ.Real E ![odd (c 0)]) := fun {α} h =>
-    (hφ A (fun i : Fin 1 => sct E (num i)) ![⟨α, h.isHC⟩]).trans
+    (hφ A (fun i : Fin 1 => secR E (num i)) ![⟨α, h.isHC⟩]).trans
       (hψ A E ![odd (c 0)] ![⟨α, h.isHC⟩] fun i => by fin_cases i; exact h)
   constructor
   · rintro ⟨α, h, hα⟩
@@ -548,16 +548,16 @@ theorem exists_index_of_formula (hl : IsLimWoodin l) (φ : (LP 1).BoundedFormula
   refine ⟨mk (pr (num d) (rfCode V χ)) z, mk_mem hp hz.1, by rwa [odd_mk hp hz.1], ?_⟩
   -- the universal relation at the index
   have key : ∀ (y : HC V), y.1 ∈ Rl V → ∀ E, (UnRel E (mk (pr (num d) (rfCode V χ)) z) y.1 ↔
-      IsTrSeq E (num d) ∧ HCSat ![sct (trBase E) (num 0)] φ ![α, y]) := by
+      IsTrSeq E (num d) ∧ HCSat ![secR (trBase E) (num 0)] φ ![α, y]) := by
     intro y hy E
     have h1 : ∀ z', NodeCode z' α.1 → (χ.Real (trBase E) ![z', y.1] ↔
-        HCSat ![sct (trBase E) (num 0)] φ ![α, y]) := fun z' hz' => by
+        HCSat ![secR (trBase E) (num 0)] φ ![α, y]) := fun z' hz' => by
       refine (hχ ⟨V⟩ (trBase E) ![z', y.1] fun i => ?_).symm.trans ?_
       · fin_cases i
         exacts [hz'.1, hy]
-      have h2 : ∀ w, NodeCode w y.1 → (HCSat ![sct (trBase E) (num 0)] φ ![α, y] ↔
+      have h2 : ∀ w, NodeCode w y.1 → (HCSat ![secR (trBase E) (num 0)] φ ![α, y] ↔
           ψ.Real (trBase E) ![z', w]) := fun w hw => by
-        rw [show (![sct (trBase E) (num 0)] : Fin 1 → V) = fun i : Fin 1 => sct (trBase E) (num i) from
+        rw [show (![secR (trBase E) (num 0)] : Fin 1 → V) = fun i : Fin 1 => secR (trBase E) (num i) from
           funext fun i => by fin_cases i; rfl]
         exact hψ ⟨V⟩ (trBase E) ![z', w] ![α, y] fun i => by
           fin_cases i
@@ -595,7 +595,7 @@ theorem exists_index_of_formula (hl : IsLimWoodin l) (φ : (LP 1).BoundedFormula
   · rintro ⟨E, hE, h⟩
     refine ⟨_, ?_, ((key y hy E).1 h).2⟩
     refine HomLt.sep_UR hl hE (P := fun _ E y => mk (num 0) (mk (num 0) y) ∈ E) (by prove_ur) fun w => ?_
-    unfold sct
+    unfold secR
     rw [mem_sep]
     refine and_congr_right fun hw => ?_
     change mk (num 0) w ∈ _ ↔ _
@@ -605,7 +605,7 @@ theorem exists_index_of_formula (hl : IsLimWoodin l) (φ : (LP 1).BoundedFormula
     obtain ⟨E, hE, h2, h3⟩ := exists_isTrSeq hl hB₁ d
     refine ⟨E, hE, (key y hy E).2 ⟨h3, ?_⟩⟩
     rw [h2]
-    have h4 : sct B₁ (num 0) = B := h1
+    have h4 : secR B₁ (num 0) = B := h1
     rwa [h4]
 where
   exists_vals_sc {z y : V} (hz : z ∈ Rl V) (hy : y ∈ Rl V) :

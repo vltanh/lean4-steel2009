@@ -68,8 +68,8 @@ theorem hcSat_iff_ext (hl : IsLimWoodin l) {ℙ : ForcingNotion V} {G : Generic 
   choose z hz using fun i => (c i).2.exists_nodeCode
   have h4 := hψ ⟨V⟩ E z c hz
   have h5 := hψ ⟨G.Ext⟩ E' (fun i => G.chkEmb (z i)) d fun i => hcd i ▸ (hz i).map G.chkEmb
-  rw [show (fun i : Fin k => sct E (num i)) = A from funext h2] at h4
-  rw [show (fun i : Fin k => sct E' (num i)) = B from funext h3] at h5
+  rw [show (fun i : Fin k => secR E (num i)) = A from funext h2] at h4
+  rw [show (fun i : Fin k => secR E' (num i)) = B from funext h3] at h5
   exact h4.trans ((h1.real_iff hl hℙ ψ fun i => (hz i).1).symm.trans h5.symm)
 
 end DerivedModel

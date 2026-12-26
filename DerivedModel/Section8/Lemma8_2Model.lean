@@ -40,11 +40,11 @@ variable {V : Type u} [L.Structure V] [IsZF V] {p κ θ Y A C ν x : V}
 
 /-- The set `A` of reals is given by a stage for all systems, with parameter `p`. -/
 def IsStgSet (A p : V) : Prop := A ⊆ Rl V ∧ ∀ θ κ Y, IsTheta θ → κ ∈ θ → SizeLt Y θ →
-  (∃ μ, μ ∈ HSys (num 1) κ Y) → Stg p κ Y θ fun _ x => x ∈ A
+  (∃ μ, μ ∈ HSys (num 1) κ Y) → StgF p κ Y θ fun _ x => x ∈ A
 
 theorem isStgSet_empty (hAD : AD V) (hdc : DCon (Rl V)) (p : V) : IsStgSet ∅ p :=
   ⟨fun x hx => (notMem_empty x hx).elim, fun _ _ _ hθ hκ hY' _ =>
-    ((Stg.full hθ hκ).not hAD hdc hθ hκ hY').congr fun _ x _ _ => by simp⟩
+    ((StgF.full hθ hκ).not hAD hdc hθ hκ hY').congr fun _ x _ _ => by simp⟩
 
 theorem isStgSet_homS (hκ : ∀ θ : V, IsTheta θ → κ ∈ θ) (hν : IsHomog omega omega κ ν) :
     IsStgSet (homS omega ν) ν :=
@@ -62,10 +62,10 @@ theorem _root_.SetModel.IsImR.funcs_omega (hY : IsImR Y) (hdc : DCon (Rl V)) : I
   exact ⟨x, hx, (isFn_lam omega).ext hf.isFn fun k hk => by rw [app_lam hk, h2 k hk, h1 k hk]⟩
 
 @[defn] protected theorem DT.rlS {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) : DT fun c => rlS (f c) := by
-  unfold DerivedModel.rlS tup homS twr CtblComplete; prove_def
+  unfold DerivedModel.rlS tupR homS twr CtblComplete; prove_def
 
 @[defnu] protected theorem UT.rlS {n : ℕ} {f : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f) :
-    UT fun A c => rlS (f A c) := by unfold DerivedModel.rlS tup homS twr CtblComplete; prove_up
+    UT fun A c => rlS (f A c) := by unfold DerivedModel.rlS tupR homS twr CtblComplete; prove_up
 
 theorem unTup_spec : ∀ t, t ∈ FinSeq (funcs (num 1) (omega : V)) → unTup t ∈ FinSeq (omega : V) ∧
     dom (unTup t) = dom t ∧ ∀ i, i ∈ succ (dom t) → unTup (rst t i) = rst (unTup t) i := fun t ht => by
@@ -88,7 +88,7 @@ theorem unTup_dcS {s : V} (hs : s ∈ FinSeq (omega : V)) : unTup (dcS s) = s :=
   rw [unTup, app_lam (h1.symm ▸ hi), app_dcS hi, app_lam (mem_succ.2 (.inr rfl))]
 
 theorem rlS_subset {μ : V} : rlS μ ⊆ Rl V := fun x hx => by
-  obtain ⟨z, hz, rfl⟩ := (mem_repl (by unfold tup; prove_def)).1 hx
+  obtain ⟨z, hz, rfl⟩ := (mem_repl (by unfold tupR; prove_def)).1 hx
   have hz := (mem_homS.1 hz).1
   exact mem_Rl.2 (isFunc_lam fun i hi => (mem_funcs.1 (hz.app_mem hi)).app_mem (mem_succ.2 (.inr rfl)))
 
@@ -139,7 +139,7 @@ definable from `p` and an image `F` of the reals, such that `x ∈ p[T]` and eve
 with `(HC, ∈, A, D) ⊨ φ[y]`. If `x` is ordinal definable from `p`, then `(HC, ∈, A, D) ⊨ φ[x]` for a set `D` of reals
 that is ordinal definable from `p`.
 
-Lemma 8.8 is used for the formula `¬φ`, in the form of the induction `Stg.real`. The tree needs the local function that
+Lemma 8.8 is used for the formula `¬φ`, in the form of the induction `StgF.real`. The tree needs the local function that
 the induction gives, and the good function of Lemma 8.8 is made from it. -/
 theorem exists_tree_of_scs (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hreg : IsReg θ) (hA : IsStgSet A p)
     (φ : (LP 2).BoundedFormula Empty 1) (hκ : κ ∈ θ) (hν : IsHomog omega omega κ ν) (hx : x ∈ Rl V)
@@ -151,16 +151,16 @@ theorem exists_tree_of_scs (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (
   obtain ⟨ψ, hψ⟩ := exists_real_of_HCSatR.{u} φ
   have hsat : ∀ {D y}, D ⊆ Rl V → y ∈ Rl V → (ψ.Real (glB A D) ![y] ↔ HCSatR ![A, D] φ ![y]) := fun hD hy => by
     rw [← hψ ⟨V⟩ _ _ glB_subset fun i => by fin_cases i; exact hy]
-    exact iff_of_eq (congrArg (fun E => HCSatR E φ ![_]) (sct_glB hA.1 hD))
+    exact iff_of_eq (congrArg (fun E => HCSatR E φ ![_]) (secR_glB hA.1 hD))
   -- the stage for the negation of the formula
-  have hB : Stg p κ Y θ fun μ x => x ∈ glB A (rlS μ) :=
+  have hB : StgF p κ Y θ fun μ x => x ∈ glB A (rlS μ) :=
     (((hA.2 θ κ Y hθ hκ hY' hne).odd hAD hdc hθ hκ hY' hne).glue hθ hκ
-      ((Stg.base hθ hκ).odd hAD hdc hθ hκ hY' hne)).congr fun μ x _ hx => by
+      ((StgF.base hθ hκ).odd hAD hdc hθ hκ hY' hne)).congr fun μ x _ hx => by
         rw [mem_glB, and_iff_right hx]
-  have hS : Stg p κ Y θ fun μ x => ¬ ψ.Real (glB A (rlS μ)) ![x] :=
-    (Stg.at hAD ((Stg.real hAD hdc hθ hκ hY' hne hB ψ).congr fun μ x _ _ => iff_of_eq
+  have hS : StgF p κ Y θ fun μ x => ¬ ψ.Real (glB A (rlS μ)) ![x] :=
+    (StgF.at hAD ((StgF.real hAD hdc hθ hκ hY' hne hB ψ).congr fun μ x _ _ => iff_of_eq
       (congrArg _ (funext fun i => by fin_cases i; rfl)) :
-        Stg p κ Y θ fun μ y => (fun μ x => ψ.Real (glB A (rlS μ)) ![x]) μ (sc y (num 0))) hθ hκ).not hAD hdc hθ hκ hY'
+        StgF p κ Y θ fun μ y => (fun μ x => ψ.Real (glB A (rlS μ)) ![x]) μ (sc y (num 0))) hθ hκ).not hAD hdc hθ hκ hY'
   obtain ⟨δ, T, hδ, hT, hTo, h2, h3⟩ := hS.exists_tree hAD hdc hθ hκ (.of_empty hYo)
   have hx' : ∃ μ, μ ∈ HSys (num 1) κ Y ∧ ψ.Real (glB A (rlS μ)) ![x] :=
     ⟨μ₀, hμ₀, (hsat rlS_subset hx).2 (by rwa [h1])⟩

@@ -37,11 +37,11 @@ variable {V : Type u} [L.Structure V] [IsZF V] {B C y : V}
 
 theorem join2_subset : join2 (Rl V) B C ⊆ Rl V := fun _ h => ((mem_sep).1 h).1
 
-theorem sct_join2 (hB : B ⊆ Rl V) (hC : C ⊆ Rl V) :
-    sct (join2 (Rl V) B C) (num 0) = B ∧ sct (join2 (Rl V) B C) (num 1) = C := by
-  have h : ∀ i, i ∈ (omega : V) → ∀ y, y ∈ sct (join2 (Rl V) B C) i ↔ y ∈ Rl V ∧
+theorem secR_join2 (hB : B ⊆ Rl V) (hC : C ⊆ Rl V) :
+    secR (join2 (Rl V) B C) (num 0) = B ∧ secR (join2 (Rl V) B C) (num 1) = C := by
+  have h : ∀ i, i ∈ (omega : V) → ∀ y, y ∈ secR (join2 (Rl V) B C) i ↔ y ∈ Rl V ∧
       ((i = ∅ ∧ y ∈ B) ∨ (i = succ ∅ ∧ y ∈ C)) := fun i hi y => by
-    rw [sct, mem_sep]
+    rw [secR, mem_sep]
     refine and_congr_right fun hy => ?_
     have h1 := cstR_mem hi
     rw [join2, mem_sep, and_iff_right (jn_mem h1 hy), evn_jn h1 hy, odd_jn h1 hy, app_cstR empty_mem_omega]
@@ -131,22 +131,22 @@ theorem wLe_iff_isRd (hB : B ⊆ Rl V) : (∃ c, c ∈ Rl V ∧ CtsCode c ∧ Is
 end Reductions
 
 theorem _root_.SetModel.UR.memSct {n : ℕ} {f g : ∀ A : ZModel.{u}, A → (Fin n → A) → A} (hf : URT f)
-    (hg : URN g) : UR fun A E c => f A E c ∈ sct E (g A E c) :=
+    (hg : URN g) : UR fun A E c => f A E c ∈ secR E (g A E c) :=
   (UR.mem (.jn (.cstR hg) hf)).congr fun A E c hc => by
-    rw [sct, mem_sep]; exact and_iff_right (hf.1 A E c hc)
+    rw [secR, mem_sep]; exact and_iff_right (hf.1 A E c hc)
 
 local macro_rules | `(tactic| ur_step) => `(tactic| with_reducible refine UR.memSct ?_ ?_)
 
 theorem exists_rdF : ∃ φ : RF 1, ∀ (A : ZModel.{u}) (E : A) (c : Fin 1 → A), (∀ i, c i ∈ Rl A) →
-    ((CtsCode (c 0) → IsRd (sct E ∅) (sct E (succ ∅)) (c 0)) ↔ φ.Real E c) := by
+    ((CtsCode (c 0) → IsRd (secR E ∅) (secR E (succ ∅)) (c 0)) ↔ φ.Real E c) := by
   have h : UR fun (A : ZModel.{u}) E (c : Fin 1 → A) =>
-      CtsCode (c 0) → IsRd (sct E ∅) (sct E (succ ∅)) (c 0) := by unfold CtsCode IsRd; prove_ur
+      CtsCode (c 0) → IsRd (secR E ∅) (secR E (succ ∅)) (c 0) := by unfold CtsCode IsRd; prove_ur
   exact h
 
 theorem exists_wLeF : ∃ φ : RF 0, ∀ (A : ZModel.{u}) (E : A) (c : Fin 0 → A), (∀ i, c i ∈ Rl A) →
-    ((∃ c, c ∈ Rl A ∧ CtsCode c ∧ IsRd (sct E ∅) (sct E (succ ∅)) c) ↔ φ.Real E c) := by
+    ((∃ c, c ∈ Rl A ∧ CtsCode c ∧ IsRd (secR E ∅) (secR E (succ ∅)) c) ↔ φ.Real E c) := by
   have h : UR fun (A : ZModel.{u}) E (_ : Fin 0 → A) =>
-      ∃ c, c ∈ Rl A ∧ CtsCode c ∧ IsRd (sct E ∅) (sct E (succ ∅)) c := by unfold CtsCode IsRd; prove_ur
+      ∃ c, c ∈ Rl A ∧ CtsCode c ∧ IsRd (secR E ∅) (secR E (succ ∅)) c := by unfold CtsCode IsRd; prove_ur
   exact h
 
 /-- The bounded form of "if `c` is a code, then `B` is the set with the code `c` relative to `C`".
@@ -165,17 +165,17 @@ variable {V : Type u} [L.Structure V] [IsZF V] {B C c : V}
 theorem rdV_iff (hB : B ⊆ Rl V) (hC : C ⊆ Rl V) (hc : c ∈ Rl V) :
     RdV (Rl V) B C c ↔ (IsCts (lam (Rl V) (cf (odd c))) → B = rd C c) := by
   have h1 : ∀ i, (![c] : Fin 1 → V) i ∈ Rl V := fun i => by fin_cases i; exact hc
-  obtain ⟨h2, h3⟩ := sct_join2 hB hC
+  obtain ⟨h2, h3⟩ := secR_join2 hB hC
   rw [RdV, RF.realV_iff (fun _ h => h) _ h1, ← exists_rdF.{u}.choose_spec ⟨V⟩ _ _ h1]
-  change (CtsCode c → IsRd (sct (join2 (Rl V) B C) (num 0)) (sct (join2 (Rl V) B C) (num 1)) c) ↔ _
+  change (CtsCode c → IsRd (secR (join2 (Rl V) B C) (num 0)) (secR (join2 (Rl V) B C) (num 1)) c) ↔ _
   rw [h2, h3, ctsCode_iff hc, isRd_iff hB]
 
 theorem wLeV_iff (hB : B ⊆ Rl V) (hC : C ⊆ Rl V) : WLeV (Rl V) B C ↔ WLe B C := by
   have h1 : ∀ i, (![] : Fin 0 → V) i ∈ Rl V := fun i => i.elim0
-  obtain ⟨h2, h3⟩ := sct_join2 hB hC
+  obtain ⟨h2, h3⟩ := secR_join2 hB hC
   rw [WLeV, RF.realV_iff (fun _ h => h) _ h1, ← exists_wLeF.{u}.choose_spec ⟨V⟩ _ _ h1]
   change (∃ c, c ∈ Rl V ∧ CtsCode c ∧
-    IsRd (sct (join2 (Rl V) B C) (num 0)) (sct (join2 (Rl V) B C) (num 1)) c) ↔ _
+    IsRd (secR (join2 (Rl V) B C) (num 0)) (secR (join2 (Rl V) B C) (num 1)) c) ↔ _
   rw [h2, h3, wLe_iff_isRd hB]
 
 end Bounded

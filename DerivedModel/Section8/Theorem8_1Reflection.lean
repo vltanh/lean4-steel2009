@@ -38,10 +38,10 @@ theorem cstR_zero_ne_one : (cstR (num 0) : V) ≠ cstR (num 1) := fun h => by
   exact absurd (num_inj ((h1 0).symm.trans ((congrArg (fun x => app x ∅) h).trans (h1 1)))) (by decide)
 
 /-- The section `0` of `jn2 A B` is `A`. -/
-theorem sct_jn2_zero (hA : A ⊆ Rl V) : DerivedModel.sct (jn2 A B) (num 0) = A :=
+theorem sct_jn2_zero (hA : A ⊆ Rl V) : DerivedModel.secR (jn2 A B) (num 0) = A :=
   SetModel.ext fun z => by
     have h0 : (cstR (num 0) : V) ∈ Rl V := cstR_mem (num_mem_omega _)
-    rw [DerivedModel.sct, mem_sep]
+    rw [DerivedModel.secR, mem_sep]
     constructor
     · rintro ⟨hz, h⟩
       have h1 := ((mem_sep).1 h).2
@@ -52,10 +52,10 @@ theorem sct_jn2_zero (hA : A ⊆ Rl V) : DerivedModel.sct (jn2 A B) (num 0) = A 
       exact ⟨hz, (mem_sep).2 ⟨jn_mem h0 hz, .inl ⟨evn_jn h0 hz, by rw [odd_jn h0 hz]; exact h⟩⟩⟩
 
 /-- The section `1` of `jn2 A B` is `B`. -/
-theorem sct_jn2_one (hB : B ⊆ Rl V) : DerivedModel.sct (jn2 A B) (num 1) = B :=
+theorem sct_jn2_one (hB : B ⊆ Rl V) : DerivedModel.secR (jn2 A B) (num 1) = B :=
   SetModel.ext fun z => by
     have h0 : (cstR (num 1) : V) ∈ Rl V := cstR_mem (num_mem_omega _)
-    rw [DerivedModel.sct, mem_sep]
+    rw [DerivedModel.secR, mem_sep]
     constructor
     · rintro ⟨hz, h⟩
       have h1 := ((mem_sep).1 h).2
@@ -79,8 +79,8 @@ theorem exists_codesRel {ψ : V} (hψ : IsSemiscale ψ B) : ∃ R, R ⊆ Rl V �
 end Sections
 
 theorem map_sct₂ {M W : Type u} [L.Structure M] [L.Structure W] [IsZF M] [IsZF W] (j : EndEmb M W)
-    (hR : j (Rl M) = Rl W) (E : M) (k : ℕ) : j (DerivedModel.sct E (num k)) = DerivedModel.sct (j E) (num k) := by
-  rw [DerivedModel.sct, DerivedModel.sct, j.map_sep (P' := fun y => jn (cstR (num k)) y ∈ j E) fun y hy => ?_, hR]
+    (hR : j (Rl M) = Rl W) (E : M) (k : ℕ) : j (DerivedModel.secR E (num k)) = DerivedModel.secR (j E) (num k) := by
+  rw [DerivedModel.secR, DerivedModel.secR, j.map_sep (P' := fun y => jn (cstR (num k)) y ∈ j E) fun y hy => ?_, hR]
   rw [← j.map_num, ← j.map_cstR, ← j.map_jn (cstR_mem (num_mem_omega _)) hy, j.mem_iff]
 
 /-- **A sentence about `(HC, ∈, A, B)` is a real sentence** about the set `jn2 A B`. -/
@@ -89,7 +89,7 @@ theorem exists_real_jn2 (φ : (LP 2).BoundedFormula Empty 0) : ∃ ψ : RF 0,
   obtain ⟨ψ, hψ⟩ := exists_real_of_HCSatR.{u} φ
   refine ⟨ψ, fun V A B hA hB => ?_⟩
   rw [← hψ V (jn2 A B) ![] (jn2_subset A B) fun i => i.elim0]
-  have h1 : (fun i : Fin 2 => DerivedModel.sct (jn2 A B) (num i)) = ![A, B] := by
+  have h1 : (fun i : Fin 2 => DerivedModel.secR (jn2 A B) (num i)) = ![A, B] := by
     funext i
     fin_cases i
     · exact sct_jn2_zero hA
@@ -121,21 +121,21 @@ theorem exists_code_scs {W : Type u} [L.Structure W] [IsZF W] (hc : CCRl W) {A B
   obtain ⟨R₀, hR₀, hc₀⟩ := exists_codesRel h0
   obtain ⟨R₁, hR₁, hc₁⟩ := exists_codesRel h1
   refine ⟨jn2 (jn2 A B) (jn2 R₀ R₁), jn2_subset _ _, fun M _ _ j hR hcM ⟨D, hD⟩ => ?_⟩
-  have h2 : j (DerivedModel.sct (DerivedModel.sct D (num 0)) (num 0)) = A := by
+  have h2 : j (DerivedModel.secR (DerivedModel.secR D (num 0)) (num 0)) = A := by
     rw [map_sct₂ j hR, map_sct₂ j hR, hD, sct_jn2_zero (jn2_subset _ _), sct_jn2_zero hA.subset]
-  have h3 : j (DerivedModel.sct (DerivedModel.sct D (num 0)) (num 1)) = B := by
+  have h3 : j (DerivedModel.secR (DerivedModel.secR D (num 0)) (num 1)) = B := by
     rw [map_sct₂ j hR, map_sct₂ j hR, hD, sct_jn2_zero (jn2_subset _ _), sct_jn2_one hB]
-  have h4 : j (DerivedModel.sct (DerivedModel.sct D (num 1)) (num 0)) = R₀ := by
+  have h4 : j (DerivedModel.secR (DerivedModel.secR D (num 1)) (num 0)) = R₀ := by
     rw [map_sct₂ j hR, map_sct₂ j hR, hD, sct_jn2_one (jn2_subset _ _), sct_jn2_zero hR₀]
-  have h5 : j (DerivedModel.sct (DerivedModel.sct D (num 1)) (num 1)) = R₁ := by
+  have h5 : j (DerivedModel.secR (DerivedModel.secR D (num 1)) (num 1)) = R₁ := by
     rw [map_sct₂ j hR, map_sct₂ j hR, hD, sct_jn2_one (jn2_subset _ _), sct_jn2_one hR₁]
   refine ⟨_, _, h2, h3, ⟨?_, ?_⟩, fun _ h => ((mem_sep).1 h).1⟩
-  · obtain ⟨ψ, hψ, -⟩ := j.exists_isSemiscale hR (R := DerivedModel.sct (DerivedModel.sct D (num 1)) (num 0))
+  · obtain ⟨ψ, hψ, -⟩ := j.exists_isSemiscale hR (R := DerivedModel.secR (DerivedModel.secR D (num 1)) (num 0))
       (h2.symm ▸ h0) (by rw [h2, h4]; exact hc₀)
     exact hψ.isSuslin hcM
-  · have h6 : j (Rl M \ DerivedModel.sct (DerivedModel.sct D (num 0)) (num 0)) = Rl W \ A := by
+  · have h6 : j (Rl M \ DerivedModel.secR (DerivedModel.secR D (num 0)) (num 0)) = Rl W \ A := by
       rw [j.map_sdiff, hR, h2]
-    obtain ⟨ψ, hψ, -⟩ := j.exists_isSemiscale hR (R := DerivedModel.sct (DerivedModel.sct D (num 1)) (num 1))
+    obtain ⟨ψ, hψ, -⟩ := j.exists_isSemiscale hR (R := DerivedModel.secR (DerivedModel.secR D (num 1)) (num 1))
       (h6.symm ▸ h1) (by rw [h6, h5]; exact hc₁)
     exact hψ.isSuslin hcM
 

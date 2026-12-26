@@ -306,7 +306,7 @@ variable {V : Type u} [L.Structure V] [IsZF V] {φ : (LP 2).BoundedFormula Empty
 theorem hcV_iff (hA : A ⊆ Rl V) (hC : C ⊆ Rl V) (hy : y ∈ Rl V) :
     HCV φ (Rl V) A C y ↔ HCSatR ![A, C] φ ![y] := by
   have h1 : ∀ i, (![y] : Fin 1 → V) i ∈ Rl V := fun i => by fin_cases i; exact hy
-  obtain ⟨h2, h3⟩ := sct_join2 hA hC
+  obtain ⟨h2, h3⟩ := secR_join2 hA hC
   rw [HCV, RF.realV_iff (fun _ h => h) _ h1,
     ← (exists_real_of_HCSatR.{u} φ).choose_spec ⟨V⟩ _ _ join2_subset h1]
   refine iff_of_eq (congrArg (fun E => HCSatR E φ ![y]) (funext fun i => ?_))

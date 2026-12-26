@@ -8,7 +8,7 @@ public import DerivedModel.Section8.Measures
 The definitions for Lemma 8.8 of J. R. Steel, *The derived model theorem*.
 
 * A homogeneity system over `ω^k` is a homogeneity system over the set `funcs k ω`, and
-  `tup n z` is the `n`-tuple of reals that a sequence `z` of elements of `ω^n` gives.
+  `tupR n z` is the `n`-tuple of reals that a sequence `z` of elements of `ω^n` gives.
 * `HSys k κ Y` is the set `H^k_Y` of the homogeneity systems over `ω^k` with values in the set `Y` of
   measures on `κ^{<ω}`, and `hSys k κ Y` is the set `h^k_Y` of the finite partial systems, defined on
   finite trees on `ω^k`.
@@ -48,7 +48,7 @@ def IsGoodF (k κ Y n β Z π : W) : Prop := IsFunc π (hSys k κ Y) (hSys n β 
   ∀ μ, μ ∈ HSys k κ Y → starF k κ Y π μ ∈ HSys n β Z
 
 /-- The `n`-tuple of reals that is given by a sequence of elements of `ω^n`. -/
-noncomputable def tup (n : ℕ) (z : W) : Fin n → W :=
+noncomputable def tupR (n : ℕ) (z : W) : Fin n → W :=
   fun i => lam omega fun m => app (app z m) (num i)
 
 /-- The function `μ ↦ π*(μ)` on `H^k_Y`, as a set. -/
