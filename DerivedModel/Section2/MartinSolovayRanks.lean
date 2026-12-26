@@ -3,18 +3,16 @@ module
 public import DerivedModel.Section2.MartinSolovayWeak
 
 /-!
-# Branches from the ranks in the trees `T_x`
+# Ranks in the trees `T_x`, and measures that concentrate on the sections of a tree
 
-The part of the proof of Theorem 2.20 of J. R. Steel, *The derived model theorem*, that concerns one
-model of ZFC. Let `T` be a tree on `Y × Z`, and let the measures `μ_s` of a weak homogeneity system
-concentrate on sections of `T`.
+Auxiliary results for Theorem 2.20 of J. R. Steel, *The derived model theorem*, and for its form for
+trees with the condition of Proposition 2.13, in one model of ZFC. Let `T` be a tree on `Y × Z`.
 
 * `MS.exists_ord_not_leC`: large ordinals that do not inject into a given set.
 * `MS.mem_sectB_iff`, `MS.exists_rank_sectB`: for `x ∉ p[T]` the tree `T_x` has a rank function with
   values in each ordinal that does not inject into `T`.
-* `IsWHomog.whomS_subset_projM`: `W_μ ⊆ p[T]`.
-* `IsWHomog.mem_projM_wms_of_notMem_projM`: a point outside of `p[T]` is in the projection of
-  `ms(μ, θ)`, if `θ` does not inject into `T`.
+* `IsWHomog.whomS_subset_projM`: `W_μ ⊆ p[T]` for a weak homogeneity system `μ` whose measures
+  concentrate on sections of `T`.
 -/
 
 @[expose] public section
@@ -147,30 +145,6 @@ theorem IsWHomog.whomS_subset_projM (h : IsWHomog κ Y Z μ) (hT : IsTr Y Z T)
     fun n hn => by rw [app_lam hn, app_subTwr hn]; exact h3 n hn
   exact mem_projM_iff_sect.2 ⟨hxf, y, hy, fun n hn => by
     have h5 := h4 n hn; rwa [app_lam hn] at h5⟩
-
-/-- **The branch of `ms(μ, θ)` over a point outside of `p[T]`** (the proof of Theorem 2.20), for
-measures that concentrate on sections of `T` and an ordinal `θ` that does not inject into `T`. All
-ordinals of the branch are represented by the rank function of the well-founded tree `T_x`. -/
-theorem IsWHomog.mem_projM_wms_of_notMem_projM (h : IsWHomog κ Y Z μ) (hT : IsTr Y Z T)
-    (hl : ∀ s, s ∈ FinSeq Y → ∃ k, k ∈ (omega : V) ∧ sect Z T (rst s k) ∈ app μ s)
-    (hθ : IsOrd θ) (hS : ¬ θ ≼ᶜ T) (hx : IsFunc x omega Y) (hxT : x ∉ projM T Y Z) :
-    x ∈ projM (wms Y Z μ θ) Y (msB Y Z μ θ) := by
-  obtain ⟨c, hc, h1⟩ := exists_rank_sectB hT hx hxT hθ hS
-  refine mem_projM_wms_of_fns (fun s hs => h.app_mem hs) h.isDim_zero hθ hx
-    (f := lam omega fun _ => c) (fun k hk => by rw [app_lam hk]; exact hc)
-    fun m k d hm hk hp hd => ?_
-  have hm' := mem_omega_of_mem hk hm
-  have hMk := h.isMeas₁_rst hx hk
-  obtain ⟨e, he⟩ := hMk.exists_isDim
-  have hde := h.dim_mem_dim hx hk hm hp hd he
-  obtain ⟨j, hj, h2⟩ := hl _ (hx.rst_mem_FinSeq hk)
-  obtain ⟨i, hi, -, h3⟩ := exists_rst_rst hx hk hj
-  rw [h3] at h2
-  rw [app_lam hk, app_lam hm']
-  refine ae_of_mem hMk.ult (hMk.ult.inter _ _ h2 he.2) fun u hu => ?_
-  obtain ⟨h4, h5⟩ := mem_inter.1 hu
-  exact h1 u d (mem_sectB.2 ⟨i, hi, (mem_sect.1 h4).1, (mem_sect.1 h4).2⟩)
-    ((mem_pw.1 h5).2.symm ▸ hde)
 
 end Concentration
 

@@ -3,12 +3,13 @@ module
 public import DerivedModel.Section2.MartinSolovayRanks
 
 /-!
-# A Martin-Solovay tree for weakly homogeneous trees
+# A Martin-Solovay tree for the condition of Proposition 2.13
 
-The definition of a weakly homogeneous tree `T` on `Y × Z` in the running text of J. R. Steel, *The
-derived model theorem* (`IsWHTree`), gives a function `μ` from `Y^{<ω}` to the measures that need
-not be a weak homogeneity system in the sense of Definition 2.8: it need not be injective, and the
-projections of `μ_s` need not be among its values. The tree `ms(μ, θ)` of Definition 2.18 compares
+Definition 2.11 of J. R. Steel, *The derived model theorem*, defines weakly homogeneous trees
+through a weak homogeneity system. `IsWHTree` is the condition of Proposition 2.13, for trees `T` on
+`Y × Z` with an arbitrary set `Y`. It gives a function `μ` from `Y^{<ω}` to the measures that need
+not be a system in the sense of Definition 2.8: it need not be injective, and the projections of
+`μ_s` need not be among its values. The tree `ms(μ, θ)` of Definition 2.18 compares
 the measures `μ_{s ↾ e}` and `μ_{s ↾ k}` for `e < k`, which does not suffice if the sequence `⟨i_n⟩`
 of a tower `⟨μ_{x ↾ i_n}⟩` is not increasing, and asks for too much if the measures do not
 concentrate on sections of `T`. The tree of this file uses the pairs of measures that matter.
