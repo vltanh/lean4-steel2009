@@ -1,21 +1,21 @@
 module
 
-public import DerivedModel.Section2.ClosureMeasures
-public import DerivedModel.Section2.WeakHomogeneity
+public import DerivedModel.Section3.Theorem3_1Systems
 
 /-!
 # Images of towers, and witnesses for weak homogeneity
 
-The auxiliary facts about towers of measures for the proofs in Section 4 of J. R. Steel, *The derived
-model theorem*.
+The auxiliary facts about towers of measures for the proofs in Section 4 of J. R. Steel, *The
+derived model theorem*.
 
-* `WT.dom_cmp`, `WT.app_cmp`, `WT.isFunc_cmp`, `WT.cmp_mem_FinSeq`, `WT.rst_cmp`: the sequences
-  `e ∘ u`, written `cmp e u`.
-* `psh Y Z e μ`: the image on `Z^{<ω}` of the measure `μ` on `Y^{<ω}` under `u ↦ e ∘ u`, for a
+* `WT.isFunc_cmp`, `WT.cmp_mem_FinSeq`, `WT.cmp_mem_pw`, `WT.rst_cmp_FinSeq`: the sequences `e ∘ u`,
+  written `cmp e u`, for a function `e` whose values on `Y` are in `Z`. The domain of `e` may be
+  larger than `Y`.
+* `cimg Y Z e μ`: the image on `Z^{<ω}` of the measure `μ` on `Y^{<ω}` under `u ↦ e ∘ u`, for a
   function `e` from `Y` to `Z`. It has the additivity and the dimension of `μ`, and it respects
-  projections: `IsMeas.psh`, `IsMeas₁.psh`, `isDim_psh`, `projects_psh`.
+  projections: `IsMeas.cimg`, `IsMeas₁.cimg`, `isDim_cimg`, `projects_cimg`.
 * `CTw Z T S x t`: `t` is a countably complete tower of measures from the set `S` that concentrates
-  on `T_x`, that is, `t_n(T_{x ↾ n}) = 1` for all `n`. `CTw.mem_projM`: then `x ∈ p[T]`. `CTw.psh`:
+  on `T_x`, that is, `t_n(T_{x ↾ n}) = 1` for all `n`. `CTw.mem_projM`: then `x ∈ p[T]`. `CTw.cimg`:
   images of such towers.
 * `isWHTree_of`, `isWHTree_of_countable`: criteria for weak homogeneity of trees. The direction from
   towers to branches holds always. `IsWHTree.mono`.
@@ -37,46 +37,28 @@ variable {V : Type u} [L.Structure V] [IsZF V] {Y Z e u i k m : V}
 
 namespace WT
 
-theorem dom_cmp : dom (cmp e u) = dom u := (isFn_lam _).dom_eq
-
-theorem app_cmp (hi : i ∈ dom u) : app (cmp e u) i = app e (app u i) := app_lam hi
-
 theorem isFunc_cmp (he : ∀ y, y ∈ Y → app e y ∈ Z) (hu : IsFunc u k Y) :
-    IsFunc (cmp e u) k Z := by
-  have h1 : IsFn (cmp e u) (dom u) := isFn_lam _
-  rw [hu.dom_eq] at h1
-  exact h1.isFunc fun i hi => by
-    rw [app_cmp (hu.dom_eq.symm ▸ hi)]; exact he _ (hu.app_mem hi)
-
-theorem app_cmp_of (hu : IsFunc u k Y) (hi : i ∈ k) : app (cmp e u) i = app e (app u i) :=
-  app_cmp (hu.dom_eq.symm ▸ hi)
+    IsFunc (cmp e u) k Z :=
+  (isFn_cmpS hu).isFunc fun i hi => by rw [app_cmpS hu hi]; exact he _ (hu.app_mem hi)
 
 theorem cmp_mem_FinSeq (he : ∀ y, y ∈ Y → app e y ∈ Z) (hu : u ∈ FinSeq Y) :
     cmp e u ∈ FinSeq Z :=
   mem_FinSeq.2 ⟨dom u, dom_mem_omega hu, isFunc_cmp he (isFunc_of_mem_FinSeq hu)⟩
 
 theorem cmp_mem_pw (he : ∀ y, y ∈ Y → app e y ∈ Z) (hu : u ∈ pw Y k) : cmp e u ∈ pw Z k :=
-  mem_pw.2 ⟨cmp_mem_FinSeq he (mem_pw.1 hu).1, by rw [dom_cmp]; exact (mem_pw.1 hu).2⟩
-
-theorem rst_cmp (hu : IsFunc u k Y) (hm : m ⊆ k) : rst (cmp e u) m = cmp e (rst u m) := by
-  have hY : ∀ y, y ∈ Y → app e y ∈ ran e ∪ (repl Y (app e)) := fun y hy =>
-    mem_union.2 (.inr (mem_repl_of_mem hy))
-  have h1 := isFunc_cmp hY hu
-  have h2 := isFunc_cmp hY (hu.rst hm)
-  refine (h1.rst hm).isFn.ext h2.isFn fun i hi => ?_
-  rw [h1.app_rst hm hi, app_cmp_of hu (hm i hi), app_cmp_of (hu.rst hm) hi, hu.app_rst hm hi]
+  mem_pw.2 ⟨cmp_mem_FinSeq he (mem_pw.1 hu).1, by rw [dom_cmpS]; exact (mem_pw.1 hu).2⟩
 
 /-- Restrictions of `e ∘ u` for a finite sequence `u`, also beyond its length. -/
 theorem rst_cmp_FinSeq (hu : u ∈ FinSeq Y) (hm : m ∈ (omega : V)) :
     rst (cmp e u) m = cmp e (rst u m) := by
   have hf := isFunc_of_mem_FinSeq hu
   rcases omega_total hm (dom_mem_omega hu) with h | h
-  · exact rst_cmp hf h
+  · exact rst_cmpS hf h
   · have h1 : ∀ v : V, dom v = dom u → IsFn v (dom v) → rst v m = v := fun v hv hv' => by
       refine SetModel.ext fun p => ⟨fun hp => rst_subset p hp, fun hp => ?_⟩
       obtain ⟨x, hx, hxp⟩ := (hv'.mem_iff (p := p)).1 hp
       exact mem_rst_iff.2 ⟨hp, x, h x (hv ▸ hx), _, hxp⟩
-    rw [h1 u rfl hf.isFn, h1 (cmp e u) dom_cmp (by rw [dom_cmp]; exact isFn_lam _)]
+    rw [h1 u rfl hf.isFn, h1 (cmp e u) (dom_cmpS u) (by rw [dom_cmpS]; exact isFn_lam _)]
 
 end WT
 
@@ -86,72 +68,73 @@ end Cmp
 
 /-- `t` is a countably complete tower of measures on `Z` that belong to `S`, and it concentrates on
 the tree `T_x`. -/
-def CTw {V : Type u} [L.Structure V] [IsZF V] (Z T S x t : V) : Prop := IsFunc t omega S ∧ IsTower Z omega t ∧ CtblComplete t ∧
-  ∀ n, n ∈ (omega : V) → sect Z T (rst x n) ∈ app t n
+def CTw {V : Type u} [L.Structure V] [IsZF V] (Z T S x t : V) : Prop :=
+  IsFunc t omega S ∧ IsTower Z omega t ∧ CtblComplete t ∧
+    ∀ n, n ∈ (omega : V) → sect Z T (rst x n) ∈ app t n
 
 section Images
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {κ κ' Y Z T S e μ ν m n t x A : V}
 
 /-- The image on `Z^{<ω}` of the measure `μ` on `Y^{<ω}` under the map `u ↦ e ∘ u`. -/
-noncomputable def psh (Y Z e μ : V) : V := img (FinSeq Y) (FinSeq Z) (cmp e) μ
+noncomputable def cimg (Y Z e μ : V) : V := img (FinSeq Y) (FinSeq Z) (cmp e) μ
 
-@[defn] protected theorem DT.psh {n : ℕ} {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁)
+@[defn] protected theorem DT.cimg {n : ℕ} {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁)
     (h₂ : DT f₂) (h₃ : DT f₃) (h₄ : DT f₄) :
-    DT fun c => psh (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by unfold DerivedModel.psh; prove_def
+    DT fun c => cimg (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by unfold DerivedModel.cimg; prove_def
 
-theorem mem_psh : A ∈ psh Y Z e μ ↔ A ⊆ FinSeq Z ∧ sep (FinSeq Y) (fun u => cmp e u ∈ A) ∈ μ :=
+theorem mem_cimg : A ∈ cimg Y Z e μ ↔ A ⊆ FinSeq Z ∧ sep (FinSeq Y) (fun u => cmp e u ∈ A) ∈ μ :=
   mem_img
 
-theorem psh_ae (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsUltOn (FinSeq Y) μ) :
+theorem cimg_ae (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsUltOn (FinSeq Y) μ) :
     sep (FinSeq Y) (fun u => cmp e u ∈ FinSeq Z) ∈ μ :=
   ae_of_forall hμ fun _ hu => WT.cmp_mem_FinSeq he hu
 
-theorem isUltOn_psh (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsUltOn (FinSeq Y) μ) :
-    IsUltOn (FinSeq Z) (psh Y Z e μ) := isUltOn_img hμ (psh_ae he hμ)
+theorem isUltOn_cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsUltOn (FinSeq Y) μ) :
+    IsUltOn (FinSeq Z) (cimg Y Z e μ) := isUltOn_img hμ (cimg_ae he hμ)
 
-theorem IsMeas.psh (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsMeas κ (FinSeq Y) μ) :
-    IsMeas κ (FinSeq Z) (psh Y Z e μ) := hμ.image (psh_ae he hμ.ult)
+theorem IsMeas.cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsMeas κ (FinSeq Y) μ) :
+    IsMeas κ (FinSeq Z) (cimg Y Z e μ) := hμ.image (cimg_ae he hμ.ult)
 
-theorem IsMeas₁.psh (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsMeas₁ (FinSeq Y) μ) :
-    IsMeas₁ (FinSeq Z) (psh Y Z e μ) := hμ.image (psh_ae he hμ.ult)
+theorem IsMeas₁.cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsMeas₁ (FinSeq Y) μ) :
+    IsMeas₁ (FinSeq Z) (cimg Y Z e μ) := hμ.image (cimg_ae he hμ.ult)
 
-theorem isDim_psh (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsUltOn (FinSeq Y) μ)
-    (h : IsDim Y μ n) : IsDim Z (psh Y Z e μ) n :=
-  ⟨h.1, mem_psh.2 ⟨pw_subset, ae_of_mem hμ h.2 fun _ hu => WT.cmp_mem_pw he hu⟩⟩
+theorem isDim_cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsUltOn (FinSeq Y) μ)
+    (h : IsDim Y μ n) : IsDim Z (cimg Y Z e μ) n :=
+  ⟨h.1, mem_cimg.2 ⟨pw_subset, ae_of_mem hμ h.2 fun _ hu => WT.cmp_mem_pw he hu⟩⟩
 
-theorem projects_psh (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsUltOn (FinSeq Y) μ)
+theorem projects_cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsUltOn (FinSeq Y) μ)
     (hν : IsUltOn (FinSeq Y) ν) (h : Projects Y μ ν) :
-    Projects Z (psh Y Z e μ) (psh Y Z e ν) := by
+    Projects Z (cimg Y Z e μ) (cimg Y Z e ν) := by
   obtain ⟨m, n, hmn, hn, hm, h1⟩ := h
-  refine projects_of (isUltOn_psh he hμ) (isUltOn_psh he hν) (isDim_psh he hμ hn)
-    (isDim_psh he hν hm) hmn fun A hA => mem_psh.2 ⟨fun _ hz => ((mem_sep).1 hz).1, ?_⟩
-  obtain ⟨hA1, hA2⟩ := mem_psh.1 hA
+  refine projects_of (isUltOn_cimg he hμ) (isUltOn_cimg he hν) (isDim_cimg he hμ hn)
+    (isDim_cimg he hν hm) hmn fun A hA => mem_cimg.2 ⟨fun _ hz => ((mem_sep).1 hz).1, ?_⟩
+  obtain ⟨hA1, hA2⟩ := mem_cimg.1 hA
   have h2 := (Projects.ae_iff hμ hν ⟨m, n, hmn, hn, hm, h1⟩ hm).1 hA2
   exact ae_mono hμ h2 fun u hu h3 => (mem_sep).2 ⟨WT.cmp_mem_FinSeq he hu, by
     rwa [WT.rst_cmp_FinSeq hu hm.1]⟩
 
 /-- The images of the measures of a countably complete tower form a countably complete tower. -/
-theorem isTower_psh (he : ∀ y, y ∈ Y → app e y ∈ Z) (h : IsTower Y omega t) :
-    IsTower Z omega (lam omega fun n => psh Y Z e (app t n)) := by
+theorem isTower_cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (h : IsTower Y omega t) :
+    IsTower Z omega (lam omega fun n => cimg Y Z e (app t n)) := by
   refine ⟨Subset.refl _, fun n hn => ?_⟩
   rw [app_lam hn]
-  refine ⟨(h.isMeas₁ hn).psh he, isDim_psh he (h.isUltOn hn) (h.isDim hn), fun m hm hm' => ?_⟩
+  refine ⟨(h.isMeas₁ hn).cimg he, isDim_cimg he (h.isUltOn hn) (h.isDim hn), fun m hm hm' => ?_⟩
   rw [app_lam hm']
-  exact projects_psh he (h.isUltOn hn) (h.isUltOn hm') (h.projects hn hm hm')
+  exact projects_cimg he (h.isUltOn hn) (h.isUltOn hm') (h.projects hn hm hm')
 
-theorem ctblComplete_psh (he : ∀ y, y ∈ Y → app e y ∈ Z) (h : IsTower Y omega t)
-    (hc : CtblComplete t) : CtblComplete (lam omega fun n => psh Y Z e (app t n)) := by
+theorem ctblComplete_cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (h : IsTower Y omega t)
+    (hc : CtblComplete t) : CtblComplete (lam omega fun n => cimg Y Z e (app t n)) := by
   intro A hA
   obtain ⟨f, hf, h1⟩ := (h.ctblComplete_iff).1 hc
     (lam omega fun n => sep (FinSeq Y) fun u => cmp e u ∈ app A n) fun n hn => by
       have h2 := hA n hn
       rw [app_lam hn] at h2 ⊢
-      exact (mem_psh.1 h2).2
+      exact (mem_cimg.1 h2).2
   refine ⟨cmp e f, (WT.isFunc_cmp he hf).isFn, fun n hn => ?_⟩
   have h2 := h1 n hn
   rw [app_lam hn] at h2
-  rw [WT.rst_cmp hf (mem_omega_subset hn)]
+  rw [rst_cmpS hf (mem_omega_subset hn)]
   exact ((mem_sep).1 h2).2
 
 @[defn] protected theorem DP.cTw {n : ℕ} {f₁ f₂ f₃ f₄ f₅ : (Fin n → V) → V} (h₁ : DT f₁)
@@ -175,15 +158,15 @@ theorem CTw.mem_projM (h : CTw Z T S x t) (hx : IsFunc x omega Y) : x ∈ projM 
 
 /-- The image of a countably complete tower that concentrates on `T_x`, under a map `e` that sends
 `T_x` into `T'_{x'}`. -/
-theorem CTw.psh {T' S' x' : V} (he : ∀ y, y ∈ Y → app e y ∈ Z) (h : CTw Y T S x t)
+theorem CTw.cimg {T' S' x' : V} (he : ∀ y, y ∈ Y → app e y ∈ Z) (h : CTw Y T S x t)
     (hT : ∀ n u, n ∈ (omega : V) → u ∈ FinSeq Y → opair (rst x n) u ∈ T →
       opair (rst x' n) (cmp e u) ∈ T')
-    (hS : ∀ n, n ∈ (omega : V) → DerivedModel.psh Y Z e (app t n) ∈ S') :
-    CTw Z T' S' x' (lam omega fun n => DerivedModel.psh Y Z e (app t n)) := by
+    (hS : ∀ n, n ∈ (omega : V) → DerivedModel.cimg Y Z e (app t n) ∈ S') :
+    CTw Z T' S' x' (lam omega fun n => DerivedModel.cimg Y Z e (app t n)) := by
   refine ⟨(isFn_lam _).isFunc fun n hn => by rw [app_lam hn]; exact hS n hn,
-    isTower_psh he h.2.1, ctblComplete_psh he h.2.1 h.2.2.1, fun n hn => ?_⟩
+    isTower_cimg he h.2.1, ctblComplete_cimg he h.2.1 h.2.2.1, fun n hn => ?_⟩
   rw [app_lam hn]
-  refine mem_psh.2 ⟨sect_subset, ae_of_mem (h.2.1.isUltOn hn) (h.2.2.2 n hn) fun u hu => ?_⟩
+  refine mem_cimg.2 ⟨sect_subset, ae_of_mem (h.2.1.isUltOn hn) (h.2.2.2 n hn) fun u hu => ?_⟩
   obtain ⟨h1, h2⟩ := mem_sect.1 hu
   exact mem_sect.2 ⟨WT.cmp_mem_FinSeq he h1, hT n u hn h1 h2⟩
 
