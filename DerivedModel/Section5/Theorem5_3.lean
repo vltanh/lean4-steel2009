@@ -187,38 +187,20 @@ theorem isUBk_leftR (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (h : IsHomog δ' 
   exact and_iff_right_of_imp fun hx => (Leftmost.mem_scaleRel.1 hx).1
 
 /-- **From universally Baire to homogeneous.** Let `Hom_{γ₀} = Hom_{<l}` and let `γ₀ < δ₀ < δ₁`
-with Woodin cardinals `δ₀` and `δ₁`. A `δ₁⁺`-universally Baire set `S` of reals is in `Hom_{<l}`: it
-is `δ₀⁺`-weakly homogeneous by Theorem 4.1, so its complement is `γ₀`-homogeneous by Theorem 3.1,
-and `Hom_{<l}` is closed under complements. -/
-theorem mem_homLt_of_isUBk (hl : IsLimWoodin l) (hγ₀ : Hom γ₀ omega = HomLt l omega)
+with Woodin cardinals `δ₀` and `δ₁`. A `δ₁⁺`-universally Baire set `S` of reals is in `Hom_{<l}`:
+Theorem 4.1 for the tree that projects to the complement of `S` shows that this complement is
+`δ₀⁺`-weakly homogeneous, so `S` is `γ₀`-homogeneous by Theorem 3.1. -/
+theorem mem_homLt_of_isUBk (hγ₀ : Hom γ₀ omega = HomLt l omega)
     (hδ₀ : IsWoodin δ₀) (hγδ : γ₀ ∈ δ₀) (hδ₁ : IsWoodin δ₁) (hδδ : δ₀ ∈ δ₁) (hδ' : IsPlus δ₁ δ')
     (hS : IsUBk δ' omega S) : S ∈ HomLt l omega := by
   obtain ⟨Y, T, ⟨Z', U, h⟩, rfl⟩ := hS
   obtain ⟨ε, hε, hεδ⟩ := Leftmost.exists_isPlus hδ₀.1
-  have hωε : omega ∈ ε := hε.1.1.trans hδ₀.1.2.1 hε.2.1
-  have hωε' : omega ⊆ ε := hε.1.1.1 _ hωε
-  -- `S` is `δ₀⁺`-weakly homogeneous, and so via a tree
-  obtain ⟨Z, μ, hμ, hSμ⟩ := (theorem4_1 hδ₁ hδ' h ε (hεδ δ₁ hδ₁.1 hδδ)).isWHomK
-  obtain ⟨κ, hκ, hκω⟩ := exists_hartogs (omega : V)
-  have hκε : κ ⊆ ε := fun ξ hξ => by
-    obtain ⟨h1, h2⟩ := (hκω ξ).1 hξ
-    exact (h1.mem_or_subset hε.1.1).resolve_right fun h3 =>
-      hε.1.2 _ hωε ((leC_of_subset h3).trans h2)
-  obtain ⟨T', -, hT'⟩ := proposition2_12 ⟨hκ, fun h1 => mem_irrefl κ ((hκω κ).2 ⟨hκ.1, h1⟩),
-    fun α hα => ((hκω α).1 hα).2⟩ (hμ.mono hκε)
-  have hT' := hT' ε hμ
-  obtain ⟨θ₀, hθ₀, hhom⟩ := theorem3_1 hδ₀ hε ⟨omega, hδ₀.1.2.1, .refl _⟩ hμ
-  obtain ⟨θ, hθ, h1, h2, h3⟩ := Leftmost.exists_isOrd_not_leC T' hθ₀ hε.1.1
-  -- the complement of `S` is the projection of the homogeneous tree `ms(μ, θ)`
-  have hc := (theorem2_20 hε.1 hT' hθ h3 h2).symm.ground
-    ⟨omega, hωε, leC_of_subset fun z hz => by
-      rw [mem_upair, or_self] at hz; exact hz ▸ empty_mem_omega⟩
-  obtain ⟨ν, hν⟩ := hhom θ hθ h1 γ₀ hγδ
-  have h4 : Rl V \ projM T omega Y ∈ HomLt l omega := by
-    rw [← hγ₀, mem_Hom, hSμ, ← hT'.proj_eq, Rl, ← hc]
-    exact ⟨_, ν, hν.sys, hν.proj_eq⟩
-  have h5 := (corollary3_4 hl h4).2.1
-  rwa [Rl, sdiff_sdiff_of_subset projM_subset] at h5
+  have hωδ : omega ∈ δ' := hδ'.1.1.trans hδ₁.1.2.1 hδ'.2.1
+  have h1 := (theorem4_1 hδ₁ hδ' h.symm ε (hεδ δ₁ hδ₁.1 hδδ)).isWHomK
+  have h2 := h1.isHomK_compl hδ₀ hε ⟨omega, hδ₀.1.2.1, .refl _⟩ hγδ
+  rw [← h.ground ⟨omega, hωδ, leC_of_subset fun z hz => by
+    rw [mem_upair, or_self] at hz; exact hz ▸ empty_mem_omega⟩] at h2
+  rw [← hγ₀, mem_Hom]; exact h2
 
 end Countable
 
@@ -262,7 +244,7 @@ theorem theorem5_3 [Countable V] (hl : IsLimWoodin l) {A : V} (hA : A ∈ HomLt 
   refine ⟨leftN (ms omega Z μ γ) (rk (ms omega Z μ γ)), ?_, ?_⟩
   · have h3 := (isScale_leftmost (T := ms omega Z μ γ) (isOrd_rk (ms omega Z μ γ))).1
     rwa [hp] at h3
-  · have h3 := mem_homLt_of_isUBk hl hγ₀ hδ₀ hγδ₀ hδ₁ hδ₀₁ hδ₁' hU'
+  · have h3 := mem_homLt_of_isUBk hγ₀ hδ₀ hγδ₀ hδ₁ hδ₀₁ hδ₁' hU'
     rwa [leftR, hp] at h3
 
 end DerivedModel

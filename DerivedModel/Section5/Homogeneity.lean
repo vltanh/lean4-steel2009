@@ -74,9 +74,14 @@ def FncM (π : (J.uf (.countable hl)).Ult → J.Ext) (I : V) : Type u :=
 def UltM (π : (J.uf (.countable hl)).Ult → J.Ext) (I μ : V) : Type u :=
   Quot fun f g : FncM π I => EqU (J.chkEmb I) (ustar (J.chkEmb I) (J.chkEmb μ)) f.1 g.1
 
-/-- **Lemma 5.5(2)** (`lem:5.5-2`). The ultrapower `Ult(M, j(μ))`, formed with the functions of `M`, is isomorphic to
-`Ult*(M, μ*)`, formed with the functions `f : I → M` of `V[J]`. The isomorphism sends the class of `f`
-to the class of a function `h ∈ M` with `f(u) = h(j(u))` for almost all `u`. -/
+/-- **Lemma 5.5(2)** (`lem:5.5-2`). The ultrapower `Ult(M, j(μ))`, formed with the functions of `M`,
+is isomorphic to `Ult*(M, μ*)`, formed with the functions `f : I → M` of `V[J]`. The isomorphism
+sends the class of `f` to the class of a function `h ∈ M` with `f(u) = h(j(u))` for almost all `u`.
+
+Departure from the paper: the paper says that the functions `f : I → M` with `f ∈ V` give the same
+ultrapower `Ult*(M, μ*)`. This is false: a constant function whose value is a real of `M` that is
+not in `V` agrees with no function of `V`. It is true for functions with values in `V`
+(`lemma5_5_2_ground`). -/
 theorem lemma5_5_2 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
     (hμ : IsMeas δ' I μ) :
     ∃ F : UltM π I μ ≃ MUlt ((J.uf (.countable hl)).j I) ((J.uf (.countable hl)).j μ),
@@ -137,7 +142,8 @@ theorem lemma5_5_2 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
     (memU_ustar_iff hπ hP hκ.1 hC hμ.ult (hH f) (hH g)).symm
 
 /-- The functions of `V[J]` from `I` to `V` represent the same elements of an ultrapower by `μ*` as
-the functions of `V`. (`lem:5.5-2-ground`) -/
+the functions of `V`. (`lem:5.5-2-ground`) This is the part that is true of the second description
+of `Ult*(M, μ*)` in Lemma 5.5(2), by functions in `V`. -/
 theorem lemma5_5_2_ground (hδ : IsCard δ) (hδ' : IsPlus δ δ') (hμ : IsMeas δ' I μ) {f : J.Ext}
     (hf : IsFn f (J.chkEmb I)) (hV : ∀ u, u ∈ I → ∃ v, app f (J.chkEmb u) = J.chkEmb v) :
     ∃ g B, IsFn g I ∧ B ∈ μ ∧ ∀ u, u ∈ B → app f (J.chkEmb u) = J.chkEmb (app g u) := by
@@ -146,10 +152,13 @@ theorem lemma5_5_2_ground (hδ : IsCard δ) (hδ' : IsPlus δ δ') (hμ : IsMeas
   refine ⟨lam I (app g), B, isFn_lam _, hB, fun u hu => ?_⟩
   rw [h1 u hu, show app (lam I (app g)) u = _ from app_lam (hμ.ult.sub B hB u hu)]
 
-/-- **Lemma 5.5(3)** (`lem:5.5-3`). Let `p : I → K`, let `ν = {A ⊆ K : p⁻¹(A) ∈ μ}`, and let `i : Ult(V, ν) → Ult(V, μ)`
-be the embedding `[f]_ν ↦ [f ∘ p]_μ`. Then `j(i)` agrees with `i` on the ordinals: if
-`f : K → α` represents the ordinal `ξ` for `ν` and `f ∘ p` represents `i(ξ)` for `μ`, then `j(i)(ξ)`,
-computed in `M` from `j(ν)`, `j(μ)` and `j(p)`, is `i(ξ)`. -/
+/-- **Lemma 5.5(3)** (`lem:5.5-3`). Let `p : I → K`, let `ν = {A ⊆ K : p⁻¹(A) ∈ μ}`, and let
+`i : Ult(V, ν) → Ult(V, μ)` be the embedding `[f]_ν ↦ [f ∘ p]_μ`. Then `j(i)` agrees with `i` on the
+ordinals: if `f : K → α` represents the ordinal `ξ` for `ν` and `f ∘ p` represents `i(ξ)` for `μ`,
+then `j(i)(ξ)`, computed in `M` from `j(ν)`, `j(μ)` and `j(p)`, is `i(ξ)`.
+
+The ordinal that `f` represents is the rank `uord` of `f` in the order of the functions modulo the
+measure. The equality of the maps on the ultrapowers is `lemma5_5_3_diagram`. -/
 theorem lemma5_5_3 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
     (hμ : IsMeas δ' I μ) {K p : V} (hp : IsFunc p I K) {α f : V} (hα : IsOrd α)
     (hf : IsFunc f K α) (g : (J.uf (.countable hl)).Ult)
