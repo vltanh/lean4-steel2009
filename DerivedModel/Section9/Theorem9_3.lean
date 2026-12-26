@@ -134,10 +134,12 @@ theorem mem_Homstar_of_isSigma21_empty (hl : IsLimWoodin l)
 /-- Let `A ∈ Hom*`. Every `Σ²₁(A)` set of reals of the derived model is in `Hom*`, if `l` is a limit
 of Woodin cardinals and of `<l`-strong cardinals.
 
+For `A = ∅` this is `mem_Homstar_of_isSigma21_empty`.
+
 Departure from the paper for `A ≠ ∅`: the paper takes the tree for the set from Lemma 8.2 for `A`,
 and this lemma is false for general `A ∈ Hom*` (`not_scaleProperty_countable`). The proof needs only
-that the set is Suslin in the derived model. This is true: it follows from `lemma8_2_relative`, for a
-homogeneity system `ν` with `A = S_ν` in the derived model, which exists by Theorem 8.5. -/
+that the set is Suslin in the derived model. This is true: it follows from `lemma8_2_relative`, for
+a homogeneity system `ν` with `A = S_ν` in the derived model, which exists by Theorem 8.5. -/
 theorem mem_Homstar_of_isSigma21 (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ)
     (G : Generic (levyCol l)) {A U : DerivedM G} (hA : (A : G.Ext) ∈ Homstar G) (hU : IsSigma21 A U) :
     (U : G.Ext) ∈ Homstar G := by
@@ -156,21 +158,31 @@ theorem mem_Homstar_of_isSigma21 (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l →
   exact mem_Homstar_of_suslin hl hs G hA hU ⟨T, γ, hγ, hT, hUT⟩
 
 /-- **Theorem 9.3** (`thm:9.3`) (Woodin). Let `l` be a limit of Woodin cardinals and of `<l`-strong
-cardinals. In a derived model `L(ℝ*, Hom*)` at `l` every set of reals is in `Hom*`, so `L(ℝ*, Hom*)`
-satisfies `AD_ℝ`.
+cardinals. In a derived model `L(ℝ*, Hom*)` at `l` the sets of reals are the sets in `Hom*`, that
+is, `P(ℝ*) ∩ L(ℝ*, Hom*) = Hom*`, and `L(ℝ*, Hom*)` satisfies `AD_ℝ`.
 
-By Corollary 9.5 it is enough that every `Σ²₁(A)` set of reals is in `Hom*`, for `A ∈ Hom*`
-(`mem_Homstar_of_isSigma21`). `AD_ℝ` follows by Theorem 9.1 (`adr_derivedM_iff`). The departure from
-the paper for `A ≠ ∅` is described at `mem_Homstar_of_isSigma21`. -/
+The sets in `Hom*` are sets of reals of the derived model by Theorem 7.1. By Corollary 9.5 it is
+enough for the other inclusion that every `Σ²₁(A)` set of reals is in `Hom*`, for `A ∈ Hom*`
+(`mem_Homstar_of_isSigma21`). The sets in `Hom*` are Suslin in the derived model by Theorem 7.1, so
+`AD_ℝ` follows by Theorem 9.1. The departures from the paper are described at
+`mem_Homstar_of_isSigma21` and `StrongAt.mem_proj_of_collapseEq`. -/
 theorem theorem9_3 (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ)
     (G : Generic (levyCol l)) :
-    (∀ A : DerivedM G, A ⊆ Rl (DerivedM G) → (A : G.Ext) ∈ Homstar G) ∧ ADR (DerivedM G) :=
+    (∀ A : G.Ext, A ∈ Homstar G ↔ ∃ B : DerivedM G, (B : G.Ext) = A ∧ B ⊆ Rl (DerivedM G)) ∧
+      ADR (DerivedM G) := by
+  obtain ⟨hD, h71⟩ := theorem7_1 hl G
   have h := (corollary9_5 hl G).2 fun _ _ hA hU => mem_Homstar_of_isSigma21 hl hs G hA hU
-  ⟨h, (adr_derivedM_iff hl G).2 h⟩
+  refine ⟨fun A => ⟨fun hA => ?_, ?_⟩, theorem9_1 hD.ad fun A hA => ((mem_homstarM hl G A).1 (h A hA)).2.1⟩
+  · obtain ⟨B, h1, h2, -⟩ := (h71 A).1 hA
+    exact ⟨B, h1, h2⟩
+  · rintro ⟨B, rfl, hB⟩
+    exact h B hB
 
-/-- The consistency consequence of Theorem 9.3: a countable model of ZFC with a limit of Woodin
-cardinals and of `<l`-strong cardinals gives a countable model of `ZF + AD_ℝ`.
-(`text:consistency-adr`) -/
+/-- The consequence of Theorem 9.3 for the consistency strength of `AD_ℝ`, in the form for countable
+models: a countable model of ZFC with a limit of Woodin cardinals and of `<l`-strong cardinals gives
+a countable model of `ZF + AD_ℝ`. The statement that the consistency of the first theory implies the
+consistency of the second one follows by the completeness theorem and the theorem of Löwenheim and
+Skolem. (`text:consistency-adr`) -/
 theorem exists_model_adr (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ) :
     ∃ (W : Type u) (_ : L.Structure W) (_ : IsZF W), Countable W ∧ ADR W := by
   obtain ⟨p, hp⟩ := (levyCol l).isPoset.1

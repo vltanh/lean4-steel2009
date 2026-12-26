@@ -264,9 +264,9 @@ theorem main_theorem9_3 (hl : IsLimWoodin l)
   obtain ⟨A, rfl⟩ := t.surjective A
   have h3 : t A ⊆ Rl (DM r (e (Homstar hJ'.generic))) ↔ A ⊆ Rl (DerivedM hJ'.generic) :=
     UP.map_iff (P := fun M c => c 0 ⊆ Rl M) (by prove_up) t.toElementaryEmbedding ![A]
-  rw [h3, ht, mem_equiv e]
-  refine ⟨h1 A, fun hA => ?_⟩
-  exact subset_Rl_of_coe fun x hx =>
-    ((mem_Rstar hl.1.1 _).1 (mem_power.1 (cut_subset _ _ _ hA) x hx)).1
+  rw [h3, ht, mem_equiv e, h1]
+  refine ⟨fun hA => ⟨A, rfl, hA⟩, ?_⟩
+  rintro ⟨B, hBA, hB⟩
+  exact Subtype.ext hBA ▸ hB
 
 end DerivedModel
