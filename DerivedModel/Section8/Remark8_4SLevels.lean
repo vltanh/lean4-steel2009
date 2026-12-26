@@ -1,9 +1,10 @@
 module
 
-public import DerivedModel.Basic.Sharp
 public import DerivedModel.Section5.Corollary5_6
 public import DerivedModel.Section7.Lemma7_6
 public import DerivedModel.Section8.Remark8_4SDerived
+public import DerivedModel.Section8.Remark8_4SExtension
+public import DerivedModel.Section8.Remark8_4SFormula
 
 /-!
 # Levels over the sets of a derived model
@@ -11,10 +12,6 @@ public import DerivedModel.Section8.Remark8_4SDerived
 Let `V` be a countable model of `AD⁺` and `V = L(P(ℝ))` in which all sets of reals are Suslin, and let `N` be the model
 of a `HomModel` for `V`.
 
-* `HomModel.Star M Y T A`: the tree `T` of `N` is `l`-absolutely complemented and projects to `A` in `V`.
-* `HomModel.exists_star`: after a small extension of `N` every set of reals of `V` is given by a tree of `N`.
-* `HomModel.exists_ext`: a small generic extension of `N` is again the model of a `HomModel` for `V`.
-* `exists_formula_inL_of_sharp`: the sentences about `L(C, ℝ)` with a real parameter are decided by `C^#`.
 * `HomModel.level_star_iff`: levels over the sets below one set of `Hom_{<l}` satisfy the same formulas in `N` and in
   `V`.
 * `HomModel.leastFor_of_rflCtr`: if `V` is a counterexample, then `LeastFor` holds in `N` for `Hom_{<l}`.
@@ -32,34 +29,9 @@ namespace DerivedModel
 
 universe u
 
-/-- **Truth in `L(C, ℝ)` and the sharp of `C`.** For each property of models there is a formula over `(HC, ∈, C, C^#)`
-that says, in all models of ZF and dependent choice for the reals, that `L(C, ℝ)` has this property of `C` and a real. -/
-theorem exists_formula_inL_of_sharp {Φ : ∀ A : ZModel.{u}, (Fin 2 → A) → Prop} (hΦ : UP Φ) :
-    ∃ ψ : (LP 2).BoundedFormula Empty 1, ∀ (A : ZModel.{u}) (C B r : A) (hr : IsHC r), DCon (Rl A) → C ⊆ Rl A →
-      IsSharp C B → r ∈ Rl A → (HCSat ![C, B] ψ ![⟨r, hr⟩] ↔ relP (InL (opair C (Rl A))) Φ ![C, r]) := by
-  sorry
-
 namespace HomModel
 
 variable {V : Type u} [L.Structure V] [IsZF V] [Countable V]
-
-/-- The tree `T` on `ω × Y` of `N` is `l`-absolutely complemented, and its projection to `ℝ*` is the set `A` of reals
-of `V`. -/
-def Star (M : HomModel V) (Y T : M.N) (A : V) : Prop :=
-  IsAbsCompl M.l omega Y T ∧
-    M.f (proj (M.H.chkEmb T) (M.H.chkEmb Y) ∩ Rstar M.H) = M.G.chkEmb A
-
-/-- **Small extensions.** Let `ℙ` be a forcing notion of `N` in `V_l`, and let `p` be a condition. There are a generic
-filter `g` that contains `p` and a `HomModel` for `V` with the model `N[g]`, in which the trees of `N` give the same
-sets of reals of `V`. -/
-theorem exists_ext (M : HomModel V) {ℙ : ForcingNotion M.N} (hℙ : ℙ.P ∈ Vs M.l) {p : M.N} (hp : p ∈ ℙ.P) :
-    ∃ (g : Generic ℙ) (M' : HomModel V) (e : g.Ext ≃[L] M'.N), p ∈ g ∧ e (g.chkEmb M.l) = M'.l ∧
-      ∀ Y T A, M.Star Y T A → M'.Star (e (g.chkEmb Y)) (e (g.chkEmb T)) A := by
-  sorry
-
-/-- Every set of reals of `V` is given by a tree of the model of some `HomModel`. -/
-theorem exists_star (M : HomModel V) {A : V} (hA : A ⊆ Rl V) : ∃ (M' : HomModel V) (Y T : M'.N), M'.Star Y T A := by
-  sorry
 
 /-- **Levels over the sets below one set.** Let the trees `S` and `T` of `N` give the sets `A` and `C` of reals of `V`.
 Then the levels over the sets below `C` satisfy the same formulas at `A` in `N` and in `V`.
