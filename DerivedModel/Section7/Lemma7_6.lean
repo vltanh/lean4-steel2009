@@ -46,7 +46,9 @@ ultrafilter `g ∋ b` on the tower `ℚ_{<l}` such that
 (c) the reals of `Ult(V, g)` are the elements of `ℝ*`, and `Hom*` is an initial segment of
 `i_g(Hom_{<l})` in the Wadge order.
 
-The filter `g` need not be generic for `ℚ_{<l}`: the paper uses only the genericity of (a).
+The filter `g` need not be generic for `ℚ_{<l}` (p. 308): the paper uses only the genericity of (a).
+The order `WLe` allows complements, `D' ≤ D` or `D' ≤ ℝ \ D`, so the last clause is stronger than for
+the order of continuous reducibility. The paper proves only the inclusion `Hom* ⊆ i_g(Hom_{<l})`.
 
 Departures from the paper:
 * The paper takes the hull `X` in `V_{α+ω}`. Its collapse is not a model of ZFC, which Lemma 7.5 and
@@ -55,10 +57,9 @@ Departures from the paper:
   statement that is transferred by `Σ¹₁` absoluteness passes from there to `V`.
 * The universe can be ill-founded, so `Σ¹₁` absoluteness is applied to an explicit countable system of
   finitary clauses.
-* The paper proves the clause on `Hom*` for the collapse `N` of the hull and transfers it to `V` with
-  the other clauses. The clause follows from (a) and the equality of the reals, and the paper's
-  argument for it is applied here to `V`, `H` and `g`, after the transfer. The set `Hom*` is then not
-  a parameter of the statement that is transferred. -/
+* The order of two steps differs. The paper proves the clause on `Hom*` for the collapse `N` of the
+  hull and transfers it to `V` with the other clauses. The clause follows from (a) and the equality of
+  the reals, and the paper's argument for it is applied here to `V`, `H` and `g`, after the transfer. -/
 theorem lemma7_6 (hl : IsLimWoodin l) (H : Generic (levyCol l)) (hα : IsOrd α) (hb : b ∈ condQ l) :
     ∃ (ℍ : ForcingNotion H.Ext) (K : Generic ℍ) (g : K.Ext) (G : TowerUF V),
       let i : EndEmb V K.Ext := K.chkEmb.comp H.chkEmb
