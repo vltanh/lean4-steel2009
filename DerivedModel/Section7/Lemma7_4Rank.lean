@@ -6,16 +6,18 @@ public import DerivedModel.Section7.Lemma7_4Sharp
 /-!
 # Lemma 7.4, Case 2: the Wadge ranks of the sets in `Hom_{<l}` and in `Hom*`
 
-Auxiliary facts for Claims 3 and 4 in the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem* (p. 313 to
-314). The paper uses the Wadge ranks `|C|_w` of the sets `C ∈ Hom*`: the ordinal `γ₀` is above all of them.
+Auxiliary facts for Claims 3 and 4 in the proof of Lemma 7.4 of J. R. Steel, *The derived model
+theorem* (p. 313 to 314). The paper uses the Wadge ranks `|C|_w` of the sets `C ∈ Hom*`: the ordinal
+`γ₀` is above all of them.
 
-* `WFam P ρ`: the family `P` of sets of reals is an initial segment of the Wadge order, this order is total on `P`, and
-  `ρ` is its rank function.
+* `WFam P ρ`: the family `P` of sets of reals is an initial segment of the Wadge order, this order
+  is total on `P`, and `ρ` is its rank function.
 * `WFam.exists_min`: a nonempty subfamily has a least element.
-* `exists_wFam_HomLt`, `exists_wFam_Homstar`: the families `Hom_{<l}` and `Hom*` have a rank function.
-* `realV_join_span`: two models whose common initial part contains the reals and the sets of reals of one of them agree
-  on real formulas about two sets of reals; `witV_span`, `wLeV_span` are the cases of `φ`-witnesses and of the Wadge
-  order.
+* `exists_wFam_HomLt`, `exists_wFam_Homstar`: the families `Hom_{<l}` and `Hom*` have a rank
+  function.
+* `realV_join_span`: two models whose common initial part contains the reals and the sets of reals
+  of one of them agree on real formulas about two sets of reals; `witV_span`, `wLeV_span` are the
+  cases of `φ`-witnesses and of the Wadge order.
 -/
 
 @[expose] public section
@@ -32,8 +34,8 @@ section Family
 
 variable {V : Type u} [L.Structure V] [IsZF V] {P ρ A B S : V}
 
-/-- The family `P` of sets of reals is closed under Wadge reducibility, the Wadge order is total on `P`, and `ρ` is its
-rank function: `ρ(A) = {ρ(B) : B ∈ P, B <_w A}`. -/
+/-- The family `P` of sets of reals is closed under Wadge reducibility, the Wadge order is total on
+`P`, and `ρ` is its rank function: `ρ(A) = {ρ(B) : B ∈ P, B <_w A}`. -/
 structure WFam {V : Type u} [L.Structure V] [IsZF V] (P ρ : V) : Prop where
   sub : ∀ A, A ∈ P → A ⊆ Rl V
   total : ∀ A, A ∈ P → ∀ B, B ∈ P → WLe A B ∨ WLe B A
@@ -86,8 +88,8 @@ theorem exists_height : ∃ θ : V, IsOrd θ ∧ ∀ z, z ∈ θ ↔ ∃ A, A �
 
 end WFam
 
-/-- A total family that is closed under Wadge reducibility has a rank function if every nonempty subfamily has a least
-element. -/
+/-- A total family that is closed under Wadge reducibility has a rank function if every nonempty
+subfamily has a least element. -/
 theorem exists_wFam (h1 : ∀ A, A ∈ P → A ⊆ Rl V) (h2 : ∀ A, A ∈ P → ∀ B, B ∈ P → WLe A B ∨ WLe B A)
     (h3 : ∀ A, A ∈ P → ∀ B, WLe B A → B ∈ P)
     (h4 : ∀ S : V, (∀ A, A ∈ S → A ∈ P) → (∃ A, A ∈ S) → ∃ C, C ∈ S ∧ ∀ D, D ∈ S → WLe C D) : ∃ ρ, WFam P ρ := by
@@ -108,8 +110,9 @@ theorem exists_wFam_HomLt (hl : IsLimWoodin l) : ∃ ρ, WFam (HomLt l omega) ρ
   exists_wFam (fun _ hA => (mem_HomLt.1 hA).1) (fun _ hA _ hB => HomLt.wLe_total hl hA hB)
     (fun _ hA _ h => HomLt.of_wLe hl hA h) fun _ hS h0 => HomLt.exists_wLe_min hl hS h0
 
-/-- The Wadge order of `Hom*` has a rank function in the derived model. A subfamily has a least element, since the sets
-below a given `E ∈ Hom*` belong to `L(E, ℝ*)`, which satisfies `AD` and dependent choice for the reals. -/
+/-- The Wadge order of `Hom*` has a rank function in the derived model. A subfamily has a least
+element, since the sets below a given `E ∈ Hom*` belong to `L(E, ℝ*)`, which satisfies `AD` and
+dependent choice for the reals. -/
 theorem exists_wFam_Homstar (hl : IsLimWoodin l) (H : Generic (levyCol l)) : ∃ ρ, WFam (homD H) ρ := by
   refine exists_wFam (fun A hA => subset_Rl_of_mem_Homstar hl (mem_homD.1 hA))
     (fun A hA B hB => homstar_wLe_total hl (mem_homD.1 hA) (mem_homD.1 hB))
@@ -136,8 +139,8 @@ section Span
 variable {D U E : Type u} [L.Structure D] [L.Structure U] [L.Structure E] [IsZF U] [IsZF E] {e₁ : EndEmb D U}
   {e₂ : EndEmb D E} {φ : (LP 2).BoundedFormula Empty 0} {o R A B : D}
 
-/-- **Real formulas about two sets of reals** have the same truth value in two models whose common initial part contains
-the reals and the sets of reals of `U`. -/
+/-- **Real formulas about two sets of reals** have the same truth value in two models whose common
+initial part contains the reals and the sets of reals of `U`. -/
 theorem realV_join_span (ψ : RF 0) (ho : e₁ o = omega) (hR : e₁ R = Rl U) (hR' : e₂ R ⊆ Rl E)
     (hD : ∀ u, u ⊆ Rl U → ∃ d, e₁ d = u) :
     ψ.realV (e₁ R) omega (join2 (e₁ R) (e₁ A) (e₁ B)) ![] ↔ ψ.realV (e₂ R) omega (join2 (e₂ R) (e₂ A) (e₂ B)) ![] := by

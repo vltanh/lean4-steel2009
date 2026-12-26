@@ -6,18 +6,21 @@ public import DerivedModel.Section7.Lemma7_6Homstar
 /-!
 # The well-founded part of the ultrapower of Lemma 7.6
 
-Auxiliary facts for the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*. Let `G` be an ultrafilter on
-the tower `ℚ_{<l}` that is given by a set `g` of an outer model `E ⊇ V`, and suppose that the ordinals up to `α`
-are in the well-founded part of `Ult(V, G)` (`HasInitial G i α F`).
+Auxiliary facts for the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*. Let `G` be
+an ultrafilter on the tower `ℚ_{<l}` that is given by a set `g` of an outer model `E ⊇ V`, and
+suppose that the ordinals up to `α` are in the well-founded part of `Ult(V, G)`
+(`HasInitial G i α F`).
 
-* `HasInitial.exists_rel`: for a uniformly definable relation `P`, the relation `P([f], [f'])` between the functions
-  `f, f'` of a set of `V` belongs to `E`. `HasInitial.exists_rel_ord`: the same for `P([f], F(β))`.
-* `HasInitial.exists_emb`: the set `V_{F(α)}` of the ultrapower has a transitive collapse in `E`. The
-  collapse sends `F(β)` to `β`.
-* `HasInitial.collapse_real`, `HasInitial.collapse_set`: the collapse agrees with the notions `RealOf` and `SetOf` of
-  Lemma 7.6.
-* `HasInitial.lv_mem`, `HasInitial.collapse_lv`: the levels `L_γ(X)` of the ultrapower, for `γ` in the well-founded part,
-  are the levels of `E`. This is what clause (b) of Lemma 7.6 gives in the proof of Lemma 7.4.
+* `HasInitial.exists_rel`: for a uniformly definable relation `P`, the relation `P([f], [f'])`
+  between the functions `f, f'` of a set of `V` belongs to `E`. `HasInitial.exists_rel_ord`: the
+  same for `P([f], F(β))`.
+* `HasInitial.exists_emb`: the set `V_{F(α)}` of the ultrapower has a transitive collapse in `E`.
+  The collapse sends `F(β)` to `β`.
+* `HasInitial.collapse_real`, `HasInitial.collapse_set`: the collapse agrees with the notions
+  `RealOf` and `SetOf` of Lemma 7.6.
+* `HasInitial.lv_mem`, `HasInitial.collapse_lv`: the levels `L_γ(X)` of the ultrapower, for `γ` in
+  the well-founded part, are the levels of `E`. This is what clause (b) of Lemma 7.6 gives in the
+  proof of Lemma 7.4.
 -/
 
 @[expose] public section
@@ -147,7 +150,8 @@ variable (hg : ∀ a, a ∈ G.J ↔ a ∈ Pc ∧ i a ∈ g)
 
 include hg
 
-/-- Relations between classes of functions and ordinals of the well-founded part belong to the outer model. -/
+/-- Relations between classes of functions and ordinals of the well-founded part belong to the outer
+model. -/
 theorem exists_rel_ord (hα : IsLim α) {P : ∀ A : ZModel.{u}, (Fin 3 → A) → Prop} (hP : UP P) (S : V) (p : G.Ult) :
     ∃ r : E, ∀ f : G.Fnc, f.val ∈ S → ∀ β, β ∈ succ α →
       (opair (i f.val) (i β) ∈ r ↔ P ⟨G.Ult⟩ ![G.cls f, F β, p]) := by
@@ -179,8 +183,8 @@ theorem exists_rel_ord (hα : IsLim α) {P : ∀ A : ZModel.{u}, (Fin 3 → A) �
     refine ⟨i k.val, i.mem_iff.2 hk, by rw [← i.map_dom]; exact ((hg _).1 k.dm_mem).2, (hQ k hk β hβ).2 hk', ?_⟩
     exact (hr f k (mem_union.2 (.inl hf)) (mem_union.2 (.inr hk))).2 (hk' ▸ h4)
 
-/-- A property of the ordinals of the well-founded part that is definable in the ultrapower gives a set of the outer
-model. -/
+/-- A property of the ordinals of the well-founded part that is definable in the ultrapower gives a
+set of the outer model. -/
 theorem exists_sep_ord (hα : IsLim α) {P : ∀ A : ZModel.{u}, (Fin 2 → A) → Prop} (hP : UP P) (p : G.Ult) :
     ∃ r : E, ∀ β, β ∈ succ α → (i β ∈ r ↔ P ⟨G.Ult⟩ ![F β, p]) := by
   obtain ⟨r, hr⟩ := h.exists_rel_ord hg hα (P := fun A c => P A ![c 1, c 2])
@@ -192,8 +196,8 @@ theorem exists_sep_ord (hα : IsLim α) {P : ∀ A : ZModel.{u}, (Fin 2 → A) �
 
 /-! ### The collapse of the well-founded part -/
 
-/-- A set of the outer model gives the collapse of the elements of the ultrapower of rank smaller than `F(α)`, on their
-representatives in a set `S` of `V`. -/
+/-- A set of the outer model gives the collapse of the elements of the ultrapower of rank smaller
+than `F(α)`, on their representatives in a set `S` of `V`. -/
 theorem exists_collapse (hα : IsLim α) : ∃ (S : V) (T c : E) (φ : G.Ult → E),
     (∀ d, d ∈ Vs (F α) → ∃ f : G.Fnc, f.val ∈ S ∧ G.cls f = d) ∧
     (∀ u, u ∈ T ↔ ∃ f : G.Fnc, f.val ∈ S ∧ G.cls f ∈ Vs (F α) ∧ u = i f.val) ∧
@@ -292,8 +296,8 @@ theorem exists_collapse (hα : IsLim α) : ∃ (S : V) (T c : E) (φ : G.Ult →
       ((hTm _).2 ⟨_, hrepS d' hd', (hrepc d' hd').symm ▸ hd', rfl⟩) rfl e.symm)
     rwa [hrepc d hd, hrepc d' hd'] at h6
 
-/-- **The collapse of the well-founded part.** The elements of the ultrapower of rank smaller than `F(α)` have a
-transitive collapse in the outer model. It sends `F(β)` to `β`. -/
+/-- **The collapse of the well-founded part.** The elements of the ultrapower of rank smaller than
+`F(α)` have a transitive collapse in the outer model. It sends `F(β)` to `β`. -/
 theorem exists_emb (hα : IsLim α) : ∃ e : EndEmb (setSub (Vs (F α))) E,
     ∀ β, β ∈ α → ∀ d : setSub (Vs (F α)), (d : G.Ult) = F β → e d = i β := by
   obtain ⟨S, T, c, φ, hrep, hTm, hφ, hm, hinj⟩ := h.exists_collapse hg hα
@@ -432,7 +436,8 @@ theorem collapse_real (hα : IsLim α) (hω : omega ∈ α) {d : setSub (Vs (F �
   exact h2.symm
 
 omit hg in
-/-- The collapse sends a set of reals of the ultrapower to the set of the same reals of the outer model. -/
+/-- The collapse sends a set of reals of the ultrapower to the set of the same reals of the outer
+model. -/
 theorem collapse_set (hα : IsLim α) (hω : omega ∈ α) {D : setSub (Vs (F α))} {B : E} (hD : SetOf G i D B) :
     e D = B := by
   have hVt : IsTrans (Vs (F α)) := isTrans_Vs (h.isOrd_F hα.1 (mem_succ.2 (.inr rfl)))
@@ -448,7 +453,8 @@ theorem collapse_set (hα : IsLim α) (hω : omega ∈ α) {D : setSub (Vs (F α
 /-! ### Levels -/
 
 omit hg in
-/-- A level of the constructible hierarchy that belongs to the well-founded part is a level of the outer model. -/
+/-- A level of the constructible hierarchy that belongs to the well-founded part is a level of the
+outer model. -/
 theorem collapse_lv_of_mem (hα : IsLim α) (hω : omega ∈ F α) {x Q : setSub (Vs (F α))} {β : V} (hβ : β ∈ α)
     (hL : Lv (x : G.Ult) (F β) ∈ Vs (F α)) (hQ : (Q : G.Ult) = Lv (x : G.Ult) (F β)) : e Q = Lv (e x) (i β) := by
   have hαα : α ∈ succ α := mem_succ.2 (.inr rfl)
@@ -468,9 +474,9 @@ theorem collapse_lv_of_mem (hα : IsLim α) (hω : omega ∈ F α) {x Q : setSub
   obtain rfl : Q = Q' := Subtype.ext (hQ.trans h2.symm)
   rw [h3, he β hβ b rfl]
 
-/-- **The levels of the well-founded part.** Let `x` be an element of the well-founded part. If the rank of the level
-`L_γ(x)` of the outer model is smaller than `α`, then the levels `L_β(x)`, `β ≤ γ`, of the ultrapower belong to the
-well-founded part. -/
+/-- **The levels of the well-founded part.** Let `x` be an element of the well-founded part. If the
+rank of the level `L_γ(x)` of the outer model is smaller than `α`, then the levels `L_β(x)`,
+`β ≤ γ`, of the ultrapower belong to the well-founded part. -/
 theorem lv_mem (hα : IsLim α) (hω : omega ∈ α) {x : setSub (Vs (F α))} {γ : V} (hγ : γ ∈ α)
     (hL : rk (Lv (e x) (i γ)) ∈ i α) {β : V} (hβ : β ∈ succ γ) : Lv (x : G.Ult) (F β) ∈ Vs (F α) := by
   have hαα : α ∈ succ α := mem_succ.2 (.inr rfl)
@@ -518,8 +524,8 @@ theorem lv_mem (hα : IsLim α) (hω : omega ∈ α) {x : setSub (Vs (F α))} {�
     exact h.mem_F (hsα hρ) h6
   exact (hr' (hα.1.trans hβ hγs)).1 (key _ (i.mem_iff.2 hβ))
 
-/-- The levels `L_β(x)`, `β ≤ γ`, of the ultrapower are the levels of the outer model, under the hypothesis of
-`lv_mem`. -/
+/-- The levels `L_β(x)`, `β ≤ γ`, of the ultrapower are the levels of the outer model, under the
+hypothesis of `lv_mem`. -/
 theorem collapse_lv (hα : IsLim α) (hω : omega ∈ α) {x Q : setSub (Vs (F α))} {γ : V} (hγ : γ ∈ α)
     (hL : rk (Lv (e x) (i γ)) ∈ i α) {β : V} (hβ : β ∈ succ γ) (hQ : (Q : G.Ult) = Lv (x : G.Ult) (F β)) :
     e Q = Lv (e x) (i β) :=

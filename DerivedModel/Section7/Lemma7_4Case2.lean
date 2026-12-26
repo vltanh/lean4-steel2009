@@ -6,15 +6,16 @@ public import DerivedModel.Section8.Remark8_4Level
 /-!
 # Lemma 7.4, Case 2
 
-The end of the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem* (p. 314), in the case that no model
-`L(C, ℝ*)`, `C ∈ Hom*`, has a `φ`-witness. The minimal `φ`-witness of the derived model is defined over all small
-extensions `N[g]` from `Hom_{<λ}`, a set `C ∈ Hom_{<λ}` and a real, by `GoodD.claim`. By the tree production lemma the
-definition gives a set in `Hom_{<λ}`.
+The end of the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem* (p. 314), in the case
+that no model `L(C, ℝ*)`, `C ∈ Hom*`, has a `φ`-witness. The minimal `φ`-witness of the derived
+model is defined over all small extensions `N[g]` from `Hom_{<λ}`, a set `C ∈ Hom_{<λ}` and a real,
+by `GoodD.claim`. By the tree production lemma the definition gives a set in `Hom_{<λ}`.
 
-* `exists_isOD_of_inL_family`: every set in `L(ℝ, P)`, for a family `P` of sets of reals with joins, is ordinal definable
-  from `P`, an element of `P` and a real.
+* `exists_isOD_of_inL_family`: every set in `L(ℝ, P)`, for a family `P` of sets of reals with joins,
+  is ordinal definable from `P`, an element of `P` and a real.
 * `exists_isOD_homD`: this holds for the derived model and the family `Hom*`.
-* `GoodD.absolute`, `GoodD.tower`: the hypotheses of the tree production lemma. The second one uses Claim 4.
+* `GoodD.absolute`, `GoodD.tower`: the hypotheses of the tree production lemma. The second one uses
+  Claim 4.
 * `GoodD.exists_witness`: there is a `φ`-witness for `p[T]` in `Hom_{<l}`.
 * `lemma7_4_case2`: Case 2 of Lemma 7.4.
 -/
@@ -64,9 +65,9 @@ theorem exists_common (h0 : ∃ C, C ∈ P) (hj : ∀ C, C ∈ P → ∀ D, D �
 
 end ODP
 
-/-- **Definability in `L(ℝ, P)`.** Let `P` be a nonempty family of sets of reals, such that any two elements of `P` are
-ordinal definable from a third one. Then every set in `L(ℝ, P)` is ordinal definable from `(ℝ, P)`, an element of `P` and
-a real. -/
+/-- **Definability in `L(ℝ, P)`.** Let `P` be a nonempty family of sets of reals, such that any two
+elements of `P` are ordinal definable from a third one. Then every set in `L(ℝ, P)` is ordinal
+definable from `(ℝ, P)`, an element of `P` and a real. -/
 theorem exists_isOD_of_inL_family (hP : ∀ C, C ∈ P → C ⊆ Rl V) (h0 : ∃ C, C ∈ P)
     (hj : ∀ C, C ∈ P → ∀ D, D ∈ P → ∃ E, E ∈ P ∧ IsOD E C ∧ IsOD E D) (h : InL (opair (Rl V) P) z) : ODP P z := by
   have hod : ∀ {z : V}, IsOD (opair (Rl V) P) z → ODP P z := fun h => .of_isOD h0 h
@@ -112,8 +113,8 @@ section Case2
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l α : V} {G : Generic (levyCol l)}
   {ℙ : ForcingNotion V} {φ : (LP 2).BoundedFormula Empty 0} {a : V}
 
-/-- **Definability in the derived model.** Every set in `L(ℝ*, Hom*)` is ordinal definable from `(ℝ*, Hom*)`, one set in
-`Hom*` and one real. -/
+/-- **Definability in the derived model.** Every set in `L(ℝ*, Hom*)` is ordinal definable from
+`(ℝ*, Hom*)`, one set in `Hom*` and one real. -/
 theorem exists_isOD_homD (hl : IsLimWoodin l) (z : DerivedM G) : ODP (homD G) z := by
   have hjoin : ∀ C, C ∈ homD G → ∀ D, D ∈ homD G → ∃ E, E ∈ homD G ∧ IsOD E C ∧ IsOD E D := fun C hC D hD => by
     obtain ⟨E, hE, rfl, rfl, -⟩ := exists_join_Homstar hl (empty_mem_lim hl.1) (mem_homD.1 hC) (mem_homD.1 hD)
@@ -134,9 +135,9 @@ variable (h : GoodD φ l a)
 
 include h
 
-/-- **Generic absoluteness of the definition of the minimal witness**: the first hypothesis of the tree production
-lemma. The derived models of `V` and of a small extension `V[g]` are the same, and both `V` and `V[g]` define the minimal
-witness there. -/
+/-- **Generic absoluteness of the definition of the minimal witness**: the first hypothesis of the
+tree production lemma. The derived models of `V` and of a small extension `V[g]` are the same, and
+both `V` and `V[g]` define the minimal witness there. -/
 theorem absolute (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (g : Generic ℙ) {u : V} (hu : u ∈ Rl V) :
     InDef φ (Rl V) (HomLt l omega) a u ↔
       InDef φ (Rl g.Ext) (HomLt (g.chkEmb l) omega) (g.chkEmb a) (g.chkEmb u) := by
@@ -150,9 +151,9 @@ theorem absolute (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (g : Generic ℙ) 
   obtain ⟨b, rfl⟩ := g.exists_eq_chk_of_isOrd (J.chkEmb.isOrd_iff.1 (K.chkEmb.isOrd_iff.1 hβ))
   exact ⟨b, hp.chk b⟩
 
-/-- **Stationary tower correctness of the definition of the minimal witness**: the second hypothesis of the tree
-production lemma. The generic ultrapower `M` of the tower `ℚ_{<δ}` has the reals and the ordinals of `V[J]`, and by Claim
-4 it has the same `Hom_{<l}`. -/
+/-- **Stationary tower correctness of the definition of the minimal witness**: the second hypothesis
+of the tree production lemma. The generic ultrapower `M` of the tower `ℚ_{<δ}` has the reals and the
+ordinals of `V[J]`, and by Claim 4 it has the same `Hom_{<l}`. -/
 theorem tower (hl : IsLimWoodin l) {δ : V} (hδ : IsWoodin δ) (hδl : δ ∈ l) {hlim : IsLim δ}
     {J : Generic (towerQ δ hlim)} {π : (J.uf (.countable hlim)).Ult → J.Ext} (hπ : J.IsCollapse (.countable hlim) π)
     (d : (J.uf (.countable hlim)).Ult) :
@@ -165,7 +166,8 @@ theorem tower (hl : IsLimWoodin l) {δ : V} (hδ : IsWoodin δ) (hδl : δ ∈ l
   rw [← h1, ← h2, ← h3, ← h4, ← hR, ← hπ.emb.map_opair, ← hπ.emb.map_opair, ← hπ.emb.map_opair]
   exact inWit_iff hπ.emb hπ.exists_eq_of_isOrd
 
-/-- **The end of Case 2.** The definition of the minimal witness gives a `φ`-witness for `p[T]` in `Hom_{<l}`. -/
+/-- **The end of Case 2.** The definition of the minimal witness gives a `φ`-witness for `p[T]` in
+`Hom_{<l}`. -/
 theorem exists_witness (hl : IsLimWoodin l) : ∃ B, B ∈ HomLt l omega ∧ HCSat ![trA a, B] φ ![] := by
   obtain ⟨χ, hχ⟩ : UP.{u} fun A (c : Fin 2 → A) =>
       InDef φ (Rl A) (HomLt (psnd (c 1)) omega) (pfst (c 1)) (c 0) :=
@@ -215,9 +217,9 @@ end GoodD
 
 variable {K : Generic (levyCol α)}
 
-/-- **Lemma 7.4, Case 2.** Let `A ∈ Hom_{<l}` of `V[G ↾ α]`, `α < l`. If the derived model has a `φ`-witness for `A*`, and
-no model `L(C, ℝ*)`, `C ∈ Hom*`, has one, then `(HC, ∈, A, B) ⊨ φ` in `V[G ↾ α]` for some `B ∈ Hom_{<l}` of
-`V[G ↾ α]`. -/
+/-- **Lemma 7.4, Case 2.** Let `A ∈ Hom_{<l}` of `V[G ↾ α]`, `α < l`. If the derived model has a
+`φ`-witness for `A*`, and no model `L(C, ℝ*)`, `C ∈ Hom*`, has one, then `(HC, ∈, A, B) ⊨ φ` in
+`V[G ↾ α]` for some `B ∈ Hom_{<l}` of `V[G ↾ α]`. -/
 theorem lemma7_4_case2 (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A : K.Ext} {A' : DerivedM G}
     (hA' : IsStar h A A') (hc : Case2 φ A') :
     ∃ B, B ∈ HomLt (K.chkEmb l) (omega : K.Ext) ∧ HCSat ![A, B] φ ![] := by

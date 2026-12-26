@@ -8,16 +8,16 @@ public import DerivedModel.Section7.Rstar
 /-!
 # The symmetric collapse over a small extension
 
-A step of the claim in Case 1 of the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*: the
-reals of a symmetric collapse over a small generic extension `V[g]` are the reals of a symmetric collapse
-over `V`.
+A step of the claim in Case 1 of the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*:
+the reals of a symmetric collapse over a small generic extension `V[g]` are the reals of a symmetric
+collapse over `V`.
 
-* `prodF` is the product of two forcing notions of `V`, and `prodGen` the generic filter on it that is
-  given by a filter `g` and a filter that is generic over an extension that contains `g`.
+* `prodF` is the product of two forcing notions of `V`, and `prodGen` the generic filter on it that
+  is given by a filter `g` and a filter that is generic over an extension that contains `g`.
 * `exists_levy_value`: a generic filter on `Col(ω, <μ)` enumerates each ordinal below `μ`.
-* `lemma7_4_case1_claim_collapse`: for `g` generic for a poset of size less than `l` and `J` generic over
-  `V[g]` for `Col(ω, <l)`, some `V`-generic filter `H` on `Col(ω, <l)`, in an outer model, has the same
-  sets in its models `V[H ↾ α]`, `α < l`, as `J` in the models `V[g][J ↾ α]`.
+* `lemma7_4_case1_claim_collapse`: for `g` generic for a poset of size less than `l` and `J` generic
+  over `V[g]` for `Col(ω, <l)`, some `V`-generic filter `H` on `Col(ω, <l)`, in an outer model, has
+  the same sets in its models `V[H ↾ α]`, `α < l`, as `J` in the models `V[g][J ↾ α]`.
 * `lemma7_4_case1_claim_Rstar`: the filters `H` and `J` have the same set `ℝ*`.
 -/
 
@@ -74,9 +74,9 @@ theorem le_prodF {ℙ ℚ : ForcingNotion V} {p q p' q' : V} :
   have h3 : opair p' q' ∈ prod ℙ.P ℚ.P := opair_mem_prod.2 ⟨h.1.2.1, h.2.2.1⟩
   exact ⟨h2, h3, h1.2 ⟨⟨h2, h3⟩, h⟩⟩
 
-/-- **The product lemma.** Let `s` be the image, in a model `M` that contains `V`, of a `V`-generic filter
-`g` for `ℙ`, and let `h` be an `M`-generic filter for the forcing notion `ℚ` of `V`. The pairs of a
-condition in `g` and a condition in `h` form a `V`-generic filter on the product. -/
+/-- **The product lemma.** Let `s` be the image, in a model `M` that contains `V`, of a `V`-generic
+filter `g` for `ℙ`, and let `h` be an `M`-generic filter for the forcing notion `ℚ` of `V`. The
+pairs of a condition in `g` and a condition in `h` form a `V`-generic filter on the product. -/
 noncomputable def prodGen {M : Type u} [L.Structure M] [IsZF M] {ℙ ℚ : ForcingNotion V}
     (g : Generic ℙ) (i : EndEmb V M) {s : M} (hs : IsImg i g s) {𝕊 : ForcingNotion M}
     (hP : 𝕊.P = i ℚ.P) (hR : 𝕊.R = i ℚ.R) (h : Generic 𝕊) : Generic (prodF ℙ ℚ) where
@@ -197,16 +197,16 @@ end Product
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V}
 
-/-- **The claim in Case 1 of Lemma 7.4: the symmetric collapse over `V[g]`.** Let `g` be `V`-generic for a
-poset of size less than `l`, and `J` a `V[g]`-generic filter on `Col(ω, <l)`. In a generic extension of
-`V[g][J]` there is a `V`-generic filter `H` on `Col(ω, <l)` such that the sets that belong to some
-`V[H ↾ α]`, `α < l`, are the sets that belong to some `V[g][J ↾ α]`, `α < l`. It follows that
-`ℝ*_H = ℝ*_J` (`lemma7_4_case1_claim_Rstar`).
+/-- **The claim in Case 1 of Lemma 7.4: the symmetric collapse over `V[g]`.** Let `g` be `V`-generic
+for a poset of size less than `l`, and `J` a `V[g]`-generic filter on `Col(ω, <l)`. In a generic
+extension of `V[g][J]` there is a `V`-generic filter `H` on `Col(ω, <l)` such that the sets that
+belong to some `V[H ↾ α]`, `α < l`, are the sets that belong to some `V[g][J ↾ α]`, `α < l`. It
+follows that `ℝ*_H = ℝ*_J` (`lemma7_4_case1_claim_Rstar`).
 
-Departure from the paper: the paper refers to Lemma 7.5 here. Lemma 7.5 is about a countable transitive
-set `N`, and `V[g]` is an extension of the whole universe. So the construction of that lemma is used in
-the form for external generic filters, `IsChain.exists_collapse`, with the chain of the filters
-`g × (J ↾ α_n)` for a sequence `⟨α_n⟩` that is cofinal in `l`. -/
+Departure from the paper: the paper refers to Lemma 7.5 here. Lemma 7.5 is about a countable
+transitive set `N`, and `V[g]` is an extension of the whole universe. So the construction of that
+lemma is used in the form for external generic filters, `IsChain.exists_collapse`, with the chain of
+the filters `g × (J ↾ α_n)` for a sequence `⟨α_n⟩` that is cofinal in `l`. -/
 theorem lemma7_4_case1_claim_collapse (hl : IsLimWoodin l) {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l)
     (g : Generic ℙ) (J : Generic (levyCol (g.chkEmb l))) :
     ∃ (ℍ : ForcingNotion J.Ext) (K : Generic ℍ) (H : Generic (levyCol l)) (S : K.Ext),

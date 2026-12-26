@@ -7,16 +7,16 @@ public import SetModel.SetTheory.LevyLevels
 /-!
 # Constructible levels in two models with a common initial part
 
-Auxiliary facts for the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*. The ultrapower
-`Ult(V, G)` of Lemma 7.6 can be ill-founded. Its elements whose rank is in the well-founded part form a
-structure `D` that is an initial part of the ultrapower `U` and, by the collapse, of the outer model `E`. The
-structure `D` is not a model of ZF.
+Auxiliary facts for the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*. The
+ultrapower `Ult(V, G)` of Lemma 7.6 can be ill-founded. Its elements whose rank is in the
+well-founded part form a structure `D` that is an initial part of the ultrapower `U` and, by the
+collapse, of the outer model `E`. The structure `D` is not a model of ZF.
 
 * `D0.span`: bounded formulas have the same truth value in `U` and in `E` for the elements of `D`.
 * `span_rk`: the ranks of the two models correspond to each other.
 * `LvSW`: a bounded description of the sequence of the levels `L_γ(X)`, `γ < β`, with witnesses.
-* `exists_span_Lv`: if the levels `L_γ(X)`, `γ ≤ β`, of `U` are in `D`, then the levels `L_γ(X)`, `γ < β`, of the
-  two models correspond to each other.
+* `exists_span_Lv`: if the levels `L_γ(X)`, `γ ≤ β`, of `U` are in `D`, then the levels `L_γ(X)`,
+  `γ < β`, of the two models correspond to each other.
 -/
 
 @[expose] public section
@@ -27,8 +27,8 @@ namespace DerivedModel
 
 universe u
 
-/-- Bounded formulas have the same truth value in two models of ZF for the elements of a common initial
-part. -/
+/-- Bounded formulas have the same truth value in two models of ZF for the elements of a common
+initial part. -/
 theorem _root_.SetModel.D0.span {n : ℕ} {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (h : D0 P) {D U E : Type u}
     [L.Structure D] [L.Structure U] [L.Structure E] [IsZF U] [IsZF E] (e₁ : EndEmb D U) (e₂ : EndEmb D E)
     (c : Fin n → D) : P ⟨U⟩ (fun i => e₁ (c i)) ↔ P ⟨E⟩ fun i => e₂ (c i) := by
@@ -63,8 +63,8 @@ def PdW (o W Q F S P : V) : Prop :=
   (∀ y, y ∈ P → ∃ c, c ∈ W ∧ ∃ s, s ∈ F ∧ DfI o Q F S c s y) ∧
     ∀ c, c ∈ W → ∀ s, s ∈ F → ∃ y, y ∈ P ∧ DfI o Q F S c s y
 
-/-- `𝓛` is the sequence of the levels over `T` of length `β`, and `𝓟` the sequence of the sets of their definable
-subsets. The set `B` contains the witnesses. -/
+/-- `𝓛` is the sequence of the levels over `T` of length `β`, and `𝓟` the sequence of the sets of
+their definable subsets. The set `B` contains the witnesses. -/
 def LvSW (o W T β B 𝓛 𝓟 : V) : Prop :=
   IsFn 𝓛 β ∧ IsFn 𝓟 β ∧ ∃ n₀, n₀ ∈ o ∧ ∃ n₁, n₁ ∈ o ∧ ∃ n₂, n₂ ∈ o ∧ ∃ n₃, n₃ ∈ o ∧ NumW n₀ n₁ n₂ n₃ ∧
     ∀ γ, γ ∈ β → ∃ Q, Q ∈ B ∧ ∃ F, F ∈ B ∧ ∃ S, S ∈ B ∧ ∃ P, P ∈ B ∧ opair γ Q ∈ 𝓛 ∧ opair γ P ∈ 𝓟 ∧
@@ -392,9 +392,9 @@ theorem span_rk {ζ : U} (hζ : IsLim ζ) (hr : ∀ u, u ∈ Vs ζ → ∃ d, e�
   obtain ⟨rfl, h6⟩ := opair_inj.1 h5
   exact h6
 
-/-- **The constructible levels in two models with a common initial part.** If `L_β(X)` in the sense of `U`
-belongs to the common part, then the levels `L_γ(X)`, for `γ < β`, of the two models are given by the same elements
-of the common part. -/
+/-- **The constructible levels in two models with a common initial part.** If `L_β(X)` in the sense
+of `U` belongs to the common part, then the levels `L_γ(X)`, for `γ < β`, of the two models are
+given by the same elements of the common part. -/
 theorem exists_span_Lv {ζ : U} (hζ : IsLim ζ) (hω : omega ∈ ζ) (hr : ∀ u, u ∈ Vs ζ → ∃ d, e₁ d = u) {X β : D}
     (hβ : IsTrans β) (hβζ : e₁ β ∈ Vs ζ) (hL : Lv (e₁ X) (e₁ β) ∈ Vs ζ) {γ : D} (hγ : γ ∈ β) :
     ∃ Q : D, e₁ Q = Lv (e₁ X) (e₁ γ) ∧ e₂ Q = Lv (e₂ X) (e₂ γ) := by

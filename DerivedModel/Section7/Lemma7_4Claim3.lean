@@ -5,15 +5,17 @@ public import DerivedModel.Section7.Lemma7_4Rank
 /-!
 # Lemma 7.4, Case 2: Claim 3
 
-Claim 3 in the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem* (p. 313 to 314): for the generic
-embeddings `i_G : N[g] → Ult(N[g], G)` of Lemma 7.6 with `γ₀` in the well-founded part, `i_G(Hom_{<λ}^{N[g]}) = Hom*`.
-Here the model `V` stands for `N[g]`.
+Claim 3 in the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem* (p. 313 to 314): for
+the generic embeddings `i_G : N[g] → Ult(N[g], G)` of Lemma 7.6 with `γ₀` in the well-founded part,
+`i_G(Hom_{<λ}^{N[g]}) = Hom*`. Here the model `V` stands for `N[g]`.
 
-* `InPart`: the hypotheses on the ultrapower `Ult(V, G)`, its well-founded part up to `α` and the collapse `e` of this
-  part.
+* `InPart`: the hypotheses on the ultrapower `Ult(V, G)`, its well-founded part up to `α` and the
+  collapse `e` of this part.
 * `InPart.wLe_iff`: the ultrapower and the derived model agree on the Wadge order of `Hom*`.
-* `InPart.rank_eq`: they agree on the Wadge ranks of the sets in `Hom*`, if these ranks are below `α`.
-* `InPart.exists_segW`: if `i_G(Hom_{<l}) ≠ Hom*`, then `Hom* = {A : A <_w C}` for some `C ∈ i_G(Hom_{<l})`.
+* `InPart.rank_eq`: they agree on the Wadge ranks of the sets in `Hom*`, if these ranks are below
+  `α`.
+* `InPart.exists_segW`: if `i_G(Hom_{<l}) ≠ Hom*`, then `Hom* = {A : A <_w C}` for some
+  `C ∈ i_G(Hom_{<l})`.
 * `InPart.exists_witness`: then the ultrapower has a `φ`-witness in `L(ℝ, {A : A <_w C})`.
 * `claim7_4_3`: Claim 3.
 -/
@@ -30,8 +32,9 @@ variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l α : V} {H : Ge
   {ℍ : ForcingNotion H.Ext} {K : Generic ℍ} {g : K.Ext} {G : TowerUF V} {F : V → G.Ult}
   {e : EndEmb (setSub (Vs (F α))) K.Ext} {φ : (LP 2).BoundedFormula Empty 0}
 
-/-- **The hypotheses of Claim 3 on the ultrapower.** The reals of `Ult(V, G)` are those of `ℝ*`, the ordinals up to the
-limit ordinal `α` are in the well-founded part, and `e` is the collapse of the elements of rank below `α`. -/
+/-- **The hypotheses of Claim 3 on the ultrapower.** The reals of `Ult(V, G)` are those of `ℝ*`, the
+ordinals up to the limit ordinal `α` are in the well-founded part, and `e` is the collapse of the
+elements of rank below `α`. -/
 structure InPart (l α : V) (K : Generic ℍ) (g : K.Ext) (G : TowerUF V) (F : V → G.Ult)
     (e : EndEmb (setSub (Vs (F α))) K.Ext) : Prop where
   tower : TowerReals G l (K.chkEmb.comp H.chkEmb) g (K.chkEmb (Rstar H))
@@ -85,8 +88,8 @@ theorem col_Rl {d : setSub (Vs (F α))} (hd : (d : G.Ult) = Rl G.Ult) : e d = K.
 omit h in
 theorem dEmb_Rl : dEmb K (Rl (DerivedM H)) = K.chkEmb (Rstar H) := congrArg K.chkEmb (coe_Rl_derivedM hl H)
 
-/-- **The Wadge order.** The ultrapower and the derived model agree on the Wadge order of the sets of reals that they
-have in common. -/
+/-- **The Wadge order.** The ultrapower and the derived model agree on the Wadge order of the sets
+of reals that they have in common. -/
 theorem wLe_iff {D D' : G.Ult} {A A' : DerivedM H} (hD : RepD K G D A) (hD' : RepD K G D' A')
     (hA : A ⊆ Rl (DerivedM H)) (hA' : A' ⊆ Rl (DerivedM H)) : WLe D D' ↔ WLe A A' := by
   let e₁ := setEmb (isTrans_Vs h.isLim_F.1)
@@ -118,8 +121,9 @@ theorem exists_of_wLe {A : DerivedM H} (hA : A ∈ homD H) {D D' : G.Ult} (hD : 
   obtain ⟨A', hA', h2⟩ := h.tower.homstar_initial hl (mem_homD.1 hA) hD hD' h1
   exact ⟨⟨A', (inL_right _ _).mem hA'⟩, mem_homD.2 hA', h2⟩
 
-/-- **The Wadge ranks.** Let `ρ` be the rank function of `Hom_{<l}` in `V`, and `τ` the one of `Hom*` in the derived
-model, with the height `θ₀ ∈ α`. The rank of a set in `Hom*` is the same for `i_G(ρ)` and for `τ`. -/
+/-- **The Wadge ranks.** Let `ρ` be the rank function of `Hom_{<l}` in `V`, and `τ` the one of
+`Hom*` in the derived model, with the height `θ₀ ∈ α`. The rank of a set in `Hom*` is the same for
+`i_G(ρ)` and for `τ`. -/
 theorem rank_eq {ρ θ₀ : V} {τ θ : DerivedM H} (hρ : WFam (G.j (HomLt l omega)) (G.j ρ)) (hτ : WFam (homD H) τ)
     (hθ : ∀ A, A ∈ homD H → app τ A ∈ θ) (hθ₀ : dEmb K θ = K.chkEmb (H.chkEmb θ₀)) (hθα : θ₀ ∈ α)
     {A : DerivedM H} (hA : A ∈ homD H) {D : G.Ult} (hD : RepD K G D A) {γ : V}
@@ -140,7 +144,7 @@ theorem rank_eq {ρ θ₀ : V} {τ θ : DerivedM H} (hρ : WFam (G.j (HomLt l om
       (opair (dEmb K A) (K.chkEmb (H.chkEmb γ)) ∈ e r ↔ opair D (F γ) ∈ r₀) := fun {A D γ} hD hγ => by
     let d : setSub (Vs (F α)) := ⟨D, h.mem_of_subset hD.1⟩
     let c : setSub (Vs (F α)) := ⟨F γ, hV hγ⟩
-    obtain ⟨z, h1, h2⟩ := h.init.collapse_opair h.col h.lim (x := d) (y := c)
+    obtain ⟨z, h1, h2⟩ := h.init.collapse_opair (e := e) h.lim (x := d) (y := c)
     rw [h.col_set (d := d) hD, h.col γ hγ c rfl] at h2
     rw [← h2, e.mem_iff, ← SetModel.coe_mem_coe, h1]
   -- the induction on the rank
@@ -188,9 +192,10 @@ theorem rank_eq {ρ θ₀ : V} {τ θ : DerivedM H} (hρ : WFam (G.j (HomLt l om
     exact H.chkEmb.mem_iff.1 (K.chkEmb.mem_iff.1 h2)
   exact ((hr₀ _ _).1 ((key hD (hθV hγθ)).1 h1)).2.symm
 
-/-- **The least set outside `Hom*`.** Suppose that the Wadge ranks of the sets in `Hom*` are below `α`. If
-`i_G(Hom_{<l})` has a set that is not in `Hom*`, then it has a least one, `C`, and `Hom* = {A : A <_w C}` in the
-ultrapower. This is the point where the paper uses the clause `|A|_w < γ₀`, `A ∈ Hom*`, of the definition of `γ₀`. -/
+/-- **The least set outside `Hom*`.** Suppose that the Wadge ranks of the sets in `Hom*` are below
+`α`. If `i_G(Hom_{<l})` has a set that is not in `Hom*`, then it has a least one, `C`, and
+`Hom* = {A : A <_w C}` in the ultrapower. This is the point where the paper uses the clause
+`|A|_w < γ₀`, `A ∈ Hom*`, of the definition of `γ₀`. -/
 theorem exists_segW {ρ θ₀ : V} {τ θ : DerivedM H} (hρ : WFam (G.j (HomLt l omega)) (G.j ρ)) (hτ : WFam (homD H) τ)
     (hθ : ∀ z, z ∈ θ ↔ ∃ A, A ∈ homD H ∧ z = app τ A) (hθ₀ : dEmb K θ = K.chkEmb (H.chkEmb θ₀)) (hθα : θ₀ ∈ α)
     {D : G.Ult} (hD : D ∈ G.j (HomLt l omega)) (hD' : ∀ A : DerivedM H, A ∈ homD H → ¬ RepD K G D A) :
@@ -249,9 +254,10 @@ omit [Countable V] hl in
 theorem mem_of_family {P : G.Ult} (hP : ∀ D, D ∈ P → D ⊆ Rl G.Ult) : P ∈ Vs (F α) :=
   isTrans_mem_Vs h.isLim_F (fun D hD => mem_power.2 (hP D hD)) (power_mem_Vs h.isLim_F h.Rl_mem)
 
-/-- **The `φ`-witness in the ultrapower.** Let the family `P` of the ultrapower be `Hom*`, and let the level `γ₀` of
-`L(ℝ*, Hom*)` have a `φ`-witness for `A'`, where the ordinals up to the rank of this level are in the well-founded part.
-Since the levels up to `γ₀` are computed correctly in the ultrapower, it has a `φ`-witness in `L(ℝ, P)`. -/
+/-- **The `φ`-witness in the ultrapower.** Let the family `P` of the ultrapower be `Hom*`, and let
+the level `γ₀` of `L(ℝ*, Hom*)` have a `φ`-witness for `A'`, where the ordinals up to the rank of
+this level are in the well-founded part. Since the levels up to `γ₀` are computed correctly in the
+ultrapower, it has a `φ`-witness in `L(ℝ, P)`. -/
 theorem exists_witness {P E : G.Ult} (hP : ∀ D, D ∈ P ↔ ∃ A : DerivedM H, A ∈ homD H ∧ RepD K G D A) {γ₀ : V}
     (hγ₀ : γ₀ ∈ α) {β B A' : DerivedM H} (hβ : dEmb K β = K.chkEmb (H.chkEmb γ₀))
     (hα : dEmb K (rk (Lv (opair (Rl (DerivedM H)) (homD H)) β)) ∈ K.chkEmb (H.chkEmb α))
@@ -267,7 +273,7 @@ theorem exists_witness {P E : G.Ult} (hP : ∀ D, D ∈ P ↔ ∃ A : DerivedM H
   -- the collapse of `P` is `Hom*`
   let P₀ : setSub (Vs (F α)) := ⟨P, h.mem_of_family fun D hD => let ⟨_, _, h1⟩ := (hP D).1 hD; h1.1⟩
   have hP₀ : e P₀ = dEmb K (homD H) := h.col_family hl hP
-  obtain ⟨X, hX, hX'⟩ := h.init.collapse_opair h.col h.lim (x := R) (y := P₀)
+  obtain ⟨X, hX, hX'⟩ := h.init.collapse_opair (e := e) h.lim (x := R) (y := P₀)
   rw [hR, hP₀, ← (dEmb K).map_opair] at hX'
   have hrk : rk (Lv (e X) (K.chkEmb.comp H.chkEmb γ₀)) ∈ K.chkEmb.comp H.chkEmb α := by
     have hβ' : dEmb K β = K.chkEmb.comp H.chkEmb γ₀ := hβ
@@ -299,9 +305,9 @@ theorem exists_witness {P E : G.Ult} (hP : ∀ D, D ∈ P ↔ ∃ A : DerivedM H
 
 end InPart
 
-/-- **The elementarity of the generic embedding** at the end of the proofs of Claims 3 and 4. Under the hypothesis of
-Case 2 for `A*`, there are no `C ∈ i_G(Hom_{<l})` and `φ`-witness for `i_G(A)` in `L(ℝ, {B : B <_w C})` in the
-ultrapower. -/
+/-- **The elementarity of the generic embedding** at the end of the proofs of Claims 3 and 4. Under
+the hypothesis of Case 2 for `A*`, there are no `C ∈ i_G(Hom_{<l})` and `φ`-witness for `i_G(A)` in
+`L(ℝ, {B : B <_w C})` in the ultrapower. -/
 theorem Case2.no_witness_ult (hl : IsLimWoodin l) {A' : DerivedM H} (h : Case2 φ A') {A : V} (hA : IsBStar H A A')
     (G : TowerUF V) {C b : G.Ult} (hC : C ∈ G.j (HomLt l omega)) (hi : InL (opair (Rl G.Ult) (segW C)) b)
     (hb : b ⊆ Rl G.Ult) : ¬ HCSat ![G.j A, b] φ ![] := by
@@ -322,8 +328,9 @@ theorem Case2.no_witness_ult (hl : IsLimWoodin l) {A' : DerivedM H} (h : Case2 �
 
 /-! ### Claim 3 -/
 
-/-- The properties of the ordinal `γ₀` of the paper (p. 313): the level `L_β(ℝ*, Hom*)` has a `φ`-witness for `A'`, and
-the Wadge ranks of the sets in `Hom*` are below `β`. The paper takes the least such ordinal; this is not used. -/
+/-- The properties of the ordinal `γ₀` of the paper (p. 313): the level `L_β(ℝ*, Hom*)` has a
+`φ`-witness for `A'`, and the Wadge ranks of the sets in `Hom*` are below `β`. The paper takes the
+least such ordinal; this is not used. -/
 structure IsGam0 (φ : (LP 2).BoundedFormula Empty 0) (A' β : DerivedM H) : Prop where
   isOrd : IsOrd β
   wit : ∃ B : DerivedM H, B ∈ Lv (opair (Rl (DerivedM H)) (homD H)) β ∧ B ⊆ Rl (DerivedM H) ∧ HCSat ![A', B] φ ![]
@@ -349,13 +356,19 @@ theorem IsBStar.repD (hl : IsLimWoodin l) {A : V} {A' : DerivedM H} (hA : IsBSta
   rw [RepD, h1, map_projM_inter K.chkEmb h2]
   exact h.setOf_j hl hT
 
-/-- **Claim 3** in the proof of Lemma 7.4 (p. 313): "suppose `ℝ* = ℝ ∩ Ult(N[g], G)` and `γ₀` is in the well-founded
-part of `Ult(N[g], G)`; then `i_G(Hom_{<λ}^{N[g]}) = Hom*`". The model `V` stands for `N[g]`. A set `D` of the
-ultrapower belongs to `i_G(Hom_{<l})` if and only if it is a set in `Hom*`.
+/-- **Claim 3** in the proof of Lemma 7.4 (p. 313): if `ℝ* = ℝ ∩ Ult(N[g], G)` and `γ₀` is in the
+well-founded part of `Ult(N[g], G)`, then `i_G(Hom_{<λ}^{N[g]}) = Hom*`. (The paper prints
+`Ult(N, G)` in the condition on `γ₀`, with `N` for `N[g]`.) The model `V` stands for `N[g]`. A set
+`D` of the ultrapower belongs to `i_G(Hom_{<l})` if and only if it is a set in `Hom*`.
 
-If not, then `Hom* = {A : A <_w C}` in the ultrapower for a Wadge minimal `C ∈ i_G(Hom_{<l}) \ Hom*`, and the level `γ₀`
-of `L(ℝ*, Hom*)` gives a `φ`-witness for `i_G(A) = A*` in `L(C, ℝ)^{Ult(V, G)}`. By Claim 2 for the ultrapower this
-witness is in `i_G(Hom_{<l})`, so that there is a `φ`-witness for `A` in `Hom_{<l}`, against the hypothesis of
+The hypothesis `hα` says that the rank of the level `L_β(ℝ*, Hom*)` is below `α`, while the paper
+asks this for `γ₀` only. The well-founded part is closed under sums of ordinals, so this is no
+restriction.
+
+If the claim fails, then `Hom* = {A : A <_w C}` in the ultrapower for a Wadge minimal
+`C ∈ i_G(Hom_{<l}) \ Hom*`, and the level `γ₀` of `L(ℝ*, Hom*)` gives a `φ`-witness for
+`i_G(A) = A*` in `L(C, ℝ)^{Ult(V, G)}`. By Claim 2 for the ultrapower this witness is in
+`i_G(Hom_{<l})`, so that there is a `φ`-witness for `A` in `Hom_{<l}`, against the hypothesis of
 Case 2 (`Case2.no_witness`). -/
 theorem claim7_4_3 (hl : IsLimWoodin l) {A : V} {A' β : DerivedM H} (hc : Case2 φ A') (hA : IsBStar H A A')
     (h : InPart l α K g G F e) (hβ : IsGam0 φ A' β) {γ₀ : V} (hγ₀ : γ₀ ∈ α)

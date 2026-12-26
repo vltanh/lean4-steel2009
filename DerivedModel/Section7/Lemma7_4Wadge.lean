@@ -7,12 +7,15 @@ public import DerivedModel.Section8.Lemma8_3Wadge
 /-!
 # The Wadge order of `Hom*`
 
-Facts on the Wadge order of `Hom*` for the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*. They hold for
-`Hom_{<l}` in the models `V[G ↾ α]`, and pass to the derived model by Lemma 7.3.
+Facts on the Wadge order of `Hom*` for the proof of Lemma 7.4 of J. R. Steel, *The derived model
+theorem*. They hold for `Hom_{<l}` in the models `V[G ↾ α]`, and pass to the derived model by Lemma
+7.3.
 
-* `exists_common_isStar`: two sets in `Hom*` are `A*` and `B*` for sets `A` and `B` of the same model `V[G ↾ α]`.
+* `exists_common_isStar`: two sets in `Hom*` are `A*` and `B*` for sets `A` and `B` of the same
+  model `V[G ↾ α]`.
 * `exists_join_Homstar`: two sets in `Hom*` are the sections of one set in `Hom*`.
-* `homstar_wLe_total`: the Wadge order of `Hom*` is total ("`Hom*` is semi-linearly ordered by `≤_w` by Lemma 7.3").
+* `homstar_wLe_total`: the Wadge order of `Hom*` is total ("`Hom*` is semi-linearly ordered by `≤_w`
+  by Lemma 7.3").
 * `mem_Homstar_of_wLe`: `Hom*` is closed under Wadge reductions that are coded by reals in `ℝ*`.
 -/
 
@@ -37,7 +40,8 @@ theorem IsStar.step (hl : IsLimWoodin l) (hα : α ∈ l) (hγ : γ ∈ l) (h : 
   rw [homLt_eq_uBk (hl.ext (sizeLt_levyCol hl hγ) K')]
   exact mem_UBk.2 ⟨_, _, h1, rfl⟩
 
-/-- Two sets in `Hom*` come from the same model `V[G ↾ γ]`. The index `γ` can be chosen above a given `α`. -/
+/-- Two sets in `Hom*` come from the same model `V[G ↾ γ]`. The index `γ` can be chosen above a
+given `α`. -/
 theorem exists_common_isStar (hl : IsLimWoodin l) (hα : α ∈ l) {A B : G.Ext} (hA : A ∈ Homstar G)
     (hB : B ∈ Homstar G) : ∃ γ, γ ∈ l ∧ α ⊆ γ ∧ ∃ (K' : Generic (levyCol γ)) (h' : IsRestr G K') (A₀ B₀ : K'.Ext),
       A₀ ∈ HomLt (K'.chkEmb l) omega ∧ B₀ ∈ HomLt (K'.chkEmb l) omega ∧ IsStar h' A₀ A ∧ IsStar h' B₀ B := by
@@ -79,8 +83,9 @@ theorem IsStar.tsec_eq (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) (
   exact SetModel.ext fun x => ⟨fun hx => (h4 x (mem_tsec.1 hx).1).2 hx, fun hx =>
     (h4 x (subset_Rl_of_mem_Homstar hl hA' x hx)).1 hx⟩
 
-/-- **Joins in `Hom*`.** Two sets in `Hom*` are the sections of one set in `Hom*`. Every statement about sections of sets
-in `Hom_{<l}` of the models `V[G ↾ γ]` with quantifiers over the reals holds for this set. -/
+/-- **Joins in `Hom*`.** Two sets in `Hom*` are the sections of one set in `Hom*`. Every statement
+about sections of sets in `Hom_{<l}` of the models `V[G ↾ γ]` with quantifiers over the reals holds
+for this set. -/
 theorem exists_join_Homstar (hl : IsLimWoodin l) (hα : α ∈ l) {A B : DerivedM G} (hA : (A : G.Ext) ∈ Homstar G)
     (hB : (B : G.Ext) ∈ Homstar G) : ∃ E : DerivedM G, (E : G.Ext) ∈ Homstar G ∧ tsec 0 E = A ∧ tsec 1 E = B ∧
       ∃ γ, γ ∈ l ∧ α ⊆ γ ∧ ∃ (K' : Generic (levyCol γ)) (h' : IsRestr G K') (E₀ : K'.Ext),
@@ -94,7 +99,8 @@ theorem exists_join_Homstar (hl : IsLimWoodin l) (hα : α ∈ l) {A B : Derived
 
 local macro_rules | `(tactic| ur_step) => `(tactic| with_reducible refine UR.mem_tsec ?_)
 
-/-- The Wadge order of the sections of a set is given by a formula with quantifiers over the reals. -/
+/-- The Wadge order of the sections of a set is given by a formula with quantifiers over the reals.
+-/
 theorem ur_wLe_tsec (i j : ℕ) : UR.{u} fun A E (_ : Fin 0 → A) => WLe (tsec i E) (tsec j E) := by
   have h : UR.{u} fun (A : ZModel.{u}) E (_ : Fin 0 → A) =>
       ∃ c, c ∈ Rl A ∧ CtsCode c ∧ ∀ x, x ∈ Rl A → (x ∈ tsec i E ↔ (app c ∅ = ∅ ↔ cf (odd c) x ∈ tsec j E)) := by
@@ -102,8 +108,8 @@ theorem ur_wLe_tsec (i j : ℕ) : UR.{u} fun A E (_ : Fin 0 → A) => WLe (tsec 
     prove_ur
   exact h.congr fun A E c _ => (wLe_iff_isRd (tsec_subset _ _)).symm
 
-/-- **The Wadge order of `Hom*` is total.** The paper: "`Hom*` is semi-linearly ordered by `≤_w` by Lemma 7.3". The
-continuous reductions are coded by reals in `ℝ*` (footnote 14). -/
+/-- **The Wadge order of `Hom*` is total.** The paper: "`Hom*` is semi-linearly ordered by `≤_w` by
+Lemma 7.3". The continuous reductions are coded by reals in `ℝ*` (footnote 14). -/
 theorem homstar_wLe_total (hl : IsLimWoodin l) {A B : DerivedM G} (hA : (A : G.Ext) ∈ Homstar G)
     (hB : (B : G.Ext) ∈ Homstar G) : WLe A B ∨ WLe B A := by
   obtain ⟨E, -, rfl, rfl, γ, hγ, -, K', h', E₀, hE₀, hE₁, h0, h1⟩ :=
@@ -112,8 +118,8 @@ theorem homstar_wLe_total (hl : IsLimWoodin l) {A B : DerivedM G} (hA : (A : G.E
     ((ur_wLe_tsec 0 1).or (ur_wLe_tsec 1 0)) hl hγ h' hE₀ hE₁).1
       (HomLt.wLe_total (hl.ext (sizeLt_levyCol hl hγ) K') h0 h1)
 
-/-- **`Hom*` is closed under Wadge reducibility.** The code of the reduction is in some `V[G ↾ γ]`, and `Hom_{<l}` of
-this model is closed under Wadge reducibility. -/
+/-- **`Hom*` is closed under Wadge reducibility.** The code of the reduction is in some `V[G ↾ γ]`,
+and `Hom_{<l}` of this model is closed under Wadge reducibility. -/
 theorem mem_Homstar_of_wLe (hl : IsLimWoodin l) {A B : DerivedM G} (hA : (A : G.Ext) ∈ Homstar G) (h : WLe B A) :
     (B : G.Ext) ∈ Homstar G := by
   obtain ⟨c, hc, hc', rfl⟩ := h.exists_rd

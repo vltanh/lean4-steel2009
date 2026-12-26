@@ -7,18 +7,20 @@ public import DerivedModel.Section7.ReflectionParameters
 /-!
 # Lemma 7.4, Case 2: Claims 1 and 2
 
-The first part of Case 2 of the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem* (p. 312 to 313).
+The first part of Case 2 of the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*
+(p. 312 to 313).
 
-* `Case2 φ A'`: the hypothesis of Case 2. There is a `φ`-witness for `A'` in the derived model, and there is none in the
-  models `L(C, ℝ*)`, `C ∈ Hom*`.
-* `EndEmb.exists_wLe_min`: a transitive submodel whose Wadge order is a well-order has a least element in every nonempty
-  family of sets of reals, also in a family that does not belong to the submodel.
+* `Case2 φ A'`: the hypothesis of Case 2. There is a `φ`-witness for `A'` in the derived model, and
+  there is none in the models `L(C, ℝ*)`, `C ∈ Hom*`.
+* `EndEmb.exists_wLe_min`: a transitive submodel whose Wadge order is a well-order has a least
+  element in every nonempty family of sets of reals, also in a family that does not belong to the
+  submodel.
 * `Case2.exists_not_inL`: for every `C ∈ Hom*` there is a set in `Hom*` that is not in `L(C, ℝ*)`.
 * `claim7_4_1`: Claim 1, `Hom*` is closed under sharps.
 * `IsBStar H A A'`: the set `A'` is `A*`, for `A ∈ Hom_{<l}` of the ground model.
 * `claim7_4_2`: Claim 2, `Hom_{<l}` is closed under sharps.
-* `Case2.no_witness`: for `C ∈ Hom_{<l}`, the model `L(ℝ, {A : A <_w C})` has no `φ`-witness. This is the end of the
-  proof of Claim 3, which is used for Claim 4 too.
+* `Case2.no_witness`: for `C ∈ Hom_{<l}`, the model `L(ℝ, {A : A <_w C})` has no `φ`-witness. This
+  is the end of the proof of Claim 3, which is used for Claim 4 too.
 -/
 
 @[expose] public section
@@ -39,8 +41,9 @@ variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U]
 theorem subset_Rl_iff_of_emb (e : EndEmb W U) (hR : e (Rl W) = Rl U) {B : W} : e B ⊆ Rl U ↔ B ⊆ Rl W := by
   rw [← hR, e.subset_iff]
 
-/-- **Least elements.** Let the Wadge order of `W` be a well-order, and let `S` be a set of the larger model `U`. If some
-set of reals of `W` belongs to `S`, then there is a least one in the Wadge order of `W`. -/
+/-- **Least elements.** Let the Wadge order of `W` be a well-order, and let `S` be a set of the
+larger model `U`. If some set of reals of `W` belongs to `S`, then there is a least one in the Wadge
+order of `W`. -/
 theorem exists_wLe_min (e : EndEmb W U) (h : IsWadgeWo W) {S : U} {A : W} (hA : A ⊆ Rl W) (hS : e A ∈ S) :
     ∃ A', A' ⊆ Rl W ∧ e A' ∈ S ∧ ∀ B, B ⊆ Rl W → e B ∈ S → WLe A' B := by
   obtain ⟨c, P, hW, -⟩ := exists_wkOn h hA
@@ -67,8 +70,8 @@ variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l α : V} {G : Ge
 
 /-! ### The hypothesis of Case 2 -/
 
-/-- **The hypothesis of Case 2** of the proof of Lemma 7.4: there is a `φ`-witness for `A'` in the derived model, and
-there is no `φ`-witness in the models `L(C, ℝ*)`, `C ∈ Hom*`. -/
+/-- **The hypothesis of Case 2** of the proof of Lemma 7.4: there is a `φ`-witness for `A'` in the
+derived model, and there is no `φ`-witness in the models `L(C, ℝ*)`, `C ∈ Hom*`. -/
 structure Case2 (φ : (LP 2).BoundedFormula Empty 0) (A' : DerivedM G) : Prop where
   wit : ∃ B : DerivedM G, B ⊆ Rl (DerivedM G) ∧ HCSat ![A', B] φ ![]
   not_wit : ∀ C B : DerivedM G, (C : G.Ext) ∈ Homstar G → InL (opair C (Rl (DerivedM G))) B →
@@ -91,12 +94,14 @@ theorem inL_homD (hl : IsLimWoodin l) (x : DerivedM G) : InL (opair (Rl (Derived
 
 variable {A' C : DerivedM G}
 
-/-- **Sets outside `L(C, ℝ*)`.** In Case 2, for every `C ∈ Hom*` there is a set in `Hom*` that is not in `L(C, ℝ*)`. The
-proof of Claim 1 in the paper begins with such a set, and does not argue that there is one.
+/-- **Sets outside `L(C, ℝ*)`.** In Case 2, for every `C ∈ Hom*` there is a set in `Hom*` that is
+not in `L(C, ℝ*)`. The proof of Claim 1 in the paper begins with such a set, and does not argue that
+there is one.
 
-If `Hom* ⊆ L(C, ℝ*)`, then `Hom* ∈ L(C, ℝ*)`: either `Hom*` is the family of all sets of reals of `L(C, ℝ*)`, or there
-is a set `E` that is least in the Wadge order of `L(C, ℝ*)` among the sets outside `Hom*`, and then `Hom*` consists of
-the sets `B` with `¬ E ≤_w B`. So the derived model is contained in `L(C, ℝ*)`, which has no `φ`-witness. -/
+If `Hom* ⊆ L(C, ℝ*)`, then `Hom* ∈ L(C, ℝ*)`: either `Hom*` is the family of all sets of reals of
+`L(C, ℝ*)`, or there is a set `E` that is least in the Wadge order of `L(C, ℝ*)` among the sets
+outside `Hom*`, and then `Hom*` consists of the sets `B` with `¬ E ≤_w B`. So the derived model is
+contained in `L(C, ℝ*)`, which has no `φ`-witness. -/
 theorem Case2.exists_not_inL (hl : IsLimWoodin l) (h : Case2 φ A') (hC : (C : G.Ext) ∈ Homstar G) :
     ∃ D : DerivedM G, (D : G.Ext) ∈ Homstar G ∧ ¬ InL (opair C (Rl (DerivedM G))) D := by
   by_contra hcon
@@ -144,17 +149,20 @@ theorem hcSat_shpF_iff {W : Type u} [L.Structure W] [IsZF W] {C B : W} (hdc : DC
     (hB : B ⊆ Rl W) : HCSat ![C, B] shpF.{u} ![] ↔ IsSharp C B :=
   exists_formula_isSharp.{u}.choose_spec ⟨W⟩ C B hdc hC hB
 
-/-- **Claim 1** in the proof of Lemma 7.4 (p. 313): "for all `C ∈ Hom*`, `C^#` exists and `C^# ∈ Hom*`". The last
-clause says that `C^#` satisfies the formula over `(HC*, ∈, C, C^#)` that defines the sharp, which Claim 2 uses.
+/-- **Claim 1** in the proof of Lemma 7.4 (p. 313): "for all `C ∈ Hom*`, `C^#` exists and
+`C^# ∈ Hom*`". The last clause says that `C^#` satisfies the formula over `(HC*, ∈, C, C^#)` that
+defines the sharp, which Claim 2 uses.
 
-The proof is the one of the paper. Take `D ∈ Hom*` outside `L(C, ℝ*)`. Then `D` is not Wadge reducible to `C`, so
-`C ≤_w D` and `C ∈ L(D, ℝ*)`. This model satisfies `AD` and dependent choice for the reals, so `C^#` exists there. The
-model has all the ordinals and all the reals of the derived model, so it is correct about sharps, and `C^# ≤_w D`.
+The proof is the one of the paper. Take `D ∈ Hom*` outside `L(C, ℝ*)`. Then `D` is not Wadge
+reducible to `C`, so `C ≤_w D` and `C ∈ L(D, ℝ*)`. This model satisfies `AD` and dependent choice
+for the reals, so `C^#` exists there. The model has all the ordinals and all the reals of the
+derived model, so it is correct about sharps, and `C^# ≤_w D`.
 
-Two remarks on the printed proof. It has "let `D ∈ Hom*` be such that `C ∉ L(D, ℝ*)`", which is a misprint: the argument
-needs `D ∉ L(C, ℝ*)`. And it does not say why there is such a set `D`. This is `Case2.exists_not_inL`: if `Hom*` were
-contained in `L(C, ℝ*)`, then it would be an element of this model, as an initial segment of its Wadge order. So the
-derived model would be contained in `L(C, ℝ*)`, against the hypothesis of Case 2. -/
+Two remarks on the printed proof. It has "let `D ∈ Hom*` be such that `C ∉ L(D, ℝ*)`", which is a
+misprint: the argument needs `D ∉ L(C, ℝ*)`. And it does not say why there is such a set `D`. This
+is `Case2.exists_not_inL`: if `Hom*` were contained in `L(C, ℝ*)`, then it would be an element of
+this model, as an initial segment of its Wadge order. So the derived model would be contained in
+`L(C, ℝ*)`, against the hypothesis of Case 2. -/
 theorem claim7_4_1 (hl : IsLimWoodin l) (h : Case2 φ A') (hC : (C : G.Ext) ∈ Homstar G) :
     ∃ B : DerivedM G, (B : G.Ext) ∈ Homstar G ∧ IsSharp C B ∧ HCSat ![C, B] shpF.{u} ![] := by
   obtain ⟨D, hD, h1⟩ := h.exists_not_inL hl hC
@@ -236,8 +244,8 @@ theorem IsBStar.mem_Homstar (hl : IsLimWoodin l) {A' : H.Ext} (hA : IsBStar H A 
   obtain ⟨A₀, -, h2, h3⟩ := hA.exists_isStar hl h0 h
   exact (mem_Homstar_iff_exists_isStar hl _).2 ⟨∅, h0, K, h, A₀, h2, h3⟩
 
-/-- Lemma 7.3 for two sets of the ground model: the structure `(HC, ∈, A, B)` is an elementary substructure of
-`(HC*, ∈, A*, B*)`. -/
+/-- Lemma 7.3 for two sets of the ground model: the structure `(HC, ∈, A, B)` is an elementary
+substructure of `(HC*, ∈, A*, B*)`. -/
 theorem hcSat_isBStar_pair (hl : IsLimWoodin l) {A' B' : DerivedM H} (hA : IsBStar H A A') (hB : IsBStar H B B')
     (φ : (LP 2).BoundedFormula Empty 0) : HCSat ![A, B] φ ![] ↔ HCSat ![A', B'] φ ![] := by
   have h0 := empty_mem_lim hl.1
@@ -251,7 +259,8 @@ theorem hcSat_isBStar_pair (hl : IsLimWoodin l) {A' B' : DerivedM H} (hA : IsBSt
     ![] ![] fun i => i.elim0).trans ?_
   exact hcSat_isStar_pair hl h0 h h2 h4 φ ![] ![] fun i => i.elim0
 
-/-- A `φ`-witness in `Hom*` for `C*`, `C ∈ Hom_{<l}`, gives a `φ`-witness in `Hom_{<l}` for `C`, by Theorem 6.1. -/
+/-- A `φ`-witness in `Hom*` for `C*`, `C ∈ Hom_{<l}`, gives a `φ`-witness in `Hom_{<l}` for `C`, by
+Theorem 6.1. -/
 theorem exists_witness_of_homstar (hl : IsLimWoodin l) {C : V} {C' B' : DerivedM H} (hC : IsBStar H C C')
     (hB : (B' : H.Ext) ∈ Homstar H) (h1 : HCSat ![C', B'] φ ![]) :
     ∃ B, B ∈ HomLt l omega ∧ HCSat ![C, B] φ ![] := by
@@ -272,13 +281,14 @@ theorem exists_witness_of_homstar (hl : IsLimWoodin l) {C : V} {C' B' : DerivedM
   exact (sigHom_iff_ext hl hC₀ hs K ⟨Y, T, hT, rfl, rfl⟩ φ).2
     (h.exists_witness_down hl h0 hγ h' h0γ hT₀ ⟨B₀, hB₀, h4⟩)
 
-/-- **Claim 2** in the proof of Lemma 7.4: "for any `g ∈ HC*`, `Hom_{<λ}^{V[g]}` is closed under sharps". Here the ground
-model `V` stands for `V[g]`. By Claim 1 the sharp of `C*` is in `Hom*`, and Lemma 7.3 and Theorem 6.1 for the formula that
-defines the sharp over `(HC, ∈, C, B)` give a sharp of `C` in `Hom_{<l}`.
+/-- **Claim 2** in the proof of Lemma 7.4: "for any `g ∈ HC*`, `Hom_{<λ}^{V[g]}` is closed under
+sharps". Here the ground model `V` stands for `V[g]`. By Claim 1 the sharp of `C*` is in `Hom*`, and
+Lemma 7.3 and Theorem 6.1 for the formula that defines the sharp over `(HC, ∈, C, B)` give a sharp
+of `C` in `Hom_{<l}`.
 
-Departure from the paper: the paper says that the relation `X = Y^#` is uniformly `Π¹₁` in `X`, `Y`. This is false (see
-`exists_formula_isSharp`). The proof uses only that one formula over `(HC, ∈, C, B)` defines the relation in all
-models. -/
+Departure from the paper: the paper says that the relation `X = Y^#` is uniformly `Π¹₁` in `X`, `Y`.
+This is false (see `exists_formula_isSharp`). The proof uses only that one formula over
+`(HC, ∈, C, B)` defines the relation in all models. -/
 theorem claim7_4_2 (hl : IsLimWoodin l) {A' : DerivedM H} (h : Case2 φ A') {C : V} (hC : C ∈ HomLt l omega) :
     ∃ B, B ∈ HomLt l omega ∧ IsSharp C B := by
   obtain ⟨C', hC', h1⟩ := exists_isBStar hl H hC
@@ -300,7 +310,8 @@ section SameReals
 
 variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] {C : W}
 
-/-- A transitive model with all the reals has the sets of reals that are below one of its sets in the Wadge order. -/
+/-- A transitive model with all the reals has the sets of reals that are below one of its sets in
+the Wadge order. -/
 theorem exists_of_wLe_emb (e : EndEmb W U) (hR : e (Rl W) = Rl U) {D : U} (h : WLe D (e C)) : ∃ D', e D' = D := by
   obtain ⟨a, ha, -, rfl⟩ := h.exists_rd
   rw [← hR] at ha
@@ -325,10 +336,10 @@ end SameReals
 theorem inL_segW {W : Type u} [L.Structure W] [IsZF W] (C : W) : InL (opair C (Rl W)) (segW C) :=
   map_segW (C := InL.set C) (InL.emb (opair C (Rl W))) (InL.coe_Rl C) ▸ (segW (InL.set C)).property
 
-/-- **The end of the proof of Claim 3.** Let the hypothesis of Case 2 hold for `A*`. If `C ∈ Hom_{<l}`, then there is no
-`φ`-witness for `A` in `L(ℝ, {B : B <_w C})`. Such a witness is a set of reals in `L(C, ℝ)`, so it is a continuous
-preimage of `C^#`. By Claim 2 it is in `Hom_{<l}`, and by Lemma 7.3 it gives a witness in `Hom*`, against the case
-hypothesis. -/
+/-- **The end of the proof of Claim 3.** Let the hypothesis of Case 2 hold for `A*`. If
+`C ∈ Hom_{<l}`, then there is no `φ`-witness for `A` in `L(ℝ, {B : B <_w C})`. Such a witness is a
+set of reals in `L(C, ℝ)`, so it is a continuous preimage of `C^#`. By Claim 2 it is in `Hom_{<l}`,
+and by Lemma 7.3 it gives a witness in `Hom*`, against the case hypothesis. -/
 theorem Case2.no_witness (hl : IsLimWoodin l) {A' : DerivedM H} (h : Case2 φ A') (hA : IsBStar H A A') {C B : V}
     (hC : C ∈ HomLt l omega) (hi : InL (opair (Rl V) (segW C)) B) (hB : B ⊆ Rl V) : ¬ HCSat ![A, B] φ ![] := by
   intro h1

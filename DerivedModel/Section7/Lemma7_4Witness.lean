@@ -6,19 +6,22 @@ public import DerivedModel.Section8.Lemma8_3Scale
 /-!
 # The canonical witness
 
-The formula `θ` in the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*. Let `φ` be a sentence about the
-structures `(HC, ∈, A, B)`. A set `B` with `(HC, ∈, A, B) ⊨ φ` is a `φ`-witness for `A`.
+The formula `θ` in the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*. Let `φ` be a
+sentence about the structures `(HC, ∈, A, B)`. A set `B` with `(HC, ∈, A, B) ⊨ φ` is a `φ`-witness
+for `A`.
 
-* `WitV φ R A B`: the bounded form of the statement that `B` is a `φ`-witness for `A`, with a set `R` in place of the
-  set of reals.
-* `WitAt φ R A X q β α ξ m B`: the set `B ⊆ R` is a `φ`-witness for `A`, and the ordinals `α, ξ, m` define it from
-  `q` in the level `L_β(X)`.
-* `CanWit φ R A X q β B`: in addition, `β` is the least level with such a witness, and `(α, ξ, m)` is the least triple
-  that defines one there. There is at most one such pair `(β, B)` (`CanWit.unique`), and there is one if there is any
-  witness that is ordinal definable from `q` in some level (`exists_canWit`).
-* `Theta φ A X q u`: the real `u` belongs to the canonical witness. This is the formula `θ` of the paper.
+* `WitV φ R A B`: the bounded form of the statement that `B` is a `φ`-witness for `A`, with a set
+  `R` in place of the set of reals.
+* `WitAt φ R A X q β α ξ m B`: the set `B ⊆ R` is a `φ`-witness for `A`, and the ordinals `α, ξ, m`
+  define it from `q` in the level `L_β(X)`.
+* `CanWit φ R A X q β B`: in addition, `β` is the least level with such a witness, and `(α, ξ, m)`
+  is the least triple that defines one there. There is at most one such pair `(β, B)`
+  (`CanWit.unique`), and there is one if there is any witness that is ordinal definable from `q` in
+  some level (`exists_canWit`).
+* `Theta φ A X q u`: the real `u` belongs to the canonical witness. This is the formula `θ`.
 * `canWit_iff`: the relation `CanWit` is absolute between transitive models of ZF.
-* `canWit_span`: two models with a common initial part that contains the levels up to `β` agree on `CanWit`.
+* `canWit_span`: two models with a common initial part that contains the levels up to `β` agree on
+  `CanWit`.
 -/
 
 @[expose] public section
@@ -33,24 +36,32 @@ section Defs
 
 variable {V : Type u} [L.Structure V] [IsZF V] (φ : (LP 2).BoundedFormula Empty 0)
 
-/-- The bounded form of the relation `(HC, ∈, A, B) ⊨ φ`, with a set `R` in place of the set of reals. -/
+/-- The bounded form of the relation `(HC, ∈, A, B) ⊨ φ`, with a set `R` in place of the set of
+reals. -/
 def WitV (R A B : V) : Prop := (exists_real_of_HCSatR.{u} φ).choose.realV R omega (join2 R A B) ![]
 
-/-- The set `B` is a `φ`-witness for `A`, and `(α, ξ, m)` defines it from `q` in the level `L_β(X)`. -/
+/-- The set `B` is a `φ`-witness for `A`, and `(α, ξ, m)` defines it from `q` in the level `L_β(X)`.
+-/
 def WitAt (R A X q β α ξ m B : V) : Prop := LvDef X q β α ξ m B ∧ B ⊆ R ∧ WitV φ R A B
 
 /-- The lexicographic order of quadruples. -/
 def LexLE (β α ξ m β' α' ξ' m' : V) : Prop :=
   β ∈ β' ∨ (β = β' ∧ (α ∈ α' ∨ (α = α' ∧ (ξ ∈ ξ' ∨ (ξ = ξ' ∧ (m ∈ m' ∨ m = m'))))))
 
-/-- **The canonical witness.** The ordinal `β` is the least level of the hierarchy over `X` with a `φ`-witness for `A`
-that is ordinal definable from `q` in this level, and `B` is the witness with the least defining ordinals. -/
+/-- **The canonical witness.** The ordinal `β` is the least level of the hierarchy over `X` with a
+`φ`-witness for `A` that is ordinal definable from `q` in this level, and `B` is the witness with
+the least defining ordinals.
+
+The paper takes first the least level `γ₀` with any `φ`-witness and then the real in `q`; here `q`
+comes first, and if a witness is definable from `q` in the level `γ₀`, then `β = γ₀`, so that the
+argument does not change. -/
 def CanWit (R A X q β B : V) : Prop :=
   ∃ α, α ∈ β ∧ ∃ ξ, ξ ∈ β ∧ ∃ m, m ∈ (omega : V) ∧ WitAt φ R A X q β α ξ m B ∧
     ∀ β', β' ∈ succ β → ∀ α', α' ∈ β' → ∀ ξ', ξ' ∈ β' → ∀ m', m' ∈ (omega : V) → ∀ B', B' ∈ Lv X β' →
       WitAt φ R A X q β' α' ξ' m' B' → LexLE β α ξ m β' α' ξ' m'
 
-/-- The formula `θ` in the proof of Lemma 7.4: the real `u` belongs to the canonical `φ`-witness for `A`. -/
+/-- The formula `θ` in the proof of Lemma 7.4: the real `u` belongs to the canonical `φ`-witness for
+`A`. -/
 def Theta (A X q u : V) : Prop := ∃ β B, CanWit φ (Rl V) A X q β B ∧ u ∈ B
 
 end Defs
@@ -171,8 +182,8 @@ theorem CanWit.unique (h : CanWit φ R A X q β B) (h' : CanWit φ R A X q β' B
 theorem CanWit.theta_iff {u : V} (h : CanWit φ (Rl V) A X q β B) : Theta φ A X q u ↔ u ∈ B :=
   ⟨fun ⟨_, _, h1, h2⟩ => (h1.unique h).2 ▸ h2, fun h1 => ⟨_, _, h, h1⟩⟩
 
-/-- **Existence of the canonical witness**, if there is a witness that is ordinal definable from `q` in some
-level. -/
+/-- **Existence of the canonical witness**, if there is a witness that is ordinal definable from `q`
+in some level. -/
 theorem exists_canWit (h : WitAt φ R A X q β α ξ m B) : ∃ β B, CanWit φ R A X q β B := by
   have hP : DP fun c : Fin 5 → V => WitAt φ R A X q (c 0) (c 1) (c 2) (c 3) (c 4) :=
     ((D1.witAt φ (n := 9) (.var 0) (.var 1) (.var 2) (.var 3) (.var 4) (.var 5) (.var 6) (.var 7)
@@ -205,8 +216,8 @@ theorem exists_canWit (h : WitAt φ R A X q β α ξ m B) : ∃ β B, CanWit φ 
   rintro rfl
   exact ⟨rfl, tri hk (isOrd_omega.mem h5.1.2.2.2.1) fun h => hk' _ h ⟨_, h5⟩⟩
 
-/-- **Definability in the levels.** If every set is in `L(X)`, then a set that is ordinal definable from `q` is ordinal
-definable from `q` in some level of the hierarchy over `X`. -/
+/-- **Definability in the levels.** If every set is in `L(X)`, then a set that is ordinal definable
+from `q` is ordinal definable from `q` in some level of the hierarchy over `X`. -/
 theorem exists_lvDef_of_isOD {z : V} (hX : ∀ z, InL X z) (h : IsOD q z) : ∃ β α ξ m, LvDef X q β α ξ m z := by
   obtain ⟨α, ξ, m, hα, hξ, hm, hz⟩ := h.exists_odc
   obtain ⟨β, hβ, h1, h2, h3⟩ := InL.exists_stage (X := X) odcFormula.{u} ![z, q, α, ξ, m] fun _ => hX _
@@ -219,7 +230,8 @@ theorem exists_lvDef_of_isOD {z : V} (hX : ∀ z, InL X z) (h : IsOD q z) : ∃ 
     fin_cases i <;> [exact hy; exact h2 1; exact h2 2; exact h2 3; exact h2 4] ]
   rw [rC_of_forall hX, realize_odcFormula, ← hz]
 
-/-- If every set is in `L(X)`, then a `φ`-witness that is ordinal definable from `q` gives a canonical witness. -/
+/-- If every set is in `L(X)`, then a `φ`-witness that is ordinal definable from `q` gives a
+canonical witness. -/
 theorem exists_canWit_of_isOD (hX : ∀ z, InL X z) (hA : A ⊆ Rl V) (hB : B ⊆ Rl V) (h : IsOD q B)
     (hφ : HCSat ![A, B] φ ![]) : ∃ β B, CanWit φ (Rl V) A X q β B :=
   let ⟨_, _, _, _, h1⟩ := exists_lvDef_of_isOD hX h
@@ -261,7 +273,8 @@ theorem d0_lvDefW : D0 fun (A : ZModel.{u}) (c : Fin 8 → A) =>
       fun i => by fin_cases i <;> exact ⟨_, fun _ _ => rfl⟩).congr fun A c =>
         iff_of_eq (congrArg _ (funext fun i => by fin_cases i <;> rfl))
 
-/-- The bounded description of `join2 R A B`, for a set `R` of reals that is closed under the pairing of reals. -/
+/-- The bounded description of `join2 R A B`, for a set `R` of reals that is closed under the
+pairing of reals. -/
 def JoinW {V : Type u} [L.Structure V] [IsZF V] (o R A B J : V) : Prop :=
   (∀ w, w ∈ J → w ∈ R) ∧ ∀ w, w ∈ R → ∃ a, a ∈ R ∧ ∃ b, b ∈ R ∧ RF.JnV R o w a b ∧ (w ∈ J ↔
     (∃ z, z ∈ o ∧ (∀ x, x ∉ z) ∧ z = app a z ∧ b ∈ A) ∨
@@ -317,8 +330,8 @@ section Span
 variable {D U E : Type u} [L.Structure D] [L.Structure U] [L.Structure E] [IsZF U] [IsZF E] {e₁ : EndEmb D U}
   {e₂ : EndEmb D E} {φ : (LP 2).BoundedFormula Empty 0} {o R A X q β α ξ m B Q : D}
 
-/-- Two models whose common initial part contains the reals and the subsets of the set of the reals of `U`, and the level
-`L_β(X)`, agree on `WitAt` at `β`. -/
+/-- Two models whose common initial part contains the reals and the subsets of the set of the reals
+of `U`, and the level `L_β(X)`, agree on `WitAt` at `β`. -/
 theorem witAt_span (ho : e₁ o = omega) (hR : e₁ R = Rl U) (hR' : e₂ R ⊆ Rl E)
     (hD : ∀ u, u ⊆ Rl U → ∃ d, e₁ d = u) (hQ : e₁ Q = Lv (e₁ X) (e₁ β)) (hQ' : e₂ Q = Lv (e₂ X) (e₂ β)) :
     WitAt φ (e₁ R) (e₁ A) (e₁ X) (e₁ q) (e₁ β) (e₁ α) (e₁ ξ) (e₁ m) (e₁ B) ↔
@@ -342,8 +355,9 @@ theorem witAt_span (ho : e₁ o = omega) (hR : e₁ R = Rl U) (hR' : e₂ R ⊆ 
     rw [hR, ← hJ, ← h2, ← hR, ← ho, ← ho']
     rwa [h4 (fun i => _), h4 (fun i => _)] at h3
 
-/-- **Two models with a common initial part.** If the initial part contains the reals and the subsets of the set of the
-reals of `U`, and the levels up to `β`, then the canonical witness is the same in both models. -/
+/-- **Two models with a common initial part.** If the initial part contains the reals and the
+subsets of the set of the reals of `U`, and the levels up to `β`, then the canonical witness is the
+same in both models. -/
 theorem canWit_span (ho : e₁ o = omega) (hR : e₁ R = Rl U) (hR' : e₂ R ⊆ Rl E)
     (hD : ∀ u, u ⊆ Rl U → ∃ d, e₁ d = u)
     (hQ : ∀ β' : D, e₁ β' ∈ succ (e₁ β) → ∃ Q, e₁ Q = Lv (e₁ X) (e₁ β') ∧ e₂ Q = Lv (e₂ X) (e₂ β')) :

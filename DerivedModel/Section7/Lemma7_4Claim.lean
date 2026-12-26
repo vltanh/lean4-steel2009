@@ -9,15 +9,17 @@ public import DerivedModel.Section7.Lemma7_6
 /-!
 # The claims in the proof of Lemma 7.4: the ultrapower
 
-The proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*, compares the formula `θ` in a model `V` with the
-canonical witness of the derived model. Lemma 7.6 gives an ultrapower `i : V → Ult(V, G)` with the reals `ℝ*`, whose
-ordinals are well-founded up to the level `γ₀` of the canonical witness.
+The proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*, compares the formula `θ` in a
+model `V` with the canonical witness of the derived model. Lemma 7.6 gives an ultrapower
+`i : V → Ult(V, G)` with the reals `ℝ*`, whose ordinals are well-founded up to the level `γ₀` of the
+canonical witness.
 
-* `InWit φ R A X q u`: the real `u` belongs to the canonical witness, with a set `R` in place of the set of reals, and
-  `HasWit φ R A X q`: there is a canonical witness.
-* `inWit_iff`, `hasWit_iff`: these relations are absolute between transitive models with the same ordinals.
-* `HasInitial.theta_iff`: if the canonical witness of the outer model has its level in the well-founded part of the
-  ultrapower, then `θ` holds in `V` exactly for the reals in this witness.
+* `InWit φ R A X q u`: the real `u` belongs to the canonical witness, with a set `R` in place of the
+  set of reals, and `HasWit φ R A X q`: there is a canonical witness.
+* `inWit_iff`, `hasWit_iff`: these relations are absolute between transitive models with the same
+  ordinals.
+* `HasInitial.theta_iff`: if the canonical witness of the outer model has its level in the
+  well-founded part of the ultrapower, then `θ` holds in `V` exactly for the reals in this witness.
 * `TowerReals.setOf_j`: the equality `i(A) = A*`.
 * `lemma7_4_case1_claim`: the claim of Case 1.
 -/
@@ -73,7 +75,8 @@ section Absolute
 variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] {φ : (LP 2).BoundedFormula Empty 0}
   {R A X q u : W}
 
-/-- A canonical witness for parameters of a transitive model with the same ordinals belongs to this model. -/
+/-- A canonical witness for parameters of a transitive model with the same ordinals belongs to this
+model. -/
 theorem CanWit.exists_emb (e : EndEmb W U) (hO : ∀ β : U, IsOrd β → ∃ β', e β' = β) {β B : U}
     (h : CanWit φ (e R) (e A) (e X) (e q) β B) : ∃ β' B', e β' = β ∧ e B' = B ∧ CanWit φ R A X q β' B' := by
   obtain ⟨β', rfl⟩ := hO β h.isOrd
@@ -118,10 +121,10 @@ variable (h : HasInitial G i α F) {e : EndEmb (setSub (Vs (F α))) E}
 
 include h he
 
+omit he in
 /-- The collapse and ordered pairs. -/
 theorem collapse_opair (hα : IsLim α) {x y : setSub (Vs (F α))} :
     ∃ z : setSub (Vs (F α)), (z : G.Ult) = opair (x : G.Ult) (y : G.Ult) ∧ e z = opair (e x) (e y) := by
-  have _ := he
   have hFl := h.isLim_F hα (mem_succ.2 (.inr rfl)) hα
   let z : setSub (Vs (F α)) := ⟨opair (x : G.Ult) (y : G.Ult), opair_mem_Vs hFl x.2 y.2⟩
   exact ⟨z, rfl, (D0.span (P := fun _ c => c 0 = opair (c 1) (c 2))
@@ -133,10 +136,10 @@ theorem collapse_j (hα : IsLim α) (hω : omega ∈ α) {u : V} (hu : u ∈ Rl 
   have h1 : RealOf G i (d : G.Ult) (i u) := hd ▸ realOf_j hu
   exact (h.collapse_real he hα hω h1.1).unique h1
 
-/-- **The canonical witness in the ultrapower.** Suppose that the outer model has a canonical witness `B` for parameters
-that are the images of elements `j(A), j(X), j(q)` of the well-founded part, and that the level of `B` is in the
-well-founded part. Since the ultrapower computes the levels up to the level of `B` correctly, `B` is the image of its
-canonical witness. -/
+/-- **The canonical witness in the ultrapower.** Suppose that the outer model has a canonical
+witness `B` for parameters that are the images of elements `j(A), j(X), j(q)` of the well-founded
+part, and that the level of `B` is in the well-founded part. Since the ultrapower computes the
+levels up to the level of `B` correctly, `B` is the image of its canonical witness. -/
 theorem exists_canWit_ult (hg : ∀ a, a ∈ G.J ↔ a ∈ Pc ∧ i a ∈ g) (hα : IsLim α) (hω : omega ∈ α) {A X q β : V} {B : E}
     {dR dA dX dq : setSub (Vs (F α))} (hR : (dR : G.Ult) = Rl G.Ult) (hA : (dA : G.Ult) = G.j A)
     (hX : (dX : G.Ult) = G.j X) (hq : (dq : G.Ult) = G.j q) (hβ : β ∈ α) (hL : rk (Lv (e dX) (i β)) ∈ i α)
@@ -186,8 +189,9 @@ theorem hasWit (hg : ∀ a, a ∈ G.J ↔ a ∈ Pc ∧ i a ∈ g) (hα : IsLim �
   exact (up_j_iff (P := fun _ c => HasWit φ (Rl _) (c 0) (c 1) (c 2))
     (.hasWit φ (by prove_up) (.var _) (.var _) (.var _)) G ![A, X, q]).1 ⟨_, _, h1⟩
 
-/-- **The formula `θ` in the ultrapower.** In the situation of `exists_canWit_ult`, a real `u` of `V` belongs to `B` if
-and only if `θ` holds at `u` in `V`: this holds in `Ult(V, G)`, and `j` is elementary. -/
+/-- **The formula `θ` in the ultrapower.** In the situation of `exists_canWit_ult`, a real `u` of
+`V` belongs to `B` if and only if `θ` holds at `u` in `V`: this holds in `Ult(V, G)`, and `j` is
+elementary. -/
 theorem theta_iff (hg : ∀ a, a ∈ G.J ↔ a ∈ Pc ∧ i a ∈ g) (hα : IsLim α) (hω : omega ∈ α) {A X q u β : V} {B : E}
     {dR dA dX dq : setSub (Vs (F α))} (hR : (dR : G.Ult) = Rl G.Ult) (hA : (dA : G.Ult) = G.j A)
     (hX : (dX : G.Ult) = G.j X) (hq : (dq : G.Ult) = G.j q) (hβ : β ∈ α) (hL : rk (Lv (e dX) (i β)) ∈ i α)
@@ -203,8 +207,8 @@ end HasInitial
 
 end Ult
 
-/-- **The equality `i(A) = A*`** (proof of Lemma 7.6(c)). Let `A = p[T]` for an `l`-absolutely complemented tree `T` of
-`V`. Then `i(A) = p[T] ∩ ℝ*`. -/
+/-- **The equality `i(A) = A*`** (proof of Lemma 7.6(c)). Let `A = p[T]` for an `l`-absolutely
+complemented tree `T` of `V`. Then `i(A) = p[T] ∩ ℝ*`. -/
 theorem TowerReals.setOf_j {V U : Type u} [L.Structure V] [L.Structure U] [IsZFC V] [IsZF U] [Countable V] {G : TowerUF V}
     {l : V} {i : EndEmb V U} {g R : U} (h : TowerReals G l i g R) (hl : IsLimWoodin l) {Y T : V}
     (hT : IsAbsCompl l omega Y T) : SetOf G i (G.j (projM T omega Y)) (projM (i T) omega (i Y) ∩ R) := by
@@ -223,9 +227,9 @@ section Claim
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V} {φ : (LP 2).BoundedFormula Empty 0}
 
-/-- **The ultrapower of Lemma 7.6 for the comparison of a witness.** For a set `x` and an ordinal `β` of `V[H]` there are
-an outer model `V[H][K]` and an ultrapower of `V` with the reals `ℝ*`, whose well-founded part contains `β` and the
-rank of the level `L_β(x)`. -/
+/-- **The ultrapower of Lemma 7.6 for the comparison of a witness.** For a set `x` and an ordinal
+`β` of `V[H]` there are an outer model `V[H][K]` and an ultrapower of `V` with the reals `ℝ*`, whose
+well-founded part contains `β` and the rank of the level `L_β(x)`. -/
 theorem exists_towerReals (hl : IsLimWoodin l) (H : Generic (levyCol l)) (x : H.Ext) {β : H.Ext} (hβ : IsOrd β) :
     ∃ (ℍ : ForcingNotion H.Ext) (K : Generic ℍ) (g : K.Ext) (G : TowerUF V) (α β₀ : V) (F : V → G.Ult),
       TowerReals G l (K.chkEmb.comp H.chkEmb) g (K.chkEmb (Rstar H)) ∧ HasInitial G (K.chkEmb.comp H.chkEmb) α F ∧
@@ -248,13 +252,14 @@ theorem exists_towerReals (hl : IsLimWoodin l) (H : Generic (levyCol l)) (x : H.
   obtain ⟨J, hJ⟩ := k3 δ hδ.isLim hδ.1 hδ.2.1 hδ.2.2
   exact ⟨δ, hδ.1, hβδ, exists_towerStage hδ.isWoodin hδ.isLim hJ⟩
 
-/-- **The claim of Case 1 of Lemma 7.4.** Let `A = p[T]` and `C = p[S]` for `l`-absolutely complemented trees, and let
-`x₀` be a real. Suppose that `V[H]` has a canonical witness `B` for `A*` in the hierarchy over `(C*, ℝ*)`, with the
-parameters `C*` and `x₀`. Then `V` has a canonical witness for `A` with the parameters `C` and `x₀`, and for all reals
-`u` of `V`, the formula `θ` holds in `V` for `(x₀, A, C)` and `u` if and only if `u ∈ B`.
+/-- **The claim of Case 1 of Lemma 7.4.** Let `A = p[T]` and `C = p[S]` for `l`-absolutely
+complemented trees, and let `x₀` be a real. Suppose that `V[H]` has a canonical witness `B` for `A*`
+in the hierarchy over `(C*, ℝ*)`, with the parameters `C*` and `x₀`. Then `V` has a canonical
+witness for `A` with the parameters `C` and `x₀`, and for all reals `u` of `V`, the formula `θ`
+holds in `V` for `(x₀, A, C)` and `u` if and only if `u ∈ B`.
 
-The paper states the claim for the models `N[g]`, `g ∈ HC*`; here `V` is this model. The derived models of `N` and `N[g]`
-are compared in `lemma7_4_case1_claim_collapse`. -/
+The paper states the claim for the models `N[g]`, `g ∈ HC*`; here `V` is this model. The derived
+models of `N` and `N[g]` are compared in `lemma7_4_case1_claim_collapse`. -/
 theorem lemma7_4_case1_claim (hl : IsLimWoodin l) (H : Generic (levyCol l)) {T Y S Z x₀ : V}
     (hT : IsAbsCompl l omega Y T) (hS : IsAbsCompl l omega Z S) (hx : x₀ ∈ Rl V)
     (hw : HasWit φ (Rstar H) (projM (H.chkEmb T) omega (H.chkEmb Y) ∩ Rstar H)
@@ -291,8 +296,8 @@ theorem lemma7_4_case1_claim (hl : IsLimWoodin l) (H : Generic (levyCol l)) {T Y
   have hjx := (realOf_j (G := G) (i := K.chkEmb.comp H.chkEmb) hx).1
   let dx : setSub (Vs (F α)) := ⟨G.j x₀, isTrans_Vs hFl.1 _ hRV _ hjx⟩
   have hx' : e dx = K.chkEmb (H.chkEmb x₀) := h.collapse_j he hα hω hx rfl
-  obtain ⟨dX, hX, hX'⟩ := h.collapse_opair he hα (x := dC) (y := dR)
-  obtain ⟨dq, hq, hq'⟩ := h.collapse_opair he hα (x := dC) (y := dx)
+  obtain ⟨dX, hX, hX'⟩ := h.collapse_opair (e := e) hα (x := dC) (y := dR)
+  obtain ⟨dq, hq, hq'⟩ := h.collapse_opair (e := e) hα (x := dC) (y := dx)
   rw [hC', hR', ← K.chkEmb.map_opair] at hX'
   rw [hC', hx', ← K.chkEmb.map_opair] at hq'
   have hjR : G.j (Rl V) = Rl G.Ult := (up_j_iff (P := fun _ c => c 0 = Rl _) (by prove_up) G ![Rl V]).2 rfl

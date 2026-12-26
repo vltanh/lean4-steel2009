@@ -9,14 +9,17 @@ public import DerivedModel.Section7.ReflectionHomogeneity
 /-!
 # Lemma 7.4, Case 1
 
-Case 1 of the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*: there are a `C ∈ Hom*` and a set
-`B ∈ L(C, ℝ*)` with `(HC*, ∈, A*, B) ⊨ φ`. The canonical witness of `L(C, ℝ*)` for a real parameter `x₀` is defined over
-all small extensions `N[g]` by the formula `θ`, by the claim of Case 1. By the tree production lemma, `θ` defines a set
-in `Hom_{<λ}`.
+Case 1 of the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*: there are a `C ∈ Hom*`
+and a set `B ∈ L(C, ℝ*)` with `(HC*, ∈, A*, B) ⊨ φ`. The canonical witness of `L(C, ℝ*)` for a real
+parameter `x₀` is defined over all small extensions `N[g]` by the formula `θ`, by the claim of Case
+1. By the tree production lemma, `θ` defines a set in `Hom_{<λ}`.
 
-* `trA`, `trC`, `prX`: the set `p[T]`, the set `p[S]` and the real `x₀` for the parameter `a = ⟨⟨T, Y⟩, ⟨⟨S, Z⟩, x₀⟩⟩`.
-* `HasCan φ R a`, `InCan φ R a u`: the canonical witness for `A ∩ R` over `(C ∩ R, R)` exists, and `u` belongs to it.
-* `GoodC φ l a`: the trees are `l`-absolutely complemented, and the canonical witness exists over `ℝ*`.
+* `trA`, `trC`, `prX`: the set `p[T]`, the set `p[S]` and the real `x₀` for the parameter
+  `a = ⟨⟨T, Y⟩, ⟨⟨S, Z⟩, x₀⟩⟩`.
+* `HasCan φ R a`, `InCan φ R a u`: the canonical witness for `A ∩ R` over `(C ∩ R, R)` exists, and
+  `u` belongs to it.
+* `GoodC φ l a`: the trees are `l`-absolutely complemented, and the canonical witness exists over
+  `ℝ*`.
 * `GoodC.ext`, `GoodC.absolute`, `GoodC.tower`: the hypotheses of the tree production lemma for `θ`.
 * `GoodC.exists_witness`: there is a `φ`-witness for `p[T]` in `Hom_{<l}`.
 * `LCstar G C`: the model `L(C, ℝ*)`.
@@ -155,8 +158,8 @@ theorem isCollapse_Rl {δ : V} (hδ : IsWoodin δ) {hlim : IsLim δ} {J : Generi
   exact congrArg hπ.emb ((up_j_iff (P := fun _ c => Rl _ = c 0) (by prove_up) (J.uf (.countable hlim)) ![Rl V]).2 rfl)
 
 omit [Countable V] in
-/-- The sets `p[T]`, `p[S]` and the real `x₀` for the parameters `j(a)` and `a` are the same in the generic ultrapower of
-the tower `ℚ_{<δ}` and in `V[J]`: "`N[G] ⊨ p[T] = p[i(T)]`". -/
+/-- The sets `p[T]`, `p[S]` and the real `x₀` for the parameters `j(a)` and `a` are the same in the
+generic ultrapower of the tower `ℚ_{<δ}` and in `V[J]`: "`N[G] ⊨ p[T] = p[i(T)]`". -/
 theorem isCollapse_parameter {δ a : V} (hδ : IsWoodin δ) (hδl : δ ∈ l) {hlim : IsLim δ} {J : Generic (towerQ δ hlim)}
     {π : (J.uf (.countable hlim)).Ult → J.Ext} (hπ : J.IsCollapse (.countable hlim) π)
     (hl : IsAbsCompl l omega (psnd (pfst a)) (pfst (pfst a)))
@@ -184,8 +187,9 @@ theorem hasCan_generic (hl : IsLim l) (G H : Generic (levyCol l)) (a : V) :
     HasCan φ (Rstar G) (G.chkEmb a) ↔ HasCan φ (Rstar H) (H.chkEmb a) :=
   generic_iff (Q := fun _ c => HasCan φ (c 2) (c 1)) hl G H (up_hasCan φ (.var _) (.var _)) ∅ a
 
-/-- The parameter `a = ⟨⟨T, Y⟩, ⟨⟨S, Z⟩, x₀⟩⟩` consists of `l`-absolutely complemented trees `T` and `S` and a real `x₀`,
-and `V[H]` has a canonical witness for `p[T] ∩ ℝ*` over `(p[S] ∩ ℝ*, ℝ*)` with the parameter `x₀`. -/
+/-- The parameter `a = ⟨⟨T, Y⟩, ⟨⟨S, Z⟩, x₀⟩⟩` consists of `l`-absolutely complemented trees `T` and
+`S` and a real `x₀`, and `V[H]` has a canonical witness for `p[T] ∩ ℝ*` over `(p[S] ∩ ℝ*, ℝ*)` with
+the parameter `x₀`. -/
 structure GoodC (φ : (LP 2).BoundedFormula Empty 0) (l a : V) : Prop where
   left : IsAbsCompl l omega (psnd (pfst a)) (pfst (pfst a))
   right : IsAbsCompl l omega (psnd (pfst (psnd a))) (pfst (pfst (psnd a)))
@@ -225,8 +229,9 @@ theorem ext (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (g : Generic ℙ) : Goo
     obtain ⟨b, rfl⟩ := g.exists_eq_chk_of_isOrd (J.chkEmb.isOrd_iff.1 (K.chkEmb.isOrd_iff.1 hβ))
     exact ⟨b, hp.chk b⟩
 
-/-- **Generic absoluteness of `θ`**: the first hypothesis of the tree production lemma. The derived models of `V` and
-of a small extension `V[g]` are the same, and both `V` and `V[g]` define the canonical witness there. -/
+/-- **Generic absoluteness of `θ`**: the first hypothesis of the tree production lemma. The derived
+models of `V` and of a small extension `V[g]` are the same, and both `V` and `V[g]` define the
+canonical witness there. -/
 theorem absolute (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (g : Generic ℙ) {u : V} (hu : u ∈ Rl V) :
     InCan φ (Rl V) a u ↔ InCan φ (Rl g.Ext) (g.chkEmb a) (g.chkEmb u) := by
   have hlg := hl.ext hℙ g
@@ -240,8 +245,9 @@ theorem absolute (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (g : Generic ℙ) 
   exact ⟨b, hp.chk b⟩
 
 omit [Countable V] in
-/-- **Stationary tower correctness of `θ`**: the second hypothesis of the tree production lemma. The generic ultrapower
-`M` of the tower `ℚ_{<δ}` has the reals and the ordinals of `V[J]`, and `j(p[T])` is the projection of `T` in `V[J]`. -/
+/-- **Stationary tower correctness of `θ`**: the second hypothesis of the tree production lemma. The
+generic ultrapower `M` of the tower `ℚ_{<δ}` has the reals and the ordinals of `V[J]`, and `j(p[T])`
+is the projection of `T` in `V[J]`. -/
 theorem tower {δ : V} (hδ : IsWoodin δ) (hδl : δ ∈ l) {hlim : IsLim δ} {J : Generic (towerQ δ hlim)}
     {π : (J.uf (.countable hlim)).Ult → J.Ext} (hπ : J.IsCollapse (.countable hlim) π)
     (d : (J.uf (.countable hlim)).Ult) : InCan φ (Rl J.Ext) (J.chkEmb a) (hπ.emb d) ↔
@@ -306,7 +312,8 @@ theorem coe_Rl_LCstar (hl : IsLimWoodin l) {C : G.Ext} (hC : InL (opair (Rstar G
     let z : DerivedM G := ⟨y, inL_derivedM_of_LCstar hC y.2⟩
     exact (mem_Rl_derivedM_iff hl.1 G z).1 ((InL.emb (opair (Rstar G) (Homstar G))).mem_Rl_iff.1 h1)
 
-/-- Every set in `L(C, ℝ*)` is ordinal definable from `C` and a real in some level of the hierarchy over `(C, ℝ*)`. -/
+/-- Every set in `L(C, ℝ*)` is ordinal definable from `C` and a real in some level of the hierarchy
+over `(C, ℝ*)`. -/
 theorem exists_lvDef_LCstar (hl : IsLimWoodin l) {C B : G.Ext} (hC : InL (opair (Rstar G) (Homstar G)) C)
     (hCR : C ⊆ Rstar G) (hB : InL (opair C (Rstar G)) B) : ∃ x₀, x₀ ∈ Rstar G ∧ ∃ β α ξ m,
       LvDef (opair C (Rstar G)) (opair C x₀) β α ξ m B := by
@@ -330,8 +337,8 @@ theorem exists_lvDef_LCstar (hl : IsLimWoodin l) {C B : G.Ext} (hC : InL (opair 
 
 variable {K : Generic (levyCol α)} {φ : (LP 2).BoundedFormula Empty 0}
 
-/-- **Theorem 6.1 for the models `V[G ↾ α]`.** A `φ`-witness in `Hom_{<l}` of `V[G ↾ γ]`, `α ≤ γ < l`, for the
-continuation of a set of `V[G ↾ α]` gives one in `V[G ↾ α]`. -/
+/-- **Theorem 6.1 for the models `V[G ↾ α]`.** A `φ`-witness in `Hom_{<l}` of `V[G ↾ γ]`,
+`α ≤ γ < l`, for the continuation of a set of `V[G ↾ α]` gives one in `V[G ↾ α]`. -/
 theorem IsRestr.exists_witness_down (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {γ : V} (hγ : γ ∈ l)
     {K' : Generic (levyCol γ)} (h' : IsRestr G K') (hαγ : α ⊆ γ) {Y T : K.Ext}
     (hT : IsAbsCompl (K.chkEmb l) omega Y T) (hB : ∃ B, B ∈ HomLt (K'.chkEmb l) (omega : K'.Ext) ∧
@@ -351,8 +358,15 @@ theorem IsRestr.exists_witness_down (hl : IsLimWoodin l) (hα : α ∈ l) (h : I
   refine ⟨B, (mem_HomLt_equiv e).1 ?_, (hcSat_equiv e).2 (h2 ▸ h1)⟩
   rwa [he, h.step_chk h' hαγ]
 
-/-- **Lemma 7.4, Case 1.** Let `A ∈ Hom_{<l}` of `V[G ↾ α]`, `α < l`. If there are a `C ∈ Hom*` and a set `B ⊆ ℝ*` in
-`L(C, ℝ*)` with `(HC*, ∈, A*, B) ⊨ φ`, then `(HC, ∈, A, B) ⊨ φ` in `V[G ↾ α]` for some `B ∈ Hom_{<l}` of `V[G ↾ α]`. -/
+/-- **Lemma 7.4, Case 1.** Let `A ∈ Hom_{<l}` of `V[G ↾ α]`, `α < l`. If there are a `C ∈ Hom*` and
+a set `B ⊆ ℝ*` in `L(C, ℝ*)` with `(HC*, ∈, A*, B) ⊨ φ`, then `(HC, ∈, A, B) ⊨ φ` in `V[G ↾ α]` for
+some `B ∈ Hom_{<l}` of `V[G ↾ α]`.
+
+The paper takes first the least level `γ₀` of `L(C*, ℝ*)` with any `φ`-witness, and then a real `x₀`
+from which a witness is ordinal definable over this level. Here `x₀` is chosen first, for the given
+witness (`exists_lvDef_LCstar`), and the level is the least one in which a witness is definable from
+`C*` and `x₀`; for a real `x₀` from which a witness is definable in the level `γ₀` this is `γ₀`, so
+that the argument does not change. The paper has `A*` as a third parameter, which is not needed. -/
 theorem lemma7_4_case1 (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A : K.Ext} {A' : G.Ext}
     (hA' : IsStar h A A') {C B : G.Ext} (hC : C ∈ Homstar G) (hB : InL (opair C (Rstar G)) B) (hBR : B ⊆ Rstar G)
     (hφ : WitV φ (Rstar G) A' B) :

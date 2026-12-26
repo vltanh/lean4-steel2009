@@ -13,9 +13,11 @@ Let `V` be a model of `AD⁺` with a set `E` of reals that is not Suslin.
 * `ADPlus.exists_suslinTop`: there is a set `F` of reals such that `L(F, ℝ)` satisfies `AD` and
   dependent choice and has a largest class of Suslin sets, whose complete set `X` is Suslin in `V`
   and whose complement is not Suslin in `V`.
-* `scs_iff_of_suslinTop`: a set of reals of `V` is Suslin and co-Suslin if and only if this set and
-  its complement are continuous preimages of `X`, so these sets belong to `L(F, ℝ)` and are the
-  Suslin and co-Suslin sets of `L(F, ℝ)`.
+* `exists_pre_of_isSuslin`: a Suslin set of reals is a continuous preimage of every set of reals
+  whose complement is not Suslin.
+* `scs_iff_of_submodel`: let `W` be a submodel with the reals of `V` and with a Suslin set `X` whose
+  complement is not Suslin in `V`. Then the Suslin and co-Suslin sets of reals of `V` are the images
+  of those of `W`.
 -/
 
 @[expose] public section

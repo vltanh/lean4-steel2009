@@ -6,11 +6,12 @@ public import DerivedModel.Section7.Lemma7_6Homstar
 /-!
 # Symmetric collapses over a model and over a small extension
 
-The proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*, uses that the derived models of `V` and of a small
-extension `V[g]` are the same: "of course, `ℝ*_H = ℝ*_K` for some `Col(ω, <λ)`-generic `K` over `N[g]`".
+The proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*, uses that the derived models of
+`V` and of a small extension `V[g]` are the same: "of course, `ℝ*_H = ℝ*_K` for some
+`Col(ω, <λ)`-generic `K` over `N[g]`".
 
-* `SymPair g e₁ e₂`: the filters `H` over `V` and `J` over `V[g]` have the same sets in their models `V[H ↾ α]` and
-  `V[g][J ↾ α]`, `α < l`, inside an outer model.
+* `SymPair g e₁ e₂`: the filters `H` over `V` and `J` over `V[g]` have the same sets in their models
+  `V[H ↾ α]` and `V[g][J ↾ α]`, `α < l`, inside an outer model.
 * `SymPair.rstar`, `SymPair.homstar`: then `ℝ*` and `Hom*` are the same for `H` and `J`.
 * `exists_symPair`: for every `J` there is such an `H`.
 * `IsRestr.exists_symPair`: for `V[g] = V[G ↾ α]` and `H = G` there is such a `J`.
@@ -28,8 +29,8 @@ section Pair
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V} {ℙ : ForcingNotion V}
 
-/-- The filters `H` over `V` and `J` over `V[g]` have the same sets in their models `V[H ↾ α]` and `V[g][J ↾ α]`,
-`α < l`, inside the outer model `U`. -/
+/-- The filters `H` over `V` and `J` over `V[g]` have the same sets in their models `V[H ↾ α]` and
+`V[g][J ↾ α]`, `α < l`, inside the outer model `U`. -/
 structure SymPair {U : Type u} [L.Structure U] [IsZF U] {g : Generic ℙ} {H : Generic (levyCol l)}
     {J : Generic (levyCol (g.chkEmb l))} (e₁ : EndEmb H.Ext U) (e₂ : EndEmb J.Ext U) : Prop where
   chk : ∀ x, e₁ (H.chkEmb x) = e₂ (J.chkEmb (g.chkEmb x))
@@ -117,8 +118,9 @@ theorem map_homstar {V U : Type u} [L.Structure V] [Countable V] [IsZFC V] [L.St
   rw [← projM_omega]
   exact map_projM_inter e h2 _
 
-/-- **The filters have the same `Hom*`.** A tree of `V[H ↾ α]` belongs to some `V[g][J ↾ β]`, and it remains
-`l`-absolutely complemented there, because both models are small extensions of `V[g]` for `α` large enough. -/
+/-- **The filters have the same `Hom*`.** A tree of `V[H ↾ α]` belongs to some `V[g][J ↾ β]`, and it
+remains `l`-absolutely complemented there, because both models are small extensions of `V[g]` for
+`α` large enough. -/
 theorem SymPair.homstar {U : Type u} [L.Structure U] [IsZF U] {g : Generic ℙ} {H : Generic (levyCol l)}
     {J : Generic (levyCol (g.chkEmb l))} {e₁ : EndEmb H.Ext U} {e₂ : EndEmb J.Ext U} (h : SymPair e₁ e₂)
     (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) : e₁ (Homstar H) = e₂ (Homstar J) := by
@@ -213,8 +215,8 @@ section Exists
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l α : V}
 
-/-- For every filter `J` on `Col(ω, <l)` over a small extension `V[g]` there is a filter `H` over `V` with the same
-`ℝ*` and `Hom*`. -/
+/-- For every filter `J` on `Col(ω, <l)` over a small extension `V[g]` there is a filter `H` over
+`V` with the same `ℝ*` and `Hom*`. -/
 theorem exists_symPair (hl : IsLimWoodin l) {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l) (g : Generic ℙ)
     (J : Generic (levyCol (g.chkEmb l))) : ∃ (ℍ : ForcingNotion J.Ext) (K : Generic ℍ) (H : Generic (levyCol l))
       (e : EndEmb H.Ext K.Ext), SymPair e K.chkEmb := by
@@ -235,7 +237,8 @@ theorem exists_symPair (hl : IsLimWoodin l) {ℙ : ForcingNotion V} (hℙ : Size
         IsImg.emb_chk hS]; rfl
     exact ⟨α, hα, _, ⟨a, rfl⟩, h1.symm⟩
 
-/-- A generic filter for a poset `𝕋` is a generic filter for the same poset with the relation restricted to `𝕋`. -/
+/-- A generic filter for a poset `𝕋` is a generic filter for the same poset with the relation
+restricted to `𝕋`. -/
 theorem exists_trim {W : Type u} [L.Structure W] [IsZF W] {𝕋 : ForcingNotion W} (J : Generic 𝕋) :
     ∃ (𝕋' : ForcingNotion W) (J' : Generic 𝕋'), 𝕋'.P = 𝕋.P ∧ 𝕋'.R ⊆ prod 𝕋.P 𝕋.P ∧ ∀ p, p ∈ J' ↔ p ∈ J := by
   let R : W := 𝕋.R ∩ prod 𝕋.P 𝕋.P
@@ -252,9 +255,13 @@ theorem exists_trim {W : Type u} [L.Structure W] [IsZF W] {𝕋 : ForcingNotion 
     obtain ⟨d, h1, h2⟩ := hd p hp
     exact ⟨d, h1, (hle _ _).1 h2⟩
 
-/-- **The collapse over `V[G ↾ α]`.** For the filter `G` on `Col(ω, <l)` over `V` there is a filter `J` on
-`Col(ω, <l)` over `V[G ↾ α]` with the same `ℝ*` and `Hom*`, and with the same embedding of `V[G ↾ α]` in the outer
-model. -/
+/-- **The collapse over `V[G ↾ α]`.** For the filter `G` on `Col(ω, <l)` over `V` there is a filter
+`J` on `Col(ω, <l)` over `V[G ↾ α]` with the same `ℝ*` and `Hom*`, and with the same embedding of
+`V[G ↾ α]` in the outer model.
+
+Departure from the paper: the paper refers to Lemma 7.5, which is about a countable transitive set.
+Here `V[G ↾ α]` is an extension of the universe, and the construction of that lemma is used for
+external generic filters (`IsChain.exists_collapse`), as in `lemma7_4_case1_claim_collapse`. -/
 theorem IsRestr.exists_symPair (hl : IsLimWoodin l) (hα : α ∈ l) {G : Generic (levyCol l)} {K : Generic (levyCol α)}
     (h : IsRestr G K) : ∃ (ℍ : ForcingNotion G.Ext) (M : Generic ℍ) (J : Generic (levyCol (K.chkEmb l)))
       (e : EndEmb J.Ext M.Ext), SymPair (g := K) M.chkEmb e ∧ ∀ x, e (J.chkEmb x) = M.chkEmb (h.emb x) := by

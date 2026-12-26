@@ -7,9 +7,11 @@ public import DerivedModel.Section7.Lemma7_4Wadge
 /-!
 # `AD⁺` in the models `L(C, ℝ*)`
 
-The first step of Case 2 in the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem* (p. 311): for
-`C ∈ Hom*` the model `L(C, ℝ*)` satisfies `AD⁺`, "by the argument above", that is, by Case 1 and the proof of Theorem
-7.1. All models `L(C, ℝ*)` are considered as submodels of the derived model.
+The first step of Case 2 in the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*
+(p. 312): "From Case 1 and our proof of the derived model theorem modulo Lemma 7.4, we get
+`∀C ∈ Hom* (L(C, ℝ*) ⊨ AD⁺)`". Claim 1 uses only the axiom of determinacy and dependent choice for
+the reals (`ad_LCD`, `dcon_LCD`), as footnote 15 does. All models `L(C, ℝ*)` are considered as
+submodels of the derived model.
 
 * `LCD C`: the model `L(C, ℝ*)`, for a set `C` of the derived model.
 * `lemma7_4_case1_derivedM`: Case 1 for a witness in `L(C, ℝ*)`, stated in the derived model.
@@ -57,8 +59,8 @@ theorem inL_derivedM_iff (hl : IsLimWoodin l) {C x : DerivedM G} :
   change InL (opair (C : G.Ext) ((Rl (DerivedM G) : DerivedM G) : G.Ext)) (x : G.Ext) ↔ _ at h1
   rwa [coe_Rl_derivedM hl G] at h1
 
-/-- **Case 1 of Lemma 7.4 in the derived model.** If `L(C, ℝ*)` has a `φ`-witness for `A*`, for some `C ∈ Hom*`, then
-`V[G ↾ α]` has a `φ`-witness for `A` in `Hom_{<l}`. -/
+/-- **Case 1 of Lemma 7.4 in the derived model.** If `L(C, ℝ*)` has a `φ`-witness for `A*`, for some
+`C ∈ Hom*`, then `V[G ↾ α]` has a `φ`-witness for `A` in `Hom_{<l}`. -/
 theorem lemma7_4_case1_derivedM (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A : K.Ext}
     (hA : A ∈ HomLt (K.chkEmb l) omega) {A' : DerivedM G} (hA' : IsStar h A A') {C B : DerivedM G}
     (hC : (C : G.Ext) ∈ Homstar G) (hi : InL (opair C (Rl (DerivedM G))) B) (hB : B ⊆ Rl (DerivedM G))
@@ -80,8 +82,9 @@ omit [Countable V] in
 theorem emb_Rl_LCD (C : DerivedM G) : InL.emb (opair C (Rl (DerivedM G))) (Rl (LCD C)) = Rl (DerivedM G) :=
   InL.coe_Rl C
 
-/-- **Case 1 of Lemma 7.4 for statements with quantifiers over the reals.** If the statement `P` is true in `L(C, ℝ*)`
-of some set of reals, `C ∈ Hom*`, then it is true in `V[G ↾ α]` of a set in `Hom_{<l}`. -/
+/-- **Case 1 of Lemma 7.4 for statements with quantifiers over the reals.** If the statement `P` is
+true in `L(C, ℝ*)` of some set of reals, `C ∈ Hom*`, then it is true in `V[G ↾ α]` of a set in
+`Hom_{<l}`. -/
 theorem UR.exists_mem_HomLt_of_inL {P : ∀ A : ZModel.{u}, A → Prop} (hP : UR fun A E (_ : Fin 0 → A) => P A E)
     (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) (hC : (C : G.Ext) ∈ Homstar G) {E : LCD C}
     (hE : E ⊆ Rl (LCD C)) (h1 : P ⟨LCD C⟩ E) : ∃ B : K.Ext, B ∈ HomLt (K.chkEmb l) omega ∧ P ⟨K.Ext⟩ B := by
@@ -120,8 +123,8 @@ theorem dcon_LCD (hl : IsLimWoodin l) (hC : (C : G.Ext) ∈ Homstar G) : DCon (R
     obtain ⟨B, hB, h2⟩ := UR.exists_mem_HomLt_of_inL (P := fun _ E => ¬ CDcn E) UR.cDcn.not hl h0 h hC hE h1
     exact h2 (dcon_iff_cDcn.1 (dc_of_isZFC K.Ext (Rl K.Ext)) B (mem_HomLt.1 hB).1)
 
-/-- Every set in `Hom*` is Suslin and co-Suslin in `L(E, ℝ*)` for some `E ∈ Hom*`: the set `E` codes scales on the set
-and on its complement, by Theorem 5.3. -/
+/-- Every set in `Hom*` is Suslin and co-Suslin in `L(E, ℝ*)` for some `E ∈ Hom*`: the set `E` codes
+scales on the set and on its complement, by Theorem 5.3. -/
 theorem exists_scs_LCD (hl : IsLimWoodin l) {A : DerivedM G} (hA : (A : G.Ext) ∈ Homstar G) :
     ∃ E : DerivedM G, (E : G.Ext) ∈ Homstar G ∧ ∃ A₀ : LCD E, (A₀ : DerivedM G) = A ∧ SCS A₀ := by
   have hA' : ((Rl (DerivedM G) \ A : DerivedM G) : G.Ext) ∈ Homstar G := by
@@ -150,11 +153,14 @@ theorem exists_scs_LCD (hl : IsLimWoodin l) {A : DerivedM G} (hA : (A : G.Ext) �
   rw [h8]
   exact key 1 h4
 
-/-- **`AD⁺` in the models `L(C, ℝ*)`**, for `C ∈ Hom*`. This is the beginning of Case 2: "By the argument above,
-`L(C, ℝ*) ⊨ AD⁺` for all `C ∈ Hom*`". A failure of `AD⁺` is coded by a set `E` of reals, by a statement with quantifiers
-over the reals. By Case 1 there is such a set `E` in `Hom_{<l}` of `V[G ↾ 0]`, and by Lemma 7.3 the set `E*` codes a
-failure too. But `E*` is Suslin and co-Suslin in a model `L(D, ℝ*)`, `D ∈ Hom*`, that satisfies `AD` and dependent
-choice for the reals. -/
+/-- **`AD⁺` in the models `L(C, ℝ*)`** (`text:7.4-adplus`), for `C ∈ Hom*`. This is the beginning of
+Case 2 (p. 312): "From Case 1 and our proof of the derived model theorem modulo Lemma 7.4, we get
+`∀C ∈ Hom* (L(C, ℝ*) ⊨ AD⁺)`".
+
+A failure of `AD⁺` is coded by a set `E` of reals, by a statement with quantifiers over the reals.
+By Case 1 there is such a set `E` in `Hom_{<l}` of `V[G ↾ 0]`, and by Lemma 7.3 the set `E*` codes a
+failure too. But `E*` is Suslin and co-Suslin in a model `L(D, ℝ*)`, `D ∈ Hom*`, that satisfies `AD`
+and dependent choice for the reals. -/
 theorem adPlus_LCD (hl : IsLimWoodin l) (hC : (C : G.Ext) ∈ Homstar G) : ADPlus (LCD C) := by
   refine adPlus_of_noCtr fun E hE => ?_
   by_contra h1

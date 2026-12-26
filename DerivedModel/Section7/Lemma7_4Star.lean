@@ -5,8 +5,9 @@ public import DerivedModel.Section7.Reflection
 /-!
 # The sets `A*`
 
-For `A ∈ Hom_{<λ}` of `V[G ↾ α]` the set `A*` of Section 7 of J. R. Steel, *The derived model theorem*, exists and
-belongs to `Hom*` (`exists_isStar`), and Lemma 7.3 holds for two sets (`hcSat_isStar_pair`).
+For `A ∈ Hom_{<λ}` of `V[G ↾ α]` the set `A*` of Section 7 of J. R. Steel, *The derived model
+theorem*, exists and belongs to `Hom*` (`exists_isStar`), and Lemma 7.3 holds for two sets
+(`hcSat_isStar_pair`).
 -/
 
 @[expose] public section
@@ -31,8 +32,8 @@ theorem exists_isStar (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A
     (mem_Homstar hl.1.1 G).2 ⟨α, hα, K, h, Y, T, h1, rfl⟩
   exact ⟨⟨_, (inL_right _ _).mem h3⟩, h3, Y, T, h1, h2, rfl⟩
 
-/-- Lemma 7.3 for two sets: the structure `(HC, ∈, A, B)` of `V[G ↾ α]` is an elementary substructure of
-`(HC*, ∈, A*, B*)`. -/
+/-- Lemma 7.3 for two sets: the structure `(HC, ∈, A, B)` of `V[G ↾ α]` is an elementary
+substructure of `(HC*, ∈, A*, B*)`. -/
 theorem hcSat_isStar_pair (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A B : K.Ext}
     {A' B' : DerivedM G} (hA : IsStar h A A') (hB : IsStar h B B') {n : ℕ}
     (φ : (LP 2).BoundedFormula Empty n) (c : Fin n → HC K.Ext) (c' : Fin n → HC (DerivedM G))

@@ -6,12 +6,13 @@ public import DerivedModel.Section6.Correctness
 /-!
 # Sets in `Hom_{<λ}` from the tree production lemma
 
-The last step in both cases of the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*: a set of reals that
-is defined by a formula with the correctness properties of the tree production lemma belongs to `Hom_{<λ}`.
+The last step in both cases of the proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*: a
+set of reals that is defined by a formula with the correctness properties of the tree production
+lemma belongs to `Hom_{<λ}`.
 
 * `isCollapse_j_real`: the generic embedding of the stationary tower is the identity on the reals.
-* `mem_HomLt_of_correct`: if the formula has the properties (1) and (2) of Theorem 5.2 for unboundedly many Woodin
-  cardinals below `l`, then it defines a set in `Hom_{<l}`.
+* `mem_HomLt_of_correct`: if the formula has the properties (1) and (2) of Theorem 5.2 for
+  unboundedly many Woodin cardinals below `l`, then it defines a set in `Hom_{<l}`.
 -/
 
 @[expose] public section
@@ -39,10 +40,10 @@ theorem isCollapse_j_real {hlim : IsLim δ} {J : Generic (towerQ δ hlim)} {π :
 
 variable [Countable V]
 
-/-- **Sets in `Hom_{<l}` from the tree production lemma.** Suppose that `φ(v₀, v₁)` and `a` satisfy, for unboundedly many
-Woodin cardinals `δ < l`, the hypotheses of Theorem 5.2: generic absoluteness for extensions by posets of size less than
-`l`, and correctness for the generic embeddings of the tower `ℚ_{<δ}`. Then `{x ∈ ℝ : φ(x, a)}` belongs to
-`Hom_{<l}`. -/
+/-- **Sets in `Hom_{<l}` from the tree production lemma.** Suppose that `φ(v₀, v₁)` and `a` satisfy,
+for unboundedly many Woodin cardinals `δ < l`, the hypotheses of Theorem 5.2: generic absoluteness
+for extensions by posets of size less than `l`, and correctness for the generic embeddings of the
+tower `ℚ_{<δ}`. Then `{x ∈ ℝ : φ(x, a)}` belongs to `Hom_{<l}`. -/
 theorem mem_HomLt_of_correct (hl : IsLimWoodin l) (φ : L.BoundedFormula Empty 2) (a : V)
     (h1 : ∀ ℙ : ForcingNotion V, SizeLt ℙ.P l → ∀ (G : Generic ℙ) (ℚ : ForcingNotion G.Ext),
       SizeLt ℚ.P (G.chkEmb l) → ∀ (H : Generic ℚ) (x : G.Ext), x ∈ Rl G.Ext →

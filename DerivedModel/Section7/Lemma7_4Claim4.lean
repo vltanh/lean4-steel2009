@@ -5,16 +5,18 @@ public import DerivedModel.Section7.Lemma7_4Claim3
 /-!
 # Lemma 7.4, Case 2: the canonical witness, and Claim 4
 
-The definition of the minimal `φ`-witness in Case 2 of the proof of Lemma 7.4 of J. R. Steel, *The derived model
-theorem*, and Claim 4 (p. 314). The parameter `a = ⟨⟨T, Y⟩, ⟨⟨S, Z⟩, x₀⟩⟩` is as in Case 1.
+The definition of the minimal `φ`-witness in Case 2 of the proof of Lemma 7.4 of J. R. Steel, *The
+derived model theorem*, and Claim 4 (p. 314). The parameter `a = ⟨⟨T, Y⟩, ⟨⟨S, Z⟩, x₀⟩⟩` is as in
+Case 1.
 
-* `HasDef φ R P a`, `InDef φ R P a u`: the canonical witness for `p[T] ∩ R` in `L(R, P)` with the parameters `p[S] ∩ R`
-  and `x₀` exists, and `u` belongs to it. For `R = ℝ*` and `P = Hom*` this is the minimal witness of the derived model.
+* `HasDef φ R P a`, `InDef φ R P a u`: the canonical witness for `p[T] ∩ R` in `L(R, P)` with the
+  parameters `p[S] ∩ R` and `x₀` exists, and `u` belongs to it. For `R = ℝ*` and `P = Hom*` this is
+  the minimal witness of the derived model.
 * `NoLow φ R P A`: no model `L(C, R)`, `C ∈ P`, has a `φ`-witness for `A`.
 * `GoodD φ l a`: the hypotheses of Case 2 for the parameter `a`, for all filters on `Col(ω, <l)`.
 * `GoodD.ext`: these hypotheses pass to small generic extensions.
-* `GoodD.claim`: the model `V` defines the minimal witness of the derived model from `Hom_{<l}`, as in the claim of
-  Case 1, with Claim 3 in place of `i_G(C) = C*`.
+* `GoodD.claim`: the model `V` defines the minimal witness of the derived model from `Hom_{<l}`, as
+  in the claim of Case 1, with Claim 3 in place of `i_G(C) = C*`.
 * `exists_segW_eq_of_towJ_ne`: the minimal set in the proof of Claim 4.
 * `claim7_4_4`: Claim 4.
 -/
@@ -33,7 +35,8 @@ section Defs
 
 variable {V : Type u} [L.Structure V] [IsZF V] (φ : (LP 2).BoundedFormula Empty 0)
 
-/-- There is a canonical witness for `p[T] ∩ R` over `(R, P)`, with the parameters `p[S] ∩ R` and `x₀`. -/
+/-- There is a canonical witness for `p[T] ∩ R` over `(R, P)`, with the parameters `p[S] ∩ R` and
+`x₀`. -/
 def HasDef (R P a : V) : Prop :=
   HasWit φ R (trA a ∩ R) (opair R P) (opair (opair R P) (opair (trC a ∩ R) (prX a)))
 
@@ -75,7 +78,8 @@ section Absolute
 variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] {φ : (LP 2).BoundedFormula Empty 0}
   {R P A X : W}
 
-/-- The elements of `L(X)` for a set `X` of a transitive model with all the ordinals belong to this model. -/
+/-- The elements of `L(X)` for a set `X` of a transitive model with all the ordinals belong to this
+model. -/
 theorem exists_of_inL (e : EndEmb W U) (hO : ∀ β : U, IsOrd β → ∃ β', e β' = β) {B : U} (h : InL (e X) B) :
     ∃ B', e B' = B ∧ InL X B' := by
   obtain ⟨β, hβ, h1⟩ := h
@@ -171,9 +175,10 @@ section Case2
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V} {ℙ : ForcingNotion V}
   {φ : (LP 2).BoundedFormula Empty 0} {a : V}
 
-/-- The hypotheses of Case 2 for the parameter `a = ⟨⟨T, Y⟩, ⟨⟨S, Z⟩, x₀⟩⟩`: the trees `T` and `S` are `l`-absolutely
-complemented, `x₀` is a real, the derived model has a canonical `φ`-witness for `p[T] ∩ ℝ*` with the parameters
-`p[S] ∩ ℝ*` and `x₀`, and no model `L(C, ℝ*)`, `C ∈ Hom*`, has a `φ`-witness. -/
+/-- The hypotheses of Case 2 for the parameter `a = ⟨⟨T, Y⟩, ⟨⟨S, Z⟩, x₀⟩⟩`: the trees `T` and `S`
+are `l`-absolutely complemented, `x₀` is a real, the derived model has a canonical `φ`-witness for
+`p[T] ∩ ℝ*` with the parameters `p[S] ∩ ℝ*` and `x₀`, and no model `L(C, ℝ*)`, `C ∈ Hom*`, has a
+`φ`-witness. -/
 structure GoodD (φ : (LP 2).BoundedFormula Empty 0) (l a : V) : Prop where
   left : IsAbsCompl l omega (psnd (pfst a)) (pfst (pfst a))
   right : IsAbsCompl l omega (psnd (pfst (psnd a))) (pfst (pfst (psnd a)))
@@ -193,7 +198,8 @@ theorem goodD_generic (hl : IsLim l) (G H : Generic (levyCol l)) (a : V) :
     fin_cases i
     exacts [.var _, .var _, hA.inter (.var _)]
 
-/-- The canonical witness and the hypotheses of Case 2 do not depend on the model over which `ℝ*` is formed. -/
+/-- The canonical witness and the hypotheses of Case 2 do not depend on the model over which `ℝ*` is
+formed. -/
 theorem SymPair.hasDef_iff (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) {U : Type u} [L.Structure U] [IsZF U]
     {g : Generic ℙ} {H : Generic (levyCol l)}
     {J : Generic (levyCol (g.chkEmb l))} {e₁ : EndEmb H.Ext U} {e₂ : EndEmb J.Ext U} (h : SymPair e₁ e₂)
@@ -221,7 +227,8 @@ include h
 omit [Countable V] in
 theorem trP : TrP a := let ⟨_, _, h1⟩ := h.left; let ⟨_, _, h2⟩ := h.right; ⟨h1.left, h2.left⟩
 
-/-- The hypotheses of Case 2 pass to small generic extensions, which have the same derived models. -/
+/-- The hypotheses of Case 2 pass to small generic extensions, which have the same derived models.
+-/
 theorem ext (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (g : Generic ℙ) : GoodD φ (g.chkEmb l) (g.chkEmb a) := by
   have h1 := h.left.ext hl hℙ g
   have h2 := h.right.ext hl hℙ g
@@ -259,10 +266,10 @@ theorem case2 (hl : IsLimWoodin l) (H : Generic (levyCol l)) : ∃ A' C' : Deriv
     exact ⟨B', hB', (hw B' hB').2 hB.witV⟩
   · exact h.low H C hC B ((inL_derivedM_iff hl).2 hi) ((hsub B).2 hB) ((hw B hB).1 h3)
 
-/-- **The definition of the minimal witness.** The model `V` defines the minimal `φ`-witness of the derived model, with
-`Hom_{<l}` in place of `Hom*`. This is the claim of Case 1 for the witness in `L(ℝ*, Hom*)`. The paper: "where we used
-in Case 1 that `i_G(C) = C*` for generic embeddings, we use here that `i_G(Hom_{<λ}^{N[g]}) = Hom*` for such
-embeddings". -/
+/-- **The definition of the minimal witness.** The model `V` defines the minimal `φ`-witness of the
+derived model, with `Hom_{<l}` in place of `Hom*`. This is the claim of Case 1 for the witness in
+`L(ℝ*, Hom*)`. The paper: "Where we used in Case 1 that `i_G(C) = C*` for generic embeddings ..., we
+use here that `i_G(Hom_{<λ}^{N[g]}) = Hom*` for such embeddings". -/
 theorem claim (hl : IsLimWoodin l) (H : Generic (levyCol l)) : HasDef φ (Rl V) (HomLt l omega) a ∧ ∀ u, u ∈ Rl V →
     (InDef φ (Rl V) (HomLt l omega) a u ↔ InDef φ (Rstar H) (Homstar H) (H.chkEmb a) (H.chkEmb u)) := by
   let i : EndEmb (DerivedM H) H.Ext := InL.emb (opair (Rstar H) (Homstar H))
@@ -307,9 +314,9 @@ theorem claim (hl : IsLimWoodin l) (H : Generic (levyCol l)) : HasDef φ (Rl V) 
   have hC' : e dC = K.chkEmb (C' : H.Ext) := hI.col_set hC₁
   have hx' : e dx = K.chkEmb (H.chkEmb (prX a)) := hin.collapse_j he hα hω h.real rfl
   have hP' : e dP = K.chkEmb (Homstar H) := hI.col_family hl h3
-  obtain ⟨dX, hdX, hX'⟩ := hin.collapse_opair he hα (x := dR) (y := dP)
-  obtain ⟨dc, hdc, hc'⟩ := hin.collapse_opair he hα (x := dC) (y := dx)
-  obtain ⟨dq, hdq, hq'⟩ := hin.collapse_opair he hα (x := dX) (y := dc)
+  obtain ⟨dX, hdX, hX'⟩ := hin.collapse_opair (e := e) hα (x := dR) (y := dP)
+  obtain ⟨dc, hdc, hc'⟩ := hin.collapse_opair (e := e) hα (x := dC) (y := dx)
+  obtain ⟨dq, hdq, hq'⟩ := hin.collapse_opair (e := e) hα (x := dX) (y := dc)
   rw [hR', hP', ← K.chkEmb.map_opair] at hX'
   rw [hC', hx', ← K.chkEmb.map_opair] at hc'
   rw [hX', hc', ← K.chkEmb.map_opair] at hq'
@@ -347,9 +354,10 @@ end GoodD
 
 /-! ### Claim 4 -/
 
-/-- **The least set outside `Hom_{<l}` of the extension.** If `i_K(Hom_{<l})` is not `Hom_{<l}^{V[J]}`, then
-`Hom_{<l}^{V[J]} = {B : B <_w C}` for a Wadge minimal `C ∈ i_K(Hom_{<l}) \ Hom_{<l}^{V[J]}`, because `Hom_{<l}^{V[J]}`
-is an initial segment of `i_K(Hom_{<l})`, by Corollary 5.6. The set `{B : B <_w C}` is computed in the ultrapower. -/
+/-- **The least set outside `Hom_{<l}` of the extension.** If `i_K(Hom_{<l})` is not
+`Hom_{<l}^{V[J]}`, then `Hom_{<l}^{V[J]} = {B : B <_w C}` for a Wadge minimal
+`C ∈ i_K(Hom_{<l}) \ Hom_{<l}^{V[J]}`, because `Hom_{<l}^{V[J]}` is an initial segment of
+`i_K(Hom_{<l})`, by Corollary 5.6. The set `{B : B <_w C}` is computed in the ultrapower. -/
 theorem exists_segW_eq_of_towJ_ne (hl : IsLimWoodin l) {δ : V} (hδ : IsWoodin δ) (hδl : δ ∈ l) {hlim : IsLim δ}
     {J : Generic (towerQ δ hlim)} {π : (J.uf (.countable hlim)).Ult → J.Ext}
     (hπ : J.IsCollapse (.countable hlim) π) (hne : towJ J π (HomLt l omega) ≠ HomLt (J.chkEmb l) omega) :
@@ -375,15 +383,17 @@ theorem exists_segW_eq_of_towJ_ne (hl : IsLimWoodin l) {δ : V} (hδ : IsWoodin 
   obtain ⟨C, hC', rfl⟩ := ι.mem_map.1 hCP
   exact ⟨C, hC', (map_segW ι hR).trans hseg⟩
 
-/-- **Claim 4** in the proof of Lemma 7.4 (p. 314): "let `δ < λ` be a successor Woodin of `N`, and `K` be
-`ℚ_{<δ}`-generic over `N`; then `i_K(Hom_{<λ}^N) = Hom_{<λ}^{N[K]}`". Here `towJ J π (Hom_{<l})` is `i_K(Hom_{<l})`, as
-a set of `V[J]`. The proof uses only that `δ` is a Woodin cardinal below `l`.
+/-- **Claim 4** in the proof of Lemma 7.4 (p. 314): "let `δ < λ` be a successor Woodin of `N`, and
+`K` be `ℚ_{<δ}`-generic over `N`; then `i_K(Hom_{<λ}^N) = Hom_{<λ}^{N[K]}`". Here
+`towJ J π (Hom_{<l})` is `i_K(Hom_{<l})`, as a set of `V[J]`. The proof uses only that `δ` is a
+Woodin cardinal below `l`.
 
-If they differ, then `Hom_{<l}^{V[J]} = {B : B <_w C}` for a Wadge minimal `C ∈ i_K(Hom_{<l}) \ Hom_{<l}^{V[J]}`
-(`exists_segW_eq_of_towJ_ne`). In `V[J]` there is a `φ`-witness for `A` in `L(ℝ, Hom_{<l})`, by the definition of the
-minimal witness over `V[J]` (`GoodD.claim`; the paper refers to Lemma 7.6). The ultrapower has the reals and the
-ordinals of `V[J]`, so that this is a witness for `i_K(A)` in `L(ℝ, {B : B <_w C})` of the ultrapower. As in the proof
-of Claim 3, this is against the hypothesis of Case 2. -/
+If they differ, then `Hom_{<l}^{V[J]} = {B : B <_w C}` for a Wadge minimal
+`C ∈ i_K(Hom_{<l}) \ Hom_{<l}^{V[J]}` (`exists_segW_eq_of_towJ_ne`). In `V[J]` there is a
+`φ`-witness for `A` in `L(ℝ, Hom_{<l})`, by the definition of the minimal witness over `V[J]`
+(`GoodD.claim`; the paper refers to Lemma 7.6). The ultrapower has the reals and the ordinals of
+`V[J]`, so that this is a witness for `i_K(A)` in `L(ℝ, {B : B <_w C})` of the ultrapower. As in the
+proof of Claim 3, this is against the hypothesis of Case 2. -/
 theorem claim7_4_4 (hl : IsLimWoodin l) (h : GoodD φ l a) {δ : V} (hδ : IsWoodin δ) (hδl : δ ∈ l) {hlim : IsLim δ}
     {J : Generic (towerQ δ hlim)} {π : (J.uf (.countable hlim)).Ult → J.Ext}
     (hπ : J.IsCollapse (.countable hlim) π) : towJ J π (HomLt l omega) = HomLt (J.chkEmb l) omega := by
