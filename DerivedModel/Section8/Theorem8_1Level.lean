@@ -195,11 +195,11 @@ theorem not_symFc_of_hullPair {A N : Type u} [L.Structure A] [L.Structure N] [Is
     [Countable N] {i : EndEmb A N} {δ l : A} (P : HullPair i δ l)
     (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈ app δ (succ n)) (hs : ∀ α, α ∈ l → SizeLt (Vs α) l)
     {e : Fin 5 → ℕ} {ψ : RF 0} {q κ T κ' S x₀ ρ : P.X} (hX : HullHyp e P.lX κ T κ' S x₀ ρ)
-    (htr : P.tr (Vs (succ (ρ : A))) ∈ missP (T : A) κ ρ) : ¬ SymFc e ψ q κ T κ' S x₀ P.lX := by
+    (hx₀ : ParHyp P.lX κ T x₀) (htr : P.tr (Vs (succ (ρ : A))) ∈ missP (T : A) κ ρ) : ¬ SymFc e ψ q κ T κ' S x₀ P.lX := by
   intro h
   obtain ⟨H, E, hq, hE, h1⟩ := P.exists_filter hinc hs h.mem
   obtain ⟨Q, _, _, f, κ₁, T₁, κ₁', S₁, x₁, h3, h4, h5, h6, h7, h8, h9⟩ := (h.symCt H hq).exists_model
-  refine not_ctx_of_hullPair P hinc hX htr (E.comp f) (κ₁ := κ₁) (T₁ := T₁) (κ₁' := κ₁') (S₁ := S₁)
+  refine not_ctx_of_hullPair P hinc hX hx₀ htr (E.comp f) (κ₁ := κ₁) (T₁ := T₁) (κ₁' := κ₁') (S₁ := S₁)
     (x₁ := x₁) ?_ ?_ ?_ ?_ ?_ (fun y hy => ?_) (fun α hα => ?_) h3
   · rw [EndEmb.comp_apply, h4, hE]
   · rw [EndEmb.comp_apply, h5, hE]

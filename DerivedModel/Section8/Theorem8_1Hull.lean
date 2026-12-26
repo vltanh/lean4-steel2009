@@ -11,10 +11,12 @@ has the part of its proof that is about one pair of hulls, for a sentence about 
 a set `E`, and without levels.
 
 * `jn2 A B`: the set of reals whose sections `0` and `1` are `A` and `B`.
-* `parA e κ T x₀`: the set of reals that is reducible, with the code `odd x₀`, to the section of `p[T]` at
-  `evn x₀`. For a good tree `T` the Suslin and co-Suslin sets are the sets of this form.
+* `parA κ T x`: the section of `p[T]` that is coded by the real `x`. For a good tree `T` every Suslin set has this
+  form.
+* `ParHyp l κ T x₀`: the sections that are coded by `evn x₀` and `odd x₀` are complements of each other, and so are
+  the projections of their trees in all extensions by forcing notions below `l`.
 * `Ctx e ψ κ T κ' S x₀`: the properties of a model `L(A, ℝ)` of AD in which the sentence `ψ` holds for the
-  parameter `parA e κ T x₀` and some set of reals, but for no Suslin and co-Suslin set. The predicate differs
+  parameter `parA κ T (evn x₀)` and some set of reals, but for no Suslin and co-Suslin set. The predicate differs
   from `SetModel.Ctr` by the parameter and by the absence of the clause on levels.
 * `UP.ctx`: one formula defines `Ctx` in all models of ZF.
 * `not_ctx_of_hullPair`: two hulls `X ⊆ Y` exclude a transitive model of `Ctx` over the collapse of `X` with the
@@ -52,16 +54,22 @@ noncomputable def jn2 (A B : V) : V := sep (Rl V) fun z =>
 
 theorem jn2_subset (A B : V) : jn2 A B ⊆ Rl V := fun _ h => ((mem_sep).1 h).1
 
-/-- The parameter that is coded by the real `x₀`: the set that is reducible, with the code `odd x₀`, to the
-section of the projection of `T` at `evn x₀`. -/
-noncomputable def parA (e : Fin 5 → ℕ) (κ T x₀ : V) : V :=
-  rd (gsc (num (e 2)) (proj T κ) (evn x₀)) (odd x₀)
+/-- The section of the projection of `T` that is coded by the real `x`: the section at `odd x`, for the number
+`tg x`. -/
+noncomputable def parA (κ T x : V) : V := gsc (tg x) (proj T κ) (odd x)
 
-@[defn] protected theorem DT.parA {e : Fin 5 → ℕ} {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g)
-    (hh : DT h) : DT fun c => parA e (f c) (g c) (h c) := by unfold DerivedModel.parA; prove_def
+@[defn] protected theorem DT.parA {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
+    DT fun c => parA (f c) (g c) (h c) := by unfold DerivedModel.parA; prove_def
+
+/-- The two halves of the real `x₀` code sections of the projection of `T` that are complements of each other, and
+the projections of the trees of these sections are complements of each other in all extensions by forcing notions
+in `V_l`. -/
+def ParHyp (l κ T x₀ : V) : Prop :=
+  (∀ v, v ∈ Rl V → (v ∈ parA κ T (odd x₀) ↔ v ∉ parA κ T (evn x₀))) ∧
+    CmBelow l (sctT (tg (evn x₀)) (odd (evn x₀)) T κ) (sctT (tg (odd x₀)) (odd (odd x₀)) T κ) κ
 
 /-- The properties of a model `L(A, ℝ)` of AD and DC with a good tree `T` for the largest class of Suslin sets,
-in which `ψ` holds for the pair of the parameter `parA e κ T x₀` and some set of reals, but for no such pair with
+in which `ψ` holds for the pair of the parameter `parA κ T (evn x₀)` and some set of reals, but for no such pair with
 a set that is reducible to a section of `p[T]` at a point of `p[T]`. The ordinal `κ'` and the tree `S` are the
 cone ultrapowers of `κ` and `T`. -/
 structure Ctx (e : Fin 5 → ℕ) (ψ : RF 0) (κ T κ' S x₀ : V) : Prop where
@@ -73,20 +81,19 @@ structure Ctx (e : Fin 5 → ℕ) (ψ : RF 0) (κ T κ' S x₀ : V) : Prop where
   ulT : S = ulT κ T
   real : x₀ ∈ Rl V
   gen : ∃ A, A ⊆ Rl V ∧ ∀ x, InL (opair A (Rl V)) x
-  par : evn x₀ ∈ proj T κ
-  ex : ∃ E, E ⊆ Rl V ∧ ψ.Real (jn2 (parA e κ T x₀) E) ![]
+  ex : ∃ E, E ⊆ Rl V ∧ ψ.Real (jn2 (parA κ T (evn x₀)) E) ![]
   not_rd : ∀ x, x ∈ proj T κ → ∀ r, r ∈ Rl V → IsCts (lam (Rl V) (cf (odd r))) →
-    ¬ ψ.Real (jn2 (parA e κ T x₀) (rd (gsc (num (e 2)) (proj T κ) x) r)) ![]
+    ¬ ψ.Real (jn2 (parA κ T (evn x₀)) (rd (gsc (num (e 2)) (proj T κ) x) r)) ![]
 
 theorem ctx_iff {e : Fin 5 → ℕ} {ψ : RF 0} {κ T κ' S x₀ : V} :
     Ctx e ψ κ T κ' S x₀ ↔ AD V ∧ DC V ∧ (∃ Ξ, IsGT e κ T Ξ ∧ ∀ E, E ⊆ Rl V → CapBy Ξ E) ∧ Last κ T ∧
     κ' = SetModel.ulO κ ∧ S = SetModel.ulT κ T ∧ x₀ ∈ Rl V ∧
-    (∃ A, A ⊆ Rl V ∧ ∀ x, InL (opair A (Rl V)) x) ∧ evn x₀ ∈ proj T κ ∧
-    (∃ E, E ⊆ Rl V ∧ ψ.Real (jn2 (parA e κ T x₀) E) ![]) ∧
+    (∃ A, A ⊆ Rl V ∧ ∀ x, InL (opair A (Rl V)) x) ∧
+    (∃ E, E ⊆ Rl V ∧ ψ.Real (jn2 (parA κ T (evn x₀)) E) ![]) ∧
     ∀ x, x ∈ proj T κ → ∀ r, r ∈ Rl V → IsCts (lam (Rl V) (cf (odd r))) →
-      ¬ ψ.Real (jn2 (parA e κ T x₀) (rd (gsc (num (e 2)) (proj T κ) x) r)) ![] :=
-  ⟨fun h => ⟨h.ad, h.dc, h.gt, h.last, h.ulO, h.ulT, h.real, h.gen, h.par, h.ex, h.not_rd⟩,
-    fun ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ => ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩⟩
+      ¬ ψ.Real (jn2 (parA κ T (evn x₀)) (rd (gsc (num (e 2)) (proj T κ) x) r)) ![] :=
+  ⟨fun h => ⟨h.ad, h.dc, h.gt, h.last, h.ulO, h.ulT, h.real, h.gen, h.ex, h.not_rd⟩,
+    fun ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ => ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩⟩
 
 end Defs
 
@@ -97,9 +104,11 @@ variable {n : ℕ}
 @[defnu] protected theorem UT.jn2 {f g : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f) (hg : UT g) :
     UT fun A c => jn2 (f A c) (g A c) := by unfold DerivedModel.jn2; prove_up
 
-@[defnu] protected theorem UT.parA {e : Fin 5 → ℕ} {f g h : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f)
-    (hg : UT g) (hh : UT h) : UT fun A c => parA e (f A c) (g A c) (h A c) := by
-  unfold DerivedModel.parA; prove_up
+@[defnu] protected theorem UT.parA {f g h : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f) (hg : UT g)
+    (hh : UT h) : UT fun A c => parA (f A c) (g A c) (h A c) := by unfold DerivedModel.parA; prove_up
+
+theorem UP.parHyp : UP.{u} fun _ (c : Fin 4 → _) => ParHyp (c 0) (c 1) (c 2) (c 3) := by
+  unfold ParHyp CmBelow; prove_up
 
 /-- The truth of a real sentence is uniformly definable. -/
 @[defnu] theorem UP.real₀ (ψ : RF 0) {f : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f) :
@@ -195,19 +204,42 @@ variable [IsZFC A] [IsZFC N] [Countable N] {i : EndEmb A N} {δ l : A} (P : Hull
 
 include hqR hκ hT hκ₁ hT₁ hd hdR
 
-/-- The set that is coded by a real of `X` has the same image in the collapse of `Y` as the set that is coded by
-this real in `Q`. -/
-theorem map_parA_eq (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈ app δ (succ n))
-    (hX : HullHyp e P.lX κ T κ' S x₀ ρ) {y : P.X} (hy : evn y ∈ proj T κ) {y₁ : Q} (h : d y₁ = P.j y) :
-    d (parA e κ₁ T₁ y₁) = P.j (parA e κ T y) := by
-  obtain ⟨r, -, h1, h2⟩ := P.exists_section hqR hκ hT hκ₁ hT₁ hd hdR hinc hX hy
-  have he : P.j (evn y) = evn (P.j y) := UT.map_eq (f := fun _ c => evn (c 0)) (by prove_up) P.j ![y]
-  have ho : P.j (odd y) = odd (P.j y) := UT.map_eq (f := fun _ c => odd (c 0)) (by prove_up) P.j ![y]
-  have h3 : r = evn y₁ := d.inj (by rw [h1, he, d.map_evn, h])
-  have h4 : P.j (parA e κ T y) = rd (P.j (gsc (num (e 2)) (proj T κ) (evn y))) (P.j (odd y)) :=
-    UT.map_eq (f := fun _ c => rd (c 0) (c 1)) (by prove_up) P.j ![gsc (num (e 2)) (proj T κ) (evn y), odd y]
-  rw [h4, ← h2, h3, ho, ← h, ← d.map_odd, ← d.map_rd hdR]
-  rfl
+omit hqR in
+/-- The section that is coded by the first half of a real of `X` as in `ParHyp` has the same image in the collapse
+of `Y` as the section that is coded by this real in `Q`. -/
+theorem map_parA_eq (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈ app δ (succ n)) (hκO : IsOrd κ)
+    (hTt : IsTreeOn T κ) {y : P.X} (hyR : y ∈ Rl P.X) (hy : ParHyp P.lX κ T y) {y₁ : Q} (h : d y₁ = P.j y) :
+    d (parA κ₁ T₁ (evn y₁)) = P.j (parA κ T (evn y)) := by
+  have := P.countable.1
+  have h0 := evn_mem hyR
+  have h1 := odd_mem hyR
+  have hcp : ∀ (n : P.X) (hn : n ∈ (omega : P.X)), IsCompl (towerQ (app P.δX n) (P.limX hn))
+      (parA κ T (evn y)) (sctT (tg (evn y)) (odd (evn y)) T κ) (sctT (tg (odd y)) (odd (odd y)) T κ) κ :=
+    fun n hn => by
+      refine ⟨hκO, isTreeOn_sctT (tg_mem h0) (odd_mem h0) hTt, isTreeOn_sctT (tg_mem h1) (odd_mem h1) hTt,
+        proj_sctT (tg_mem h0) (odd_mem h0), ?_,
+        cmBelow_iff.1 hy.2 _ (P.towerQ_mem hinc hn).1 (P.towerQ_mem hinc hn).2⟩
+      rw [proj_sctT (tg_mem h1) (odd_mem h1)]
+      refine SetModel.ext fun z => ?_
+      rw [mem_sdiff]
+      exact ⟨fun hz => have hz' := gsc_subset z hz; ⟨hz', (hy.1 z hz').1 hz⟩, fun ⟨hz, h2⟩ => (hy.1 z hz).2 h2⟩
+  have hyr : q y₁ = P.cX y := by rw [← hd, h, P.cY_j_real hyR]
+  have hy₁ : y₁ ∈ Rl Q := q.mem_Rl_iff.1 (hyr ▸ P.cX.mem_Rl_iff.2 hyR)
+  have h2 : P.j (parA κ T (evn y)) ⊆ Rl P.Y :=
+    (UP.map_iff (P := fun B (c : Fin 1 → B) => c 0 ⊆ Rl B) (by prove_up) P.j ![parA κ T (evn y)]).2 gsc_subset
+  have h3 : ∀ z, z ∈ Rl Q → (d z ∈ P.j (parA κ T (evn y)) ↔ z ∈ parA κ₁ T₁ (evn y₁)) := fun z hz => by
+    have h4 := tg_mem (evn_mem hy₁)
+    have h5 := odd_mem (evn_mem hy₁)
+    rw [P.mem_j_iff hcp (d.mem_Rl_iff.2 hz),
+      P.cX.mem_proj_sctT (tg_mem h0) (odd_mem h0) (P.cY.mem_Rl_iff.2 (d.mem_Rl_iff.2 hz)), hd,
+      P.cX.map_tg, P.cX.map_odd, P.cX.map_evn, ← hyr, ← hκ, ← hT, ← q.map_evn, ← q.map_tg, ← q.map_odd,
+      ← q.map_jn h5 hz, ← q.map_mk h4 (jn_mem h5 hz), q.mem_proj_iff_of_ord hT₁ (.of_ord hκ₁), parA, mem_gsc,
+      and_iff_right hz]
+  refine SetModel.ext fun z => ⟨fun hz => ?_, fun hz => ?_⟩
+  · obtain ⟨z, hz', rfl⟩ := d.mem_map.1 hz
+    exact (h3 z (gsc_subset z hz')).2 hz'
+  · obtain ⟨z, hz', rfl⟩ := d.mem_map.1 (hdR ▸ h2 z hz)
+    exact d.mem_iff.2 ((h3 z hz').1 hz)
 
 /-- If `TDetAll` holds in `P.Y` for the sections at the reals of `X`, then it holds for all sections. -/
 theorem tDetAll_section (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈ app δ (succ n))
@@ -226,26 +258,26 @@ theorem tDetAll_section (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈ app δ
 /-- If the sentence `ψ` holds in the collapse of `Y` for the parameter and a set that is reducible to a section
 of the tree, then it holds in `Q` for the parameter and such a set. -/
 theorem exists_real_section₀ (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈ app δ (succ n))
-    (hX : HullHyp e P.lX κ T κ' S x₀ ρ) (hx₀ : evn x₀ ∈ proj T κ) (ψ : RF 0) {x₁ : Q} (hx₁ : d x₁ = P.j x₀)
+    (hX : HullHyp e P.lX κ T κ' S x₀ ρ) (hx₀ : ParHyp P.lX κ T x₀) (ψ : RF 0) {x₁ : Q} (hx₁ : d x₁ = P.j x₀)
     {x r : P.Y} (hx : x ∈ proj (P.j T) (P.j κ)) (hr : r ∈ Rl P.Y) (hc : IsCts (lam (Rl P.Y) (cf (odd r))))
-    (hψ : ψ.Real (jn2 (P.j (parA e κ T x₀)) (rd (gsc (num (e 2)) (proj (P.j T) (P.j κ)) x) r)) ![]) :
+    (hψ : ψ.Real (jn2 (P.j (parA κ T (evn x₀))) (rd (gsc (num (e 2)) (proj (P.j T) (P.j κ)) x) r)) ![]) :
     ∃ x, x ∈ proj T₁ κ₁ ∧ ∃ r, r ∈ Rl Q ∧ IsCts (lam (Rl Q) (cf (odd r))) ∧
-      ψ.Real (jn2 (parA e κ₁ T₁ x₁) (rd (gsc (num (e 2)) (proj T₁ κ₁) x) r)) ![] := by
+      ψ.Real (jn2 (parA κ₁ T₁ (evn x₁)) (rd (gsc (num (e 2)) (proj T₁ κ₁) x) r)) ![] := by
   obtain ⟨x, hx, r, hr, hc, hψ⟩ := (UP.map_iff (P := fun B (c : Fin 3 → B) => ∃ x, x ∈ proj (c 0) (c 1) ∧
       ∃ r, r ∈ Rl B ∧ IsCts (lam (Rl B) (cf (odd r))) ∧
         ψ.Real (jn2 (c 2) (rd (gsc (num (e 2)) (proj (c 0) (c 1)) x) r)) ![]) (by unfold IsCts; prove_up) P.j
-    ![T, κ, parA e κ T x₀]).1 ⟨x, hx, r, hr, hc, hψ⟩
+    ![T, κ, parA κ T (evn x₀)]).1 ⟨x, hx, r, hr, hc, hψ⟩
   obtain ⟨hr, hc, hψ⟩ := (UP.map_iff (P := fun B (c : Fin 4 → B) => c 2 ∈ Rl B ∧
       IsCts (lam (Rl B) (cf (odd (c 2)))) ∧ ψ.Real (jn2 (c 3) (rd (c 1) (c 2))) ![])
       (by unfold IsCts; prove_up) P.j
-    ![x, gsc (num (e 2)) (proj T κ) x, r, parA e κ T x₀]).2 ⟨hr, hc, hψ⟩
+    ![x, gsc (num (e 2)) (proj T κ) x, r, parA κ T (evn x₀)]).2 ⟨hr, hc, hψ⟩
   obtain ⟨x', hx', -, h⟩ := P.exists_section hqR hκ hT hκ₁ hT₁ hd hdR hinc hX hx
   obtain ⟨r', hr', hrr⟩ := d.mem_map.1 (hdR.symm ▸ hr)
   have hrr : P.j r = d r' := hrr
   refine ⟨x', hx', r', hr', ?_, ?_⟩
   · rw [← d.isCts_cf_iff hdR, d.map_odd, ← hrr]; exact hc
   · rw [← real₀_iff d hdR, map_jn2 d hdR, d.map_rd hdR, h, ← hrr,
-      map_parA_eq P hqR hκ hT hκ₁ hT₁ hd hdR hinc hX hx₀ hx₁]
+      map_parA_eq P hκ hT hκ₁ hT₁ hd hdR hinc hX.ord hX.tree hX.real hx₀ hx₁]
     exact hψ
 
 end Sections
@@ -257,7 +289,7 @@ collapse of `Y`. -/
 theorem not_ctx_of_hullPair [IsZFC A] [IsZFC N] [Countable N] {i : EndEmb A N} {δ l : A} (P : HullPair i δ l)
     (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈ app δ (succ n)) {e : Fin 5 → ℕ} {ψ : RF 0}
     {κ T κ' S x₀ ρ : P.X} (hX : HullHyp e P.lX κ T κ' S x₀ ρ)
-    (htr : P.tr (Vs (succ (ρ : A))) ∈ missP (T : A) κ ρ) {Q : Type u} [L.Structure Q] [IsZF Q]
+    (hx₀ : ParHyp P.lX κ T x₀) (htr : P.tr (Vs (succ (ρ : A))) ∈ missP (T : A) κ ρ) {Q : Type u} [L.Structure Q] [IsZF Q]
     (q : EndEmb Q N) {κ₁ T₁ κ₁' S₁ x₁ : Q} (hκ : q κ₁ = P.cX κ) (hT : q T₁ = P.cX T)
     (hκ' : q κ₁' = P.cX κ') (hS : q S₁ = P.cX S) (hx : q x₁ = P.cX x₀)
     (hqR : ∀ y, y ∈ Rl N → ((∃ r, y = q r) ↔ ∃ r : P.Y, y = P.cY r))
@@ -273,11 +305,8 @@ theorem not_ctx_of_hullPair [IsZFC A] [IsZFC N] [Countable N] {i : EndEmb A N} {
   obtain ⟨r, hr, hcts, hEr⟩ :=
     exists_rd_of_tDetAll d hdR hc.ad (dc_of_isZFC P.Y _) hG hc.last.2 hsc hlev hne hE
   have hx₁ : d x₁ = P.j x₀ := P.cY.inj (by rw [hd, hx, P.cY_j_real hX.real])
-  have hx₀ : evn x₀ ∈ proj T κ := by
-    rw [← P.cX.mem_proj_iff_of_ord hX.tree (.of_ord hX.ord), P.cX.map_evn, ← hx, ← hκ, ← hT, ← q.map_evn,
-      q.mem_proj_iff_of_ord hG.tree (.of_ord hG.ord)]
-    exact hc.par
-  rw [← real₀_iff d hdR, map_jn2 d hdR, hEr, map_parA_eq P hqR hκ hT hG.ord hG.tree hd hdR hinc hX hx₀ hx₁] at hψ
+  rw [← real₀_iff d hdR, map_jn2 d hdR, hEr,
+    map_parA_eq P hκ hT hG.ord hG.tree hd hdR hinc hX.ord hX.tree hX.real hx₀ hx₁] at hψ
   obtain ⟨x', hx', r', hr', hc', h⟩ :=
     exists_real_section₀ P hqR hκ hT hG.ord hG.tree hd hdR hinc hX hx₀ ψ hx₁ hxU hr hcts hψ
   exact hc.not_rd x' hx' r' hr' hc' h
