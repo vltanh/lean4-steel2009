@@ -38,9 +38,9 @@ universe u
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l α b : V}
 
-/-- **Lemma 7.6** (`lem:7.6`) (Woodin). Let `l` be a limit of Woodin cardinals, `H` generic for `Col(ω, <l)`, `α` an
-ordinal and `b ∈ ℚ_{<l}`. In a generic extension of `V[H]` there is an ultrafilter `g ∋ b` on the
-tower `ℚ_{<l}` such that
+/-- **Lemma 7.6** (`lem:7.6`) (Woodin). Let `l` be a limit of Woodin cardinals, `H` generic for
+`Col(ω, <l)`, `α` an ordinal and `b ∈ ℚ_{<l}`. In a generic extension of `V[H]` there is an
+ultrafilter `g ∋ b` on the tower `ℚ_{<l}` such that
 (a) `g ∩ ℚ_{<δ}` is `V`-generic for every successor Woodin cardinal `δ < l` with `⋃b ∈ V_δ`,
 (b) `α` is in the well-founded part of `Ult(V, g)`, and
 (c) the reals of `Ult(V, g)` are the elements of `ℝ*`, and `Hom*` is an initial segment of
@@ -48,10 +48,17 @@ tower `ℚ_{<l}` such that
 
 The filter `g` need not be generic for `ℚ_{<l}`: the paper uses only the genericity of (a).
 
-Departure from the paper: the paper proves the clause on `Hom*` for the collapse `N` of the hull and
-transfers it to `V` with the other clauses. The clause follows from (a) and the equality of the reals, and
-the proof here applies the paper's argument to `V`, `H` and `g`. The set `Hom*` is then not a parameter of
-the `Σ¹₁` statement that is transferred. -/
+Departures from the paper:
+* The paper takes the hull `X` in `V_{α+ω}`. Its collapse is not a model of ZFC, which Lemma 7.5 and
+  Corollary 5.6 ask of `N`. Here `X` is a hull in a stage `V_θ` that is an elementary submodel of the
+  universe. Such a stage exists in an elementary extension of `V` (`exists_towerHull`), and the
+  statement that is transferred by `Σ¹₁` absoluteness passes from there to `V`.
+* The universe can be ill-founded, so `Σ¹₁` absoluteness is applied to an explicit countable system of
+  finitary clauses.
+* The paper proves the clause on `Hom*` for the collapse `N` of the hull and transfers it to `V` with
+  the other clauses. The clause follows from (a) and the equality of the reals, and the paper's
+  argument for it is applied here to `V`, `H` and `g`, after the transfer. The set `Hom*` is then not
+  a parameter of the statement that is transferred. -/
 theorem lemma7_6 (hl : IsLimWoodin l) (H : Generic (levyCol l)) (hα : IsOrd α) (hb : b ∈ condQ l) :
     ∃ (ℍ : ForcingNotion H.Ext) (K : Generic ℍ) (g : K.Ext) (G : TowerUF V),
       let i : EndEmb V K.Ext := K.chkEmb.comp H.chkEmb
