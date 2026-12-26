@@ -13,10 +13,10 @@ text:wadge	text	0
 text:intersections	text	0	
 text:no-complement	text	0	
 text:no-measurables	text	0	
-prop:2.5	proposition	1	text:complete-iff-wf
+prop:2.5	proposition	1	
 text:2.5-countable	text	0	
 rem:2.6	remark	1	prop:2.5
-rem:2.6-absolute	text	0	
+rem:2.6-absolute	text	1	prop:2.5,text:intersections
 thm:2.7	theorem	0	
 fn:2	text	0	
 fn:2-increasing	text	0	
@@ -36,17 +36,17 @@ text:ground-functions	text	0
 text:homogeneity-star	text	1	text:ground-functions
 text:ms-star	text	1	text:ground-functions
 fn:3	text	1	text:homogeneity-star,text:ms-star,text:ms-projection,text:disjointness
-text:homogeneous-complement	text	1	text:homogeneity-star,text:ms-star,text:ms-projection,text:disjointness
+text:homogeneous-complement	text	1	fn:3,text:homogeneity-star,text:ms-star,text:ms-projection,text:disjointness
 lem:2.19	lemma	1	text:complete-iff-wf,text:ground-functions
 # The proof of Theorem 2.20 is "just as it was for homogeneity systems".
-thm:2.20	theorem	1	lem:2.19,text:disjointness
+thm:2.20	theorem	1	lem:2.19,text:disjointness,text:via-star
 text:tree-complement	text	0	
-text:via-star	text	1	thm:2.20
+text:via-star	text	1	lem:2.19,text:disjointness
 cor:2.21	corollary	1	thm:2.20,prop:2.12
-text:homogeneous-weakly	text	1	prop:2.10
+text:homogeneous-weakly	text	0	
 # Section 3
 thm:3.1	theorem	0	
-rem:3.2	remark	1	rem:2.6,thm:3.1
+rem:3.2	remark	1	rem:2.6,prop:2.12,thm:3.1
 rem:3.2-continuous	remark	0	
 cor:3.3	corollary	1	prop:2.10,thm:3.1
 cor:3.4	corollary	1	cor:3.3,text:wadge
@@ -58,15 +58,15 @@ text:sequences	text	0
 lem:3.5	lemma	1	text:disjointness
 text:3.6-trees	text	1	thm:2.20,thm:3.1
 thm:3.6	theorem	1	text:3.6-trees
-text:3.6-parameters	text	1	thm:3.6
+text:3.6-parameters	text	1	thm:3.6,text:singletons,text:sequences
 thm:3.7	theorem	1	cor:3.4,thm:2.7
 # Section 4
-thm:4.1	theorem	1	text:disjointness
+thm:4.1	theorem	1	text:disjointness,prop:2.13
 rem:4.2	remark	1	
 rem:4.3	remark	0	
 # The equality of the two classes is the summary at the start of Section 3.
 text:hom-eq-ub	text	1	cor:2.21,thm:4.1,thm:3.1
-thm:4.4	theorem	1	text:ground-functions
+thm:4.4	theorem	1	text:ground-functions,prop:2.13
 thm:4.5	theorem	1	text:ground-functions
 cor:4.6	corollary	1	thm:4.5,text:disjointness
 cor:4.7a	corollary	1	cor:4.6
@@ -79,7 +79,7 @@ lem:5.1	lemma	1	text:disjointness
 thm:5.2	theorem	1	lem:5.1
 text:5.2-baire	text	1	thm:5.2
 text:leftmost-scale	text	0	
-thm:5.3	theorem	1	thm:3.7,thm:5.2,cor:5.6-1,thm:4.1,thm:3.1,text:leftmost-scale
+thm:5.3	theorem	1	thm:3.7,thm:5.2,cor:5.6-1,thm:4.1,thm:3.1,text:leftmost-scale,text:ms-projection,text:ms-star
 text:star-measure	text	0	
 prop:5.4	proposition	1	
 text:normal-ultrafilters	text	0	
