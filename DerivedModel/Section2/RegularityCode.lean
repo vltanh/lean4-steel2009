@@ -16,7 +16,9 @@ measure on the Cantor space.
 * `rst_eq_of_bi`, `bi_eq_of_rst`: the first digits of `x` and the restrictions of `bi x` determine each
   other.
 * `exists_bi_eq`: each infinite set that is in the closure of the codes is a code.
-* `isNullR_of_nullC`: a set of reals whose codes form a null set is null.
+* `isNullR_of_nullC`, `nullC_of_isNullR`: a set of reals is null if and only if its codes form a null
+  set.
+* `not_isNullR_Rl`: the set of all reals is not null.
 -/
 
 @[expose] public section
@@ -418,6 +420,196 @@ theorem isNullR_of_nullC {N : V} (hN : N ⊆ Rl V) (h : NullC (repl N bi)) : IsN
     rw [(hrF l hl).2] at hj
     rw [rst_rst ((isOrd_of_mem_omega hl).1 j hj)] at hjB
     exact h3 j hj ⟨mem_omega_subset hl j hj, hjB⟩
+
+/-- The code of a null set of reals is null in the Cantor space. -/
+theorem nullC_of_isNullR {N : V} (hN : N ⊆ Rl V) (h : IsNullR N) : NullC (repl N bi) := fun k hk => by
+  obtain ⟨S, hS, hSk, hSN⟩ := h k hk
+  let G : V → V := fun s => opair (wgt s (dom s)) (bi (pad s) ∩ wgt s (dom s))
+  have hW : ∀ q, q ∈ repl S G ↔ ∃ s, s ∈ S ∧ q = G s := fun q => mem_repl
+  refine ⟨repl S G, fun m hm => (prod_leC ?_ (.refl _)).trans (hSk m hm), fun u hu => ?_⟩
+  · refine leC_of_surj (F := fun p => (bi (pad (pfst p)) ∩ wgt (pfst p) (dom (pfst p))) ∪ psnd p)
+      fun t ht => ?_
+    obtain ⟨htm, n, -, hnm, h1⟩ := mem_hit.1 ht
+    obtain ⟨s, hs, h2⟩ := (hW _).1 h1
+    obtain ⟨rfl, h3⟩ := opair_inj.1 h2
+    refine ⟨opair s (t \ wgt s (dom s)), opair_mem_massP.2 ⟨hs, hnm, fun z hz => ?_⟩, ?_⟩
+    · exact mem_sdiff.2 ⟨htm z (mem_sdiff.1 hz).1, (mem_sdiff.1 hz).2⟩
+    · rw [pfst_opair, psnd_opair, ← h3]
+      refine SetModel.ext fun z => ?_
+      rw [mem_union, mem_inter, mem_sdiff]
+      exact ⟨fun h => h.elim And.left And.left, fun h =>
+        (Classical.em (z ∈ wgt s (dom s))).imp (fun h1 => ⟨h, h1⟩) fun h1 => ⟨h, h1⟩⟩
+  · obtain ⟨x, hx, rfl⟩ := (mem_repl (by prove_def)).1 hu
+    have hxR := hN x hx
+    obtain ⟨n, hn, h1⟩ := hSN x hx
+    have hd : dom (rst x n) = n := ((mem_Rl.1 hxR).rst (mem_omega_subset hn)).dom_eq
+    obtain ⟨h2, h3⟩ := pad_mem_Rl (hS _ h1)
+    have h4 : wgt (rst x n) (dom (rst x n)) = wgt x n := by
+      rw [wgt_pad (hS _ h1), hd]
+      rw [hd] at h3
+      exact wgt_congr hn ((rst_eq_iff_app h2 hxR hn).1 h3)
+    refine ⟨wgt x n, wgt_mem hxR hn, (hW _).2 ⟨_, h1, ?_⟩⟩
+    show _ = opair _ _
+    rw [h4]
+    congr 1
+    rw [hd] at h3
+    exact bi_eq_of_rst hxR h2 hn h3.symm
+
+/-- Each finite set of the form `u ∩ m` is the restriction of a code to `m`. -/
+theorem exists_bi_inter {u m : V} (hm : m ∈ (omega : V)) : ∃ x, x ∈ Rl V ∧ u ∩ m = bi x ∩ m := by
+  classical
+  -- a code element below the block of `n` depends on the digits below `n` only
+  have hlow : ∀ {x x' n k : V}, x ∈ Rl V → x' ∈ Rl V → n ∈ (omega : V) →
+      (∀ i, i ∈ n → app x i = app x' i) → k ⊆ addN (wgt x n) (app x n) → bi x ∩ k ⊆ bi x' :=
+      fun {x x' n k} hx hx' hn h hk z hz => by
+    obtain ⟨h1, h2⟩ := mem_inter.1 hz
+    obtain ⟨i, hi, rfl⟩ := (mem_bi hx).1 h1
+    have h3 : i ∈ n := ((isOrd_of_mem_omega hi).mem_or_subset (isOrd_of_mem_omega hn)).resolve_right
+      fun h3 => mem_irrefl _ (ewt_mono hx hn hi h3 _ (hk _ h2))
+    refine (mem_bi hx').2 ⟨i, hi, ?_⟩
+    rw [h i h3, wgt_congr hi fun j hj => h j ((isOrd_of_mem_omega hn).1 i h3 j hj)]
+  -- a real with a new digit at `n`
+  have hupd : ∀ {x n a : V}, x ∈ Rl V → n ∈ (omega : V) → a ∈ (omega : V) → ∃ x', x' ∈ Rl V ∧
+      app x' n = a ∧ ∀ i, i ∈ n → app x i = app x' i := fun {x n a} hx hn ha => by
+    let X : V := lam omega fun i => if i = n then a else app x i
+    have h1 : ∀ i, i ∈ (omega : V) → app X i = if i = n then a else app x i := fun i hi => app_lam hi
+    have h2 : IsFn X omega := isFn_lam _
+    refine ⟨X, mem_Rl.2 (h2.isFunc fun i hi => ?_), ?_, fun i hi => ?_⟩
+    · rw [h1 i hi]; split_ifs
+      · exact ha
+      · exact (mem_Rl.1 hx).app_mem hi
+    · rw [h1 n hn, ite_eq_left rfl]
+    · rw [h1 i (mem_omega_subset hn i hi), ite_eq_right fun h : i = n => mem_irrefl n (h ▸ hi)]
+  have hsub : ∀ {w m : V}, w ∈ (omega : V) → m ∈ (omega : V) → w ⊆ m →
+      ∃ a, a ∈ (omega : V) ∧ addN w a = m := fun {w m} hw hm => by
+    refine omega_induction (P := fun m => w ⊆ m → ∃ a, a ∈ (omega : V) ∧ addN w a = m)
+      (by prove_def) (fun h => ⟨∅, empty_mem_omega, ?_⟩) (fun m hm ih h => ?_) hm
+    · rw [addN_zero]; exact Subset.antisymm h fun z hz => (notMem_empty z hz).elim
+    · rcases (isOrd_of_mem_omega hw).mem_or_subset (isOrd_of_mem_omega (succ_mem_omega hm))
+        with h1 | h1
+      · obtain ⟨a, ha, h2⟩ := ih ((mem_succ.1 h1).elim (fun h => (isOrd_of_mem_omega hm).1 w h)
+          fun h => h ▸ Subset.refl _)
+        exact ⟨succ a, succ_mem_omega ha, by rw [addN_succ, h2]⟩
+      · exact ⟨∅, empty_mem_omega, by rw [addN_zero]; exact Subset.antisymm h h1⟩
+  suffices h : ∃ x n, x ∈ Rl V ∧ n ∈ (omega : V) ∧ wgt x n ⊆ m ∧
+      m ⊆ addN (wgt x n) (app x n) ∧ u ∩ m = bi x ∩ m by
+    obtain ⟨x, -, hx, -, -, -, h⟩ := h; exact ⟨x, hx, h⟩
+  refine omega_induction (P := fun m => ∃ x n, x ∈ Rl V ∧ n ∈ (omega : V) ∧ wgt x n ⊆ m ∧
+    m ⊆ addN (wgt x n) (app x n) ∧ u ∩ m = bi x ∩ m) (by prove_def) ?_
+      (fun m hm ⟨x, n, hx, hn, h1, h2, h3⟩ => ?_) hm
+  · obtain ⟨x, hx⟩ : ∃ x, x ∈ Rl V := ⟨_, (pad_mem_Rl (mem_FinSeq.2
+      ⟨∅, empty_mem_omega, (isFn_lam (F := fun _ => (∅ : V)) ∅).isFunc
+        fun k hk => (notMem_empty k hk).elim⟩)).1⟩
+    refine ⟨x, ∅, hx, empty_mem_omega, by rw [wgt_zero]; exact Subset.refl _,
+      fun z hz => (notMem_empty z hz).elim, SetModel.ext fun z => ?_⟩
+    rw [mem_inter, mem_inter]
+    exact ⟨fun h => (notMem_empty z h.2).elim, fun h => (notMem_empty z h.2).elim⟩
+  · have hms : m ⊆ succ m := fun z hz => mem_succ.2 (.inl hz)
+    -- the restriction to `m` for a real with a new digit at `n`
+    have hres : ∀ {x' : V}, x' ∈ Rl V → (∀ i, i ∈ n → app x i = app x' i) →
+        m ⊆ addN (wgt x' n) (app x' n) → ∀ z, z ∈ m → (z ∈ u ↔ z ∈ bi x') := fun {x'} hx' h4 h5 z hz => by
+      have h6 : z ∈ u ↔ z ∈ bi x := by
+        have : z ∈ u ∩ m ↔ z ∈ bi x ∩ m := by rw [h3]
+        rw [mem_inter, mem_inter] at this; tauto
+      rw [h6]
+      exact ⟨fun h => hlow hx hx' hn h4 h2 z (mem_inter.2 ⟨h, hz⟩),
+        fun h => hlow hx' hx hn (fun i hi => (h4 i hi).symm) h5 z (mem_inter.2 ⟨h, hz⟩)⟩
+    by_cases hmu : m ∈ u
+    · obtain ⟨a, ha, h4⟩ := hsub (wgt_mem hx hn) hm h1
+      obtain ⟨x', hx', h5, h6⟩ := hupd hx hn ha
+      have h7 : addN (wgt x' n) (app x' n) = m := by rw [h5, ← wgt_congr hn h6, h4]
+      have h8 : wgt x' (succ n) = succ m := by rw [wgt_succ x' hn, h7]
+      refine ⟨x', succ n, hx', succ_mem_omega hn, h8 ▸ Subset.refl _, h8 ▸ subset_addN _ _,
+        SetModel.ext fun z => ?_⟩
+      rw [mem_inter, mem_inter, and_congr_left_iff]
+      intro hz
+      rcases mem_succ.1 hz with hz | rfl
+      · exact hres hx' h6 (h7 ▸ Subset.refl _) z hz
+      · exact iff_of_true hmu ((mem_bi hx').2 ⟨n, hn, h7.symm⟩)
+    · obtain ⟨x', hx', h5, h6⟩ := hupd hx hn (succ_mem_omega ((mem_Rl.1 hx).app_mem hn))
+      have h7 : succ m ⊆ addN (wgt x' n) (app x' n) := by
+        rw [h5, ← wgt_congr hn h6, addN_succ]
+        intro z hz
+        rcases mem_succ.1 hz with hz | rfl
+        · exact mem_succ.2 (.inl (h2 z hz))
+        · rcases (isOrd_of_mem_omega hm).mem_or_subset (isOrd_of_mem_omega (ewt_mem hx hn))
+            with h | h
+          · exact mem_succ.2 (.inl h)
+          · exact mem_succ.2 (.inr (Subset.antisymm h2 h))
+      have h8 : wgt x' n ⊆ m := by rw [← wgt_congr hn h6]; exact h1
+      refine ⟨x', n, hx', hn, fun z hz => hms z (h8 z hz), h7, SetModel.ext fun z => ?_⟩
+      rw [mem_inter, mem_inter, and_congr_left_iff]
+      intro hz
+      rcases mem_succ.1 hz with hz | rfl
+      · exact hres hx' h6 (fun w hw => h7 w (hms w hw)) z hz
+      · refine iff_of_false hmu fun h => ?_
+        obtain ⟨i, hi, h9⟩ := (mem_bi hx').1 h
+        rcases (isOrd_of_mem_omega hi).mem_or_subset (isOrd_of_mem_omega hn) with h10 | h10
+        · refine mem_irrefl _ (h8 _ (wgt_mono hx' (succ_mem_omega hi) hn (fun w hw => ?_) _
+            (?_ : z ∈ wgt x' (succ i))))
+          · rcases mem_succ.1 hw with h | rfl
+            · exact (isOrd_of_mem_omega hn).1 i h10 w h
+            · exact h10
+          · rw [wgt_succ x' hi, ← h9]; exact mem_succ.2 (.inr rfl)
+        · have h11 := ewt_mono hx' hn hi h10
+          rw [← h9] at h11
+          exact mem_irrefl _ (h11 _ (h7 _ (mem_succ.2 (.inr rfl))))
+
+/-- Each infinite subset of `ω` is the code of a real. -/
+theorem exists_bi_eq_of_notMem_fins {u : V} (hu : u ⊆ omega) (h : u ∉ fins (omega : V)) :
+    ∃ x, x ∈ Rl V ∧ bi x = u := by
+  refine exists_bi_eq hu (fun m hm => exists_bi_inter hm) fun n hn => ?_
+  by_contra h1
+  have h2 : u ⊆ n := fun p hp => ((isOrd_of_mem_omega (hu p hp)).mem_or_subset
+    (isOrd_of_mem_omega hn)).resolve_right fun h3 => h1 ⟨p, hp, h3⟩
+  exact h (mem_fins_of_subset (fins_of_subset (self_mem_fins hn) h2) hu)
+
+theorem nullC_singleton (v : V) : NullC (upair v v) := fun k hk => by
+  let κ : Nm V := ⟨k, hk⟩
+  refine ⟨prod (upair k k) (upair (v ∩ k) (v ∩ k)), (smallC_iff (nm_fi κ).power).2 fun m => ?_,
+    fun u hu => ⟨k, hk, ?_⟩⟩
+  · have hh : ∀ t, t ∈ hit (prod (upair k k) (upair (v ∩ k) (v ∩ k))) m.1 →
+        k ⊆ m.1 ∧ t ⊆ m.1 ∧ t ∩ k = v ∩ k := fun t ht => by
+      obtain ⟨h1, n, -, h2, h3⟩ := mem_hit.1 ht
+      obtain ⟨h4, h5⟩ := opair_mem_prod.1 h3
+      rw [mem_upair, or_self] at h4 h5
+      subst h4; exact ⟨h2, h1, h5⟩
+    by_cases hkm : k ⊆ m.1
+    · have h1 := nc_ext_le (n := κ) (m := m) (A := upair (v ∩ k) (v ∩ k)) hkm fun z hz => by
+        rw [mem_upair, or_self] at hz; rw [hz]; exact mem_power.2 fun w hw => (mem_inter.1 hw).2
+      have h2 : nc (upair (v ∩ k) (v ∩ k)) ≤ 1 := by
+        have h3 : upair (v ∩ k) (v ∩ k) ≼ᶜ (1 : Nm V).1 := leC_of (F := fun _ => (∅ : V))
+          (fun _ _ => mem_succ.2 (.inr rfl)) fun x y hx hy _ => by
+            rw [mem_upair, or_self] at hx hy; rw [hx, hy]
+        rw [← nc_self (1 : Nm V)]
+        exact (nc_le_iff ((nm_fi 1).of_leC h3) (nm_fi 1)).2 h3
+      refine (mul_le_mul' (nc_mono ((nm_fi m).power.subset fun t ht => ((mem_sep).1 ht).1)
+        fun t ht => ?_) le_rfl).trans (h1.trans ((mul_le_mul' h2 le_rfl).trans (one_mul _).le))
+      obtain ⟨-, h3, h4⟩ := hh t ht
+      exact (mem_sep).2 ⟨mem_power.2 h3, by show t ∩ k ∈ _; rw [h4]; simp⟩
+    · rw [show hit (prod (upair k k) (upair (v ∩ k) (v ∩ k))) m.1 = ∅ from SetModel.ext fun t =>
+        ⟨fun ht => (hkm (hh t ht).1).elim, fun ht => (notMem_empty t ht).elim⟩, nc_empty, zero_mul]
+      exact nm_zero_le _
+  · rw [mem_upair, or_self] at hu; subst hu
+    exact opair_mem_prod.2 ⟨by simp, by simp⟩
+
+/-- The set of all reals is not null. -/
+theorem not_isNullR_Rl : ¬ IsNullR (Rl V) := fun h => by
+  have h1 := nullC_of_isNullR (Subset.refl _) h
+  have hS : ∀ K, K ∈ repl (fins omega) (fun v => upair v v) ↔
+    ∃ v, v ∈ fins (omega : V) ∧ K = upair v v := fun K => mem_repl
+  have h2 : NullC (sUnion (repl (fins (omega : V)) fun v => upair v v)) :=
+    NullC.sUnion ((repl_leC (fins omega) (F := fun v => upair v v)).trans fins_omega_leC)
+      fun N hN => by obtain ⟨v, -, rfl⟩ := (hS N).1 hN; exact nullC_singleton v
+  refine not_nullC_power ((NullC.sUnion (upair_leC_omega (repl (Rl V) bi)
+    (sUnion (repl (fins (omega : V)) fun v => upair v v))) fun N hN => ?_).mono fun u hu => ?_)
+  · rcases mem_upair.1 hN with rfl | rfl
+    · exact h1
+    · exact h2
+  · by_cases hf : u ∈ fins (omega : V)
+    · exact mem_sUnion.2 ⟨_, mem_upair.2 (.inr rfl), mem_sUnion.2 ⟨_, (hS _).2 ⟨u, hf, rfl⟩, by simp⟩⟩
+    · obtain ⟨x, hx, rfl⟩ := exists_bi_eq_of_notMem_fins (mem_power.1 hu) hf
+      exact mem_sUnion.2 ⟨_, mem_upair.2 (.inl rfl), mem_repl_of_mem hx (by prove_def)⟩
 
 end Closure
 

@@ -12,8 +12,8 @@ not null. The order is inclusion. Up to equivalence this is random forcing.
 * `mem_raP_of_closed`: a closed set of codes that is not null gives a condition.
 * `exists_cond_subset`: a set of reals that is not null, and is the difference of a condition, or of the
   set of all reals, and the union of countably many conditions, contains a condition.
-* `isRealForcing_raF`, `isSmallIdeal_raF`: with the ideal of the null sets, the poset has the properties
-  that decide membership by forcing (`IsRealForcing.exists_countable_decision`).
+* `raF V`: the poset. `isRealForcing_raF`, `isSmallIdeal_raF`: with the ideal of the null sets, it has
+  the properties that decide membership by forcing (`IsRealForcing.exists_countable_decision`).
 * `raP_leC`: there are at most `2^ω` conditions.
 * `isLebMeas_of_trees`: trees with complementary projections in the extensions by posets of size at most
   `2^ω` have Lebesgue measurable projections.
@@ -105,17 +105,10 @@ theorem exists_cond_subset {U M : V} (hU : U ∈ raP V ∨ U = Rl V) (hM : M ⊆
         obtain ⟨h2, h3⟩ := mem_sdiff.1 hx
         exact mem_sdiff.2 ⟨bi_mem_bim h2, hUM x h2 h3⟩)
     exact ⟨Z, hZ, hZn, fun u hu => (mem_sdiff.1 (hZU u hu)).1, fun u hu => (mem_sdiff.1 (hZU u hu)).2⟩
-  · -- the closure of the set of all codes, without the finite sets
-    let C : V := sep (power omega) fun u => ∀ m, m ∈ (omega : V) → u ∩ m ∈ trc (bim (Rl V)) m
-    have hC : ∀ u, u ∈ C ↔ u ⊆ omega ∧ ∀ m, m ∈ (omega : V) → u ∩ m ∈ trc (bim (Rl V)) m :=
-      fun u => by rw [show u ∈ C ↔ _ from mem_sep, mem_power]
-    have hCc : ClosedC C := ⟨fun u hu => mem_power.2 ((hC u).1 hu).1, fun u hu h1 => (hC u).2
-      ⟨hu, fun m hm => by
-        obtain ⟨x, hx, h2⟩ := mem_trc.1 (h1 m hm)
-        rw [h2]; exact ((hC x).1 hx).2 m hm⟩⟩
+  · -- the infinite subsets of `ω` are the codes
     let S : V := repl (fins omega) fun v => upair v v
     have hS : ∀ K, K ∈ S ↔ ∃ v, v ∈ fins (omega : V) ∧ K = upair v v := fun K => mem_repl
-    obtain ⟨Z, hZ, hZn, hZU⟩ := exists_closed_subset (M := repl M bim ∪ S) hCc
+    obtain ⟨Z, hZ, hZn, hZU⟩ := exists_closed_subset (M := repl M bim ∪ S) closedC_power
       (union_leC_omega ((repl_leC M (F := bim)).trans hMω)
         ((repl_leC (fins omega) (F := fun v => upair v v)).trans fins_omega_leC)) (fun K hK => by
           rcases mem_union.1 hK with hK | hK
@@ -124,8 +117,7 @@ theorem exists_cond_subset {U M : V} (hU : U ∈ raP V ∨ U = Rl V) (hM : M ⊆
             exact closedC_singleton (fins_subset hv)) fun h1 => h (h1.mono fun u hu => by
       obtain ⟨x, hx, rfl⟩ := mem_bim.1 hu
       obtain ⟨h2, h3⟩ := mem_sdiff.1 hx
-      refine mem_sdiff.2 ⟨(hC _).2 ⟨bi_subset x, fun m _ => inter_mem_trc m (bi_mem_bim h2)⟩,
-        fun h4 => ?_⟩
+      refine mem_sdiff.2 ⟨mem_power.2 (bi_subset x), fun h4 => ?_⟩
       obtain ⟨K, hK, h5⟩ := mem_sUnion.1 h4
       rcases mem_union.1 hK with hK | hK
       · exact hUM x h2 h3 (mem_sUnion.2 ⟨K, hK, h5⟩)
@@ -134,24 +126,27 @@ theorem exists_cond_subset {U M : V} (hU : U ∈ raP V ∨ U = Rl V) (hM : M ⊆
         exact bi_notMem_fins h2 (h5 ▸ hv))
     refine ⟨Z, hZ, hZn, fun u hu => ?_, fun u hu h1 => ?_⟩
     · obtain ⟨h1, h2⟩ := mem_sdiff.1 (hZU u hu)
-      obtain ⟨huω, h3⟩ := (hC u).1 h1
-      obtain ⟨x, hx, h4⟩ := exists_bi_eq huω (fun m hm => by
-        obtain ⟨v, hv, h5⟩ := mem_trc.1 (h3 m hm)
-        obtain ⟨x, hx, rfl⟩ := mem_bim.1 hv
-        exact ⟨x, hx, h5⟩) fun n hn => by
-          by_contra h5
-          refine h2 (mem_sUnion.2 ⟨upair u u, mem_union.2 (.inr ((hS _).2 ⟨u, ?_, rfl⟩)), by simp⟩)
-          have h6 : u ⊆ n := fun p hp => ((isOrd_of_mem_omega (huω p hp)).mem_or_subset
-            (isOrd_of_mem_omega hn)).resolve_right fun h7 => h5 ⟨p, hp, h7⟩
-          exact mem_fins_of_subset (fins_of_subset (self_mem_fins hn) h6) huω
-      exact h4 ▸ bi_mem_bim hx
+      obtain ⟨x, hx, rfl⟩ := exists_bi_eq_of_notMem_fins (mem_power.1 h1) fun h3 =>
+        h2 (mem_sUnion.2 ⟨upair u u, mem_union.2 (.inr ((hS _).2 ⟨u, h3, rfl⟩)), by simp⟩)
+      exact bi_mem_bim hx
     · obtain ⟨K, hK, h2⟩ := mem_sUnion.1 h1
       exact (mem_sdiff.1 (hZU u hu)).2 (mem_sUnion.2 ⟨K, mem_union.2 (.inl hK), h2⟩)
 
+variable (V) in
+/-- There is a closed set of positive measure. -/
+theorem exists_mem_raP : ∃ Q, Q ∈ raP V := by
+  obtain ⟨Q, hQ, -⟩ := exists_cond_subset (U := Rl V) (M := ∅) (.inr rfl)
+    (fun z hz => (notMem_empty z hz).elim) (leC_of_subset fun z hz => (notMem_empty z hz).elim)
+      fun h => not_isNullR_Rl (V := V) (isNullR_of_nullC (Subset.refl _) (h.mono (bim_mono
+        fun x hx => mem_sdiff.2 ⟨hx, fun h1 => by
+          obtain ⟨Q, hQ, -⟩ := mem_sUnion.1 h1; exact notMem_empty Q hQ⟩)))
+  exact ⟨Q, hQ⟩
+
 /-! ### The poset -/
 
+variable (V) in
 /-- The poset of the closed sets of positive measure. -/
-noncomputable def raF (h : ∃ Q, Q ∈ raP V) : ForcingNotion V := subF (raP V) h
+noncomputable def raF : ForcingNotion V := subF (raP V) (exists_mem_raP V)
 
 theorem raP_ne {Q : V} (hQ : Q ∈ raP V) : ∃ x, x ∈ Q := by
   by_contra h
@@ -168,7 +163,7 @@ theorem nullC_sUnion_bim {J : V} (hJ : J ≼ᶜ omega) (h : ∀ A, A ∈ J → N
     obtain ⟨A, hA, h1⟩ := mem_sUnion.1 hx
     exact mem_sUnion.2 ⟨_, (hJi _).2 ⟨A, hA, rfl⟩, bi_mem_bim h1⟩
 
-theorem isRealForcing_raF (h : ∃ Q, Q ∈ raP V) : IsRealForcing (raF h) where
+theorem isRealForcing_raF : IsRealForcing (raF V) where
   sub U hU := (mem_raP.1 hU).1
   ne U hU := raP_ne hU
   le_iff := subF_le
@@ -198,7 +193,7 @@ theorem isRealForcing_raF (h : ∃ Q, Q ∈ raP V) : IsRealForcing (raF h) where
       exact bi_mem_bim ((hF s x).2 ⟨hx, by
         rw [← h3]; exact rst_eq_of_bi hxR (hUR z hzU) (wgt_mem hxR hn) h2 hn (Subset.refl _)⟩)
 
-theorem isSmallIdeal_raF (h : ∃ Q, Q ∈ raP V) : IsSmallIdeal (raF h) fun N => NullC (bim N) where
+theorem isSmallIdeal_raF : IsSmallIdeal (raF V) fun N => NullC (bim N) where
   dp := by prove_def
   mono A B hAB hB := hB.mono (bim_mono hAB)
   union J hJ h1 := nullC_sUnion_bim hJ h1
@@ -301,30 +296,16 @@ theorem isLebMeas_of_trees [Countable V] {T₀ Y₀ T₁ Y₁ : V} (h₀ : IsTre
       proj (G.chkEmb T₀) (G.chkEmb Y₀) = Rl G.Ext \ proj (G.chkEmb T₁) (G.chkEmb Y₁)) :
     IsLebMeas (proj T₀ Y₀) := by
   have hR : proj T₀ Y₀ ⊆ Rl V := fun x hx => mem_Rl.2 (mem_proj.1 hx).1
-  by_cases hP : ∃ Q, Q ∈ raP V
-  · obtain ⟨M, N, hM, hMω, hN, h1⟩ := (isRealForcing_raF hP).exists_countable_decision
-      (isSmallIdeal_raF hP) h₀ h₁ (h (raF hP) raP_leC)
-    have hMR : sUnion M ⊆ Rl V := fun x hx => by
-      obtain ⟨Q, hQ, h2⟩ := mem_sUnion.1 hx; exact (mem_raP.1 (hM Q hQ)).1 x h2
-    refine ⟨sUnion M, isBorelR_sUnion hMω fun Q hQ => isBorelR_of_mem_raP (hM Q hQ),
-      isNullR_of_nullC (fun x hx => ?_) (hN.mono (bim_mono fun x hx => ?_))⟩
-    · exact (mem_union.1 hx).elim (fun h => hR x (mem_sdiff.1 h).1) fun h => hMR x (mem_sdiff.1 h).1
-    · by_contra hxN
-      rcases mem_union.1 hx with h2 | h2 <;> obtain ⟨h3, h4⟩ := mem_sdiff.1 h2
-      · exact h4 ((h1 x (hR x h3) hxN).1 h3)
-      · exact h4 ((h1 x (hMR x h3) hxN).2 h3)
-  · -- without conditions every set of reals is null
-    have h1 : NullC (bim (Rl V)) := by
-      by_contra h2
-      obtain ⟨Q, hQ, -⟩ := exists_cond_subset (U := Rl V) (M := ∅) (.inr rfl)
-        (fun z hz => (notMem_empty z hz).elim) (leC_of_subset fun z hz => (notMem_empty z hz).elim)
-          fun h3 => h2 (h3.mono (bim_mono fun x hx => mem_sdiff.2 ⟨hx, fun h4 => by
-            obtain ⟨Q, hQ, -⟩ := mem_sUnion.1 h4; exact notMem_empty Q hQ⟩))
-      exact hP ⟨Q, hQ⟩
-    refine ⟨∅, isBorelR_empty, ?_⟩
-    have h2 : (proj T₀ Y₀ \ ∅) ∪ (∅ \ proj T₀ Y₀) ⊆ Rl V := fun x hx =>
-      (mem_union.1 hx).elim (fun h => hR x (mem_sdiff.1 h).1)
-        fun h => (notMem_empty x (mem_sdiff.1 h).1).elim
-    exact isNullR_of_nullC h2 (h1.mono (bim_mono h2))
+  obtain ⟨M, N, hM, hMω, hN, h1⟩ := isRealForcing_raF.exists_countable_decision
+    isSmallIdeal_raF h₀ h₁ (h (raF V) raP_leC)
+  have hMR : sUnion M ⊆ Rl V := fun x hx => by
+    obtain ⟨Q, hQ, h2⟩ := mem_sUnion.1 hx; exact (mem_raP.1 (hM Q hQ)).1 x h2
+  refine ⟨sUnion M, isBorelR_sUnion hMω fun Q hQ => isBorelR_of_mem_raP (hM Q hQ),
+    isNullR_of_nullC (fun x hx => ?_) (hN.mono (bim_mono fun x hx => ?_))⟩
+  · exact (mem_union.1 hx).elim (fun h => hR x (mem_sdiff.1 h).1) fun h => hMR x (mem_sdiff.1 h).1
+  · by_contra hxN
+    rcases mem_union.1 hx with h2 | h2 <;> obtain ⟨h3, h4⟩ := mem_sdiff.1 h2
+    · exact h4 ((h1 x (hR x h3) hxN).1 h3)
+    · exact h4 ((h1 x (hMR x h3) hxN).2 h3)
 
 end DerivedModel

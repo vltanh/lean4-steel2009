@@ -17,7 +17,8 @@ are sums of the numbers `2^{-w(s)}`, and `2^m` is the cardinality of the power s
 * `wgt x n = ∑_{i < n} (x(i) + 1)`.
 * `MassLe S k`: `∑_{s ∈ S} 2^{-w(s)} ≤ 2^{-k}` for a set `S` of finite sequences. This is stated as
   `(∑_{s ∈ S, w(s) ≤ m} 2^{m - w(s)}) · 2^k ≤ 2^m` for all `m`, by an injection.
-* `IsNullR N`: the outer measure of `N` is `0`.
+* `IsNullR N`: the outer measure of `N` is `0`. The set of all reals is not null
+  (`not_isNullR_Rl` in `RegularityCode.lean`).
 * `IsBorelR B`: `B` is a Borel set of reals. `IsLebMeas A`: the set `A` is measurable for the
   completion of `ν`, that is, `A` differs from a Borel set by a null set.
 -/

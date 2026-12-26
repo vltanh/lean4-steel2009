@@ -15,8 +15,9 @@ one for which the node `(n, v)` has the measure `2^{-n}`.
 * `SmallC W X`: this measure is at most `1 / |X|`, for a finite set `X`.
 * `NullC N`: the set `N` has the outer measure `0`. `ClosedC K`: the set `K` is closed.
 * `NullC.sUnion`: a countable union of null sets is null.
-* `ClosedC.exists_disjoint`: disjoint closed sets have disjoint sets of restrictions to some `m`. This
-  is the compactness of the space.
+* `exists_konig`: König's lemma for the nodes. `ClosedC.exists_disjoint`: disjoint closed sets have
+  disjoint sets of restrictions to some `m`. This is the compactness of the space.
+* `not_nullC_power`: the whole space is not null.
 * `leC_omega_of_disjoint`: a set of pairwise disjoint closed sets that are not null is countable.
 * `exists_closed_subset`: if the difference of a closed set and the union of countably many closed
   sets is not null, then it contains a closed set that is not null.
@@ -134,16 +135,17 @@ theorem eq_of_inter_eq {u v : V} (hu : u ⊆ omega) (hv : v ⊆ omega)
   rwa [mem_upair, or_self] at h1
 
 open Classical in
-/-- **Compactness.** Disjoint closed sets have disjoint sets of restrictions to some `m`. -/
-theorem ClosedC.exists_disjoint {K K' : V} (hK : ClosedC K) (hK' : ClosedC K')
-    (h : ∀ u, u ∈ K → u ∉ K') :
-    ∃ m, m ∈ (omega : V) ∧ ∀ t, t ∈ trc K m → t ∉ trc K' m := by
-  by_contra hcon
-  have h0 : ∀ m, m ∈ (omega : V) → ∃ t, t ∈ trc K m ∧ t ∈ trc K' m := fun m hm => by
-    by_contra h1; exact hcon ⟨m, hm, fun t ht ht' => h1 ⟨t, ht, ht'⟩⟩
-  -- the nodes with common extensions of every length
-  let Gd : V → V → Prop := fun m v => ∀ l, l ∈ (omega : V) → m ⊆ l →
-    ∃ t, (t ∈ trc K l ∧ t ∈ trc K' l) ∧ t ∩ m = v
+/-- **König's lemma.** If a property `B n v` of nodes is closed under restriction and some node of each
+length has it, then all restrictions of some point have it. -/
+theorem exists_konig {B : V → V → Prop} (hBd : DP fun c : Fin 2 → V => B (c 0) (c 1))
+    (hsub : ∀ n v, B n v → v ⊆ n)
+    (hdown : ∀ m n v, m ∈ (omega : V) → n ∈ (omega : V) → n ⊆ m → B m v → B n (v ∩ n))
+    (h0 : ∀ n, n ∈ (omega : V) → ∃ v, B n v) :
+    ∃ u, u ⊆ (omega : V) ∧ ∀ n, n ∈ (omega : V) → B n (u ∩ n) := by
+  have hB' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => B (f c) (g c) :=
+    fun hf hg => DP.comp₂ hBd hf hg
+  -- the nodes with extensions of every length
+  let Gd : V → V → Prop := fun m v => ∀ l, l ∈ (omega : V) → m ⊆ l → ∃ t, B l t ∧ t ∩ m = v
   let T : V → V → V := fun i r => if Gd (succ i) r then r else r ∪ upair i i
   have hT : DT fun c : Fin 2 → V => T (c 0) (c 1) :=
     .ite (by prove_def) (by prove_def) (by prove_def)
@@ -186,7 +188,7 @@ theorem ClosedC.exists_disjoint {K K' : V} (hK : ClosedC K) (hK' : ClosedC K')
       · rw [show T i (v i) = v i ∪ upair i i from ite_eq_right h1]
         intro l hl hil
         have h1' : ∃ l', l' ∈ (omega : V) ∧ succ i ⊆ l' ∧
-            ∀ t, (t ∈ trc K l' ∧ t ∈ trc K' l') → t ∩ succ i ≠ v i := by
+            ∀ t, B l' t → t ∩ succ i ≠ v i := by
           by_contra h2
           refine h1 fun l' hl' hil' => ?_
           by_contra h3
@@ -197,9 +199,9 @@ theorem ClosedC.exists_disjoint {K K' : V} (hK : ClosedC K) (hK' : ClosedC K')
             fun h => ⟨l, hl, Subset.refl _, h⟩
         have hiN : i ⊆ N := fun z hz => hlN z (hil z (mem_succ.2 (.inl hz)))
         obtain ⟨t, ht, ht'⟩ := ih N hN hiN
-        have h3 := h2 (t ∩ l') ⟨trc_down ht.1 hl'N, trc_down ht.2 hl'N⟩
+        have h3 := h2 (t ∩ l') (hdown _ _ _ hN hl' hl'N ht)
         rw [inter_inter_of_subset hil', hin] at h3
-        refine ⟨t ∩ l, ⟨trc_down ht.1 hlN, trc_down ht.2 hlN⟩, ?_⟩
+        refine ⟨t ∩ l, hdown _ _ _ hN hl hlN ht, ?_⟩
         rw [inter_inter_of_subset hil, hin]
         by_cases h4 : i ∈ t
         · rw [ite_eq_left h4, ht']
@@ -244,12 +246,21 @@ theorem ClosedC.exists_disjoint {K K' : V} (hK : ClosedC K) (hK' : ClosedC K')
   have hus : bigU omega v ⊆ (omega : V) := fun z hz => by
     obtain ⟨m, hm, h1⟩ := (mem_bigU hvd).1 hz
     exact mem_omega_subset hm z (hvsub m hm z h1)
-  have htr : ∀ n, n ∈ (omega : V) → v n ∈ trc K n ∧ v n ∈ trc K' n := fun n hn => by
-    obtain ⟨t, ht, ht'⟩ := hGd n hn n hn (Subset.refl n)
-    rw [inter_eq_self (mem_power.1 (trc_subset _ ht.1))] at ht'
-    exact ht' ▸ ht
-  exact h _ (hK.2 _ hus fun n hn => hu n hn ▸ (htr n hn).1) (hK'.2 _ hus fun n hn =>
-    hu n hn ▸ (htr n hn).2)
+  refine ⟨bigU omega v, hus, fun n hn => ?_⟩
+  obtain ⟨t, ht, ht'⟩ := hGd n hn n hn (Subset.refl n)
+  rw [inter_eq_self (hsub _ _ ht)] at ht'
+  rw [hu n hn, ← ht']; exact ht
+
+/-- **Compactness.** Disjoint closed sets have disjoint sets of restrictions to some `m`. -/
+theorem ClosedC.exists_disjoint {K K' : V} (hK : ClosedC K) (hK' : ClosedC K')
+    (h : ∀ u, u ∈ K → u ∉ K') :
+    ∃ m, m ∈ (omega : V) ∧ ∀ t, t ∈ trc K m → t ∉ trc K' m := by
+  by_contra hcon
+  obtain ⟨u, hu, h1⟩ := exists_konig (B := fun n v => v ∈ trc K n ∧ v ∈ trc K' n) (by prove_def)
+    (fun n v h => mem_power.1 (trc_subset _ h.1))
+    (fun m n v _ _ hnm h => ⟨trc_down h.1 hnm, trc_down h.2 hnm⟩) fun m hm => by
+      by_contra h1; exact hcon ⟨m, hm, fun t ht ht' => h1 ⟨t, ht, ht'⟩⟩
+  exact h u (hK.2 u hu fun n hn => (h1 n hn).1) (hK'.2 u hu fun n hn => (h1 n hn).2)
 
 end Defs
 
@@ -429,6 +440,26 @@ theorem NullC.sUnion {J : V} (hJ : J ≼ᶜ omega) (h : ∀ N, N ∈ J → NullC
   · obtain ⟨N, hN, h1⟩ := mem_sUnion.1 hu
     obtain ⟨k, hk, rfl⟩ := hf' N hN
     exact (mem_bigU).2 ⟨k, hk, h1⟩
+
+/-- The whole space is not null. -/
+theorem not_nullC_power : ¬ NullC (power (omega : V)) := fun h => by
+  obtain ⟨W, hW, hWc⟩ := h (1 : Nm V).1 (1 : Nm V).2
+  obtain ⟨u, hu, h1⟩ := exists_konig (B := fun n v => v ⊆ n ∧ v ∉ hit W n) (by prove_def)
+    (fun n v h => h.1) (fun m n v _ hn hnm h => ⟨fun z hz => (mem_inter.1 hz).2, fun h1 => h.2 (by
+      obtain ⟨-, l, hl, hln, h2⟩ := mem_hit.1 h1
+      rw [inter_inter_of_subset hln] at h2
+      exact mem_hit.2 ⟨h.1, l, hl, fun z hz => hnm z (hln z hz), h2⟩)⟩) fun n hn => by
+    by_contra h1
+    have h2 : power n ⊆ hit W n := fun t ht => by_contra fun h3 => h1 ⟨t, mem_power.1 ht, h3⟩
+    have h3 := (smallC_iff (nm_fi (1 : Nm V)).power).1 hW ⟨n, hn⟩
+    have h4 : pow2 (⟨n, hn⟩ : Nm V) ≤ nc (hit W n) := nc_mono (hit_fi hn) h2
+    have h5 : pow2 (⟨n, hn⟩ : Nm V) * 2 ≤ pow2 ⟨n, hn⟩ :=
+      (mul_le_mul' h4 (pow2_one (V := V)).ge).trans h3
+    rw [mul_two] at h5
+    exact absurd h5 (not_le.2 (lt_add_of_pos_left _ (pow2_pos _)))
+  obtain ⟨n, hn, h2⟩ := hWc u (mem_power.2 hu)
+  refine (h1 n hn).2 (mem_hit.2 ⟨fun z hz => (mem_inter.1 hz).2, n, hn, Subset.refl n, ?_⟩)
+  rwa [inter_inter_of_subset (Subset.refl n)]
 
 /-! ### Closed sets that are not null -/
 
