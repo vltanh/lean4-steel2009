@@ -133,12 +133,21 @@ thm:8.1	theorem	0
 # Theorem 9.3 needs.
 lem:8.2	lemma	1	lem:8.3-bounded,thm:8.5,thm:8.6,lem:8.8
 lem:8.2-relative	lemma	1	thm:8.5,thm:8.6,lem:8.8
+# lem:8.2-coded is a true form of part (1) for other sets A. The next three are the counterexamples to the
+# printed lemma. None of these four is in the paper.
+lem:8.2-coded	lemma	0	thm:8.5,thm:8.6,lem:8.8,lem:8.3-bounded
+text:8.2-counterexample	text	0	
+text:8.2-counterexample-derived	text	0	text:8.2-counterexample,thm:7.1,cor:7.8
+text:8.2-real-parameters	text	0	
 fn:24	text	0	
 text:derived-scale	text	1	lem:8.2,cor:7.8,thm:7.1
 # The proof of Lemma 8.3 needs a common bound for the witnesses. lem:8.3-bounded is its construction of the
 # scale under this hypothesis; Lemma 8.2 has the bound.
 lem:8.3-bounded	lemma	1	
 lem:8.3	lemma	1	lem:8.3-bounded
+# Two cases in which the bound holds or is not needed; not in the paper.
+lem:8.3-regular	lemma	0	lem:8.3
+lem:8.3-adplus	lemma	0	thm:8.1
 text:od-sigma21	text	0	
 rem:8.4	remark	0	
 rem:8.4-od	text	1	rem:8.4
