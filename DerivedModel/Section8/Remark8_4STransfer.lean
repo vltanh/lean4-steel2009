@@ -172,7 +172,7 @@ theorem SmEq.genIn_voG (hA : SmEq G P Y p) (h : AD V) (hl : IsOmega1 l) {z : V}
 
 /-- **Generic reals.** Each real of the model of the last degree of `p` is given by a filter on a
 countable ordinal that is generic over the model. -/
-theorem SmEq.generic (hA : SmEq G P Y p) (h : AD V) (hl : IsOmega1 l) (hp : p ∈ FinSeq (𝔻 Y)) (h0 : p ≠ ∅) {z : V}
+theorem SmEq.generic (hA : SmEq G P Y p) (h : AD V) (hl : IsOmega1 l) {z : V}
     (hz : z ∈ Rd Y (lstE p)) :
     ∃ ν ro en g : V, ν ∈ l ∧ IsPoset ν ro ∧ HD P (G.chkEmb ro) ∧ HD P (G.chkEmb en) ∧ g ⊆ ν ∧
       GenIn (G.chkEmb ν) (G.chkEmb ro) (sep (power (G.chkEmb ν)) (HD P)) (G.chkEmb g) ∧
@@ -214,8 +214,8 @@ theorem voX_mem_voG {P R B z : V} (hB : B ⊆ R) (h : IsOD P B) :
 of the model of the last degree of `p` and from a set `u` that is ordinal definable from `Y` and
 `p`. Then there are a function `I` in the model and a filter `g` on a countable ordinal, generic
 over the model, such that `S` is the set of the `t ∈ W` with `I(t) ∈ g`. -/
-theorem SmEq.exists_capture (hA : SmEq G P Y p) (h : AD V) (hl : IsOmega1 l) (hp : p ∈ FinSeq (𝔻 Y)) (h0 : p ≠ ∅)
-    {z u S W : V} (hz : z ∈ Rd Y (lstE p)) (hu : IsOD (opair Y p) u) (hW : HD (opair Y p) W) (hSW : S ⊆ W)
+theorem SmEq.exists_capture (hA : SmEq G P Y p) (h : AD V) (hl : IsOmega1 l) {z u S W : V}
+    (hz : z ∈ Rd Y (lstE p)) (hu : IsOD (opair Y p) u) (hW : HD (opair Y p) W)
     (hS : IsOD (opair z u) S) :
     ∃ ν ro g I : V, ν ∈ l ∧ IsPoset ν ro ∧ HD P (G.chkEmb ro) ∧ HD P (G.chkEmb I) ∧ g ⊆ ν ∧
       GenIn (G.chkEmb ν) (G.chkEmb ro) (sep (power (G.chkEmb ν)) (HD P)) (G.chkEmb g) ∧
