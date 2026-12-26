@@ -1,6 +1,7 @@
 module
 
 public import DerivedModel.Section3.ClosureHom
+public import DerivedModel.Section3.ClosureWoodin
 
 /-!
 # The sets of `Hom_{<λ}` for a limit `λ` of Woodin cardinals
@@ -40,13 +41,12 @@ theorem pd_of_isLimWoodin (hl : IsLimWoodin l) : PD V :=
 /-- If `l` is a limit of Woodin cardinals, then projective determinacy holds in all `<l`-generic
 extensions. (`text:pd-extensions`) -/
 theorem pd_ext [Countable V] (hl : IsLimWoodin l) {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l)
-    (G : Generic ℙ) : PD G.Ext := by
-  sorry
+    (G : Generic ℙ) : PD G.Ext :=
+  pd_of_isLimWoodin (hl.ext hℙ G)
 
 /-- A limit of Woodin cardinals remains one in every `<l`-generic extension. (`text:woodin-limits`) -/
 theorem IsLimWoodin.chkEmb [Countable V] (hl : IsLimWoodin l) {ℙ : ForcingNotion V}
-    (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) : IsLimWoodin (G.chkEmb l) := by
-  sorry
+    (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) : IsLimWoodin (G.chkEmb l) := hl.ext hℙ G
 
 /-- For every real `x` the set `{x}` is in `Hom_{<l}`. (`text:singletons`) -/
 theorem singleton_mem_HomLt (hl : IsLimWoodin l) {x : V} (hx : x ∈ Rl V) :
