@@ -2,6 +2,7 @@ module
 
 public import DerivedModel.Section7.Capturing
 public import DerivedModel.Section7.Reflection
+public import DerivedModel.Section7.SymmetricHull
 
 /-!
 # The reals of a symmetric collapse in a generic ultrapower
@@ -12,8 +13,11 @@ Lemma 7.5, Lemma 7.6 and Sublemma 7.7 of J. R. Steel, *The derived model theorem
   names in `N`.
 * `IsHCstar N l g X`: the set `X` is `HC*_g`, the set of the hereditarily countable sets of the models
   `N[g ↾ α]`, `α < l`.
-* `Captures X a A`: the set `X` captures the antichain `A` at `a ∈ A`.
+* `CapturesA X A`: the set `X` captures the set `A` of conditions of a stationary tower.
 * `IsSuccWoodin δ`: `δ` is a Woodin cardinal that is not a limit of Woodin cardinals.
+* `IsHCstar.two`, `exists_isHCstar`: the two directions of Lemma 7.5. They are proved for a countable
+  model `V` with the external generic filters over `N`, and pass to every `V` through a countable
+  elementary submodel.
 -/
 
 @[expose] public section
@@ -62,6 +66,145 @@ end Defs
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {N X l b : V}
 
+/-! ### Lemma 7.5 -/
+
+section Transfer
+
+variable {n : ℕ} {f g h k : ∀ A : ZModel.{u}, (Fin n → A) → A}
+
+@[defnu] protected theorem UP.isGenOver (hf : UT f) (hg : UT g) (hh : UT h) (hk : UT k) :
+    UP fun A c => IsGenOver (f A c) (g A c) (h A c) (k A c) := by unfold IsGenOver; prove_up
+
+@[defnu] protected theorem UP.isHCstar (hf : UT f) (hg : UT g) (hh : UT h) (hk : UT k) :
+    UP fun A c => IsHCstar (f A c) (g A c) (h A c) (k A c) := by
+  unfold IsHCstar HCIn NExt; prove_up
+
+@[defnu] protected theorem UP.genClosed (hf : UT f) (hg : UT g) (hh : UT h) :
+    UP fun A c => GenClosed (f A c) (g A c) (h A c) := by
+  unfold GenClosed IsPoset IsGenOver; prove_up
+
+@[defnu] protected theorem UP.ctblClosed (hf : UT f) : UP fun A c => CtblClosed (f A c) := by
+  unfold CtblClosed; prove_up
+
+end Transfer
+
+section Matching
+
+variable {N X l g : V}
+
+/-- A cardinal `l > ω` of the transitive set `N` with `|V_α| < l` in `N` for all `α < l` is a beth fixed
+point of `N`. -/
+theorem isBeth_setSub (hN : IsTrans N) (hZ : IsZFC (setSub N)) (hl : l ∈ N)
+    (hlc : IsCard (V := setSub N) ⟨l, hl⟩) (hls : ∀ α : setSub N, (α : V) ∈ l →
+      ∃ β : setSub N, (β : V) ∈ l ∧ Vs α ≼ᶜ β) (hω : omega ∈ l) :
+    IsBeth (V := setSub N) ⟨l, hl⟩ := by
+  refine isBeth_of_sizeLt hlc ((setEmb hN).mem_iff.1 ?_) fun α hα => ?_
+  · rw [(setEmb hN).map_omega]; exact hω
+  · obtain ⟨β, hβ, h⟩ := hls α ((setEmb hN).mem_iff.2 hα)
+    exact ⟨β, (setEmb hN).mem_iff.1 hβ, h⟩
+
+omit [IsZFC V] in
+/-- The range of the inclusion of the transitive set `N`. -/
+theorem mem_iff_setEmb (hN : IsTrans N) : ∀ x, x ∈ N ↔ ∃ w, x = setEmb hN w :=
+  fun x => ⟨fun hx => ⟨⟨x, hx⟩, rfl⟩, by rintro ⟨w, rfl⟩; exact w.2⟩
+
+/-- The set `HC*_g`, in terms of the inclusion of `N` in the universe. -/
+theorem isHCstar_iff (hN : IsTrans N) (hZ : IsZFC (setSub N)) (hl : l ∈ N) :
+    IsHCstar N l g X ↔ ∀ y, y ∈ X ↔ ∃ α, α ∈ (⟨l, hl⟩ : setSub N) ∧
+      HCExt (setEmb hN) (g ∩ setEmb hN (colP α)) y := by
+  have h1 := mem_iff_setEmb hN
+  refine forall_congr' fun y => iff_congr Iff.rfl ?_
+  refine ((setEmb hN).exists_mem (x := (⟨l, hl⟩ : setSub N))
+    (P := fun α => HCIn (NExt N (g ∩ colP α)) y)).trans ?_
+  refine exists_congr fun α => and_congr_right fun _ => ?_
+  rw [← (setEmb hN).map_colP]
+  exact and_congr (mem_repl_ev h1) (exists_congr fun f => and_congr (mem_repl_ev h1) Iff.rfl)
+
+/-- The `N`-generic filters on `Col(ω, <l)` are the images of the external generic filters. -/
+theorem isGenOver_colP_iff (hN : IsTrans N) (hZ : IsZFC (setSub N)) (hl : l ∈ N) :
+    IsGenOver N (colP l) (colR l) g ↔
+      ∃ H : Generic (levyCol (⟨l, hl⟩ : setSub N)), IsImg (setEmb hN) H g := by
+  rw [← isGenOver_iff (ℚ := levyCol (⟨l, hl⟩ : setSub N)) (mem_iff_setEmb hN)]
+  change _ ↔ IsGenOver N (setEmb hN (colP _)) (setEmb hN (colR _)) g
+  rw [(setEmb hN).map_colP, (setEmb hN).map_colR]; rfl
+
+/-- Lemma 7.5, from (1) to (2), for a countable model `V`. -/
+theorem isHCstar_two_aux [Countable V] (hN : IsTrans N) (hZ : IsZFC (setSub N)) (hl : l ∈ N)
+    (hb : IsBeth (V := setSub N) ⟨l, hl⟩) (hg : IsGenOver N (colP l) (colR l) g)
+    (h : IsHCstar N l g X) : X ⊆ Vs l ∧ GenClosed N l X ∧ CtblClosed X := by
+  obtain ⟨H, hH⟩ := (isGenOver_colP_iff hN hZ hl).1 hg
+  have h1 := hcStar_two (mem_iff_setEmb hN) hb hH ((isHCstar_iff hN hZ hl).1 h)
+  rwa [show setEmb hN ⟨l, hl⟩ = l from rfl] at h1
+
+/-- Lemma 7.5, from (2) to (1), for a countable model `V`. -/
+theorem exists_isHCstar_aux [Countable V] (hN : IsTrans N) (hNc : N ≼ᶜ omega)
+    (hZ : IsZFC (setSub N)) (hl : l ∈ N) (hb : IsBeth (V := setSub N) ⟨l, hl⟩) (hX : X ≼ᶜ omega)
+    (hXl : X ⊆ Vs l) (h0 : ∅ ∈ X) (hp : ∀ x y, x ∈ X → y ∈ X → upair x y ∈ X)
+    (h1 : GenClosed N l X) (h2 : CtblClosed X) :
+    ∃ g, IsGenOver N (colP l) (colR l) g ∧ IsHCstar N l g X := by
+  have he : setEmb hN ⟨l, hl⟩ = l := rfl
+  obtain ⟨H, S, hS, h3⟩ := exists_hcStar (mem_iff_setEmb hN) hb hNc hX (by rwa [he]) h0 hp
+    (by rwa [he]) h2
+  exact ⟨S, (isGenOver_colP_iff hN hZ hl).2 ⟨H, hS⟩, (isHCstar_iff hN hZ hl).2 h3⟩
+
+/-- **Lemma 7.5, from (1) to (2)**. If `X = HC*_g` for an `N`-generic `g` on `Col(ω, <l)`, then
+`X ⊆ V_l`, every `y ∈ X` belongs to `N[h]` for some small generic `h ∈ X` with `V_l ∩ N[h] ⊆ X`, and
+every nonempty `y ∈ X` is the range of some `f : ω → y` in `X`. Neither `N` nor `X` has to be
+countable. -/
+theorem IsHCstar.two (hN : IsTrans N) (hZ : IsZFC (setSub N)) (hl : l ∈ N)
+    (hlc : IsCard (V := setSub N) ⟨l, hl⟩) (hls : ∀ α : setSub N, (α : V) ∈ l →
+      ∃ β : setSub N, (β : V) ∈ l ∧ Vs α ≼ᶜ β) (hω : omega ∈ l)
+    (hg : IsGenOver N (colP l) (colR l) g) (h : IsHCstar N l g X) :
+    X ⊆ Vs l ∧ GenClosed N l X ∧ CtblClosed X := by
+  obtain ⟨M, hM, hs⟩ := exists_countable_sub (s := {N, l, g, X}) (by simp)
+  let N' : M := ⟨N, hs (by simp)⟩
+  let l' : M := ⟨l, hs (by simp)⟩
+  let g' : M := ⟨g, hs (by simp)⟩
+  let X' : M := ⟨X, hs (by simp)⟩
+  have hl' : l' ∈ N' := Sub.coe_mem.1 hl
+  have h1 := (UP.map_iff (P := fun A c => IsTrans (c 0) ∧
+    IsGenOver (c 0) (colP (c 1)) (colR (c 1)) (c 2) ∧ IsHCstar (c 0) (c 1) (c 2) (c 3))
+    (by prove_up) (Sub.inc M) ![N', l', g', X']).1 ⟨hN, hg, h⟩
+  have hZ' := isZFC_setSub M N' hZ
+  have hb : IsBeth (V := setSub N') ⟨l', hl'⟩ :=
+    (UP.map_iff (P := fun A c => IsBeth (c 0)) (by unfold IsBeth; prove_up) (setSubInc M N')
+      ![⟨l', hl'⟩]).1 (isBeth_setSub hN hZ hl hlc hls hω)
+  exact (UP.map_iff (P := fun A c => c 2 ⊆ Vs (c 1) ∧ GenClosed (c 0) (c 1) (c 2) ∧ CtblClosed (c 2))
+    (by prove_up) (Sub.inc M) ![N', l', X']).2
+      (isHCstar_two_aux h1.1 hZ' hl' hb h1.2.1 h1.2.2)
+
+/-- **Lemma 7.5, from (2) to (1)**. There is a chain of `N`-generic filters in `X` such that `X` consists
+of the elements of `V_l` in the extensions by these filters, and `g` is the symmetric collapse of the
+chain.
+
+Departure from the paper: the paper absorbs the `n`-th element `y` of `X` in the collapse because `y`,
+being generic over `N`, is generic over `N[g ↾ α]`. This does not follow, since two sets that are generic
+over `N` need not belong to one generic extension of `N`. The closure of `X` under pairs replaces this
+step: the pair of `y` and the last filter of the chain belongs to an extension by a filter in `X`. -/
+theorem exists_isHCstar (hN : IsTrans N) (hNc : N ≼ᶜ omega) (hZ : IsZFC (setSub N)) (hl : l ∈ N)
+    (hlc : IsCard (V := setSub N) ⟨l, hl⟩) (hls : ∀ α : setSub N, (α : V) ∈ l →
+      ∃ β : setSub N, (β : V) ∈ l ∧ Vs α ≼ᶜ β) (hω : omega ∈ l) (hX : X ≼ᶜ omega) (hXl : X ⊆ Vs l)
+    (h0 : ∅ ∈ X) (hp : ∀ x y, x ∈ X → y ∈ X → upair x y ∈ X) (h1 : GenClosed N l X)
+    (h2 : CtblClosed X) : ∃ g, IsGenOver N (colP l) (colR l) g ∧ IsHCstar N l g X := by
+  obtain ⟨M, hM, hs⟩ := exists_countable_sub (s := {N, l, X}) (by simp)
+  let N' : M := ⟨N, hs (by simp)⟩
+  let l' : M := ⟨l, hs (by simp)⟩
+  let X' : M := ⟨X, hs (by simp)⟩
+  have hl' : l' ∈ N' := Sub.coe_mem.1 hl
+  obtain ⟨h3, h4, h5, h6, h7, h8, h9, h10⟩ := (UP.map_iff (P := fun A c => IsTrans (c 0) ∧
+    c 0 ≼ᶜ omega ∧ c 2 ≼ᶜ omega ∧ c 2 ⊆ Vs (c 1) ∧ ∅ ∈ c 2 ∧
+    (∀ x y, x ∈ c 2 → y ∈ c 2 → upair x y ∈ c 2) ∧ GenClosed (c 0) (c 1) (c 2) ∧ CtblClosed (c 2))
+    (by prove_up) (Sub.inc M) ![N', l', X']).1 ⟨hN, hNc, hX, hXl, h0, hp, h1, h2⟩
+  have hZ' := isZFC_setSub M N' hZ
+  have hb : IsBeth (V := setSub N') ⟨l', hl'⟩ :=
+    (UP.map_iff (P := fun A c => IsBeth (c 0)) (by unfold IsBeth; prove_up) (setSubInc M N')
+      ![⟨l', hl'⟩]).1 (isBeth_setSub hN hZ hl hlc hls hω)
+  exact (UP.map_iff (P := fun A c => ∃ g, IsGenOver (c 0) (colP (c 1)) (colR (c 1)) g ∧
+    IsHCstar (c 0) (c 1) g (c 2)) (by prove_up) (Sub.inc M) ![N', l', X']).2
+      (exists_isHCstar_aux h3 h4 hZ' hl' hb h5 h6 h7 h8 h9 h10)
+
+end Matching
+
 /-- **Lemma 7.5** (`lem:7.5`). Let `N` be a countable transitive model of ZFC, `l` a cardinal of `N` such that
 `|V_α| < l` in `N` for all `α < l`, and `X ⊆ V_l` a countable set that is closed under pairs. Then
 `X = HC*_g` for some `N`-generic `g` on `Col(ω, <l)` if and only if every `y ∈ X` belongs to `N[h]` for
@@ -90,8 +233,9 @@ theorem lemma7_5 (hN : IsTrans N) (hNc : N ≼ᶜ omega) (hZ : IsZFC (setSub N))
       (∀ y, y ∈ X → ∃ P R h, h ∈ X ∧ P ∈ N ∩ Vs l ∧ R ∈ N ∩ Vs l ∧ IsPoset P R ∧
         IsGenOver N P R h ∧ y ∈ NExt N h ∧ NExt N h ∩ Vs l ⊆ X) ∧
       ∀ y, y ∈ X → y ≠ ∅ → ∃ f, f ∈ X ∧ IsFunc f omega y ∧ ∀ z, z ∈ y → ∃ n, n ∈ (omega : V) ∧
-        app f n = z := by
-  sorry
+        app f n = z :=
+  ⟨fun ⟨_, hg, h⟩ => (IsHCstar.two hN hZ hl hlc hls hω hg h).2, fun ⟨h1, h2⟩ =>
+    exists_isHCstar hN hNc hZ hl hlc hls hω hX hXl h0 hp h1 h2⟩
 
 /-- **Sublemma 7.7** (`lem:7.7`). Let `l` be a limit of Woodin cardinals and `b ∈ ℚ_{<l}`. There are stationarily
 many countable `X ⊆ V_l` with `X ∩ ⋃b ∈ b` that capture every maximal antichain `A ∈ X` of `ℚ_{<δ}`,
