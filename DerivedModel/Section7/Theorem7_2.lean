@@ -1,6 +1,7 @@
 module
 
 public import DerivedModel.Section7.Defs
+public import DerivedModel.Section7.Theorem7_2Singular
 public import DerivedModel.Section7.Theorem7_2Suslin
 
 /-!
@@ -8,12 +9,13 @@ public import DerivedModel.Section7.Theorem7_2Suslin
 
 Theorem 7.2 of J. R. Steel, *The derived model theorem*, a result of Woodin that the paper quotes
 without proof (`theorem7_2`), and the two sentences of the paper about the model `N` and the
-ordinal `λ` of this theorem (`theorem7_2_extension`, `theorem7_2_lambda`).
+ordinal `λ` of this theorem (`theorem7_2_extension`, `theorem7_2_extension_singular`,
+`theorem7_2_lambda`).
 
 ## The proof
 
-Let `M` be a countable model of `AD⁺` with a set of reals that is not Suslin, and let `Γ` be the set
-of its Suslin and co-Suslin sets of reals.
+Let `M` be a countable model of `AD⁺`, and let `Γ` be the set of its Suslin and co-Suslin sets of
+reals. First let some set of reals of `M` be not Suslin.
 
 * `Theorem7_2SuslinTop.lean`, `Theorem7_2Inner.lean`, `Theorem7_2Choice.lean`: some inner model
   `W = L(F, ℝ)` of `M` satisfies `AD` and dependent choice, has the same Suslin and co-Suslin sets
@@ -33,7 +35,24 @@ of its Suslin and co-Suslin sets of reals.
   `Hom_{<l}`, and a comparison in the Wadge order shows that each set in `Hom*` is reducible to `X`
   or to an initial segment of its norm (`homstar_form`). So it is a set of `W`, and it is Suslin and
   co-Suslin there.
-* `Theorem7_2Omega1.lean`: the first uncountable ordinal of a derived model.
+
+If all sets of reals of `M` are Suslin, then `Γ` is the set of all sets of reals, `L(ℝ, Γ)` is the
+inner model `V = L(P(ℝ))` of `M`, and there is no largest class of Suslin sets. Let `Θ` be singular
+in `V`.
+
+* `Section8/Remark8_4SPrikry.lean`, `Section8/Remark8_4SModel.lean`: a Prikry forcing over `V`,
+  whose generic sequence consists of countable subsets of `Θ` and `ω`-sequences of degrees, gives a
+  model `N` in which `l = ω₁` of `V` is a limit of limits of Woodin cardinals, `ℝ` of `V` is the set
+  `ℝ*` of a symmetric collapse over `N`, and every set of reals of `V` is in `Hom*`. For a set `B`
+  of reals, trees for `B` and its complement are definable from a sequence of ordinals below `Θ` of
+  length `ω` (Theorem 8.5). The subset of `Θ` in some term of the generic sequence contains the
+  values of this sequence, so both trees belong to an extension of `N` by a small generic filter.
+* `Section8/Remark8_4SDerived.lean`: every set in `Hom*` belongs to `V`. Otherwise `P(ℝ)` of `V` is
+  a proper initial segment of `Hom*` in the Wadge order. Then an ultrapower of `V` by an ultrafilter
+  of the derived model gives an elementary embedding of `V` into `V`, which is impossible.
+* `Theorem7_2Singular.lean`: the transfer from `V` to `M`.
+
+`Theorem7_2Omega1.lean` contains the theorem on the first uncountable ordinal of a derived model.
 
 ## The sources
 
@@ -55,6 +74,11 @@ to unpublished notes of Steel. Their proof for the models in which all sets of r
 sharps: a set of reals of the derived model that is not in the given model would give a sharp for
 this model in a generic extension of it. The argument here, by tree production, Lemma 7.6 and a
 comparison in the Wadge order, is a different one.
+
+The case that all sets of reals are Suslin and `Θ` is singular is proved by Steel and Trang (Theorem
+3, with Lemma 25 for cofinality `ω`, and the text after Lemma 29). The forcing notion here has
+countable sets of ordinals where theirs has countable subsets of `P(κ)`, and `ω`-sequences of
+degrees where theirs has models of `AD_ℝ`.
 -/
 
 @[expose] public section
@@ -74,7 +98,10 @@ Suslin and co-Suslin sets of reals. There are `N`, `l` and `G` as in Theorem 7.2
 is isomorphic to the class `L(X)` of `M[K]`. The isomorphism sends `l` to `ω₁` of `M`.
 
 The forcing notion is a Prikry forcing of an inner model `W` of `M`. A filter that is generic over
-`M` is generic over `W`, so it gives the model `N` by the construction over `W`. -/
+`M` is generic over `W`, so it gives the model `N` by the construction over `W`.
+
+If all sets of reals of `M` are Suslin and `Θ` is singular in `L(P(ℝ))`, then `N` is a transitive
+class of a generic extension of `M` as well (`theorem7_2_extension_singular`). -/
 theorem theorem7_2_extension [Countable M] (h : ADPlus M) (hS : ∃ A : M, A ⊆ Rl M ∧ ¬ IsSuslin A) {Γ : M}
     (hΓ : ∀ A, A ∈ Γ ↔ A ⊆ Rl M ∧ SCS A) :
     ∃ (N : Type u) (_ : L.Structure N) (_ : IsZFC N) (_ : Countable N) (l : N) (G : Generic (levyCol l)),
@@ -113,31 +140,44 @@ theorem theorem7_2_extension [Countable M] (h : ADPlus M) (hS : ∃ A : M, A ⊆
     rw [hi l hl, ((InL.emb (opair F (Rl M))).isOmega1 hR hO hl).eq hw]
 
 /-- **Theorem 7.2** (`thm:7.2`) (Woodin). Let `M` be a countable model of `AD⁺`, and let `Γ` be the
-set of the sets of reals that are Suslin and co-Suslin in `M`. If some set of reals of `M` is not
-Suslin, then `L(ℝ, Γ)` of `M` is a derived model of a model `N`: there are a model `N` of ZFC, a
-limit `l` of Woodin cardinals of `N`, a generic filter `G` on `Col(ω, <l)`, and an isomorphism of
-`L(ℝ, Γ)` with the derived model of `N` given by `G`, which sends `ℝ` to `ℝ*` and `Γ` to `Hom*`.
+set of the sets of reals that are Suslin and co-Suslin in `M`. Suppose that some set of reals of `M`
+is not Suslin or that `Θ` is singular in `L(P(ℝ))` of `M`. Then `L(ℝ, Γ)` of `M` is a derived model
+of a model `N`: there are a model `N` of ZFC, a limit `l` of Woodin cardinals of `N`, a generic
+filter `G` on `Col(ω, <l)`, and an isomorphism of `L(ℝ, Γ)` with the derived model of `N` given by
+`G`, which sends `ℝ` to `ℝ*` and `Γ` to `Hom*`.
 
 The generic filters are filters outside the models that they extend, and `M` is countable because
 then these filters exist.
 
 The paper states the theorem for every model `M` of `AD⁺`. The case that all sets of reals of `M`
-are Suslin is not covered. For singular `Θ` it is proved by J. Steel and N. Trang, *AD⁺, derived
-models, and Σ₁-reflection* (Theorem 3, with Lemma 25 for cofinality `ω`, and the text after Lemma
-29). For regular `Θ` the converse of the derived model theorem is stated without a proof by P.
-Koellner and W. H. Woodin, *Large cardinals from determinacy* (Theorem 8.13), and by P. B. Larson,
-*An introduction to AD⁺* (Theorem 3.15), and Steel and Trang (Remark 4) say that it is not known
-whether such a model is a derived model.
+are Suslin and `Θ` is regular in `L(P(ℝ))` is left out. For this case the converse of the derived
+model theorem is stated without a proof by P. Koellner and W. H. Woodin, *Large cardinals from
+determinacy* (Theorem 8.13), and by P. B. Larson, *An introduction to AD⁺* (Theorem 3.15), but J.
+Steel and N. Trang, *AD⁺, derived models, and Σ₁-reflection* (Remark 4), say that it is not known
+whether such a model is a derived model. The proof for singular `Θ` uses an unbounded function from
+the reals to `Θ`.
+
+If all sets of reals of `M` are Suslin, then `L(ℝ, Γ)` is `L(P(ℝ))`, so the theorem is about this
+class, and the condition on `Θ` refers to it. For `M = L(P(ℝ))` this is the condition that `Θ` is
+singular in `M`. In general, `Θ` is regular in `L(P(ℝ))` if it is regular in `M`, and the theorem
+does not cover the models `M` in which `Θ` is singular but regular in `L(P(ℝ))`.
 
 The proof and its sources are described at the beginning of this file. -/
-theorem theorem7_2 [Countable M] (h : ADPlus M) (hS : ∃ A : M, A ⊆ Rl M ∧ ¬ IsSuslin A) {Γ : M}
+theorem theorem7_2 [Countable M] (h : ADPlus M)
+    (hS : ¬ ((∀ A : M, A ⊆ Rl M → IsSuslin A) ∧ ∃ θ : classSub (InL (power (Rl M))), IsTheta θ ∧ IsReg θ)) {Γ : M}
     (hΓ : ∀ A, A ∈ Γ ↔ A ⊆ Rl M ∧ SCS A) :
     ∃ (N : Type u) (_ : L.Structure N) (_ : IsZFC N) (_ : Countable N) (l : N) (G : Generic (levyCol l)),
       IsLimWoodin l ∧ ∃ e : classSub (InL (opair (Rl M) Γ)) ≃[L] DerivedM G,
         (∀ x : classSub (InL (opair (Rl M) Γ)), (x : M) = Rl M → ((e x : DerivedM G) : G.Ext) = Rstar G) ∧
         ∀ x : classSub (InL (opair (Rl M) Γ)), (x : M) = Γ → ((e x : DerivedM G) : G.Ext) = Homstar G := by
-  obtain ⟨N, i₁, i₂, i₃, l, G, h1, h2, -⟩ := theorem7_2_extension h hS hΓ
-  exact ⟨N, i₁, i₂, i₃, l, G, h1, h2⟩
+  by_cases hA : ∀ A : M, A ⊆ Rl M → IsSuslin A
+  · obtain ⟨θ, hθ⟩ := exists_isTheta (V := classSub (InL (power (Rl M))))
+    obtain ⟨N, i₁, i₂, i₃, l, G, h1, h2, -⟩ :=
+      theorem7_2_extension_singular h hA hθ (fun hr => hS ⟨hA, θ, hθ, hr⟩) hΓ
+    exact ⟨N, i₁, i₂, i₃, l, G, h1, h2⟩
+  · push Not at hA
+    obtain ⟨N, i₁, i₂, i₃, l, G, h1, h2, -⟩ := theorem7_2_extension h hA hΓ
+    exact ⟨N, i₁, i₂, i₃, l, G, h1, h2⟩
 
 /-- **The ordinal `λ` of Theorem 7.2 is `ω₁` of `M`** (`text:7.2-lambda`). Every isomorphism between
 `L(ℝ, Γ)` of `M` and a derived model of a model `N` at a limit `l` of Woodin cardinals sends `ω₁` of
