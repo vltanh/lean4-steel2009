@@ -33,43 +33,43 @@ variable {n : ℕ}
 /-! ### Several sets coded by one -/
 
 /-- The section of the set `E` of reals with the tag `i`. -/
-noncomputable def secT {W : Type u} [L.Structure W] [IsZF W] (i : ℕ) (E : W) : W :=
+noncomputable def tsec {W : Type u} [L.Structure W] [IsZF W] (i : ℕ) (E : W) : W :=
   sep (Rl W) fun y => mk (num i) y ∈ E
 
-theorem UR.mem_secT {i : ℕ} {f : ∀ A : ZModel.{u}, A → (Fin n → A) → A} (hf : URT f) :
-    UR fun A E c => f A E c ∈ secT i E := by
+theorem UR.mem_tsec {i : ℕ} {f : ∀ A : ZModel.{u}, A → (Fin n → A) → A} (hf : URT f) :
+    UR fun A E c => f A E c ∈ tsec i E := by
   refine UR.congr (P := fun A E c => mk (num i) (f A E c) ∈ E) (by prove_ur) fun A E c hc => ?_
-  unfold secT
+  unfold tsec
   rw [mem_sep]
   exact and_iff_right (hf.1 A E c hc)
 
-theorem UR.secT₀ {P : ∀ A : ZModel.{u}, A → (Fin n → A) → Prop} (hP : UR P) (i : ℕ) :
-    UR fun A E c => P A (secT i E) c :=
+theorem UR.tsec₀ {P : ∀ A : ZModel.{u}, A → (Fin n → A) → Prop} (hP : UR P) (i : ℕ) :
+    UR fun A E c => P A (tsec i E) c :=
   UR.subst₀ hP (Q := fun _ E y => mk (num i) y ∈ E) (by prove_ur) fun A E => by prove_def
 
-theorem UR.isSPw_secT {i : ℕ} : UR fun A E (_ : Fin n → A) => IsSPw (secT i E) :=
-  UR.secT₀ (P := fun _ E _ => IsSPw E) UR.isSPw i
+theorem UR.isSPw_tsec {i : ℕ} : UR fun A E (_ : Fin n → A) => IsSPw (tsec i E) :=
+  UR.tsec₀ (P := fun _ E _ => IsSPw E) UR.isSPw i
 
-theorem UR.cdd_secT {i : ℕ} {f g : ∀ A : ZModel.{u}, A → (Fin n → A) → A} (hf : URT f) (hg : URT g) :
-    UR fun A E c => Cdd (secT i E) (f A E c) (g A E c) :=
-  (UR.secT₀ (P := fun _ E c => Cdd E (c 0) (c 1)) UR.cdd i).comp (θ := ![f, g]) fun i => by fin_cases i <;> first | exact hf | exact hg
+theorem UR.cdd_tsec {i : ℕ} {f g : ∀ A : ZModel.{u}, A → (Fin n → A) → A} (hf : URT f) (hg : URT g) :
+    UR fun A E c => Cdd (tsec i E) (f A E c) (g A E c) :=
+  (UR.tsec₀ (P := fun _ E c => Cdd E (c 0) (c 1)) UR.cdd i).comp (θ := ![f, g]) fun i => by fin_cases i <;> first | exact hf | exact hg
 
-macro_rules | `(tactic| ur_step) => `(tactic| with_reducible refine UR.mem_secT ?_)
-macro_rules | `(tactic| ur_step) => `(tactic| with_reducible exact UR.isSPw_secT)
-macro_rules | `(tactic| ur_step) => `(tactic| with_reducible refine UR.cdd_secT ?_ ?_)
+macro_rules | `(tactic| ur_step) => `(tactic| with_reducible refine UR.mem_tsec ?_)
+macro_rules | `(tactic| ur_step) => `(tactic| with_reducible exact UR.isSPw_tsec)
+macro_rules | `(tactic| ur_step) => `(tactic| with_reducible refine UR.cdd_tsec ?_ ?_)
 
 section
 
 variable {W : Type u} [L.Structure W] [IsZF W]
 
-theorem mem_secT {i : ℕ} {E y : W} : y ∈ secT i E ↔ y ∈ Rl W ∧ mk (num i) y ∈ E := by
-  unfold secT; exact mem_sep
+theorem mem_tsec {i : ℕ} {E y : W} : y ∈ tsec i E ↔ y ∈ Rl W ∧ mk (num i) y ∈ E := by
+  unfold tsec; exact mem_sep
 
-theorem secT_subset (i : ℕ) (E : W) : secT i E ⊆ Rl W := fun _ h => (mem_secT.1 h).1
+theorem tsec_subset (i : ℕ) (E : W) : tsec i E ⊆ Rl W := fun _ h => (mem_tsec.1 h).1
 
 /-- Finitely many sets of reals are the sections of one set. -/
-theorem exists_secT (m : ℕ) (A : ℕ → W) (hA : ∀ i, A i ⊆ Rl W) :
-    ∃ E, E ⊆ Rl W ∧ ∀ i, i < m → secT i E = A i := by
+theorem exists_tsec (m : ℕ) (A : ℕ → W) (hA : ∀ i, A i ⊆ Rl W) :
+    ∃ E, E ⊆ Rl W ∧ ∀ i, i < m → tsec i E = A i := by
   induction m with
   | zero => exact ⟨∅, fun x hx => (notMem_empty x hx).elim, fun i hi => (Nat.not_lt_zero i hi).elim⟩
   | succ m ih =>
@@ -77,13 +77,13 @@ theorem exists_secT (m : ℕ) (A : ℕ → W) (hA : ∀ i, A i ⊆ Rl W) :
     have hm : ∀ w, w ∈ sep (Rl W) (fun w => (tg w ≠ num m ∧ w ∈ E) ∨ (tg w = num m ∧ odd w ∈ A m)) ↔
         w ∈ Rl W ∧ ((tg w ≠ num m ∧ w ∈ E) ∨ (tg w = num m ∧ odd w ∈ A m)) := fun w => mem_sep
     refine ⟨_, fun w hw => ((hm w).1 hw).1, fun i hi => SetModel.ext fun y => ?_⟩
-    rw [mem_secT, hm]
+    rw [mem_tsec, hm]
     constructor
     · rintro ⟨hy, -, h2⟩
       rw [tg_mk (num_mem_omega i) hy, odd_mk (num_mem_omega i) hy] at h2
       rcases h2 with ⟨h2, h3⟩ | ⟨h2, h3⟩
       · have h4 : i ≠ m := fun h => h2 (h ▸ rfl)
-        rw [← h1 i (by omega)]; exact mem_secT.2 ⟨hy, h3⟩
+        rw [← h1 i (by omega)]; exact mem_tsec.2 ⟨hy, h3⟩
       · rw [num_eq_iff.1 h2]; exact h3
     · intro h
       have hy := hA i y h
@@ -93,14 +93,14 @@ theorem exists_secT (m : ℕ) (A : ℕ → W) (hA : ∀ i, A i ⊆ Rl W) :
       · subst h4; exact .inr ⟨rfl, h⟩
       · refine .inl ⟨fun h5 => h4 (num_eq_iff.1 h5), ?_⟩
         rw [← h1 i (by omega)] at h
-        exact (mem_secT.1 h).2
+        exact (mem_tsec.1 h).2
 
 /-- The sections of a Suslin and co-Suslin set are Suslin and co-Suslin. -/
-theorem _root_.SetModel.SCS.secT {E : W} (hE : SCS E) (i : ℕ) : SCS (secT i E) := by
+theorem _root_.SetModel.SCS.tsec {E : W} (hE : SCS E) (i : ℕ) : SCS (tsec i E) := by
   have h1 : IsCts (lam (Rl W) fun y : W => mk (num i) y) := isCts_jn_right (cstR_mem (num_mem_omega i))
   convert hE.pre h1 using 1
   refine SetModel.ext fun y => ?_
-  rw [mem_secT, mem_pre]
+  rw [mem_tsec, mem_pre]
   exact and_congr_right fun hy => by rw [app_lam hy]
 
 /-! ### Plays and positions -/
@@ -212,22 +212,22 @@ length `l`, a prewellorder of the codes of pairs of a position and a move, a set
 the graph of a continuous function `f` from the plays to the reals. No code of a strategy, relative to the
 second prewellorder, wins the game with the payoff `f⁻¹(A)` for one of the players. -/
 def CtrOD (E : W) : Prop :=
-  IsSPw (secT 0 E) ∧ IsSPw (secT 1 E) ∧
-  (∀ w, w ∈ Rl W → ∀ w', w' ∈ Rl W → (EqvR (secT 1 E) w w' ↔ SameP (secT 0 E) w w')) ∧
-  (∀ z, z ∈ Rl W → ∃ y, y ∈ Rl W ∧ jn z y ∈ secT 3 E) ∧
+  IsSPw (tsec 0 E) ∧ IsSPw (tsec 1 E) ∧
+  (∀ w, w ∈ Rl W → ∀ w', w' ∈ Rl W → (EqvR (tsec 1 E) w w' ↔ SameP (tsec 0 E) w w')) ∧
+  (∀ z, z ∈ Rl W → ∃ y, y ∈ Rl W ∧ jn z y ∈ tsec 3 E) ∧
   (∀ z, z ∈ Rl W → ∀ z', z' ∈ Rl W → ∀ y, y ∈ Rl W → ∀ y', y' ∈ Rl W →
-    (∀ i, i ∈ (omega : W) → EqvR (secT 0 E) (sc z i) (sc z' i)) → jn z y ∈ secT 3 E →
-      jn z' y' ∈ secT 3 E → y = y') ∧
-  (∀ z, z ∈ Rl W → ∀ y, y ∈ Rl W → jn z y ∈ secT 3 E → ∀ k, k ∈ (omega : W) → ∃ m, m ∈ (omega : W) ∧
+    (∀ i, i ∈ (omega : W) → EqvR (tsec 0 E) (sc z i) (sc z' i)) → jn z y ∈ tsec 3 E →
+      jn z' y' ∈ tsec 3 E → y = y') ∧
+  (∀ z, z ∈ Rl W → ∀ y, y ∈ Rl W → jn z y ∈ tsec 3 E → ∀ k, k ∈ (omega : W) → ∃ m, m ∈ (omega : W) ∧
     ∀ z', z' ∈ Rl W → ∀ y', y' ∈ Rl W →
-      (∀ i, i ∈ (omega : W) → i ∈ m → EqvR (secT 0 E) (sc z i) (sc z' i)) → jn z' y' ∈ secT 3 E →
+      (∀ i, i ∈ (omega : W) → i ∈ m → EqvR (tsec 0 E) (sc z i) (sc z' i)) → jn z' y' ∈ tsec 3 E →
         app y' k = app y k) ∧
-  (∀ e, e ∈ Rl W → (∀ v, v ∈ Rl W → ∃ x, x ∈ Rl W ∧ Cdd (secT 1 E) e (jn v x)) →
-    ∃ z, z ∈ Rl W ∧ ∃ y, y ∈ Rl W ∧ jn z y ∈ secT 3 E ∧ y ∉ secT 2 E ∧ ∀ k, k ∈ (omega : W) →
-      Cdd (secT 1 E) e (jn (mk (dbl k) z) (sc z (dbl k)))) ∧
-  ∀ e, e ∈ Rl W → (∀ v, v ∈ Rl W → ∃ x, x ∈ Rl W ∧ Cdd (secT 1 E) e (jn v x)) →
-    ∃ z, z ∈ Rl W ∧ ∃ y, y ∈ Rl W ∧ jn z y ∈ secT 3 E ∧ y ∈ secT 2 E ∧ ∀ k, k ∈ (omega : W) →
-      Cdd (secT 1 E) e (jn (mk (succ (dbl k)) z) (sc z (succ (dbl k))))
+  (∀ e, e ∈ Rl W → (∀ v, v ∈ Rl W → ∃ x, x ∈ Rl W ∧ Cdd (tsec 1 E) e (jn v x)) →
+    ∃ z, z ∈ Rl W ∧ ∃ y, y ∈ Rl W ∧ jn z y ∈ tsec 3 E ∧ y ∉ tsec 2 E ∧ ∀ k, k ∈ (omega : W) →
+      Cdd (tsec 1 E) e (jn (mk (dbl k) z) (sc z (dbl k)))) ∧
+  ∀ e, e ∈ Rl W → (∀ v, v ∈ Rl W → ∃ x, x ∈ Rl W ∧ Cdd (tsec 1 E) e (jn v x)) →
+    ∃ z, z ∈ Rl W ∧ ∃ y, y ∈ Rl W ∧ jn z y ∈ tsec 3 E ∧ y ∈ tsec 2 E ∧ ∀ k, k ∈ (omega : W) →
+      Cdd (tsec 1 E) e (jn (mk (succ (dbl k)) z) (sc z (succ (dbl k))))
 
 theorem UR.ctrOD : UR fun A E (_ : Fin n → A) => CtrOD E := by
   unfold CtrOD SameP EqvR; prove_ur
@@ -292,17 +292,17 @@ theorem _root_.SetModel.AD.exists_ctrOD (hW : AD W) {l f A : W} (hl : IsOrd l) (
     change jn z y ∈ sep (Rl W) (fun w => app f (plR π (evn w)) = odd w) ↔ _
     rw [mem_sep (P := fun w => app f (plR π (evn w)) = odd w), evn_jn hz hy, odd_jn hz hy]
     exact and_iff_right (jn_mem hz hy)
-  obtain ⟨E, hE, hs⟩ := exists_secT 4 (fun i => match i with | 0 => R | 1 => R₂ | 2 => A | _ => F)
+  obtain ⟨E, hE, hs⟩ := exists_tsec 4 (fun i => match i with | 0 => R | 1 => R₂ | 2 => A | _ => F)
     fun i => by
       match i with
       | 0 => exact hR
       | 1 => exact hR₂
       | 2 => exact hA
       | _ + 3 => exact fun w hw => ((mem_sep (P := fun w => app f (plR π (evn w)) = odd w)).1 hw).1
-  have e0 : secT 0 E = R := hs 0 (by omega)
-  have e1 : secT 1 E = R₂ := hs 1 (by omega)
-  have e2 : secT 2 E = A := hs 2 (by omega)
-  have e3 : secT 3 E = F := hs 3 (by omega)
+  have e0 : tsec 0 E = R := hs 0 (by omega)
+  have e1 : tsec 1 E = R₂ := hs 1 (by omega)
+  have e2 : tsec 2 E = A := hs 2 (by omega)
+  have e3 : tsec 3 E = F := hs 3 (by omega)
   have hP : ∀ {p}, p ∈ sep (funcs omega l) (fun p => app f p ∈ A) ↔ p ∈ funcs omega l ∧ app f p ∈ A :=
     mem_sep
   have hpl : ∀ {z}, z ∈ Rl W → plR π z ∈ funcs omega l := fun hz => mem_funcs.2 (hπ.isFunc_plR hz)
@@ -376,18 +376,18 @@ theorem _root_.SetModel.AD.not_ctrOD (hW : AD W) (hD : DCon (Rl W)) {E : W} (hE 
   have hx₀ : cstR (∅ : W) ∈ Rl W := cstR_mem empty_mem_omega
   have hpl : ∀ {z}, z ∈ Rl W → plR π z ∈ funcs omega l := fun hz => mem_funcs.2 (hπ.isFunc_plR hz)
   have heq : ∀ {z z'}, z ∈ Rl W → z' ∈ Rl W → plR π z = plR π z' →
-      ∀ i, i ∈ (omega : W) → EqvR (secT 0 E) (sc z i) (sc z' i) := fun hz hz' h i hi => by
+      ∀ i, i ∈ (omega : W) → EqvR (tsec 0 E) (sc z i) (sc z' i) := fun hz hz' h i hi => by
     rw [hπ.eqvR_iff (sc_mem hz hi) (sc_mem hz' hi), ← app_plR hi, h, app_plR hi]
   -- the function on the plays
   obtain ⟨f, hf, hf'⟩ := exists_fn_of_unique (R := fun p y => y ∈ Rl W ∧ ∃ z, z ∈ Rl W ∧ plR π z = p ∧
-      jn z y ∈ secT 3 E) (funcs omega l) (fun p hp => by
+      jn z y ∈ tsec 3 E) (funcs omega l) (fun p hp => by
         obtain ⟨z, hz, h9⟩ := hπ.exists_plR hW (mem_funcs.1 hp)
         obtain ⟨y, hy, h10⟩ := h4 z hz
         exact ⟨y, hy, z, hz, h9, h10⟩) (fun p _ y y' hy hy' => by
         obtain ⟨hy, z, hz, h9, h10⟩ := hy
         obtain ⟨hy', z', hz', h9', h10'⟩ := hy'
         exact h5 z hz z' hz' y hy y' hy' (heq hz hz' (h9.trans h9'.symm)) h10 h10')
-  have hfy : ∀ {z y}, z ∈ Rl W → y ∈ Rl W → jn z y ∈ secT 3 E → app f (plR π z) = y :=
+  have hfy : ∀ {z y}, z ∈ Rl W → y ∈ Rl W → jn z y ∈ tsec 3 E → app f (plR π z) = y :=
       fun {z y} hz hy h9 => by
     obtain ⟨hy', z', hz', h9', h10'⟩ := hf' _ (hpl hz)
     exact h5 z' hz' z hz _ hy' y hy (heq hz' hz h9') h10' h9
@@ -403,13 +403,13 @@ theorem _root_.SetModel.AD.not_ctrOD (hW : AD W) (hD : DCon (Rl W)) {E : W} (hE 
       ← (hπ.isFunc_plR hz).app_rst hms him, ← h11, (hπ.isFunc_plR hz').app_rst hms him]
   obtain ⟨θ, hθ⟩ := exists_isTheta (V := W)
   have hdet := hW.isDet_of_scs hD hθ (hπ.1.mem_theta hθ) (.refl l) ⟨_, hπ.1.2.1.app_mem hx₀⟩ hfc
-    (hE.secT 2) evs
-  have hP : ∀ {p}, p ∈ sep (funcs omega l) (fun p => app f p ∈ secT 2 E) ↔
-    p ∈ funcs omega l ∧ app f p ∈ secT 2 E := mem_sep
+    (hE.tsec 2) evs
+  have hP : ∀ {p}, p ∈ sep (funcs omega l) (fun p => app f p ∈ tsec 2 E) ↔
+    p ∈ funcs omega l ∧ app f p ∈ tsec 2 E := mem_sep
   -- a winning strategy has a code
   have key : ∀ σ M B, Wins l σ M B → ∃ e, e ∈ Rl W ∧
-      (∀ v, v ∈ Rl W → ∃ x, x ∈ Rl W ∧ Cdd (secT 1 E) e (jn v x)) ∧ ∀ z, z ∈ Rl W →
-        (∀ k, k ∈ (omega : W) → k ∈ M → Cdd (secT 1 E) e (jn (mk k z) (sc z k))) → plR π z ∈ B := by
+      (∀ v, v ∈ Rl W → ∃ x, x ∈ Rl W ∧ Cdd (tsec 1 E) e (jn v x)) ∧ ∀ z, z ∈ Rl W →
+        (∀ k, k ∈ (omega : W) → k ∈ M → Cdd (tsec 1 E) e (jn (mk k z) (sc z k))) → plR π z ∈ B := by
     intro σ M B hσ
     have hX : ∀ w, w ∈ sep (Rl W) (fun w => app σ (psR π (evn w)) = app π (odd w)) ↔
       w ∈ Rl W ∧ app σ (psR π (evn w)) = app π (odd w) := fun w => mem_sep
