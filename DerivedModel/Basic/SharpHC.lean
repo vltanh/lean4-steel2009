@@ -17,8 +17,8 @@ hereditarily countable sets, in all models of ZF.
   for a real `z` that codes the hereditarily countable sets.
 * `HP.of_d1`: the formula over the hereditarily countable sets.
 
-The arguments are standard (T. Jech, *Set Theory*, Lemma 13.29 and Theorem 13.28 for the absoluteness, and the
-theorem of Löwenheim and Skolem with a collapse).
+The argument is the one for the absoluteness theorem of A. Lévy: a countable elementary submodel, by the theorem
+of Löwenheim and Skolem, and its Mostowski collapse.
 -/
 
 @[expose] public section

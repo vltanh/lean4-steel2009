@@ -13,8 +13,8 @@ than `α`.
 * `Sharp.ev X i g a`: the value of the term `a` for the sequence `i` and the function `g` that moves the
   indices.
 * `Sharp.IsEnv₀ c B α β s i g`: the sequence `i` of the length `β` gives indiscernibles for the parameter
-  `(c, s)`, and `g` is an increasing function from a finite subset of `α` to `β`. `Sharp.Fits s g a` says that the term
-  `a` has a value there. `Sharp.IsEnv C B α β s i g` is the case of the parameter `(C ∩ s, s)`.
+  `(c, s)`, and `g` is an increasing function from a finite subset of `α` to `β`. `Sharp.Fits s g a` says
+  that the term `a` has a value there. `Sharp.IsEnv C B α β s i g` is the case of the parameter `(C ∩ s, s)`.
 * `Sharp.ev_iff`: the values of finitely many terms in two such environments have the same `Δ₁` properties.
 * `Sharp.exists_pickFormula`: a formula that chooses, for a given real, a witness that is ordinal definable
   from the real in a level of `L(c, s)`.
