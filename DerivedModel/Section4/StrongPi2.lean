@@ -49,7 +49,7 @@ theorem IsNrm.exists_msCompl {V : Type u} [L.Structure V] [IsZFC V] {κ U T : V}
   have hcC : C ≼ᶜ omega := (leC_of_subset fun c hc => by
     obtain ⟨t, ht, rfl⟩ := (mem_repl).1 hc
     exact opair_mem_prod.2 ⟨(mem_FinSeq_dom ht).1, (mem_repl).2 ⟨t, ht, rfl⟩⟩).trans
-      ((prod_leC (.refl _) h.tyD_leC).trans (square_leC (.refl _)))
+      ((prod_leC (.refl _) (tyD_leC _ _)).trans (square_leC (.refl _)))
   obtain ⟨m, hm, hm1, hm2, hm3⟩ := exists_enum_dim hcC
     (fun c hc => by obtain ⟨n, u, hn, -, rfl⟩ := hC' hc; rwa [pfst_opair]) fun n hn =>
       ⟨_, hC hn (t := lam n fun _ => opair ∅ ∅) ((isFn_lam _).isFunc fun i hi => by

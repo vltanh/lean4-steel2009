@@ -88,7 +88,7 @@ theorem symCt_of_counterexample {W : Type u} [L.Structure W] [IsZF W] [Countable
 two halves of a real `x₀` code complementary sections of the projection of a tree in `W`, then `ParHyp` holds in
 `A` for the tree. -/
 theorem parHyp_of_realLevels {A W U : Type u} [L.Structure A] [L.Structure W] [L.Structure U] [IsZFC A]
-    [IsZF W] [IsZF U] [Countable A] [Countable U] {f : EndEmb A U} {i : EndEmb W U} {l₀ : A}
+    [IsZF W] [IsZF U] [Countable A] {f : EndEmb A U} {i : EndEmb W U} {l₀ : A}
     (hrl : RealLevels f i l₀) {κ T x₀ : W} (hκ : IsOrd κ) (hT : IsTreeOn T κ) (hx₀ : x₀ ∈ Rl W)
     (hc : ∀ v, v ∈ Rl W → (v ∈ parA κ T (odd x₀) ↔ v ∉ parA κ T (evn x₀))) {κ₀ T₀ y₀ : A}
     (h1 : f κ₀ = i κ) (h2 : f T₀ = i T) (h5 : f y₀ = i x₀) : ParHyp l₀ κ₀ T₀ y₀ := by

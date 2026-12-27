@@ -121,7 +121,7 @@ section Transfer
 sets of `V_δ` of `B`, for a limit ordinal `δ`. Trees of `A` that are `l`-absolute complements in
 `A`, where `δ ⊆ l`, are `δ`-absolute complements in `B`: a filter that is generic over `B` is
 generic over `A`, and the reals of its extension of `B` have names in `V_δ`. -/
-theorem AbsCompl.of_endEmb {A B : Type u} [L.Structure A] [L.Structure B] [IsZFC A] [IsZFC B] [Countable B]
+theorem AbsCompl.of_endEmb {A B : Type u} [L.Structure A] [L.Structure B] [IsZFC A] [IsZFC B]
     (e : EndEmb A B) {δ : B} (hδ : IsLim δ) (hω : omega ∈ δ) (hcov : ∀ x, x ∈ Vs δ → ∃ a, e a = x) {l : A}
     (hl : δ ⊆ e l) {Y Z T U : A} (h : AbsCompl l omega Y Z T U) : AbsCompl δ omega (e Y) (e Z) (e T) (e U) := by
   have hT := e.isTr h.left

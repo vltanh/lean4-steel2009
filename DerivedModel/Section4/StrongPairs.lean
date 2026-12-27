@@ -163,7 +163,7 @@ theorem exists_exTree_compl [Countable V] (h : StrongAt κ l i J) (hl : IsLim l)
   rw [K.chkEmb.map_omega] at h3
   have h4 := h.mem_proj_J_iff hl hω K hP hR (hA.mono hκη) h3 (x := E (jn x z))
   rw [← hE1, ← hE1, ← hE1, ← hE1,
-    E.mem_proj_iff (H.chkEmb.isTreeOn (G.chkEmb.isTreeOn (h.isTreeOn_J hT))),
+    E.mem_proj_iff (H.chkEmb.isTreeOn (G.chkEmb.isTreeOn (i.isTreeOn (isTreeOn_emb J hT)))),
     E.mem_proj_iff (H.chkEmb.isTreeOn (G.chkEmb.isTreeOn hT))] at h4
   exact h4.symm
 

@@ -131,7 +131,6 @@ theorem HSys_topology {k : W} (hk : k ∈ (omega : W)) :
 
 /-! ### The lemma -/
 
-set_option linter.unusedVariables false in
 /-- **Lemma 8.8** (`lem:8.8`) (Steel). Assume `AD` and dependent choice for the reals. Let `φ` be a
 formula of `L*` with `n` free variables, and let `Y` be a set of measures on `κ^{<ω}`, `κ < Θ`,
 `|Y| < Θ`, for which `H^1_Y` is nonempty. There are `β < Θ`, a set `Z` of measures on `β^{<ω}` with
@@ -170,7 +169,7 @@ Departures from the paper.
 * The countable choices in the proof are made in images of the reals, for which dependent choice
   follows from dependent choice for the reals. -/
 theorem lemma8_8 (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ) {n : ℕ} (φ : RF n)
-    (hκ : κ ∈ θ) (hY : Y ⊆ meas₁ κ) (hY' : SizeLt Y θ) (hne : ∃ μ, μ ∈ HSys (num 1 : W) κ Y) :
+    (hκ : κ ∈ θ) (_hY : Y ⊆ meas₁ κ) (hY' : SizeLt Y θ) (hne : ∃ μ, μ ∈ HSys (num 1 : W) κ Y) :
     ∃ β Z π, β ∈ θ ∧ Z ⊆ meas₁ β ∧ SizeLt Z θ ∧ IsGoodF (num 1) κ Y (num n) β Z π ∧
       (∀ μ, μ ∈ HSys (num 1 : W) κ Y → ∀ z, z ∈ funcs omega (funcs (num n : W) omega) →
         (z ∈ homS (funcs (num n : W) omega) (starF (num 1) κ Y π μ) ↔

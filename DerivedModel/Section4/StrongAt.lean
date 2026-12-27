@@ -77,6 +77,10 @@ end ZF
 variable [IsZFC V] {κ l : V} {W : Type u} [L.Structure W] [IsZFC W] {i : EndEmb W V}
   {J : V ↪ₑ[L] W}
 
+/-- An elementary embedding sends `V_x` to `V_{J(x)}`. -/
+theorem emb_Vs (J : V ↪ₑ[L] W) (x : V) : J (Vs x) = Vs (J x) :=
+  UT.map_eq (f := fun _ c => Vs (c 0)) (by prove_up) J ![x]
+
 /-- The restriction of the embedding to a set `V_μ`. -/
 theorem exists_strongEmb (h : StrongAt κ l i J) {ξ : V} (hξ : IsOrd ξ) : ∃ μ N j,
     ξ ∈ μ ∧ StrongEmb ∅ κ l μ N j ∧ ∀ x, x ∈ Vs μ → app j x = i (J x) := by
@@ -104,7 +108,7 @@ theorem exists_strongEmb (h : StrongAt κ l i J) {ξ : V} (hξ : IsOrd ξ) : ∃
   obtain ⟨h1, h2⟩ := hE.isLim_crit (isTrans_Vs hμO) hN h.isOrd hκμ' hC
   have hVκ : i (Vs (J κ)) = app j (Vs κ) := by
     rw [hj _ (Vs_mem_Vs hμ.1.1 hκμ)]
-    exact congrArg i (UT.map_eq (f := fun _ c => Vs (c 0)) (by prove_up) J ![κ]).symm
+    exact congrArg i (emb_Vs J κ).symm
   refine ⟨μ, _, j, hξμ', ⟨hμ, hκμ, h1, h2, hN, hE, hC, by rw [hj κ hκμ']; exact h.l_mem,
     fun x hx => ?_, ?_⟩, hj⟩
   · obtain ⟨w, rfl⟩ := h.sub x hx
@@ -124,9 +128,6 @@ theorem isInacc (h : StrongAt κ l i J) : IsInacc κ := by
 theorem app_eq_self (h : StrongAt κ l i J) {x : V} (hx : x ∈ Vs κ) : i (J x) = x := by
   obtain ⟨μ, N, j, -, h1, h2⟩ := h.exists_strongEmb h.isOrd
   rw [← h2 x (h1.mem_of_mem hx), h1.app_eq_self hx]
-
-theorem map_Vs (_ : StrongAt κ l i J) : J (Vs κ) = Vs (J κ) :=
-  UT.map_eq (f := fun _ c => Vs (c 0)) (by prove_up) J ![κ]
 
 /-- The elements `t` of `J(V_κ)` generate `κ`-complete ultrafilters on `V_κ`, and the map that
 assigns to `t` its ultrafilter is a set. -/

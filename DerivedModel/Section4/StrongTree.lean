@@ -363,9 +363,8 @@ theorem isLim_J (h : StrongAt κ l i J) : IsLim (J κ) ∧ omega ∈ J κ := by
   have h1 := (emb_mem_iff J).2 h.isInacc.2.1
   rwa [emb_omega] at h1
 
-theorem isTreeOn_J (_ : StrongAt κ l i J) {T Z : V} (hT : IsTreeOn T Z) :
-    IsTreeOn (i (J T)) (i (J Z)) := i.isTreeOn
-  ((UP.map_iff (P := fun _ c => IsTreeOn (c 0) (c 1)) (by prove_up) J ![T, Z]).2 hT)
+theorem isTreeOn_emb (J : V ↪ₑ[L] W) {T Z : V} (hT : IsTreeOn T Z) : IsTreeOn (J T) (J Z) :=
+  (UP.map_iff (P := fun _ c => IsTreeOn (c 0) (c 1)) (by prove_up) J ![T, Z]).2 hT
 
 /-- The set `V_l` is contained in `V_{J(κ)}` of the inner model. -/
 theorem mem_VsJ (h : StrongAt κ l i J) {w : W} (hw : i w ∈ Vs l) : w ∈ Vs (J κ) := by

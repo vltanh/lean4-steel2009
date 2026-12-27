@@ -103,7 +103,8 @@ theorem theorem4_5 [Countable V] (hl : IsCardOf (Vs l) l) (hκ : κ ∈ l)
   have hμl : μ ∈ l := mem_of_leC_Vs hl' hl.2.1 hPP hμ.1 hμ.2.2
   obtain ⟨S, θ, hS, h⟩ := hJ'.exists_compl hl' hω (omP_mem_Vs hl' hω hμl) G
     ((G.chkEmb.leC hμ.2.1).trans (countable_of_colOm G)) hT
-  refine ⟨θ, S, G.chkEmb.isTreeOn (hJ'.isTreeOn_J hT), hS, fun 𝕊 h𝕊 H => SetModel.ext fun x => ?_⟩
+  refine ⟨θ, S, G.chkEmb.isTreeOn ((classEmb hJ.trans).isTreeOn (StrongAt.isTreeOn_emb hJ.emb hT)),
+    hS, fun 𝕊 h𝕊 H => SetModel.ext fun x => ?_⟩
   rw [H.chkEmb.map_omega, projM_omega, projM_omega, mem_sdiff, mem_funcs]
   by_cases hx : IsFunc x omega omega
   · rw [and_iff_right hx, h 𝕊 h𝕊 H x hx]

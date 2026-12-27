@@ -14,7 +14,7 @@ them without proof.
   all `x ⊇ s` (`exists_longest`). The measures `μ_{t(s)}`, transferred to the length `dom s`, form a
   homogeneity system for the preimage (`IsSlow`).
 * `IsHomK.iInter`, `IsHomK.inter`: countable and binary intersections, by the product measures of
-  `isHomK_iInter`.
+  `interSys`.
 * `IsMeasurable`: measurable cardinals, with `IsMeasurable.isInacc` and `IsMeasurable.map` (upward
   absoluteness for full end embeddings). `IsMeasOn₁.exists_eq_prin_of_no_measurable`,
   `IsHomK.eq_funcs_of_no_measurable`: without measurable cardinals all countably additive measures
@@ -127,12 +127,19 @@ theorem IsHomK.preimage {f : V} (h : IsHomK κ Y A) (hf : IsCtsYX X Y f) :
       ⟨fun hx => (mem_pre.1 hx).1, fun hx => absurd ⟨x, mem_funcs.1 hx⟩ h0⟩
     rw [h1]; exact isHomK_funcs κ X
 
-set_option linter.unusedVariables false in
 /-- `Hom^Y_κ` is closed under countable intersections. (`text:intersections`) -/
-theorem IsHomK.iInter {F : V} (hF : IsFn F omega)
-    (h : ∀ n, n ∈ (omega : V) → IsHomK κ Y (app F n)) :
-    IsHomK κ Y (sep (funcs omega Y) fun x => ∀ n, n ∈ (omega : V) → x ∈ app F n) :=
-  isHomK_iInter h
+theorem IsHomK.iInter {F : V} (h : ∀ n, n ∈ (omega : V) → IsHomK κ Y (app F n)) :
+    IsHomK κ Y (sep (funcs omega Y) fun x => ∀ n, n ∈ (omega : V) → x ∈ app F n) := by
+  obtain ⟨Zf, -, h1⟩ := exists_fn (R := fun n Z => ∃ μ, IsHomog κ Y Z μ ∧ app F n = homS Y μ)
+    omega h
+  obtain ⟨M, -, h2⟩ := exists_fn (R := fun n μ => IsHomog κ Y (app Zf n) μ ∧ app F n = homS Y μ)
+    omega h1
+  refine ⟨_, _, isHomog_interSys fun j hj => (h2 j hj).1, ?_⟩
+  rw [homS_interSys fun j hj => (h2 j hj).1]
+  refine SetModel.ext fun x => ?_
+  rw [mem_sep, mem_sep]
+  exact and_congr_right fun _ => forall_congr' fun n => imp_congr_right fun hn => by
+    rw [(h2 n hn).2]
 
 /-- `Hom^Y_κ` is closed under binary intersections. -/
 theorem IsHomK.inter {A B : V} (hA : IsHomK κ Y A) (hB : IsHomK κ Y B) : IsHomK κ Y (A ∩ B) := by
@@ -154,7 +161,7 @@ theorem IsHomK.inter {A B : V} (hA : IsHomK κ Y A) (hB : IsHomK κ Y B) : IsHom
     rcases h _ (succ_mem_omega empty_mem_omega) with h1 | h1
     · exact absurd h1.1 (succ_ne_empty _)
     · exact h1.2
-  have h2 := IsHomK.iInter hF (κ := κ) (Y := Y) fun n hn => by
+  have h2 := IsHomK.iInter (F := F) (κ := κ) (Y := Y) fun n hn => by
     rcases h n hn with h2 | h2
     · rw [h2.2]; exact hA
     · rw [h2.2]; exact hB

@@ -109,11 +109,11 @@ theorem ord' : IsOrd M.κ' := by
   rw [← M.H.chkEmb.isOrd_iff, ← M.f.isOrd_iff, M.ord_eq]
   exact M.i.isOrd_iff.2 hS.ord
 
-theorem mem_pr_iff (x : M.H.Ext) (_ : x ∈ Rl M.H.Ext) : M.f x ∈ proj (M.i T) (M.i κ) ↔ x ∈ M.pr := by
+theorem mem_pr_iff (x : M.H.Ext) : M.f x ∈ proj (M.i T) (M.i κ) ↔ x ∈ M.pr := by
   rw [← M.tree_eq, ← M.ord_eq]
   exact M.f.mem_proj_iff (M.H.chkEmb.isTreeOn (M.tree' hS))
 
-theorem mem_proj_iff (z : W) (_ : z ∈ Rl W) : M.i z ∈ proj (M.i T) (M.i κ) ↔ z ∈ proj T κ :=
+theorem mem_proj_iff (z : W) : M.i z ∈ proj (M.i T) (M.i κ) ↔ z ∈ proj T κ :=
   M.i.mem_proj_iff_of_ord hS.tree (.of_ord hS.ord)
 
 /-- The relations of the norm for corresponding reals. -/
@@ -121,8 +121,8 @@ theorem norm_iff {x y : M.H.Ext} {z w : W} (hx : x ∈ Rl M.H.Ext) (hy : y ∈ R
     (hw : w ∈ Rl W) (hxz : M.f x = M.i z) (hyw : M.f y = M.i w) :
     (PtA M.pr x ↔ PtA (proj T κ) z) ∧ (LeA M.pr x y ↔ LeA (proj T κ) z w) ∧
       (RiA M.pr x y ↔ RiA (proj T κ) z w) ∧ (UnA M.pr x y ↔ UnA (proj T κ) z w) := by
-  have h1 := M.mem_pr_iff hS
-  have h2 := M.mem_proj_iff hS
+  have h1 := fun x (_ : x ∈ Rl M.H.Ext) => M.mem_pr_iff hS x
+  have h2 := fun z (_ : z ∈ Rl W) => M.mem_proj_iff hS z
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [← ptA_map_iff M.f h1 hx, hxz, ptA_map_iff M.i h2 hz]
   · rw [← leA_map_iff M.f h1 hx hy, hxz, hyw, leA_map_iff M.i h2 hz hw]
@@ -148,9 +148,9 @@ theorem ptStar_not_mem : ptStar M.H M.T' M.κ' ∉ Homstar M.H := fun h => S.not
 of `N` is the element of least norm in `W`. -/
 theorem normTree : NormTree M.H M.T' M.κ' := by
   refine ⟨M.ord' hS, M.tree' hS, ?_, fun Z hZ hne hZP => ?_⟩
-  · refine (nRel_map_iff M.f (M.mem_pr_iff hS) fun x hx => M.mem_Rl hx).1 ?_
+  · refine (nRel_map_iff M.f (fun x _ => M.mem_pr_iff hS x) fun x hx => M.mem_Rl hx).1 ?_
     rw [M.real_eq]
-    exact (nRel_map_iff M.i (M.mem_proj_iff hS) (Subset.refl _)).2 hS.rel
+    exact (nRel_map_iff M.i (fun z _ => M.mem_proj_iff hS z) (Subset.refl _)).2 hS.rel
   · have h1 : ∀ a, a ∈ Rl M.N → ∃ z, z ∈ Rl W ∧ M.f (M.H.chkEmb a) = M.i z := fun a ha =>
       M.exists_real (chk_mem_Rstar M.lim M.H ha)
     have h2 : ∀ a, a ∈ Rl M.N → (M.H.chkEmb a ∈ M.pr ↔ a ∈ proj M.T' M.κ') := fun a _ =>

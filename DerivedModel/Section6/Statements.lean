@@ -36,17 +36,16 @@ universe u
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V}
 
-/-- **Remark 6.2** (`rem:6.2`). Let `l` be a limit of Woodin cardinals and let `κ < l` have at least
-two elements. In every generic extension by `Col(ω, κ)` the statement "every real is
-`(Σ²₁)^{Hom_{<l}}` in a countable ordinal" fails. For countable `κ` this is the extension by a Cohen
-real. The remark takes from `M_ω` that the statement holds there. So for a model with
+/-- **Remark 6.2** (`rem:6.2`). Let `κ` have at least two elements. In every generic extension by
+`Col(ω, κ)` the statement "every real is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal" fails, for every
+set `l` of `V`; in the remark `l` is a limit of Woodin cardinals and `κ < l`. For countable `κ` this
+is the extension by a Cohen real. The remark takes from `M_ω` that the statement holds there. So for a model with
 `RealsSigHom l` the statements of the form that the paper describes, `∀ x ∈ ℝ, ψ(x)` where `ψ` "is"
 `(Σ²₁)^{Hom_{<l}}`, are not absolute for `<l`-generic extensions. The quotation marks are the
 paper's: in `RealsSigHom` the words "the unique real" add a universal clause to `ψ`. The second
 statement of the remark, on iteration strategies for the mice that contain a given real, is not
 formalized. -/
-theorem remark6_2 (hl : IsLimWoodin l) {κ : V} (hκ : κ ∈ l)
-    (h1 : ∃ a b, a ∈ κ ∧ b ∈ κ ∧ a ≠ b) (G : Generic (colOm κ)) :
+theorem remark6_2 {κ : V} (h1 : ∃ a b, a ∈ κ ∧ b ∈ κ ∧ a ≠ b) (G : Generic (colOm κ)) :
     ¬ RealsSigHom (G.chkEmb l) :=
   not_realsSigHom_of_isHomogP (isHomogP_colOm κ) G l (exists_new_real_colOm h1 G)
 
@@ -123,14 +122,17 @@ theorem remark6_4_necessary (hl : IsLimWoodin l) (h : RealsSigHom l) :
     rwa [show (fun z => RealLt (HomLt l omega) (evn z) (odd z)) = fun z : V => φ.Realize Empty.elim ![z, l] from
       funext fun z => propext (hφ ⟨V⟩ ![z, l])] at h1
 
+omit [Countable V] in
 /-- The model `L(ℝ, Hom_{<l})` has a wellorder of its reals, if every real of `V` is
 `(Σ²₁)^{Hom_{<l}}` in a countable ordinal. (`text:no-ad-wellorder`) -/
 theorem exists_wellorder_of_realsSigHom (hl : IsLimWoodin l) (h : RealsSigHom l) :
     ∃ R : classSub (InL (opair (Rl V) (HomLt l omega))), IsWellOn R (Rl _) :=
   exists_isWellOn_inner hl h
 
+set_option linter.unusedSectionVars false in
 /-- The remark at the beginning of Section 7: the model `L(ℝ, Hom_{<l})` does not satisfy `AD`, if
-every real of `V` is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal. (`text:no-ad`) -/
+every real of `V` is `(Σ²₁)^{Hom_{<l}}` in a countable ordinal. (`text:no-ad`) The proof does not use
+that `V` is countable. -/
 theorem not_ad_of_realsSigHom (hl : IsLimWoodin l) (h : RealsSigHom l) :
     ¬ AD (classSub (InL (opair (Rl V) (HomLt l omega)))) :=
   let ⟨_, hR⟩ := exists_wellorder_of_realsSigHom hl h

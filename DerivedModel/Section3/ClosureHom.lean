@@ -111,7 +111,7 @@ theorem HomLt.closedRl (hl : IsLimWoodin l) (S : V) : closedRl S ∈ HomLt l ome
 /-- `Hom_{<l}` is closed under countable intersections. -/
 theorem HomLt.iInter {F : V} (hF : IsFunc F omega (HomLt l omega)) :
     (sep (Rl V) fun x => ∀ n, n ∈ (omega : V) → x ∈ app F n) ∈ HomLt l omega :=
-  mem_HomLt.2 ⟨fun _ h => ((mem_sep).1 h).1, fun κ hκ => IsHomK.iInter hF.isFn fun n hn =>
+  mem_HomLt.2 ⟨fun _ h => ((mem_sep).1 h).1, fun κ hκ => IsHomK.iInter fun n hn =>
     (mem_HomLt.1 (hF.app_mem hn)).2 κ hκ⟩
 
 theorem HomLt.inter (hA : A ∈ HomLt l omega) (hB : B ∈ HomLt l omega) :

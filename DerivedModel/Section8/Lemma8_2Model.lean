@@ -374,7 +374,7 @@ theorem isSys_of_map (h : IsSys (j κ) (j ν)) : IsSys κ ν := by
     exact h1
 
 /-- The set of reals of a system is absolute. -/
-theorem mem_SS_map_iff (hκ : IsOrd κ) (hI : IsImR κ) (hν : IsSys (j κ) (j ν)) (_ : x ∈ Rl M) :
+theorem mem_SS_map_iff (hκ : IsOrd κ) (hI : IsImR κ) (hν : IsSys (j κ) (j ν)) :
     j x ∈ SS (j ν) ↔ x ∈ SS ν := by
   have hν' := isSys_of_map j hν
   have hω : j omega = omega := j.map_omega
@@ -515,10 +515,10 @@ theorem exists_code_of_isHomog (hAD : AD W) (hθ : IsTheta θ) (hκ : κ ∈ θ)
     have hxR : x ∈ Rl W := mem_Rl.2 (mem_homS.1 hx).1
     rw [← hR] at hxR
     obtain ⟨x, hx', rfl⟩ := j.mem_map.1 hxR
-    refine ⟨x, (mem_SS_iff_homS hH).1 ((mem_SS_map_iff j hR hAD hg'.1 hg'.isImR h2 hx').1 ?_), rfl⟩
+    refine ⟨x, (mem_SS_iff_homS hH).1 ((mem_SS_map_iff j hR hAD hg'.1 hg'.isImR h2).1 ?_), rfl⟩
     rw [hjν]; exact (mem_SS_iff_homS hν).2 hx
   · rintro ⟨x, hx, rfl⟩
-    have h4 := (mem_SS_map_iff j hR hAD hg'.1 hg'.isImR h2 (mem_Rl.2 (mem_homS.1 hx).1)).2
+    have h4 := (mem_SS_map_iff j hR hAD hg'.1 hg'.isImR h2).2
       ((mem_SS_iff_homS hH).2 hx)
     rw [hjν] at h4
     exact (mem_SS_iff_homS hν).1 h4

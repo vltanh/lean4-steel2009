@@ -38,6 +38,7 @@ section Sections
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l T U κ : V}
 
+omit [Countable V] in
 /-- The levels `V_ξ`, `ξ < l`, of `V` are countable sets of the derived model. -/
 theorem ctblLevels_ground (hl : IsLimWoodin l) (H : Generic (levyCol l)) :
     CtblLevels H.chkEmb (InL.emb (opair (Rstar H) (Homstar H))) l := by
@@ -362,6 +363,7 @@ section Main
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l T κ : V} {H : Generic (levyCol l)}
 
+omit [Countable V] in
 theorem mem_ptStar {y : H.Ext} :
     y ∈ ptStar H T κ ↔ y ∈ Rstar H ∧ PtA (proj (H.chkEmb T) (H.chkEmb κ)) y := mem_sep
 

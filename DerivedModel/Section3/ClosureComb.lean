@@ -138,8 +138,7 @@ theorem exists_app_bound (ha : IsFunc a omega omega) (hk : k ∈ (omega : V)) :
   · exact ⟨k, hk, fun _ h => h, fun j hj => h2 _ (by rw [← ha.app_rst h1 hj]; exact h j hj)⟩
   · exact ⟨b, hb, h2, fun j hj => by rw [← ha.app_rst h1 hj]; exact h j hj⟩
 
-theorem CombC.branch (ha : IsFunc a omega omega) {T Z x y : V} (hx : IsFunc x omega omega)
-    (_hy : IsFunc y omega Z) :
+theorem CombC.branch (ha : IsFunc a omega omega) {T x y : V} (hx : IsFunc x omega omega) :
     (∀ n, n ∈ (omega : V) → ∀ k, k ∈ succ n → CombC a T (rst x n) (rst y n) k) ↔
       ∀ k, k ∈ (omega : V) → opair (rst (cps x a) k) (rst y k) ∈ T := by
   have key : ∀ n k, n ∈ (omega : V) → k ∈ succ n → (∀ j, j ∈ k → app a j ∈ n) →
@@ -171,7 +170,7 @@ theorem mem_projM_comb (ha₁ : IsFunc a₁ omega omega) (ha₂ : IsFunc a₂ om
       ((∀ n, n ∈ (omega : V) → opair (rst x n) (rst y n) ∈ comb a₁ Z₁ T₁ a₂ Z₂ T₂) ↔
         (∀ k, k ∈ (omega : V) → opair (rst (cps x a₁) k) (rst (fsq y) k) ∈ T₁) ∧
           ∀ k, k ∈ (omega : V) → opair (rst (cps x a₂) k) (rst (snq y) k) ∈ T₂) := fun y hx hy => by
-    rw [← CombC.branch ha₁ hx (isFunc_fsq hy), ← CombC.branch ha₂ hx (isFunc_snq hy)]
+    rw [← CombC.branch ha₁ hx, ← CombC.branch ha₂ hx]
     have h1 : ∀ n, n ∈ (omega : V) → (opair (rst x n) (rst y n) ∈ comb a₁ Z₁ T₁ a₂ Z₂ T₂ ↔
         ∀ k, k ∈ succ n → CombC a₁ T₁ (rst x n) (rst (fsq y) n) k ∧
           CombC a₂ T₂ (rst x n) (rst (snq y) n) k) := fun n hn => by

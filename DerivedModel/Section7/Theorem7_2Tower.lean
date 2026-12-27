@@ -34,7 +34,7 @@ section Defs
 variable {V : Type u} [L.Structure V] [IsZFC V] {l T κ : V}
 
 /-- The set `X*` of the reals `y ∈ ℝ*` that the tree `T` on `ω × κ` puts in the complete set. -/
-noncomputable def ptStar [Countable V] (H : Generic (levyCol l)) (T κ : V) : H.Ext :=
+noncomputable def ptStar (H : Generic (levyCol l)) (T κ : V) : H.Ext :=
   sep (Rstar H) fun y => PtA (proj (H.chkEmb T) (H.chkEmb κ)) y
 
 /-- Membership in the set given by a tree is absolute. -/

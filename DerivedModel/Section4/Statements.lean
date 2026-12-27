@@ -175,7 +175,7 @@ theorem homLt_eq_uBk [Countable V] (hl : IsLimWoodin l) : HomLt l omega = UBk l 
   · refine isUBk_of_forall hl.1 fun κ hκ => ?_
     obtain ⟨δ, h1, h2, h3⟩ := hl.2 _ hκ
     obtain ⟨Z, T, ⟨Z', U, h4⟩, h5⟩ :=
-      corollary2_21 h3.isCard h3.1.2.1 ((mem_HomLt.1 hA).2 δ h1).isWHomK
+      corollary2_21 h3.isCard ((mem_HomLt.1 hA).2 δ h1).isWHomK
     exact ⟨Z, T, ⟨Z', U, h4.mono (h3.isCard.1.1 _ h2)⟩, h5⟩
   · obtain ⟨Z, T, ⟨Z', U, h⟩, rfl⟩ := mem_UBk.1 hA
     refine mem_HomLt.2 ⟨projM_subset, fun κ hκ => ?_⟩

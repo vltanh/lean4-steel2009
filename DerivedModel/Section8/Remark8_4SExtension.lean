@@ -107,7 +107,7 @@ theorem TreeOf.push {ℙ ℚ : ForcingNotion N} {k : Generic ℙ} {k' : Generic 
   have h1 := IsImg.emb_emb h' hs h
   exact ⟨_, _, h1 Y, h1 T, hT.1.push hl hP hQ hs, fun x hx => by rw [h1, h1]; exact hT.2 x hx⟩
 
-theorem TreeOf.equiv {N' : Type u} [L.Structure N'] [IsZFC N'] [Countable N'] {e' : EndEmb N' U} (F : N ≃[L] N')
+theorem TreeOf.equiv {N' : Type u} [L.Structure N'] [IsZFC N'] {e' : EndEmb N' U} (F : N ≃[L] N')
     (hF : ∀ z, e' (F z) = e z) (h : TreeOf e i l Y T A) : TreeOf e' i (F l) (F Y) (F T) A := by
   refine ⟨?_, fun x hx => by rw [hF, hF]; exact h.2 x hx⟩
   have h1 := (IsAbsCompl.equiv F).2 h.1

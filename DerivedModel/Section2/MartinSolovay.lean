@@ -42,9 +42,8 @@ theorem projM_disjoint_ext {Z' : V} (hT : IsTr X Z T) (hU : IsTr X Z' U)
   exact h y h1 h2
 
 /-- For `θ ≥ |Z|⁺`, `p[ms(μ, θ)] = Y^ω \ S_μ`. (`text:ms-projection`) -/
-theorem projM_msTree (h : IsHomog κ Y Z μ) (hθ : IsOrd θ) (hZ : ¬ θ ≼ᶜ Z) (hω : omega ⊆ θ) :
+theorem projM_msTree (h : IsHomog κ Y Z μ) (hθ : IsOrd θ) (hZ : ¬ θ ≼ᶜ Z) :
     projM (msTree Y Z μ θ) Y (msB Y Z μ θ) = funcs omega Y \ homS Y μ := by
-  have _ := hω
   refine SetModel.ext fun x => ⟨fun hx => mem_sdiff.2 ⟨mem_funcs.2 (mem_projM.1 hx).1, fun h1 =>
     h.notMem_projM_msTree h1 hx⟩, fun hx => ?_⟩
   obtain ⟨hx, hxS⟩ := mem_sdiff.1 hx
@@ -57,10 +56,9 @@ variable {ℙ : ForcingNotion V} (G : Generic ℙ)
 /-- If `μ` is a `κ`-complete measure and `f : Z^{<ω} → V` is a function of a `<κ`-generic extension,
 then `f` agrees `μ*`-almost everywhere with a function of `V`. (`text:ground-functions`) -/
 theorem exists_ground_fn (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) {I : V} (hμ : IsMeasOn κ I μ)
-    {f : G.Ext} (hf : IsFn f (G.chkEmb I))
+    {f : G.Ext} (_hf : IsFn f (G.chkEmb I))
     (hV : ∀ u, u ∈ I → ∃ v, app f (G.chkEmb u) = G.chkEmb v) :
     ∃ g B, IsFn g I ∧ B ∈ μ ∧ ∀ u, u ∈ B → app f (G.chkEmb u) = G.chkEmb (app g u) :=
-  have _ := hf
   MS.exists_agree_of_interCl G hμ.ult (hμ.interCl hκ.1 hℙ) hV
 
 /-- A `κ`-complete homogeneity system `μ` extends to a homogeneity system `μ*` in a `<κ`-generic
@@ -99,13 +97,11 @@ theorem footnote3 (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsHomogFor κ 
     exact h.large s hs'
   refine ⟨EndEmb.isTr G.chkEmb h.tree, hs, SetModel.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩, hl⟩
   · -- the projections of `T` and `ms(μ, θ)` are disjoint, for a large ordinal `θ`
-    obtain ⟨θ, hθ, hκθ, hω, hZ⟩ := MS.exists_ord_not_leC hκ.1 Z
+    obtain ⟨θ, hθ, hκθ, hZ⟩ := MS.exists_ord_not_leC hκ.1 Z
     have h2 := projM_disjoint_ext h.tree isTr_msTree
       (fun x hx => h.sys.notMem_projM_msTree (θ := θ) (h.proj_eq ▸ hx)) G x hx
-    have hω' : omega ⊆ G.chkEmb θ := by
-      rw [← G.chkEmb.map_omega]; exact G.chkEmb.subset_iff.2 hω
     rw [msTree_star G hκ hℙ h.sys hθ, h0.msB_star G hθ, projM_msTree hs (G.chkEmb.isOrd_iff.2 hθ)
-      (MS.not_leC_chk G hκ hℙ hθ hκθ hZ) hω', mem_sdiff, not_and, not_not] at h2
+      (MS.not_leC_chk G hκ hℙ hθ hκθ hZ), mem_sdiff, not_and, not_not] at h2
     exact h2 (mem_funcs.2 (mem_projM.1 hx).1)
   · -- the measures `μ*_{x ↾ n}` concentrate on the sections of `T`
     obtain ⟨hxf, -⟩ := mem_homS.1 hx
@@ -126,13 +122,12 @@ because the relation of the paper can be ill-founded. The sets that witness the 
 the towers are coherent under restrictions, because a descending sequence can skip dimensions. For
 finite `Z` a countable `θ` injects into `Z^{<ω}`, and `W_{μ*} = Y^ω` by König's lemma. -/
 theorem lemma2_19 (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsWHomog κ Y Z μ) (hθ : IsOrd θ)
-    (hZ : ¬ θ ≼ᶜ Z) (hω : omega ⊆ θ) (hκθ : κ ⊆ θ) :
+    (hZ : ¬ θ ≼ᶜ Z) (hκθ : κ ⊆ θ) :
     G.chkEmb (wmsTree Y Z μ θ) =
         wmsTree (G.chkEmb Y) (G.chkEmb Z) (sysStar (G.chkEmb Z) (G.chkEmb μ)) (G.chkEmb θ) ∧
       projM (G.chkEmb (wmsTree Y Z μ θ)) (G.chkEmb Y) (G.chkEmb (msB Y Z μ θ)) =
         funcs omega (G.chkEmb Y) \
           whomS (G.chkEmb Y) (G.chkEmb Z) (sysStar (G.chkEmb Z) (G.chkEmb μ)) := by
-  have _ := hω
   have h0 := h.isSysFor hκ.1 hℙ
   refine ⟨h0.wmsTree_star G hθ, ?_⟩
   rw [h0.wmsTree_star G hθ, h0.msB_star G hθ]
@@ -167,12 +162,12 @@ theorem IsWHVia.star (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsWHVia κ 
   have hT := EndEmb.isTr G.chkEmb h.tree
   have hs := MS.isWHomog_sysS G hκ.1 hℙ h.sys
   have hl := h.large_star G hκ hℙ
-  refine ⟨hT, hs, SetModel.ext fun x => ⟨fun hx => ?_, fun hx => hs.whomS_subset_projM hT hl x hx⟩,
+  refine ⟨hT, hs, SetModel.ext fun x => ⟨fun hx => ?_, fun hx => whomS_subset_projM hT hl x hx⟩,
     hl⟩
   -- the projections of `T` and `ms(μ, θ)` are disjoint, for a large ordinal `θ`
-  obtain ⟨θ, hθ, hκθ, hω, hZ⟩ := MS.exists_ord_not_leC hκ.1 Z
+  obtain ⟨θ, hθ, hκθ, hZ⟩ := MS.exists_ord_not_leC hκ.1 Z
   have h1 := h.notMem_projM_wmsTree_chk (θ := θ) G x hx
-  rw [(lemma2_19 G hκ hℙ h.sys hθ hZ hω hκθ).2, mem_sdiff, not_and, not_not] at h1
+  rw [(lemma2_19 G hκ hℙ h.sys hθ hZ hκθ).2, mem_sdiff, not_and, not_not] at h1
   exact h1 (mem_funcs.2 (mem_projM.1 hx).1)
 
 end Generic
@@ -184,8 +179,7 @@ If `|Z|⁺` of `V` is collapsed in the extension, then `|Z| < κ`, all measures 
 all towers are countably complete, and the projection of `ms(μ, θ)` is empty
 (`IsHomog.projM_msTree_chk`). -/
 theorem IsHomogFor.absCompl (hκ : IsCard κ) (h : IsHomogFor κ Y Z T μ) (hθ : IsOrd θ)
-    (hZ : ¬ θ ≼ᶜ Z) (hω : omega ⊆ θ) : AbsCompl κ Y Z (msB Y Z μ θ) T (msTree Y Z μ θ) := by
-  have _ := hω
+    (hZ : ¬ θ ≼ᶜ Z) : AbsCompl κ Y Z (msB Y Z μ θ) T (msTree Y Z μ θ) := by
   refine ⟨h.tree, isTr_msTree, fun ℙ hℙ G => ?_⟩
   have hs := footnote3 G hκ hℙ h
   rw [h.sys.projM_msTree_chk G hκ.1 hℙ hθ hZ, hs.proj_eq, sdiff_sdiff_of_subset homS_subset]
@@ -216,7 +210,7 @@ does not apply. The complement is the projection of the tree `MS.linkT`, which h
 the condition of `ms(μ, θ)` for the pairs of measures that concentrate on sections of `T`. -/
 theorem IsWHTree.isAbsCompl (hκ : IsCard κ) (h : IsWHTree κ Y Z T) : IsAbsCompl κ Y Z T := by
   obtain ⟨hT, μ, hμ, hμκ, h1⟩ := h
-  obtain ⟨θ, hθ, hκθ, -, hS⟩ := MS.exists_ord_not_leC hκ.1 T
+  obtain ⟨θ, hθ, hκθ, hS⟩ := MS.exists_ord_not_leC hκ.1 T
   refine ⟨msB Y Z μ θ, MS.linkT Y Z T μ θ, hT, MS.isTr_linkT, fun ℙ hℙ G => SetModel.ext fun x =>
     ⟨fun hx => mem_sdiff.2 ⟨mem_funcs.2 (mem_projM.1 hx).1, ?_⟩, fun hx => ?_⟩⟩
   · refine projM_disjoint_ext hT MS.isTr_linkT (fun x hx => ?_) G x hx
@@ -232,9 +226,10 @@ theorem IsWHTree.isAbsCompl (hκ : IsCard κ) (h : IsWHTree κ Y Z T) : IsAbsCom
       h0.isMeasOn₁_sysS G hs)
       (G.chkEmb.isOrd_iff.2 hθ) (MS.not_leC_chk G hκ hℙ hθ hκθ hS) (mem_funcs.1 hx) hxT
 
-/-- Every `κ`-weakly homogeneous set of reals is `κ`-universally Baire, for every cardinal `κ`. The
-measures of the system are countably additive, so that Proposition 2.12 applies with `ω₁`. -/
-theorem isUBk_of_isWHomK (hκ : IsCard κ) (h : IsWHomK κ omega A) : IsUBk κ omega A := by
+/-- **Corollary 2.21** (`cor:2.21`). Every `κ`-weakly homogeneous set of reals is `κ`-universally
+Baire. This holds for every cardinal `κ`: the measures of the system are countably additive, so that
+Proposition 2.12 applies with `ω₁`. -/
+theorem corollary2_21 (hκ : IsCard κ) (h : IsWHomK κ omega A) : IsUBk κ omega A := by
   obtain ⟨Z, μ, h, rfl⟩ := h
   obtain ⟨κ₁, hκ₁⟩ := exists_omega1 (V := V)
   have h1 : IsPlusOf omega κ₁ := ⟨hκ₁.isCard, fun h2 => mem_irrefl κ₁ ((hκ₁.2 κ₁).2 ⟨hκ₁.1, h2⟩),
@@ -242,15 +237,8 @@ theorem isUBk_of_isWHomK (hκ : IsCard κ) (h : IsWHomK κ omega A) : IsUBk κ o
   obtain ⟨T, -, hT⟩ := proposition2_12 h1 (Y := omega) (Z := Z) (μ := μ) { h with
     compl := fun s hs => mem_meas.2 ((isMeasOn_omega1_iff hκ₁).2 (h.app_mem hs)) }
   have hT := hT κ h
-  obtain ⟨θ, hθ, hκθ, -, hS⟩ := MS.exists_ord_not_leC hκ.1 T
+  obtain ⟨θ, hθ, hκθ, hS⟩ := MS.exists_ord_not_leC hκ.1 T
   exact ⟨Z, T, ⟨_, _, theorem2_20 hκ hT hθ hS hκθ⟩, hT.proj_eq.symm⟩
-
-/-- **Corollary 2.21** (`cor:2.21`). Every `κ`-weakly homogeneous set of reals is `κ`-universally
-Baire. -/
-theorem corollary2_21 (hκ : IsCard κ) (hω : omega ∈ κ) (h : IsWHomK κ omega A) :
-    IsUBk κ omega A := by
-  have _ := hω
-  exact isUBk_of_isWHomK hκ h
 
 /-- For a homogeneity system `μ` the only tower among the measures `μ_{x ↾ i}` is `μ_x`, so that
 `W_μ = S_μ`. -/

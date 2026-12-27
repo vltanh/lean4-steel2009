@@ -55,7 +55,7 @@ theorem exists_common_isStar (hl : IsLimWoodin l) (hα : α ∈ l) {A B : G.Ext}
   exact ⟨γ, hγ, h6, K', h', A₀, B₀, hA₀, hB₀, hA₂, hB₂⟩
 
 /-- Two sets in `Hom_{<l}` are the sections of one set in `Hom_{<l}`, by Corollary 3.4. -/
-theorem exists_join_HomLt {W : Type u} [L.Structure W] [Countable W] [IsZFC W] {l A B : W} (hl : IsLimWoodin l)
+theorem exists_join_HomLt {W : Type u} [L.Structure W] [IsZFC W] {l A B : W} (hl : IsLimWoodin l)
     (hA : A ∈ HomLt l omega) (hB : B ∈ HomLt l omega) : ∃ E, E ∈ HomLt l omega ∧ tsec 0 E = A ∧ tsec 1 E = B := by
   obtain ⟨F, hF, h2⟩ := exists_fn_of_unique (R := fun m g => (m = ∅ ∧ g = A) ∨ (m ≠ ∅ ∧ g = B))
     (omega : W) (fun m _ => (em (m = ∅)).elim (fun h => ⟨_, .inl ⟨h, rfl⟩⟩) fun h => ⟨_, .inr ⟨h, rfl⟩⟩)

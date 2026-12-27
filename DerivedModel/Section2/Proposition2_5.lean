@@ -134,7 +134,6 @@ theorem remark2_6 (hY : Y ⊆ meas κ Z) (hκ : IsCard κ) (h : SizeLt Y κ) :
       have h3 := h2 n hn
       rwa [app_lam hn] at h3⟩
 
-set_option linter.unusedVariables false in
 /-- The absolute form of Remark 2.6: if some measurable cardinal is at least `κ`, then the set of
 the countably complete towers in `Y^ω` is `κ`-homogeneous, and it is the projection of a
 `κ`-homogeneous tree if `|Y| < κ`. The measurable cardinal is needed to make the sequences that are
@@ -142,7 +141,7 @@ not towers ill-founded. (`rem:2.6-absolute`)
 
 The set is the intersection of the closed set of the towers, which is homogeneous by
 `isHomK_closed`, and of the set of `exists_isHomK_towers`. The tree is that of Proposition 2.5. -/
-theorem remark2_6_homogeneous (hY : Y ⊆ meas κ Z) (hY₁ : Y ⊆ meas₁ Z) (hκ : IsCard κ)
+theorem remark2_6_homogeneous (hY : Y ⊆ meas κ Z) (hκ : IsCard κ)
     (hm : ∃ κ₁, κ ⊆ κ₁ ∧ IsMeasurable κ₁) :
     IsHomK κ Y (sep (funcs omega Y) fun t => IsMeasTower Z omega t ∧ CtblComplete t) ∧
       (SizeLt Y κ → ∃ Z' T, IsHomTree κ Y Z' T ∧

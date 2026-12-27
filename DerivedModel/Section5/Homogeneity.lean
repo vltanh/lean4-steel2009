@@ -38,8 +38,7 @@ theorem proposition5_4 (hκ : IsCard κ) {ℙ : ForcingNotion V} (hℙ : SizeLt 
 
 section Tower
 
--- The statements keep the hypotheses of the paper, also where the proof does not use them.
-set_option linter.unusedVariables false
+-- The statements are about countable models `V`, also where the proof does not use this.
 set_option linter.unusedSectionVars false
 
 variable [Countable V] {hl : IsLim δ} {J : Generic (towerQ δ hl)}
@@ -48,7 +47,7 @@ variable [Countable V] {hl : IsLim δ} {J : Generic (towerQ δ hl)}
 /-- **Lemma 5.5(1)** (`lem:5.5-1`). Let `μ` be a `δ⁺`-complete ultrafilter on `I`, `δ` a Woodin
 cardinal, and `j : V → M ⊆ V[J]` the generic embedding. A set `A ⊆ j(I)` of `M` is in `j(μ)` if and
 only if `j(B) ⊆ A` for some `B ∈ μ`. -/
-theorem lemma5_5_1 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
+theorem lemma5_5_1 (_hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
     (hμ : IsMeasOn δ' I μ) (d : (J.uf (.countable hl)).Ult) (hd : π d ⊆ towJ J π I) :
     π d ∈ towJ J π μ ↔ ∃ B, B ∈ μ ∧ towJ J π B ⊆ π d := by
   refine (hπ.mem_iff _ _).trans ((mem_j_iff_subset (hδ'.towerQ_mem hl) hδ'.1.1
@@ -57,8 +56,8 @@ theorem lemma5_5_1 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
 
 /-- The claim in the proof of Lemma 5.5: each function `f : I → M` of `V[J]` agrees on a set
 `B ∈ μ` with `u ↦ h(j(u))` for a function `h ∈ M`. (`lem:5.5-claim`) -/
-theorem lemma5_5_claim (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
-    (hμ : IsMeasOn δ' I μ) {f : J.Ext} (hf : IsFn f (J.chkEmb I))
+theorem lemma5_5_claim (_hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
+    (hμ : IsMeasOn δ' I μ) {f : J.Ext} (_hf : IsFn f (J.chkEmb I))
     (hM : ∀ u, u ∈ I → ∃ d, π d = app f (J.chkEmb u)) :
     ∃ h B, B ∈ μ ∧ IsFn (π h) (towJ J π I) ∧
       ∀ u, u ∈ B → app f (J.chkEmb u) = app (π h) (towJ J π u) := by
@@ -82,7 +81,7 @@ Departure from the paper: the paper says that the functions `f : I → M` with `
 ultrapower `Ult*(M, μ*)`. This is false: a constant function whose value is a real of `M` that is
 not in `V` agrees with no function of `V`. It is true for functions with values in `V`
 (`lemma5_5_2_ground`). -/
-theorem lemma5_5_2 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
+theorem lemma5_5_2 (_hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
     (hμ : IsMeasOn δ' I μ) :
     ∃ F : UltM π I μ ≃ MUlt ((J.uf (.countable hl)).j I) ((J.uf (.countable hl)).j μ),
       (∀ (f : FncM π I) (h : Fnc ((J.uf (.countable hl)).j I)),
@@ -144,8 +143,8 @@ theorem lemma5_5_2 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
 /-- The functions of `V[J]` from `I` to `V` represent the same elements of an ultrapower by `μ*` as
 the functions of `V`. (`lem:5.5-2-ground`) This is the part that is true of the second description
 of `Ult*(M, μ*)` in Lemma 5.5(2), by functions in `V`. -/
-theorem lemma5_5_2_ground (hδ : IsCard δ) (hδ' : IsPlus δ δ') (hμ : IsMeasOn δ' I μ) {f : J.Ext}
-    (hf : IsFn f (J.chkEmb I)) (hV : ∀ u, u ∈ I → ∃ v, app f (J.chkEmb u) = J.chkEmb v) :
+theorem lemma5_5_2_ground (_hδ : IsCard δ) (hδ' : IsPlus δ δ') (hμ : IsMeasOn δ' I μ) {f : J.Ext}
+    (_hf : IsFn f (J.chkEmb I)) (hV : ∀ u, u ∈ I → ∃ v, app f (J.chkEmb u) = J.chkEmb v) :
     ∃ g B, IsFn g I ∧ B ∈ μ ∧ ∀ u, u ∈ B → app f (J.chkEmb u) = J.chkEmb (app g u) := by
   obtain ⟨B, g, hB, h1⟩ := J.exists_mem_agree_on (hδ'.isLim hl) (hδ'.towerQ_mem hl)
     (hμ.isCM_self hδ'.1.1) hV
@@ -217,8 +216,8 @@ theorem lemma5_5_3 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
 `Ult(M, j(ν))`. Let `F_ν` and `F_μ` be the isomorphisms of Lemma 5.5(2). If `F_ν` sends the class of
 `f : K → M` to the class of `h`, then `F_μ` sends the class of `f ∘ p` to the class of `h ∘ j(p)`.
 (`lem:5.5-3-diagram`) -/
-theorem lemma5_5_3_diagram (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π)
-    (hδ' : IsPlus δ δ') (hμ : IsMeasOn δ' I μ) {K p ν : V} (hp : IsFunc p I K)
+theorem lemma5_5_3_diagram (_hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π)
+    (_hδ' : IsPlus δ δ') (_hμ : IsMeasOn δ' I μ) {K p ν : V} (hp : IsFunc p I K)
     (hν : ν = sep (power K) fun A => pre I p A ∈ μ)
     {Fν : UltM π K ν ≃ MUlt ((J.uf (.countable hl)).j K) ((J.uf (.countable hl)).j ν)}
     (hFν : ∀ (f : FncM π K) (h : Fnc ((J.uf (.countable hl)).j K)),

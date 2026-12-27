@@ -205,7 +205,7 @@ theorem theorem5_3 [Countable V] (hl : IsLimWoodin l) {A : V} (hA : A ∈ HomLt 
     (hμ.isMeasOn hs').isMeasOn₁ (hδ₂'.1.1.trans hδ₂.1.2.1 hδ₂'.2.1)
   have hp : projM (msTree omega Z μ γ) omega (rk (msTree omega Z μ γ)) = A := by
     rw [Leftmost.projM_rk hB isTr_msTree,
-      projM_msTree hμ hγ.1 hγZ hωγ, ← hAμ]
+      projM_msTree hμ hγ.1 hγZ, ← hAμ]
     exact sdiff_sdiff_of_subset (mem_HomLt.1 hA).1
   have hU := isUBk_leftR hδ₂ hδ₂' hμ hγ hs hδγ hcof
   have hU' : IsUBk δ₁' omega (leftR (msTree omega Z μ γ)) := by

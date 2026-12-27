@@ -89,7 +89,7 @@ variable [Countable V]
 /-! ### The model `L(Hom_{<l})` -/
 
 /-- A `Σ₁` formula that is true in a transitive set is true. -/
-theorem _root_.SetModel.IsSigma1.of_rIn {W : Type u} [L.Structure W] [IsZF W] {n : ℕ} {ψ : L.BoundedFormula Empty n}
+theorem _root_.SetModel.IsSigma1.of_rIn {W : Type u} [L.Structure W] {n : ℕ} {ψ : L.BoundedFormula Empty n}
     (hψ : IsSigma1 ψ) {t : W} (ht : IsTrans t) :
     ∀ c : Fin n → W, (∀ i, c i ∈ t) → RIn t ψ c → ψ.Realize Empty.elim c := by
   induction hψ with

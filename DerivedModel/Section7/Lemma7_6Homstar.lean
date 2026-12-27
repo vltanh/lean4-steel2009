@@ -42,7 +42,7 @@ variable {V U : Type u} [L.Structure V] [L.Structure U] [IsZFC V] [IsZF U] {ℙ 
 
 omit [IsZF U] in
 /-- The image of a filter in a larger outer model. -/
-theorem isImg_comp {W : Type u} [L.Structure W] [IsZF W] {i : EndEmb V W} {k : Generic ℙ} {x : W}
+theorem isImg_comp {W : Type u} [L.Structure W] {i : EndEmb V W} {k : Generic ℙ} {x : W}
     (h : IsImg i k x) (e : EndEmb W U) : IsImg (e.comp i) k (e x) := fun u => by
   rw [e.mem_map]
   constructor
@@ -72,7 +72,7 @@ theorem map_projM_inter (e : EndEmb V U) {T Y : V} (hT : IsTr omega Y T) (R : V)
     exact ⟨(mem_inter.1 hw).1, w, (mem_inter.1 hw).2, rfl⟩
 
 /-- The image of the set `p[T] ∩ ℝ*` of `HomSym l H` in an outer model, for a tree `T` of `V[H ↾ β]`. -/
-theorem map_homSym [Countable V] {κ β l : V}
+theorem map_homSym {κ β l : V}
     {H : Generic (levyCol κ)} (e : EndEmb H.Ext U) {K : Generic (levyCol β)} (hK : IsRestr H K) {Y T : K.Ext}
     (hT : IsAbsCompl (K.chkEmb l) omega Y T) : e (proj (hK.emb T) (hK.emb Y) ∩ Rstar H) =
       projM (e (hK.emb T)) omega (e (hK.emb Y)) ∩ e (Rstar H) := by

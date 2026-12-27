@@ -60,7 +60,7 @@ theorem exists_homTree_compl_exT (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hκ
   have hS₁ := h1 δ' hμ₁
   -- the ordinal `θ` is large enough for Theorem 2.20 and for Theorem 3.1
   obtain ⟨θ₀, hθ₀, h2⟩ := theorem3_1 hδ hδ' hω hμ₁
-  obtain ⟨θ, hθ, h01, -, hθS⟩ := MS.exists_ord_not_leC (hθ₀.union hδ'.1.1) S₁
+  obtain ⟨θ, hθ, h01, hθS⟩ := MS.exists_ord_not_leC (hθ₀.union hδ'.1.1) S₁
   have hν := h2 θ hθ (fun x hx => h01 x (mem_union.2 (.inl hx))) κ hκ
   have hU₁ := theorem2_20 hδ'.1 hS₁ hθ hθS fun x hx => h01 x (mem_union.2 (.inr hx))
   have hp : projM S₁ omega Z₁ = projM (exT Z T) omega (prod omega Z) := by rw [hS₁.proj_eq, hW]

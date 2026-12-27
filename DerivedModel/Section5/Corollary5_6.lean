@@ -21,8 +21,7 @@ namespace DerivedModel
 
 universe u
 
--- The statements keep the hypotheses of the paper, also where the proof does not use them.
-set_option linter.unusedVariables false
+-- The statements are about countable models `V`, also where the proof does not use this.
 set_option linter.unusedSectionVars false
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {δ δ' l Z : V} {hl : IsLim δ}
@@ -59,11 +58,11 @@ theorem corollary5_6_1 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) �
     rw [← h1]; exact (S.msTree_eq H hs.proj (hord hγ h1)).symm,
     S.homS_eq H hs⟩
 
-/-- Corollary 5.6(1) for weak homogeneity systems. (`cor:5.6-weak`) -/
+/-- Corollary 5.6(1) for weak homogeneity systems. (`cor:5.6-weak`) The statement holds for every
+function `s ↦ μ_s*` on `ω^{<ω}` in `V[J]` with `δ⁺`-complete measures `μ_s ∈ V`. -/
 theorem corollary5_6_1_weak (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π)
     (hδ' : IsPlus δ δ') {m : J.Ext} (hm : IsFn m (FinSeq omega))
-    (hm' : ∀ s, s ∈ FinSeq (omega : J.Ext) → ∃ μ, μ ∈ meas δ' Z ∧ app m s = J.chkEmb μ)
-    (hs : IsWHomog (J.chkEmb δ') omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m)) :
+    (hm' : ∀ s, s ∈ FinSeq (omega : J.Ext) → ∃ μ, μ ∈ meas δ' Z ∧ app m s = J.chkEmb μ) :
     ∃ d, IsFn (π d) (FinSeq omega) ∧
       (∀ s μ, s ∈ FinSeq (omega : J.Ext) → app m s = J.chkEmb μ → app (π d) s = towJ J π μ) ∧
       (∀ γ γ', IsOrd γ → π γ' = J.chkEmb γ →
@@ -87,6 +86,7 @@ theorem corollary5_6_1_weak (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable 
   exact ⟨d, hdom, hval, fun γ γ' hγ h1 => by rw [← h1]; exact (S.wmsTree_eq H (hord hγ h1)).symm,
     S.whomS_eq H⟩
 
+omit [Countable V] in
 /-- A `κ`-homogeneous set of `V[J]` belongs to `M`, and it is `j(κ)`-homogeneous there: by
 Proposition 5.4 its homogeneity system consists of measures `μ_s*` with `μ_s ∈ V`, and
 Corollary 5.6(1) applies. -/

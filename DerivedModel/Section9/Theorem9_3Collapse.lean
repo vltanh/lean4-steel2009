@@ -206,7 +206,7 @@ theorem ProjEq.iff_of_emb {A U : Type u} [L.Structure A] [L.Structure U] [IsZFC 
 /-- **The statement about the collapse up to `l`.** In the extensions by `Col(ω, <l)`,
 `p[T] ∩ ℝ* = {x | ∃ B ∈ L(ℝ*, Hom*) (HC*, ∈, p[S] ∩ ℝ*, B) ⊨ φ[x]}`. In the proof of Theorem 9.3 of
 the paper this is the statement that `M[g][h]` satisfies for the tree `j(T)`. -/
-def CollapseEq {V : Type u} [L.Structure V] [Countable V] [IsZFC V] (φ : (LP 2).BoundedFormula Empty 1)
+def CollapseEq {V : Type u} [L.Structure V] [IsZFC V] (φ : (LP 2).BoundedFormula Empty 1)
     (l Y S γ T : V) : Prop :=
   ∀ G : Generic (levyCol l), ProjEq φ (Rstar G) (Homstar G) (G.chkEmb Y) (G.chkEmb S) (G.chkEmb γ) (G.chkEmb T)
 

@@ -41,6 +41,7 @@ theorem exists_tree_stage (hl : IsLim l) {T : G.Ext}
   rw [G.chkEmb.map_prod, G.chkEmb.map_FinSeq, G.chkEmb.map_FinSeq, G.chkEmb.map_omega]
   exact opair_mem_prod.2 ⟨mem_FinSeq.2 ⟨n, hn, hs⟩, mem_FinSeq.2 ⟨n, hn, ht⟩⟩
 
+omit [Countable V] in
 /-- The levels of the cumulative hierarchy of `V[G ↾ α]` below `l` are countable sets of the derived
 model. -/
 theorem ctblLevels_derivedM (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) :

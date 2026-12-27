@@ -48,7 +48,7 @@ theorem IsHomogFor.isAbsCompl {Y μ : V} (hκ : IsCard κ) (h : IsHomogFor κ Y 
   obtain ⟨θ, hθ, hθ'⟩ := exists_hartogs Z
   have hO : IsOrd (θ ∪ omega) := hθ.1.union isOrd_omega
   exact ⟨_, _, h.absCompl hκ hO (fun h1 => mem_irrefl θ ((hθ' θ).2 ⟨hθ.1, (leC_of_subset
-    fun x hx => mem_union.2 (.inl hx)).trans h1⟩)) fun x hx => mem_union.2 (.inr hx)⟩
+    fun x hx => mem_union.2 (.inl hx)).trans h1⟩))⟩
 
 /-- A set in `Hom_{<l}` is the projection of a `κ'`-homogeneous tree for cardinals `κ' < l` above
 every `κ < l`. -/

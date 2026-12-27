@@ -43,7 +43,7 @@ theorem StrongAt.exists_isNrm (h : StrongAt κ l i J) : ∃ U, IsNrm κ U := by
   obtain ⟨k, hk, hk'⟩ := i.mem_map.1 h.moved
   have hkX : ∀ X, κ ∈ i X ↔ k ∈ X := fun X => by rw [hk', i.mem_iff]
   have hκ' : κ ∈ i (J (Vs κ)) := by
-    rw [h.map_Vs, hkX]; exact ord_mem_Vs h.isLim_J.1 hk
+    rw [StrongAt.emb_Vs, hkX]; exact ord_mem_Vs h.isLim_J.1 hk
   obtain ⟨h1, h2⟩ := hd κ hκ'
   have hV : κ ⊆ Vs κ := fun z hz => ord_mem_Vs hκ.isLim hz
   have hsep : ∀ {P : V → Prop}, (DP fun c : Fin 1 → V => P (c 0)) → sep κ P ⊆ Vs κ :=

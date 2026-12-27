@@ -257,7 +257,7 @@ end Emb
 section Bounded
 
 /-- The bounded description of `LvDef`: `Q` is the level `L_β(X)` and `o` is `ω`. -/
-def LvDefW {V : Type u} [L.Structure V] [IsZF V] (o Q q β α ξ m z : V) : Prop :=
+def LvDefW {V : Type u} [L.Structure V] (o Q q β α ξ m z : V) : Prop :=
   IsOrd β ∧ α ∈ β ∧ ξ ∈ β ∧ m ∈ o ∧ q ∈ Q ∧ z ∈ Q ∧
     ∀ y, y ∈ Q → (y = z ↔ RIn Q odcFormula.{u} ![y, q, α, ξ, m])
 

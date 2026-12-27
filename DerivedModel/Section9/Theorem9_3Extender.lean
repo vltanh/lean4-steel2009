@@ -508,7 +508,7 @@ theorem exists_witnessesStrong (h : StrongAt κ l i J) :
     exact i.inj (((hkeq ⟨J' x, hJM x⟩ hc h1).1 h2).trans (h.ulVal_const x))
   -- the points that are not moved by the collapse
   have hlκ : IsOrd l := h.isOrd_l
-  have hVκ : i (Vs (J κ)) = C := congrArg i h.map_Vs.symm
+  have hVκ : i (Vs (J κ)) = C := congrArg i (StrongAt.emb_Vs J κ).symm
   have hlC : ∀ x, x ∈ Vs l → x ∈ C := fun x hx => by
     obtain ⟨w, rfl⟩ := h.sub x hx
     rw [← hVκ, i.mem_iff, mem_Vs h.isOrd_J, ← i.mem_iff, i.map_rk]
@@ -573,7 +573,7 @@ cardinal `κ` remains `<l`-strong in every generic extension by a forcing notion
 An embedding `J` for `κ` lifts to the extension `V[G]` (`StrongAt.exists_lift`). `WitnessesStrong`
 asks for definable classes, and the ultrapower of `V[G]` by the extender of the lift gives them
 (`StrongAt.exists_witnessesStrong`). -/
-theorem IsLtStrong.ext [Countable V] [IsZFC V] {l κ : V} (hl : IsLimWoodin l) (h : IsLtStrong l κ)
+theorem IsLtStrong.ext [IsZFC V] {l κ : V} (hl : IsLimWoodin l) (h : IsLtStrong l κ)
     {ℚ : ForcingNotion V} (hP : ℚ.P ∈ Vs κ) (hR : ℚ.R ∈ Vs κ) (G : Generic ℚ) :
     IsLtStrong (G.chkEmb l) (G.chkEmb κ) := by
   have key : ∀ η, η ∈ G.chkEmb l → IsCard (G.chkEmb κ) ∧

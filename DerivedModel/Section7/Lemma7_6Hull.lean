@@ -508,7 +508,7 @@ theorem inExt_kk {f : W} {δ : h.M} (hδ : IsLim δ) (hg : GoodWd l b (δ : W)) 
 /-- Every real of the extension of the collapse of `M` by the generic filter at `δ` is
 `f(m ∩ ⋃dom f)` for a function `f ∈ M` with reals as values and domain in the filter: the generic ultrapower
 of `M` by the filter contains the reals of the extension. -/
-theorem exists_kk_eq [Countable W] {x : W} {δ : h.M} (hδ : IsLim δ) (hg : GoodWd l b (δ : W))
+theorem exists_kk_eq {x : W} {δ : h.M} (hδ : IsLim δ) (hg : GoodWd l b (δ : W))
     (hx : x ∈ Rl W) (h1 : InExt h.emb (h.img δ) x) :
     ∃ f, f ∈ h.M ∧ f ∈ fnS (condQ (δ : W)) (Rl W) ∧ h.InG (dom f) ∧ x = kk h.m f := by
   have hI := h.isImg_gen hδ hg

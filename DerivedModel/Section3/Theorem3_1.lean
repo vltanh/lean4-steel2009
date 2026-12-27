@@ -73,7 +73,7 @@ theorem theorem3_1_proj (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt 
   obtain ⟨T, -, hT⟩ := proposition2_12 hκ' (hμ.mono (hκ'.subset_isPlus hδ.1.1.isCard hδ' hY))
   have hT := hT δ' hμ
   obtain ⟨θ₀, hθ₀, h1⟩ := exists_isHomogFor_wmsTree_family hδ hδ' hY Z T
-  obtain ⟨θ₁, hθ₁, h01, -, hZ⟩ := MS.exists_ord_not_leC hθ₀ Z
+  obtain ⟨θ₁, hθ₁, h01, hZ⟩ := MS.exists_ord_not_leC hθ₀ Z
   refine ⟨θ₁, hθ₁, fun θ hθ hθθ => ⟨hμ.projM_wmsTree hθ fun h2 => hZ ((leC_of_subset hθθ).trans h2),
     fun κ hκ => ?_⟩⟩
   obtain ⟨Φ, hΦ⟩ := h1 θ hθ (Subset.trans h01 hθθ) κ hκ (msB Y Z μ θ) (upair μ μ) fun μ' hμ' => by

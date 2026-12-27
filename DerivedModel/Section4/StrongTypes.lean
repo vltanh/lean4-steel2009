@@ -13,7 +13,7 @@ first components and the order of its second components.
 * `tyD κ U t`: the set of the sets `X ⊆ V_κ` that contain, for some `C ∈ U`, all sequences of the
   type of `t` with second components in `C`. By Rowbottom's theorem it is a `κ`-complete ultrafilter
   (`IsNrm.tyD_mem_cms`).
-* `IsNrm.tyD_leC`: the set of these ultrafilters is countable.
+* `tyD_leC`: the set of these ultrafilters is countable.
 * `IsNrm.tyD_tower`, `IsNrm.tyD_cc`: along each function `y : ω → ω × κ` they form a countably
   complete tower.
 * `shT_sim`: the Shoenfield tree depends only on the types of its sequences.
@@ -223,7 +223,7 @@ theorem tyD_mem_cms (h : IsNrm κ U) (hn : n ∈ (omega : V)) (ht : IsFunc t n (
     exact (mem_sdiff.1 h11).2 h10
 
 /-- **The ultrafilters of the types are countably many.** -/
-theorem tyD_leC (_ : IsNrm κ U) : repl (FinSeq (prod omega κ)) (tyD κ U) ≼ᶜ omega := by
+theorem _root_.DerivedModel.tyD_leC (κ U : V) : repl (FinSeq (prod omega κ)) (tyD κ U) ≼ᶜ omega := by
   let q : V → V := fun t => sep (prod (dom t) (dom t)) fun p =>
     psnd (app t (pfst p)) ∈ psnd (app t (psnd p))
   have hq : ∀ {t i j}, i ∈ dom t → j ∈ dom t →

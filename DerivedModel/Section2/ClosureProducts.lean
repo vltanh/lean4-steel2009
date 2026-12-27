@@ -17,8 +17,7 @@ of measure one for the product tower is found by choosing threads through the to
   elements of `X`. A set has measure one if it contains the sequences of length `k` of a tree that
   splits (`Splits`); `mem_prdM`, `ae_prdM_iff`, `isUltOn_prdM`, `ae_prdM_dom`, `isMeasOn_prdM`.
 * `interSys Y Zf M`: the system of the products of the measures of the systems `M_j` with supports
-  `Zf_j`; `ae_interSys_iff`, `isHomog_interSys`, `homS_interSys`. `isHomK_iInter`: closure under
-  countable intersections.
+  `Zf_j`; `ae_interSys_iff`, `isHomog_interSys`, `homS_interSys`.
 * `lam_mem_pw`, `app_mem_of_FinSeq`: finite sequences that are given by operations.
 -/
 
@@ -598,20 +597,6 @@ theorem homS_interSys (h : ∀ j, j ∈ (omega : V) → IsHomog κ Y (app Zf j) 
     rw [mem_sep]
     exact ⟨fun hx => ⟨homS_subset x hx, fun j hj => homS_interSys_subset h hx hj⟩,
       fun hx => mem_homS_interSys h (mem_funcs.1 hx.1) hx.2⟩
-
-/-- `Hom^Y_κ` is closed under countable intersections. -/
-theorem isHomK_iInter {F : V} (h : ∀ n, n ∈ (omega : V) → IsHomK κ Y (app F n)) :
-    IsHomK κ Y (sep (funcs omega Y) fun x => ∀ n, n ∈ (omega : V) → x ∈ app F n) := by
-  obtain ⟨Zf, -, h1⟩ := exists_fn (R := fun n Z => ∃ μ, IsHomog κ Y Z μ ∧ app F n = homS Y μ)
-    omega h
-  obtain ⟨M, -, h2⟩ := exists_fn (R := fun n μ => IsHomog κ Y (app Zf n) μ ∧ app F n = homS Y μ)
-    omega h1
-  refine ⟨_, _, isHomog_interSys fun j hj => (h2 j hj).1, ?_⟩
-  rw [homS_interSys fun j hj => (h2 j hj).1]
-  refine SetModel.ext fun x => ?_
-  rw [mem_sep, mem_sep]
-  exact and_congr_right fun _ => forall_congr' fun n => imp_congr_right fun hn => by
-    rw [(h2 n hn).2]
 
 end ZFC
 

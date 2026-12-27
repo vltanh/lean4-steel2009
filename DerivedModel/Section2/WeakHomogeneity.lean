@@ -182,9 +182,7 @@ theorem IsWHomog.exists_homogeneous (h : IsWHomog κ Y Z μ) (hκ : IsCard κ)
     ⟨repl (FinSeq Y) fun s => app μ s, fun ν => mem_repl⟩
   have hX1 : X ⊆ meas κ Z := fun ν hν => by
     obtain ⟨s, hs, rfl⟩ := (hX ν).1 hν; exact h.compl s hs
-  have hX2 : X ⊆ meas₁ Z := fun ν hν => by
-    obtain ⟨s, hs, rfl⟩ := (hX ν).1 hν; exact h.inj.1.app_mem hs
-  have hS := (remark2_6_homogeneous hX1 hX2 hκ hm).1
+  have hS := (remark2_6_homogeneous hX1 hκ hm).1
   obtain ⟨f, hfF, hf⟩ : ∃ f, IsFn f (funcs omega (prod Y omega)) ∧
       ∀ z, z ∈ funcs omega (prod Y omega) → app f z = subTwr μ (fstS z) (sndS z) :=
     ⟨lam (funcs omega (prod Y omega)) _, isFn_lam _, fun z hz => app_lam hz⟩

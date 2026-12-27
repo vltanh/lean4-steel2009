@@ -66,7 +66,7 @@ theorem ptY'_leC : h.ptY' ≼ᶜ omega := by
 
 /-- **The reals of the hull of the traces** are the reals of the extensions of the collapse of `M`
 by the generic filters at the good Woodin cardinals of `M`. -/
-theorem mem_ptY_iff [Countable W] (hl : IsLimWoodin l) (hb : b ∈ condQ l) {x : W} (hx : x ∈ Rl W) :
+theorem mem_ptY_iff (hl : IsLimWoodin l) (hb : b ∈ condQ l) {x : W} (hx : x ∈ Rl W) :
     x ∈ h.ptY hl.1 ↔ ∃ δ : h.M, GoodWd l b (δ : W) ∧ InExt h.emb (h.img δ) x := by
   constructor
   · intro h1

@@ -11,7 +11,7 @@ trees with the condition of Proposition 2.13, in one model of ZFC. Let `T` be a 
 * `MS.exists_ord_not_leC`: large ordinals that do not inject into a given set.
 * `MS.mem_sectB_iff`, `MS.exists_rank_sectB`: for `x ∉ p[T]` the tree `T_x` has a rank function with
   values in each ordinal that does not inject into `T`.
-* `IsWHomog.whomS_subset_projM`: `W_μ ⊆ p[T]` for a weak homogeneity system `μ` whose measures
+* `whomS_subset_projM`: `W_μ ⊆ p[T]` for a weak homogeneity system `μ` whose measures
   concentrate on sections of `T`.
 -/
 
@@ -33,12 +33,10 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {κ Y Z T μ θ x k m n d u : V}
 
 /-- There are arbitrarily large ordinals that do not inject into a given set. -/
 theorem MS.exists_ord_not_leC (hκ : IsOrd κ) (S : V) :
-    ∃ θ, IsOrd θ ∧ κ ⊆ θ ∧ omega ⊆ θ ∧ ¬ θ ≼ᶜ S := by
-  obtain ⟨θ, hθ, h1⟩ := exists_hartogs ((κ ∪ omega) ∪ S)
-  have hsub : ∀ {A : V}, A ⊆ (κ ∪ omega) ∪ S → IsOrd A → A ⊆ θ := fun {A} hA hO α hα =>
-    (h1 α).2 ⟨hO.mem hα, leC_of_subset fun z hz => hA z ((hO.1 α hα) z hz)⟩
-  exact ⟨θ, hθ.1, hsub (fun z hz => mem_union.2 (.inl (mem_union.2 (.inl hz)))) hκ,
-    hsub (fun z hz => mem_union.2 (.inl (mem_union.2 (.inr hz)))) isOrd_omega,
+    ∃ θ, IsOrd θ ∧ κ ⊆ θ ∧ ¬ θ ≼ᶜ S := by
+  obtain ⟨θ, hθ, h1⟩ := exists_hartogs (κ ∪ S)
+  exact ⟨θ, hθ.1, fun α hα => (h1 α).2 ⟨hκ.mem hα, leC_of_subset fun z hz =>
+      mem_union.2 (.inl (hκ.1 α hα z hz))⟩,
     fun h => mem_irrefl θ ((h1 θ).2 ⟨hθ.1, h.trans
       (leC_of_subset fun z hz => mem_union.2 (.inr hz))⟩)⟩
 
@@ -123,10 +121,9 @@ section Concentration
 variable {V : Type u} [L.Structure V] [IsZFC V] {κ Y Z T μ θ x k m n d u : V}
 
 /-- If the measures `μ_s` concentrate on sections of `T`, then `W_μ ⊆ p[T]`. -/
-theorem IsWHomog.whomS_subset_projM (h : IsWHomog κ Y Z μ) (hT : IsTr Y Z T)
+theorem whomS_subset_projM (hT : IsTr Y Z T)
     (hl : ∀ s, s ∈ FinSeq Y → ∃ k, k ∈ (omega : V) ∧ sect Z T (rst s k) ∈ app μ s) :
     whomS Y Z μ ⊆ projM T Y Z := fun x hx => by
-  have _ := h
   obtain ⟨hxf, t, ht, h1, h2⟩ := mem_whomS.1 hx
   have h3 : ∀ n, n ∈ (omega : V) → sect Z T (rst x n) ∈ app μ (rst x (app t n)) := fun n hn => by
     obtain ⟨k, hk, h3⟩ := hl _ (hxf.rst_mem_FinSeq (ht.app_mem hn))

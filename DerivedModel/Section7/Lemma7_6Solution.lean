@@ -135,7 +135,7 @@ theorem exists_inG_two {Q : ∀ A : ZModel.{u}, (Fin 3 → A) → Prop} (hQ : UP
 /-- **The filters of the hull.** The filter `H` on `Col(ω, <l)` given by Lemma 7.5, the filter
 `G = {a : m ∩ ⋃a ∈ a}`, and the representations of ordinals and reals by the values `f(m ∩ ⋃dom f)` have
 the properties of `IsPair`, over `M`. -/
-theorem isPair [Countable W] (hl : IsLimWoodin l) (hb : b ∈ condQ l) (hα : IsOrd α) {H : Generic (levyCol h.lM)} {S : W}
+theorem isPair (hl : IsLimWoodin l) (hb : b ∈ condQ l) (hα : IsOrd α) {H : Generic (levyCol h.lM)} {S : W}
     (hS : IsImg h.emb H S) (hR : ∀ x, x ∈ Rl W →
       ((∃ β, β ∈ h.lM ∧ InExt h.emb (S ∩ h.emb (colP β)) x) ↔
         ∃ δ : h.M, GoodWd l b (δ : W) ∧ InExt h.emb (h.img δ) x)) :

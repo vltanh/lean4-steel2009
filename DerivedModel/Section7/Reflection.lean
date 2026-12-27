@@ -90,7 +90,7 @@ theorem compl_mem_Homstar (hl : IsLimWoodin l) {A : G.Ext} (hA : A ∈ Homstar G
   refine (mem_Homstar hl.1.1 G).2 ⟨α, hα, K, h, Z, U, ⟨Y, T, h1.symm⟩, ?_⟩
   rw [h1.symm.star_eq hl hα h]
 
-set_option linter.unusedSectionVars false in
+omit [Countable V] in
 /-- The hereditarily countable sets of `V[G ↾ α]`, `α < l`, are those of the derived model that
 belong to `V[G ↾ α]`. -/
 theorem exists_hc_derivedM (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) (x : HC K.Ext) :
