@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Basic.SmallGames
 public import DerivedModel.Section9.Theorem9_2Ultrapower
 
 /-!
@@ -16,8 +17,6 @@ functions on the degrees one after the other. Here these functions are taken fro
 an image of the reals and that represents all moves, so dependent choice for the reals is enough.
 
 * `not_wins_second_of_dcon`, `exists_run_of_tru_of_dcon`: the two facts for such a set `𝓕`.
-* `isDet_of_leC`: the determinacy of all games on ordinals with a payoff set that is read off a real
-  passes to the games on sets that inject into such an ordinal.
 * `isSuslin_cdA`: under AD, uniformization, dependent choice for the reals and the determinacy of
   the games on the ordinals below `Θ`, every set with an infinitary code is Suslin.
 
@@ -460,23 +459,11 @@ theorem exists_run_of_tru_of_dcon (hS : IsCodeSys κ ρ S L R g I) (h : AD V) {�
 
 end Game
 
-/-! ### Games on small sets -/
+/-! ### Images of the reals -/
 
-section Transfer
+section Images
 
-variable {M N E P Q J r s q σ l θ f A : V} {n : ℕ}
-
-/-- A winning strategy is carried along a bijection. -/
-theorem wins_of_bij (hJ : IsFunc J M N) (hr : IsFunc r N M) (h1 : ∀ b, b ∈ N → app J (app r b) = b)
-    (hσ : Wins N σ E Q) (hP : ∀ q, IsFunc q omega M → cmp J q ∈ Q → q ∈ P) : ∃ σ', Wins M σ' E P := by
-  have hm : ∀ s, s ∈ FinSeq M → cmp J s ∈ FinSeq N := fun s hs =>
-    let ⟨n, hn, h2⟩ := mem_FinSeq.1 hs; mem_FinSeq.2 ⟨n, hn, isFunc_cmp_of h2 hJ⟩
-  refine ⟨lam (FinSeq M) fun s => app r (app σ (cmp J s)), (isFn_lam _).isFunc fun s hs => by
-    rw [app_lam hs]; exact hr.app_mem (hσ.1.app_mem (hm s hs)), fun q hq hf => hP q hq ?_⟩
-  refine hσ.2 _ (isFunc_cmp_of hq hJ) fun n hn hnE => ?_
-  have h2 := hq.rst_mem_FinSeq hn
-  rw [app_cmp_of_isFunc hq hn, hf n hn hnE, app_lam h2, h1 _ (hσ.1.app_mem (hm _ h2)),
-    rst_cmp hq (mem_omega_subset hn)]
+variable {M l : V}
 
 theorem isImR_of_leC (hM : M ≼ᶜ l) (hl : IsImR l) (h0 : ∃ a, a ∈ M) : IsImR M := by
   obtain ⟨j, hj, hinj⟩ := hM
@@ -488,75 +475,6 @@ theorem isImR_of_leC (hM : M ≼ᶜ l) (hl : IsImR l) (h0 : ∃ a, a ∈ M) : Is
     obtain ⟨hm', h1⟩ := (mem_sep).1 hm'
     rwa [← hinj _ _ hm' hm h1]
   · exact fun hz => ⟨m, (mem_sep).2 ⟨hm, rfl⟩, hz⟩
-
-/-- **Determinacy of games on small sets.** If the games on the nonzero ordinals below `Θ` with a
-payoff set `{p : f(p) ∈ A}` are determined, for all continuous `f` and all sets `A` of reals, then
-so are the games on the nonempty sets that inject into an ordinal below `Θ`. -/
-theorem isDet_of_leC (hdet : ∀ l f A : V, l ∈ θ → l ≠ ∅ → IsCtsM l f → A ⊆ Rl V →
-      IsDet l evs (sep (funcs omega l) fun p => app f p ∈ A)) (hθ : IsTheta θ) (hl : l ∈ θ)
-    (hM : M ≼ᶜ l) (h0 : ∃ a, a ∈ M) (hf : IsCtsM M f) (hA : A ⊆ Rl V) :
-    IsDet M evs (sep (funcs omega M) fun p => app f p ∈ A) := by
-  have hlO := hθ.isOrd.mem hl
-  obtain ⟨a₀, ha₀⟩ := h0
-  have hlI : IsImR l := hθ.isImR hl fun h2 => by
-    obtain ⟨j, hj, -⟩ := hM; exact notMem_empty _ (h2 ▸ hj.app_mem ha₀)
-  have hMI := isImR_of_leC hM hlI ⟨a₀, ha₀⟩
-  obtain ⟨j, hj, hinj⟩ := hM
-  -- the order type `β` of the image of `M` in `l`
-  let I : V := repl M (app j)
-  have hIm : ∀ m, m ∈ M → app j m ∈ I := fun m hm => mem_repl_of_mem hm
-  have hIO : ∀ a, a ∈ I → IsOrd a := fun a ha => by
-    obtain ⟨m, hm, rfl⟩ := (mem_repl).1 ha; exact hlO.mem (hj.app_mem hm)
-  obtain ⟨β, hβ⟩ : ∃ β, β = col I I := ⟨_, rfl⟩
-  have hβO : IsOrd β := hβ ▸ isOrd_otp hIO
-  have hJv : ∀ m, m ∈ M → app (lam M fun m => col I (app j m)) m = col I (app j m) :=
-    fun m hm => app_lam hm
-  obtain ⟨J, hJd⟩ : ∃ J, J = lam M fun m => col I (app j m) := ⟨_, rfl⟩
-  rw [← hJd] at hJv
-  have hJ : IsFunc J M β := hJd ▸ (isFn_lam _).isFunc fun m hm => by
-    rw [app_lam hm, hβ]; exact col_mem_col (hIm m hm) (hIm m hm)
-  have hJi : ∀ m m', m ∈ M → m' ∈ M → app J m = app J m' → m = m' := fun m m' hm hm' h1 => by
-    rw [hJv m hm, hJv m' hm'] at h1
-    exact hinj _ _ hm hm' ((isExt_of_isOrd hIO).col_inj (hIm m hm) (hIm m' hm') h1)
-  have hJs : ∀ b, b ∈ β → ∃ m, m ∈ M ∧ app J m = b := fun b hb => by
-    rw [hβ] at hb
-    obtain ⟨a, ha, -, rfl⟩ := mem_col.1 hb
-    obtain ⟨m, hm, rfl⟩ := (mem_repl).1 ha
-    exact ⟨m, hm, hJv m hm⟩
-  obtain ⟨r, hr, hr1⟩ := exists_fn_of_unique (R := fun b m => m ∈ M ∧ app J m = b) β hJs
-    fun b hb m m' h1 h2 => hJi m m' h1.1 h2.1 (h1.2.trans h2.2.symm)
-  have hr : IsFunc r β M := hr.isFunc fun b hb => (hr1 b hb).1
-  have hrJ : ∀ m, m ∈ M → app r (app J m) = m := fun m hm =>
-    hJi _ _ (hr1 _ (hJ.app_mem hm)).1 hm (hr1 _ (hJ.app_mem hm)).2
-  have hβθ : β ∈ θ := hθ.mem_of_isImR hβO (hMI.image (F := app J) (fun m hm => hJ.app_mem hm) hJs)
-  have hβ0 : β ≠ ∅ := fun h1 => notMem_empty _ (h1 ▸ hJ.app_mem ha₀)
-  -- the payoff on `β`
-  have hc : ∀ p, p ∈ funcs omega β → cmp r p ∈ funcs omega M :=
-    fun p hp => mem_funcs.2 (isFunc_cmp_of (mem_funcs.1 hp) hr)
-  have hg : ∀ p, p ∈ funcs omega β → app (lam (funcs omega β) fun p => app f (cmp r p)) p =
-      app f (cmp r p) := fun p hp => app_lam hp
-  have hcts : IsCtsM β (lam (funcs omega β) fun p => app f (cmp r p)) := by
-    refine ⟨(isFn_lam _).isFunc fun p hp => by rw [app_lam hp]; exact hf.1.app_mem (hc p hp),
-      fun p k hp hk => ?_⟩
-    obtain ⟨m, hm, h1⟩ := hf.2 _ k (hc p hp) hk
-    refine ⟨m, hm, fun q hq h2 => ?_⟩
-    rw [hg p hp, hg q hq]
-    refine h1 _ (hc q hq) ?_
-    rw [rst_cmp (mem_funcs.1 hq) (mem_omega_subset hm),
-      rst_cmp (mem_funcs.1 hp) (mem_omega_subset hm), h2]
-  have hback : ∀ q, IsFunc q omega M → cmp r (cmp J q) = q := fun q hq =>
-    (isFunc_cmp_of (isFunc_cmp_of hq hJ) hr).ext hq fun i hi => by
-      rw [app_cmp_of_isFunc (isFunc_cmp_of hq hJ) hi, app_cmp_of_isFunc hq hi, hrJ _ (hq.app_mem hi)]
-  have hiff : ∀ q, IsFunc q omega M →
-      (cmp J q ∈ sep (funcs omega β) (fun p =>
-        app (lam (funcs omega β) fun p => app f (cmp r p)) p ∈ A) ↔ app f q ∈ A) := fun q hq => by
-    have h1 := mem_funcs.2 (isFunc_cmp_of hq hJ)
-    rw [(mem_sep), hg _ h1, hback q hq, and_iff_right h1]
-  rcases hdet β _ A hβθ hβ0 hcts hA with ⟨σ, hσ⟩ | ⟨σ, hσ⟩
-  · exact .inl (wins_of_bij hJ hr (fun b hb => (hr1 b hb).2) hσ fun q hq h1 =>
-      (mem_sep).2 ⟨mem_funcs.2 hq, (hiff q hq).1 h1⟩)
-  · exact .inr (wins_of_bij hJ hr (fun b hb => (hr1 b hb).2) hσ fun q hq h1 =>
-      mem_sdiff.2 ⟨mem_funcs.2 hq, fun h2 => (mem_sdiff.1 h1).2 ((hiff q hq).2 ((mem_sep).1 h2).2)⟩)
 
 /-- The sequences of elements of an image of the reals form an image of the reals, with countable
 choice for the reals. -/
@@ -571,7 +489,7 @@ theorem isImR_funcs_omega (hc : CCRl V) (hM : IsImR M) : IsImR (funcs omega M) :
   obtain ⟨x, hx, h2⟩ := exists_row hF
   exact ⟨x, hx, (isFn_lam omega).ext hp.isFn fun k hk => by rw [app_lam hk, h2 k hk, h1 k hk]⟩
 
-end Transfer
+end Images
 
 /-! ### Suslin representations -/
 
@@ -649,7 +567,7 @@ theorem isSuslin_cdA (h : AD V) (hD : DCon (Rl V)) (hU : UnifRl V) {θ S l i : V
   -- the first player wins
   have hdet' := isDet_of_leC hdet hθ hl'θ hUl ⟨p₀, hp₀⟩
     (isCtsM_asR (uuC κ c ρ (K l) (K (ixN S l))) (bbC κ c ρ (K S) (K l) (K i) (K (ixN S l))))
-    (A := wwC (ddC ρ (K S) (K i))) fun a ha => ((mem_sep).1 ha).1
+    (B := wwC (ddC ρ (K S) (K i))) fun a ha => ((mem_sep).1 ha).1
   obtain ⟨σ, hσ, h1⟩ := hdet'.resolve_right
     (not_wins_second_of_dcon hSys h hD1 hnF hD2 hcov hκ hc ⟨∅, h0ρ⟩)
   have h2 : cdA S i = sep (Rl V) fun y =>
