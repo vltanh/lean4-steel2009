@@ -685,6 +685,7 @@ hypotheses. The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
   [("Martin, homogeneous sets are determined", ``DerivedModel.theorem2_7),
    ("Martin and Steel, projective determinacy", ``DerivedModel.theorem3_1),
+   ("Martin and Steel, projective determinacy, projections", ``DerivedModel.theorem3_1_proj),
    ("Woodin, models of AD+ as derived models", ``DerivedModel.theorem7_2),
    ("Woodin, scales and bases for Sigma^2_1", ``DerivedModel.theorem8_1),
    ("Woodin, Sigma_1 reflection", ``DerivedModel.remark8_4),

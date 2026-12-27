@@ -37,7 +37,8 @@ variable {W}
 As in `WitnessesStrong`, the embedding `j` for `η` satisfies `η < j(κ)`, and it is definable from
 parameters. For all `η < l` together these clauses are no restriction, if `l` is a limit of
 inaccessible cardinals: an iterate of `j` satisfies the first one by Kunen's theorem, and the
-ultrapower by an extender satisfies the second one (`StrongAt.exists_witnessesStrong`). -/
+ultrapower by an extender satisfies the second one (`StrongAt.exists_witnessesStrong` in
+`DerivedModel/Section9/Theorem9_3Extender.lean`). -/
 def IsLtStrong (l κ : W) : Prop := κ ∈ l ∧ IsCard κ ∧ ∀ η, η ∈ l →
   ∃ (M : W → Prop) (J : W → W), WitnessesStrong κ η M J
 

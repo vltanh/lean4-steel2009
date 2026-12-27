@@ -300,7 +300,7 @@ theorem IsHomog.isWHomK_proj {ν : V} (hν : IsHomog κ (prod Y omega) Z ν) :
 set `A ⊆ Y^ω` is `κ`-weakly homogeneous if and only if there is a `κ`-homogeneous set
 `B ⊆ Y^ω × ω^ω` with `x ∈ A ↔ ∃ y, (x, y) ∈ B` for all `x`.
 
-Departure from the paper: the paper assumes a measurable cardinal, and does not ask that it be at
+Correction of the statement: the paper assumes a measurable cardinal, and does not ask that it be at
 least `κ`. If all `κ`-additive measures are principal, then `Y^ω` is the only `κ`-homogeneous subset
 of `Y^ω`, while the projections of the closed subsets of `Y^ω × ω^ω` are `κ`-weakly homogeneous
 (`isWHomK_projM`), so the direction from left to right needs the hypothesis. The paper leaves the
@@ -458,12 +458,13 @@ theorem IsWHVia.isWHTree (h : IsWHVia κ Y Z T μ) : IsWHTree κ Y Z T := by
 if there is a countable set `σ` of `κ`-additive measures such that `x ∈ p[T]` if and only if there
 is a countably complete tower of measures `μ_n ∈ σ` with `μ_n(T_{x ↾ n}) = 1` for all `n`.
 
-Departure from the paper: read literally, "`κ`-weakly homogeneous" is Definition 2.11, for which the
-direction from right to left fails, because a tree with small sections has too few measures for an
-injective system. The function `μ_s = ν_{dom s}` of the paper's proof, for an enumeration `ν` of
-`σ`, is not injective, and so it is not a system in the sense of Definition 2.8. With `IsWHTree`
-every enumeration of `σ` gives the function `μ`, and the enumeration need not be injective or list
-the projections first. The paper uses the condition of this proposition. -/
+Correction of the statement: read literally, "`κ`-weakly homogeneous" is Definition 2.11, for which
+the direction from right to left fails, because a tree with small sections has too few measures for
+an injective system. The function `μ_s = ν_{dom s}` of the paper's proof, for an enumeration `ν` of
+`σ`, is not injective, and so it is not a system in the sense of Definition 2.8. It does not depend
+on the values of `s` either, so the set of the `x` with a countably complete tower among the
+`μ_{x ↾ i}` is empty or the whole space. The paper uses the condition of this proposition, which is
+`IsWHTree`. -/
 theorem isWHTree_omega_iff (hT : IsTr omega Z T) :
     IsWHTree κ omega Z T ↔ ∃ σ, σ ⊆ meas κ Z ∧ σ ⊆ meas₁ Z ∧ σ ≼ᶜ omega ∧ ∀ x, x ∈ Rl V →
       (x ∈ projM T omega Z ↔ ∃ t, IsFunc t omega σ ∧ IsMeasTower Z omega t ∧ CtblComplete t ∧

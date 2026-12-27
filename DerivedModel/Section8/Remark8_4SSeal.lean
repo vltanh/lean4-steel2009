@@ -21,10 +21,11 @@ The argument is that of Claim 4 in the proof of Lemma 7.4 (`claim7_4_4`), with a
 
 Departure from the proof of Lemma 31: Steel and Trang factor the embedding of `N` in a model with
 the reals of `V` as `k ∘ j`, where `j` is the embedding by the tower, and they derive the equality
-from the inclusion of `P(ℝ)` of `V` in the image under `k` of `Hom_{<l}` of `N[J]`. They give no
-argument for this inclusion, which is equivalent to the equality: if `Hom_{<l}` of `N[J]` is the set
-of the sets below some `C ∈ j(Hom_{<l})`, then its image under `k` is the set of the sets below
-`k(C)`, and `k(C)` is in `P(ℝ)` of `V`. Here the least level with the property is compared in `N`
+from the inclusion of `P(ℝ)` of `V` in the image under `k` of `Hom_{<l}` of `N[J]`. They consider
+the case that `P(ℝ)` of `V` is the image of `Hom_{<l}` of `N` under `k ∘ j`, and they give no
+argument for the inclusion. In this case it is equivalent to the equality: if `Hom_{<l}` of `N[J]` is
+the set of the sets below some `C ∈ j(Hom_{<l})`, then its image under `k` is the set of the sets
+below `k(C)`, and `k(C)` is in `P(ℝ)` of `V`. Here the least level with the property is compared in `N`
 and in `N[J]`, as Claim 4 compares the canonical witnesses.
 -/
 

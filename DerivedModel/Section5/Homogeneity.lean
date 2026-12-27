@@ -78,7 +78,7 @@ def UltM (π : (J.uf (.countable hl)).Ult → J.Ext) (I μ : V) : Type u :=
 is isomorphic to `Ult*(M, μ*)`, formed with the functions `f : I → M` of `V[J]`. The isomorphism
 sends the class of `f` to the class of a function `h ∈ M` with `f(u) = h(j(u))` for almost all `u`.
 
-Departure from the paper: the paper says that the functions `f : I → M` with `f ∈ V` give the same
+Correction of the statement: the paper says that the functions `f : I → M` with `f ∈ V` give the same
 ultrapower `Ult*(M, μ*)`. This is false: a constant function whose value is a real of `M` that is
 not in `V` agrees with no function of `V`. It is true for functions with values in `V`
 (`lemma5_5_2_ground`). -/

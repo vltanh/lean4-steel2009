@@ -60,9 +60,10 @@ From (2) to (1), the property of the trees is `Σ_{n+4}`, so there are trees in 
 under `σ` have it (`exists_codeGood_mem`). Every countable `X ≺ M` that contains `κ`, `σ⁻¹(a)` and
 these trees is generically correct (`correct_of_elemSub`).
 
-The paper asks in addition that `N` satisfies the `Σ₅` consequences of ZFC, and that `σ''X` is a
-`Σ_n` elementary submodel of `V`. The first clause is not needed for the definition of the truth in
-`N[g]` (`CodA`), and the second holds for club many `X` (`Correct`).
+The definition of generic correctness in the paper asks in addition that `σ''X` is a `Σ_n` elementary
+submodel of `V`. This holds for club many `X` (`Correct`). The relation `A(x, y)` in the paper's
+proof asks in addition that `N` satisfies the `Σ₅` consequences of ZFC. This is not needed for the
+definition of the truth in `N[g]` (`CodA`).
 
 For `κ ≤ ω` the posets in `H_κ` are finite and add no set, and trees with constant branches suffice
 (`exists_goodTrees_of_le_omega`). The search tree does not serve there, since `M` need not contain

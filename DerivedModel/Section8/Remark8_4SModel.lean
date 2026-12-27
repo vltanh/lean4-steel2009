@@ -31,8 +31,8 @@ the ultrafilters `entU θ E`, and let `P` be the triple of the generic sequence,
 
 ## References
 
-* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, the constructions of `N`, before
-  Lemma 21 and after Lemma 27, and Lemmas 24, 25 and 29.
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, the forcing notions before Lemma 21
+  and after Lemma 27, the models `N` before Lemma 25 and after Lemma 29, and Lemmas 24, 25 and 29.
 * P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Theorem 5.43, Lemma 6.19 and
   Theorem 6.20.
 

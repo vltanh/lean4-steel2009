@@ -149,7 +149,7 @@ partition measure, for a system `ν` on `ω` and a closed relation `R` between t
 witnesses `y`. The nodes `t` are those with a code below the length of `s` that are compatible with
 `s` in `R`.
 
-Departures from the paper.
+The argument is the printed one. Its form differs in these points.
 * The induction runs over systems on `ω`, and the free variables of `φ` are the first sections of
   one real. The passage from `x` to the `n`-tuple of its sections is a last step. So one closed
   relation, the equality of the first sections, serves for the quantifier.

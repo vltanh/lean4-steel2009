@@ -61,10 +61,11 @@ The model `N` and the symmetric collapse are from P. Koellner and W. H. Woodin, 
 from determinacy*: Theorems 6.2 and 6.20 for the Prikry forcing through the degrees and the Woodin
 cardinals, and the proof of Theorem 6.21 for the supremum `ω₁` of the Woodin cardinals and for the
 symmetric extension. Their Theorem 8.13 states the converse of the derived model theorem for the
-models of `AD⁺` and `V = L(P(ℝ))`, with a proof that generalizes the one of Theorem 6.20. The proof
-here differs from theirs in the following points. The model `N` is a class `L(X)`, where they have a
+models of `AD⁺` and `V = L(P(ℝ))`. They say that its proof generalizes the one of Theorem 6.20, and
+do not give it. If some set of reals of `M` is not Suslin, the proof here differs from the proofs of
+Theorems 6.20 and 6.21 in the following points. The model `N` is a class `L(X)`, where they have a
 class HOD. The forcing is a forcing of the inner model `W`. The derived model is `L(ℝ, Γ)`, where
-they have `L(P(ℝ))`.
+Theorem 8.13 has `L(P(ℝ))`.
 
 That there is a largest Suslin cardinal if some set of reals is not Suslin is in P. B. Larson,
 *Extensions of the axiom of determinacy*, Corollaries 6.19 and 11.23. The set `X` replaces it here.
@@ -168,7 +169,8 @@ The derived model of Koellner and Woodin and of Larson is `L(𝒜, ℝ*)`, where
 `A ⊆ ℝ*` in the symmetric extension with `L(A, ℝ*) ⊨ AD⁺`. The sets in `Hom*` are those that are
 Suslin and co-Suslin in this model (Y. Zhu, *Realizing an AD⁺ model as a derived model of a
 premouse*, Theorem 1.1), so their statements imply the one about `Γ` and `Hom*`. Ketchersid states
-the equality of `Γ` and `Hom*` (item (4)).
+that `Hom*` is the set of the Suslin sets of `M` (item (4)). If all sets of reals are Suslin, this
+set is `Γ`.
 
 If all sets of reals of `M` are Suslin, then `L(ℝ, Γ)` is `L(P(ℝ))`, so the theorem is about this
 class, and the condition on `Θ` refers to it. For `M = L(P(ℝ))` this is the condition that `Θ` is

@@ -12,7 +12,7 @@ Let `W` be a countable model of ZF such that `W = L(P)`, and let `N = HM P` be t
 of `W` that are hereditarily ordinal definable from `P`. Then `N = L(X)` for an element `X` of `N`
 (`exists_forall_inL_HM`).
 
-* `vkF hT h0`: the nonempty open sets of the forcing notion `Col(ω, T)`, where `T` is the transitive
+* `vkF hT`: the nonempty open sets of the forcing notion `Col(ω, T)`, where `T` is the transitive
   closure of `{P}`, that are ordinal definable from `P`, ordered by inclusion. As in the algebra of
   Vopěnka they are listed by an ordinal in the order of their definitions, and the order on the
   ordinal belongs to `N`.
@@ -31,9 +31,17 @@ class `L(X)`.
 
 ## References
 
-* P. Vopěnka, P. Hájek, *The theory of semisets*, North-Holland (1972).
+* P. B. Larson, *Extensions of the axiom of determinacy*, Theorem 10.7 and Lemmas 10.8 and 10.9.
+* P. Vopěnka, P. Hájek, *The theory of semisets*, North-Holland (1972), for the algebra of the
+  definable sets.
 * J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Theorem 3. The model there is a
-  class `L[X]`.
+  class `L[X]`, which is stated without an argument.
+
+Larson's Theorem 10.7, due to Woodin, says that if `V = L(F)` for a transitive set `F`, then the
+hereditarily ordinal definable sets relative to any set are a class `L[B]`, for a set `B` of
+ordinals. The proof here is the one that he gives. The conditions are open sets of finite sequences,
+where he has sets of injective sequences of one length. His Lemma 10.8 is for models of ZFC and uses
+sets of ordinals; `inL_of_name` is for models of ZF, by induction on `∈`.
 -/
 
 @[expose] public section
@@ -227,10 +235,10 @@ theorem exists_pullEmb_val {A B : Type u} [L.Structure A] [L.Structure B] [IsZF 
       exact ⟨e q, hq, hE q⟩
   exact ⟨E, hE, fun a => by rw [← (K.pull e).ev_gen, E.map_ev, h3, hE, K.ev_gen]⟩
 
-/-- **Sets of the ground model with a name in a smaller model.** Let `ℚ` be a forcing notion of the
-class `L(X)` of the countable model `N`, and let `k` be a filter on `ℚ` that is generic over `N`. If
-a set `Z` of `N` with elements in `L(X)` belongs to the extension of `L(X)` by `k`, then `Z` is in
-`L(X)`. -/
+/-- **Sets of the ground model with a name in a smaller model** (Larson, Lemma 10.8). Let `ℚ` be a
+forcing notion of the class `L(X)` of the countable model `N`, and let `k` be a filter on `ℚ` that is
+generic over `N`. If a set `Z` of `N` with elements in `L(X)` belongs to the extension of `L(X)` by
+`k`, then `Z` is in `L(X)`. -/
 theorem inL_of_name {N : Type u} [L.Structure N] [IsZF N] [Countable N] {X Z : N}
     {ℚ : ForcingNotion (classSub (InL X))} (k : Generic ((InL.emb X).mapF ℚ)) (hZ : ∀ w, w ∈ Z → InL X w)
     {σ : classSub (InL X)} (h : k.val (σ : N) = k.chkEmb Z) : InL X Z := by
@@ -296,8 +304,9 @@ theorem vkB_mem_vkS {T i j p : W} (hT : IsOD P T) (hi : i ∈ (omega : W)) (hj :
     exact ⟨h7, (((mem_FinSeq_dom hr).2.opair_mem_iff h7).1 h6).symm⟩
   exact mem_vkB.2 ⟨hr, (h5 h2).1, (h5 h3).1, by rw [(h5 h2).2, (h5 h3).2]; exact h4⟩
 
-/-- **The hereditarily ordinal definable sets of `L(P)` are a class `L(X)`.** Let `W` be a countable
-model of ZF with `W = L(P)`. Then `HM P` satisfies `V = L(X)` for some `X`. -/
+/-- **The hereditarily ordinal definable sets of `L(P)` are a class `L(X)`** (Woodin; Larson, Theorem
+10.7). Let `W` be a countable model of ZF with `W = L(P)`. Then `HM P` satisfies `V = L(X)` for some
+`X`. -/
 theorem exists_forall_inL_HM [Countable W] (hL : ∀ x : W, InL P x) : ∃ X : HM P, ∀ x : HM P, InL X x := by
   let T : W := tc (upair P P)
   have hT : IsOD P T := IsOD.op₁ (F := fun _ P => tc (upair P P)) (by prove_up) (.self P)

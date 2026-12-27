@@ -52,8 +52,9 @@ be an inner model of the countable model `U` that satisfies the hypotheses of
 `ADPlus.exists_homModel`. Then the model `N` of some `HomModel` for `V` is a class `L(X)` of a
 generic extension of `U`, and the limit of Woodin cardinals is `ω₁` of `V`.
 
-By construction `N` is the class of the hereditarily ordinal definable sets of an extension of `V`,
-and it is a class `L(X)` of this extension by `exists_forall_inL_parP`. -/
+By construction `N` is the class of the sets of an extension of `V` that are hereditarily ordinal
+definable from the parameter `parP`, and it is a class `L(X)` of this extension by
+`exists_forall_inL_parP`. -/
 theorem ADPlus.exists_homModel_outer {V U : Type u} [L.Structure V] [IsZF V] [Countable V] [L.Structure U] [IsZF U]
     [Countable U] (j : EndEmb V U) (hj : ∀ α : U, IsOrd α → ∃ β, j β = α) (hV : ADPlus V)
     (hL : ∀ x : V, InL (power (Rl V)) x) (hS : ∀ E : V, E ⊆ Rl V → IsSuslin E) {θ f : V} (hθ : IsTheta θ)

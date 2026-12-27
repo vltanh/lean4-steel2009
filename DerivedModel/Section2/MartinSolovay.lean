@@ -187,8 +187,8 @@ theorem IsHomogFor.absCompl (hκ : IsCard κ) (h : IsHomogFor κ Y Z T μ) (hθ 
 /-- **Theorem 2.20** (`thm:2.20`) (Martin, Solovay). If `T` is `κ`-weakly homogeneous via `μ`,
 `θ ≥ |T|⁺` and `θ ≥ κ`, then `T` and `ms(μ, θ)` are `κ`-absolute complements.
 
-Departure from the paper: `θ ≥ κ` is added, because the theorem is false without it, as is
-Lemma 2.19.
+Correction of the statement: `θ ≥ κ` is added, because the theorem is false without it, as is Lemma
+2.19.
 
 Lemma 2.19 is used in the form for an ordinal `θ` that does not inject into some set of measure one
 for all `μ_s` (`IsWHVia.projM_wmsTree`). The second coordinates of the elements of `T` form such a
