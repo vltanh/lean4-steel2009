@@ -1,0 +1,335 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The derived model theorem (Woodin), after J. R. Steel"
+  description: >-
+    A Lean 4 / Mathlib formalization of J. R. Steel, The derived model theorem (Logic Colloquium
+    '06, Lecture Notes in Logic 32, 2009). Let lambda be a limit of Woodin cardinals in a model V of
+    ZFC, and let G be generic for the Levy collapse Col(omega, <lambda). Let R* be the set of the
+    reals that belong to V[G|alpha] for some alpha < lambda, and let Hom* be the set of the
+    projections p[T], restricted to R*, of the trees T of these models that are lambda-absolutely
+    complemented. The derived model at lambda is L(R*, Hom*).
+
+
+    The derived model theorem (Theorem 7.1, Woodin): the derived model satisfies AD+, that is, the
+    axiom of determinacy, dependent choice for the reals, Ordinal Determinacy, and the statement
+    that every set of reals is infinity-Borel; and Hom* is the set of its Suslin and co-Suslin sets
+    of reals. Theorem 9.3 (Woodin): if lambda is also a limit of <lambda-strong cardinals, then
+    every set of reals of the derived model is in Hom*, and the derived model satisfies the
+    determinacy of games on the reals. Theorem 5.3 (Steel): if lambda is a limit of Woodin
+    cardinals, then every set that is <lambda-homogeneously Suslin has a scale that is
+    <lambda-homogeneously Suslin.
+
+    All theorems, propositions, lemmas and corollaries of the paper are proved, with the claims of
+    its remarks, footnotes and running text that are listed in the audit report, and so are the
+    theorems of other authors that its proofs cite, among them the theorem of Martin and Steel on
+    complements of weakly homogeneous sets and the theorem of Martin that under AD and dependent
+    choice for the reals the Suslin and co-Suslin sets are the homogeneously Suslin sets. Where the
+    printed statement is false, the corrected statement is proved. Lemma 8.2 is false for a general
+    set as a parameter, as Goldberg and Hathaway showed; their counterexample and one with a
+    countable set are included. Lemma 8.3 has an additional hypothesis, which is not needed under
+    AD+, and Theorem 9.2 has the base theory AD+. The converse of the derived model theorem (Theorem
+    7.2), which the paper quotes without a proof, is proved for countable models of AD+, except when
+    all sets of reals are Suslin and Theta is regular in L(P(R)). Steel and Trang describe this case
+    as open; other authors state the theorem for it without a proof.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.LO"]
+  msc2020: ["03E60", "03E55", "03E15", "03E40", "03E45", "03E35", "03E25"]
+
+sources:
+  - title: "The derived model theorem"
+    authors:
+      - "J. R. Steel"
+    id: "doi:10.1017/CBO9780511605321.014"
+    type: "paper"
+    location: "Logic Colloquium '06, Lecture Notes in Logic 32, Cambridge University Press, 2009, 280-327"
+    relationship: "formalizes"
+    note: >-
+      The numbered results and the claims in remarks, footnotes and running text, by the paper's
+      arguments. The proofs that have to depart from it, the corrected statements and the claims
+      that are not formalized are listed in docs/DerivedModel/REPORT.md, Sections 3, 4, 7 and 9.
+    author_endorsement: "not-contacted"
+  - title: "A proof of projective determinacy"
+    authors:
+      - "D. A. Martin"
+      - "J. R. Steel"
+    id: "doi:10.1090/S0894-0347-1989-0955605-X"
+    type: "paper"
+    location: "J. Amer. Math. Soc. 2 (1989), 71-125"
+    relationship: "adapts"
+    note: >-
+      The theorem on complements of weakly homogeneous sets, Theorem 3.1 of the paper. The main step
+      comes from the library SetModel; the form of Theorem 3.1, Remark 3.2 and Corollary 3.3 are
+      proved here.
+    author_endorsement: "not-contacted"
+  - title: "The tree of a Moschovakis scale is homogeneous"
+    authors:
+      - "D. A. Martin"
+      - "J. R. Steel"
+    id: "https://math.berkeley.edu/~steel/papers/ad.hom.ps"
+    type: "paper"
+    location: "Preprint of 2 December 2002; published in Games, Scales, and Suslin Cardinals, The Cabal Seminar, Volume I, 2008"
+    relationship: "formalizes"
+    note: >-
+      The proof of Theorem 8.5 from Suslin and co-Suslin to homogeneously Suslin follows the
+      preprint, with two repairs that the docstring of theorem8_5 names. The published text was not
+      compared.
+    author_endorsement: "not-contacted"
+  - title: "AD+, derived models, and Sigma_1-reflection"
+    authors:
+      - "J. R. Steel"
+      - "N. Trang"
+    id: "https://math.berkeley.edu/~steel/papers/AD+reflection.pdf"
+    type: "paper"
+    location: "Unpublished notes"
+    relationship: "adapts"
+    note: >-
+      The case of Theorem 8.1, Remark 8.4 and Theorem 7.2 in which all sets of reals are Suslin and
+      Theta is singular follows the plan of these notes. One Prikry type forcing with degrees takes
+      the place of their two forcing notions with supercompactness measures, and the steps that they
+      state without an argument are proved. The docstrings name the differences.
+    author_endorsement: "not-contacted"
+  - title: "Large cardinals from determinacy"
+    authors:
+      - "P. Koellner"
+      - "W. H. Woodin"
+    id: "doi:10.1007/978-1-4020-5764-9_24"
+    type: "book chapter"
+    location: "Handbook of Set Theory, Springer, 2010, 1951-2119"
+    relationship: "adapts"
+    note: >-
+      Theorem 7.2 for models with a set of reals that is not Suslin uses their Prikry forcing
+      through the degrees. They state the converse of the derived model theorem (Theorem 8.13)
+      without a proof.
+    author_endorsement: "not-contacted"
+  - title: "Extensions of the Axiom of Determinacy"
+    authors:
+      - "P. B. Larson"
+    id: "doi:10.1090/ulect/078"
+    type: "book"
+    location: "University Lecture Series 78, American Mathematical Society, 2023"
+    relationship: "adapts"
+    note: >-
+      Used for the theorems of footnotes 10 and 11 and for Theorems 9.1 and 9.2. Its list of
+      questions gives the status of the open points that the report names.
+    author_endorsement: "not-contacted"
+  - title: "On (Sigma^2_1)^uB absoluteness between V and HOD"
+    authors:
+      - "G. Goldberg"
+      - "D. Hathaway"
+    id: "arXiv:2505.01393v3"
+    type: "paper"
+    location: "J. Symbolic Logic, published online 11 December 2026, doi 10.1017/jsl.2026.10290"
+    relationship: "adapts"
+    note: >-
+      Remark 6.2 shows that Lemma 8.2 of the paper fails for a set as a parameter, with the set of the
+      reals outside HOD. not_scaleProperty_coOD proves this for both conclusions of the lemma, under
+      AD and dependent choice for the reals. not_scaleProperty_countable is a second counterexample,
+      with a countable set.
+    author_endorsement: "not-contacted"
+  - title: "Stationary tower free homogeneously Suslin scales"
+    authors:
+      - "F. Schlutzenberg"
+      - "J. R. Steel"
+    id: "arXiv:2406.02727"
+    type: "paper"
+    location: "Preprint, 2024"
+    relationship: "background"
+    note: >-
+      Remark 1.4 reports a gap in the second proof of Theorem 4.1 that Remark 4.2 of the paper
+      sketches. The sketch is not formalized; the claim of the remark is derived from the printed
+      proof of Theorem 4.1.
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/vltanh/lean4-set-model"
+    relationship: "builds-on"
+    note: >-
+      SetModel, Lean 4, by the same author: models of ZF and ZFC, forcing, Woodin cardinals, the
+      stationary tower, universally Baire sets and determinacy. This project requires it at a pinned
+      commit.
+  - id: "https://github.com/vltanh/lean4-ultimate-l"
+    relationship: "independent"
+    note: >-
+      Lean 4, by the same author, also over SetModel: A. Poveda, The failure of the Ultimate-L
+      conjecture, arXiv 2612.36019. It proves one form of Corollary 5.6 of the paper. This project
+      does not use it.
+  - id: "https://doi.org/10.46298/afm.15202"
+    relationship: "independent"
+    note: >-
+      S. Manthe, Borel determinacy in Lean 4. Determinacy in ZFC below the classes treated here. Not
+      consulted beyond its article.
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "independent"
+    note: >-
+      PaperLib (Lean 4) has files on Borel and analytic determinacy, premice and iteration trees. By
+      their names and the repository's description they do not cover homogeneously Suslin sets or
+      derived models. Not consulted.
+  - id: "https://lean-lang.org/eval/problems/woodin_constructible_reals_determinacy/"
+    relationship: "independent"
+    note: >-
+      An open Lean statement, without a proof, of determinacy in L(R) from large cardinals; the
+      companion problem martin_steel_projective_determinacy states the theorem of Martin and Steel.
+      Not used.
+
+status:
+  scope: >-
+    Formalized: the theorems, propositions, lemmas and corollaries of Sections 2 to 9 of the paper
+    and the claims of its remarks, footnotes and running text, except those listed at the end of
+    this paragraph, and the theorems of other authors that the proofs use. Statements that are false
+    as printed are proved in a corrected form: Remark 2.6, Proposition 2.10, Lemma 2.19, Theorem
+    2.20, Lemma 5.5(2), Lemma 7.5, Lemma 8.2 for a set as a parameter, and, with Definition 2.11 as
+    printed, Proposition 2.13, Theorems 4.1 and 4.4 and Remark 4.3. Theorem 9.3 holds as printed; its
+    proof uses the corrected Lemma 8.2. Theorem 9.2 has the base theory AD+. Theorem 7.2, which the
+    paper quotes without a proof, is proved for every countable model of AD+ except when all its
+    sets of reals are Suslin and Theta is regular in its L(P(R)); Steel and Trang describe this case
+    as open. Lemma 8.3 is proved under AD and dependent choice for the reals with one bound for the
+    witnesses as a hypothesis, and without this hypothesis if Theta is regular or AD+ holds. Not
+    formalized: the sketch of a second proof of Theorem 4.1 in Remark 4.2, in which Schlutzenberg
+    and Steel report a gap; the facts about the minimal model with infinitely many Woodin cardinals
+    and about mice in Section 6; the generalized derived model of footnote 9; the converse
+    consistency result on p. 324, which the paper announces without a proof; and citations that
+    only give context, such as the history of the theorem. docs/DerivedModel/REPORT.md, Section 9,
+    has the full list.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.358 (VS Code extension, Claude Agent SDK)"
+      tool_setup: >-
+        The formalize-math-paper skill, version 4.8.3, commit 0d03686
+        (https://github.com/vltanh/formalize-math-paper): statements first with an independent review
+        against the published pages, then the proofs by parallel sub-agents, reviews of the proofs
+        against the paper and the sources, an axiom audit, a check of the routes of the proofs, and
+        Comparator. The agents used the shell, the Lean toolchain, the sources of Mathlib and SetModel,
+        and web search for the literature.
+      cost:
+        wall_time: "5.2 hours elapsed; 41.0 hours of sub-agent working time"
+        spend_usd: "not tracked"
+        hardware: "local machine (Linux) for Lean builds; model via API"
+      prompting_notes: >-
+        One request, to formalize the paper by the procedure named in tool_setup, to publish the
+        result and to run Palomar's preflight. No question was put to the user during the work.
+  spend_usd: "not tracked"
+  notes: >-
+    One main session and 40 sub-agents, at most 20 at the same time. Tokens: 16.7 million output, 78.9
+    million input, 1,377 million cache reads. The figures run from the request to the commit that
+    completes the audit report on 26 December 2026. docs/DerivedModel/CREDITS.md has the details.
+
+fidelity:
+  divergences: >-
+    Setting. The universe is a structure for the language of set theory that satisfies ZF or ZFC, with
+    separation and replacement for first-order formulas with parameters; its membership relation can be
+    ill-founded. Statements about generic extensions are made for countable models, where generic
+    filters exist. A sentence that holds in all countable models of ZFC is a theorem of ZFC, and by the
+    forcing theorem a statement about all generic extensions of V is a sentence about V. The
+    Challenge defines V[G], R* and Hom* by their properties in an arbitrary generic extension, and
+    compared theorems show that they exist and are determined by them.
+
+    Corrected statements. Remark 2.6 and Proposition 2.10: a measurable cardinal that is at least
+    kappa. Proposition 2.13, Theorems 4.1 and 4.4 and Remark 4.3: stated for trees with the condition of
+    Proposition 2.13, since they fail for Definition 2.11 as printed. Lemma 2.19 and Theorem 2.20:
+    theta is at least kappa. Lemma 5.5(2): the ultrapower is formed with the functions of V[G] only.
+    Lemma 7.5: X is a nonempty subset of V_lambda closed under pairs, and lambda is uncountable with
+    |V_alpha| < lambda for alpha < lambda. Lemma 8.2: for the empty set, and relative to a homogeneity
+    system for other sets; the printed form is refuted. Conditions made explicit without a
+    counterexample to the printed form: Lemma 8.3 has one bound for the witnesses, which is proved
+    under AD+ and for regular Theta; Remark 8.4 has V = L(P(R)) in its consequence for ordinal
+    definability; Theorem 9.2 and the equivalence after it have the base theory AD+; Theorem 7.2, quoted
+    in the paper without a proof, leaves out the case that all sets of reals are Suslin and Theta is
+    regular in L(P(R)).
+
+    Proofs. They follow the printed arguments except where a step fails or has no meaning for these
+    models. The departures concern Proposition 2.5 and Remark 2.6 (the printed tree and system are not
+    a tree and a homogeneity system), Lemma 2.19 (the printed relation can be ill-founded), Remark 3.2,
+    Theorem 3.6 (start of the induction, and the tree to which Theorem 2.20 is applied), Theorem 3.7
+    (amount of determinacy), Remark 4.2 (a gap in the sketch, reported by Schlutzenberg and Steel),
+    Remark 4.3 (uncountable Y), Theorems 4.4 and 4.5 (reflection of both trees; a bound for the
+    ordinals), Lemma 5.1 (coding of the hull), Theorem 5.3 (size of a cardinal), Corollary 5.6(2)
+    (discontinuity at lambda), Theorem 7.1 (theorems about models of AD are applied in the derived
+    model), Lemma 7.5, Sublemma 7.7 and Lemma 7.6 (choice of the hulls, ill-founded universes),
+    Lemma 7.4 (the collapse for an ill-founded universe), Lemmas 8.2 and 8.3 (a bound before the first
+    norm), Theorem 8.6 (functions of one Wadge rank), Lemma 8.7 (another function for clause (b)),
+    Lemma 8.8 (one bound for all measures), and Theorem 9.3 (the relative form of Lemma 8.2 for
+    nonempty sets, and the collapse up to j(lambda)). docs/DerivedModel/REPORT.md gives the printed
+    argument, the formal one and the reason for each in Section 7, and the statements in Section 6.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "AI agents (statements): agents other than the writers compared the statements and the Challenge with the published pages"
+    - "AI agents (proofs): agents other than the writers compared the proofs with the printed ones, and the proofs of cited theorems with their sources"
+    - "AI agents (documents): agents other than the writers checked the findings about the paper, the account of the literature, and the claims of the documents"
+  notes: >-
+    No person has reviewed the statements or the proofs. The reviewers worked from the
+    published version of the paper, since no TeX source is public. Lean's kernel checks the proofs,
+    scripts/Audit.lean checks the axioms of every declaration, and Comparator, with Lean's kernel and the NanoDa kernel, checks that the Solution proves the statements
+    of the Challenge using only propext, Classical.choice and Quot.sound. scripts/route_check.py
+    compares the results that each proof uses with those that the paper's proof cites.
+
+alignment:
+  namespace: "DerivedModelChallenge"
+  statements:
+    - source: "Theorem 7.1 (Woodin, the derived model theorem)"
+      lean: "DerivedModelChallenge.theorem7_1"
+      module: "DerivedModel.Challenge"
+      status: "proved"
+      note: >-
+        For a countable model V of ZFC, a limit l of Woodin cardinals, a filter J generic for
+        Col(omega, <l), the extension V[J] and its sets R* and Hom*: the class L(R*, Hom*) is a
+        model of ZF and of AD+, and Hom* is the set of its Suslin and co-Suslin sets of reals. The
+        theorem for all countable models is the theorem of ZFC, by the completeness theorem.
+    - source: "Theorem 9.3 (Woodin)"
+      lean: "DerivedModelChallenge.theorem9_3"
+      module: "DerivedModel.Challenge"
+      status: "proved"
+      note: >-
+        If l is also a limit of cardinals that are <l-strong, then the sets of reals of the derived
+        model are the elements of Hom*, and it satisfies AD_R. The embeddings that witness
+        strongness are definable from parameters and satisfy eta < j(kappa), which is no
+        restriction below a limit of inaccessible cardinals.
+    - source: "Theorem 5.3 (Steel)"
+      lean: "DerivedModelChallenge.theorem5_3"
+      module: "DerivedModel.Challenge"
+      status: "proved"
+      note: >-
+        Every set in Hom_{<l}, l a limit of Woodin cardinals, has a scale whose relation, coded as a
+        set of reals, is in Hom_{<l}.
+    - source: "Generic extensions exist (setting of Section 7)"
+      lean: "DerivedModelChallenge.exists_genExt"
+      module: "DerivedModel.Challenge"
+      status: "proved"
+      note: >-
+        Not a result of the paper. It shows that the hypotheses of the theorems are satisfied: over
+        a countable model every condition of a poset is in a generic filter, and the extension
+        exists.
+    - source: "Generic extensions are unique (setting of Section 7)"
+      lean: "DerivedModelChallenge.genExt_unique"
+      module: "DerivedModel.Challenge"
+      status: "proved"
+      note: >-
+        Not a result of the paper. Two extensions by the same filter are isomorphic over the ground
+        model, so the relational definition of V[J] determines it.
+    - source: "The sets R* and Hom* (p. 304)"
+      lean: "DerivedModelChallenge.exists_star"
+      module: "DerivedModel.Challenge"
+      status: "proved"
+      note: >-
+        Not a result of the paper. The sets R* and Hom* exist in V[J] and are determined by their
+        relational definitions, so the derived model is well defined.
+
+acknowledgements: >-
+  Mathlib and the Lean FRO toolchain; the library SetModel; Palomar's Comparator. The mathematics is
+  due to W. H. Woodin, D. A. Martin, J. R. Steel and the other authors that the report names.
+  docs/DerivedModel/CREDITS.md says how the formalization was made.
