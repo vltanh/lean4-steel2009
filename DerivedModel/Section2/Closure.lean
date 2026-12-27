@@ -87,7 +87,7 @@ theorem IsHomK.preimage {f : V} (h : IsHomK κ Y A) (hf : IsCtsYX X Y f) :
         rw [hl hs, hl hs']
         obtain ⟨⟨h1, h2, h3⟩, h4⟩ := ht s hs
         obtain ⟨⟨h1', h2', h3'⟩, -⟩ := ht _ hs'
-        have h5 : dom (rst s m) ⊆ dom s := dom_subset_of_subset rst_subset
+        have h5 : dom (rst s m) ⊆ dom s := dom_subset rst_subset
         have h6 : ∀ x, rst x (dom s) = s → rst x (dom (rst s m)) = rst s m := fun x hx => by
           rw [← rst_rst h5, hx, ← ((FinSeq_subset_iff hs' hs).1 rst_subset).2]
         have h7 := h4 _ (dom_mem_omega h1') (Subset.trans h2' h5) fun x x' hx hx' h7 h8 => by

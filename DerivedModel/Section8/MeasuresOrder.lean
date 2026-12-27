@@ -189,7 +189,7 @@ theorem AD.isImR_fnd_below (h : AD V) (hdc : DCon (Rl V)) (hl : IsOrd l) (hI : I
 
 /-- The order of the functions modulo the cone filter is well-founded on a set of functions with
 dependent choice. -/
-theorem AD.exists_cLt_min (h : AD V) (hB : B ⊆ Fnd l) (hD : DCon B) (h0 : ∃ g, g ∈ B) :
+theorem AD.exists_cLt_min (h : AD V) {B : V} (hD : DCon B) (h0 : ∃ g, g ∈ B) :
     ∃ g, g ∈ B ∧ ∀ f, f ∈ B → ¬ CLt f g := by
   by_contra hcon
   push Not at hcon
@@ -197,8 +197,8 @@ theorem AD.exists_cLt_min (h : AD V) (hB : B ⊆ Fnd l) (hD : DCon B) (h0 : ∃ 
   obtain ⟨G, hG, -, h1⟩ := hD.exists_seq (R := fun g f => CLt f g) hg₀ hcon
   obtain ⟨z, hz, h2⟩ := Cn.exists isDegree_Dg
     (Cn.all h isDegree_Dg (P := fun k z => app (app G (succ k)) z ∈ app (app G k) z) h1)
-  refine not_descending (c := lam (Fnd l) fun g => app g z) (f := G) fun k hk => ?_
-  rw [app_lam (hB _ (hG.app_mem (succ_mem_omega hk))), app_lam (hB _ (hG.app_mem hk))]
+  refine not_descending (c := lam B fun g => app g z) (f := G) fun k hk => ?_
+  rw [app_lam (hG.app_mem (succ_mem_omega hk)), app_lam (hG.app_mem hk)]
   exact h2 k hk
 
 theorem not_fLt_self (f : V) : ¬ FLt f f := fun h =>
@@ -251,7 +251,7 @@ theorem AD.exists_fLt_min (h : AD V) (hdc : DCon (Rl V)) (hl : IsOrd l) (hI : Is
   have h4 : ∃ g, g ∈ sep B (fun g => wr (nmR g) = α) := ⟨g₁, (hm _).2 ⟨hg₁, h1⟩⟩
   have h5 := (AD.isImR_fnd_below h hdc hl hI (nmR_subset g₁)
     (h4.imp fun g hg => h3 g hg)).of_subset h3 h4
-  obtain ⟨g, hg, h6⟩ := AD.exists_cLt_min h (fun g hg => hB g ((hm g).1 hg).1) (h5.dcon hdc) h4
+  obtain ⟨g, hg, h6⟩ := AD.exists_cLt_min h (h5.dcon hdc) h4
   obtain ⟨hgB, hgα⟩ := (hm g).1 hg
   refine ⟨g, hgB, fun f hf hfg => ?_⟩
   rcases hfg with h7 | ⟨h7, h8⟩

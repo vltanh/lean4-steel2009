@@ -1,6 +1,7 @@
 module
 
 public import DerivedModel.Basic.Absorption
+public import DerivedModel.Basic.Constructible
 public import DerivedModel.Section7.Theorem7_1
 public import DerivedModel.Section8.Lemma8_3Wadge
 public import DerivedModel.Section9.Lemma9_4
@@ -12,8 +13,6 @@ The abstract form of Corollary 9.5 of J. R. Steel, *The derived model theorem*. 
 of `AD` and dependent choice for the reals, let `Γ` be the set of the Suslin and co-Suslin sets of
 reals of `W`, and suppose that `W = L(ℝ, Γ)`.
 
-* `inL_induction`: a definable class that is closed under uniformly definable functions contains
-  `L(X)` if it contains the ordinals and the transitive closure of `{X}`.
 * `exists_wr_initial`: `Γ` is the set `P_η(ℝ)` of the sets of reals of Wadge rank below `η`, for an
   ordinal `η`. So `Γ` is ordinal definable (`isOD_of_wr_initial`).
 * `exists_scs_isODR`: every set is ordinal definable from a set in `Γ` and a real.
@@ -30,42 +29,6 @@ open FirstOrder FirstOrder.Language SetModel
 namespace DerivedModel
 
 universe u
-
-section Induction
-
-variable {V : Type u} [L.Structure V] [IsZF V] {X : V}
-
-/-- A definable class that contains the ordinals and the transitive closure of `{X}`, and is closed
-under uniformly definable functions, contains `L(X)`. -/
-theorem inL_induction {P : V → Prop} (hP : DP fun c : Fin 1 → V => P (c 0))
-    (hcl : ∀ {k : ℕ} {f : ∀ A : ZModel.{u}, (Fin k → A) → A}, UT f → ∀ c : Fin k → V, (∀ i, P (c i)) →
-      P (f ⟨V⟩ c)) (hord : ∀ α, IsOrd α → P α) (hX : ∀ z, z ∈ tc (upair X X) → P z) {z : V} (h : InL X z) :
-    P z := by
-  have hX' : P X := hX X (subset_tc _ _ (by simp))
-  have hP' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DP fun c => P (f c) := fun hf => DP.comp₁ hP hf
-  have hω : ∀ c, c ∈ Vs (omega : V) → P c := fun c hc => by
-    obtain ⟨n, hn, rfl⟩ := exists_hfe hc
-    exact hcl (f := fun _ c => hfe (c 0)) (by prove_up) ![n] fun i => by
-      fin_cases i; exact hord _ (isOrd_of_mem_omega hn)
-  have hseq : ∀ {M s : V}, (∀ x, x ∈ M → P x) → s ∈ FinSeq M → P s := fun {M s} hM hs =>
-    FinSeq_induction (Q := P) (hord _ isOrd_empty) (fun s x hx ih =>
-      hcl (f := fun _ c => snoc (c 0) (c 1)) (by prove_up) ![s, x] fun i => by
-        fin_cases i; exacts [ih, hM x hx]) hs
-  obtain ⟨α, hα, hz⟩ := h
-  refine IsOrd.induction (P := fun α => ∀ z, z ∈ Lv X α → P z) (fun α hα ih z hz => ?_) hα (by prove_def) z hz
-  rcases mem_Lv.1 hz with hz | ⟨β, hβ, hz⟩
-  · exact hX z hz
-  · obtain ⟨hzM, c, hc, s, hs, h1⟩ := mem_PDef.1 hz
-    have h2 : z = sep (Lv X β) fun x => snoc s x ∈ Sat (Lv X β) c := SetModel.ext fun x => by
-      rw [mem_sep]
-      exact ⟨fun hx => ⟨hzM x hx, (h1 x (hzM x hx)).1 hx⟩, fun hx => (h1 x hx.1).2 hx.2⟩
-    rw [h2]
-    refine hcl (f := fun _ d => sep (Lv (d 0) (d 1)) fun x => snoc (d 2) x ∈ Sat (Lv (d 0) (d 1)) (d 3))
-      (by prove_up) ![X, β, s, c] fun i => ?_
-    fin_cases i
-    exacts [hX', hord _ (hα.mem hβ), hseq (ih β hβ) hs, hω _ hc]
-
-end Induction
 
 section Generated
 
@@ -182,37 +145,19 @@ theorem exists_scs_isODR (h : AD W) (hdc : DCon (Rl W)) (hL : ∀ z : W, InL (op
   have hΓo : IsOD (∅ : W) Γ := by
     obtain ⟨η, hη, h1⟩ := exists_wr_initial hΓ (h.isWadgeWo hdc)
     exact isOD_of_wr_initial hη h1
-  refine inL_induction (P := fun z => ∃ A, A ⊆ Rl W ∧ SCS A ∧ IsODR A z) (by prove_def) (fun hf c hc => ?_)
+  refine InL.closed_induction (D := fun z => ∃ A, A ⊆ Rl W ∧ SCS A ∧ IsODR A z) (fun hf c hc => ?_)
     (fun α hα => hod (.ord hα)) (fun z hz => ?_) (hL z)
   · obtain ⟨A, hA, hA', h1⟩ := hfin c hc
     exact ⟨A, hA, hA', IsODR.of_UT hf h1⟩
-  · -- the transitive closure of the pair
-    let T : W := upair (opair (Rl W) Γ) (opair (Rl W) Γ) ∪
-      (opair (Rl W) Γ ∪ (upair (Rl W) Γ ∪ (Γ ∪ (Rl W ∪ Vs omega))))
-    have hT : ∀ z, z ∈ T ↔ z = opair (Rl W) Γ ∨ (z = upair (Rl W) (Rl W) ∨ z = upair (Rl W) Γ) ∨
-        (z = Rl W ∨ z = Γ) ∨ z ∈ Γ ∨ z ∈ Rl W ∨ z ∈ Vs (omega : W) := fun z => by
-      simp only [T, mem_union, mem_upair, or_self, opair]
-    have h1 : z ∈ T := tc_subset (fun y hy w hw => ?_)
-      (fun w hw => (hT w).2 (.inl (by simpa using hw))) z hz
-    · rcases (hT z).1 h1 with rfl | (rfl | rfl) | (rfl | rfl) | h | h | h
-      · exact hod (hRl.opair hΓo)
-      · exact hod (hRl.upair hRl)
-      · exact hod (hRl.upair hΓo)
-      · exact hod hRl
-      · exact hod hΓo
-      · exact ⟨z, ((hΓ z).1 h).1, ((hΓ z).1 h).2, .of_isOD (.self z)⟩
-      · exact ⟨A₀, hA₀, hA₀', .real h⟩
-      · exact hod (.of_mem_Vs_omega h)
-    · rw [hT] at hy ⊢
-      rcases hy with rfl | (rfl | rfl) | (rfl | rfl) | hy | hy | hy
-      · unfold opair at hw; rw [mem_upair] at hw; tauto
-      · rw [mem_upair, or_self] at hw; tauto
-      · rw [mem_upair] at hw; tauto
-      · exact .inr (.inr (.inr (.inr (.inl hw))))
-      · exact .inr (.inr (.inr (.inl hw)))
-      · exact .inr (.inr (.inr (.inr (.inl (((hΓ y).1 hy).1 w hw)))))
-      · exact .inr (.inr (.inr (.inr (.inr (Rl_subset_Vs_omega hy w hw)))))
-      · exact .inr (.inr (.inr (.inr (.inr (isTrans_Vs isOrd_omega y hy w hw)))))
+  · rcases mem_tc_opair_Rl (fun C hC => ((hΓ C).1 hC).1) hz with rfl | (rfl | rfl) | (rfl | rfl) | h | h | h
+    · exact hod (hRl.opair hΓo)
+    · exact hod (hRl.upair hRl)
+    · exact hod (hRl.upair hΓo)
+    · exact hod hRl
+    · exact hod hΓo
+    · exact ⟨z, ((hΓ z).1 h).1, ((hΓ z).1 h).2, .of_isOD (.self z)⟩
+    · exact ⟨A₀, hA₀, hA₀', .real h⟩
+    · exact hod (.of_mem_Vs_omega h)
 
 /-- **Wadge's lemma for a set of reals that is not in `Γ`.** Let `B` be a set of reals that is not
 Suslin and co-Suslin. Every Suslin and co-Suslin set `A` is a continuous preimage of `B`. Otherwise

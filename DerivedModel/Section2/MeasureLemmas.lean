@@ -44,7 +44,7 @@ The facts that do not mention the notions of Section 2 are in `Basic/FiniteSeque
 A property `P` holds almost everywhere if `sep I P ∈ μ`.
 
 * `ae_mono`, `ae_of_mem`, `ae_of_forall`, `ae_and`, `ae_not_iff`, `ae_exists`, `ae_const_iff`,
-  `ae_congr`, `mem_iff_ae`, `ult_eq_of_subset`, `ult_fin_inter`: the calculus for one ultrafilter.
+  `ae_congr`, `mem_iff_ae`, `ult_fin_inter`: the calculus for one ultrafilter.
 * `prin I a`: the principal ultrafilter at `a`; `mem_prin`, `isMeasOn_prin`, `isMeasOn₁_prin`,
   `eq_prin_of_mem`.
 * `IsMeasOn.ae_ball`, `IsMeasOn₁.ae_ball`, `IsMeasOn.iInter_mem`, `IsMeasOn₁.iInter_mem`:
@@ -727,11 +727,6 @@ theorem mem_iff_ae (hA : A ⊆ I) : A ∈ U ↔ sep I (fun i => i ∈ A) ∈ U :
   refine iff_of_eq (congrArg (· ∈ U) (SetModel.ext fun i => ?_))
   rw [mem_sep]; exact ⟨fun hi => ⟨hA i hi, hi⟩, fun hi => hi.2⟩
 
-/-- An ultrafilter that contains another one is equal to it. -/
-theorem ult_eq_of_subset (h : IsUltOn I U) (h' : IsUltOn I W) (hs : U ⊆ W) : U = W :=
-  Subset.antisymm hs fun A hA => (h.dich A (h'.sub A hA)).resolve_right fun h1 =>
-    (h'.sdiff_mem_iff (h'.sub A hA)).1 (hs _ h1) hA
-
 /-- An ultrafilter is closed under finite intersections. -/
 theorem ult_fin_inter (h : IsUltOn I U) {F : V} (hF : F ⊆ U) (hN : N ∈ (omega : V))
     (hFN : F ≼ᶜ N) : sep I (fun i => ∀ A, A ∈ F → i ∈ A) ∈ U := by
@@ -768,7 +763,7 @@ theorem isUltOn_prin (ha : a ∈ I) : IsUltOn I (prin I a) where
 /-- An ultrafilter that contains `{a}` is the principal one at `a`. -/
 theorem eq_prin_of_mem (h : IsUltOn I U) (ha : upair a a ∈ U) : U = prin I a := by
   have haI : a ∈ I := h.sub _ ha a (by simp)
-  refine (ult_eq_of_subset (isUltOn_prin haI) h fun A hA => ?_).symm
+  refine (IsUltOn.eq_of_subset (isUltOn_prin haI) h fun A hA => ?_).symm
   obtain ⟨h1, h2⟩ := mem_prin.1 hA
   exact h.up _ _ ha (fun z hz => by rw [mem_upair, or_self] at hz; exact hz ▸ h2) h1
 
@@ -1104,7 +1099,7 @@ theorem projects_mprj (hμ : IsUltOn (FinSeq Z) μ) (hn : IsDim Z μ n) (hm : m 
 /-- A projection of `μ` of dimension `m` is the projection `mprj Z m μ`. -/
 theorem Projects.eq_mprj (hμ : IsUltOn (FinSeq Z) μ) (hν : IsUltOn (FinSeq Z) ν)
     (h : Projects Z μ ν) (hm : IsDim Z ν m) : ν = mprj Z m μ :=
-  ult_eq_of_subset hν (isUltOn_mprj hμ hm.1) fun A hA =>
+  IsUltOn.eq_of_subset hν (isUltOn_mprj hμ hm.1) fun A hA =>
     mem_mprj.2 ⟨hν.sub A hA, (h.mem_iff hμ hν hm (hν.sub A hA)).1 hA⟩
 
 /-- The projection to a given dimension is unique. -/
@@ -1260,6 +1255,12 @@ theorem IsWHomog.app_mem (h : IsWHomog κ Y Z μ) (hs : s ∈ FinSeq Y) :
 theorem IsWHomog.isMeasOn (h : IsWHomog κ Y Z μ) (hs : s ∈ FinSeq Y) :
     IsMeasOn κ (FinSeq Z) (app μ s) := mem_meas.1 (h.compl s hs)
 
+/-- The measure at the empty sequence has dimension `0`. -/
+theorem IsWHomog.isDim_zero (h : IsWHomog κ Y Z μ) : IsDim Z (app μ ∅) ∅ := by
+  obtain ⟨n, hn, h1⟩ := h.dim _ (empty_mem_FinSeq Y)
+  rw [dom_empty] at hn
+  rwa [eq_empty_iff.2 fun z hz => notMem_empty z (hn z hz)] at h1
+
 theorem IsWHomog.mono {κ' : V} (h : IsWHomog κ Y Z μ) (hκ : κ' ⊆ κ) : IsWHomog κ' Y Z μ :=
   { h with compl := fun s hs => meas_mono hκ _ (h.compl s hs) }
 
@@ -1291,7 +1292,8 @@ theorem IsMeasTower.ctblComplete_of_countable (h : IsMeasTower Z omega μ) (hZ :
     rw [(hc n hn).2] at h1; exact (mem_prin.1 h1).2
   obtain ⟨x, hx, h1⟩ := exists_branch_of_chain (c := c) (Z := Z) fun n hn => ⟨hd n hn, by
     have hs := succ_mem_omega hn
-    have h2 := (h.projects hs (subset_succ n) hn).eq_mprj (h.isUltOn hs) (h.isUltOn hn) (h.isDim hn)
+    have h2 := (h.projects hs (subset_succ_self n) hn).eq_mprj (h.isUltOn hs)
+      (h.isUltOn hn) (h.isDim hn)
     rw [(hc n hn).2, (hc _ hs).2, mprj_prin (hc _ hs).1] at h2
     have h3 := singleton_mem_prin (hc n hn).1
     rw [h2] at h3
@@ -1493,7 +1495,7 @@ theorem uord_bound (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf 
 may be different. -/
 theorem uord_mem_iff (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf : IsFunc f I β)
     (hg : IsFunc g I γ) : uord I μ β f ∈ uord I μ γ g ↔ sep I (fun i => app f i ∈ app g i) ∈ μ := by
-  have hO := isOrd_union hβ hγ
+  have hO := IsOrd.union hβ hγ
   have h1 := isFunc_mono hf (γ := β ∪ γ) fun z hz => mem_union.2 (.inl hz)
   have h2 := isFunc_mono hg (γ := β ∪ γ) fun z hz => mem_union.2 (.inr hz)
   rw [uord_bound h hβ hO hf h1, uord_bound h hγ hO hg h2, uord_mem₀ h hO h1 h2]
@@ -1506,7 +1508,7 @@ theorem uord_eq_iff (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf
     · exact (mem_irrefl _ (h1 ▸ (uord_mem_iff h hβ hγ hf hg).2 h2)).elim
     · exact h2
     · exact (mem_irrefl _ (h1 ▸ (uord_mem_iff h hγ hβ hg hf).2 h2)).elim
-  · have hO := isOrd_union hβ hγ
+  · have hO := IsOrd.union hβ hγ
     have h2 := isFunc_mono hf (γ := β ∪ γ) fun z hz => mem_union.2 (.inl hz)
     have h3 := isFunc_mono hg (γ := β ∪ γ) fun z hz => mem_union.2 (.inr hz)
     rw [uord_bound h hβ hO hf h2, uord_bound h hγ hO hg h3, uord_congr₀ h hO h2 h3 h1]
@@ -1761,7 +1763,7 @@ theorem PiMap.mem_uord_const (hμ : IsMeasOn₁ (FinSeq Z) μ) (hν : IsMeasOn�
 /-- The ordinals of the Martin-Solovay tree form an ordinal. -/
 theorem isOrd_msB {Y : V} (hθ : IsOrd θ) (hμ : ∀ s, s ∈ FinSeq Y → IsMeasOn₁ (FinSeq Z) (app μ s)) :
     IsOrd (msB Y Z μ θ) := by
-  refine isOrd_union hθ (isOrd_sUnion fun α hα => ?_)
+  refine IsOrd.union hθ (isOrd_sUnion fun α hα => ?_)
   obtain ⟨s, hs, rfl⟩ := (mem_repl).1 hα
   exact isOrd_uord (hμ s hs) hθ.succ (isFunc_const (mem_succ.2 (.inr rfl)))
 
@@ -1791,14 +1793,14 @@ theorem IsMeasTower.not_isDescT (h : IsMeasTower Z omega μ) (hc : CtblComplete 
       obtain ⟨h4, h5, h6⟩ := hF _ hn
       have h7 := ha k hk
       rw [h3, h6, uord_mem_piMap_iff (h.isMeasOn₁ hn) (h.isMeasOn₁ hk)
-        (h.projects hn (subset_succ k) hk) (h.isDim hk) h1 h4 h2 h5] at h7
+        (h.projects hn (subset_succ_self k) hk) (h.isDim hk) h1 h4 h2 h5] at h7
       exact ae_mono (h.isUltOn hn) h7 fun u _ h8 k' hk' => by rwa [← succ_inj hk']
   refine not_descending_from (F := fun n => app (psnd (app F n)) (rst t n)) (by prove_def)
     empty_mem_omega fun n hn _ => ?_
   have h1 := ht _ (succ_mem_omega hn)
   rw [hB _ (succ_mem_omega hn)] at h1
   have h2 := ((mem_sep).1 h1).2 n rfl
-  rwa [rst_rst (subset_succ n)] at h2
+  rwa [rst_rst (subset_succ_self n)] at h2
 
 /-- **A tower that is not countably complete has a descending sequence of functions with values
 below `θ`**, for every ordinal `θ` that does not inject into `Z`: one function `f`, the rank
@@ -1844,7 +1846,7 @@ theorem IsMeasTower.exists_desc_fn (h : IsMeasTower Z omega μ) (hc : ¬ CtblCom
   · have hs := succ_mem_omega hn
     refine ae_mono (h.isUltOn hs) (h.isCohSeq.sep_mem hA hs) fun u hu h1 => ?_
     have hru := rst_mem_FinSeq_of_mem_omega hu hn
-    have hrd : dom (rst u n) = n := dom_rst hu (h1.1 ▸ subset_succ n)
+    have hrd : dom (rst u n) = n := dom_rst hu (h1.1 ▸ subset_succ_self n)
     rw [hf hu, hf hru]
     refine hc1 _ _ (hW.2 ⟨hru, fun k hk => ?_⟩) (hW.2 ⟨hu, by rw [h1.1]; exact h1.2⟩)
       ⟨by rw [hrd, h1.1], by rw [hrd]⟩
@@ -1867,7 +1869,7 @@ theorem IsMeasTower.exists_isDescT (h : IsMeasTower Z omega μ) (hc : ¬ CtblCom
     fun n hn => ?_⟩
   · have hs := succ_mem_omega hn
     rw [ha hn, ha hs, uord_mem_piMap_iff (h.isMeasOn₁ hs) (h.isMeasOn₁ hn)
-      (h.projects hs (subset_succ n) hn) (h.isDim hn) hθ hθ hf hf]
+      (h.projects hs (subset_succ_self n) hn) (h.isDim hn) hθ hθ hf hf]
     exact h1 n hn
   · rw [ha empty_mem_omega, h.zero empty_mem_omega, uord_prin (empty_mem_FinSeq Z) hθ hf]
     exact hf.app_mem (empty_mem_FinSeq Z)
@@ -1933,7 +1935,7 @@ theorem isHomog_of_isHomSys (h : IsHomSys κ (FinSeq Z) Y Z T μ) (hκ : IsLim �
   · rw [app_lam hs]; exact hD hs
   · rw [app_lam hs, app_lam ht]
     have h1 : s = rst t (dom s) := ((FinSeq_subset_iff hs ht).1 hst).2
-    have h2 := dom_subset_of_subset hst
+    have h2 := dom_subset hst
     refine projects_of (hM ht).ult (hM hs).ult (hD ht) (hD hs) h2 fun A hA => ?_
     rcases mem_succ.1 (mem_succ_of_subset (dom_mem_omega hs) (dom_mem_omega ht) h2) with h3 | h3
     · exact h.coh t ht _ h3 A (h1 ▸ hA)

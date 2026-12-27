@@ -30,8 +30,6 @@ theorem UP.eq_proj :
 theorem UP.isBranch₄ :
     UP.{u} fun _ (c : Fin 4 → _) => IsBranch (c 2) (c 3) (c 0) (c 1) := by prove_up
 
-theorem UP.app_eq₃ : UP.{u} fun _ (c : Fin 3 → _) => app (c 0) (c 1) = c 2 := by prove_up
-
 /-- A formula that says that the projections of two trees are equal. -/
 noncomputable def eqF : L.BoundedFormula Empty 4 := UP.eq_proj.{u}.choose
 
@@ -39,7 +37,7 @@ noncomputable def eqF : L.BoundedFormula Empty 4 := UP.eq_proj.{u}.choose
 noncomputable def brF : L.BoundedFormula Empty 4 := UP.isBranch₄.{u}.choose
 
 /-- A formula for the value of a function. -/
-noncomputable def apF : L.BoundedFormula Empty 3 := UP.app_eq₃.{u}.choose
+noncomputable def apF : L.BoundedFormula Empty 3 := UP.app_eq.{u}.choose
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
@@ -177,7 +175,7 @@ theorem exists_hullTree [Countable V] {κ T Z : V} (hκ : IsInacc κ) (hT : IsTr
       have h1 := G.realize_iff apF.{u} ![ρ, chk n, chk z]
       rw [show (fun j => G.val ((![ρ, chk n, chk z] : Fin 3 → V) j)) =
         ![G.val ρ, i n, i z] from by funext j; fin_cases j <;> rfl] at h1
-      exact (UP.app_eq₃.{u}.choose_spec ⟨G.Ext⟩ ![G.val ρ, i n, i z]).trans h1
+      exact (UP.app_eq.{u}.choose_spec ⟨G.Ext⟩ ![G.val ρ, i n, i z]).trans h1
     obtain ⟨p, hp, h1⟩ := (hbr ρ).1 hy
     have hpκ : ∀ {q}, q ∈ G → q ∈ Vs κ := fun hq => isTrans_Vs hl.1 _ hP _ (G.mem_P hq)
     have hτκ : τ ∈ Vs κ := isTrans_mem_Vs hl hτ (prod_mem_Vs hl (prod_mem_Vs hl hω hω) hP)

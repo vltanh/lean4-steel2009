@@ -7,7 +7,6 @@ public import DerivedModel.Basic.CollapseOmega
 
 * `countable_of_colOm`: the set `μ` is countable in the extensions by `Col(ω, μ)`.
 * `omP_mem_Vs`: the forcing notion `Col(ω, μ)` belongs to `V_l` for a limit ordinal `l > μ`.
-* `isLim_of_isCard_omega`: an uncountable cardinal is a limit ordinal.
 * `mem_of_leC_Vs`: a cardinal `μ` that injects into a set in `V_l` is less than `l = |V_l|`.
   `sizeLt_of_mem_Vs`: the elements of `V_l` have size less than `l`.
 -/
@@ -87,26 +86,6 @@ theorem countable_of_colOm (G : Generic (colOm μ)) : G.chkEmb μ ≼ᶜ omega :
     rw [← G.chkEmb.mem_iff, G.chkEmb.map_opair, ← h5]; exact h4
   obtain ⟨r, hr, h6, h7⟩ := G.dir hp' hq'
   rw [(mem_omP.1 (hP hr)).2 n v w ((le_omR.1 h6).2.2 _ h3') ((le_omR.1 h7).2.2 _ h4')]
-
-theorem isLim_of_isCard_omega (hl : IsCard l) (hω : omega ∈ l) : IsLim l := by
-  refine ⟨hl.1, ⟨_, hω⟩, fun α hα => ?_⟩
-  have hα' := hl.1.mem hα
-  refine (hα'.succ.mem_or_subset hl.1).resolve_right fun h => ?_
-  -- an infinite ordinal below `l` that has the size of its successor
-  have h1 : succ α = l := ext fun z => ⟨fun hz => by
-    rcases mem_succ.1 hz with hz | rfl
-    · exact hl.1.trans hz hα
-    · exact hα, fun hz => h z hz⟩
-  have h2 : omega ⊆ α := by
-    rcases hα'.mem_or_subset isOrd_omega with h3 | h3
-    · have h4 := succ_mem_omega h3
-      rw [h1] at h4
-      exact (mem_irrefl _ (isOrd_omega.trans hω h4)).elim
-    · exact h3
-  have h3 := (succ_leC_square (h2 _ empty_mem_omega) (h2 _ (succ_mem_omega empty_mem_omega))).trans
-    (square_leC_ord hα' h2)
-  rw [h1] at h3
-  exact hl.2 α hα h3
 
 theorem fins_mem_Vs {X : V} (hl : IsLim l) (hX : X ∈ Vs l) : fins X ∈ Vs l :=
   isTrans_mem_Vs hl (fun _ hs => mem_power.2 (fins_subset hs)) (power_mem_Vs hl hX)

@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Basic.FiniteSequences
 public import DerivedModel.Section7.ADPlusPeriodicity
 
 /-!
@@ -316,13 +317,10 @@ end Measure
 
 /-! ### Integration of the canonical strategies -/
 
-theorem isFunc_of_subset {A B C f : V} (h : IsFunc f A B) (hBC : B ⊆ C) : IsFunc f A C :=
-  h.isFn.isFunc fun _ ha => hBC _ (h.app_mem ha)
-
 theorem IsRefNorm.mono_set {M l P Φ : V} (h : IsRefNorm l P Φ) (hM : M ⊆ l) : IsRefNorm M P Φ := by
-  have hf : funcs omega M ⊆ funcs omega l := fun x hx => mem_funcs.2 (isFunc_of_subset (mem_funcs.1 hx) hM)
+  have hf : funcs omega M ⊆ funcs omega l := fun x hx => mem_funcs.2 (isFunc_mono (mem_funcs.1 hx) hM)
   exact ⟨fun i x hi hx => h.isOrd i x hi (hf x hx), fun i j x y hi hj hij hx hy =>
-    h.mono i j x y hi hj hij (hf x hx) (hf y hy), fun B p hB hp => h.lim B p (isFunc_of_subset hB hf) (hf p hp)⟩
+    h.mono i j x y hi hj hij (hf x hx) (hf y hy), fun B p hB hp => h.lim B p (isFunc_mono hB hf) (hf p hp)⟩
 
 section Integral
 
@@ -381,7 +379,7 @@ theorem _root_.SetModel.AD.isDet_of_isRefNorm (h : AD V) (hl : IsOrd l) (hπ : I
   · exact .inl (h.exists_wins_of_cn hl hs hF hN h1)
   · refine .inr (h.exists_wins_of_cn hl hs hF hN' (h1.mono fun z hz h2 => ?_))
     obtain ⟨σ, hσ, h3⟩ := (h.isDet_of_leC_omega (aS_leC_omega l π F z) (aS_nonempty hπ hz)).resolve_left h2
-    exact ⟨σ, hσ, fun x hx hfol => mem_sdiff.2 ⟨mem_funcs.2 (isFunc_of_subset hx (aS_subset l π F z)),
+    exact ⟨σ, hσ, fun x hx hfol => mem_sdiff.2 ⟨mem_funcs.2 (isFunc_mono hx (aS_subset l π F z)),
       (mem_sdiff.1 (h3 x hx hfol)).2⟩⟩
 
 end Integral

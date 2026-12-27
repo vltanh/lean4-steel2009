@@ -174,7 +174,7 @@ theorem mem_sigS {z : B} : z ∈ Q.sigS B ↔ z ∈ Rl B ∧
 
 theorem map_sigS (hE : ∀ x, x ∈ Rl B → ∃ a, E a = x) : E (Q.sigS A) = Q.sigS B := by
   rw [sigS, E.map_sep (P' := fun z => ∃ y, y ∈ Rl B ∧ ∀ y', y' ∈ Rl B →
-    ∃ j, j ∈ (omega : B) ∧ Q.At j (jn (jn z y) y')) fun z hz => ?_, map_Rl_of E hE, sigS]
+    ∃ j, j ∈ (omega : B) ∧ Q.At j (jn (jn z y) y')) fun z hz => ?_, EndEmb.map_Rl_eq E hE, sigS]
   have key : ∀ y, y ∈ Rl A → ((∀ y', y' ∈ Rl B → ∃ j, j ∈ (omega : B) ∧
       Q.At j (jn (jn (E z) (E y)) y')) ↔ ∀ y', y' ∈ Rl A → ∃ j, j ∈ (omega : A) ∧
         Q.At j (jn (jn z y) y')) := fun y hy => by
@@ -331,8 +331,8 @@ theorem HasTr.sig {V : Type u} [L.Structure V] [IsZFC V] {κ : V} (hκ : IsStron
     rw [h4 hT, h2, Q.map_sigS E hE']
     exact (Q.map_sigS E₁ fun x _ => hs x).symm
   · refine h5 (i.isTreeOn hS) ?_
-    rw [h4 hS, h3, E.map_sdiff, Q.map_sigS E hE', map_Rl_of E hE', E₁.map_sdiff,
-      map_Rl_of E₁ fun x _ => hs x]
+    rw [h4 hS, h3, E.map_sdiff, Q.map_sigS E hE', EndEmb.map_Rl_eq E hE', E₁.map_sdiff,
+      EndEmb.map_Rl_eq E₁ fun x _ => hs x]
     exact congrArg _ (Q.map_sigS E₁ fun x _ => hs x).symm
 
 end DerivedModel

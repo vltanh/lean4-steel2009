@@ -362,9 +362,6 @@ theorem IsGam.isHC (h : IsGam c s B α i) (hs : s ≼ᶜ omega) (hα : α ≼ᶜ
 
 /-! ### The local characterization -/
 
-theorem isCl_Rl (B : V) : IsCl (Rl V) B :=
-  ⟨Subset.refl _, fun _ => cstR_mem, fun _ _ => jn_mem, fun _ _ _ _ _ _ h => h⟩
-
 theorem inter_Rl (hC : C ⊆ Rl V) : C ∩ Rl V = C := SetModel.ext fun z => by
   rw [mem_inter]; exact ⟨fun h => h.1, fun h => ⟨h, hC z h⟩⟩
 

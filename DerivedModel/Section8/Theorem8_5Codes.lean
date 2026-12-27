@@ -49,8 +49,6 @@ variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {N N' B B' H b b' d d' 
 
 /-! ### Numbers and codes -/
 
-theorem subset_of_mem_nat (hk : k ∈ (omega : V)) (h : i ∈ k) : i ⊆ k := (isOrd_of_mem_omega hk).1 i h
-
 theorem nat_subset_iff (hi : i ∈ (omega : V)) (hk : k ∈ (omega : V)) : i ⊆ k ↔ i ∈ k ∨ i = k :=
   (isOrd_of_mem_omega hi).subset_iff (isOrd_of_mem_omega hk)
 
@@ -62,13 +60,7 @@ theorem nat_mem_or_subset (hi : i ∈ (omega : V)) (hk : k ∈ (omega : V)) : i 
 
 theorem succ_mem_succ_nat (hk : k ∈ (omega : V)) (h : i ∈ k) : succ i ∈ succ k :=
   ((isOrd_of_mem_omega (succ_mem_omega (mem_omega_of_mem hk h))).mem_succ_iff
-    (isOrd_of_mem_omega hk)).2 fun _ hz => (mem_succ.1 hz).elim (subset_of_mem_nat hk h _) fun h1 => h1 ▸ h
-
-theorem pr_mem_pr_right (hm : m ∈ (omega : V)) (hj : j ∈ (omega : V)) (h : i ∈ j) : pr m i ∈ pr m j := by
-  have hi := mem_omega_of_mem hj h
-  refine omega_induction (P := fun m => pr m i ∈ pr m j) (by prove_def) ?_ (fun m hm ih => ?_) hm
-  · rw [pr_empty, pr_empty]; exact succ_mem_succ_nat (dbl_mem hj) (dbl_lt' hj h)
-  · rw [pr_succ _ hm, pr_succ _ hm]; exact dbl_lt' (pr_mem hm hj) ih
+    (isOrd_of_mem_omega hk)).2 fun _ hz => (mem_succ.1 hz).elim (subset_of_mem_omega hk h _) fun h1 => h1 ▸ h
 
 theorem pr_mem_pr_left (hm : m ∈ (omega : V)) (hi : i ∈ (omega : V)) (h : k ∈ m) : pr k i ∈ pr m i := by
   have key : ∀ m, m ∈ (omega : V) → pr m i ∈ pr (succ m) i := fun m hm => by
@@ -91,10 +83,10 @@ theorem pr_subset_pr (hm : m ∈ (omega : V)) (hj : j ∈ (omega : V)) (hk : k �
     (hk' : k ∈ (omega : V)) (hi' : i ∈ (omega : V)) : pr k i ⊆ pr m j := by
   refine Subset.trans (y := pr m i) ?_ ?_
   · rcases (nat_subset_iff hk' hm).1 hk with h | rfl
-    · exact subset_of_mem_nat (pr_mem hm hi') (pr_mem_pr_left hm hi' h)
+    · exact subset_of_mem_omega (pr_mem hm hi') (pr_mem_pr_left hm hi' h)
     · exact Subset.refl _
   · rcases (nat_subset_iff hi' hj).1 hi with h | rfl
-    · exact subset_of_mem_nat (pr_mem hm hj) (pr_mem_pr_right hm hj h)
+    · exact subset_of_mem_omega (pr_mem hm hj) (pr_lt hm hj h)
     · exact Subset.refl _
 
 /-- Codes of finite sequences are monotone, and strictly monotone if one term increases. -/
@@ -117,7 +109,7 @@ theorem encn_mono (hx : x ∈ Rl V) (hy : y ∈ Rl V) (hk : k ∈ (omega : V)) :
   · exact nat_mem_of_subset_of_mem (pr_mem hex hxk) (pr_mem hey hyk)
       (pr_subset_pr hex hyk (Subset.refl _) h3 hex hxk) (pr_mem_pr_left hey hyk (h2 ⟨i, hi, h4⟩))
   · exact nat_mem_of_subset_of_mem (pr_mem hex hxk) (pr_mem hey hyk)
-      (pr_subset_pr hey hxk h1 (Subset.refl _) hex hxk) (pr_mem_pr_right hey hyk h4)
+      (pr_subset_pr hey hxk h1 (Subset.refl _) hex hxk) (pr_lt hey hyk h4)
 
 theorem encn_mem_encn_succ (hx : x ∈ Rl V) (hk : k ∈ (omega : V)) : encn x k ∈ encn x (succ k) := by
   rw [encn_succ _ hk]; exact (mem_pr (encn_mem hx hk) ((mem_Rl.1 hx).app_mem hk)).1
@@ -133,24 +125,8 @@ theorem encn_mem_encn (hx : x ∈ Rl V) (hk : k ∈ (omega : V)) : j ∈ k → e
 theorem encn_subset_encn (hx : x ∈ Rl V) (hk : k ∈ (omega : V)) (hj : j ∈ (omega : V)) (h : j ⊆ k) :
     encn x j ⊆ encn x k := by
   rcases (nat_subset_iff hj hk).1 h with h | rfl
-  · exact subset_of_mem_nat (encn_mem hx hk) (encn_mem_encn hx hk h)
+  · exact subset_of_mem_omega (encn_mem hx hk) (encn_mem_encn hx hk h)
   · exact Subset.refl _
-
-theorem digit_mem_encn (hx : x ∈ Rl V) (hk : k ∈ (omega : V)) (hj : j ∈ k) : app x j ∈ encn x k := by
-  have hjω := mem_omega_of_mem hk hj
-  refine nat_mem_of_subset_of_mem ((mem_Rl.1 hx).app_mem hjω) (encn_mem hx hk)
-    (Subset.refl _) ?_
-  have h1 : app x j ∈ encn x (succ j) := by
-    rw [encn_succ _ hjω]; exact (mem_pr (encn_mem hx hjω) ((mem_Rl.1 hx).app_mem hjω)).2
-  exact encn_subset_encn hx hk (succ_mem_omega hjω)
-    (fun z hz => (mem_succ.1 hz).elim (subset_of_mem_nat hk hj z) fun h => h ▸ hj) _ h1
-
-theorem rst_real_iff (hx : x ∈ Rl V) (hy : y ∈ Rl V) (hk : k ∈ (omega : V)) :
-    rst x k = rst y k ↔ ∀ i, i ∈ k → app x i = app y i := by
-  have h1 := mem_omega_subset hk
-  refine ⟨fun h i hi => ?_, fun h => ((mem_Rl.1 hx).rst h1).ext ((mem_Rl.1 hy).rst h1) fun i hi => ?_⟩
-  · rw [← (mem_Rl.1 hx).app_rst h1 hi, h, (mem_Rl.1 hy).app_rst h1 hi]
-  · rw [(mem_Rl.1 hx).app_rst h1 hi, (mem_Rl.1 hy).app_rst h1 hi, h i hi]
 
 /-! ### The Lipschitz function of a code -/
 
@@ -219,7 +195,7 @@ theorem IsEx.dm (h : IsEx N x e) (hN : N ∈ (omega : V)) (hx : x ∈ Rl V) (hk 
   refine ⟨fun h1 => (nat_mem_or_subset h.1 hk).resolve_left fun h2 => h.2.2 ?_, fun h1 => ?_⟩
   · refine h1.of_subset hN (encn_mem hx hk) (encn_mem hx (succ_mem_omega h.1))
       (encn_subset_encn hx hk (succ_mem_omega h.1) fun z hz => ?_)
-    exact (mem_succ.1 hz).elim (subset_of_mem_nat hk h2 z) fun h => h ▸ h2
+    exact (mem_succ.1 hz).elim (subset_of_mem_omega hk h2 z) fun h => h ▸ h2
   · exact h.2.1.of_subset hN (encn_mem hx h.1) (encn_mem hx hk) (encn_subset_encn hx h.1 hk h1)
 
 theorem IsEx.unique (h : IsEx N x e) (h' : IsEx N x e') (hN : N ∈ (omega : V)) (hx : x ∈ Rl V) :
@@ -289,7 +265,7 @@ theorem IsEx.embR (he : IsEx N y e) (hy : y ∈ Rl V) : IsEx N (embR N h y) e :=
       exact Subset.refl _
     · rw [app_emb_of_isEx h he]
       have h3 := (mem_Rl.1 hy).app_mem he.1
-      exact subset_of_mem_nat (hh.func.app_mem h3) (hh.lt _ h3)
+      exact subset_of_mem_omega (hh.func.app_mem h3) (hh.lt _ h3)
 
 /-- After the exit the code of the image is larger. -/
 theorem encn_mem_encn_embR (he : IsEx N y e) (hy : y ∈ Rl V) (hk : k ∈ (omega : V)) (hek : e ∈ k) :
@@ -299,7 +275,7 @@ theorem encn_mem_encn_embR (he : IsEx N y e) (hy : y ∈ Rl V) (hk : k ∈ (omeg
     · subst h2
       rw [app_emb_of_isEx h he]
       have h3 := (mem_Rl.1 hy).app_mem hi
-      exact subset_of_mem_nat (hh.func.app_mem h3) (hh.lt _ h3)
+      exact subset_of_mem_omega (hh.func.app_mem h3) (hh.lt _ h3)
     · rw [app_emb_of_ne h hN hy he hi h2]; exact Subset.refl _
   refine ((encn_mono hy (embR_mem hh.func hy) hk) fun i hi => h1 i (mem_omega_of_mem hk hi)).2 ⟨e, hek, ?_⟩
   rw [app_emb_of_isEx h he]; exact hh.lt _ ((mem_Rl.1 hy).app_mem he.1)
@@ -310,7 +286,7 @@ theorem embR_inj_on {y' : V} (hy : y ∈ Rl V) (hy' : y' ∈ Rl V) (he : IsEx N 
     IsEx N y' e ∧ ∀ i, i ∈ k → app y i = app y' i := by
   obtain ⟨e', he'⟩ := exists_isEx hN hy'
   have h2 := (he.embR hN hh hy).congr (y := DerivedModel.embR N h y') fun i hi =>
-    h1 i ((mem_succ.1 hi).elim (fun h => subset_of_mem_nat hk hek i h) fun h => h ▸ hek)
+    h1 i ((mem_succ.1 hi).elim (fun h => subset_of_mem_omega hk hek i h) fun h => h ▸ hek)
   obtain rfl := h2.unique (he'.embR hN hh hy') hN (embR_mem hh.func hy')
   refine ⟨he', fun i hi => ?_⟩
   have hi' := mem_omega_of_mem hk hi
@@ -326,7 +302,7 @@ omit hN in
 theorem isLip_embR : IsLip (lam (Rl V) (DerivedModel.embR N h)) := by
   refine isLip_of_digits ((isFn_lam _).isFunc fun y hy => by rw [app_lam hy]; exact embR_mem hh.func hy)
     fun y y' k hy hy' hk h1 => ?_
-  have h2 := (rst_real_iff hy hy' (succ_mem_omega hk)).1 h1
+  have h2 := (rst_eq_iff hy hy' (succ_mem_omega hk)).1 h1
   rw [app_lam hy, app_lam hy', DerivedModel.embR, DerivedModel.embR, app_lam hk, app_lam hk, embD, embD,
     h2 k (mem_succ.2 (.inr rfl))]
   have h3 : IsEx N y k ↔ IsEx N y' k := ⟨fun h => h.congr h2, fun h => h.congr fun i hi => (h2 i hi).symm⟩
@@ -427,7 +403,7 @@ theorem app_mix_of_mixP {v : V} (hb : b ∈ Rl V) (h1 : MixP N h b j v) : app (m
   obtain ⟨e, he⟩ := exists_isEx hN hy
   have hek : e ∈ succ k := (nat_mem_or_subset he.1 hk').resolve_right fun h7 => h2 ((he.dm hN hy hk').2 h7)
   have h7 := (embR_inj_on hN hh hy hx he hk' hek
-    ((rst_real_iff hy' (embR_mem hh.func hx) hk').1 h6)).2
+    ((rst_eq_iff hy' (embR_mem hh.func hx) hk').1 h6)).2
   rwa [encn_congr' hk' h7]
 
 omit hN hh in
@@ -486,7 +462,7 @@ theorem lpa_mix_of_notMem (hx : x ∈ Rl V) (h1 : ∀ y, y ∈ Rl V → embR N h
     have hy' := embR_mem (N := N) hh.func hy
     obtain ⟨h4, h5⟩ := encn_inj hx hy' hk' (succ_mem_omega hm) h3
     obtain rfl := succ_inj h4
-    replace h5 := (rst_real_iff hx hy' hk').1 h5
+    replace h5 := (rst_eq_iff hx hy' hk').1 h5
     obtain ⟨e, he⟩ := exists_isEx hN hy
     have hek : e ∈ succ k := (nat_mem_or_subset he.1 hk').resolve_right fun h7 => h2 ((he.dm hN hy hk').2 h7)
     -- the real `x` with the digit `e` of `y`
@@ -506,7 +482,7 @@ theorem lpa_mix_of_notMem (hx : x ∈ Rl V) (h1 : ∀ y, y ∈ Rl V → embR N h
       have hi' := mem_omega_of_mem (succ_mem_omega he.1) hi
       by_cases h10 : i = e
       · rw [h10, h7]
-      · rw [h8 i hi' h10, h5 i ((mem_succ.1 hi).elim (fun h => subset_of_mem_nat hk' hek i h)
+      · rw [h8 i hi' h10, h5 i ((mem_succ.1 hi).elim (fun h => subset_of_mem_omega hk' hek i h)
           fun h => (h10 h).elim), app_emb_of_ne h hN hy he hi' h10]
     refine h1 z hzR (Rl_ext (embR_mem hh.func hzR) hx fun i hi => ?_)
     by_cases h10 : i = e
@@ -601,12 +577,12 @@ theorem MixP.idx {i' b' : V} (hi : i ∈ (omega : V)) (hi' : i' ∈ (omega : V))
   obtain ⟨h5, h6⟩ := encn_inj hR hR' (succ_mem_omega hk) (succ_mem_omega hk') h4
   obtain rfl := succ_inj h5
   have hks := succ_mem_omega hk
-  replace h6 := (rst_real_iff hR hR' hks).1 h6
+  replace h6 := (rst_eq_iff hR hR' hks).1 h6
   obtain ⟨e, he⟩ := exists_isEx hN hy
   obtain ⟨e', he'⟩ := exists_isEx hN hy'
   have hek : e ∈ succ k := (nat_mem_or_subset he.1 hks).resolve_right fun h7 => h3 ((he.dm hN hy hks).2 h7)
   have h7 := (he.embR hN hs hy).congr fun i hi => h6 i ((mem_succ.1 hi).elim
-    (subset_of_mem_nat hks hek i) fun h => h ▸ hek)
+    (subset_of_mem_omega hks hek i) fun h => h ▸ hek)
   obtain rfl := h7.unique (he'.embR hN hs' hy') hN hR'
   have h8 := h6 e hek
   rw [app_emb_of_isEx _ he, app_emb_of_isEx _ he'] at h8
@@ -749,8 +725,8 @@ theorem exists_isLip_fix {G : V → V → V} (h1 : ∀ σ τ, σ ∈ Rl V → τ
     have h4 : IsContr (lam (Rl V) (G σ)) := by
       refine ⟨(isFn_lam _).isFunc fun τ hτ => by rw [app_lam hτ]; exact h1 _ _ hσ hτ,
         fun τ τ' k hτ hτ' hk h => ?_⟩
-      rw [app_lam hτ, app_lam hτ', rst_real_iff (h1 _ _ hσ hτ) (h1 _ _ hσ hτ') (succ_mem_omega hk)]
-      rw [rst_real_iff hτ hτ' hk] at h
+      rw [app_lam hτ, app_lam hτ', rst_eq_iff (h1 _ _ hσ hτ) (h1 _ _ hσ hτ') (succ_mem_omega hk)]
+      rw [rst_eq_iff hτ hτ' hk] at h
       intro i hi
       have hi' := mem_omega_of_mem (succ_mem_omega hk) hi
       exact h2 _ _ _ _ _ hσ hσ hτ hτ' hi' (fun _ _ => rfl) fun j hj => h j
@@ -777,8 +753,8 @@ theorem exists_isLip_fix {G : V → V → V} (h1 : ∀ σ τ, σ ∈ Rl V → τ
       key σ σ τ τ' hσ hσ h.1 h'.1 h.2 h'.2 (succ k) (succ_mem_omega hk) (fun _ _ => rfl) k
         (mem_succ.2 (.inr rfl))) (by prove_def)
   refine ⟨f, ⟨hf.isFunc fun σ hσ => (h3 σ hσ).1, fun σ σ' k hσ hσ' hk h => ?_⟩, fun σ hσ => (h3 σ hσ).2⟩
-  rw [rst_real_iff (h3 σ hσ).1 (h3 σ' hσ').1 hk]
+  rw [rst_eq_iff (h3 σ hσ).1 (h3 σ' hσ').1 hk]
   exact key σ σ' _ _ hσ hσ' (h3 σ hσ).1 (h3 σ' hσ').1 (h3 σ hσ).2 (h3 σ' hσ').2 k hk
-    ((rst_real_iff hσ hσ' hk).1 h)
+    ((rst_eq_iff hσ hσ' hk).1 h)
 
 end DerivedModel

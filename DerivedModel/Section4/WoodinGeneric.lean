@@ -60,7 +60,7 @@ theorem exists_pim (hδ : HasStrongEmb δ) (hπ : J.IsCollapse (.countable hl) �
   have h2 : ∀ n, n ∈ (omega : J.Ext) → ∃ y, y ∈ A ∧
       app (cmp c x₀) n = π ((J.uf (.countable hl)).j y) := fun n hn => by
     obtain ⟨y, hy, h3⟩ := J.chkEmb.mem_map.1 (hx.app_mem hn)
-    exact ⟨y, hy, by rw [app_cmpS hx hn, h3, hc' y hy]⟩
+    exact ⟨y, hy, by rw [app_cmp_of_isFunc hx hn, h3, hc' y hy]⟩
   obtain ⟨X, hX⟩ := hπ.exists_eq_of_isFn hl hδ h1 fun n hn => by
     obtain ⟨y, -, h3⟩ := h2 n hn; exact ⟨_, h3.symm⟩
   refine ⟨X, ?_, fun k v hk hv => ?_⟩
@@ -71,7 +71,7 @@ theorem exists_pim (hδ : HasStrongEmb δ) (hπ : J.IsCollapse (.countable hl) �
   · have hk' := J.chkEmb.mem_omega_iff.2 hk
     have hv' := hx.app_mem hk'
     rw [hv, J.chkEmb.mem_iff] at hv'
-    rw [hX, app_cmpS hx hk', hv, hc' v hv']
+    rw [hX, app_cmp_of_isFunc hx hk', hv, hc' v hv']
 
 /-- A sequence of the ultrapower with values `j(y)`, `y ∈ A`, is a pointwise image. -/
 theorem exists_pim_of (hπ : J.IsCollapse (.countable hl) π) {X : (J.uf (.countable hl)).Ult}

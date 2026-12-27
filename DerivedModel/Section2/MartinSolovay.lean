@@ -27,9 +27,10 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {κ X Y Z μ T U θ A : V}
 
-theorem MS.sdiff_sdiff_eq {A B : V} (h : A ⊆ B) : B \ (B \ A) = A := SetModel.ext fun x => by
-  rw [mem_sdiff, mem_sdiff, not_and, not_not]
-  exact ⟨fun h1 => h1.2 h1.1, fun h1 => ⟨h x h1, fun _ => h1⟩⟩
+theorem sdiff_sdiff_of_subset {V : Type u} [L.Structure V] [IsZF V] {A B : V} (h : A ⊆ B) :
+    B \ (B \ A) = A := SetModel.ext fun x => by
+  rw [mem_sdiff, mem_sdiff]
+  exact ⟨fun h1 => by_contra fun h2 => h1.2 ⟨h1.1, h2⟩, fun h1 => ⟨h x h1, fun h2 => h2.2 h1⟩⟩
 
 /-- **Absoluteness of disjointness** (`text:disjointness`). If `p[T] ∩ p[U] = ∅` in `V`, then the
 same holds in every generic extension. -/
@@ -78,7 +79,7 @@ theorem msTree_star (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsHomog κ Y
     have h2 := mem_omega_of_mem (dom_mem_omega hs) hn
     have h3 := h.proj_rst (rst_mem_FinSeq_of_mem_omega hs h2)
       (mem_omega_of_mem h2 (mem_succ.2 (.inr rfl)))
-    rwa [rst_rst (subset_succ n)] at h3
+    rwa [rst_rst (subset_succ_self n)] at h3
 
 /-- **Footnote 3** (`fn:3`). If `μ` is a homogeneity system for `T`, then `μ*` is one in a
 `<κ`-generic extension.
@@ -96,7 +97,7 @@ theorem footnote3 (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsHomogFor κ 
     obtain ⟨s, hs', rfl⟩ := G.chkEmb.mem_map.1 hs
     rw [h0.app_sysS G hs', ← MS.map_sect, MS.stm_eq, MS.chk_mem_ustar_iff G (h.sys.app_mem hs').ult]
     exact h.large s hs'
-  refine ⟨MS.isTr_map G.chkEmb h.tree, hs, SetModel.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩, hl⟩
+  refine ⟨EndEmb.isTr G.chkEmb h.tree, hs, SetModel.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩, hl⟩
   · -- the projections of `T` and `ms(μ, θ)` are disjoint, for a large ordinal `θ`
     obtain ⟨θ, hθ, hκθ, hω, hZ⟩ := MS.exists_ord_not_leC hκ.1 Z
     have h2 := projM_disjoint_ext h.tree isTr_msTree
@@ -163,7 +164,7 @@ homogeneous via `μ*`. (`text:via-star`) -/
 theorem IsWHVia.star (hκ : IsCard κ) (hℙ : SizeLt ℙ.P κ) (h : IsWHVia κ Y Z T μ) :
     IsWHVia (G.chkEmb κ) (G.chkEmb Y) (G.chkEmb Z) (G.chkEmb T)
       (sysStar (G.chkEmb Z) (G.chkEmb μ)) := by
-  have hT := MS.isTr_map G.chkEmb h.tree
+  have hT := EndEmb.isTr G.chkEmb h.tree
   have hs := MS.isWHomog_sysS G hκ.1 hℙ h.sys
   have hl := h.large_star G hκ hℙ
   refine ⟨hT, hs, SetModel.ext fun x => ⟨fun hx => ?_, fun hx => hs.whomS_subset_projM hT hl x hx⟩,
@@ -187,7 +188,7 @@ theorem IsHomogFor.absCompl (hκ : IsCard κ) (h : IsHomogFor κ Y Z T μ) (hθ 
   have _ := hω
   refine ⟨h.tree, isTr_msTree, fun ℙ hℙ G => ?_⟩
   have hs := footnote3 G hκ hℙ h
-  rw [h.sys.projM_msTree_chk G hκ.1 hℙ hθ hZ, hs.proj_eq, MS.sdiff_sdiff_eq homS_subset]
+  rw [h.sys.projM_msTree_chk G hκ.1 hℙ hθ hZ, hs.proj_eq, sdiff_sdiff_of_subset homS_subset]
 
 /-- **Theorem 2.20** (`thm:2.20`) (Martin, Solovay). If `T` is `κ`-weakly homogeneous via `μ`,
 `θ ≥ |T|⁺` and `θ ≥ κ`, then `T` and `ms(μ, θ)` are `κ`-absolute complements.
@@ -205,7 +206,7 @@ theorem theorem2_20 (hκ : IsCard κ) (h : IsWHVia κ Y Z T μ) (hθ : IsOrd θ)
   have hs := h.star G hκ hℙ
   have h0 := h.sys.isSysFor hκ.1 hℙ
   rw [hs.proj_eq, h0.wmsTree_star G hθ, h0.msB_star G hθ, hs.projM_wmsTree (G.chkEmb.isOrd_iff.2 hθ)
-    (MS.not_leC_chk G hκ hℙ hθ hκθ hT), MS.sdiff_sdiff_eq whomS_subset]
+    (MS.not_leC_chk G hκ hℙ hθ hκθ hT), sdiff_sdiff_of_subset whomS_subset]
 
 /-- A tree with the condition of Proposition 2.13 is `κ`-absolutely complemented: Theorem 2.20
 without a system in the sense of Definition 2.8. (`text:tree-complement`)
@@ -227,7 +228,7 @@ theorem IsWHTree.isAbsCompl (hκ : IsCard κ) (h : IsWHTree κ Y Z T) : IsAbsCom
       (mem_meas₁.1 (hμ.app_mem hs)).isMeasFor (mem_meas.1 (hμκ s hs)) hκ.1 hℙ⟩
     refine hx' ?_
     rw [h0.linkT_star G hθ, h0.msB_star G hθ]
-    exact MS.mem_projM_linkT_of_notMem (MS.isTr_map G.chkEmb hT) (fun s hs =>
+    exact MS.mem_projM_linkT_of_notMem (EndEmb.isTr G.chkEmb hT) (fun s hs =>
       h0.isMeasOn₁_sysS G hs)
       (G.chkEmb.isOrd_iff.2 hθ) (MS.not_leC_chk G hκ hℙ hθ hκθ hS) (mem_funcs.1 hx) hxT
 

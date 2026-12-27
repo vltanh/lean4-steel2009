@@ -97,7 +97,7 @@ theorem Ple.subset_fst (hq : q ∈ prod (omega : V) κ) (h : Ple κ p q) : pfst 
     obtain ⟨j, y, hj, hy, rfl⟩ := mem_prod.1 hq
     rw [pfst_opair, pfst_opair]
     rcases (opair_mem_lexR.1 h).2 with h3 | ⟨rfl, -⟩
-    · exact subset_of_mem_nat hj (opair_mem_memR.1 h3).2.2
+    · exact subset_of_mem_omega hj (opair_mem_memR.1 h3).2.2
     · exact Subset.refl _
 
 /-- Two sequences agree up to `k`, or there is a first place at which they differ. -/
@@ -128,7 +128,7 @@ theorem Lle.trans_tle (hκ : IsOrd κ) (hN : N ∈ (omega : V)) (hP : IsFunc P o
   · refine (h i hi h1).trans hκ (hP.app_mem hi) (hQ.app_mem hi) (hR.app_mem hi) (h' i hi ?_ (h1 ▸ hPR))
     rwa [← encn_congr' hi (fsq_congr hP hQ hi h1)]
   · have hjω := mem_omega_of_mem hi hj
-    have hji := subset_of_mem_nat hi hj
+    have hji := subset_of_mem_omega hi hj
     have h3 := rst_eq_of_subset hji hPR
     have h4 : app P j = app R j := by
       rw [← hP.app_rst (mem_omega_subset hi) hj, hPR, hR.app_rst (mem_omega_subset hi) hj]
@@ -145,7 +145,7 @@ theorem Tle.trans_lle (hκ : IsOrd κ) (hN : N ∈ (omega : V)) (hP : IsFunc P o
   rcases exists_ne_at hP hQ hi with h1 | ⟨j, hj, h1, h2⟩
   · exact (h i hi hd h1).trans hκ (hP.app_mem hi) (hQ.app_mem hi) (hR.app_mem hi) (h' i hi (h1 ▸ hPR))
   · have hjω := mem_omega_of_mem hi hj
-    have hji := subset_of_mem_nat hi hj
+    have hji := subset_of_mem_omega hi hj
     have h3 := rst_eq_of_subset hji hPR
     have h4 : app P j = app R j := by
       rw [← hP.app_rst (mem_omega_subset hi) hj, hPR, hR.app_rst (mem_omega_subset hi) hj]
@@ -190,7 +190,7 @@ theorem exists_leftmost_wtn (hκ : IsOrd κ) (hσ : σ ∈ Rl V) (h : ∃ P, Wtn
     refine ⟨fun ⟨P, hP, h2, h3⟩ => ?_, fun h2 => ⟨Q, hQ, rfl, h2⟩⟩
     have h4 := fsq_congr hP hQ hn h2
     have h5 : rst (lpa σ (fsq P)) n = rst (lpa σ (fsq Q)) n :=
-      (rst_real_iff (lpa_mem hσ (fsq_mem hP)) (lpa_mem hσ (fsq_mem hQ)) hn).2 fun i hi =>
+      (rst_eq_iff (lpa_mem hσ (fsq_mem hP)) (lpa_mem hσ (fsq_mem hQ)) hn).2 fun i hi =>
         app_lpa_congr (mem_omega_of_mem hn hi) fun j hj => h4 j ((mem_succ.1 hj).elim
           (fun h6 => (isOrd_of_mem_omega hn).trans h6 hi) fun h6 => h6 ▸ hi)
     have h6 : rst (snq P) n = rst (snq Q) n := by
@@ -327,7 +327,7 @@ theorem tle_iff_exLex (hκ : IsOrd κ) (hN : N ∈ (omega : V)) (hP : IsFunc P o
       exact .inl ⟨h3, h3 ▸ h1⟩
     · have hiω := mem_omega_of_mem hse hi
       have h3 : InDm N (encn (fsq P) i) := (he.dm hN (fsq_mem hP) hiω).2
-        ((mem_succ.1 hi).elim (subset_of_mem_nat he.1) fun h => h ▸ Subset.refl _)
+        ((mem_succ.1 hi).elim (subset_of_mem_omega he.1) fun h => h ▸ Subset.refl _)
       have h4 : InDm N (encn (fsq Q) i) := by
         rwa [← encn_congr' hiω (fsq_congr hP hQ hiω h1)]
       have h5 := (he'.dm hN (fsq_mem hQ) hiω).1 h4

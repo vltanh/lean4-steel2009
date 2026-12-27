@@ -122,9 +122,6 @@ theorem finSeq_mem_Vs {n t : V} (hκ : IsInacc κ) (hn : n ∈ (omega : V)) (ht 
   obtain ⟨a, b, ha, -, rfl⟩ := mem_prod.1 (ht.1 z hz)
   exact opair_mem_prod.2 ⟨ha, (ht.opair_mem_iff ha).1 hz ▸ h a ha⟩
 
-/-- An element of `V_κ` is the image of its image under `J`. -/
-theorem exists_eq (h : StrongAt κ l i J) {t : V} (ht : t ∈ Vs κ) : i (J t) = t := h.app_eq_self ht
-
 theorem omega_mem_Vs (h : StrongAt κ l i J) {n : V} (hn : n ∈ (omega : V)) : n ∈ Vs κ :=
   ord_mem_Vs h.isInacc.isLim (h.isInacc.isLim.1.trans hn h.isInacc.2.1)
 

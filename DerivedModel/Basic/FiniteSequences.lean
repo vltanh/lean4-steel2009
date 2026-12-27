@@ -9,18 +9,22 @@ General facts about the natural numbers, finite sequences and functions of a mod
 `FinSeq Z` is the set `Z^{<ω}`, and `rst x n` is `x ↾ n`.
 
 * `omega_total`, `subset_of_mem_omega`, `mem_succ_of_subset`: the order of the natural numbers.
+  `adn_mem_adn`: the sum is increasing. `digit_mem_encn`: the digits of a real and the codes of its
+  restrictions. `isLim_of_isCard`: an uncountable cardinal is a limit ordinal.
+* `succ_not_leC`: a natural number does not inject into a smaller one.
+* `num_mem_HF`, `opair_mem_HF`: the numerals and the pairs in `V_ω`.
 * `isFunc_of_mem_FinSeq`, `dom_mem_omega`: an element of `FinSeq Z` is a function on a natural
   number. `dom_rst`, `rst_rst_inter`: restrictions. `isFunc_of_rst`: a function on `ω` whose
   restrictions are sequences in `Z` belongs to `Z^ω`.
-* `FinSeq_subset_iff : s ⊆ t ↔ dom s ⊆ dom t ∧ s = rst t (dom s)`, `subset_branch_iff`,
-  `dom_subset_of_subset`: extension of finite sequences.
+* `FinSeq_subset_iff : s ⊆ t ↔ dom s ⊆ dom t ∧ s = rst t (dom s)`, `subset_branch_iff`:
+  extension of finite sequences.
 * `isFunc_lam`, `isFunc_const`, `isFunc_mono`, `isFunc_restr`: functions with a bound.
   `isOrd_app_of_isFunc`, `exists_ord_bound`: functions with ordinal values.
 * `exists_min_of_no_desc`, `exists_rank_lt`: with the axiom of choice, a relation on `S` without
   infinite descending sequences is well-founded, and a well-founded relation on `S` has a rank
   function with values in each ordinal that does not inject into `S`.
-* `FinSeq_leC_self`, `FinSeq_countable`, `not_leC_FinSeq`, `not_leC_prod_FinSeq`: the size of the set
-  of the finite sequences, with the axiom of choice.
+* `FinSeq_leC_self`, `not_leC_FinSeq`, `not_leC_prod_FinSeq`: the size of the set of the finite
+  sequences, with the axiom of choice.
 -/
 
 @[expose] public section
@@ -42,8 +46,6 @@ theorem omega_total (hm : m ∈ (omega : V)) (hn : n ∈ (omega : V)) : m ⊆ n 
   ((isOrd_of_mem_omega hm).mem_or_subset (isOrd_of_mem_omega hn)).imp_left
     ((isOrd_of_mem_omega hn).1 m)
 
-theorem subset_succ (n : V) : n ⊆ succ n := fun _ h => mem_succ.2 (.inl h)
-
 theorem mem_omega_of_mem (hn : n ∈ (omega : V)) (hm : m ∈ n) : m ∈ (omega : V) :=
   mem_omega_subset hn m hm
 
@@ -53,6 +55,83 @@ theorem subset_of_mem_omega (hn : n ∈ (omega : V)) (hm : m ∈ n) : m ⊆ n :=
 /-- A subset of a natural number `n` that is a natural number is an element of `n` or `n` itself. -/
 theorem mem_succ_of_subset (hm : m ∈ (omega : V)) (hn : n ∈ (omega : V)) (h : m ⊆ n) :
     m ∈ succ n := ((isOrd_of_mem_omega hm).mem_succ_iff (isOrd_of_mem_omega hn)).2 h
+
+/-- A number does not inject into a smaller number. -/
+theorem succ_not_leC {n : V} (hn : n ∈ (omega : V)) : ¬ succ n ≼ᶜ n := by
+  classical
+  refine omega_induction (P := fun n => ¬ succ n ≼ᶜ n) (by prove_def)
+    (fun ⟨f, hf, _⟩ => notMem_empty _ (hf.app_mem (mem_succ.2 (.inr rfl)))) (fun n _ ih => ?_) hn
+  rintro ⟨f, hf, hi⟩
+  have ht : succ n ∈ succ (succ n) := mem_succ.2 (.inr rfl)
+  have hs : ∀ i, i ∈ succ n → i ∈ succ (succ n) := fun i hi => mem_succ.2 (.inl hi)
+  have hne : ∀ i, i ∈ succ n → i ≠ succ n := fun i hi h => mem_irrefl _ (h ▸ hi)
+  refine ih (leC_of (F := fun i => if app f i = n then app f (succ n) else app f i)
+    (fun i hin => ?_) fun i j hin hjn h => ?_)
+  · split_ifs with h
+    · exact (mem_succ.1 (hf.app_mem ht)).resolve_right fun h' =>
+        hne i hin (hi _ _ (hs i hin) ht (h.trans h'.symm))
+    · exact (mem_succ.1 (hf.app_mem (hs i hin))).resolve_right h
+  · split_ifs at h with h1 h2 h2
+    · exact hi _ _ (hs i hin) (hs j hjn) (h1.trans h2.symm)
+    · exact (hne j hjn (hi _ _ (hs j hjn) ht h.symm)).elim
+    · exact (hne i hin (hi _ _ (hs i hin) ht h)).elim
+    · exact hi _ _ (hs i hin) (hs j hjn) h
+
+/-- An element of `n + 1` is a subset of `n`, for a natural number `n`. -/
+theorem subset_of_mem_succ (hn : n ∈ (omega : V)) (h : m ∈ succ n) : m ⊆ n := by
+  rcases mem_succ.1 h with h | rfl
+  · exact subset_of_mem_omega hn h
+  · exact Subset.refl _
+
+/-- The sum `n + a` is increasing in `a`. -/
+theorem adn_mem_adn (n : V) {a b : V} (hb : b ∈ (omega : V)) (h : a ∈ b) : adn n a ∈ adn n b := by
+  refine omega_induction (P := fun b => a ∈ b → adn n a ∈ adn n b) (by prove_def)
+    (fun h => (notMem_empty _ h).elim) (fun b hb ih h => ?_) hb h
+  rw [adn_succ _ hb]
+  rcases mem_succ.1 h with h | rfl
+  · exact mem_succ.2 (.inl (ih h))
+  · exact mem_succ.2 (.inr rfl)
+
+/-- The digits of a real `x` before `n` are less than the code of `x ↾ n`. -/
+theorem digit_mem_encn (hx : x ∈ Rl V) (hn : n ∈ (omega : V)) (hi : i ∈ n) :
+    app x i ∈ encn x n := by
+  refine omega_induction (P := fun n => ∀ i, i ∈ n → app x i ∈ encn x n) (by prove_def)
+    (fun i hi => (notMem_empty i hi).elim) (fun n hn ih i hi => ?_) hn i hi
+  have h1 := mem_pr (encn_mem hx hn) ((mem_Rl.1 hx).app_mem hn)
+  rw [encn_succ x hn]
+  rcases mem_succ.1 hi with hi | rfl
+  · exact (isOrd_of_mem_omega (pr_mem (encn_mem hx hn) ((mem_Rl.1 hx).app_mem hn))).trans (ih i hi)
+      h1.1
+  · exact h1.2
+
+/-- A cardinal greater than `ω` is a limit ordinal. -/
+theorem isLim_of_isCard (hα : IsCard α) (hω : omega ∈ α) : IsLim α := by
+  refine ⟨hα.1, ⟨omega, hω⟩, fun β hβ => ?_⟩
+  have hβ' := hα.1.mem hβ
+  refine (hβ'.succ.mem_or_subset hα.1).resolve_right fun h => ?_
+  -- an infinite ordinal below `α` that has the size of its successor
+  have h1 : succ β = α := SetModel.ext fun z => ⟨fun hz => by
+    rcases mem_succ.1 hz with hz | rfl
+    · exact hα.1.trans hz hβ
+    · exact hβ, fun hz => h z hz⟩
+  have h2 : omega ⊆ β := by
+    rcases hβ'.mem_or_subset isOrd_omega with h3 | h3
+    · have h4 := succ_mem_omega h3
+      rw [h1] at h4
+      exact (mem_irrefl _ (isOrd_omega.trans hω h4)).elim
+    · exact h3
+  have h3 := (succ_leC_square (h2 _ empty_mem_omega) (h2 _ (succ_mem_omega empty_mem_omega))).trans
+    (square_leC_ord hβ' h2)
+  rw [h1] at h3
+  exact hα.2 β hβ h3
+
+/-! ### Hereditarily finite sets -/
+
+theorem num_mem_HF (k : ℕ) : (num k : V) ∈ Vs (omega : V) :=
+  ord_mem_Vs isLim_omega (num_mem_omega k)
+
+theorem opair_mem_HF (hx : x ∈ Vs (omega : V)) (hu : u ∈ Vs (omega : V)) :
+    opair x u ∈ Vs (omega : V) := opair_mem_Vs isLim_omega hx hu
 
 /-! ### Finite sequences -/
 
@@ -90,9 +169,6 @@ theorem subset_branch_iff (hs : s ∈ FinSeq Y) (hx : IsFunc x omega Z) :
   rw [subset_iff_eq_rst hs hx]
   exact and_iff_right (mem_omega_subset (dom_mem_omega hs))
 
-theorem dom_subset_of_subset (h : s ⊆ t) : dom s ⊆ dom t := fun _ hi =>
-  let ⟨y, hy⟩ := mem_dom.1 hi; mem_dom.2 ⟨y, h _ hy⟩
-
 /-- A function on `ω` whose restrictions to the natural numbers are sequences in `Z` belongs to
 `Z^ω`. -/
 theorem isFunc_of_rst (hx : IsFn x omega) (h : ∀ n, n ∈ (omega : V) → rst x n ∈ FinSeq Z) :
@@ -109,6 +185,8 @@ theorem isFunc_of_rst (hx : IsFn x omega) (h : ∀ n, n ∈ (omega : V) → rst 
 theorem isOrd_app_of_isFunc (hβ : IsOrd β) (hf : IsFunc f I β) (hi : i ∈ I) : IsOrd (app f i) :=
   hβ.mem (hf.app_mem hi)
 
+theorem dom_cmp (f s : V) : dom (cmp f s) = dom s := (isFn_lam _).dom_eq
+
 theorem isFunc_mono (hf : IsFunc f I β) (h : β ⊆ γ) : IsFunc f I γ :=
   hf.isFn.isFunc fun _ hi => h _ (hf.app_mem hi)
 
@@ -122,10 +200,6 @@ theorem isFunc_const (h : α ∈ β) : IsFunc (lam I fun _ => α) I β := isFunc
 theorem isFunc_restr (hf : IsFunc f (FinSeq Z) β) (hm : m ∈ (omega : V)) :
     IsFunc (lam (FinSeq Z) fun u => app f (rst u m)) (FinSeq Z) β :=
   isFunc_lam fun _ hu => hf.app_mem (rst_mem_FinSeq_of_mem_omega hu hm)
-
-theorem isOrd_union (hβ : IsOrd β) (hγ : IsOrd γ) : IsOrd (β ∪ γ) := by
-  refine isOrd_sUnion fun α hα => ?_
-  rcases mem_upair.1 hα with rfl | rfl <;> assumption
 
 /-- A function whose values are ordinals is a function to an ordinal. -/
 theorem exists_ord_bound (hf : IsFn f I) (h : ∀ i, i ∈ I → IsOrd (app f i)) :
@@ -184,9 +258,6 @@ theorem FinSeq_leC_self (hω : omega ≼ᶜ Z) : FinSeq Z ≼ᶜ Z := by
   refine (FinSeq_leC_of_leC h1 hκ.1 ?_).trans h2
   exact (hκ.1.mem_or_subset isOrd_omega).resolve_left fun h3 =>
     isReg_omega.isCard.2 _ h3 (hω.trans h1)
-
-theorem FinSeq_countable (hZ : Z ≼ᶜ omega) : FinSeq Z ≼ᶜ omega :=
-  FinSeq_leC_of_leC hZ isOrd_omega (Subset.refl _)
 
 /-- An ordinal that does not inject into an infinite set `Z` does not inject into the set of the
 pairs of a natural number and a finite sequence of elements of `Z`. -/

@@ -40,9 +40,6 @@ variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
 /-! ### The tree of the scale -/
 
-theorem subset_of_mem_succ_nat (hk : k ∈ (omega : V)) (h : n' ∈ succ k) : n' ⊆ k :=
-  (mem_succ.1 h).elim (subset_of_mem_nat hk) fun h => h ▸ Subset.refl _
-
 theorem opair_mem_thT : opair s t ∈ thT A Θ l ↔ (s ∈ FinSeq (omega : V) ∧ t ∈ FinSeq l) ∧
     ∃ σ n, σ ∈ stA A ∧ n ∈ (omega : V) ∧ s = rst σ n ∧ t = thS Θ n σ := by
   rw [thT, mem_sep, opair_mem_prod]
@@ -54,7 +51,7 @@ theorem app_thS (hk : k ∈ N) : app (thS Θ N σ) k = app (app Θ k) σ :=
   app_lam (F := fun m => app (app Θ m) σ) hk
 
 theorem rst_thS (h : k ⊆ N) : rst (thS Θ N σ) k = thS Θ k σ :=
-  rst_lam (F := fun m => app (app Θ m) σ) h
+  rst_lam (by prove_def) (F := fun m => app (app Θ m) σ) h
 
 theorem isTr_thT : IsTr omega l (thT A Θ l) := by
   refine ⟨fun z hz => ?_, fun s t k h hk => ?_⟩
@@ -142,14 +139,14 @@ theorem GmHyp.isHomogFor (H : GmHyp A φ Θ l S κ) :
         (P := fun m u => rst u m ∈ app B m) ?_ fun m hm => H.gmM_coh hρ ?_ ?_
       · exact leC_of_subset (mem_omega_subset (succ_mem_omega hn))
       · rwa [dom_rst_branch hx hn]
-      · rw [rst_rst (subset_of_mem_succ_nat hn hm)]
+      · rw [rst_rst (subset_of_mem_succ hn hm)]
         exact hB' m (mem_omega_of_mem (succ_mem_omega hn) hm)
     have hX2 : ∀ n m u, n ∈ (omega : V) → m ∈ n → u ∈ app X n → rst u m ∈ app X m :=
         fun n m u hn hm hu => by
       have hm' := mem_omega_of_mem hn hm
       obtain ⟨h1, h2⟩ := (hX n u hn).1 hu
       refine (hX m _ hm').2 ⟨rst_mem_FinSeq_of_mem_omega h1 hm', fun j hj => ?_⟩
-      have h3 := subset_of_mem_succ_nat hm' hj
+      have h3 := subset_of_mem_succ hm' hj
       rw [rst_rst h3]
       exact h2 j (mem_succ.2 (.inl (nat_mem_of_subset_of_mem
         (mem_omega_of_mem (succ_mem_omega hm') hj) hn h3 hm)))
@@ -194,7 +191,7 @@ theorem exists_act_FinSeq (hg : IsLip g) : ∃ G : V, (∀ s, s ∈ FinSeq (omeg
   have h2 := rst_branch_mem_pw (mem_Rl.1 (hg.1.app_mem hx)) hd
   rw [← h' x _ hx hd, ← h1] at h2
   refine ⟨(mem_pw.1 h2).1, (mem_pw.1 h2).2, fun i hi => ?_⟩
-  have h3 := subset_of_mem_succ_nat hd hi
+  have h3 := subset_of_mem_succ hd hi
   rw [h1, rst_rst h3, h' x i hx (mem_omega_of_mem (succ_mem_omega hd) hi), h' x _ hx hd, rst_rst h3]
 
 /-- The preimage of the projection of a homogeneous tree under a Lipschitz function is the
@@ -266,7 +263,7 @@ theorem scs_dnS (hA : SCS A) : SCS (dnS A) := by
       by_contra h1
       exact h (Rl_ext hv h0 fun k hk => by_contra fun h2 => h1 ⟨k, hk, h2⟩)
     refine ⟨succ k, succ_mem_omega hk, fun w hw h2 h3 => h1 ?_⟩
-    rw [← h3, (rst_real_iff hw hv (succ_mem_omega hk)).1 h2 k (mem_succ.2 (.inr rfl))]
+    rw [← h3, (rst_eq_iff hw hv (succ_mem_omega hk)).1 h2 k (mem_succ.2 (.inr rfl))]
   convert (hA.pre isCts_evn).union (hO.scs.pre isCts_odd) using 1
   refine SetModel.ext fun x => ?_
   rw [mem_dnS, mem_union, mem_pre, mem_pre, mem_sep, ← and_or_left]
@@ -291,10 +288,10 @@ theorem exists_mem_stA_dnS (A : V) : ∀ z k, z ∈ Rl V → k ∈ (omega : V) �
     · exact succ_ne_empty _ h2
     · intro h3
       have h4 : k ⊆ encn x (succ (succ (dbl k))) :=
-        Subset.trans (subset_dbl hk) (Subset.trans (subset_succ _)
-          (Subset.trans (subset_succ _) (subset_encn hx (succ_mem_omega hj))))
+        Subset.trans (subset_dbl hk) (Subset.trans (subset_succ_self _)
+          (Subset.trans (subset_succ_self _) (subset_encn hx (succ_mem_omega hj))))
       exact mem_irrefl _ (h4 _ h3)
-  · refine (rst_real_iff hσ hz hk).2 fun i hi => ?_
+  · refine (rst_eq_iff hσ hz hk).2 fun i hi => ?_
     rw [h1 i (mem_omega_of_mem hk hi), ite_eq_left hi]
 
 /-- The set `A` reduces to `(dnS A)*`: a real `y` is sent to the code of the constant function with
@@ -319,7 +316,7 @@ theorem exists_isLip_stA_dnS (hA : A ⊆ Rl V) : ∃ g, IsLip g ∧ pre (Rl V) g
     rcases h1 m hm with ⟨x, hx, hi, h⟩ | ⟨-, h⟩
     · have h2 := subset_encn hx (succ_mem_omega hi)
       rw [← h] at h2
-      exact ⟨hi, Subset.trans (subset_succ _) h2⟩
+      exact ⟨hi, Subset.trans (subset_succ_self _) h2⟩
     · rw [h]; exact ⟨empty_mem_omega, fun z hz => (notMem_empty z hz).elim⟩
   have hDe : ∀ x i, x ∈ Rl V → i ∈ (omega : V) → app D (encn x (succ i)) = i := fun x i hx hi => by
     rcases h1 _ (encn_mem hx (succ_mem_omega hi)) with ⟨y, hy, hj, h⟩ | ⟨h, -⟩
@@ -337,7 +334,7 @@ theorem exists_isLip_stA_dnS (hA : A ⊆ Rl V) : ∃ g, IsLip g ∧ pre (Rl V) g
     obtain ⟨h2, h3⟩ := hDm k hk
     obtain ⟨j, hj, h4 | h4⟩ := dbl_cases h2
     · rw [h4, app_jn_dbl hx h0 hj, app_jn_dbl hy h0 hj]
-      refine (rst_real_iff hx hy (succ_mem_omega hk)).1 h j (mem_succ_of_subset hj hk ?_)
+      refine (rst_eq_iff hx hy (succ_mem_omega hk)).1 h j (mem_succ_of_subset hj hk ?_)
       exact Subset.trans (subset_dbl hj) (h4 ▸ h3)
     · rw [h4, app_jn_succ_dbl hx h0 hj, app_jn_succ_dbl hy h0 hj]
   have h2 : ∀ y x, y ∈ Rl V → x ∈ Rl V → lpa (app g y) x = jn y (cstR ∅) := fun y x hy hx =>

@@ -27,7 +27,7 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {δ δ' l κ I μ : V}
 theorem isMeasOn_ustar (hκ : IsCard κ) (h : IsMeasOn κ I μ) {ℙ : ForcingNotion V}
     (hℙ : SizeLt ℙ.P κ) (G : Generic ℙ) :
     IsMeasOn (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) :=
-  h.ustar_chk hκ.1 hℙ G
+  isMeasOn_star_small G hκ.1 h hℙ
 
 /-- **Proposition 5.4** (`prop:5.4`). Every `κ`-complete ultrafilter on a set `I ∈ V` in a
 `<κ`-generic extension is `μ*` for some `μ ∈ V`. -/
@@ -107,7 +107,7 @@ theorem lemma5_5_2 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
     exact ⟨⟨h, h1⟩, B, hB, h2⟩
   have h2 : ∀ h, ∃ f, E f h := fun h => by
     obtain ⟨f, hf, h3⟩ := exists_app_j hπ I h.1
-    exact ⟨⟨f, hf, fun u hu => ⟨_, (h3 u hu).symm⟩⟩, I, ult_univ_mem hμ.ult, h3⟩
+    exact ⟨⟨f, hf, fun u hu => ⟨_, (h3 u hu).symm⟩⟩, I, IsUltOn.top_mem hμ.ult, h3⟩
   have h3 : ∀ {f g h h'}, E f h → E g h' →
       (EqU (J.chkEmb I) (ustar (J.chkEmb I) (J.chkEmb μ)) f.1 g.1 ↔
         EqU (K.j I) (K.j μ) h.1 h'.1) := fun hf hg =>
@@ -190,22 +190,23 @@ theorem lemma5_5_3 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
       exact hh.app_mem ((j_mem_iff J (.countable hl)).2 hu)
   obtain ⟨F, hF, hFv⟩ := hfn hg
   -- the ordinals `ξ` and `j(i)(ξ)` in the ultrapower by `ν*`
-  have h1 := j_uord hπ hκ hω hP hP' hν hα' hg hF ⟨K, ult_univ_mem hν.ult, hFv⟩
+  have h1 := j_uord hπ hκ hω hP hP' hν hα' hg hF ⟨K, IsUltOn.top_mem hν.ult, hFv⟩
   have h2 := chk_uord hκ hω hP hP' J hν hα hf (i.isFunc_iff.2 hf)
-    ⟨K, ult_univ_mem hν.ult, fun u _ => (i.map_app f u).symm⟩
+    ⟨K, IsUltOn.top_mem hν.ult, fun u _ => (i.map_app f u).symm⟩
   obtain ⟨B, hB, h3⟩ := (sep_mem_ustar_iff J hν.ult).1 ((uord_eq_iff
-    ((hν.ustar_chk hκ.1 hP J).isMeasOn₁ hω') (hπ.emb.isOrd_iff.2 hα') (i.isOrd_iff.2 hα) hF
+    ((isMeasOn_star_small J hκ.1 hν hP).isMeasOn₁ hω') (hπ.emb.isOrd_iff.2 hα')
+      (i.isOrd_iff.2 hα) hF
       (i.isFunc_iff.2 hf)).1 (h1.symm.trans (hr.trans h2)))
   -- the images in the ultrapower by `μ*`
   have hcg : IsFunc (cmp g (K'.j p)) (K'.j I) (K'.j α) :=
     isFunc_cmp_of (isFunc_j J (.countable hl) hp) hg
   have hcf : IsFunc (cmp f p) I α := isFunc_cmp_of hp hf
   obtain ⟨F', hF', hFv'⟩ := hfn hcg
-  have h4 := j_uord hπ hκ hω hP hP' hμ hα' hcg hF' ⟨I, ult_univ_mem hμ.ult, hFv'⟩
+  have h4 := j_uord hπ hκ hω hP hP' hμ hα' hcg hF' ⟨I, IsUltOn.top_mem hμ.ult, hFv'⟩
   have h5 := chk_uord hκ hω hP hP' J hμ hα hcf (i.isFunc_iff.2 hcf)
-    ⟨I, ult_univ_mem hμ.ult, fun u _ => (i.map_app (cmp f p) u).symm⟩
-  refine h4.trans (((uord_eq_iff ((hμ.ustar_chk hκ.1 hP J).isMeasOn₁ hω') (hπ.emb.isOrd_iff.2 hα')
-    (i.isOrd_iff.2 hα) hF' (i.isFunc_iff.2 hcf)).2 ((sep_mem_ustar_iff J hμ.ult).2
+    ⟨I, IsUltOn.top_mem hμ.ult, fun u _ => (i.map_app (cmp f p) u).symm⟩
+  refine h4.trans (((uord_eq_iff ((isMeasOn_star_small J hκ.1 hμ hP).isMeasOn₁ hω')
+    (hπ.emb.isOrd_iff.2 hα') (i.isOrd_iff.2 hα) hF' (i.isFunc_iff.2 hcf)).2 ((sep_mem_ustar_iff J hμ.ult).2
       ⟨pre I p B, ((mem_sep).1 hB).2, fun u hu => ?_⟩)).trans h5.symm)
   obtain ⟨huI, hu⟩ := mem_pre.1 hu
   rw [hFv' u huI, app_cmp_of_isFunc (isFunc_j J (.countable hl) hp)

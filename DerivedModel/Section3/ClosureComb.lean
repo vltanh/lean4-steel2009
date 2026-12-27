@@ -86,37 +86,24 @@ theorem rst_pr₂ (ht : IsFunc t d (prod Z₁ Z₂)) (hk : k ⊆ d) :
   rw [(isFunc_pr₂ ht).app_rst hk hj, pr₂, pr₂, app_lam (by rw [ht.dom_eq]; exact hk j hj),
     app_lam (by rw [h1.dom_eq]; exact hj), ht.app_rst hk hj]
 
-theorem isFunc_zp (h₁ : IsFunc y₁ d Z₁) (h₂ : IsFunc y₂ d Z₂) :
-    IsFunc (zp y₁ y₂) d (prod Z₁ Z₂) := by
-  rw [zp, h₁.dom_eq]
-  exact (isFn_lam _).isFunc fun j hj => by
-    rw [app_lam hj]; exact opair_mem_prod.2 ⟨h₁.app_mem hj, h₂.app_mem hj⟩
-
 theorem pr₁_zp (h₁ : IsFunc y₁ d Z₁) (h₂ : IsFunc y₂ d Z₂) : pr₁ (zp y₁ y₂) = y₁ := by
-  have h := isFunc_zp h₁ h₂
+  have h := isFunc_zp_prod h₁ h₂
   refine (isFunc_pr₁ h).ext h₁ fun j hj => ?_
   rw [pr₁, app_lam (by rw [h.dom_eq]; exact hj), zp, app_lam (by rw [h₁.dom_eq]; exact hj),
     pfst_opair]
 
 theorem pr₂_zp (h₁ : IsFunc y₁ d Z₁) (h₂ : IsFunc y₂ d Z₂) : pr₂ (zp y₁ y₂) = y₂ := by
-  have h := isFunc_zp h₁ h₂
+  have h := isFunc_zp_prod h₁ h₂
   refine (isFunc_pr₂ h).ext h₂ fun j hj => ?_
   rw [pr₂, app_lam (by rw [h.dom_eq]; exact hj), zp, app_lam (by rw [h₁.dom_eq]; exact hj),
     psnd_opair]
 
 theorem zp_pr (ht : IsFunc t d (prod Z₁ Z₂)) : zp (pr₁ t) (pr₂ t) = t := by
-  refine (isFunc_zp (isFunc_pr₁ ht) (isFunc_pr₂ ht)).ext ht fun j hj => ?_
+  refine (isFunc_zp_prod (isFunc_pr₁ ht) (isFunc_pr₂ ht)).ext ht fun j hj => ?_
   obtain ⟨a, b, -, -, h⟩ := mem_prod.1 (ht.app_mem hj)
   rw [zp, app_lam (by rw [(isFunc_pr₁ ht).dom_eq]; exact hj), pr₁, pr₂,
     app_lam (by rw [ht.dom_eq]; exact hj), app_lam (by rw [ht.dom_eq]; exact hj), h, pfst_opair,
     psnd_opair]
-
-theorem rst_zp (h₁ : IsFunc y₁ d Z₁) (h₂ : IsFunc y₂ d Z₂) (hk : k ⊆ d) :
-    rst (zp y₁ y₂) k = zp (rst y₁ k) (rst y₂ k) := by
-  have h := isFunc_zp h₁ h₂
-  refine (h.rst hk).ext (isFunc_zp (h₁.rst hk) (h₂.rst hk)) fun j hj => ?_
-  rw [h.app_rst hk hj, zp, zp, app_lam (by rw [h₁.dom_eq]; exact hk j hj),
-    app_lam (by rw [(h₁.rst hk).dom_eq]; exact hj), h₁.app_rst hk hj, h₂.app_rst hk hj]
 
 /-- The condition on the first `k` places of the tree `comb`. -/
 def CombC (a T s t k : V) : Prop := (∀ j, j ∈ k → app a j ∈ dom s) →
@@ -144,11 +131,6 @@ theorem CombC.of_rst {T t t' k s' : V} (h : CombC a T s t k)
   have h2 := h fun j hj => (hs _ (h1 j hj)).1
   rw [ht]
   rwa [lam_congr fun j hj => (hs _ (h1 j hj)).2]
-
-theorem subset_of_mem_succ {m k : V} (hm : m ∈ (omega : V)) (hk : k ∈ succ m) : k ⊆ m := by
-  rcases mem_succ.1 hk with h | rfl
-  · exact (isOrd_of_mem_omega hm).1 k h
-  · exact fun _ h => h
 
 /-- A restriction of a finite sequence is the sequence or one of a smaller length. -/
 theorem rst_cases {M s m : V} (hs : s ∈ FinSeq M) (hm : m ∈ (omega : V)) :
@@ -256,7 +238,7 @@ theorem mem_projM_comb (ha₁ : IsFunc a₁ omega omega) (ha₂ : IsFunc a₂ om
     obtain ⟨h1, h2⟩ := (key y hx hy).1 h
     exact ⟨hx, ⟨isFunc_cps hx ha₁, _, isFunc_pr₁ hy, h1⟩, isFunc_cps hx ha₂, _, isFunc_pr₂ hy, h2⟩
   · rintro ⟨hx, ⟨-, y₁, h1, h2⟩, -, y₂, h3, h4⟩
-    refine ⟨hx, zp y₁ y₂, isFunc_zp h1 h3, (key _ hx (isFunc_zp h1 h3)).2 ?_⟩
+    refine ⟨hx, zp y₁ y₂, isFunc_zp_prod h1 h3, (key _ hx (isFunc_zp_prod h1 h3)).2 ?_⟩
     rw [pr₁_zp h1 h3, pr₂_zp h1 h3]
     exact ⟨h2, h4⟩
 
@@ -398,8 +380,8 @@ theorem projM_opT : projM (opT S) omega omega = Rl V \ closedRl S := SetModel.ex
     have h3 : ∅ ∈ succ (app y ∅) := empty_mem_succ h0
     have h4 := (opair_mem_opT.1 (h _ h2)).2.2
     rw [dom_rst_branch hy h2, dom_rst_branch hx h2, hy.app_rst (mem_omega_subset h2) h3,
-      rst_rst (subset_succ _)] at h4
-    exact h4 h3 (subset_succ _) (h1.2 _ h0)
+      rst_rst (subset_succ_self _)] at h4
+    exact h4 h3 (subset_succ_self _) (h1.2 _ h0)
   · rintro ⟨hx, h⟩
     have h1 : ∃ m, m ∈ (omega : V) ∧ rst x m ∉ S := by
       by_contra h1
@@ -491,7 +473,7 @@ theorem mem_projM_exT : x ∈ projM (exT Z T) omega (prod omega Z) ↔
       exact (h3 h6 (mem_succ.2 (.inr rfl))).symm
   · rintro ⟨w, hw, rfl⟩
     obtain ⟨hw, y, hy, h⟩ := mem_projM.1 hw
-    have h1 := isFunc_zp hw hy
+    have h1 := isFunc_zp_prod hw hy
     refine ⟨isFunc_evn hw, _, h1, fun k hk => ?_⟩
     have h4 := mem_omega_subset hk
     refine opair_mem_exT.2 ⟨⟨(isFunc_evn hw).rst_mem_FinSeq hk, h1.rst_mem_FinSeq hk⟩, by

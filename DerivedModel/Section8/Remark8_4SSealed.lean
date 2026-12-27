@@ -187,11 +187,11 @@ size less than `l`. -/
 theorem SealedLt.ext (hl : IsLimWoodin l) (hs : SealedLt l) {ℙ : ForcingNotion N} (hℙ : SizeLt ℙ.P l)
     (G : Generic ℙ) : SealedLt (G.chkEmb l) := by
   obtain ⟨ℙ', G', e, h1, he⟩ := exists_copy_mem_Vs hl.1 hℙ G
-  have hℙ' := sizeLt_of_mem_Vs_lim hl h1
+  have hℙ' := IsLimWoodin.sizeLt_of_mem_Vs hl h1
   rw [← he]
   refine SealedLt.map (equivEmb e) e.surjective fun ℚ hℚ H => ?_
   obtain ⟨ℝ, h3, -, h4⟩ := G'.exists_iteration_small hl.1 h1
-    (sizeLt_of_mem_Vs_lim (hl.ext hℙ' G') hℚ)
+    (IsLimWoodin.sizeLt_of_mem_Vs (hl.ext hℙ' G') hℚ)
   obtain ⟨K, E, hE, hE'⟩ := h4 H
   have h5 : SealedTow (K.chkEmb l) := hs ℝ h3 K
   have h6 : (E.equivOf hE').symm (K.chkEmb l) = H.chkEmb (G'.chkEmb l) := by

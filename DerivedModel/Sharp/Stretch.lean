@@ -114,13 +114,6 @@ structure IsColl (C S B α F : V) : Prop where
   wf : ∀ Q, Q ⊆ Dt S α → (∃ a, a ∈ Q) → ∃ a, a ∈ Q ∧ ∀ b, b ∈ Q → ¬ ER C B α b a
   mem_iff : ∀ a, a ∈ Dt S α → ∀ z, z ∈ app F a ↔ ∃ b, b ∈ Dt S α ∧ ER C B α b a ∧ z = app F b
 
-theorem omega_subset_of_isLim (h : IsLim β) : (omega : V) ⊆ β := fun k hk => by
-  refine omega_induction (P := fun k => k ∈ β) (by prove_def) ?_ (fun k _ ih => h.succ_mem ih) hk
-  obtain ⟨ξ, hξ⟩ := h.2.1
-  rcases isOrd_empty.mem_or_subset h.1 with h1 | h1
-  · exact h1
-  · exact (notMem_empty _ (h1 ξ hξ)).elim
-
 theorem Dt_real (ha : a ∈ Dt S α) : pfst a ∈ S := by
   obtain ⟨t, u, n, ht, -, -, rfl⟩ := mem_Dt.1 ha
   rwa [pfst_opair]

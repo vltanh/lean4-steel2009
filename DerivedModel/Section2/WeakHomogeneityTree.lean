@@ -43,7 +43,7 @@ theorem IsMeasOn₁.ae_ball_FinSeq (h₁ : IsMeasOn₁ I U) (h : IsMeasOn κ I U
     (hP : DP fun c : Fin 2 → V => P (c 0) (c 1) := by prove_def) :
     sep I (fun i => ∀ s, s ∈ FinSeq Y → P s i) ∈ U := by
   rcases leC_total Y omega with h2 | h2
-  · exact h₁.ae_ball (FinSeq_countable h2) h1 hP
+  · exact h₁.ae_ball (FinSeq_leC h2) h1 hP
   · exact h.ae_ball' (.mono (FinSeq_leC_self h2) hY) h1 hP
 
 theorem IsMeasOn₁.ae_ball_Rl (h₁ : IsMeasOn₁ I U) (h1 : ∀ x, x ∈ Rl V → sep I (P x) ∈ U)
@@ -74,7 +74,7 @@ theorem IsWHomog.exists_disjoint (h : IsWHomog κ Y Z μ) (hY : SizeLt Y κ) :
     by_cases h1 : ∃ A, A ∈ app μ s ∧ A ∉ app μ t
     · obtain ⟨A, hA⟩ := h1; exact ⟨A, fun _ => hA⟩
     · refine ⟨∅, fun h2 => (h2 (h.inj.2 s t hs ht ?_)).elim⟩
-      exact ult_eq_of_subset (hU s hs) (hU t ht) fun A hA => not_not.1 fun h3 => h1 ⟨A, hA, h3⟩
+      exact IsUltOn.eq_of_subset (hU s hs) (hU t ht) fun A hA => not_not.1 fun h3 => h1 ⟨A, hA, h3⟩
   have hd' : ∀ {s t}, s ∈ FinSeq Y → t ∈ FinSeq Y → s ≠ t →
       app d (opair s t) ∈ app μ s ∧ app d (opair s t) ∉ app μ t := fun {s t} hs ht hst => by
     have h1 := hd _ (opair_mem_prod.2 ⟨hs, ht⟩)
@@ -285,7 +285,7 @@ theorem IsWHomog.exists_tree (h : IsWHomog κ Y Z μ) (hκ : IsOrd κ) (hY : Siz
       refine hBw x _ hx hxW hi' (isMeasTower_of_succ fun n hn => ?_) ⟨f, hf.isFn, fun n hn => ?_⟩
       · have hs := succ_mem_omega hn
         rw [hsub hn, hsub hs]
-        exact ⟨h.app_mem (hc' n hn).1, (hc' n hn).2.2.1, (hst hn hs (subset_succ n)).2⟩
+        exact ⟨h.app_mem (hc' n hn).1, (hc' n hn).2.2.1, (hst hn hs (subset_succ_self n)).2⟩
       · rw [hi hn, ← hcx hn]
         exact (hself (hc' n hn).1 (hc' n hn).2.2.1 (hc' n hn).2.2.2 (dom_rst_branch hf hn)).2
     · intro hxW

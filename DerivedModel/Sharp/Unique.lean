@@ -125,7 +125,7 @@ theorem exists_fv_ind : ∃ K : ℕ, ∀ (A : ZModel.{u}) {c s B α i ξ : A}, I
   · rw [app_snoc_last (incS_single hξ).1 hsξ]
     exact h.app_mem_Lv hsξ (mem_succ.2 (.inr rfl))
   · change y = app (rst (cmp i _) (succ ∅)) ∅ ↔ _
-    rw [app_rst_of hu.isFn_cmp (fun z hz => mem_succ.2 (.inl hz)) h01, hu.app_cmp h02,
+    rw [IsFn.app_rst hu.isFn_cmp (fun z hz => mem_succ.2 (.inl hz)) h01, hu.app_cmp h02,
       app_snoc_of_mem (incS_single hξ).1 hsξ h01, app_snoc_last (isFunc_empty _) hξ]
 
 /-- The type and the length determine the sequence of indiscernibles. -/
@@ -149,7 +149,7 @@ theorem IsGam.eq_of_isGam (h : IsGam c s B α i) (h' : IsGam c' s B α i')
 
 /-- The first `γ` indiscernibles, for a limit ordinal `γ`. -/
 theorem IsGam.restr (h : IsGam c s B α i) (hγ : IsLim γ) (hγα : γ ⊆ α) : IsGam c s B γ (rst i γ) := by
-  have ha : ∀ {ξ}, ξ ∈ γ → app (rst i γ) ξ = app i ξ := fun hξ => app_rst_of h.isFn hγα hξ
+  have ha : ∀ {ξ}, ξ ∈ γ → app (rst i γ) ξ = app i ξ := fun hξ => IsFn.app_rst h.isFn hγα hξ
   have hc : ∀ {v n}, IncS v n γ → cmp (rst i γ) v = cmp i v := fun hv =>
     hv.isFn_cmp.ext hv.isFn_cmp fun k hk => by rw [hv.app_cmp hk, hv.app_cmp hk, ha (hv.app_mem hk)]
   refine { lim := hγ, isFn := IsFunc.rst h.isFn hγα |>.isFn, isOrd := fun ξ hξ => ?_, mono := fun η hη ξ hξ => ?_,
@@ -190,7 +190,7 @@ theorem IsSharp.jF_eq (hi : IsGam C (Rl V) B α i) (hξ : ξ ∈ α) : jF C B ξ
   have key : ∀ {α α' i i'}, IsGam C (Rl V) B α i → IsGam C (Rl V) B α' i' → α ⊆ α' → ξ ∈ α →
       app i' ξ = app i ξ := fun {α α' i i'} h h' hs hξ => by
     have h3 := h'.restr h.lim hs
-    rw [h.eq_of_isGam h3 h.toIsInd.isLoc h3.toIsInd.isLoc, app_rst_of h'.isFn hs hξ]
+    rw [h.eq_of_isGam h3 h.toIsInd.isLoc h3.toIsInd.isLoc, IsFn.app_rst h'.isFn hs hξ]
   rcases hi.lim.1.mem_or_subset hi'.lim.1 with h3 | h3
   · exact key hi hi' (hi'.lim.1.1 _ h3) hξ
   · exact (key hi' hi h3 hξ').symm

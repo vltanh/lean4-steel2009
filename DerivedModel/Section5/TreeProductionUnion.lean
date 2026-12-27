@@ -53,7 +53,7 @@ theorem app_tagS {A B i : V} (ht : IsFunc t A B) (hi : i ∈ A) : app (tagS κ t
   rw [tagS, ht.dom_eq, app_lam hi]
 
 theorem rst_tagS {A B : V} (ht : IsFunc t A B) (hm : m ⊆ A) : rst (tagS κ t) m = tagS κ (rst t m) := by
-  rw [tagS, tagS, ht.dom_eq, (ht.rst hm).dom_eq, rst_lam hm]
+  rw [tagS, tagS, ht.dom_eq, (ht.rst hm).dom_eq, rst_lam (by prove_def) hm]
   exact (isFn_lam _).ext (isFn_lam _) fun i hi => by rw [app_lam hi, app_lam hi, ht.app_rst hm hi]
 
 theorem mem_unionT {z : V} : z ∈ unionT I S ↔ ∃ κ, κ ∈ I ∧ ∃ w, w ∈ app S κ ∧

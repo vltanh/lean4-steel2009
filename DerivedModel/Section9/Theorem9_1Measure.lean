@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Basic.FiniteSequences
 public import DerivedModel.Section9.Theorem9_2Game
 
 /-!
@@ -344,16 +345,6 @@ variable {l : V}
 theorem mem_Pc {X : V} : X ∈ Pc l ↔ X ⊆ l ∧ X ≼ᶜ omega ∧ ∃ a, a ∈ X := by
   rw [Pc, mem_sep, mem_power]
 
-theorem app_mem_encn {x k i : V} (hx : x ∈ Rl V) (hk : k ∈ (omega : V)) (hi : i ∈ k) :
-    app x i ∈ encn x k := by
-  refine omega_induction (P := fun k => ∀ i, i ∈ k → app x i ∈ encn x k) (by prove_def)
-    (fun i hi => (notMem_empty i hi).elim) (fun k hk ih i hi => ?_) hk i hi
-  have h1 := mem_pr (encn_mem hx hk) ((mem_Rl.1 hx).app_mem hk)
-  rw [encn_succ x hk]
-  rcases mem_succ.1 hi with hi | rfl
-  · exact (isOrd_of_mem_omega (pr_mem (encn_mem hx hk) ((mem_Rl.1 hx).app_mem hk))).trans (ih i hi) h1.1
-  · exact h1.2
-
 /-- **Closed sets.** Suppose that for all `j ∈ ω` and all finite sequences `s` in `l` some sequence
 in `l^ω` has the property `R(j, s, ·)`. Then `l` has a countable subset `X` that contains the terms
 of a given sequence, such that the sequences for the `s` in `X^{<ω}` can be taken in `X^ω`. -/
@@ -420,7 +411,7 @@ theorem exists_closed_Pc (hD : DCon (FinSeq (funcs omega l))) {R : V → V → V
       obtain ⟨-, a, n, ha, hn, h5, h6⟩ := h2 i hi
       have h7 : a ∈ pr j (cs c) := by
         have h8 : app c i ∈ cs c := by
-          have h9 := app_mem_encn hp (hdc.symm ▸ hds) (hdc.symm ▸ hi)
+          have h9 := digit_mem_encn hp (hdc.symm ▸ hds) (hdc.symm ▸ hi)
           rwa [← cs_eq hc, ← (mem_Rl.1 hp).app_rst (hsub (hdc.symm ▸ hds)) (hdc.symm ▸ hi), hp'] at h9
         refine (isOrd_of_mem_omega hk).trans ?_ (mem_pr hj hu).2
         exact (isOrd_of_mem_omega hu).trans (h5 ▸ (mem_pr ha hn).1) h8

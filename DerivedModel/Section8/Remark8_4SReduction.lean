@@ -107,7 +107,7 @@ omit [Countable N] in
 /-- The reals of `L(Hom_{<l})` are all the reals, since `Hom_{<l}` contains the singletons of the reals. -/
 theorem map_Rl_inL_homLt (hl : IsLimWoodin l) : InL.emb (HomLt l omega) (Rl _) = Rl N :=
   (InL.emb (HomLt l omega)).map_Rl_eq fun x hx =>
-    ⟨⟨x, ((inL_self _).mem (singleton_mem_HomLt hl hx)).mem (mem_upair.2 (.inl rfl))⟩, rfl⟩
+    ⟨⟨x, ((inL_self _).mem (HomLt.singleton hl hx)).mem (mem_upair.2 (.inl rfl))⟩, rfl⟩
 
 omit [Countable N] in
 /-- If every set of reals in `L(Hom_{<l})` belongs to `Hom_{<l}`, then `Hom_{<l}` is the power set of the reals in

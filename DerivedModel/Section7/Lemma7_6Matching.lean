@@ -56,6 +56,12 @@ theorem IsLimWoodin.isBeth (hl : IsLimWoodin l) : IsBeth l := by
   obtain ⟨γ, h7, h8⟩ := h6.1.sizeLt_of_mem ((mem_Vs h6.1.isLim.1).2 h5)
   exact h6.1.1.isCard.2 γ h7 (((leC_of_subset (hlO.1 _ h4)).trans hla).trans h8)
 
+/-- For a limit `l` of Woodin cardinals, the elements of `V_l` have size less than `l`. -/
+theorem IsLimWoodin.sizeLt_of_mem_Vs {X : V} (hl : IsLimWoodin l) (hX : X ∈ Vs l) : SizeLt X l := by
+  obtain ⟨ξ, hξ, h1⟩ := mem_Vs'.1 hX
+  obtain ⟨α, hα, h2⟩ := IsBeth.sizeLt_Vs hl.isBeth hξ
+  exact ⟨α, hα, (leC_of_subset h1).trans h2⟩
+
 end Cardinals
 
 namespace TowerHull

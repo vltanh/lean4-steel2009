@@ -85,7 +85,7 @@ theorem exists_fv_lv : ∃ K : ℕ, ∀ (A : ZModel.{u}) {c s B α i u : A}, IsL
   have h1ω : succ (∅ : A) ∈ (omega : A) := succ_mem_omega empty_mem_omega
   have hu1 := hu.app_mem (mem_succ.2 (.inr rfl) : succ (∅ : A) ∈ succ (succ ∅))
   have he : app (rst (cmp i u) (succ ∅)) ∅ = app i (app u ∅) := by
-    rw [app_rst_of hu.isFn_cmp (fun z hz => mem_succ.2 (.inl hz)) h01, hu.app_cmp h02]
+    rw [IsFn.app_rst hu.isFn_cmp (fun z hz => mem_succ.2 (.inl hz)) h01, hu.app_cmp h02]
   refine hK A h h1ω hu (h.cst_mem empty_mem_omega) ?_ fun y _ => ?_
   · rw [← he]
     refine mem_of_s1t (h.isZFs _ hu1) hf (c := ![opair c s, ∅, rst (cmp i u) (succ ∅)]) fun j => ?_

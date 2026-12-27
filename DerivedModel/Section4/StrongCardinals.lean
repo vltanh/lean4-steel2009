@@ -94,7 +94,7 @@ theorem IsStrongCard.isStrongEmb {κ : V} (h : IsStrongCard κ) : IsStrongEmb κ
   have hlt : ∀ {γ}, IsOrd γ → γ ⊆ α ∪ omega → γ ∈ l := fun hγ h2 =>
     ((hγ.subset_iff (hα.union isOrd_omega)).1 h2).elim (fun h3 => hlV.1.1.trans h3 hl)
       fun h3 => h3 ▸ hl
-  exact ⟨l, hlt hα fun z hz => mem_union.2 (.inl hz), isLim_of_isCard_omega hlV.1
+  exact ⟨l, hlt hα fun z hz => mem_union.2 (.inl hz), isLim_of_isCard hlV.1
     (hlt isOrd_omega fun z hz => mem_union.2 (.inr hz)), _, _, isZFC_of_emb hJ.emb, _, _, hJ.strongAt⟩
 
 /-- Finitely many ordinals can be listed in increasing order. -/

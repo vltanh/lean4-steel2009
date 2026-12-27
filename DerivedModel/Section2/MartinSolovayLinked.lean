@@ -122,7 +122,7 @@ theorem MS.mem_projM_linkT : x ∈ projM (linkT Y Z T μ θ) Y (msB Y Z μ θ) �
     obtain ⟨j, hj, hej, hkj, hnj⟩ : ∃ j, j ∈ (omega : V) ∧ e ∈ j ∧ k ∈ j ∧ n ∈ j := by
       have key : ∀ {b c : V}, b ∈ (omega : V) → c ∈ (omega : V) →
           ∃ d, d ∈ (omega : V) ∧ b ⊆ d ∧ c ⊆ d := fun {b c} hb hc => by
-        rcases omega_subset_total hb hc with h6 | h6
+        rcases omega_total hb hc with h6 | h6
         · exact ⟨c, hc, h6, Subset.refl _⟩
         · exact ⟨b, hb, Subset.refl _, h6⟩
       obtain ⟨d, hd, h6, h7⟩ := key he hk
@@ -166,7 +166,7 @@ theorem MS.notMem_projM_linkT (hi : IsFunc i omega omega) (ht : IsMeasTower Z om
   obtain ⟨hx, a, -, ha⟩ := mem_projM_linkT.1 h
   refine ht.not_isDescT (a := lam omega fun n => app a (app i n)) hc ⟨isFn_lam _, fun n hn => ?_⟩
   have hn' := succ_mem_omega hn
-  have hp := ht.projects hn' (subset_succ n) hn
+  have hp := ht.projects hn' (subset_succ_self n) hn
   have hd := ht.isDim hn
   have hd' := ht.isDim hn'
   rw [app_subTwr hn, app_subTwr hn'] at *

@@ -36,7 +36,7 @@ theorem UR.exists_mem_HomLt {P : ∀ A : ZModel.{u}, A → Prop}
   obtain ⟨ψ, hψ⟩ := hP
   obtain ⟨φ, hφ⟩ := HP.exists_real.{u} (1 : Fin 2) ψ
   -- the first predicate is not used
-  have hA := singleton_mem_HomLt (hl.ext (sizeLt_levyCol hl hα) K) (cstR_mem empty_mem_omega)
+  have hA := HomLt.singleton (hl.ext (sizeLt_levyCol hl hα) K) (cstR_mem empty_mem_omega)
   obtain ⟨A', -, hA'⟩ := exists_isStar hl hα h hA
   have h0 : ∀ (M : ZModel.{u}) (c : Fin 0 → HC M), c = ![] := fun _ _ => Subsingleton.elim _ _
   obtain ⟨B, hB, h2⟩ := lemma7_4 hl hα h hA hA' φ ⟨E, hE, by

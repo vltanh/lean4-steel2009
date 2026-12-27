@@ -622,10 +622,10 @@ where
 every real from an index. -/
 theorem RealsSigHom.exists_index (hl : IsLimWoodin l) (h : RealsSigHom l) {x : V} (hx : x ∈ Rl V) :
     ∃ a, a ∈ Rl V ∧ IsIdx a ∧ ∀ y, y ∈ Rl V → ((∃ E, E ∈ HomLt l omega ∧ UnRel E a y) ↔ y = x) := by
-  obtain ⟨φ, α, hα, h1⟩ := h ⟨x, isHC_of_mem_Rl hx⟩ hx
+  obtain ⟨φ, α, hα, h1⟩ := h ⟨x, isHC_real hx⟩ hx
   obtain ⟨a, ha, ha', h2⟩ := exists_index_of_formula hl φ α
   refine ⟨a, ha, ⟨_, ha', hα⟩, fun y hy => ?_⟩
-  exact (h2 ⟨y, isHC_of_mem_Rl hy⟩ hy).trans ((h1 ⟨y, isHC_of_mem_Rl hy⟩ hy).trans Subtype.ext_iff)
+  exact (h2 ⟨y, isHC_real hy⟩ hy).trans ((h1 ⟨y, isHC_real hy⟩ hy).trans Subtype.ext_iff)
 
 end Exists
 

@@ -200,20 +200,15 @@ theorem append_mem (ha : ∀ i, a i ∈ N) {u : Fin n → V} (hu : ∀ i, u i �
   Fin.addCases (fun i => by rw [Fin.append_left]; exact ha i) fun i => by
     rw [Fin.append_right]; exact hu i
 
-theorem hp {x y : V} (hx : x ∈ Vs (omega : V)) (hy : y ∈ Vs (omega : V)) :
-    opair x y ∈ Vs (omega : V) :=
-  opair_mem_Vs isLim_omega hx hy
-
-theorem hnum (k : ℕ) : (num k : V) ∈ Vs (omega : V) := ord_mem_Vs isLim_omega (num_mem_omega k)
-
 theorem imp (ha : ∀ i, a i ∈ N) (h : Cx N a P) (h' : Cx N a Q) : Cx N a fun u => P u → Q u := by
   obtain ⟨c, hc, h⟩ := h
   obtain ⟨c', hc', h'⟩ := h'
-  exact ⟨_, hp (hnum 2) (hp hc hc'), fun u hu => (imp_congr (h u hu) (h' u hu)).trans
+  exact ⟨_, opair_mem_HF (num_mem_HF 2) (opair_mem_HF hc hc'), fun u hu =>
+    (imp_congr (h u hu) (h' u hu)).trans
     (mem_Sat_imp (sq_mem_FinSeq (append_mem ha hu))).symm⟩
 
 theorem not (ha : ∀ i, a i ∈ N) (h : Cx N a P) : Cx N a fun u => ¬ P u :=
-  h.imp ha ⟨∅, hnum 0, fun _ hu => iff_of_false id (not_mem_Sat_empty
+  h.imp ha ⟨∅, num_mem_HF 0, fun _ hu => iff_of_false id (not_mem_Sat_empty
     (sq_mem_FinSeq (append_mem ha hu)))⟩
 
 theorem and (ha : ∀ i, a i ∈ N) (h : Cx N a P) (h' : Cx N a Q) : Cx N a fun u => P u ∧ Q u :=
@@ -223,7 +218,7 @@ theorem all {P : (Fin n → V) → V → Prop} (ha : ∀ i, a i ∈ N)
     (h : Cx N a fun u : Fin (n + 1) → V => P (Fin.init u) (u (Fin.last n))) :
     Cx N a fun u => ∀ x, x ∈ N → P u x := by
   obtain ⟨c, hc, h⟩ := h
-  refine ⟨_, hp (hnum 3) hc, fun u hu => Iff.trans ?_
+  refine ⟨_, opair_mem_HF (num_mem_HF 3) hc, fun u hu => Iff.trans ?_
     (mem_Sat_all (sq_mem_FinSeq (append_mem ha hu))).symm⟩
   refine forall₂_congr fun x hx => ?_
   have := h (Fin.snoc u x) (Fin.lastCases (by simpa using hx) fun i => by simpa using hu i)
@@ -408,7 +403,7 @@ theorem Sat_mem_PDef (hN : IsTrans N) (hM : M ∈ N) (hω : omega ∈ N) (hF : F
             refine ⟨fun h x _ hx t _ ht => (snocW_iff h5).1 ht ▸ h x hx, fun h x hx => ?_⟩
             exact h x (hN _ hM _ hx) hx _ (hFN _ (snoc_mem_FinSeq h5 hx)) ((snocW_iff h5).2 rfl)
           · exact iff_of_false (fun h => h5 (Sat_subset _ _ _ h)) fun h => h5 h.1
-    · exact ⟨∅, Cx.hnum 0, fun u hu => iff_of_false (fun h => hsh (shape_of_mem_Sat h))
+    · exact ⟨∅, num_mem_HF 0, fun u hu => iff_of_false (fun h => hsh (shape_of_mem_Sat h))
         (not_mem_Sat_empty (sq_mem_FinSeq (Cx.append_mem ha' hu)))⟩
   exact Cx.mem_PDef (P := fun v => v ∈ Sat M c) ha' (Cx.iff_one.2 (key c hc))
     (fun x hx => hFN x (Sat_subset _ _ x hx))
@@ -631,7 +626,7 @@ theorem exists_index_mem_Vs (M : V) {i : V} (hi : i ∈ succ (omega : V)) :
       have h5 : (∅ : V) ∈ upair (∅ : V) ∅ := mem_upair.2 (.inl rfl)
       rw [← h4] at h5
       exact notMem_empty _ h5
-    refine ⟨opair ∅ ∅, Cx.hp (Cx.hnum 0) (Cx.hnum 0), fun t ht => ?_⟩
+    refine ⟨opair ∅ ∅, opair_mem_HF (num_mem_HF 0) (num_mem_HF 0), fun t ht => ?_⟩
     obtain ⟨k, hk, ht⟩ := mem_FinSeq.1 ht
     rw [app_eq_empty_of_not_mem_dom ht.isFn fun h => h0 (mem_omega_subset hk _ h),
       app_eq_empty_of_not_mem_dom ht.isFn fun h => mem_irrefl _ (mem_omega_subset hk _ h)]
@@ -665,23 +660,23 @@ theorem CstW.exists_code (h : Cst M (SetModel.sUnion M) (FinSeq M) N W) (i : V) 
   rcases h1 with h1 | ⟨p, hp, q, hq, h1⟩ | ⟨p, hp, q, hq, h1⟩ | ⟨S₁, hS₁, S₂, hS₂, ⟨j, hj, h2⟩,
     ⟨j', hj', h3⟩, h1⟩ |
     ⟨S₁, hS₁, ⟨j, hj, h2⟩, h1⟩
-  · exact ⟨∅, Cx.hnum 0, hc fun t ht => iff_of_false (h1 t) (not_mem_Sat_empty ht)⟩
+  · exact ⟨∅, num_mem_HF 0, hc fun t ht => iff_of_false (h1 t) (not_mem_Sat_empty ht)⟩
   · obtain ⟨p', hp', h2⟩ := exists_index_mem_Vs M hp
     obtain ⟨q', hq', h3⟩ := exists_index_mem_Vs M hq
-    refine ⟨_, Cx.hp (Cx.hnum 0) (Cx.hp hp' hq'), hc fun t ht => ?_⟩
+    refine ⟨_, opair_mem_HF (num_mem_HF 0) (opair_mem_HF hp' hq'), hc fun t ht => ?_⟩
     rw [h1 t ht, forall_sUnion_iff ht, h2 t ht, h3 t ht]
     exact (mem_Sat_eq ht).symm
   · obtain ⟨p', hp', h2⟩ := exists_index_mem_Vs M hp
     obtain ⟨q', hq', h3⟩ := exists_index_mem_Vs M hq
-    refine ⟨_, Cx.hp (Cx.hnum 1) (Cx.hp hp' hq'), hc fun t ht => ?_⟩
+    refine ⟨_, opair_mem_HF (num_mem_HF 1) (opair_mem_HF hp' hq'), hc fun t ht => ?_⟩
     rw [h1 t ht, h2 t ht, h3 t ht]
     exact (mem_Sat_mem ht).symm
   · obtain ⟨c, hc', rfl⟩ := ih j hj (hiω _ hj) S₁ hS₁ h2
     obtain ⟨d, hd', rfl⟩ := ih j' hj' (hiω _ hj') S₂ hS₂ h3
-    exact ⟨_, Cx.hp (Cx.hnum 2) (Cx.hp hc' hd'), hc fun t ht =>
+    exact ⟨_, opair_mem_HF (num_mem_HF 2) (opair_mem_HF hc' hd'), hc fun t ht =>
       (h1 t ht).trans (mem_Sat_imp ht).symm⟩
   · obtain ⟨c, hc', rfl⟩ := ih j hj (hiω _ hj) S₁ hS₁ h2
-    exact ⟨_, Cx.hp (Cx.hnum 3) hc', hc fun t ht =>
+    exact ⟨_, opair_mem_HF (num_mem_HF 3) hc', hc fun t ht =>
       (h1 t ht).trans ((forall_snocW_iff ht).trans (mem_Sat_all ht).symm)⟩
 
 /-- A construction can be continued by one step. -/

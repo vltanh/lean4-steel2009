@@ -288,7 +288,7 @@ theorem exists_shoenfieldTree (hκ : IsCard κ) (hω : omega ∈ κ) (hZ : Z ≼
     ∃ T, IsTr omega (prod omega κ) T ∧ projM T omega (prod omega κ) = sig12 Z R ∧
       ∀ ℙ : ForcingNotion V, SizeLt ℙ.P κ → ∀ G : Generic ℙ,
         projM (G.chkEmb T) omega (G.chkEmb (prod omega κ)) = sig12 (G.chkEmb Z) (G.chkEmb R) := by
-  obtain ⟨c, hc⟩ := FinSeq_countable hZ
+  obtain ⟨c, hc⟩ := FinSeq_leC hZ
   have hκω : ¬ κ ≼ᶜ omega := hκ.2 _ hω
   refine ⟨shT c Z R κ, isTr_shT c Z R κ, projM_shT hc hκ.1 hκω, fun ℙ hP G => ?_⟩
   rw [G.chkEmb.map_shT, G.chkEmb.map_prod, G.chkEmb.map_omega]

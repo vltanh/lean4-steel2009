@@ -183,7 +183,7 @@ theorem ixS_rst (hs : s ∈ FinSeq θ) (hm : m ∈ (omega : V)) (hmd : m ⊆ dom
   have hd : dom (rst s m) = m := (hsF.rst hmd).dom_eq
   rw [ixS, ixS, SetModel.rst_lam (by prove_def) hmd, hd]
   exact lam_congr fun i hi => by
-    rw [hsF.app_rst hmd hi, mprj_mprj hm (succ_subset_of_mem_omega hm hi)]
+    rw [hsF.app_rst hmd hi, mprj_mprj hm (succ_subset_of_mem hm hi)]
 
 variable (hA : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hκ : κ ∈ θ)
 
@@ -239,7 +239,7 @@ theorem AD.isDim_ixM_iff (hμ : IsMeasOn₁ (FinSeq κ) μ) : IsDim κ μ n ↔ 
 theorem AD.mprj_ixM (hμ : IsMeasOn₁ (FinSeq κ) μ) (hn : IsDim κ μ n) (hm : m ∈ (omega : V))
     (hmn : m ⊆ n) : mprj θ m (ixM κ l θ μ) = ixM κ l θ (mprj κ m μ) := by
   have hν := hμ.mprj hm
-  refine (ult_eq_of_subset (AD.isMeasOn₁_ixM hA hdc hθ hκ hF hν).ult
+  refine (IsUltOn.eq_of_subset (AD.isMeasOn₁_ixM hA hdc hθ hκ hF hν).ult
     (isUltOn_mprj (AD.isMeasOn₁_ixM hA hdc hθ hκ hF hμ).ult hm) fun A hA' => ?_).symm
   obtain ⟨hAs, h1⟩ := mem_ixM.1 hA'
   rw [← hF.mprj_flM hμ hn hm hmn] at h1
@@ -340,7 +340,7 @@ theorem AD.ctblComplete_ixM_iff (ht : IsMeasTower κ omega t) :
       app (ixS κ θ (app t n) s) i = cdp θ (app s i) (measIx κ (app t (succ i))) :=
     fun {n s i} hn hs hi => by
       rw [app_ixS (hs.symm ▸ hi), ht.mprj_eq hn (succ_mem_omega (mem_omega_of_mem hn hi))
-        (succ_subset_of_mem_omega hn hi)]
+        (succ_subset_of_mem hn hi)]
   constructor
   · intro hc A hA'
     obtain ⟨B, hB⟩ : ∃ B, ∀ n, n ∈ (omega : V) → app B n = sep (FinSeq θ) fun u =>

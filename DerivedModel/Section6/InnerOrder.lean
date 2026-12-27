@@ -63,7 +63,7 @@ theorem exists_isWellOn_inner {V : Type u} [L.Structure V] [IsZFC V] {l : V} (hl
   let H : W := ⟨HomLt l omega, inL_right _ _⟩
   have he : ∀ x, x ∈ Rl V → ∃ a, e a = x := fun x hx =>
     ⟨⟨x, (inL_left (Rl V) (HomLt l omega)).mem hx⟩, rfl⟩
-  have hRl : e (Rl W) = Rl V := map_Rl_of e he
+  have hRl : e (Rl W) = Rl V := EndEmb.map_Rl_eq e he
   have h1 : ∀ x y, x ∈ Rl W → y ∈ Rl W → (RealLt H x y ↔ RealLt (HomLt l omega) (e x) (e y)) := fun x y hx hy =>
     (realLt_iff_of_emb e he (H := H) hx hy).symm
   let R : W := sep (prod (Rl W) (Rl W)) fun p => RealLt H (pfst p) (psnd p)

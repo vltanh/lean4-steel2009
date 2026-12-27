@@ -93,7 +93,7 @@ theorem exists_sharp_number : ∃ τ : ∀ n : ℕ, L.BoundedFormula Empty (3 + 
   have h2 : (![opair ∅ (Rl V), en fun i => (x i : V), ∅] : Fin 3 → V) = fun i => (c i : V) := by
     funext i; fin_cases i <;> rfl
   have h3 : (fun j : Fin n => ((dc j (c 1) : classSub (InL (opair ∅ (Rl V)))) : V)) = fun j => (x j : V) :=
-    funext fun j => (s1t_map (f := fun _ (d : Fin 1 → _) => dc j (d 0)) (S1T.dc j (.var 0))
+    funext fun j => (S1T.map (f := fun _ (d : Fin 1 → _) => dc j (d 0)) (S1T.dc j (.var 0))
       (InL.emb (opair ∅ (Rl V))) ![⟨_, h1⟩]).trans (dc_en hx j)
   rw [h2, rC_iff, realize_atReal]
   have h4 : (∃ y, (τ n).Realize Empty.elim (Fin.append c y) ∧ φ.Realize Empty.elim y) ↔

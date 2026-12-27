@@ -228,16 +228,6 @@ theorem footnote19 (hl : IsPC l) (hdc : DCon (prod omega (power l))) (hR : IsWel
 
 /-! ### Projections and dimensions -/
 
-theorem succ_subset_of_mem_omega (hn : n ∈ (omega : V)) (hi : i ∈ n) : succ i ⊆ n := fun z hz => by
-  rcases mem_succ.1 hz with h1 | rfl
-  · exact (isOrd_of_mem_omega hn).trans h1 hi
-  · exact hi
-
-private theorem subset_of_mem_succ_omega (hn : n ∈ (omega : V)) (hk : k ∈ succ n) : k ⊆ n := by
-  rcases mem_succ.1 hk with h1 | rfl
-  · exact subset_of_mem_omega hn h1
-  · exact Subset.refl _
-
 theorem mprj_mprj (hm : m ∈ (omega : V)) (hkm : k ⊆ m) :
     mprj Z k (mprj Z m μ) = mprj Z k μ := SetModel.ext fun A => by
   have h1 : sep (FinSeq Z) (fun u => rst u k ∈ A) ⊆ FinSeq Z := fun _ h => ((mem_sep).1 h).1
@@ -373,7 +363,7 @@ theorem flS_rst (hμ : IsUltOn (FinSeq κ) μ) (hn : IsDim κ μ n) (hm : m ∈ 
   rw [flS, flS, SetModel.rst_lam (by prove_def) hmn]
   refine lam_congr fun i hi => ?_
   have hi' := succ_mem_omega (mem_omega_of_mem hm hi)
-  have him := succ_subset_of_mem_omega hm hi
+  have him := succ_subset_of_mem hm hi
   have h1 := isUltOn_mprj hμ hi'
   rw [mprj_mprj hm him, (h.ulp _ h1).ur_eq_iff (h.padF_mem hf') (h.padF_mem hf)]
   refine ae_of_mem h1 (isDim_mprj hμ hn hi' (Subset.trans him hmn)).2 fun u hu => ?_
@@ -385,7 +375,7 @@ theorem mprj_flM (hμ : IsMeasOn₁ (FinSeq κ) μ) (hn : IsDim κ μ n) (hm : m
     mprj θ m (flM κ l θ μ) = flM κ l θ (mprj κ m μ) := by
   have hν := hμ.mprj hm
   have hd := isDim_mprj hμ.ult hn hm hmn
-  refine (ult_eq_of_subset (h.isMeasOn₁_flM hν).ult (isUltOn_mprj (h.isMeasOn₁_flM hμ).ult hm)
+  refine (IsUltOn.eq_of_subset (h.isMeasOn₁_flM hν).ult (isUltOn_mprj (h.isMeasOn₁_flM hμ).ult hm)
     fun A hA => ?_).symm
   obtain ⟨hA, h1⟩ := (mem_flM hν.ult hd).1 hA
   refine mem_mprj.2 ⟨hA, (mem_flM hμ.ult hn).2 ⟨fun _ hz => ((mem_sep).1 hz).1, ?_⟩⟩
@@ -410,7 +400,7 @@ theorem isMeasTower_flM (ht : IsMeasTower κ omega t) :
     have hs := succ_mem_omega hn
     rw [app_lam hn, app_lam hs]
     exact ⟨h.isMeasOn₁_flM (ht.isMeasOn₁ hn), h.isDim_flM (ht.isUltOn hn) (ht.isDim hn),
-      h.projects_flM (ht.isMeasOn₁ hs) (ht.isMeasOn₁ hn) (ht.projects hs (subset_succ n) hn)⟩
+      h.projects_flM (ht.isMeasOn₁ hs) (ht.isMeasOn₁ hn) (ht.projects hs (subset_succ_self n) hn)⟩
 
 /-! ### Descending chains -/
 
@@ -427,12 +417,12 @@ theorem flD_mem (hμ : IsMeasOn₁ (FinSeq κ) μ) : flD κ l θ μ ∈ flM κ l
   refine ⟨dom_flS, fun i hi => ?_⟩
   have hiω := mem_omega_of_mem hn.1 hi
   have hsi := succ_mem_omega hiω
-  have hin := succ_subset_of_mem_omega hn.1 hi
+  have hin := succ_subset_of_mem hn.1 hi
   have hUi := isUltOn_mprj hμ.ult hsi
   rw [app_flS hi]
   refine ⟨(h.ulp _ hUi).ur_mem_jO (h.padF_mem hf'), fun k hk => ?_⟩
   have hsk := succ_mem_omega (mem_omega_of_mem hiω hk)
-  have hki' : succ k ∈ succ i := mem_succ_of_subset hsk hiω (succ_subset_of_mem_omega hiω hk)
+  have hki' : succ k ∈ succ i := mem_succ_of_subset hsk hiω (succ_subset_of_mem hiω hk)
   have hki : succ k ⊆ succ i := subset_of_mem_omega hsi hki'
   rw [app_flS ((isOrd_of_mem_omega hn.1).trans hk hi)]
   refine ((h.ulp _ (isUltOn_mprj hμ.ult hsk)).ur_mem_jj_iff (h.ulp _ hUi)
@@ -483,7 +473,7 @@ theorem not_ctblComplete (ht : IsMeasTower κ omega t) (hc : CtblComplete t) :
     rw [dimM_eq (ht.isUltOn hn) (ht.isDim hn)] at h1 h2
     have hsn : ∀ {j}, j ∈ n → app (rst s n) j = app s j :=
       fun hj => hsF.app_rst (mem_omega_subset hn) hj
-    have hsub : ∀ {j}, j ∈ n → succ j ⊆ n := fun hj => succ_subset_of_mem_omega hn hj
+    have hsub : ∀ {j}, j ∈ n → succ j ⊆ n := fun hj => succ_subset_of_mem hn hj
     obtain ⟨h3, h4⟩ := h2 i hi
     have hiω := mem_omega_of_mem hn hi
     rw [hsn hi, ht.mprj_eq hn (succ_mem_omega hiω) (hsub hi)] at h3
@@ -533,7 +523,7 @@ theorem ctblComplete_of_not (ht : IsMeasTower κ omega t) (hc : ¬ CtblComplete 
       fun u _ h1 k hk => h1.1 k (by rwa [h1.2] at hk)
     have hkω := mem_omega_of_mem (succ_mem_omega hn) hk
     have h1 := hB k hkω
-    rw [← ht.mprj_eq hn hkω (subset_of_mem_succ_omega hn hk)] at h1
+    rw [← ht.mprj_eq hn hkω (subset_of_mem_succ hn hk)] at h1
     exact (mem_mprj.1 h1).2
   generalize sep (FinSeq κ) (fun u => ∀ k, k ∈ succ (dom u) → rst u k ∈ app B k) = T at hT hTm
   have hTs : T ⊆ FinSeq κ := fun u hu => (hT.1 hu).1
@@ -562,7 +552,7 @@ theorem ctblComplete_of_not (ht : IsMeasTower κ omega t) (hc : ¬ CtblComplete 
   have key : ∀ {n i}, n ∈ (omega : V) → i ∈ n → app (flS κ l (app t n) n (app g n)) i =
       ur (FinSeq κ) l (app t (succ i)) (padF κ (app g (succ i))) := fun {n i} hn hi => by
     have hsi := succ_mem_omega (mem_omega_of_mem hn hi)
-    have hin := succ_subset_of_mem_omega hn hi
+    have hin := succ_subset_of_mem hn hi
     have hU := ht.isUltOn hsi
     rw [app_flS hi, ht.mprj_eq hn hsi hin,
       (h.ulp _ hU).ur_eq_iff (h.padF_mem (hgF hn)) (h.padF_mem (hgF hsi))]

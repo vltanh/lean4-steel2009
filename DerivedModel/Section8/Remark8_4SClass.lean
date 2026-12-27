@@ -201,26 +201,6 @@ theorem mem_vkGen {hT : IsOD P T} {c : Generic (seqCol T)} {ξ : HM P} :
 
 end Open
 
-/-! ### Codes from enumerations -/
-
-/-- Let `e` be an enumeration, in the order type `ω`, of a transitive set. A real `z` that gives the relation
-`e(i) ∈ e(j)` codes the set `e(0)`. -/
-theorem nodeCode_of_enum {V : Type u} [L.Structure V] [IsZF V] {e z : V} (hz : z ∈ Rl V)
-    (h : ∀ i, i ∈ (omega : V) → ∀ j, j ∈ (omega : V) → (NodeRel z i j ↔ app e i ∈ app e j))
-    (he : ∀ i, i ∈ (omega : V) → ∀ w, w ∈ app e i → ∃ j, j ∈ (omega : V) ∧ w = app e j) : NodeCode z (app e ∅) := by
-  refine ⟨hz, ?_, e, fun i hi w => ⟨fun hw => ?_, ?_⟩, rfl⟩
-  · rintro ⟨d, hd, h1⟩
-    have hdm : ∀ {m}, m ∈ (omega : V) → app d m ∈ (omega : V) := fun hm => (mem_Rl.1 hd).app_mem hm
-    obtain ⟨w, hw, -, hmin⟩ := exists_minimal (x := repl omega fun m => app e (app d m)) (P := fun _ => True)
-      ⟨_, (mem_repl).2 ⟨∅, empty_mem_omega, rfl⟩, trivial⟩
-    obtain ⟨m, hm, rfl⟩ := (mem_repl).1 hw
-    exact hmin _ ((h _ (hdm (succ_mem_omega hm)) _ (hdm hm)).1 (h1 m hm))
-      ((mem_repl).2 ⟨_, succ_mem_omega hm, rfl⟩) trivial
-  · obtain ⟨j, hj, rfl⟩ := he i hi w hw
-    exact ⟨j, hj, (h j hj i hi).2 hw, rfl⟩
-  · rintro ⟨j, hj, h1, rfl⟩
-    exact (h j hj i hi).1 h1
-
 /-! ### Sets of names -/
 
 /-- The extension of a submodel is contained in the extension of the model, and the values of the names are the same. -/

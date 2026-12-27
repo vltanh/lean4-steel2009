@@ -186,16 +186,6 @@ omit [IsZFC V] in
 theorem empty_inter_eq [IsZF V] (s : V) : ∅ ∩ s = ∅ :=
   eq_empty_iff.2 fun z hz => notMem_empty z (mem_inter.1 hz).1
 
-theorem isCl_Rl {D : V} : Sharp.IsCl (Rl V) D :=
-  ⟨Subset.refl _, fun _ hn => cstR_mem hn, fun _ _ => jn_mem, fun _ _ _ _ _ _ h => h⟩
-
-/-- An increasing function on an ordinal is above the identity. -/
-theorem subset_app_of_isUp {C j ξ : V} (hκ : IsOrd κ) (hj : Sharp.IncS j κ C) (hC : ∀ α, α ∈ C → IsOrd α)
-    (hξ : ξ ∈ κ) : ξ ⊆ app j ξ := by
-  refine ((hC _ (hj.app_mem hξ)).mem_or_subset (hκ.mem hξ)).resolve_left fun h1 => ?_
-  obtain ⟨η, -, ⟨h2, h3⟩, h4⟩ := (hκ.mem hξ).exists_least (P := fun η => η ∈ κ ∧ app j η ∈ η) ⟨hξ, h1⟩
-  exact h4 _ h3 ⟨hκ.trans h3 h2, hj.mono h3 h2⟩
-
 /-- The environment that moves the indices in the finite set `D` by an increasing operation `G`. -/
 theorem isEnv_lam {i α D : V} (hi : Sharp.IsLoc ∅ (Rl V) B κ i) (hD : D ∈ fins α) {G : V → V}
     (hG : DT fun c : Fin 1 → V => G (c 0)) (hGκ : ∀ d, d ∈ D → G d ∈ κ)
@@ -237,7 +227,7 @@ theorem fv_transfer (hκ : IsLim κ) {i i' e n v v' t : V} (hi : Sharp.IsLoc ∅
   intro X W
   have hsn := succ_mem_omega hn
   obtain ⟨c, hcD, hc⟩ := Sharp.IsColl.exists_nmX (C := ∅) (S := Rl V) (B := B) (f := fun A x => x 0)
-    isCl_Rl hκ (.var 0)
+    (Sharp.isCl_Rl _) hκ (.var 0)
   obtain ⟨tc, uc, nc, htc, hnc, huc, rfl⟩ := Sharp.mem_Dt.1 hcD
   have hc : ∀ i g, Sharp.IsEnv ∅ B κ κ (Rl V) i g → Sharp.Fits (Rl V) g (opair tc uc) →
       Sharp.ev X i g (opair tc uc) = X := fun i g h1 h2 => by
@@ -245,7 +235,7 @@ theorem fv_transfer (hκ : IsLim κ) {i i' e n v v' t : V} (hi : Sharp.IsLoc ∅
     rw [empty_inter_eq] at h3
     exact h3
   obtain ⟨K, hK⟩ := Sharp.exists_isOT.{u}
-  obtain ⟨hoD, ho⟩ := hK ⟨V⟩ (C := ∅) (B := B) isCl_Rl hκ he
+  obtain ⟨hoD, ho⟩ := hK ⟨V⟩ (C := ∅) (B := B) (Sharp.isCl_Rl _) hκ he
   have hran : ∀ {m u : V}, m ∈ (omega : V) → Sharp.IncS u m κ → repl m (app u) ∈ fins κ := fun hm hu =>
     repl_mem_fins (self_mem_fins hm) fun k hk => hu.app_mem hk
   have hmr : ∀ {m u k : V}, k ∈ m → app u k ∈ repl m (app u) := fun hk => (mem_repl).2 ⟨_, hk, rfl⟩
@@ -349,7 +339,7 @@ theorem IsNrm.fv_eq_of_lt (h : IsNrm κ U) {i e n v v' t : V} (hi : Sharp.IsLoc 
   obtain ⟨j, hj⟩ := h.exists_enum hC hCκ
   have hjI : Sharp.IncS j κ C := ⟨hj.1, fun b hb a ha => hj.2 a b (hκ.1.trans ha hb) hb ha⟩
   have hjs : ∀ {ξ}, ξ ∈ κ → ξ ⊆ app j ξ := fun hξ =>
-    subset_app_of_isUp hκ.1 hjI (fun α hα => hκ.1.mem (hCκ _ hα)) hξ
+    Sharp.IncS.subset_app hκ.1 hjI (fun α hα => hκ.1.mem (hCκ _ hα)) hξ
   let G : V → V := fun d => if e ∈ d then app j d else d
   have hG : DT fun c : Fin 1 → V => G (c 0) := .ite (by prove_def) (by prove_def) (by prove_def)
   have hGκ : ∀ d, d ∈ κ → G d ∈ κ := fun d hd => by
@@ -418,7 +408,7 @@ theorem IsNrm.isRem (h : IsNrm κ U) {i : V} (hi : Sharp.IsLoc ∅ (Rl V) (shp �
     fun z hz => hCκ _ (mem_inter.1 hz).1
   obtain ⟨j, hj⟩ := h.exists_enum hE hEκ
   have hup : ∀ {C' j' : V}, C' ⊆ κ → IsUp κ C' j' → ∀ {ξ}, ξ ∈ κ → ξ ⊆ app j' ξ := fun hC' hj' ξ hξ =>
-    subset_app_of_isUp hκ.1 ⟨hj'.1, fun b hb a ha => hj'.2 a b (hκ.1.trans ha hb) hb ha⟩
+    Sharp.IncS.subset_app hκ.1 ⟨hj'.1, fun b hb a ha => hj'.2 a b (hκ.1.trans ha hb) hb ha⟩
       (fun α hα => hκ.1.mem (hC' _ hα)) hξ
   set γ := app j e with hγ
   obtain ⟨hγC, h1⟩ := mem_inter.1 (hj.1.app_mem he)
@@ -548,7 +538,7 @@ theorem IsNrm.wf_er (h : IsNrm κ U) {i α : V} (hi : Sharp.IsLoc ∅ (Rl V) (sh
     (sUnion (dom (psnd a))) (pfst a)
   have hWo : ∀ {t u m : V}, m ∈ (omega : V) → Sharp.IncS u (succ m) α →
       W (opair t u) = Sharp.Fv X (lam (succ m) fun k => app i (col D (app u k))) m t := fun hm hu => by
-    simp only [W, psnd_opair, pfst_opair, hu.1.dom_eq, Sharp.sUnion_succ_of_isTrans (isOrd_of_mem_omega hm).1]
+    simp only [W, psnd_opair, pfst_opair, hu.1.dom_eq, sUnion_succ (isOrd_of_mem_omega hm).1]
   refine not_descending_from (F := fun n => W (app f n)) (by prove_def) empty_mem_omega fun n hn _ => ?_
   obtain ⟨t, u, m, ht, hm, hu, h1, h2⟩ := hfn n hn
   obtain ⟨t', u', m', ht', hm', hu', h1', h2'⟩ := hfn _ (succ_mem_omega hn)
@@ -596,7 +586,7 @@ theorem NrmBase.isSharp_shp (hB : NrmBase κ B) : IsSharp ∅ (shp κ B) := by
   have hi := hloc i hi
   have he : (∅ : V) ∩ Rl V = ∅ := eq_empty_iff.2 fun z hz => notMem_empty z (mem_inter.1 hz).1
   refine ⟨fun y hy => (mem_shp.1 hy).1, fun α hα => ?_⟩
-  obtain ⟨j, hj, -⟩ := Sharp.exists_isGam (C := ∅) hα isCl_Rl (fun r hr => ⟨Rl V, κ, i, hr, by rwa [he], by
+  obtain ⟨j, hj, -⟩ := Sharp.exists_isGam (C := ∅) hα (Sharp.isCl_Rl _) (fun r hr => ⟨Rl V, κ, i, hr, by rwa [he], by
     rw [he]; exact hU.isRem hi⟩) fun Q hQ hne => hU.wf_er hi hα hQ hne
   rw [he] at hj
   exact ⟨j, hj⟩

@@ -15,7 +15,6 @@ limit cardinal `γ` of cofinality greater than `δ` and uses that `j(γ) = γ`.
 * `TowerFix.not_chk_leC_chk`: a cardinal `γ` that is larger than the poset and than a set `S` does
   not inject into `S` in the generic extension.
 * `TowerFix.chk_subset_towJ`: `α ⊆ j(α)` for ordinals `α`.
-* `TowerFix.Vs_leC_self`: `|V_δ| = δ` for an inaccessible cardinal `δ`.
 * `TowerFix.towJ_mem_chk`: `j(β) < γ` for `β < γ`, since the ordinals below `j(β)` are represented
   by functions from conditions to `β`, and there are fewer than `γ` of them.
 * `TowerFix.towJ_eq_chk`: `j(γ) = γ`, since a function from a condition to `γ` is bounded below `γ`.
@@ -84,15 +83,6 @@ theorem TowerFix.not_chk_leC_chk {ℙ : ForcingNotion V} (G : Generic ℙ) (hγ 
     (leC_of_subset (G.chkEmb.subset_iff.2 fun z hz =>
       mem_union.2 (.inl (mem_union.2 (.inr hz)))))
 
-/-- For an inaccessible cardinal `δ`, the set `V_δ` has size `δ`. -/
-theorem TowerFix.Vs_leC_self (hδ : IsInacc δ) : Vs δ ≼ᶜ δ := by
-  have h1 : Vs δ ⊆ bigU δ fun ξ => Vs ξ := fun z hz =>
-    (mem_bigU).2 ⟨_, hδ.1.1.2.2 _ ((mem_Vs hδ.1.1.1).1 hz), mem_Vs_succ_rk z⟩
-  refine (leC_of_subset h1).trans ((bigU_leC (l := δ) (by prove_def) fun ξ hξ => ?_).trans
-    (square_leC_ord hδ.1.1.1 fun z hz => hδ.1.1.1.trans hz hδ.2.1))
-  obtain ⟨ζ, hζ, h2⟩ := hδ.sizeLt_Vs hξ
-  exact h2.trans (leC_of_subset (hδ.1.1.1.1 _ hζ))
-
 /-! ### The embedding on the ordinals -/
 
 section Tower
@@ -155,7 +145,7 @@ theorem TowerFix.towJ_mem_chk (hδ : IsInacc δ) (hπ : J.IsCollapse (.countable
   have hμo := hγ.1.mem hμ
   have hδμ : δ ⊆ μ := fun z hz => mem_union.2 (.inl hz)
   have hωμ : omega ⊆ μ := fun z hz => hδμ z (hδ.1.1.1.trans hz hδ.2.1)
-  have hVδ : Vs δ ≼ᶜ μ := (TowerFix.Vs_leC_self hδ).trans (leC_of_subset hδμ)
+  have hVδ : Vs δ ≼ᶜ μ := (IsInacc.Vs_leC hδ).trans (leC_of_subset hδμ)
   -- the set of the functions from conditions to `β`
   let S : V := power (prod (Vs δ) β)
   have hS : SizeLt S γ := SizeLt.mono (power_leC ((prod_leC hVδ (leC_of_subset fun z hz =>

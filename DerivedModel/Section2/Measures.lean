@@ -278,7 +278,7 @@ theorem ctblComplete_iff_towerWF (h : IsMeasTower Z omega μ) : CtblComplete μ 
       fun i hi => by rw [hg hi]; exact hf.isFn, fun i hi => ?_⟩
     have hs := succ_mem_omega hi
     rw [hk hi, hk hs, hg hi, hg hs]
-    refine ⟨succ i, hs, Subset.refl _, subset_succ i, ?_⟩
+    refine ⟨succ i, hs, Subset.refl _, subset_succ_self i, ?_⟩
     refine ae_mono (h.isUltOn hs) (ae_and (h.isUltOn hs) (h1 i hi) (h.isDim hs).2)
       (fun u hu h3 => ?_) (by prove_def) (by unfold pull; prove_def)
     rw [show app (pull Z (succ i) f) u = app f (rst u (succ i)) from app_lam hu,

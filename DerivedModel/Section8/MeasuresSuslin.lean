@@ -13,7 +13,7 @@ set of reals is Suslin and co-Suslin.
   `μ_{s ↾ i}`, and with `α_{i+1}` below the image of `α_i` in the ultrapower by `μ_{s ↾ (i+1)}`.
 * `proj_msolT`: the projection of this tree is the complement of the set `S_μ` of the system. `AD.proj_msolT`:
   this holds under `AD` and dependent choice for the reals for every cardinal `l` with `κ < l < Θ`.
-* `isTreeOn_of_isTr`, `isTr_of_isTreeOn`: trees on `ω × κ` in the two senses.
+* `isTr_of_isTreeOn`: trees on `ω × κ` in the two senses.
 * `AD.isSuslin_compl_homS`: under `AD` and dependent choice for the reals, the complement of the set `S_μ`
   of a homogeneity system `μ` over `ω` with support `κ < Θ` is Suslin.
 * `IsHomogFor.scs`: the projection of a homogeneous tree on `ω × κ`, `κ < Θ`, is Suslin and co-Suslin.
@@ -30,8 +30,6 @@ universe u
 variable {V : Type u} [L.Structure V] [IsZF V] {κ l θ k T μ x : V}
 
 /-! ### Trees in the two senses -/
-
-theorem isTreeOn_of_isTr (hT : IsTr omega κ T) : IsTreeOn T κ := hT
 
 theorem isTr_of_isTreeOn (hT : IsTreeOn T κ) : IsTr omega κ T := hT
 

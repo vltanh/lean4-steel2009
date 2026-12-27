@@ -66,7 +66,7 @@ theorem IsHomogFor.exists_thread [IsZF V] (h : IsHomogFor κ Y Z T μ)
     exact ((mem_sep).1 h3).2
   refine ⟨t, ht, fun k hk => ⟨(h2 k hk).1, fun hE => ?_⟩⟩
   have h3 := (h2 _ (succ_mem_omega hk)).2 k (mem_succ.2 (.inr rfl)) hE
-  rwa [rst_rst (subset_succ k)] at h3
+  rwa [rst_rst (subset_succ_self k)] at h3
 
 /-- **The games on the projections of homogeneous trees are determined** (Martin), if `Y` is
 nonempty and the measures are `κ`-additive for some `κ` with `|Y| < κ`. In the auxiliary game the

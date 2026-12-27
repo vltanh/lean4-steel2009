@@ -109,7 +109,7 @@ theorem IsSharp.mem_iff_rC_ind (h : IsSharp C B) {φ : L.BoundedFormula Empty 3}
   have h3 : rst (cmp i (snoc v Θ)) n = lam n fun k => jF C B (app v k) := by
     have hd : DT fun c : Fin 1 → V => jF C B (app v (c 0)) := by prove_def
     refine (IsFunc.rst hu.isFn_cmp hs).isFn.ext (isFn_lam _ hd) fun k hk => ?_
-    rw [app_rst_of hu.isFn_cmp hs hk, hu.app_cmp (hs k hk), app_snoc_of_mem hv'.1 hΘα hk, app_lam hk hd,
+    rw [IsFn.app_rst hu.isFn_cmp hs hk, hu.app_cmp (hs k hk), app_snoc_of_mem hv'.1 hΘα hk, app_lam hk hd,
       IsSharp.jF_eq hi (hv'.app_mem hk)]
   have h4 : app (cmp i (snoc v Θ)) n = Θ := by
     rw [hu.app_cmp hl, app_snoc_last hv'.1 hΘα, hiΘ]

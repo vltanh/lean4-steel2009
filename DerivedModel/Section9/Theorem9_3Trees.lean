@@ -79,12 +79,6 @@ section Collapse
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l η : V}
 
-omit [Countable V] in
-theorem IsLimWoodin.sizeLt_of_mem_Vs {l X : V} (hl : IsLimWoodin l) (hX : X ∈ Vs l) : SizeLt X l := by
-  obtain ⟨ξ, hξ, h1⟩ := mem_Vs'.1 hX
-  obtain ⟨α, hα, h2⟩ := IsBeth.sizeLt_Vs (IsLimWoodin.isBeth hl) hξ
-  exact ⟨α, hα, (leC_of_subset h1).trans h2⟩
-
 /-- **The choice of `γ` in the proof of Theorem 9.3.** Let `l` be a limit of Woodin cardinals and
 let `η < l`. There is a `γ < l` such that every condition of `Col(ω, η)` forces `Hom_γ = Hom_{<l}`.
 One extension has such a `γ` by Theorem 3.7, and `Col(ω, η)` is homogeneous. -/

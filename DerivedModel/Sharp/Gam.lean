@@ -86,9 +86,6 @@ theorem incS_single {ξ : V} (h : ξ ∈ α) : IncS (snoc ∅ ξ) (succ ∅) α 
     · exact (notMem_empty _ hb).elim
     · exact (notMem_empty _ ha).elim⟩
 
-theorem empty_mem_of_isLim (h : IsLim α) : (∅ : V) ∈ α :=
-  omega_subset_of_isLim h _ empty_mem_omega
-
 /-- The set `x` has the name `a`: in every environment with the index `∅` in which the real of the term `a`
 is present, the value of `a` is `x`. -/
 structure IsNm (C B S α x a : V) : Prop where
@@ -104,14 +101,14 @@ theorem exists_nm {f : ∀ A : ZModel.{u}, (Fin 1 → A) → A} (hf : S1T f) : �
     fun j => by fin_cases j; exact .var 1).congr fun A c =>
       congrArg _ (funext fun j => by fin_cases j; rfl))
   refine ⟨K, fun A C B S α r hα hS hr hrR => ⟨mem_Dt.2 ⟨_, _, _, hr, empty_mem_omega,
-    incS_single (empty_mem_of_isLim hα), rfl⟩, fun k hk => ?_, fun β s i g h hf => ?_⟩⟩
-  · have hv := incS_single (empty_mem_of_isLim hα)
+    incS_single (empty_mem_lim hα), rfl⟩, fun k hk => ?_, fun β s i g h hf => ?_⟩⟩
+  · have hv := incS_single (empty_mem_lim hα)
     rw [psnd_opair] at hk ⊢
     rw [hv.1.dom_eq] at hk
     rcases mem_succ.1 hk with hk | rfl
     · exact (notMem_empty _ hk).elim
-    · exact app_snoc_last (isFunc_empty _) (empty_mem_of_isLim hα)
-  · have hv := incS_single (empty_mem_of_isLim hα)
+    · exact app_snoc_last (isFunc_empty _) (empty_mem_lim hα)
+  · have hv := incS_single (empty_mem_lim hα)
     obtain ⟨h1, h2⟩ := hf
     rw [pfst_opair] at h1
     rw [psnd_opair, hv.1.dom_eq] at h2
@@ -128,7 +125,7 @@ include H
 theorem exists_env₀ {k : ℕ} {a : Fin k → V} (ha : ∀ j, a j ∈ Dt S α) {d : V} (hd : d ∈ fins α) :
     ∃ β s i g, IsEnv C B α β s i g ∧ IsRem (C ∩ s) s β i ∧ (∀ j, Fits s g (a j)) ∧ d ⊆ dom g ∧
       ∅ ∈ dom g := by
-  obtain ⟨β, s, i, g, h, hr, hf, h1⟩ := H.exists_env ha (insert_mem_fins hd (empty_mem_of_isLim H.lim))
+  obtain ⟨β, s, i, g, h, hr, hf, h1⟩ := H.exists_env ha (insert_mem_fins hd (empty_mem_lim H.lim))
   exact ⟨β, s, i, g, h, hr, hf, fun z hz => h1 z (mem_union.2 (.inl hz)),
     h1 ∅ (mem_union.2 (.inr (by simp)))⟩
 
@@ -182,7 +179,7 @@ theorem exists_real (ha : a ∈ Dt S α) (h : IsEnv C B α β s i g) (hf : Fits 
   obtain ⟨K, hK⟩ := exists_typ (P := fun A c => evn (c 1) = Zv (c 0) (odd (c 1)) (c 2))
     (.eq (.evn (.var _)) (S1T.zv (.var _) (.odd (.var _)) (.var _)))
   obtain ⟨K', hK'⟩ := exists_nm.{u} (f := fun A c => c 0) (.var 0)
-  have hfin := insert_mem_fins h.fin (empty_mem_of_isLim H.lim)
+  have hfin := insert_mem_fins h.fin (empty_mem_lim H.lim)
   obtain ⟨m, hm, w, hw, hd⟩ := exists_enum H.lim.1 h.fin
   have hmO := isOrd_of_mem_omega hm
   obtain ⟨x, n, q, hn, hq, hx, hrep⟩ := exists_rep H.cl.sub hw hm ha fun k hk => (hd _).1 (hf.2 k hk)
@@ -202,7 +199,7 @@ theorem exists_real (ha : a ∈ Dt S α) (h : IsEnv C B α β s i g) (hf : Fits 
     rw [evn_jn (h.loc.sub _ hy) (h.loc.sub _ hxs), odd_jn (h.loc.sub _ hy) (h.loc.sub _ hxs),
       hrep.zv_eq (W := rst (cmp i (snoc (cmp g w) l)) m) fun k hk => ?_]
     have hk' : k ∈ succ m := mem_succ.2 (.inl hk)
-    rw [app_rst_of hv.isFn_cmp (fun z hz => mem_succ.2 (.inl hz)) hk, hv.app_cmp hk',
+    rw [IsFn.app_rst hv.isFn_cmp (fun z hz => mem_succ.2 (.inl hz)) hk, hv.app_cmp hk',
       app_snoc_of_mem hu.1 hl hk, hw.app_cmp hk]
   obtain ⟨η, hη, h1⟩ := ev_mem ha h hf
   have hys := h.loc.rl η hη _ h1 hr
@@ -249,7 +246,7 @@ theorem exists_nmX (hS : IsCl S B) (hα : IsLim α) {f : ∀ A : ZModel.{u}, (Fi
   obtain ⟨K, hK⟩ := exists_fterm.{u} (f := fun A c => f A ![c 0]) ((hf.comp (θ := ![fun _ c => c 0])
     fun j => by fin_cases j; exact .var 0).congr fun A c =>
       congrArg _ (funext fun j => by fin_cases j; rfl))
-  have hv := incS_single (empty_mem_of_isLim hα)
+  have hv := incS_single (empty_mem_lim hα)
   have h0 := hS.cst _ empty_mem_omega
   refine ⟨opair (SetModel.mk (num K) (cstR ∅)) (snoc ∅ ∅), mem_Dt.2 ⟨_, _, _, hS.tag_mem h0,
     empty_mem_omega, hv, rfl⟩, fun β s i g h hf => ?_⟩
@@ -375,7 +372,7 @@ theorem exists_isOT : ∃ K : ℕ, IsOT.{u} K := by
   have h02 : (∅ : A) ∈ succ (succ ∅) := mem_succ.2 (.inl h01)
   rw [oT, hK A h h1ω hu hd (h.loc.cst_mem empty_mem_omega)]
   change app (rst (cmp i (cmp g _)) (succ ∅)) ∅ = _
-  rw [app_rst_of hv.isFn_cmp (fun z hz => mem_succ.2 (.inl hz)) h01, hv.app_cmp h02, hu.app_cmp h02, h0]
+  rw [IsFn.app_rst hv.isFn_cmp (fun z hz => mem_succ.2 (.inl hz)) h01, hv.app_cmp h02, hu.app_cmp h02, h0]
 
 /-- The sequence of the collapses of the terms for the indiscernibles. -/
 noncomputable def jS (K : ℕ) (α F : V) : V := lam α fun ξ => app F (oT K ξ)
@@ -412,7 +409,7 @@ theorem exists_nm_seq (hn : n ∈ (omega : V)) (hv : IncS v n α) : ∃ c, c ∈
     refine ⟨hd', ((hc' _ _ _ _ h hd).2).trans ?_⟩
     have hs : n ⊆ succ n := fun z hz => mem_succ.2 (.inl hz)
     refine (IsFunc.rst h1.isFn_cmp hs).isFn.ext h2.isFn_cmp fun k hk => ?_
-    rw [app_rst_of h1.isFn_cmp hs hk, h1.app_cmp (hs k hk), h2.app_cmp hk, hu.app_cmp (hs k hk),
+    rw [IsFn.app_rst h1.isFn_cmp hs hk, h1.app_cmp (hs k hk), h2.app_cmp hk, hu.app_cmp (hs k hk),
       hv.app_cmp hk, app_snoc_of_mem hv.1 hl hk]
   refine ⟨c, hc, ?_, hev⟩
   -- the collapse is a function on `n`
@@ -486,7 +483,7 @@ theorem exists_of_mem_Lv {ξ : V} (hξ : ξ ∈ α) (hx : x ∈ Lv (opair (C ∩
       rw [hpv _ _ _ _ h (hf 1), (ho' _ _ _ _ h).2 (hf 2), hcd,
         hK' ⟨V⟩ h h1ω hu hd (h.loc.cst_mem empty_mem_omega)]
       change Lv _ (app (rst (cmp i (cmp g _)) (succ ∅)) ∅) = _
-      rw [app_rst_of hv.isFn_cmp (fun z hz => mem_succ.2 (.inl hz)) h01, hv.app_cmp h02, hu.app_cmp h02,
+      rw [IsFn.app_rst hv.isFn_cmp (fun z hz => mem_succ.2 (.inl hz)) h01, hv.app_cmp h02, hu.app_cmp h02,
         app_snoc_of_mem (incS_single hξ).1 (H.lim.succ_mem hξ) h01, app_snoc_last (isFunc_empty _) hξ]
       rfl)
   change app F c = Lv (app F p) (app F (oT K ξ)) at h2
@@ -610,15 +607,6 @@ theorem app_rem {e u u' : V} (he : e ∈ α) (hn : n ∈ (omega : V)) (hu : IncS
 end IsColl
 
 /-! ### Moving the indices -/
-
-theorem adn_mem_adn (n : V) {b : V} (hb : b ∈ (omega : V)) : ∀ {a : V}, a ∈ b → adn n a ∈ adn n b := by
-  suffices h : ∀ a, a ∈ b → adn n a ∈ adn n b from fun {a} => h a
-  refine omega_induction (P := fun b => ∀ a, a ∈ b → adn n a ∈ adn n b) (by prove_def)
-    (fun a ha => (notMem_empty a ha).elim) (fun b hb ih a ha => ?_) hb
-  rw [adn_succ _ hb]
-  rcases mem_succ.1 ha with ha | rfl
-  · exact mem_succ.2 (.inl (ih a ha))
-  · exact mem_succ.2 (.inr rfl)
 
 theorem adn_mem_of_isLim {γ ξ : V} (hγ : IsLim γ) (hξ : ξ ∈ γ) {k : V} (hk : k ∈ (omega : V)) :
     adn ξ k ∈ γ := by

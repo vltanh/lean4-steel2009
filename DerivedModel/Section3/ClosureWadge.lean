@@ -270,7 +270,7 @@ theorem IsLimWoodin.exists_sdiff (hl : IsLimWoodin l) (hκ : κ ∈ l) : ∃ κ'
     ∀ A, IsHomK κ' omega A → IsHomK κ omega (Rl V \ A) := by
   obtain ⟨δ, δ', h1, h2, h3, h4⟩ := hl.exists_isPlus hκ
   exact ⟨δ', h4, h3.1.1.1 _ (h3.subset _ h1), fun A hA =>
-    hA.isWHomK.sdiff h2 h3 ⟨omega, h2.1.2.1, .refl _⟩ κ h1⟩
+    hA.isWHomK.isHomK_compl h2 h3 ⟨omega, h2.1.2.1, .refl _⟩ h1⟩
 
 theorem IsLimWoodin.exists_isPlusOf (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ IsPlusOf omega κ := by
   obtain ⟨κ, h1, h2⟩ := exists_succCard (V := V) (.refl omega)

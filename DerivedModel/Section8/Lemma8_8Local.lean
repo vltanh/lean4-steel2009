@@ -196,9 +196,6 @@ theorem _root_.SetModel.SizeLt.of_cover (hX : SizeLt X θ) (hθ : IsOrd θ) {T :
   obtain ⟨x, hx, rfl⟩ := h t ht
   exact mem_repl_of_mem hx hF
 
-theorem _root_.SetModel.SizeLt.subset' {T : V} (hX : SizeLt X θ) (h : T ⊆ X) : SizeLt T θ :=
-  let ⟨α, hα, h1⟩ := hX; ⟨α, hα, (leC_of_subset h).trans h1⟩
-
 theorem _root_.SetModel.SizeLt.prod_theta {T : V} (hX : SizeLt X θ) (hT : SizeLt T θ)
     (hθ : IsTheta θ) :
     SizeLt (prod X T) θ :=

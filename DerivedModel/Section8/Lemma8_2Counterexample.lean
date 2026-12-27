@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Basic.HCFormulas
 public import DerivedModel.Section8.Defs
 
 /-!
@@ -143,14 +144,6 @@ section Definable
 
 variable {V : Type u} [L.Structure V] [IsZF V] {A U x : V}
 
-/-- Every real is hereditarily countable. -/
-theorem isHC_of_real (hx : x ∈ Rl V) : IsHC x := by
-  have h1 : x ⊆ Vs (omega : V) := fun w hw => by
-    obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 ((mem_Rl.1 hx).1 w hw)
-    exact opair_mem_Vs isLim_omega (ord_mem_Vs isLim_omega ha) (ord_mem_Vs isLim_omega hb)
-  refine LeC.trans (leC_of_subset (tc_subset (isTrans_Vs isOrd_omega) h1)) ?_
-  exact leC_of_surj_ord isOrd_omega (F := hfe) fun b hb => exists_hfe hb
-
 theorem isOD_Rl (P : V) : IsOD P (Rl V) :=
   IsOD.of_UT (f := fun A (_ : Fin 0 → A) => Rl A) (by prove_up) (c := Fin.elim0) fun i => i.elim0
 
@@ -182,7 +175,7 @@ theorem IsSigma21.isOD (h : IsSigma21 A U) : IsOD A U := by
     rw [mem_sep hd, h]
     refine and_congr_right fun hx => exists_congr fun B => and_congr_right fun _ => ?_
     rw [hcSatR_iff]
-    exact (and_iff_right fun i => by fin_cases i; exact isHC_of_real hx).symm] at h1
+    exact (and_iff_right fun i => by fin_cases i; exact isHC_real hx).symm] at h1
 
 end Definable
 
@@ -437,7 +430,7 @@ variable {W : Type u} [L.Structure W] [IsZF W] {A x : W}
 theorem isSigma21_self (hA : A ⊆ Rl W) : IsSigma21 A A := by
   refine ⟨.rel (.pred 0) ![.var (.inr 0)], fun x =>
     ⟨fun hx => ⟨hA x hx, ∅, fun _ h => (notMem_empty _ h).elim,
-    hcSatR_iff.2 ⟨fun i => by fin_cases i; exact isHC_of_real (hA x hx), hx⟩⟩, ?_⟩⟩
+    hcSatR_iff.2 ⟨fun i => by fin_cases i; exact isHC_real (hA x hx), hx⟩⟩, ?_⟩⟩
   rintro ⟨-, B, -, h⟩
   exact (hcSatR_iff.1 h).2
 
@@ -464,7 +457,7 @@ theorem sigma21Coll_singletons (hA : A ⊆ Rl W) : Sigma21Coll A fun B => ∃ x,
     refine ⟨fun y hy => ?_, ∅, fun _ h => (notMem_empty _ h).elim, (hcSat_iff _ _ _).2 ?_⟩
     · rw [mem_upair, or_self] at hy; exact hy ▸ hA x hx
     · rw [show (fun i => ((![] : Fin 0 → HC W) i).1) = ![] from funext fun i => i.elim0, hcT_sglF]
-      exact ⟨x, isHC_of_real (hA x hx), hx, fun y _ => by rw [mem_upair, or_self]⟩
+      exact ⟨x, isHC_real (hA x hx), hx, fun y _ => by rw [mem_upair, or_self]⟩
   · rintro ⟨hB, C, -, h⟩
     have h := (hcSat_iff _ _ _).1 h
     rw [show (fun i => ((![] : Fin 0 → HC W) i).1) = ![] from funext fun i => i.elim0,
@@ -472,7 +465,7 @@ theorem sigma21Coll_singletons (hA : A ⊆ Rl W) : Sigma21Coll A fun B => ∃ x,
     obtain ⟨x, hx, hxA, h⟩ := h
     refine ⟨x, hxA, SetModel.ext fun y => ?_⟩
     rw [mem_upair, or_self]
-    exact ⟨fun hy => (h y (isHC_of_real (hB y hy))).1 hy, fun hy => (h y (hy ▸ hx)).2 hy⟩
+    exact ⟨fun hy => (h y (isHC_real (hB y hy))).1 hy, fun hy => (h y (hy ▸ hx)).2 hy⟩
 
 /-- **The scale property fails for `Σ²₁(A)` for some countable set `A`**
 (`text:8.2-counterexample`). Under `AD` and dependent choice for the reals there is a countable set

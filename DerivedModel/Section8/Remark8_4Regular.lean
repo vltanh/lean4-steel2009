@@ -61,7 +61,7 @@ theorem isODR_of_last_of_countable {V : Type u} [L.Structure V] [IsZF V] [Counta
   have hR : IsODR (opair κ T) (Rl V) := .of_isOD (IsOD.of_UT (f := fun A (_ : Fin 0 → A) => Rl A)
     (by prove_up) (c := Fin.elim0) fun i => i.elim0)
   refine InL.closed_induction (D := IsODR (opair κ T)) (fun hf _ hc => .of_UT hf hc)
-    (fun α hα => .of_isOD (.ord hα)) (fun z hz => .of_isOD (.of_mem_Vs_omega hz)) (fun z hz => ?_) h3
+    (fun α hα => .of_isOD (.ord hα)) (fun z hz => ?_) h3
   let S : V := upair X X ∪ (X ∪ (tc (upair p p) ∪ (upair (Rl V) (Rl V) ∪ (Rl V ∪ Vs omega))))
   have hS : ∀ z, z ∈ S ↔ z = X ∨ z ∈ X ∨ z ∈ tc (upair p p) ∨ z = Rl V ∨ z ∈ Rl V ∨ z ∈ Vs (omega : V) :=
     fun z => by simp only [S, mem_union, mem_upair, or_self]
@@ -180,8 +180,8 @@ theorem ADPlus.exists_isODR (h : ADPlus V) (hE : E ⊆ Rl V) (hn : ¬ IsSuslin E
     have hc : Rl V \ (Rl V \ E) = E := SetModel.ext fun x => by
       rw [mem_sdiff, mem_sdiff]
       exact ⟨fun ⟨h3, h4⟩ => by_contra fun h5 => h4 ⟨h3, h5⟩, fun h3 => ⟨hE x h3, fun h4 => h4.2 h3⟩⟩
-    obtain ⟨f, hf, h3⟩ := exists_pre_of_isSuslin h.ad (X := Rl V \ E) (fun x hx => (mem_sdiff.1 hx).1)
-      (by rwa [hc]) hUs hU'
+    obtain ⟨f, hf, h3⟩ := h.ad.exists_pre_of_isSuslin (Y := Rl V \ E) (fun x hx => (mem_sdiff.1 hx).1)
+      (by rwa [hc]) hUs
     exact ⟨f, hf, .inr h3⟩
   have hκβ : j κ ⊆ β := hβ' _ _ _ hU' (hφ'.isNm hκ)
     ((hφ'.wLe_leSt (j.mem_omega_iff.2 (num_mem_omega _))).trans hUE)

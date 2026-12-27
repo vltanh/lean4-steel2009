@@ -289,7 +289,7 @@ theorem gdP_snoc (hp : p ∈ FinSeq (Rl V)) (hy : y ∈ Rl V) (hg : ScP E T κ �
   have hU' := h.isMeasOn₁ hsF'
   have hd := dom_snoc hp hy
   have hsub : dgs p ⊆ dgs (snoc p y) := by
-    have h1 := dgs_rst hpy (dom_mem_omega hp) (by rw [hd]; exact subset_succ _)
+    have h1 := dgs_rst hpy (dom_mem_omega hp) (by rw [hd]; exact subset_succ_self _)
     rw [(isFunc_of_mem_FinSeq hp).rst_snoc hy] at h1
     rw [h1]; exact rst_subset
   have hdim := h.hom.sys.dim _ hsF

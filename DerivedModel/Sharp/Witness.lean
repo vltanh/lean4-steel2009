@@ -36,6 +36,10 @@ structure IsCl (S B : V) : Prop where
     (∃ y, y ∈ Rl V ∧ mk n (mk k (SetModel.jn y r)) ∈ B) →
       ∃ y, y ∈ S ∧ mk n (mk k (SetModel.jn y r)) ∈ B
 
+/-- The set of all reals is closed in this sense. -/
+theorem isCl_Rl (B : V) : IsCl (Rl V) B :=
+  ⟨Subset.refl _, fun _ => cstR_mem, fun _ _ => jn_mem, fun _ _ _ _ _ _ h => h⟩
+
 /-- The set `z` is the witness that the formula `ψ` chooses in the level given by the last term of `W`,
 for the real parameter `evn r` and the values of the terms that `odd r` codes. -/
 def PkAt {k : ℕ} (ψ : L.BoundedFormula Empty (k + 3)) (X r W z : V) : Prop :=
@@ -76,9 +80,9 @@ theorem pkAt_iff {k : ℕ} (ψ : L.BoundedFormula Empty (k + 3)) {x a : Fin k �
   have hsub : succ m ⊆ succ (succ m) := fun z hz => mem_succ.2 (.inl hz)
   have hml : m ∈ succ m := mem_succ.2 (.inr rfl)
   have hW : ∀ k, k ∈ succ m → app W k = app i (app v k) := fun k hk => by
-    rw [hWdef, app_rst_of hv.isFn_cmp hsub hk, hv.app_cmp (hsub k hk)]
+    rw [hWdef, IsFn.app_rst hv.isFn_cmp hsub hk, hv.app_cmp (hsub k hk)]
   have hdom : dom W = succ m := (IsFunc.rst hv.isFn_cmp hsub).dom_eq
-  have hpred : sUnion (dom W) = m := by rw [hdom, sUnion_succ_of_isTrans (isOrd_of_mem_omega hm).1]
+  have hpred : sUnion (dom W) = m := by rw [hdom, sUnion_succ (isOrd_of_mem_omega hm).1]
   have hen : en x ∈ s := en_mem (h.loc.cst_mem empty_mem_omega) (fun _ _ => h.loc.jn_mem) hx
   have hyR := h.loc.sub _ hy
   have henR := h.loc.sub _ hen
@@ -174,7 +178,7 @@ theorem witness {k : ℕ} {R : ∀ A : ZModel.{u}, (Fin (k + 1) → A) → Prop}
     (IsFunc.rst hv.isFn_cmp fun z hz => mem_succ.2 (.inl hz)).dom_eq
   have hlast : ∀ {v α i X : V}, IncS v (succ (succ m)) α →
       app (rst (cmp i v) (succ m)) (sUnion (dom (rst (cmp i v) (succ m)))) = app i (app v m) := fun hv => by
-    rw [hdom hv, sUnion_succ_of_isTrans hmO.1, app_rst_of hv.isFn_cmp (fun z hz => mem_succ.2 (.inl hz))
+    rw [hdom hv, sUnion_succ hmO.1, IsFn.app_rst hv.isFn_cmp (fun z hz => mem_succ.2 (.inl hz))
       (mem_succ.2 (.inr rfl)), hv.app_cmp (mem_succ.2 (.inl (mem_succ.2 (.inr rfl))))]
   have hmω := succ_mem_omega hm
   have h5 : mk (succ m) (mk (num K₁) (jn y (en x))) ∈ B := by

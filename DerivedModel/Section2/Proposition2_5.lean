@@ -87,13 +87,13 @@ theorem remark2_6 (hY : Y ⊆ meas κ Z) (hκ : IsCard κ) (h : SizeLt Y κ) :
     IsMeasTower Z omega t ∧ ¬ CtblComplete t) (ν := fun t => t) fun x hx => ((mem_sep).1 hx).2
   have hD : ∀ m, m ∈ (omega : V) → app (lam (omega : V) succ) m ∈ (omega : V) ∧
       m ⊆ app (lam (omega : V) succ) m := fun m hm => by
-    rw [app_lam hm]; exact ⟨succ_mem_omega hm, subset_succ m⟩
+    rw [app_lam hm]; exact ⟨succ_mem_omega hm, subset_succ_self m⟩
   have hl : ∀ s n, IsFunc s (succ n) Y → n ∈ (omega : V) → IsMeasTower Z (succ n) s →
       sect Z (cutT Y Z (sep (funcs omega Y) fun t => IsMeasTower Z omega t ∧ ¬ CtblComplete t) B
         (lam omega succ)) (rst s n) ∈ app s n := fun s n hs hn hst => by
     have hns := mem_succ.2 (.inr rfl : n ∈ n ∨ n = n)
     obtain ⟨h1, h2, h3⟩ := hst.2 n hns
-    have h4 : rst s n ∈ pw Y n := (mem_pw_iff hn).2 (hs.rst (subset_succ n))
+    have h4 : rst s n ∈ pw Y n := (mem_pw_iff hn).2 (hs.rst (subset_succ_self n))
     have h5 := (mem_pw.1 h4).2
     refine sect_cutT_mem h1 (mem_meas.1 (hY _ (hs.app_mem hns))) hκ.1 h
       (fun x hx => ((mem_sep).1 hx).1) (mem_pw.1 h4).1 (h5.symm ▸ h2.2) fun x hx m hm h6 h7 => ?_
@@ -105,7 +105,7 @@ theorem remark2_6 (hY : Y ⊆ meas κ Z) (hκ : IsCard κ) (h : SizeLt Y κ) :
     have h8 : app x m = app s m := by
       rw [rst_rst h6] at h7
       rw [← hx'.isFn.app_rst (mem_omega_subset (succ_mem_omega hm)) (mem_succ.2 (.inr rfl)), h7,
-        hs.isFn.app_rst (Subset.trans h6 (subset_succ n)) (mem_succ.2 (.inr rfl))]
+        hs.isFn.app_rst (Subset.trans h6 (subset_succ_self n)) (mem_succ.2 (.inr rfl))]
     have h9 := (hB x hx).1 m hm
     rw [h8] at h9
     obtain ⟨h10, h11, -⟩ := hst.2 m hms
@@ -123,12 +123,12 @@ theorem remark2_6 (hY : Y ⊆ meas κ Z) (hκ : IsCard κ) (h : SizeLt Y κ) :
           have hss := mem_omega_subset hsn
           have h3 := hl (rst t (succ n)) n (hf.rst hss) hn ⟨hss, fun k hk => ?_⟩
           · rw [app_lam hn]
-            rwa [rst_rst (subset_succ n), hf.isFn.app_rst hss (mem_succ.2 (.inr rfl))] at h3
+            rwa [rst_rst (subset_succ_self n), hf.isFn.app_rst hss (mem_succ.2 (.inr rfl))] at h3
           · obtain ⟨h4, h5, h6⟩ := ht'.2 k (hss k hk)
             rw [hf.isFn.app_rst hss hk]
             refine ⟨h4, h5, fun m hm hm' => ?_⟩
             rw [hf.isFn.app_rst hss (mem_succ_of_subset hm' hn (Subset.trans hm
-              (subset_of_mem_succ_omega hn hk)))]
+              (subset_of_mem_succ hn hk)))]
             exact h6 m hm hm'
     exact mem_projM_iff_sect.2 ⟨hf, f, hf', fun n hn => by
       have h3 := h2 n hn

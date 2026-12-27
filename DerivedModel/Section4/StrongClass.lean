@@ -47,22 +47,13 @@ section Ops
 
 variable {A B : Type u} [L.Structure A] [L.Structure B] [IsZF A] [IsZF B]
 
-theorem map_Rl_of (E : EndEmb A B) (hE : ∀ x, x ∈ Rl B → ∃ a, E a = x) : E (Rl A) = Rl B :=
-  E.eq_of fun u => by
-    constructor
-    · intro hu
-      obtain ⟨a, rfl⟩ := hE u hu
-      exact ⟨a, E.mem_Rl_iff.1 hu, rfl⟩
-    · rintro ⟨a, ha, rfl⟩
-      exact E.mem_Rl_iff.2 ha
-
 namespace RSet
 
 /-- The complement. -/
 noncomputable def compl (D : RSet.{u}) : RSet.{u} where
   S M := Rl M \ D.S M
   sub _ _ h := (mem_sdiff.1 h).1
-  inv E hE := by rw [E.map_sdiff, map_Rl_of E hE, D.inv E hE]
+  inv E hE := by rw [E.map_sdiff, EndEmb.map_Rl_eq E hE, D.inv E hE]
 
 /-- The intersection. -/
 noncomputable def inter (D D' : RSet.{u}) : RSet.{u} where
@@ -75,7 +66,8 @@ noncomputable def cps (D : RSet.{u}) (a : DMap.{u}) : RSet.{u} where
   S M := sep (Rl M) fun x => DerivedModel.cps x (a.a M) ∈ D.S M
   sub _ _ h := ((mem_sep).1 h).1
   inv {A B} E hE := by
-    rw [E.map_sep (P' := fun x => DerivedModel.cps x (a.a B) ∈ D.S B) fun x _ => ?_, map_Rl_of E hE]
+    rw [E.map_sep (P' := fun x => DerivedModel.cps x (a.a B) ∈ D.S B) fun x _ => ?_,
+      EndEmb.map_Rl_eq E hE]
     rw [← a.map E, ← map_cps, ← D.inv E hE, E.mem_iff]
 
 /-- The real quantifier. -/
@@ -84,7 +76,7 @@ noncomputable def ex (D : RSet.{u}) : RSet.{u} where
   sub _ _ h := ((mem_sep).1 h).1
   inv {A B} E hE := by
     rw [exRl, exRl, E.map_sep (P' := fun x => ∃ y, y ∈ Rl (B : Type u) ∧ jn x y ∈ D.S B)
-      fun x hx => ?_, map_Rl_of E hE]
+      fun x hx => ?_, EndEmb.map_Rl_eq E hE]
     constructor
     · rintro ⟨y, hy, h⟩
       obtain ⟨y, rfl⟩ := hE y hy
@@ -247,7 +239,7 @@ theorem TrPair.ext [Countable V] {ζ : V} (h1 : TrPair D ζ Y Z T U) (hl : IsLim
   obtain ⟨h3, h4⟩ := h1.gen ℙ (hsz _ hP) K
   have h5 : E (D.S ⟨H.Ext⟩) = D.S ⟨K.Ext⟩ :=
     D.inv (A := ⟨H.Ext⟩) (B := ⟨K.Ext⟩) E fun x _ => hE2 x
-  have h6 : E (Rl H.Ext) = Rl K.Ext := map_Rl_of E fun x _ => hE2 x
+  have h6 : E (Rl H.Ext) = Rl K.Ext := EndEmb.map_Rl_eq E fun x _ => hE2 x
   constructor <;> refine SetModel.ext fun x => ?_
   · rw [← E.mem_proj_iff (H.chkEmb.isTreeOn (G.chkEmb.isTreeOn h1.left)), hE1, hE1, h3, ← h5,
       E.mem_iff]
@@ -285,7 +277,7 @@ theorem HasTr.iso {B : Type u} [L.Structure B] [IsZFC B] (h : HasTr V D) (E : En
   obtain ⟨h3, h4⟩ := h1.gen 𝕊 h𝕊' (H.pull E)
   have h5 : F (D.S ⟨(H.pull E).Ext⟩) = D.S ⟨H.Ext⟩ :=
     D.inv (A := ⟨(H.pull E).Ext⟩) (B := ⟨H.Ext⟩) F fun x _ => hF x
-  have h6 : F (Rl (H.pull E).Ext) = Rl H.Ext := map_Rl_of F fun x _ => hF x
+  have h6 : F (Rl (H.pull E).Ext) = Rl H.Ext := EndEmb.map_Rl_eq F fun x _ => hF x
   constructor <;> refine SetModel.ext fun x => ?_ <;> obtain ⟨x, rfl⟩ := hF x
   · rw [← hF2, ← hF2, F.mem_proj_iff ((H.pull E).chkEmb.isTreeOn h1.left), h3, ← h5, F.mem_iff]
   · rw [← hF2, ← hF2, F.mem_proj_iff ((H.pull E).chkEmb.isTreeOn h1.right), h4, ← h5, ← h6,

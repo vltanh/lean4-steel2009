@@ -83,7 +83,7 @@ variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {l κ B y : V}
 
 theorem map_hfe_endEmb {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U]
     (e : EndEmb W U) (k : W) : e (hfe k) = hfe (e k) :=
-  Sharp.s1t_map (f := fun _ c => hfe (c 0)) (Sharp.S1T.hfe (.var 0)) e ![k]
+  S1T.map (f := fun _ c => hfe (c 0)) (Sharp.S1T.hfe (.var 0)) e ![k]
 
 omit [Countable V] in
 /-- The axiom of choice gives dependent choice for relations on a set. -/

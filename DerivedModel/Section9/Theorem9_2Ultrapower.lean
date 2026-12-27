@@ -1,6 +1,6 @@
 module
 
-public import SetModel
+public import DerivedModel.Section8.MeasuresOrder
 
 /-!
 # Uniformization and the ultrapower of `ω₁` by the cone measure
@@ -152,20 +152,6 @@ theorem exists_mem_ndC (h : AD V) (hg : g ∈ Fnd κ) (hgγ : CLt g γ) : ∃ f,
 
 end
 
-/-- A nonempty set of functions with dependent choice has a minimal element in the order modulo the
-cone filter. -/
-theorem cone_wf_of_dcon (h : AD V) {B : V} (hD : DCon B) (h0 : ∃ g, g ∈ B) :
-    ∃ g, g ∈ B ∧ ∀ f, f ∈ B → ¬ CLt f g := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨g₀, hg₀⟩ := h0
-  obtain ⟨G, hG, -, h1⟩ := hD.exists_seq (R := fun g f => CLt f g) hg₀ hcon
-  obtain ⟨z, hz, h2⟩ := Cn.exists isDegree_Dg
-    (Cn.all h isDegree_Dg (P := fun k z => app (app G (succ k)) z ∈ app (app G k) z) h1)
-  refine not_descending (c := lam B fun g => app g z) (f := G) fun k hk => ?_
-  rw [app_lam (hG.app_mem (succ_mem_omega hk)), app_lam (hG.app_mem hk)]
-  exact h2 k hk
-
 /-- **The order of the functions from the degrees to `ω₁` modulo the cone filter is well-founded**
 under AD, uniformization and dependent choice for the reals. -/
 theorem UnifRl.cone_wf (hU : UnifRl V) (h : AD V) (hD : DCon (Rl V)) (hκ : IsOmega1 κ) {B : V}
@@ -192,7 +178,7 @@ theorem UnifRl.cone_wf (hU : UnifRl V) (h : AD V) (hD : DCon (Rl V)) (hκ : IsOm
   have hm : ∀ f, f ∈ sep (ndC κ F) (fun f => ∃ g, g ∈ B ∧ CEq f g) ↔
       f ∈ ndC κ F ∧ ∃ g, g ∈ B ∧ CEq f g := fun f => (mem_sep)
   obtain ⟨f₀, hf₀, h1⟩ := exists_mem_ndC hκ.1 hγ hF h (hB _ hg₀) hlt
-  obtain ⟨f, hf, hmin⟩ := cone_wf_of_dcon h
+  obtain ⟨f, hf, hmin⟩ := AD.exists_cLt_min h
     ((dcon_ndC hD κ F).sub (S' := sep (ndC κ F) fun f => ∃ g, g ∈ B ∧ CEq f g)
       fun f hf => ((hm f).1 hf).1) ⟨f₀, (hm _).2 ⟨hf₀, g₀, hg₀, h1⟩⟩
   obtain ⟨hf, g, hg, h2⟩ := (hm f).1 hf

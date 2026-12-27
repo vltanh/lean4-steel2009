@@ -19,8 +19,7 @@ of measure one for the product tower is found by choosing threads through the to
 * `interSys Y Zf M`: the system of the products of the measures of the systems `M_j` with supports
   `Zf_j`; `ae_interSys_iff`, `isHomog_interSys`, `homS_interSys`. `isHomK_iInter`: closure under
   countable intersections.
-* `lam_mem_pw`, `rst_lam`, `succ_subset_of_mem`, `app_mem_of_FinSeq`: finite sequences that are
-  given by operations.
+* `lam_mem_pw`, `app_mem_of_FinSeq`: finite sequences that are given by operations.
 -/
 
 @[expose] public section
@@ -251,11 +250,6 @@ theorem lam_mem_pw {Z : V} (hk : k ∈ (omega : V)) {F : V → V} (h : ∀ i, i 
 theorem app_diag (hi : i ∈ k) : app (diag k w) i = lam (succ i) fun j => rst (app w j) (succ i) :=
   app_lam hi
 
-theorem succ_subset_of_mem (hk : k ∈ (omega : V)) (hi : i ∈ k) : succ i ⊆ k := fun z hz => by
-  rcases mem_succ.1 hz with h | rfl
-  · exact subset_of_mem_omega hk hi z h
-  · exact hi
-
 theorem diag_mem_pw {Z : V} (hw : w ∈ pw (FinSeq Z) k) : diag k w ∈ pw (FinSeq (FinSeq Z)) k := by
   have hk := mem_omega_of_mem_pw hw
   obtain ⟨hw', rfl⟩ := mem_pw.1 hw
@@ -264,17 +258,12 @@ theorem diag_mem_pw {Z : V} (hw : w ∈ pw (FinSeq Z) k) : diag k w ∈ pw (FinS
   exact rst_mem_FinSeq_of_mem_omega (app_mem_of_FinSeq hw' (succ_subset_of_mem hk hi j hj))
     (succ_mem_omega (mem_omega_of_mem hk hi))
 
-theorem rst_lam {a b : V} {F : V → V} (h : a ⊆ b)
-    (hF : DT fun c : Fin 1 → V => F (c 0) := by prove_def) : rst (lam b F) a = lam a F :=
-  IsFn.ext ((isFn_lam b hF).rst h) (isFn_lam a hF) fun i hi => by
-    rw [(isFn_lam b hF).app_rst h hi, app_lam (h i hi) hF, app_lam hi hF]
-
 theorem rst_diag {Z : V} (hw : w ∈ pw (FinSeq Z) k) (hm : m ∈ (omega : V)) (hmk : m ⊆ k) :
     rst (diag k w) m = diag m (cutS m w) := by
   obtain ⟨-, rfl⟩ := mem_pw.1 hw
   have h1 : dom w ∩ m = m := SetModel.ext fun z => by
     rw [mem_inter]; exact ⟨fun h => h.2, fun h => ⟨hmk z h, h⟩⟩
-  rw [diag, rst_lam hmk, diag]
+  rw [diag, rst_lam (by prove_def) hmk, diag]
   refine lam_congr fun i hi => lam_congr fun j hj => ?_
   have h2 := succ_subset_of_mem hm hi
   rw [cutS, h1, app_lam (h2 j hj), rst_rst h2]
@@ -520,10 +509,10 @@ theorem homS_interSys_subset (h : ∀ j, j ∈ (omega : V) → IsHomog κ Y (app
       have h7 : n ∪ j ⊆ succ n ∪ j := fun z hz =>
         mem_union.2 ((mem_union.1 hz).imp_left fun h8 => mem_succ.2 (.inl h8))
       rw [app_lam hn, app_lam hn1]
-      refine ⟨rst_mem_pw (mem_pw.2 ⟨h6.1, h6.2.1⟩) hn (Subset.trans hsub (subset_succ _)), ?_⟩
-      rw [rst_rst (subset_succ n)]
+      refine ⟨rst_mem_pw (mem_pw.2 ⟨h6.1, h6.2.1⟩) hn (Subset.trans hsub (subset_succ_self _)), ?_⟩
+      rw [rst_rst (subset_succ_self n)]
       rcases mem_succ.1 (mem_succ_of_subset (hun n hn) (hun _ hn1) h7) with h8 | h8
-      · rw [h5 _ h8 hsub', rst_rst (Subset.trans hsub (subset_succ _))]
+      · rw [h5 _ h8 hsub', rst_rst (Subset.trans hsub (subset_succ_self _))]
       · rw [h8]
   refine ⟨f, hf, fun n hn => ?_⟩
   rw [h2 n hn, app_lam hn]
@@ -595,7 +584,7 @@ theorem mem_homS_interSys (h : ∀ j, j ∈ (omega : V) → IsHomog κ Y (app Zf
     have h2 := h1 n hn n hn (by rw [hd]; exact Subset.refl _)
     rw [hd] at h2
     have h3 := (hS n hn).2.2.2 _ h2 (isFn_lam _).dom_eq
-    rw [rst_lam (mem_omega_subset hn)]
+    rw [rst_lam (by prove_def) (mem_omega_subset hn)]
     convert h3 using 1
     refine lam_congr fun m hm => lam_congr fun j hj => ?_
     have hm' := succ_subset_of_mem hn hm

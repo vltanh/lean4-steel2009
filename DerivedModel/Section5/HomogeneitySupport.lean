@@ -27,7 +27,7 @@ inverse of `e`. -/
 theorem cimg_cimg (he : ∀ y, y ∈ Z → app e y ∈ Z') (he' : ∀ y, y ∈ Z' → app e' y ∈ Z)
     (h : ∀ y, y ∈ Z → app e' (app e y) = y) (hμ : IsUltOn (FinSeq Z) μ) :
     cimg Z' Z e' (cimg Z Z' e μ) = μ := by
-  refine (ult_eq_of_subset hμ (isUltOn_cimg he' (isUltOn_cimg he hμ)) fun A hA => ?_).symm
+  refine (IsUltOn.eq_of_subset hμ (isUltOn_cimg he' (isUltOn_cimg he hμ)) fun A hA => ?_).symm
   have hAZ := hμ.sub A hA
   refine mem_cimg.2 ⟨hAZ, ?_⟩
   refine (ae_img_iff (P := fun u => cmp e' u ∈ A) hμ (cimg_ae he hμ)).2 ?_
@@ -36,7 +36,7 @@ theorem cimg_cimg (he : ∀ y, y ∈ Z → app e y ∈ Z') (he' : ∀ y, y ∈ Z
   have h2 := WT.isFunc_cmp he h1
   have h3 := WT.isFunc_cmp he' h2
   have h4 : cmp e' (cmp e u) = u := h3.isFn.ext h1.isFn fun i hi => by
-    rw [app_cmpS h2 hi, app_cmpS h1 hi, h _ (h1.app_mem hi)]
+    rw [app_cmp_of_isFunc h2 hi, app_cmp_of_isFunc h1 hi, h _ (h1.app_mem hi)]
   rwa [h4]
 
 /-- The image of a homogeneity system under an injective function on its support. -/

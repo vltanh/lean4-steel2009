@@ -60,11 +60,6 @@ theorem AbsCompl.mono (h : AbsCompl κ X Y Z T U) (hκ : κ' ⊆ κ) : AbsCompl 
 theorem projM_subset {V : Type u} [L.Structure V] [IsZF V] {T X Y : V} :
     projM T X Y ⊆ funcs omega X := fun _ h => mem_funcs.2 (mem_projM.1 h).1
 
-theorem sdiff_sdiff_of_subset {V : Type u} [L.Structure V] [IsZF V] {A B : V} (h : A ⊆ B) :
-    B \ (B \ A) = A := SetModel.ext fun x => by
-  rw [mem_sdiff, mem_sdiff]
-  exact ⟨fun h1 => by_contra fun h2 => h1.2 ⟨h1.1, h2⟩, fun h1 => ⟨h x h1, fun h2 => h2.2 h1⟩⟩
-
 theorem AbsCompl.symm (h : AbsCompl κ X Y Z T U) : AbsCompl κ X Z Y U T :=
   ⟨h.right, h.left, fun ℙ hℙ G => by
     rw [h.generic ℙ hℙ G, sdiff_sdiff_of_subset projM_subset]⟩

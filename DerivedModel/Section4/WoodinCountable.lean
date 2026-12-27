@@ -13,8 +13,8 @@ ultrapower, for trees on `Y × Z` with `|Y| < δ`.
 * `WC.exists_code`: an enumeration of the pairs of natural numbers in which each pair has
   arbitrarily large indices. `WC.cl D E x`: the closure of `x ⊆ D` under a function `E` on the
   finite subsets of `D`; `WC.cl_mono`, `WC.cl_closed`, `WC.cl_leC`.
-* `WT.oneT x`: a tree whose projection is `{x}`. `WT.mem_projM_iff`: membership in the projection of
-  a tree is absolute between a model of ZFC and an end extension.
+* `WT.oneT x`: a tree whose projection is `{x}`. `EndEmb.mem_projM_iff`: membership in the
+  projection of a tree is absolute between a model of ZFC and an end extension.
 * `map_preT`, `opair_rst_mem_preT`, `mem_projM_of_preT`: the trees `preT α δ b e T`.
 * `WoodinData δ α Y Z Z' T U b e κ`: the data of the proof. `woodinData_of`, `exists_woodinData`:
   they exist for absolute complements `T` and `U`.
@@ -116,7 +116,7 @@ theorem WT.funcs_leC {V : Type u} [L.Structure V] [IsZF V] {X A B : V} (h : A �
   have hx := mem_funcs.1 hx
   have hy := mem_funcs.1 hy
   refine hx.isFn.ext hy.isFn fun k hk => hf' _ _ (hx.app_mem hk) (hy.app_mem hk) ?_
-  rw [← app_cmpS hx hk, ← app_cmpS hy hk]
+  rw [← app_cmp_of_isFunc hx hk, ← app_cmp_of_isFunc hy hk]
   exact congrArg (fun z => app z k) h
 
 /-- The tree `preT` in an end extension. -/
@@ -192,9 +192,10 @@ theorem WT.mem_projM_oneT {V : Type u} [L.Structure V] [IsZF V] {X x y : V}
   · subst h
     exact mem_projM.2 ⟨hx, y, hx, fun n hn => (mem_repl).2 ⟨n, hn, rfl⟩⟩
 
-/-- Membership in the projection of a tree is absolute between a model of ZFC and an end
+/-- **Membership in the projection of a tree is absolute** between a model of ZFC and an end
 extension. -/
-theorem WT.mem_projM_iff {W U : Type u} [L.Structure W] [L.Structure U] [IsZFC W] [IsZF U]
+theorem _root_.SetModel.EndEmb.mem_projM_iff {W U : Type u} [L.Structure W] [L.Structure U]
+    [IsZFC W] [IsZF U]
     (i : EndEmb W U) {X Z T x : W} (hT : IsTr X Z T) :
     i x ∈ projM (i T) (i X) (i Z) ↔ x ∈ projM T X Z := by
   refine ⟨fun h => ?_, mem_projM_map i⟩
@@ -263,7 +264,7 @@ theorem woodinData_of [Countable V] (hS : HasStrongEmb δ) (hδ' : IsPlus δ δ'
       refine mem_projM.2 ⟨hx, g, hg, fun n hn => (opair_rst_mem_preT hx hg hn).2 ?_⟩
       rw [show cmp (i (lam Z' fun z => z)) g = g from
         (isFn_cmpS hg).ext hg.isFn fun k hk => by
-          rw [app_cmpS hg hk]
+          rw [app_cmp_of_isFunc hg hk]
           obtain ⟨z, hz, h4⟩ := i.mem_map.1 (hg.app_mem hk)
           rw [h4, ← i.map_app, app_lam hz] ]
       exact h3 n hn
@@ -276,10 +277,10 @@ theorem woodinData_of [Countable V] (hS : HasStrongEmb δ) (hδ' : IsPlus δ δ'
     obtain ⟨J, -⟩ := exists_generic (towerQ δ hl) hp
     rcases hc J (J.chkEmb x) (by rw [← J.chkEmb.map_omega]; exact J.chkEmb.isFunc_iff.2 hx)
       with h2 | h2
-    · exact (WT.mem_projM_iff J.chkEmb hT').1 h2
+    · exact (EndEmb.mem_projM_iff J.chkEmb hT').1 h2
     · rw [hg] at hxT
       exact ((mem_sdiff.1 hxT).2 (mem_projM_of_preT hb hid
-        ((WT.mem_projM_iff J.chkEmb hU').1 h2))).elim
+        ((EndEmb.mem_projM_iff J.chkEmb hU').1 h2))).elim
 
 /-- The data exist for absolute complements `T` and `U`, with `κ` above a given ordinal `κ₀ < δ`. -/
 theorem exists_woodinData [Countable V] (hδ : IsWoodin δ) (hδ' : IsPlus δ δ')
@@ -432,7 +433,7 @@ theorem isWHTree [Countable V] {b₀ : V} (hb₀ : IsFunc b₀ Y α)
   let w : V := cmp b₀ x
   have hw : IsFunc w omega α := WT.isFunc_cmp (fun y hy => hb₀.app_mem hy) hxf
   have hbw : cmp b w = x := (isFn_cmpS hw).ext hxf.isFn fun n hn => by
-    rw [app_cmpS hw hn, app_cmpS hxf hn, hbb _ (hxf.app_mem hn)]
+    rw [app_cmp_of_isFunc hw hn, app_cmp_of_isFunc hxf hn, hbb _ (hxf.app_mem hn)]
   have hwT := h.compl w hw (hbw.symm ▸ hx)
   -- the union of the closures of the finite parts of `w`
   let A : V := lam omega fun m => WC.cl D E (ran (rst w m))

@@ -30,6 +30,28 @@ namespace DerivedModel
 
 universe u
 
+section ZF
+
+variable {V : Type u} [L.Structure V] [IsZF V] {x y n Y Z : V}
+
+/-- The sequence of the pairs of two sequences of the same length. -/
+theorem isFunc_zp_prod (hx : IsFunc x n Y) (hy : IsFunc y n Z) : IsFunc (zp x y) n (prod Y Z) := by
+  have h : IsFn (zp x y) (dom x) := isFn_lam _
+  rw [hx.dom_eq] at h
+  refine h.isFunc fun k hk => ?_
+  rw [app_zp (by rwa [hx.dom_eq])]
+  exact opair_mem_prod.2 ⟨hx.app_mem hk, hy.app_mem hk⟩
+
+/-- The initial segments of a sequence of pairs. -/
+theorem rst_zp_prod {D k : V} (hx : IsFunc x D Y) (hy : IsFunc y D Z) (hk : k ⊆ D) :
+    rst (zp x y) k = zp (rst x k) (rst y k) :=
+  ((isFunc_zp_prod hx hy).rst hk).isFn.ext
+    (isFunc_zp_prod (hx.rst hk) (hy.rst hk)).isFn fun j hj => by
+    rw [(isFunc_zp_prod hx hy).app_rst hk hj, app_zp (by rw [hx.dom_eq]; exact hk j hj),
+      app_zp (by rwa [(hx.rst hk).dom_eq]), hx.app_rst hk hj, hy.app_rst hk hj]
+
+end ZF
+
 variable {V : Type u} [L.Structure V] [IsZFC V] {κ κ' Y Z μ A T : V}
 
 /-- The first component of a sequence of pairs. -/
@@ -73,13 +95,6 @@ theorem isFunc_sndS (hz : IsFunc z omega (prod Y Z)) : IsFunc (sndS z) omega Z :
     obtain ⟨a, b, -, hb, h⟩ := mem_prod.1 (hz.app_mem hn)
     rw [app_sndS hn, h, psnd_opair]; exact hb
 
-theorem isFunc_zp_prod (hx : IsFunc x n Y) (hy : IsFunc y n Z) : IsFunc (zp x y) n (prod Y Z) := by
-  have h : IsFn (zp x y) (dom x) := isFn_lam _
-  rw [hx.dom_eq] at h
-  refine h.isFunc fun k hk => ?_
-  rw [app_zp (by rwa [hx.dom_eq])]
-  exact opair_mem_prod.2 ⟨hx.app_mem hk, hy.app_mem hk⟩
-
 theorem fstS_zp (hx : IsFunc x omega Y) : fstS (zp x y) = x :=
   (isFn_fstS _).ext hx.isFn fun n hn => by
     rw [app_fstS hn, app_zp (by rwa [hx.dom_eq]), pfst_opair]
@@ -93,14 +108,6 @@ theorem zp_fstS_sndS (hz : IsFunc z omega (prod Y Z)) : zp (fstS z) (sndS z) = z
     obtain ⟨a, b, -, -, h⟩ := mem_prod.1 (hz.app_mem hn)
     rw [app_zp (by rwa [(isFunc_fstS hz).dom_eq]), app_fstS hn, app_sndS hn, h, pfst_opair,
       psnd_opair]
-
-/-- The initial segments of a sequence of pairs. -/
-theorem rst_zp_prod {D k : V} (hx : IsFunc x D Y) (hy : IsFunc y D Z) (hk : k ⊆ D) :
-    rst (zp x y) k = zp (rst x k) (rst y k) :=
-  ((isFunc_zp_prod hx hy).rst hk).isFn.ext
-    (isFunc_zp_prod (hx.rst hk) (hy.rst hk)).isFn fun j hj => by
-    rw [(isFunc_zp_prod hx hy).app_rst hk hj, app_zp (by rw [hx.dom_eq]; exact hk j hj),
-      app_zp (by rwa [(hx.rst hk).dom_eq]), hx.app_rst hk hj, hy.app_rst hk hj]
 
 end Pairs
 
@@ -153,7 +160,7 @@ theorem footnote2_increasing (h : IsWHomog κ Y Z μ) {x i : V} (hx : x ∈ func
     have h3 := h.inj.2 _ _ (rst_mem_FinSeq_of_mem_omega (hs hl) hj) (hs hk) h2
     have h4 : app i k ⊆ app i l := by
       have h5 : dom (rst (rst x (app i l)) j) ⊆ dom (rst x (app i l)) :=
-        dom_subset_of_subset rst_subset
+        dom_subset rst_subset
       rwa [h3, hd hk, hd hl] at h5
     refine ((isOrd_of_mem_omega (hi.app_mem hk)).mem_or_subset
       (isOrd_of_mem_omega (hi.app_mem hl))).resolve_right fun h5 => ?_
@@ -338,7 +345,7 @@ The paper prints `Z^ω`, a misprint for the `ω^ω` of Proposition 2.10. Every s
 projection of a closed subset of `Y^ω × Z^ω` for some `Z`. -/
 theorem isWHomK_projM (hT : IsTr Y Z T) (hZ : Z ≼ᶜ omega) :
     IsWHomK κ Y (projM T Y Z) := by
-  obtain ⟨e, he, he1, he2⟩ := exists_enum_omega ∅ (FinSeq_countable hZ)
+  obtain ⟨e, he, he1, he2⟩ := exists_enum_omega ∅ (FinSeq_leC hZ)
   have he' : ∀ {n}, n ∈ (omega : V) → app e n ∈ FinSeq Z := fun {n} hn => by
     rcases he1 n hn with h | h
     · exact h
@@ -373,8 +380,8 @@ theorem isWHomK_projM (hT : IsTr Y Z T) (hZ : Z ≼ᶜ omega) :
       rw [dom_rst_branch hf hn] at hd
       rw [dom_rst_branch hf hn'] at hd'
       refine ⟨isMeasOn₁_prin hm', hd, ?_⟩
-      have h1 := projects_mprj (isUltOn_prin hm) hd' hn (subset_succ n)
-      rwa [mprj_prin hm, rst_rst (subset_succ n)] at h1
+      have h1 := projects_mprj (isUltOn_prin hm) hd' hn (subset_succ_self n)
+      rwa [mprj_prin hm, rst_rst (subset_succ_self n)] at h1
     · have h1 := hA n hn
       rw [app_subTwr hn, hv hn] at h1
       exact (mem_prin.1 h1).2
@@ -468,7 +475,7 @@ theorem isWHTree_omega_iff (hT : IsTr omega Z T) :
     obtain ⟨σ, hσc, hσ⟩ : ∃ σ, σ ≼ᶜ omega ∧ ∀ ν, ν ∈ σ ↔ ∃ s, s ∈ FinSeq (omega : V) ∧
         ν = app μ s :=
       ⟨repl (FinSeq omega) fun s => app μ s,
-        (repl_leC _).trans (FinSeq_countable (LeC.refl _)), fun ν => mem_repl⟩
+        (repl_leC _).trans (FinSeq_leC (LeC.refl _)), fun ν => mem_repl⟩
     refine ⟨σ, fun ν hν => ?_, fun ν hν => ?_, hσc, fun x hx => ⟨fun hxT => ?_, ?_⟩⟩
     · obtain ⟨s, hs, rfl⟩ := (hσ ν).1 hν; exact hκ s hs
     · obtain ⟨s, hs, rfl⟩ := (hσ ν).1 hν; exact hμ.app_mem hs

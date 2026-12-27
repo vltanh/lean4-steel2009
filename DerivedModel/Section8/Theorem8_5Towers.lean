@@ -69,7 +69,7 @@ theorem exists_nat_bound {R : V → V → Prop} (h : ∀ m, m ∈ (omega : V) �
   refine ⟨K, hK, fun m hm i hi hKi => ?_⟩
   rcases mem_succ.1 hm with hm | rfl
   · exact h1 m hm i hi (Subset.trans h3 hKi)
-  · exact h2 i hi (Subset.trans (subset_of_mem_nat hK h4) hKi)
+  · exact h2 i hi (Subset.trans (subset_of_mem_omega hK h4) hKi)
 
 /-! ### Limits of witnesses -/
 
@@ -111,14 +111,14 @@ theorem exists_const_of_ple {F : V → V} (hκ : IsOrd κ) (hN : N ∈ (omega : 
   obtain ⟨M, hM, h2⟩ := exists_eventually_const (F := fun i => pfst (F i)) (by prove_def) hN
     (fun i hi => isOrd_of_mem_omega (h1 i hi).1) fun i hi hNi => (h i hi hNi).subset_fst (hF i hi)
   obtain ⟨K, hK, h3, h4⟩ := exists_omega_max hN hM
-  replace h4 := subset_of_mem_nat hK h4
+  replace h4 := subset_of_mem_omega hK h4
   obtain ⟨M', hM', h5⟩ := exists_eventually_const (F := fun i => psnd (F i)) (by prove_def) hK
     (fun i hi => hκ.mem (h1 i hi).2.1) fun i hi hKi => by
       refine (h i hi (Subset.trans h3 hKi)).subset_snd hκ (hF i hi) ?_
       have h6 := Subset.trans h4 hKi
       exact (h2 _ (succ_mem_omega hi) fun z hz => mem_succ.2 (.inl (h6 z hz))).trans (h2 i hi h6).symm
   obtain ⟨L, hL, h6, h7⟩ := exists_omega_max hM hM'
-  replace h7 := subset_of_mem_nat hL h7
+  replace h7 := subset_of_mem_omega hL h7
   refine ⟨L, hL, fun i hi hLi => ?_⟩
   rw [(h1 i hi).2.2, (h1 L hL).2.2, h2 i hi (Subset.trans h6 hLi), h2 L hL h6,
     h5 i hi (Subset.trans h7 hLi), h5 L hL h7]
@@ -147,7 +147,7 @@ theorem exists_wtn_of_lim (hκ : IsOrd κ) (hσ : σ ∈ Rl V) (hT : IsFunc T om
         rw [encn_congr' hi (fsq_congr (hGf hn') (hGf hM) hi h6)]
         exact hKn _ h3
     obtain ⟨L, hL, h5, h6⟩ := exists_omega_max hM hM'
-    replace h6 := subset_of_mem_nat hL h6
+    replace h6 := subset_of_mem_omega hL h6
     refine ⟨L, hL, fun n hn hLn => ?_⟩
     rw [← (hGf hn).snoc_rst hi, ← (hGf hL).snoc_rst hi, h1 n hn (Subset.trans h5 hLn), h1 L hL h5,
       h4 n hn (Subset.trans h6 hLn), h4 L hL h6]
@@ -161,7 +161,7 @@ theorem exists_wtn_of_lim (hκ : IsOrd κ) (hσ : σ ∈ Rl V) (hT : IsFunc T om
     rw [← (hGf hn).app_rst h4 h3, h2 n hn hMn, (hGf hM).app_rst h4 h3])
     (fun i _ v v' ⟨M, hM, h3⟩ ⟨M', hM', h4⟩ => by
       obtain ⟨L, hL, h5, h6⟩ := exists_omega_max hM hM'
-      rw [← h3 L hL h5, h4 L hL (subset_of_mem_nat hL h6)])
+      rw [← h3 L hL h5, h4 L hL (subset_of_mem_omega hL h6)])
   have hP' : IsFunc P omega (prod omega κ) := hP.isFunc fun i hi => by
     obtain ⟨M, hM, h3⟩ := h2 i hi
     rw [← h3 M hM (Subset.refl M)]; exact (hGf hM).app_mem hi
@@ -175,12 +175,12 @@ theorem exists_wtn_of_lim (hκ : IsOrd κ) (hσ : σ ∈ Rl V) (hT : IsFunc T om
     rw [hKG.app_rst hs hi, hP'.app_rst hs hi, h3 i hi K hK h4]
   have h7 := fsq_congr hKG hP' hn h6
   have h8 : rst (lpa (app T K) (fsq (app G K))) n = rst (lpa σ (fsq P)) n := by
-    refine (rst_real_iff (lpa_mem hTK (fsq_mem hKG)) (lpa_mem hσ (fsq_mem hP')) hn).2 fun i hi => ?_
+    refine (rst_eq_iff (lpa_mem hTK (fsq_mem hKG)) (lpa_mem hσ (fsq_mem hP')) hn).2 fun i hi => ?_
     have hi' := hs i hi
     have hin : succ i ⊆ n := fun z hz =>
-      (mem_succ.1 hz).elim (subset_of_mem_nat hn hi z) fun h => h ▸ hi
+      (mem_succ.1 hz).elim (subset_of_mem_omega hn hi z) fun h => h ▸ hi
     rw [app_lpa _ _ hi', app_lpa _ _ hi', encn_congr' (succ_mem_omega hi') fun j hj => h7 j (hin j hj)]
-    refine (rst_real_iff hTK hσ hK).1 (hTσ K hK) _ ?_
+    refine (rst_eq_iff hTK hσ hK).1 (hTσ K hK) _ ?_
     exact nat_mem_of_subset_of_mem (encn_mem (fsq_mem hP') (succ_mem_omega hi')) hK
       (encn_subset_encn (fsq_mem hP') hn (succ_mem_omega hi') hin) h5
   have h9 : rst (snq (app G K)) n = rst (snq P) n :=
@@ -223,15 +223,15 @@ theorem exists_answers (hσ : σ ∈ Rl V) (hF : ∀ n, n ∈ (omega : V) → Is
     have hkn := adn_mem hn' hk
     have h4 : rst (ctn (encn σ (succ n)) β) (adn (succ n) k) =
         rst (ctn (encn σ (succ n)) β') (adn (succ n) k) := by
-      refine (rst_real_iff h1 h1' hkn).2 fun j hj => ?_
+      refine (rst_eq_iff h1 h1' hkn).2 fun j hj => ?_
       rcases adn_cases hn' (mem_omega_of_mem hkn hj) with h5 | ⟨i, hi, rfl⟩
-      · exact (rst_real_iff h1 h1' hn').1 (h2.trans h2'.symm) j h5
+      · exact (rst_eq_iff h1 h1' hn').1 (h2.trans h2'.symm) j h5
       · rw [h3 i hi, h3' i hi]
-        exact (rst_real_iff hβ hβ' hk).1 h i ((adn_mem_adn_iff hn' hi hk).1 hj)
-    refine (rst_real_iff (hCR hn hβ) (hCR hn hβ') (succ_mem_omega hk)).2 fun i hi => ?_
+        exact (rst_eq_iff hβ hβ' hk).1 h i ((adn_mem_adn_iff hn' hi hk).1 hj)
+    refine (rst_eq_iff (hCR hn hβ) (hCR hn hβ') (succ_mem_omega hk)).2 fun i hi => ?_
     have hi' := mem_omega_of_mem (succ_mem_omega hk) hi
     rw [hC' hn hβ hi', hC' hn hβ' hi']
-    refine (rst_real_iff ((hF n hn).1.1.app_mem h1) ((hF n hn).1.1.app_mem h1') hkn).1
+    refine (rst_eq_iff ((hF n hn).1.1.app_mem h1) ((hF n hn).1.1.app_mem h1') hkn).1
       ((hF n hn).1.2 _ _ _ h1 h1' hkn h4) _ ?_
     rw [succ_adn _ hk, ← adn_succ _ hk]
     exact (adn_mem_adn_iff hn hi' (succ_mem_omega hk)).2 hi
@@ -318,7 +318,7 @@ theorem GmHyp.exists_thread (H : GmHyp A φ Θ l S κ) (hσ : σ ∈ stA A)
       ∀ i, i ∈ (omega : V) → M ⊆ i → app (app Θ m) (app T i) = v) (omega : V)
     (fun m hm => let ⟨M, hM, h6⟩ := h5 m hm; ⟨_, M, hM, h6⟩) (fun m _ v v' ⟨M, hM, h6⟩ ⟨M', hM', h7⟩ => by
       obtain ⟨L, hL, h8, h9⟩ := exists_omega_max hM hM'
-      rw [← h6 L hL h8, h7 L hL (subset_of_mem_nat hL h9)])
+      rw [← h6 L hL h8, h7 L hL (subset_of_mem_omega hL h9)])
   have hfl : IsFunc f omega l := hf.isFunc fun m hm => by
     obtain ⟨M, hM, h7⟩ := h6 m hm
     rw [← h7 M hM (Subset.refl M)]; exact H.mem m _ hm (hA M hM)
@@ -326,7 +326,7 @@ theorem GmHyp.exists_thread (H : GmHyp A φ Θ l S κ) (hσ : σ ∈ stA A)
   obtain ⟨M, hM, h7⟩ := exists_nat_bound (R := fun m i => app (app Θ m) (app T i) = app f m) h6 hn
   obtain ⟨K, hK, h8, h9⟩ := exists_omega_max hM hn
   have hs := mem_omega_subset hn
-  have hnK := subset_of_mem_nat hK h9
+  have hnK := subset_of_mem_omega hK h9
   have h10 : rst (thS Θ K (app T K)) n = rst f n := by
     have h11 : IsFn (thS Θ K (app T K)) K := isFn_lam _
     refine (h11.rst hnK).ext (hfl.rst hs).isFn fun m hm => ?_

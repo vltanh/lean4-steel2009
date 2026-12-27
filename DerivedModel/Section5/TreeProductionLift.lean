@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Basic.SigmaOne
 public import DerivedModel.Section5.TreeProductionForcing
 public import SetModel.Reflection.SymmetricLevel
 public import SetModel.SetTheory.Hessenberg
@@ -52,21 +53,7 @@ theorem D1.isInj {n : ℕ} {f g h : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf
 
 macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine DerivedModel.D1.isInj ?_ ?_ ?_)
 
-theorem S1T.prod {n : ℕ} {f g : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : S1T f) (hg : S1T g) :
-    S1T fun A c => prod (f A c) (g A c) := by
-  have hg1 := hg.comp_init
-  refine (show S1T fun A c => sUnion (repl (f A c) fun a => repl (g A c) fun b => opair a b) by
-    prove_s1).congr fun A c => SetModel.ext fun z => ?_
-  rw [mem_sUnion, mem_prod]
-  constructor
-  · rintro ⟨a, b, ha, hb, rfl⟩
-    exact ⟨_, (mem_repl).2 ⟨a, ha, rfl⟩, (mem_repl).2 ⟨b, hb, rfl⟩⟩
-  · rintro ⟨y, hy, hz⟩
-    obtain ⟨a, ha, rfl⟩ := (mem_repl).1 hy
-    obtain ⟨b, hb, rfl⟩ := (mem_repl).1 hz
-    exact ⟨a, b, ha, hb, rfl⟩
-
-macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine DerivedModel.S1T.prod ?_ ?_)
+macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine SetModel.S1T.prod ?_ ?_)
 
 section Sigma
 

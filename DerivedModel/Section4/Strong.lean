@@ -97,7 +97,7 @@ theorem theorem4_5 [Countable V] (hl : IsCardOf (Vs l) l) (hκ : κ ∈ l)
   have : IsZFC (classSub M) := isZFC_of_emb hJ.emb
   have hJ' := hJ.strongAt
   have hω : omega ∈ l := hl.1.1.trans hJ'.isInacc.2.1 hκ
-  have hl' : IsLim l := isLim_of_isCard_omega hl.1 hω
+  have hl' : IsLim l := isLim_of_isCard hl.1 hω
   have hPP : power (power κ) ∈ Vs l :=
     power_mem_Vs hl' (power_mem_Vs hl' (ord_mem_Vs hl' hκ))
   have hμl : μ ∈ l := mem_of_leC_Vs hl' hl.2.1 hPP hμ.1 hμ.2.2
@@ -124,7 +124,7 @@ theorem corollary4_6 [Countable V] (hl : IsCardOf (Vs l) l) (hκ : κ ∈ l)
   have : IsZFC (classSub M) := isZFC_of_emb hJ.emb
   have hJ' := hJ.strongAt
   have hω : omega ∈ l := hl.1.1.trans hJ'.isInacc.2.1 hκ
-  have hl' : IsLim l := isLim_of_isCard_omega hl.1 hω
+  have hl' : IsLim l := isLim_of_isCard hl.1 hω
   have hPP : power (power κ) ∈ Vs l :=
     power_mem_Vs hl' (power_mem_Vs hl' (ord_mem_Vs hl' hκ))
   have hμl : μ ∈ l := mem_of_leC_Vs hl' hl.2.1 hPP hμ.1 hμ.2.2

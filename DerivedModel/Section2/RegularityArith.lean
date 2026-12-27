@@ -62,27 +62,6 @@ theorem Fi.prod {a b : V} (ha : Fi a) (hb : Fi b) : Fi (prod a b) :=
     obtain ⟨x, y, hx, hy, rfl⟩ := mem_prod.1 hz
     exact opair_mem_prod.2 ⟨mem_union.2 (.inl hx), mem_union.2 (.inr hy)⟩)
 
-/-- A number does not inject into a smaller number. -/
-theorem succ_not_leC {n : V} (hn : n ∈ (omega : V)) : ¬ succ n ≼ᶜ n := by
-  classical
-  refine omega_induction (P := fun n => ¬ succ n ≼ᶜ n) (by prove_def)
-    (fun ⟨f, hf, _⟩ => notMem_empty _ (hf.app_mem (mem_succ.2 (.inr rfl)))) (fun n _ ih => ?_) hn
-  rintro ⟨f, hf, hi⟩
-  have ht : succ n ∈ succ (succ n) := mem_succ.2 (.inr rfl)
-  have hs : ∀ i, i ∈ succ n → i ∈ succ (succ n) := fun i hi => mem_succ.2 (.inl hi)
-  have hne : ∀ i, i ∈ succ n → i ≠ succ n := fun i hi h => mem_irrefl _ (h ▸ hi)
-  refine ih (leC_of (F := fun i => if app f i = n then app f (succ n) else app f i)
-    (fun i hin => ?_) fun i j hin hjn h => ?_)
-  · split_ifs with h
-    · exact (mem_succ.1 (hf.app_mem ht)).resolve_right fun h' =>
-        hne i hin (hi _ _ (hs i hin) ht (h.trans h'.symm))
-    · exact (mem_succ.1 (hf.app_mem (hs i hin))).resolve_right h
-  · split_ifs at h with h1 h2 h2
-    · exact hi _ _ (hs i hin) (hs j hjn) (h1.trans h2.symm)
-    · exact (hne j hjn (hi _ _ (hs j hjn) ht h.symm)).elim
-    · exact (hne i hin (hi _ _ (hs i hin) ht h)).elim
-    · exact hi _ _ (hs i hin) (hs j hjn) h
-
 theorem leC_iff_subset {m n : V} (hm : m ∈ (omega : V)) (hn : n ∈ (omega : V)) :
     m ≼ᶜ n ↔ m ⊆ n := by
   refine ⟨fun h => ?_, leC_of_subset⟩

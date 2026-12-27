@@ -126,7 +126,7 @@ variable {V W : Type u} [L.Structure V] [IsZF V] [L.Structure W] [IsZF W] {x z c
 theorem nodeRel_iff_map (e : EndEmb W V) {z i j : W} : NodeRel (e z) (e i) (e j) ↔ NodeRel z i j := by
   have h1 : app (e z) (pr (e i) (e j)) = e (app z (pr i j)) := by
     rw [e.map_app, show e (pr i j) = pr (e i) (e j) from
-      Sharp.s1t_map (f := fun _ c => pr (c 0) (c 1)) (Sharp.S1T.pr (.var 0) (.var 1)) e ![i, j] ]
+      S1T.map (f := fun _ c => pr (c 0) (c 1)) (S1T.pr (.var 0) (.var 1)) e ![i, j] ]
   rw [NodeRel, h1, ← e.map_empty, e.eq_iff, NodeRel]
 
 theorem IsCo.map (e : EndEmb W V) {z c : W} (h : IsCo z c) : IsCo (e z) (e c) := fun i hi w => by

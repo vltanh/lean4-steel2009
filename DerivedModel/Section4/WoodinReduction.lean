@@ -76,7 +76,7 @@ theorem SmallT.mono {Y Z T δ δ' e e' : V} (h : SmallT Y Z T δ e)
   have hnω := mem_omega_subset hn
   rw [show cmp e' (rst g n) = cmp e (rst f n) from
     (isFn_cmpS (hg'.rst hnω)).ext (isFn_cmpS (hf.rst hnω)) fun i hi => by
-      rw [app_cmpS (hg'.rst hnω) hi, app_cmpS (hf.rst hnω) hi, hg'.app_rst hnω hi,
+      rw [app_cmp_of_isFunc (hg'.rst hnω) hi, app_cmp_of_isFunc (hf.rst hnω) hi, hg'.app_rst hnω hi,
         hf.app_rst hnω hi, (h2 i (hnω i hi)).2] ]
   exact h1 n hn
 
@@ -137,7 +137,8 @@ theorem exists_smallT (G : Generic ℙ) (hδ : IsOrd δ) (hω : omega ⊆ δ) (h
     have hnω := mem_omega_subset hn
     rw [show cmp g (rst f n) = rst (app h x) n from
       (isFn_cmpS (hf'.rst hnω)).ext (hy.rst hnω).isFn fun k hk => by
-        rw [app_cmpS (hf'.rst hnω) hk, hf'.app_rst hnω hk, hy.app_rst hnω hk, (h2 k (hnω k hk)).2] ]
+        rw [app_cmp_of_isFunc (hf'.rst hnω) hk, hf'.app_rst hnω hk, hy.app_rst hnω hk,
+          (h2 k (hnω k hk)).2] ]
     exact h1 n hn
   exact h0.mono key
 
@@ -279,7 +280,7 @@ theorem funcs_chk_leC_tower {hl : IsLim δ} (hδ : HasStrongEmb δ) (hY : Y ∈ 
     have h1 : IsFn (cmp c x) omega := isFn_cmpS hx
     have h2 : ∀ n, n ∈ (omega : J.Ext) → ∃ y, y ∈ Y ∧ app (cmp c x) n = π (K.j y) := fun n hn => by
       obtain ⟨y, hy, h3⟩ := i.mem_map.1 (hx.app_mem hn)
-      exact ⟨y, hy, by rw [app_cmpS hx hn, h3, hc' y hy]⟩
+      exact ⟨y, hy, by rw [app_cmp_of_isFunc hx hn, h3, hc' y hy]⟩
     obtain ⟨a, ha⟩ := hπ.exists_eq_of_isFn hl hδ h1 fun n hn => by
       obtain ⟨y, -, h3⟩ := h2 n hn; exact ⟨_, h3.symm⟩
     have h3 : IsFunc a omega (K.j Y) := by
@@ -314,7 +315,7 @@ theorem funcs_chk_leC_tower {hl : IsLim δ} (hδ : HasStrongEmb δ) (hY : Y ∈ 
     have hx := mem_funcs.1 hx
     have hx' := mem_funcs.1 hx'
     refine hx.isFn.ext hx'.isFn fun n hn => hcinj _ _ (hx.app_mem hn) (hx'.app_mem hn) ?_
-    rw [← app_cmpS hx hn, h7, app_cmpS hx' hn]
+    rw [← app_cmp_of_isFunc hx hn, h7, app_cmp_of_isFunc hx' hn]
   exact h1.trans (i.leC ((leC_of_subset (fnS_condQ_subset hl hlδ)).trans hδ.1.Vs_leC))
 
 end Bounds

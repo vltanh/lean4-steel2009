@@ -97,7 +97,7 @@ theorem IsInd.inL_section (h : IsInd C (Rl V) B α i) (hn : n ∈ (omega : V)) :
     have hs : succ n ⊆ succ (succ n) := fun z hz => mem_succ.2 (.inl hz)
     rw [show rst (cmp i (snoc v l)) (succ n) = cmp i v from
       (IsFunc.rst hu.isFn_cmp hs).isFn.ext hv.isFn_cmp fun k hk => by
-        rw [app_rst_of hu.isFn_cmp hs hk, hu.app_cmp (hs k hk), hv.app_cmp hk,
+        rw [IsFn.app_rst hu.isFn_cmp hs hk, hu.app_cmp (hs k hk), hv.app_cmp hk,
           app_snoc_of_mem hv.1 hl hk] ] at h1
     exact ⟨_, h.isOrd _ (hu.app_mem (mem_succ.2 (.inr rfl))), h1⟩
   obtain ⟨b, hb, h1⟩ := inL_sep (X := opair C (Rl V)) (a := Rl V) (c := ![opair C (Rl V), cmp i v, n])
@@ -129,8 +129,8 @@ theorem IsGam.exists_pre {ξ : V} (h : IsGam C (Rl V) B α i) (hA : A ⊆ Rl V) 
     have hs : succ n ⊆ succ (succ n) := fun z hz => mem_succ.2 (.inl hz)
     have h3 : rst (cmp i (snoc v l)) (succ n) = cmp i v :=
       (IsFunc.rst hu.isFn_cmp hs).isFn.ext hv.isFn_cmp fun k hk => by
-        rw [app_rst_of hu.isFn_cmp hs hk, hu.app_cmp (hs k hk), hv.app_cmp hk, app_snoc_of_mem hv.1 hl hk]
-    rw [h3, hv.isFn_cmp.dom_eq, sUnion_succ_of_isTrans (isOrd_of_mem_omega hn).1, evn_jn hx ht, odd_jn hx ht,
+        rw [IsFn.app_rst hu.isFn_cmp hs hk, hu.app_cmp (hs k hk), hv.app_cmp hk, app_snoc_of_mem hv.1 hl hk]
+    rw [h3, hv.isFn_cmp.dom_eq, sUnion_succ (isOrd_of_mem_omega hn).1, evn_jn hx ht, odd_jn hx ht,
       ← h1]
   refine ⟨_, (isCts_mk hsn).comp ((isCts_mk hKω).comp (isCts_jn_left ht)), SetModel.ext fun x => ?_⟩
   rw [mem_pre]

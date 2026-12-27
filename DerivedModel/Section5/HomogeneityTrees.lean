@@ -34,11 +34,6 @@ universe u v
 
 /-! ### Dimensions and projections of the measures `μ*` -/
 
-theorem map_pw {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U]
-    (e : EndEmb W U) (Z n : W) : e (pw Z n) = pw (e Z) (e n) := by
-  rw [pw, pw, ← e.map_FinSeq]
-  exact e.map_sep fun u _ => by rw [← e.map_dom, e.eq_iff]
-
 section Extension
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {ℙ : ForcingNotion V} {Z μ ν : V}
@@ -53,7 +48,7 @@ theorem starM_eq (G : Generic ℙ) (Z μ : V) :
 
 theorem IsMeasOn.starM {κ : V} (h : IsMeasOn κ (FinSeq Z) μ) (hκ : IsOrd κ) (hP : SizeLt ℙ.P κ)
     (G : Generic ℙ) : IsMeasOn (G.chkEmb κ) (FinSeq (G.chkEmb Z)) (starM G Z μ) := by
-  have := h.ustar_chk hκ hP G
+  have := isMeasOn_star_small G hκ h hP
   rwa [← starM_eq, G.chkEmb.map_FinSeq] at this
 
 /-- A property holds `μ*`-almost everywhere if and only if it holds at almost all `u ∈ Z^{<ω}`. -/
@@ -64,11 +59,11 @@ theorem sep_mem_starM_iff (G : Generic ℙ) (hμ : IsUltOn (FinSeq Z) μ) {P : G
 
 theorem chk_mem_starM (G : Generic ℙ) (hμ : IsUltOn (FinSeq Z) μ) {A : V} :
     G.chkEmb A ∈ starM G Z μ ↔ A ∈ μ := by
-  rw [starM_eq]; exact chk_mem_ustar hμ
+  rw [starM_eq]; exact MS.chk_mem_ustar_iff _ hμ
 
 theorem isDim_starM_iff (G : Generic ℙ) (hμ : IsUltOn (FinSeq Z) μ) {n : V} :
     IsDim (G.chkEmb Z) (starM G Z μ) (G.chkEmb n) ↔ IsDim Z μ n := by
-  rw [IsDim, IsDim, ← map_pw, chk_mem_starM G hμ, G.chkEmb.mem_omega_iff]
+  rw [IsDim, IsDim, ← MS.map_pw, chk_mem_starM G hμ, G.chkEmb.mem_omega_iff]
 
 /-- The measure `μ*` projects to `ν*` if and only if `μ` projects to `ν`. -/
 theorem projects_starM_iff (G : Generic ℙ) (hμ : IsUltOn (FinSeq Z) μ) (hν : IsUltOn (FinSeq Z) ν)
@@ -92,7 +87,7 @@ theorem projects_starM_iff (G : Generic ℙ) (hμ : IsUltOn (FinSeq Z) μ) (hν 
     obtain ⟨m, n, hmn, hn, hm, -⟩ := id h
     refine projects_of hμ' hν' ((isDim_starM_iff G hμ).2 hn) ((isDim_starM_iff G hν).2 hm)
       (i.subset_iff.2 hmn) fun A hA => ?_
-    rw [starM_eq, mem_ustar_chk] at hA
+    rw [starM_eq, MS.mem_ustar_chk _] at hA
     obtain ⟨-, B, hB, h1⟩ := hA
     refine (sep_mem_starM_iff G hμ).2 ⟨_, (h.mem_iff hμ hν hm (hν.sub B hB)).1 hB, fun u hu => ?_⟩
     rw [← i.map_rst]
@@ -266,8 +261,8 @@ theorem piMap_iff (hμ : IsMeasOn κ (FinSeq Z) μ) (hν : IsMeasOn κ (FinSeq Z
       rw [h1 u hu, H.col.mem_iff]; exact hh.app_mem (hjF hu)
     have hm₀ := (isDim_j_iff J hℙ).1 hm
     have hm₁ := (isDim_starM_iff J hν.ult).2 hm₀
-    rw [H.uord_eq hν hβ hh hF' ⟨_, ult_univ_mem hν.ult, h1⟩,
-      H.uord_eq hμ hβ (isFunc_restr hh hm.1) (isFunc_restr hF' hm₁.1) ⟨_, ult_univ_mem hμ.ult,
+    rw [H.uord_eq hν hβ hh hF' ⟨_, IsUltOn.top_mem hν.ult, h1⟩,
+      H.uord_eq hμ hβ (isFunc_restr hh hm.1) (isFunc_restr hF' hm₁.1) ⟨_, IsUltOn.top_mem hμ.ult,
         fun u hu => key hmω hu (h1 _ (rst_mem_FinSeq_of_mem_omega hu hmω))⟩]
     exact piMap_uord hm₁ (e.isOrd_iff.2 hβ) hF'
 
@@ -344,7 +339,7 @@ theorem msB_eq {θ : (J.uf hℙ).Ult} (hθ : IsOrd θ) :
     rw [h1, h2, ← h3]
     refine H.uord_eq hμ hθ.succ (isFunc_lam fun _ _ => mem_succ.2 (.inr rfl))
       (isFunc_lam fun _ _ => by rw [h3]; exact mem_succ.2 (.inr rfl))
-      ⟨_, ult_univ_mem hμ.ult, fun u hu => ?_⟩
+      ⟨_, IsUltOn.top_mem hμ.ult, fun u hu => ?_⟩
     rw [app_lam (by rw [← J.chkEmb.map_FinSeq]; exact J.chkEmb.mem_iff.2 hu),
       app_lam (by rw [← j_FinSeq]; exact (j_mem_iff J hℙ).2 hu)]
   refine SetModel.ext fun z => ?_

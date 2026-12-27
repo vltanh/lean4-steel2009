@@ -17,7 +17,7 @@ The constructions for Proposition 2.5 and Remark 2.6 of J. R. Steel, *The derive
   `κ₀` with `|Y| < κ₀` is a homogeneity system for a tree.
 * `exists_isHomK_towers`: the countably complete towers `t ∈ Y^ω`, for `Y ⊆ meas_κ(Z)`, form a
   `κ`-homogeneous set relative to the set of all towers in `Y^ω`. `IsMeasTower.congr_lt`.
-* `dom_rst_inter`, `subset_of_mem_succ_omega`: restrictions and natural numbers.
+* `dom_rst_inter`: the domain of a restriction.
 -/
 
 @[expose] public section
@@ -49,12 +49,6 @@ theorem opair_mem_cutT : opair s u ∈ cutT Y Z S B D ↔ (s ∈ FinSeq Y ∧ u 
       rst x (app D m) = rst s (app D m) → rst u m ∈ app (app B x) m := by
   rw [cutT, mem_sep, opair_mem_prod, pfst_opair, psnd_opair]
 
-/-- A member of `m + 1` is a subset of `m`, for a natural number `m`. -/
-theorem subset_of_mem_succ_omega {k m : V} (hm : m ∈ (omega : V)) (h : k ∈ succ m) : k ⊆ m := by
-  rcases mem_succ.1 h with h | rfl
-  · exact (isOrd_of_mem_omega hm).1 k h
-  · exact Subset.refl _
-
 /-- The domain of a restriction. -/
 theorem dom_rst_inter (f k : V) : dom (rst f k) = dom f ∩ k := SetModel.ext fun i => by
   rw [mem_inter, mem_dom, mem_dom]
@@ -76,7 +70,7 @@ theorem isTr_cutT (hD : ∀ m, m ∈ (omega : V) → app D m ∈ (omega : V) ∧
     refine opair_mem_cutT.2 ⟨⟨rst_mem_FinSeq_of_mem_omega hs hk,
       rst_mem_FinSeq_of_mem_omega hu hk⟩, ?_, fun x hx m hm h3 h4 => ?_⟩
     · rw [dom_rst_inter, dom_rst_inter, h1]
-    · have h5 : app D m ⊆ dom s := Subset.trans h3 (dom_subset_of_subset rst_subset)
+    · have h5 : app D m ⊆ dom s := Subset.trans h3 (dom_subset rst_subset)
       have h6 : app D m ⊆ k := fun i hi => (mem_inter.1 (dom_rst_inter s k ▸ h3 i hi)).2
       rw [rst_rst (Subset.trans (hD m hm).2 h6)]
       rw [rst_rst h6] at h4
@@ -244,7 +238,7 @@ theorem exists_isHomK_towers (hY : Y ⊆ meas κ Z) : ∃ A, IsHomK κ Y A ∧
           (isFunc_of_mem_FinSeq hs).isFn.app_rst (fun _ h => (mem_inter.1 h).1) hi
         rw [← h7 (mem_inter.2 h6), ← rst_rst_inter, rst_dom_self hs]
       have h6 : app K (rst s m) ⊆ app K s := h4 _ h1'
-        (Subset.trans h2' (dom_subset_of_subset rst_subset))
+        (Subset.trans h2' (dom_subset rst_subset))
         (h3'.congr_lt (isOrd_of_mem_omega h1') h5)
       rcases hP _ hs' with ⟨-, h7⟩ | ⟨d', hd', h7, h8⟩
       · rw [h7, psnd_opair]
@@ -261,7 +255,7 @@ theorem exists_isHomK_towers (hY : Y ⊆ meas κ Z) : ∃ A, IsHomK κ Y A ∧
         · exact absurd (h10 ▸ h9) (notMem_empty _)
         · rw [h11, psnd_opair]
           exact (h3.2 d (h10 ▸ mem_succ.2 (.inr rfl))).2.2 d'
-            (subset_of_mem_succ_omega hd (h10 ▸ h9)) hd'
+            (subset_of_mem_succ hd (h10 ▸ h9)) hd'
   refine ⟨_, ⟨_, _, hS.isHomog, rfl⟩, fun t ht ht' => ?_⟩
   have hKt : ∀ {n}, n ∈ (omega : V) → app K (rst t n) = n := fun {n} hn => by
     have hns := mem_omega_subset hn
@@ -284,6 +278,6 @@ theorem exists_isHomK_towers (hY : Y ⊆ meas κ Z) : ∃ A, IsHomK κ Y A ∧
     · exact absurd ((hKt (succ_mem_omega hm)).symm.trans h2) (succ_ne_empty _)
     · rw [hKt (succ_mem_omega hm)] at h2
       rw [h3, pfst_opair]
-      exact subset_of_mem_succ_omega hd (h2 ▸ mem_succ.2 (.inr rfl))
+      exact subset_of_mem_succ hd (h2 ▸ mem_succ.2 (.inr rfl))
 
 end DerivedModel

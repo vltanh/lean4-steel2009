@@ -101,7 +101,7 @@ theorem rst_mem_avgS (hE : IsHomog ξ κ Z E) (hμ : IsUltOn (FinSeq κ) μ)
   have h5 := (hE.app_mem hv).ult
   have h6 := hE.dim v hv
   rw [hvm.dom_eq] at h6
-  have h7 : m ⊆ dom u := by rw [← hvm.dom_eq]; exact dom_subset_of_subset hvu
+  have h7 : m ⊆ dom u := by rw [← hvm.dom_eq]; exact dom_subset hvu
   have h8 := ((hE.proj v u hv hu' hvu).mem_iff h4 h5 h6 h1).1 hXv
   exact ae_mono h4 (ae_and h4 h8 (ae_of_mem h4 (hE.dim u hu').2 fun w hw => hw)) fun w _ hw =>
     ⟨hw.1, ((isFunc_of_mem_FinSeq (mem_pw.1 hw.2).1).rst (by rwa [(mem_pw.1 hw.2).2])).isFn⟩
@@ -311,7 +311,7 @@ theorem exists_sigSys_avgS (h : StrongEmb T κ l' μ₀ N j) (hl' : IsLim l') (h
   · -- projections
     rw [hap s hs, hap t ht]
     have hn := dom_mem_omega hs
-    refine projects_of (hν ht).ult (hν hs).ult (hνd ht) (hνd hs) (dom_subset_of_subset hst)
+    refine projects_of (hν ht).ult (hν hs).ult (hνd ht) (hνd hs) (dom_subset hst)
       fun A hA => ?_
     have h3 := h.d0 (P := fun _ c => ∀ a, a ∈ c 1 → ∃ b, b ∈ c 0 ∧ ∀ u, u ∈ b → ∃ v, v ∈ a ∧
         IsFn v (c 2) ∧ ∀ q, q ∈ v → q ∈ u) (by prove_d0') ![app E t, app E s, dom s]
@@ -323,7 +323,7 @@ theorem exists_sigSys_avgS (h : StrongEmb T κ l' μ₀ N j) (hl' : IsLim l') (h
       refine ⟨_, ae_and hut h4 (ae_of_mem hut (hE.1.dim t ht).2 fun w hw => hw), fun u hu => ?_⟩
       obtain ⟨hu, h5, h6⟩ := (mem_sep).1 hu
       exact ⟨_, h5, ((isFunc_of_mem_FinSeq hu).rst (by
-        rw [(mem_pw.1 h6).2]; exact dom_subset_of_subset hst)).isFn, fun q hq => rst_subset q hq⟩
+        rw [(mem_pw.1 h6).2]; exact dom_subset hst)).isFn, fun q hq => rst_subset q hq⟩
     change ∀ a, a ∈ app j (app E s) → ∃ b, b ∈ app j (app E t) ∧ ∀ u, u ∈ b → ∃ v, v ∈ a ∧
       IsFn v (app j (dom s)) ∧ ∀ q, q ∈ v → q ∈ u at h3
     rw [h.map_nat hn] at h3
@@ -332,7 +332,7 @@ theorem exists_sigSys_avgS (h : StrongEmb T κ l' μ₀ N j) (hl' : IsLim l') (h
     refine ae_of_mem (hν ht).ult hb fun u hu => ?_
     obtain ⟨v, hv, h5, h6⟩ := h4 u hu
     have hu' := isFunc_of_mem_FinSeq ((hν ht).ult.sub b hb u hu)
-    rwa [← h5.eq_rst hu'.isFn (by rw [← h5.dom_eq]; exact dom_subset_of_subset h6) h6]
+    rwa [← h5.eq_rst hu'.isFn (by rw [← h5.dom_eq]; exact dom_subset h6) h6]
   · -- countable completeness
     have hr : ∀ {n}, n ∈ (omega : V) → rst f n ∈ FinSeq l := fun hn => hf.rst_mem_FinSeq hn
     let t : V := twr E f
@@ -461,7 +461,7 @@ theorem SigSys.isWHTree_chk (G : Generic ℙ) (hξ : IsOrd ξ) (hℙ : SizeLt �
   have h𝓝 : i 𝓝 ≼ᶜ omega := (leC_of_subset (i.subset_iff.2 fun z hz => (mem_inter.1 hz).1)).trans h𝓜
   refine isWHTree_of_countable (σ := repl (i 𝓝) (ustar (FinSeq (i Z)))) ?_ (fun μ hμ => ?_)
     ((repl_leC _).trans h𝓝) fun x hx => ?_
-  · have := MS.isTr_map i hT; rwa [i.map_omega] at this
+  · have := EndEmb.isTr i hT; rwa [i.map_omega] at this
   · obtain ⟨ν, hν, rfl⟩ := (mem_repl).1 hμ
     obtain ⟨ν, hν, rfl⟩ := i.mem_map.1 hν
     have hν' : ν ∈ 𝓝 := i.mem_iff.1 hν
@@ -603,7 +603,7 @@ theorem SmallT.exists_bound {ℙ : ForcingNotion V} {Z e : V} (G : Generic ℙ) 
     refine (opair_rst_mem_preT hx' hf hn).2 ?_
     rw [show cmp (i (lam omega fun n => n)) x = x from
       (isFn_cmpS hx').ext hxf.isFn fun k hk => by
-        rw [app_cmpS hx' hk]
+        rw [app_cmp_of_isFunc hx' hk]
         obtain ⟨z, hz, h4⟩ := i.mem_map.1 (hx'.app_mem hk)
         rw [h4, ← i.map_app, app_lam hz], rst_cmpS hf hns]
     exact (hH x hx).2 n hn

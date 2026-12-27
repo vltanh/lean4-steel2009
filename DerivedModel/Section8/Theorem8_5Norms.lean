@@ -129,14 +129,6 @@ theorem tlR_mem (hk : k ∈ (omega : V)) (hx : x ∈ Rl V) : tlR k x ∈ Rl V :=
 theorem ctn_tlR (hx : x ∈ Rl V) (hk : k ∈ (omega : V)) : ctn (encn x k) (tlR k x) = x :=
   ctn_eq hx hk fun _ hi => (app_tlR k x hi).symm
 
-theorem nrm_adn_lt (hj : j ∈ (omega : V)) (h : i ∈ j) : adn k i ∈ adn k j := by
-  refine omega_induction (P := fun j => i ∈ j → adn k i ∈ adn k j) (by prove_def)
-    (fun h => (notMem_empty _ h).elim) (fun j hj ih h => ?_) hj h
-  rw [adn_succ _ hj]
-  rcases mem_succ.1 h with h | rfl
-  · exact mem_succ.2 (.inl (ih h))
-  · exact mem_succ.2 (.inr rfl)
-
 theorem nrm_adn_lt_succ_iff (hi : i ∈ (omega : V)) (hj : j ∈ (omega : V)) :
     adn k i ∈ succ (adn k j) ↔ i ∈ succ j := by
   rw [mem_succ, mem_succ]
@@ -145,19 +137,19 @@ theorem nrm_adn_lt_succ_iff (hi : i ∈ (omega : V)) (hj : j ∈ (omega : V)) :
     rcases (isOrd_of_mem_omega hi).trichotomy (isOrd_of_mem_omega hj) with h1 | h1 | h1
     · exact .inl h1
     · exact .inr h1
-    · have h2 := nrm_adn_lt (k := k) hi h1
+    · have h2 := adn_mem_adn k hi h1
       rcases h with h | h
       · exact (mem_asymm h h2).elim
       · exact (mem_irrefl _ (h ▸ h2)).elim
-  · exact fun h => h.imp (nrm_adn_lt hj) fun h => congrArg (adn k) h
+  · exact fun h => h.imp (adn_mem_adn _ hj) fun h => congrArg (adn k) h
 
 /-- The digits of `x` up to the place `k + i` determine the digits of its tail up to `i`. -/
 theorem rst_tlR (hk : k ∈ (omega : V)) (hi : i ∈ (omega : V)) (hx : x ∈ Rl V) (hy : y ∈ Rl V)
     (h : rst x (succ (adn k i)) = rst y (succ (adn k i))) :
     rst (tlR k x) (succ i) = rst (tlR k y) (succ i) := by
   have hi' := succ_mem_omega hi
-  rw [rst_real_iff hx hy (succ_mem_omega (adn_mem hk hi))] at h
-  rw [rst_real_iff (tlR_mem hk hx) (tlR_mem hk hy) hi']
+  rw [rst_eq_iff hx hy (succ_mem_omega (adn_mem hk hi))] at h
+  rw [rst_eq_iff (tlR_mem hk hx) (tlR_mem hk hy) hi']
   intro j hj
   have hjω := mem_omega_of_mem hi' hj
   rw [app_tlR k x hjω, app_tlR k y hjω, h _ ((nrm_adn_lt_succ_iff hjω hi).2 hj)]
@@ -169,11 +161,11 @@ theorem rst_ctn (hz : z ∈ Rl V) (hk : k ∈ (omega : V)) (hi : i ∈ (omega : 
   have hn := succ_mem_omega (adn_mem hk hi)
   obtain ⟨h1, h2, h3⟩ := ctn_spec hz hk hα
   obtain ⟨h4, h5, h6⟩ := ctn_spec hz hk hβ
-  rw [rst_real_iff hα hβ (succ_mem_omega hi)] at h
-  rw [rst_real_iff h1 h4 hn]
+  rw [rst_eq_iff hα hβ (succ_mem_omega hi)] at h
+  rw [rst_eq_iff h1 h4 hn]
   intro j hj
   rcases adn_cases hk (mem_omega_of_mem hn hj) with h7 | ⟨l, hl, rfl⟩
-  · exact (rst_real_iff h1 h4 hk).1 (h2.trans h5.symm) j h7
+  · exact (rst_eq_iff h1 h4 hk).1 (h2.trans h5.symm) j h7
   · rw [h3 l hl, h6 l hl, h l ((nrm_adn_lt_succ_iff hl hi).1 hj)]
 
 /-! ### The two games -/
@@ -206,12 +198,12 @@ theorem pLe_lpN_iff (hm : m ∈ (omega : V)) (hσ : σ ∈ stA A) (hτ : τ ∈ 
     have hlow : ∀ {x j}, x ∈ Rl V → j ∈ k → app (G x) j = app x j := fun {x j} hx hj => by
       by_cases h1 : encn x k = encn z k
       · rw [hG1 h1]
-        exact (rst_real_iff (hcR (hfR hx)) hx hk).1
+        exact (rst_eq_iff (hcR (hfR hx)) hx hk).1
           ((ctn_spec hz hk (hfR hx)).2.1.trans (encn_inj hx hz hk hk h1).2.symm) j hj
       · rw [hG2 h1]
     refine ⟨lam (Rl V) G, isLip_of_digits ((isFn_lam _ hGd).isFunc fun x hx => by
       rw [hG hx]; exact hGR hx) fun x y j hx hy hj h1 => ?_, fun x j hx hj h1 => ?_⟩
-    · have h2 := (rst_real_iff hx hy (succ_mem_omega hj)).1 h1
+    · have h2 := (rst_eq_iff hx hy (succ_mem_omega hj)).1 h1
       have hjj : j ∈ succ j := mem_succ.2 (.inr rfl)
       rw [hG hx, hG hy]
       rcases adn_cases hk hj with h3 | ⟨i, hi, rfl⟩
@@ -220,7 +212,7 @@ theorem pLe_lpN_iff (hm : m ∈ (omega : V)) (hσ : σ ∈ stA A) (hτ : τ ∈ 
           h2 l (mem_succ.2 (.inl (subset_adn k hi l hl)))
         by_cases h4 : encn x k = encn z k
         · rw [hG1 h4, hG1 (h3 ▸ h4), (ctn_spec hz hk (hfR hx)).2.2 i hi, (ctn_spec hz hk (hfR hy)).2.2 i hi]
-          exact (rst_real_iff (hfR hx) (hfR hy) (succ_mem_omega hi)).1 (hf.2 _ _ _ (tlR_mem hk hx)
+          exact (rst_eq_iff (hfR hx) (hfR hy) (succ_mem_omega hi)).1 (hf.2 _ _ _ (tlR_mem hk hx)
             (tlR_mem hk hy) (succ_mem_omega hi) (rst_tlR hk hi hx hy h1)) i (mem_succ.2 (.inr rfl))
         · rw [hG2 h4, hG2 (h3 ▸ h4), h2 _ hjj]
     · obtain ⟨rfl, -⟩ := encn_inj hx hz hj hk h1
@@ -237,7 +229,7 @@ theorem pLe_lpN_iff (hm : m ∈ (omega : V)) (hσ : σ ∈ stA A) (hτ : τ ∈ 
       ((isFn_lam _).isFunc fun α hα => by rw [h1 hα]; exact tlR_mem hk (hfc hα))
       fun α β i hα hβ hi h2 => ?_, fun α hα => ?_⟩
     · rw [h1 hα, h1 hβ]
-      exact (rst_real_iff (tlR_mem hk (hfc hα)) (tlR_mem hk (hfc hβ)) (succ_mem_omega hi)).1
+      exact (rst_eq_iff (tlR_mem hk (hfc hα)) (tlR_mem hk (hfc hβ)) (succ_mem_omega hi)).1
         (rst_tlR hk hi (hfc hα) (hfc hβ) (hf.2 _ _ _ (hcR hα) (hcR hβ)
           (succ_mem_omega (adn_mem hk hi)) (rst_ctn hz hk hi hα hβ h2))) i (mem_succ.2 (.inr rfl))
     · obtain ⟨h2, h3⟩ := h _ k (hcR hα) hk (hce hα)

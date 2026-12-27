@@ -41,15 +41,6 @@ theorem S1T.ran (hf : S1T f) : S1T fun A c => ran (f A c) := by
   exact ⟨fun ⟨b, hb⟩ => ⟨mem_sUnion_sUnion_right hb, b, mem_sUnion_sUnion_left hb, hb⟩,
     fun ⟨_, b, _, hb⟩ => ⟨b, hb⟩⟩
 
-theorem S1T.pr (hf : S1T f) (hg : S1T g) : S1T fun A c => pr (f A c) (g A c) := by
-  have h : S1T fun (A : ZModel.{u}) (c : Fin 2 → A) => SetModel.pr (c 0) (c 1) := by
-    unfold SetModel.pr SetModel.natRec
-    refine .recV (.ite ?_ ?_ ?_) (.var _)
-    · prove_s1
-    · exact .succ (.dbl (.var _))
-    · exact .dbl (by prove_s1)
-  exact h.comp (θ := ![f, g]) fun i => by fin_cases i <;> assumption
-
 theorem S1T.tg (hf : S1T f) : S1T fun A c => tg (f A c) := by unfold SetModel.tg; prove_s1
 
 theorem S1T.jn (hf : S1T f) (hg : S1T g) : S1T fun A c => jn (f A c) (g A c) := by
@@ -192,13 +183,6 @@ end Codes
 
 section Levels
 
-/-- `Σ₁` functions commute with end embeddings. -/
-theorem s1t_map {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] {n : ℕ}
-    {f : ∀ A : ZModel.{u}, (Fin n → A) → A} (h : S1T f) (e : EndEmb W U) (c : Fin n → W) :
-    e (f ⟨W⟩ c) = f ⟨U⟩ fun i => e (c i) := by
-  have h1 := S1.endEmb h e (c := Fin.snoc (α := fun _ => W) c (f ⟨W⟩ c)) (by simp [Fin.init_def])
-  simpa [Fin.init_def] using h1
-
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {M : V}
 
 /-- In a transitive model of ZF a `Δ₁` relation has the same meaning as in the universe. -/
@@ -214,7 +198,7 @@ theorem rIn_iff_of_d1 (hM : IsZFs M) {P : ∀ A : ZModel.{u}, (Fin n → A) → 
 theorem mem_of_s1t (hM : IsZFs M) {f : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : S1T f) {c : Fin n → V}
     (hc : ∀ i, c i ∈ M) : f ⟨V⟩ c ∈ M := by
   have := hM.isZF
-  have h1 := s1t_map hf (setEmb hM.1) fun i => (⟨c i, hc i⟩ : setSub M)
+  have h1 := S1T.map hf (setEmb hM.1) fun i => (⟨c i, hc i⟩ : setSub M)
   have h2 : f ⟨V⟩ c = setEmb hM.1 (f ⟨setSub M⟩ fun i => (⟨c i, hc i⟩ : setSub M)) := h1.symm
   rw [h2]
   exact (f ⟨setSub M⟩ fun i => (⟨c i, hc i⟩ : setSub M)).property

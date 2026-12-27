@@ -97,7 +97,7 @@ theorem IsWHomog.notMem_projM_wmsTree (h : IsWHomog κ Y Z μ) (hx : x ∈ whomS
   obtain ⟨-, a, -, -, ha⟩ := mem_projM_wmsTree.1 h1
   refine ht.not_isDescT (a := lam omega fun n => app a (app i n)) hc ⟨isFn_lam _, fun n hn => ?_⟩
   have hn' := succ_mem_omega hn
-  have hp := ht.projects hn' (subset_succ n) hn
+  have hp := ht.projects hn' (subset_succ_self n) hn
   have hd := ht.isDim hn
   have hd' := ht.isDim hn'
   rw [app_subTwr hn, app_subTwr hn'] at *
@@ -142,12 +142,6 @@ theorem MS.mem_projM_wmsTree_of_fns (hμ : ∀ s, s ∈ FinSeq Y → IsMeasOn₁
     rw [ha hk, ha hm', uord_mem_piMap_iff (hμx k hk) (hμx m hm') hp hdm hθ hθ (hf m hm') (hf k hk)]
     exact hd m k d hm hk hp hdm
 
-theorem IsWHomog.isDim_zero (h : IsWHomog κ Y Z μ) : IsDim Z (app μ ∅) ∅ := by
-  obtain ⟨n, hn, h1⟩ := h.dim ∅ (empty_mem_FinSeq Y)
-  have h2 : dom (∅ : V) = ∅ := (mem_pw.1 (mem_pw_zero (Z := Y).2 rfl)).2
-  rw [h2] at hn
-  rwa [eq_empty_iff.2 fun z hz => notMem_empty z (hn z hz)] at h1
-
 end Along
 
 
@@ -156,11 +150,6 @@ end Along
 section Branch
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {κ Y Z T μ θ x i j k m n d : V}
-
-theorem MS.omega_subset_total (hm : m ∈ (omega : V)) (hn : n ∈ (omega : V)) : m ⊆ n ∨ n ⊆ m := by
-  rcases (isOrd_of_mem_omega hm).mem_or_subset (isOrd_of_mem_omega hn) with h | h
-  · exact .inl (subset_of_mem_omega hn h)
-  · exact .inr h
 
 /-- A definable family of subsets of `J`, as a function on `I`. -/
 theorem MS.exists_fam {I J : V} {Q : V → V → Prop}
@@ -297,14 +286,14 @@ theorem IsWHomog.exists_thread (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y) 
   -- the union of the chain
   have hr : ∀ {m n}, m ∈ (omega : V) → n ∈ (omega : V) → m ⊆ dom (app U n) →
       rst (app U n) m = rst (app U m) m := fun {m n} hm hn hmn => by
-    rcases omega_subset_total hm hn with h1 | h1
+    rcases omega_total hm hn with h1 | h1
     · rw [(hp n hn m h1 hm).2.1, rst_rst (hd m hm)]
     · rw [(hp m hm n h1 hn).2.1, rst_rst hmn]
   obtain ⟨y, hy, hyr⟩ := exists_branch_of_chain (Z := Z) (c := lam omega fun n => rst (app U n) n)
     fun n hn => by
       have hn' := succ_mem_omega hn
-      have h1 : n ⊆ dom (app U (succ n)) := fun z hz => hd _ hn' z (subset_succ n z hz)
-      rw [app_lam hn, app_lam hn', rst_rst (subset_succ n), hr hn hn' h1]
+      have h1 : n ⊆ dom (app U (succ n)) := fun z hz => hd _ hn' z (subset_succ_self n z hz)
+      rw [app_lam hn, app_lam hn', rst_rst (subset_succ_self n), hr hn hn' h1]
       exact ⟨rst_mem_pw (mem_pw.2 ⟨(hU n hn).2.1, rfl⟩) hn (hd n hn), rfl⟩
   -- the tower of the projections
   obtain ⟨t, ht, ht'⟩ := exists_fn (R := fun m j => j ∈ (omega : V) ∧
@@ -317,7 +306,7 @@ theorem IsWHomog.exists_thread (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y) 
   have hMt : ∀ {m n}, m ∈ (omega : V) → n ∈ (omega : V) → m ⊆ dom (app U n) →
       app μ (rst x (app t m)) = mprj Z m (app μ (rst x (app K n))) := fun {m n} hm hn hmn => by
     rw [(ht' m hm).2]
-    rcases omega_subset_total hm hn with h1 | h1
+    rcases omega_total hm hn with h1 | h1
     · exact Projects.eq_mprj (hM hn).ult ((hM hm).mprj hm).ult ((hp n hn m h1 hm).1.trans
         (hM hn).ult (hM hm).ult ((hM hm).mprj hm).ult
         (projects_mprj (hM hm).ult (hU m hm).2.2 hm (hd m hm)))
@@ -333,9 +322,9 @@ theorem IsWHomog.exists_thread (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y) 
   refine ⟨t, y, htf, isMeasTower_of_succ fun n hn => ?_, hy, fun m hm => ?_⟩
   · have hn' := succ_mem_omega hn
     rw [app_subTwr hn, app_subTwr hn']
-    have h1 : n ⊆ dom (app U (succ n)) := fun z hz => hd _ hn' z (subset_succ n z hz)
+    have h1 : n ⊆ dom (app U (succ n)) := fun z hz => hd _ hn' z (subset_succ_self n z hz)
     refine ⟨hMtm hn, hdt hn, Projects.of_subset (hM hn').ult (hMtm hn').ult (hMtm hn).ult ?_ ?_
-      (hdt hn') (hdt hn) (subset_succ n)⟩
+      (hdt hn') (hdt hn) (subset_succ_self n)⟩
     · rw [hMt hn' hn' (hd _ hn')]
       exact projects_mprj (hM hn').ult (hU _ hn').2.2 hn' (hd _ hn')
     · rw [hMt hn hn' h1]; exact projects_mprj (hM hn').ult (hU _ hn').2.2 hn h1
@@ -503,7 +492,7 @@ theorem MS.exists_bound_fin {Q : V → V → Prop}
   have key : ∀ {i j : V}, i ⊆ j → j ∈ (omega : V) → i ∈ (omega : V) → ∀ {k}, k ∈ (omega : V) →
       j ∈ k → i ∈ k := fun {i j} hij hj hi {k} hk hjk =>
     (isOrd_of_mem_omega hi).mem_of_subset_of_mem (isOrd_of_mem_omega hk) hij hjk
-  rcases omega_subset_total hn hm with h3 | h3
+  rcases omega_total hn hm with h3 | h3
   · refine ⟨m, hm, fun z k hz hk hmk => ?_⟩
     rcases mem_union.1 hz with h4 | h4
     · exact h1 z k h4 hk (key h3 hm hn hk hmk)
@@ -571,7 +560,7 @@ theorem MS.exists_konig (hZ : Z ∈ fins Z) {u : V} (hu : IsFunc u omega (FinSeq
         rwa [hfl.app_rst (subset_of_mem_omega (dom_mem_omega (hu.app_mem hl)) h5) h10,
           hfk.app_rst (subset_of_mem_omega (dom_mem_omega (hu.app_mem hk)) h2) h10] at e1
       · rw [h7, h4]
-    · rw [rst_rst (subset_succ _), h3]
+    · rw [rst_rst (subset_succ_self _), h3]
   have h0 : (∅ : V) ∈ sep (FinSeq Z) P := (hS _).2 ⟨empty_mem_FinSeq Z, fun n hn => by
     have h1 : dom (∅ : V) = ∅ := (mem_pw.1 (mem_pw_zero (Z := Z).2 rfl)).2
     rw [h1]
@@ -625,8 +614,8 @@ theorem IsWHomog.mem_whomS_of_fin (h : IsWHomog κ Y Z μ) (hZ : Z ∈ fins Z)
     have hn' := succ_mem_omega hn
     rw [app_subTwr hn, app_subTwr hn', (ht' n hn).2, (ht' _ hn').2]
     refine ⟨isMeasOn₁_prin (hyn hn), hdim hn, ?_⟩
-    have h2 := projects_mprj (isMeasOn₁_prin (hyn hn')).ult (hdim hn') hn (subset_succ n)
-    rwa [mprj_prin (hyn hn'), rst_rst (subset_succ n)] at h2
+    have h2 := projects_mprj (isMeasOn₁_prin (hyn hn')).ult (hdim hn') hn (subset_succ_self n)
+    rwa [mprj_prin (hyn hn'), rst_rst (subset_succ_self n)] at h2
   exact mem_whomS.2 ⟨hx, t, htf, htw, htw.ctblComplete_of_prin fun n hn =>
     ⟨rst y n, hyn hn, by rw [app_subTwr hn, (ht' n hn).2]⟩⟩
 

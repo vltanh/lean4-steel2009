@@ -11,8 +11,6 @@ public import DerivedModel.Section7.Defs
 The proofs of Corollary 3.4 and of projective determinacy from Corollary 3.3 of J. R. Steel, *The
 derived model theorem*.
 
-* `IsWHomK.sdiff`: Theorem 3.1 for sets: the complement of a `δ⁺`-weakly homogeneous subset of `Y^ω`
-  is `κ`-homogeneous for all `κ < δ`, if `δ` is a Woodin cardinal and `|Y| < δ`.
 * `IsLimWoodin.exists_isPlus`: below a limit `λ` of Woodin cardinals there are Woodin cardinals `δ`
   with `δ⁺ < λ` above every ordinal.
 * `HomLt.isDet`, `IsProj.mem_HomLt`: the sets in `Hom_{<λ}` are determined, and the projective sets
@@ -47,10 +45,6 @@ theorem IsPlus.mem_of_isInacc (h : IsPlus δ δ') (hl : IsInacc l) (hδ : δ ∈
     obtain ⟨α, hα, h3⟩ := hl.2.2 δ hδ
     exact not_power_leC δ (h3.trans (h.2.2 α (h2 _ hα)))
 
-/-- Theorem 3.1 for sets: the complement of a `δ⁺`-weakly homogeneous set is `<δ`-homogeneous. -/
-theorem IsWHomK.sdiff (h : IsWHomK δ' Y W) (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt Y δ) :
-    ∀ κ, κ ∈ δ → IsHomK κ Y (funcs omega Y \ W) := fun _ hκ => h.isHomK_compl hδ hδ' hY hκ
-
 theorem IsLimWoodin.isOrd (hl : IsLimWoodin l) : IsOrd l := hl.1.1
 
 /-- Above every ordinal below a limit `l` of Woodin cardinals there is a Woodin cardinal `δ` with
@@ -72,7 +66,7 @@ theorem HomLt.subset (hA : A ∈ HomLt l omega) : A ⊆ Rl V := (mem_HomLt.1 hA)
 theorem HomLt.of_isWHomK (hl : IsLimWoodin l) (h : ∀ κ, κ ∈ l → IsWHomK κ omega W) :
     Rl V \ W ∈ HomLt l omega := mem_HomLt.2 ⟨fun _ h => (mem_sdiff.1 h).1, fun κ hκ => by
   obtain ⟨δ, δ', h1, h2, h3, h4⟩ := hl.exists_isPlus hκ
-  exact (h δ' h4).sdiff h2 h3 ⟨omega, h2.1.2.1, .refl _⟩ κ h1⟩
+  exact (h δ' h4).isHomK_compl h2 h3 ⟨omega, h2.1.2.1, .refl _⟩ h1⟩
 
 /-- `Hom_{<l}` is closed downward under continuous reducibility: the third part of
 Corollary 3.4 (`cor:3.4`). -/

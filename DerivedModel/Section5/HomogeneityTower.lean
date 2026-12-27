@@ -11,7 +11,7 @@ Let `J` be generic for a stationary tower with conditions `ℙ.P ∈ V_κ`, let 
 generic embedding, where `M` is the range of the collapse `π`, and let `μ` be an ultrafilter on `I`
 that is complete for families indexed by elements of `V_κ`.
 
-* `isLim_of_isCard`, `IsPlus.omega_mem`, `IsPlus.isLim`, `IsPlus.towerQ_mem`: the cardinal `δ⁺` is a
+* `IsPlus.omega_mem`, `IsPlus.isLim`, `IsPlus.towerQ_mem`: the cardinal `δ⁺` is a
   limit ordinal above `ω`, and the conditions of the countable tower at `δ` form an element of
   `V_{δ⁺}`.
 * `mem_j_iff_subset`, `mem_j_iff_ae`: a set `A ⊆ j(I)` of `M` is in `j(μ)` if and only if `j(B) ⊆ A`
@@ -35,28 +35,7 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
-/-! ### Infinite cardinals -/
-
-theorem isLim_of_isCard {κ : V} (hκ : IsCard κ) (hω : omega ∈ κ) : IsLim κ := by
-  refine ⟨hκ.1, ⟨omega, hω⟩, fun α hα => ?_⟩
-  by_contra h
-  have hαo := hκ.1.mem hα
-  have h1 : κ = succ α := by
-    rcases hαo.succ.trichotomy hκ.1 with h2 | h2 | h2
-    · exact (h h2).elim
-    · exact h2.symm
-    · rcases mem_succ.1 h2 with h3 | h3
-      · exact (mem_irrefl _ (hκ.1.trans h3 hα)).elim
-      · exact (mem_irrefl _ (h3 ▸ hα)).elim
-  have hωα : omega ⊆ α := by
-    rw [h1] at hω
-    rcases mem_succ.1 hω with h2 | h2
-    · exact hαo.1 _ h2
-    · exact h2 ▸ Subset.refl _
-  refine hκ.2 α hα ?_
-  rw [h1]
-  exact (succ_leC_square (hωα _ empty_mem_omega) (hωα _ (succ_mem_omega empty_mem_omega))).trans
-    (square_leC_ord hαo hωα)
+/-! ### Successor cardinals -/
 
 theorem IsPlus.omega_mem {δ δ' : V} (h : IsPlus δ δ') (hl : IsLim δ) : omega ∈ δ' := by
   rcases isOrd_omega.trichotomy h.1.1 with h1 | h1 | h1
@@ -260,7 +239,7 @@ theorem sep_mem_ustar_iff (G : Generic ℙ) (hμ : IsUltOn I μ) {P : G.Ext → 
     (hPd : DP fun c : Fin 1 → G.Ext => P (c 0) := by prove_def) :
     sep (G.chkEmb I) P ∈ ustar (G.chkEmb I) (G.chkEmb μ) ↔
       ∃ B, B ∈ μ ∧ ∀ u, u ∈ B → P (G.chkEmb u) := by
-  rw [mem_ustar_chk]
+  rw [MS.mem_ustar_chk _]
   refine (and_iff_right fun z hz => ((mem_sep).1 hz).1).trans (exists_congr fun B =>
     and_congr_right fun hB => ?_)
   constructor

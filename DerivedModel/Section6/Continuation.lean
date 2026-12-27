@@ -83,85 +83,9 @@ theorem exists_small_iteration (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G :
     exact ⟨E.comp (equivEmb e.symm), fun x => by
       rw [EndEmb.comp_apply, equivEmb_apply, ← he, e.symm_apply_apply, hE]⟩
 
-/-! ### Projections and end embeddings -/
-
-section EndEmb
-
-variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZFC W] [IsZF U] {X Y T x : W}
-
-/-- The tree of the pairs `(s, t)` with `s ∈ ω^{<ω}` and `(x ↾ dom t, t) ∈ T`. -/
-noncomputable def ovT {V : Type u} [L.Structure V] [IsZF V] (T Y x : V) : V :=
-  sep (prod (FinSeq omega) (FinSeq Y)) fun z =>
-    dom (pfst z) = dom (psnd z) ∧ opair (rst x (dom (psnd z))) (psnd z) ∈ T
-
-theorem opair_mem_ovT {V : Type u} [L.Structure V] [IsZF V] {T Y x s t : V} :
-    opair s t ∈ ovT T Y x ↔ (s ∈ FinSeq (omega : V) ∧ t ∈ FinSeq Y) ∧
-      dom s = dom t ∧ opair (rst x (dom t)) t ∈ T := by
-  rw [ovT, mem_sep, opair_mem_prod, pfst_opair, psnd_opair]
-
-theorem isTreeOn_ovT {V : Type u} [L.Structure V] [IsZF V] {T X Y x : V} (hT : IsTr X Y T) :
-    IsTreeOn (ovT T Y x) Y := by
-  refine ⟨fun z hz => ?_, fun s t n h hn => ?_⟩
-  · obtain ⟨s, t, -, -, rfl⟩ := mem_prod.1 ((mem_sep).1 hz).1
-    obtain ⟨⟨h1, h2⟩, h3, -⟩ := opair_mem_ovT.1 hz
-    exact ⟨dom t, dom_mem_omega h2, s, t, h3 ▸ isFunc_of_mem_FinSeq h1, isFunc_of_mem_FinSeq h2, rfl⟩
-  · obtain ⟨⟨h1, h2⟩, h3, h4⟩ := opair_mem_ovT.1 h
-    have h5 : ∀ u : V, dom (rst u n) = dom u ∩ n := fun u => SetModel.ext fun k => by
-      rw [mem_inter, mem_dom, mem_dom]
-      simp only [opair_mem_rst]
-      exact ⟨fun ⟨y, h, h'⟩ => ⟨⟨y, h⟩, h'⟩, fun ⟨⟨y, h⟩, h'⟩ => ⟨y, h, h'⟩⟩
-    refine opair_mem_ovT.2 ⟨⟨rst_mem_FinSeq_of_mem_omega h1 hn, rst_mem_FinSeq_of_mem_omega h2 hn⟩,
-      by rw [h5, h5, h3], ?_⟩
-    rw [h5, ← rst_rst_inter]
-    exact hT.2 _ _ _ h4 hn
-
-/-- A point `x` is in the projection of a tree if and only if the tree of the attempts over `x` has
-a branch. -/
-theorem mem_projM_iff_ovT {V : Type u} [L.Structure V] [IsZF V] {T X Y x : V} :
-    x ∈ projM T X Y ↔ IsFunc x omega X ∧ lam omega (fun _ => ∅) ∈ proj (ovT T Y x) Y := by
-  have h0 : IsFunc (lam omega fun _ => (∅ : V)) omega omega := isFunc_lam fun _ _ => empty_mem_omega
-  rw [mem_projM, mem_proj, and_iff_right h0]
-  refine and_congr_right fun hx => exists_congr fun y => and_congr_right fun hy =>
-    forall_congr' fun k => imp_congr_right fun hk => ?_
-  rw [opair_mem_ovT, dom_rst_branch h0 hk, dom_rst_branch hy hk]
-  exact ⟨fun h => ⟨⟨(mem_pw.1 (rst_branch_mem_pw h0 hk)).1, (mem_pw.1 (rst_branch_mem_pw hy hk)).1⟩,
-    rfl, h⟩, fun h => h.2.2⟩
-
-theorem _root_.SetModel.EndEmb.map_ovT (e : EndEmb W U) : e (ovT T Y x) = ovT (e T) (e Y) (e x) := by
-  unfold ovT
-  rw [e.map_sep (P' := fun z => dom (pfst z) = dom (psnd z) ∧
-    opair (rst (e x) (dom (psnd z))) (psnd z) ∈ e T) fun z hz => ?_]
-  · simp
-  · obtain ⟨s, t, -, -, rfl⟩ := mem_prod.1 hz
-    rw [e.map_opair, pfst_opair, psnd_opair, pfst_opair, psnd_opair, ← e.map_dom, ← e.map_dom,
-      e.eq_iff, ← e.map_rst, ← e.map_opair, e.mem_iff]
-
-/-- **Membership in the projection of a tree is absolute** between a model of ZFC and an end
-extension. -/
-theorem _root_.SetModel.EndEmb.mem_projM_iff (e : EndEmb W U) (hT : IsTr X Y T) :
-    e x ∈ projM (e T) (e X) (e Y) ↔ x ∈ projM T X Y := by
-  have h1 : e (lam omega fun _ => (∅ : W)) = lam omega fun _ => (∅ : U) := by
-    rw [e.map_lam (F' := fun _ => ∅) fun _ _ => e.map_empty, e.map_omega]
-  rw [mem_projM_iff_ovT, mem_projM_iff_ovT, ← e.map_omega, e.isFunc_iff, e.map_omega, ← e.map_ovT, ← h1,
-    e.mem_proj_iff_of_ord (isTreeOn_ovT hT) (let ⟨κ, h, h', _⟩ := exists_card Y; ⟨κ, h.1, h'⟩)]
-
-end EndEmb
-
 /-! ### Absolute complements in a small extension -/
 
 variable {X Y Z T U : V}
-
-theorem _root_.SetModel.EndEmb.isTr {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W]
-    [IsZF U] (e : EndEmb W U) {X Y T : W} (h : IsTr X Y T) : IsTr (e X) (e Y) (e T) := by
-  refine ⟨fun z hz => ?_, fun s t n h1 hn => ?_⟩
-  · obtain ⟨w, hw, rfl⟩ := e.mem_map.1 hz
-    obtain ⟨n, hn, s, t, hs, ht, rfl⟩ := h.1 w hw
-    exact ⟨e n, e.mem_omega_iff.2 hn, e s, e t, e.isFunc_iff.2 hs, e.isFunc_iff.2 ht,
-      e.map_opair s t⟩
-  · obtain ⟨a, b, -, rfl, rfl⟩ := e.opair_mem.1 h1
-    obtain ⟨n, -, rfl⟩ := e.exists_omega hn
-    rw [← e.map_rst, ← e.map_rst, ← e.map_opair, e.mem_iff]
-    exact h.2 _ _ _ (by rwa [← e.map_opair, e.mem_iff] at h1) (e.mem_omega_iff.1 hn)
 
 /-- **Absolute complements in a small extension.** `l`-absolute complements of `V` are `l`-absolute
 complements in every `<l`-generic extension. -/

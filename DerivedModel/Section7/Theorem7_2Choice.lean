@@ -13,8 +13,6 @@ Let `V` be a model of `AD⁺` with a set `E` of reals that is not Suslin.
 * `ADPlus.exists_suslinTop`: there is a set `F` of reals such that `L(F, ℝ)` satisfies `AD` and
   dependent choice and has a largest class of Suslin sets, whose complete set `X` is Suslin in `V`
   and whose complement is not Suslin in `V`.
-* `exists_pre_of_isSuslin`: a Suslin set of reals is a continuous preimage of every set of reals
-  whose complement is not Suslin.
 * `scs_iff_of_submodel`: let `W` be a submodel with the reals of `V` and with a Suslin set `X` whose
   complement is not Suslin in `V`. Then the Suslin and co-Suslin sets of reals of `V` are the images
   of those of `W`.
@@ -208,16 +206,6 @@ section SCSets
 
 variable {W V : Type u} [L.Structure W] [L.Structure V] [IsZF W] [IsZF V] {e : EndEmb W V}
 
-/-- A Suslin set is a continuous preimage of every set of reals whose complement is not Suslin. -/
-theorem exists_pre_of_isSuslin (hA : AD V) {X B : V} (hX : X ⊆ Rl V) (hn : ¬ IsSuslin (Rl V \ X))
-    (hB : IsSuslin B) (hB' : B ⊆ Rl V) : ∃ f, IsCts f ∧ B = SetModel.pre (Rl V) f X := by
-  refine (hA.wadge hB' hX).resolve_right fun ⟨f, hf, h⟩ => hn ?_
-  have h1 : Rl V \ X = SetModel.pre (Rl V) f B := SetModel.ext fun x => by
-    rw [mem_sdiff, mem_pre]
-    refine and_congr_right fun hx => ?_
-    rw [h, mem_pre, mem_sdiff, and_iff_right hx, and_iff_right (hf.1.app_mem hx), not_not]
-  exact h1 ▸ hB.pre hf
-
 /-- **The Suslin and co-Suslin sets of `V` are those of the submodel.** Let `W` be a submodel with
 the same reals and a Suslin set `X` such that `ℝ \ X` is not Suslin in `V`. A set of reals of `V` is
 Suslin and co-Suslin if and only if it is the image of a set of `W` that is Suslin and co-Suslin in
@@ -227,8 +215,8 @@ theorem scs_iff_of_submodel (hR : e (Rl W) = Rl V) (hA : AD V) {X : W} (hX : IsS
   constructor
   · intro hB
     have hXs : e X ⊆ Rl V := hR ▸ e.subset_iff.2 hX.subset
-    obtain ⟨f, hf, h1⟩ := exists_pre_of_isSuslin hA hXs hn hB.1 hB.1.subset
-    obtain ⟨g, hg, h2⟩ := exists_pre_of_isSuslin hA hXs hn hB.2 hB.2.subset
+    obtain ⟨f, hf, h1⟩ := hA.exists_pre_of_isSuslin hXs hn hB.1
+    obtain ⟨g, hg, h2⟩ := hA.exists_pre_of_isSuslin hXs hn hB.2
     obtain ⟨f, hf', rfl⟩ := EndEmb.exists_isCts _ hR hf
     obtain ⟨g, hg', rfl⟩ := EndEmb.exists_isCts _ hR hg
     have h3 : e (SetModel.pre (Rl W) f X) = B := by rw [e.map_pre, hR, h1]

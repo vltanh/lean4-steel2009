@@ -75,36 +75,19 @@ theorem exists_isOD_of_inL_family (hP : ∀ C, C ∈ P → C ⊆ Rl V) (h0 : ∃
   have hP' : IsOD (opair (Rl V) P) P := .of_opair_right (.self _)
   have hD : DP fun c : Fin 1 → V => ODP P (c 0) := by unfold ODP; prove_def
   refine InL.closed_induction (D := ODP P) (fun hf c hc => ?_) (fun α hα => hod (.ord hα))
-    (fun z hz => hod (.of_mem_Vs_omega hz)) (fun z hz => ?_) h hD
+    (fun z hz => ?_) h hD
   · obtain ⟨C, hC, r, hr, h1⟩ := ODP.exists_common h0 hj hc
     exact ⟨C, hC, r, hr, .of_UT hf h1⟩
-  · let T : V := upair (opair (Rl V) P) (opair (Rl V) P) ∪
-      (opair (Rl V) P ∪ (upair (Rl V) P ∪ (P ∪ (Rl V ∪ Vs omega))))
-    have hT : ∀ z, z ∈ T ↔ z = opair (Rl V) P ∨ (z = upair (Rl V) (Rl V) ∨ z = upair (Rl V) P) ∨
-        (z = Rl V ∨ z = P) ∨ z ∈ P ∨ z ∈ Rl V ∨ z ∈ Vs (omega : V) := fun z => by
-      simp only [T, mem_union, mem_upair, or_self, opair]
-    have h1 : z ∈ T := tc_subset (fun y hy w hw => ?_)
-      (fun w hw => (hT w).2 (.inl (by simpa using hw))) z hz
-    · rcases (hT z).1 h1 with rfl | (rfl | rfl) | (rfl | rfl) | h | h | h
-      · exact hod (.self _)
-      · exact hod (hR.upair hR)
-      · exact hod (hR.upair hP')
-      · exact hod hR
-      · exact hod hP'
-      · exact ⟨z, h, cstR ∅, cstR_mem empty_mem_omega, .of_opair_right (.of_opair_left (.self _))⟩
-      · obtain ⟨C, hC⟩ := h0
-        exact ⟨C, hC, z, h, .of_opair_right (.of_opair_right (.self _))⟩
-      · exact hod (.of_mem_Vs_omega h)
-    · rw [hT] at hy ⊢
-      rcases hy with rfl | (rfl | rfl) | (rfl | rfl) | hy | hy | hy
-      · unfold opair at hw; rw [mem_upair] at hw; tauto
-      · rw [mem_upair, or_self] at hw; tauto
-      · rw [mem_upair] at hw; tauto
-      · exact .inr (.inr (.inr (.inr (.inl hw))))
-      · exact .inr (.inr (.inr (.inl hw)))
-      · exact .inr (.inr (.inr (.inr (.inl (hP y hy w hw)))))
-      · exact .inr (.inr (.inr (.inr (.inr (Rl_subset_Vs_omega hy w hw)))))
-      · exact .inr (.inr (.inr (.inr (.inr (isTrans_Vs isOrd_omega y hy w hw)))))
+  · rcases mem_tc_opair_Rl hP hz with rfl | (rfl | rfl) | (rfl | rfl) | h | h | h
+    · exact hod (.self _)
+    · exact hod (hR.upair hR)
+    · exact hod (hR.upair hP')
+    · exact hod hR
+    · exact hod hP'
+    · exact ⟨z, h, cstR ∅, cstR_mem empty_mem_omega, .of_opair_right (.of_opair_left (.self _))⟩
+    · obtain ⟨C, hC⟩ := h0
+      exact ⟨C, hC, z, h, .of_opair_right (.of_opair_right (.self _))⟩
+    · exact hod (.of_mem_Vs_omega h)
 
 end Family
 
@@ -124,7 +107,7 @@ theorem exists_isOD_homD (hl : IsLimWoodin l) (z : DerivedM G) : ODP (homD G) z 
   have h0 := empty_mem_lim hl.1
   obtain ⟨K, h⟩ := exists_isRestr G (hl.1.1.mem h0) (hl.1.1.1 _ h0)
   obtain ⟨C, hC, -⟩ := exists_isStar hl h0 h
-    (singleton_mem_HomLt (hl.ext (sizeLt_levyCol hl h0) K) (cstR_mem empty_mem_omega))
+    (HomLt.singleton (hl.ext (sizeLt_levyCol hl h0) K) (cstR_mem empty_mem_omega))
   exact ⟨C, mem_homD.2 hC⟩
 
 /-! ### The minimal witness is in `Hom_{<l}` -/

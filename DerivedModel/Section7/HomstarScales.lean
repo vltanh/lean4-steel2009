@@ -270,7 +270,7 @@ theorem cDcn_of_mem_Homstar (hl : IsLimWoodin l) (hA : (A' : G.Ext) ∈ Homstar 
 theorem IsStar.singleton (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {x : K.Ext} (hx : x ∈ Rl K.Ext)
     (hA' : IsStar h (upair x x) A') {x' : DerivedM G} (hx' : (x' : G.Ext) = h.emb x) (z : DerivedM G) :
     z ∈ A' ∧ z ∈ Rl (DerivedM G) ↔ z = x' := by
-  have hA := singleton_mem_HomLt (hl.ext (sizeLt_levyCol hl hα) K) hx
+  have hA := HomLt.singleton (hl.ext (sizeLt_levyCol hl hα) K) hx
   have hU : UR fun A E (c : Fin 1 → A) => c 0 ∈ E ∧ ∀ z, z ∈ Rl A → z ∈ E → z = c 0 := by prove_ur
   obtain ⟨h1, h2⟩ := (UR.isStar_iff hU hl hα h hA hA' (x := ![x]) (x' := ![x'])
     (fun i => by fin_cases i; exact hx) fun i => by fin_cases i; exact hx').1

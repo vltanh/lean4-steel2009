@@ -58,7 +58,7 @@ theorem relP_levelRd_iff {V : Type u} [L.Structure V] [IsZF V] (χ : L.BoundedFo
 /-- Satisfaction over `HC` at one real, for elements of the model and for elements of `HC`. -/
 theorem hcSatR_vec_iff {W : Type u} [L.Structure W] [IsZF W] {k : ℕ} {E : Fin k → W}
     {φ : (LP k).BoundedFormula Empty 1} {x : W} (hx : x ∈ Rl W) :
-    HCSatR E φ ![x] ↔ HCSat E φ ![⟨x, isHC_of_real hx⟩] :=
+    HCSatR E φ ![x] ↔ HCSat E φ ![⟨x, isHC_real hx⟩] :=
   (hcSatR_real_iff hx).trans
     (iff_of_eq (congrArg (HCSat E φ) (funext fun i => by fin_cases i; rfl)))
 
@@ -124,8 +124,8 @@ theorem level_star_iff_of (M : HomModel V) (hV : ADPlus V) (hL : ∀ x : V, InL 
   have h1 : LevelRd χ ⟨M.N⟩ ![proj T Z, r] ↔ LevelRd χ ⟨U.G.Ult⟩ ![U.G.j (proj T Z), U.G.j r] := by
     refine (up_j_iff (up_levelRd χ) U.G ![proj T Z, r]).symm.trans (iff_of_eq (congrArg _ ?_))
     funext i; fin_cases i <;> rfl
-  have h2 := hψ ⟨U.G.Ult⟩ _ D _ (isHC_of_real hjr) hdc hC₀ hB' hjr
-  have h3 := hψ ⟨V⟩ C B x (isHC_of_real hxR) hV.dc hCR hB hxR
+  have h2 := hψ ⟨U.G.Ult⟩ _ D _ (isHC_real hjr) hdc hC₀ hB' hjr
+  have h3 := hψ ⟨V⟩ C B x (isHC_real hxR) hV.dc hCR hB hxR
   have h4 := U.hcSatR_iff ψ (d := ![U.G.j r]) (x := ![x]) hsC hD fun i => by fin_cases i; exact hx
   have h5 : LevelRd χ ⟨M.N⟩ ![proj T Z, r] ↔ LevelRd χ ⟨V⟩ ![C, x] := by
     rw [h1, ← relP_levelRd_iff χ hjr, ← relP_levelRd_iff χ hxR]

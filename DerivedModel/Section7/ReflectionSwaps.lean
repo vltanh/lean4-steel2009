@@ -305,8 +305,9 @@ theorem exists_equiv_of_range {A B U : Type u} [L.Structure A] [L.Structure B] [
 
 /-- Absolutely complemented trees are preserved by isomorphisms. -/
 theorem IsAbsCompl.equiv {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U]
-    [Countable W] [Countable U] (e : W ≃[L] U) {κ X Y T : W} :
+    [Countable W] (e : W ≃[L] U) {κ X Y T : W} :
     IsAbsCompl (e κ) (e X) (e Y) (e T) ↔ IsAbsCompl κ X Y T := by
+  have : Countable U := e.symm.injective.countable
   obtain ⟨χ, hχ⟩ := exists_formula_isAbsCompl.{u}
   refine Iff.trans ?_ ((realize_equiv e χ ![κ, X, Y, T]).trans (hχ W ![κ, X, Y, T]).symm)
   refine (hχ U ![e κ, e X, e Y, e T]).trans (iff_of_eq ?_)

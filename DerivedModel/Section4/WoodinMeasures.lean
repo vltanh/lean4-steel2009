@@ -195,7 +195,7 @@ theorem projects_der (hu : u ∈ app j (Vs κ)) (hv : v ∈ app j (Vs κ)) (hn :
     change w ∈ B
     refine (mem_sep).2 ⟨hw, ?_⟩
     have h6 := isFunc_of_mem_FinSeq hw
-    have h7 : m ⊆ dom w := by rw [← h4.dom_eq]; exact dom_subset_of_subset h5
+    have h7 : m ⊆ dom w := by rw [← h4.dom_eq]; exact dom_subset h5
     rw [← h4.eq_rst h6.isFn h7 h5]; exact hw'
   · change IsFn v (app j m)
     rw [h.map_nat hm]; exact h2.isFn
@@ -269,7 +269,7 @@ theorem _root_.DerivedModel.sigSys_sig {T : V} (h : StrongEmb T κ l' μ N j) (h
   · rw [app_sig hu]; exact isDim_der h (h0 u hu).1 (h0 u hu).2.1 (h0 u hu).2.2
   · rw [app_sig hs, app_sig ht]
     exact projects_der h (h0 t ht).1 (h0 s hs).1 (h0 t ht).2.1 (h0 s hs).2.1 (h0 t ht).2.2
-      (h0 s hs).2.2 (dom_subset_of_subset hst) hst
+      (h0 s hs).2.2 (dom_subset hst) hst
   · intro B hB
     have hr : ∀ n, n ∈ (omega : V) → rst f n ∈ FinSeq l := fun n hn => hf.rst_mem_FinSeq hn
     have hfV : f ∈ Vs l' := isTrans_mem_Vs hl' hf.1

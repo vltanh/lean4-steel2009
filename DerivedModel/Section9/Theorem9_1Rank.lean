@@ -366,7 +366,7 @@ theorem Ranked.of_dense (hQ : IsCds 𝒬) (hE : ∀ k, k ∈ (omega : V) → k �
   obtain ⟨C₁, h3, h4, h5⟩ := h _ h1 (Subset.trans h2 hCC')
   have h6 : C₁ ⊆ pw (Rl V) (dom t) := fun z hz => by
     obtain ⟨u, hu, rfl⟩ := (hm z).1 (h4 z hz)
-    exact rst_mem_pw (hDC.1 u (hDD' u hu)) hkω (subset_succ _)
+    exact rst_mem_pw (hDC.1 u (hDD' u hu)) hkω (subset_succ_self _)
   have hm' : ∀ u, u ∈ sep (pw (Rl V) (succ (dom t))) (fun u => rst u (dom t) ∈ C₁) ↔
       u ∈ pw (Rl V) (succ (dom t)) ∧ rst u (dom t) ∈ C₁ := fun u => mem_sep
   obtain ⟨p, hp⟩ := hQ.ne C₁ h3
@@ -538,12 +538,12 @@ theorem exists_common_branch {E' T' κ' : V} (hQ : IsCds 𝒬)
     obtain ⟨u, hu⟩ := hQ.ne _ (hfm _ (succ_mem_omega hi')).1
     have h4 := (hov _ hi').2 u hu
     have h5 := (hov _ hi).1 _ h4
-    have h6 : rst (rst u (succ i)) i = rst u i := rst_rst (subset_succ i)
+    have h6 : rst (rst u (succ i)) i = rst u i := rst_rst (subset_succ_self i)
     rw [← h3 i hi _ h4, ← h3 _ hi' u hu, h6]
     refine ⟨?_, ?_⟩
-    · rw [← h6]; exact dgs_mem_pw (rst_mem_pw h5 hi (subset_succ i))
+    · rw [← h6]; exact dgs_mem_pw (rst_mem_pw h5 hi (subset_succ_self i))
     · rw [← h6]
-      exact (dgs_rst (pw_subset _ h5) hi (by rw [(mem_pw.1 h5).2]; exact subset_succ i))
+      exact (dgs_rst (pw_subset _ h5) hi (by rw [(mem_pw.1 h5).2]; exact subset_succ_self i))
   exact ⟨x, y, y', mem_Rl.2 hx, ⟨hy, fun i hi => hx1 i hi ▸ (hcT i hi).1⟩,
     ⟨hy', fun i hi => hx1 i hi ▸ (hcT i hi).2⟩⟩
 

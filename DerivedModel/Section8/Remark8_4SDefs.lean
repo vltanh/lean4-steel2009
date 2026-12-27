@@ -66,13 +66,6 @@ theorem IsLimLimWoodin.chkEmb {V : Type u} [L.Structure V] [IsZFC V] {l : V} (hl
   exact ⟨_, G.chkEmb.mem_iff.2 hκ, G.chkEmb.mem_iff.2 (hsub hα fun x hx => mem_union.2 (.inl hx)),
     h3.ext ⟨β, hsub hβ fun x hx => mem_union.2 (.inr hx), h1⟩ G⟩
 
-/-- The elements of `V_l` have size less than `l`. -/
-theorem sizeLt_of_mem_Vs_lim {V : Type u} [L.Structure V] [IsZFC V] {l X : V} (hl : IsLimWoodin l) (hX : X ∈ Vs l) :
-    SizeLt X l := by
-  obtain ⟨ξ, hξ, h1⟩ := mem_Vs'.1 hX
-  obtain ⟨α, hα, h2⟩ := IsBeth.sizeLt_Vs hl.isBeth hξ
-  exact ⟨α, hα, (leC_of_subset h1).trans h2⟩
-
 /-- A symmetric collapse over a model `N` of ZFC such that `ℝ*` is the set of the reals of `V` and every set of reals
 of `V` is in `Hom*`. The models `N[H]` and `V` are submodels of a model `U` with the same ordinals, and `U` is an
 extension of `V` by a set forcing. -/

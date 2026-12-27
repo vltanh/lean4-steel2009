@@ -75,7 +75,7 @@ theorem IsSigma21R.isOD {A r U : W} (hr : r ∈ Rl W) (h : IsSigma21R A r U) :
       refine and_congr_right fun hx => exists_congr fun B => and_congr_right fun _ => ?_
       rw [hcSatR_iff]
       exact (and_iff_right fun i => by
-        fin_cases i; exacts [isHC_of_real hx, isHC_of_real hr]).symm] at h1
+        fin_cases i; exacts [isHC_real hx, isHC_real hr]).symm] at h1
 
 /-- The set `B` of reals is contained in `A`, and it is the set of the codes of the pairs in the
 graph of a function from the reals to the reals. -/
@@ -98,8 +98,8 @@ theorem sigma21Coll_isUnifOf (A : W) : Sigma21Coll A (IsUnifOf A) := by
     refine (hφ ⟨W⟩ ![A, B, C] ![]).symm.trans ?_
     constructor
     · rintro ⟨h1, o, ho, h2⟩
-      refine ⟨hB, fun w hw => h1 ⟨w, isHC_of_real (hB w hw)⟩ hw, fun x hx => ?_⟩
-      have h3 := h2 ⟨x, isHC_of_real hx⟩ (by rw [ho]; exact mem_Rl.1 hx)
+      refine ⟨hB, fun w hw => h1 ⟨w, isHC_real (hB w hw)⟩ hw, fun x hx => ?_⟩
+      have h3 := h2 ⟨x, isHC_real hx⟩ (by rw [ho]; exact mem_Rl.1 hx)
       rw [ho] at h3
       exact (hψ ⟨W⟩ B (fun _ => x) fun _ => hx).2 ((realH_iff ψ fun _ => hx).1 h3)
     · rintro ⟨-, h1, h2⟩
@@ -158,7 +158,7 @@ theorem nOD_not_unif (h : AD W) (hdc : DCon (Rl W)) (hS : ∀ E : W, E ⊆ Rl W 
   have key : ∀ ψ, IsScale ψ (nOD W) → ∀ x, x ∈ Rl W → ∃ y, (y ∈ Rl W ∧ jn x y ∈ nOD W) ∧
       (y ∈ Rl W ∧ jn x y ∈ UnS (scC ψ)) ∧ ∀ y', y' ∈ Rl W ∧ jn x y' ∈ UnS (scC ψ) → y' = y :=
     fun ψ hψ x hx => by
-      obtain ⟨y₀, hy₀, h1⟩ := exists_real_not_isOD h x
+      obtain ⟨y₀, hy₀, h1⟩ := AD.exists_not_isOD h x
       have hu := (scaleOn_scC hψ).unif hdc
       obtain ⟨y, h2, h3⟩ := hu.2 x hx ⟨y₀, hy₀, (jn_mem_nOD hx hy₀).2 h1⟩
       exact ⟨y, ⟨h2.1, hu.1 _ h2.2⟩, h2, h3⟩

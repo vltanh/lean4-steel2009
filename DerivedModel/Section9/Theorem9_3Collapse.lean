@@ -66,9 +66,9 @@ theorem exists_sentence_sections (φ : (LP 2).BoundedFormula Empty 1) : ∃ χ :
 
 theorem hcSatR_real_iff {W : Type u} [L.Structure W] [IsZF W] {k : ℕ} {E : Fin k → W}
     {φ : (LP k).BoundedFormula Empty 1} {x : W} (hx : x ∈ Rl W) :
-    HCSatR E φ ![x] ↔ HCSat E φ fun _ => ⟨x, isHC_of_real hx⟩ := by
+    HCSatR E φ ![x] ↔ HCSat E φ fun _ => ⟨x, isHC_real hx⟩ := by
   refine ⟨fun ⟨c, hc, h⟩ => ?_, fun h => ⟨_, fun i => by fin_cases i; rfl, h⟩⟩
-  rwa [show c = fun _ => ⟨x, isHC_of_real hx⟩ from funext fun i => by
+  rwa [show c = fun _ => ⟨x, isHC_real hx⟩ from funext fun i => by
     fin_cases i; exact Subtype.ext (hc 0)] at h
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l α : V} {G : Generic (levyCol l)}
@@ -115,7 +115,7 @@ theorem lemma7_4_real (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A
     (hx' : (x' : G.Ext) = h.emb x) (hB : ∃ B : DerivedM G, B ⊆ Rl (DerivedM G) ∧ HCSatR ![A', B] φ ![x']) :
     ∃ B, B ∈ HomLt (K.chkEmb l) (omega : K.Ext) ∧ HCSatR ![A, B] φ ![x] := by
   have hlK := hl.ext (sizeLt_levyCol hl hα) K
-  obtain ⟨E, hE, h0, h1⟩ := exists_sections_mem_HomLt hlK hA (singleton_mem_HomLt hlK hx)
+  obtain ⟨E, hE, h0, h1⟩ := exists_sections_mem_HomLt hlK hA (HomLt.singleton hlK hx)
   obtain ⟨E', hE', hEs⟩ := exists_isStar hl hα h hE
   have hxR : x' ∈ Rl (DerivedM G) := (mem_Rl_derivedM_iff hl.1 G _).2 (hx' ▸ (h.emb_mem_Rstar hl.1.1 hα).2 hx)
   have hAR : A' ⊆ Rl (DerivedM G) :=
@@ -125,17 +125,17 @@ theorem lemma7_4_real (hl : IsLimWoodin l) (hα : α ∈ l) (h : IsRestr G K) {A
       (y.1 ∈ secR (E 1) (num 0) ↔ y.1 ∈ E 0) ∧ (y.1 ∈ secR (E 1) (num 1) ↔ y.1 = (c 0).1) :=
     .all (.and (.iff (.mem_secR 1 0 (Fin.last 1)) (.pred 0 (Fin.last 1)))
       (.iff (.mem_secR 1 1 (Fin.last 1)) (.eq (Fin.last 1) 0)))
-  have h2 := (hψ ⟨DerivedM G⟩ ![A', E'] fun _ => ⟨x', isHC_of_real hxR⟩).2 ((hcSat_isStar_pair hl hα h hA' hEs ψ
-    (fun _ => ⟨x, isHC_of_real hx⟩) _ fun _ => hx').1 ((hψ ⟨K.Ext⟩ ![A, E] _).1 fun y => by
+  have h2 := (hψ ⟨DerivedM G⟩ ![A', E'] fun _ => ⟨x', isHC_real hxR⟩).2 ((hcSat_isStar_pair hl hα h hA' hEs ψ
+    (fun _ => ⟨x, isHC_real hx⟩) _ fun _ => hx').1 ((hψ ⟨K.Ext⟩ ![A, E] _).1 fun y => by
       change (y.1 ∈ secR E (num 0) ↔ y.1 ∈ A) ∧ (y.1 ∈ secR E (num 1) ↔ y.1 = x)
       rw [h0, h1, mem_upair, or_self]; exact ⟨Iff.rfl, Iff.rfl⟩))
   have h3 : secR E' (num 0) = A' := SetModel.ext fun z =>
-    ⟨fun hz => (h2 ⟨z, isHC_of_real ((mem_sep (by prove_def)).1 hz).1⟩).1.1 hz,
-      fun hz => (h2 ⟨z, isHC_of_real (hAR z hz)⟩).1.2 hz⟩
+    ⟨fun hz => (h2 ⟨z, isHC_real ((mem_sep (by prove_def)).1 hz).1⟩).1.1 hz,
+      fun hz => (h2 ⟨z, isHC_real (hAR z hz)⟩).1.2 hz⟩
   have h4 : secR E' (num 1) = upair x' x' := SetModel.ext fun z => by
     rw [mem_upair, or_self]
-    exact ⟨fun hz => (h2 ⟨z, isHC_of_real ((mem_sep (by prove_def)).1 hz).1⟩).2.1 hz,
-      fun hz => (h2 ⟨z, isHC_of_real (hz ▸ hxR)⟩).2.2 hz⟩
+    exact ⟨fun hz => (h2 ⟨z, isHC_real ((mem_sep (by prove_def)).1 hz).1⟩).2.1 hz,
+      fun hz => (h2 ⟨z, isHC_real (hz ▸ hxR)⟩).2.2 hz⟩
   obtain ⟨χ, hχ⟩ := exists_sentence_sections.{u} φ
   obtain ⟨B, hB, hφ⟩ := hB
   obtain ⟨D, hD, h5⟩ := lemma7_4 hl hα h hE hEs χ ⟨B, hB, (hχ h3 h4).2 hφ⟩

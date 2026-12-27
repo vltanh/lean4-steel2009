@@ -1,6 +1,7 @@
 module
 
 public import DerivedModel.Basic.HCFormulas
+public import DerivedModel.Basic.SigmaOne
 
 /-!
 # Transitive sets coded by sets of reals
@@ -354,28 +355,6 @@ end Real
 section Emb
 
 variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] {n : ℕ}
-
-/-- **`Σ₁` relations are upward absolute.** -/
-theorem _root_.SetModel.S1.endEmb {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (h : S1 P)
-    (e : EndEmb W U) {c : Fin n → W} (hc : P ⟨W⟩ c) : P ⟨U⟩ fun i => e (c i) := by
-  obtain ⟨φ, -, -, h1, h2⟩ := h.exists_rIn
-  obtain ⟨t, ht⟩ := h2 ⟨W⟩ c hc
-  -- a transitive set with the witness and the parameters
-  obtain ⟨P, hP⟩ : ∃ P : W, ∀ i, c i ∈ P := by
-    clear ht hc h1 h2 φ h P
-    induction n with
-    | zero => exact ⟨∅, fun i => i.elim0⟩
-    | succ m ih =>
-      obtain ⟨P, h1⟩ := ih (c := Fin.init c)
-      exact ⟨P ∪ upair (c (Fin.last m)) (c (Fin.last m)),
-        Fin.lastCases (mem_union.2 (.inr (by simp))) fun i => mem_union.2 (.inl (h1 i))⟩
-  have h3 := ht (tc (P ∪ upair t t)) (isTrans_tc _) (fun i =>
-    subset_tc _ _ (mem_union.2 (.inl (hP i))))
-    (subset_tc _ _ (mem_union.2 (.inr (by simp))))
-  refine h1 ⟨U⟩ (e (tc (P ∪ upair t t))) _ ?_ (fun i => e.mem_iff.2
-    (subset_tc _ _ (mem_union.2 (.inl (hP i)))))
-    ((e.rIn_iff φ c).2 h3)
-  exact e.isTrans_iff.2 (isTrans_tc _)
 
 variable {D b : W} {x : Fin n → W}
 

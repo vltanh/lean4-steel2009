@@ -125,7 +125,7 @@ theorem enm_mem_Lv {X : V} (hκ : IsLim κ) (hs : s ∈ fins κ) : enm s ∈ Lv 
       exact insert_mem_fins (insert_mem_fins (empty_mem_fins _) ha) hb)
   have h1 : ∀ a, a ∈ s → col s a ∈ Lv X κ := fun a ha => by
     have h2 := osz_mem_omega (fun a ha => ord_of_mem_fins hκ.1 hs ha) hs
-    exact h0 _ (Sharp.omega_subset_of_isLim hκ _ (isOrd_omega.1 _ h2 _ (col_mem_col ha ha)))
+    exact h0 _ (omega_subset_of_isLim hκ _ (isOrd_omega.1 _ h2 _ (col_mem_col ha ha)))
   exact fins_Lv_subset hκ (repl_mem_fins hs fun a ha => hpair (hpair (h1 a ha) (h1 a ha))
     (hpair (h1 a ha) (h0 a (fins_subset hs a ha))))
 

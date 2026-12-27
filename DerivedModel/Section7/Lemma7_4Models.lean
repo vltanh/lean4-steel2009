@@ -94,7 +94,7 @@ theorem UR.exists_mem_HomLt_of_inL {P : ∀ A : ZModel.{u}, A → Prop} (hP : UR
   obtain ⟨ψ, hψ⟩ := hP
   obtain ⟨φ, hφ⟩ := HP.exists_real.{u} (1 : Fin 2) ψ
   -- the first predicate is not used
-  have hA := singleton_mem_HomLt (hl.ext (sizeLt_levyCol hl hα) K) (cstR_mem empty_mem_omega)
+  have hA := HomLt.singleton (hl.ext (sizeLt_levyCol hl hα) K) (cstR_mem empty_mem_omega)
   obtain ⟨A', -, hA'⟩ := exists_isStar hl hα h hA
   have h0 : ∀ (M : ZModel.{u}) (c : Fin 0 → HC M), c = ![] := fun _ _ => Subsingleton.elim _ _
   obtain ⟨B, hB, h2⟩ := lemma7_4_case1_derivedM hl hα h hA hA' hC E.property hE' (φ := φ) (by

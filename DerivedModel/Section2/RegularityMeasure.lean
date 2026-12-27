@@ -80,18 +80,11 @@ def ClosedC (K : V) : Prop := K ⊆ power omega ∧
 @[defn] protected theorem _root_.SetModel.DP.closedC {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) :
     DP fun c => ClosedC (f c) := by unfold DerivedModel.ClosedC; prove_def
 
-theorem inter_inter_of_subset {x m n : V} (h : n ⊆ m) : (x ∩ m) ∩ n = x ∩ n := SetModel.ext fun z => by
-  simp only [mem_inter]
-  exact ⟨fun h1 => ⟨h1.1.1, h1.2⟩, fun h1 => ⟨⟨h1.1, h z h1.2⟩, h1.2⟩⟩
-
-theorem inter_eq_self {x m : V} (h : x ⊆ m) : x ∩ m = x := SetModel.ext fun z => by
-  rw [mem_inter]; exact ⟨fun h1 => h1.1, fun h1 => ⟨h1, h z h1⟩⟩
-
 theorem inter_mem_trc {K x : V} (m : V) (hx : x ∈ K) : x ∩ m ∈ trc K m := mem_trc.2 ⟨x, hx, rfl⟩
 
 theorem trc_down {K t m n : V} (ht : t ∈ trc K m) (h : n ⊆ m) : t ∩ n ∈ trc K n := by
   obtain ⟨x, hx, rfl⟩ := mem_trc.1 ht
-  rw [inter_inter_of_subset h]; exact inter_mem_trc n hx
+  rw [inter_inter_of h]; exact inter_mem_trc n hx
 
 theorem trc_subset {K m : V} : trc K m ⊆ power m := fun t ht => by
   obtain ⟨x, -, rfl⟩ := mem_trc.1 ht; exact mem_power.2 fun z hz => (mem_inter.1 hz).2
@@ -200,9 +193,9 @@ theorem exists_konig {B : V → V → Prop} (hBd : DP fun c : Fin 2 → V => B (
         have hiN : i ⊆ N := fun z hz => hlN z (hil z (mem_succ.2 (.inl hz)))
         obtain ⟨t, ht, ht'⟩ := ih N hN hiN
         have h3 := h2 (t ∩ l') (hdown _ _ _ hN hl' hl'N ht)
-        rw [inter_inter_of_subset hil', hin] at h3
+        rw [inter_inter_of hil', hin] at h3
         refine ⟨t ∩ l, hdown _ _ _ hN hl hlN ht, ?_⟩
-        rw [inter_inter_of_subset hil, hin]
+        rw [inter_inter_of hil, hin]
         by_cases h4 : i ∈ t
         · rw [ite_eq_left h4, ht']
         · rw [ite_eq_right h4] at h3; exact (h3 ht').elim
@@ -212,7 +205,7 @@ theorem exists_konig {B : V → V → Prop} (hBd : DP fun c : Fin 2 → V => B (
   have hstep : ∀ i, i ∈ (omega : V) → v (succ i) ∩ i = v i := fun i hi => by
     rw [hvs i hi]
     by_cases h1 : Gd (succ i) (v i)
-    · rw [show T i (v i) = v i from ite_eq_left h1]; exact inter_eq_self (hvsub i hi)
+    · rw [show T i (v i) = v i from ite_eq_left h1]; exact inter_eq_of_subset (hvsub i hi)
     · rw [show T i (v i) = v i ∪ upair i i from ite_eq_right h1]
       refine SetModel.ext fun z => ?_
       rw [mem_inter, mem_union, mem_upair, or_self]
@@ -226,13 +219,13 @@ theorem exists_konig {B : V → V → Prop} (hBd : DP fun c : Fin 2 → V => B (
     refine omega_induction (P := fun m => n ⊆ m → v m ∩ n = v n) (by prove_def) (fun h1 => ?_)
       (fun m hm ih h1 => ?_) hm
     · obtain rfl : n = ∅ := Subset.antisymm h1 fun z hz => (notMem_empty z hz).elim
-      exact inter_eq_self (hvsub _ hn)
+      exact inter_eq_of_subset (hvsub _ hn)
     · rcases (isOrd_of_mem_omega hn).mem_or_subset (isOrd_of_mem_omega (succ_mem_omega hm))
         with h2 | h2
       · have h3 : n ⊆ m := (mem_succ.1 h2).elim (fun h => (isOrd_of_mem_omega hm).1 n h)
           fun h => h ▸ Subset.refl _
-        rw [← inter_inter_of_subset h3, hstep m hm, ih h3]
-      · rw [Subset.antisymm h1 h2]; exact inter_eq_self (hvsub _ (succ_mem_omega hm))
+        rw [← inter_inter_of h3, hstep m hm, ih h3]
+      · rw [Subset.antisymm h1 h2]; exact inter_eq_of_subset (hvsub _ (succ_mem_omega hm))
   -- the union of the nodes
   have hu : ∀ n, n ∈ (omega : V) → bigU omega v ∩ n = v n := fun n hn => by
     refine SetModel.ext fun z => ?_
@@ -248,7 +241,7 @@ theorem exists_konig {B : V → V → Prop} (hBd : DP fun c : Fin 2 → V => B (
     exact mem_omega_subset hm z (hvsub m hm z h1)
   refine ⟨bigU omega v, hus, fun n hn => ?_⟩
   obtain ⟨t, ht, ht'⟩ := hGd n hn n hn (Subset.refl n)
-  rw [inter_eq_self (hsub _ _ ht)] at ht'
+  rw [inter_eq_of_subset (hsub _ _ ht)] at ht'
   rw [hu n hn, ← ht']; exact ht
 
 /-- **Compactness.** Disjoint closed sets have disjoint sets of restrictions to some `m`. -/
@@ -447,7 +440,7 @@ theorem not_nullC_power : ¬ NullC (power (omega : V)) := fun h => by
   obtain ⟨u, hu, h1⟩ := exists_konig (B := fun n v => v ⊆ n ∧ v ∉ hit W n) (by prove_def)
     (fun n v h => h.1) (fun m n v _ hn hnm h => ⟨fun z hz => (mem_inter.1 hz).2, fun h1 => h.2 (by
       obtain ⟨-, l, hl, hln, h2⟩ := mem_hit.1 h1
-      rw [inter_inter_of_subset hln] at h2
+      rw [inter_inter_of hln] at h2
       exact mem_hit.2 ⟨h.1, l, hl, fun z hz => hnm z (hln z hz), h2⟩)⟩) fun n hn => by
     by_contra h1
     have h2 : power n ⊆ hit W n := fun t ht => by_contra fun h3 => h1 ⟨t, mem_power.1 ht, h3⟩
@@ -459,7 +452,7 @@ theorem not_nullC_power : ¬ NullC (power (omega : V)) := fun h => by
     exact absurd h5 (not_le.2 (lt_add_of_pos_left _ (pow2_pos _)))
   obtain ⟨n, hn, h2⟩ := hWc u (mem_power.2 hu)
   refine (h1 n hn).2 (mem_hit.2 ⟨fun z hz => (mem_inter.1 hz).2, n, hn, Subset.refl n, ?_⟩)
-  rwa [inter_inter_of_subset (Subset.refl n)]
+  rwa [inter_inter_of (Subset.refl n)]
 
 /-! ### Closed sets that are not null -/
 
@@ -610,7 +603,7 @@ theorem ClosedC.exists_tail {K X : V} (hK : ClosedC K) (hX : Fi X) :
           rcases mem_union.1 ht with ht | ht
           · obtain ⟨h3, l, -, -, h4⟩ := mem_hit.1 ht
             obtain ⟨-, h5, h6, -⟩ := (hW _ _).1 h4
-            rw [inter_inter_of_subset h5] at h6
+            rw [inter_inter_of h5] at h6
             exact ⟨h3, h6⟩
           · exact ⟨mem_power.1 (trc_subset _ ht), trc_down ht hnm⟩
         · intro t ht ht'
@@ -648,9 +641,9 @@ theorem ClosedC.exists_tail {K X : V} (hK : ClosedC K) (hX : Fi X) :
       by_contra h3
       exact h2 (hK.2 u hu fun m hm => by_contra fun h4 => h3 ⟨m, hm, h4⟩)
     have h4 : n.1 ⊆ l := (omega_total n.2 hl).resolve_right fun h4 => h3 (by
-      rw [← inter_inter_of_subset h4]; exact trc_down h1 h4)
+      rw [← inter_inter_of h4]; exact trc_down h1 h4)
     exact ⟨l, hl, (hW _ _).2 ⟨⟨hl, fun z hz => hu z (mem_inter.1 hz).1⟩, h4, by
-      rwa [inter_inter_of_subset h4], h3⟩⟩
+      rwa [inter_inter_of h4], h3⟩⟩
 
 theorem hit_union (W W' m : V) : hit (W ∪ W') m ⊆ hit W m ∪ hit W' m := fun t ht => by
   obtain ⟨h1, n, hn, hnm, h2⟩ := mem_hit.1 ht

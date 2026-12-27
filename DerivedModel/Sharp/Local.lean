@@ -34,6 +34,13 @@ theorem IncS.app_mem (h : IncS v n α) (hm : m ∈ n) : app v m ∈ α := h.1.ap
 
 theorem IncS.mono (h : IncS v n α) (hab : β ∈ m) (hb : m ∈ n) : app v β ∈ app v m := h.2 m hb β hab
 
+/-- An increasing function on an ordinal is above the identity. -/
+theorem IncS.subset_app {κ γ j r : V} (hκ : IsOrd κ) (hj : IncS j κ γ) (hD : ∀ α, α ∈ γ → IsOrd α)
+    (hr : r ∈ κ) : r ⊆ app j r := by
+  refine ((hD _ (hj.app_mem hr)).mem_or_subset (hκ.mem hr)).resolve_left fun h1 => ?_
+  obtain ⟨η, -, ⟨h2, h3⟩, h4⟩ := (hκ.mem hr).exists_least (P := fun η => η ∈ κ ∧ app j η ∈ η) ⟨hr, h1⟩
+  exact h4 _ h3 ⟨hκ.trans h3 h2, hj.mono h3 h2⟩
+
 theorem IncS.subset (h : IncS v n α) (hs : α ⊆ β) : IncS v n β :=
   ⟨h.1.isFn.isFunc fun _ ha => hs _ (h.app_mem ha), h.2⟩
 

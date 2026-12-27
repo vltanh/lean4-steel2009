@@ -12,8 +12,6 @@ collapse `H`, such that `x ∈ H` and `H ⊨ P(x)`. This file gives the relation
 `∃ y ∀ z ∃ n (x ↾ n, y ↾ n, z ↾ n) ∉ R` of `sig12`, with one definition of the set `R` of triples of
 finite sequences in all models of set theory.
 
-* `S1.map`, `D1.map_iff`, `S1T.map`: end embeddings preserve `Σ₁` relations, are absolute for `Δ₁`
-  relations, and commute with `Σ₁` functions.
 * `DgCl F c₀ X P N`: the clauses of a diagram. The names of the elements of a set `H` are the
   elements of `F = V_ω`, and the atoms of the diagram say which names stand for elements of others,
   which names are equal, and which assignments satisfy which formulas. The clauses are Tarski's
@@ -36,29 +34,6 @@ open FirstOrder FirstOrder.Language SetModel SetModel.NameSpace
 namespace DerivedModel
 
 universe u
-
-section Maps
-
-variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] {n : ℕ}
-
-/-- `Σ₁` relations are preserved by end embeddings. -/
-theorem _root_.SetModel.S1.map {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (h : S1 P) (e : EndEmb W U)
-    (c : Fin n → W) (h1 : P ⟨W⟩ c) : P ⟨U⟩ fun i => e (c i) := by
-  obtain ⟨φ, hφ, h⟩ := h
-  exact (h ⟨U⟩ _).2 (e.realize_sigma1 hφ c ((h ⟨W⟩ c).1 h1))
-
-/-- `Δ₁` relations are absolute for end embeddings. -/
-theorem _root_.SetModel.D1.map_iff {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (h : D1 P)
-    (e : EndEmb W U) (c : Fin n → W) : (P ⟨U⟩ fun i => e (c i)) ↔ P ⟨W⟩ c :=
-  ⟨fun h1 => by_contra fun h2 => h.neg.map e c h2 h1, h.pos.map e c⟩
-
-/-- `Σ₁` functions commute with end embeddings. -/
-theorem _root_.SetModel.S1T.map {f : ∀ A : ZModel.{u}, (Fin n → A) → A} (h : S1T f) (e : EndEmb W U)
-    (c : Fin n → W) : e (f ⟨W⟩ c) = f ⟨U⟩ fun i => e (c i) := by
-  have h1 := S1.map h e (Fin.snoc (α := fun _ => W) c (f ⟨W⟩ c)) (by simp [Fin.init_def])
-  simpa [Fin.init_def] using h1
-
-end Maps
 
 /-! ### Diagrams -/
 
@@ -207,11 +182,6 @@ theorem codeT_mem_num {n : ℕ} (t : L.Term (Empty ⊕ Fin n)) : (codeT t : V) �
     | inl e => exact e.elim
     | inr i => exact num_mem_num i.isLt
   | func f _ => exact f.elim
-
-theorem num_mem_HF (k : ℕ) : (num k : V) ∈ Vs (omega : V) := ord_mem_Vs isLim_omega (num_mem_omega k)
-
-theorem opair_mem_HF {a b : V} (ha : a ∈ Vs (omega : V)) (hb : b ∈ Vs (omega : V)) :
-    opair a b ∈ Vs (omega : V) := opair_mem_Vs isLim_omega ha hb
 
 theorem codeT_mem_HF {n : ℕ} (t : L.Term (Empty ⊕ Fin n)) : (codeT t : V) ∈ Vs (omega : V) :=
   isTrans_Vs isOrd_omega _ (num_mem_HF n) _ (codeT_mem_num t)
@@ -626,10 +596,6 @@ structure Ctn (x y z : V) (Q : V → V → V → Prop) : Prop where
   mono : ∀ m n, m ⊆ n → Q (rst x m) (rst y m) (rst z m) → Q (rst x n) (rst y n) (rst z n)
   full : Q x y z ↔ ∃ n, n ∈ (omega : V) ∧ Q (rst x n) (rst y n) (rst z n)
 
-theorem rst_sub_rst {f m n : V} (h : m ⊆ n) : rst f m ⊆ rst f n := fun p hp => by
-  obtain ⟨h1, a, ha, b, rfl⟩ := mem_rst_iff.1 hp
-  exact mem_rst_iff.2 ⟨h1, a, h a ha, b, rfl⟩
-
 theorem mem_iff_mem_rst {f Y p : V} (hf : IsFunc f omega Y) :
     p ∈ f ↔ ∃ n, n ∈ (omega : V) ∧ p ∈ rst f n := by
   refine ⟨fun h => ?_, fun ⟨n, _, h⟩ => (mem_rst_iff.1 h).1⟩
@@ -644,13 +610,13 @@ theorem const (p : Prop) : Ctn x y z fun _ _ _ => p :=
   ⟨fun _ _ _ h => h, ⟨fun h => ⟨∅, empty_mem_omega, h⟩, fun ⟨_, _, h⟩ => h⟩⟩
 
 theorem mem₁ (hx : IsFunc x omega Y) (p : V) : Ctn x y z fun s _ _ => p ∈ s :=
-  ⟨fun _ _ h => rst_sub_rst h p, mem_iff_mem_rst hx⟩
+  ⟨fun _ _ h => rst_mono h p, mem_iff_mem_rst hx⟩
 
 theorem mem₂ (hy : IsFunc y omega Y) (p : V) : Ctn x y z fun _ t _ => p ∈ t :=
-  ⟨fun _ _ h => rst_sub_rst h p, mem_iff_mem_rst hy⟩
+  ⟨fun _ _ h => rst_mono h p, mem_iff_mem_rst hy⟩
 
 theorem mem₃ (hz : IsFunc z omega Y) (p : V) : Ctn x y z fun _ _ u => p ∈ u :=
-  ⟨fun _ _ h => rst_sub_rst h p, mem_iff_mem_rst hz⟩
+  ⟨fun _ _ h => rst_mono h p, mem_iff_mem_rst hz⟩
 
 theorem and (h : Ctn x y z Q) (h' : Ctn x y z Q') : Ctn x y z fun s t u => Q s t u ∧ Q' s t u := by
   refine ⟨fun m n hmn h1 => ⟨h.mono m n hmn h1.1, h'.mono m n hmn h1.2⟩, fun ⟨h1, h2⟩ => ?_,
@@ -852,11 +818,6 @@ section Shoenfield
 
 variable {P : ∀ A : ZModel.{u}, (Fin 1 → A) → Prop}
 
-theorem _root_.SetModel.EndEmb.map_num_eq {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W]
-    [IsZF U] (e : EndEmb W U) : ∀ k : ℕ, e (num k) = num k
-  | 0 => e.map_empty
-  | k + 1 => by rw [num, num, e.map_succ, e.map_num_eq k]
-
 /-- The codes of formulas are absolute. -/
 theorem _root_.SetModel.EndEmb.map_code_eq {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W]
     [IsZF U] (e : EndEmb W U) {n : ℕ} (φ : L.BoundedFormula Empty n) : e (code φ) = code φ := by
@@ -865,7 +826,7 @@ theorem _root_.SetModel.EndEmb.map_code_eq {W U : Type u} [L.Structure W] [L.Str
     | var x =>
       cases x with
       | inl e => exact e.elim
-      | inr i => exact e.map_num_eq i
+      | inr i => exact e.map_num i
     | func f _ => exact f.elim
   induction φ with
   | falsum => exact e.map_empty

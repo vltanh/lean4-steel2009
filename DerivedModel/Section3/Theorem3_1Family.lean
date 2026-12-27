@@ -80,7 +80,7 @@ theorem exists_isHomogFor_wmsTree_family (hδ : IsWoodin δ) (hδ' : IsPlus δ �
     (fun μ hμ s hs hs0 => by rw [hN hμ, hL hμ]; exact sysN_prj (hM₀.1 hμ) hd hs hs0)
     (fun s f g h1 => by
       obtain ⟨-, h2, k, hk, -, rfl, -⟩ := mem_sysΓ.1 h1
-      exact ⟨h2, rst_mem_of_mem_omega h2 hk⟩)
+      exact ⟨h2, rst_mem_FinSeq_of_mem_omega h2 hk⟩)
     (fun μ hμ s hs X hX => by rw [hN hμ] at hX; exact sysN_ne (hM₀.1 hμ) hd hs hX)
     ⟨∅, empty_mem_FinSeq Z, singleton_mem_prin (empty_mem_FinSeq Z)⟩
     (fun μ hμ c x hx => by
@@ -116,7 +116,7 @@ theorem exists_isHomogFor_wmsTree_family (hδ : IsWoodin δ) (hδ' : IsPlus δ �
   · intro μ' hμ' s hs hag
     have hμ₀' := hM₀.2 (hM μ' hμ').1
     have hes := cmpS_mem hs he
-    have hds : dom (cmp e s) = dom s := dom_cmpS s
+    have hds : dom (cmp e s) = dom s := dom_cmp _ s
     have hag' : ∀ i, i ∈ succ (dom s) → app μ (rst s i) = app μ' (rst s i) := fun i hi =>
       hag i (subset_of_mem_succ_dom hs hi)
     have hdes : ∀ {i}, i ∈ succ (dom (cmp e s)) → cmp d (rst (cmp e s) i) = rst s i :=

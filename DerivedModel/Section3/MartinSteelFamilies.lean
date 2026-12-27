@@ -1,6 +1,7 @@
 module
 
 public import SetModel.Determinacy.HomogeneousUB
+public import SetModel.Determinacy.RepresentedOrdinals
 public import SetModel.UniversallyBaire.InitialTrees
 
 /-!
@@ -43,8 +44,6 @@ local notation:max st "⟪" i "⟫" => app st (num i)
 section ZF
 
 variable [IsZF V] {A B D Γ Z R c c' S Y ν ν' l l' s t h a k M N L : V}
-
-theorem rst_dom_self (hs : s ∈ FinSeq S) : rst s (dom s) = s := (mem_FinSeq_dom hs).2.rst_self
 
 /-- The invariant of the construction for `s` depends only on the values of the system at the
 restrictions of `s`. -/

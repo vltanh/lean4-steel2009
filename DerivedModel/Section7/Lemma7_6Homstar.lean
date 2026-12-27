@@ -71,6 +71,17 @@ theorem map_projM_inter (e : EndEmb V U) {T Y : V} (hT : IsTr omega Y T) (R : V)
     rw [← e.map_omega, e.mem_projM_iff hT]
     exact ⟨(mem_inter.1 hw).1, w, (mem_inter.1 hw).2, rfl⟩
 
+/-- The image of the set `p[T] ∩ ℝ*` of `HomSym l H` in an outer model, for a tree `T` of `V[H ↾ β]`. -/
+theorem map_homSym [Countable V] {κ β l : V}
+    {H : Generic (levyCol κ)} (e : EndEmb H.Ext U) {K : Generic (levyCol β)} (hK : IsRestr H K) {Y T : K.Ext}
+    (hT : IsAbsCompl (K.chkEmb l) omega Y T) : e (proj (hK.emb T) (hK.emb Y) ∩ Rstar H) =
+      projM (e (hK.emb T)) omega (e (hK.emb Y)) ∩ e (Rstar H) := by
+  obtain ⟨_, _, h1⟩ := hT
+  have h2 := hK.emb.isTr h1.left
+  rw [hK.emb.map_omega] at h2
+  rw [← projM_omega]
+  exact map_projM_inter e h2 _
+
 end Push
 
 section Small
@@ -338,24 +349,13 @@ theorem exists_restr_tree {l' : V} (hl' : IsLimWoodin l') (hll : l ⊆ l') (s : 
     (h2 _).symm.trans (emb_emb_isImg (s.isImg hl.1.1 hγ h.mem_iff) h1 h3 ((h2 _).trans hy) w)
   exact ⟨α, hα, K₁, h₁, _, _, hT.push hl' (s.sizeLt_P (hll _ hγ)) (sizeLt_levyCol hl' (hll _ hα)) h3, h4 _, h4 _⟩
 
-omit [Countable V] h hl in
-/-- The image of the set `p[T] ∩ ℝ*` in the outer model, for a tree `T` of `V[H ↾ α]`. -/
-theorem map_proj_inter_Rstar {l' : V} {K₁ : Generic (levyCol α)} (h₁ : IsRestr H K₁) {Y T : K₁.Ext}
-    (hT : IsAbsCompl (K₁.chkEmb l') omega Y T) : f (proj (h₁.emb T) (h₁.emb Y) ∩ Rstar H) =
-      projM (f (h₁.emb T)) omega (f (h₁.emb Y)) ∩ f (Rstar H) := by
-  obtain ⟨_, _, h4⟩ := hT
-  have h5 := h₁.emb.isTr h4.left
-  rw [h₁.emb.map_omega] at h5
-  rw [← projM_omega]
-  exact map_projM_inter f h5 _
-
 /-- **The sets in `Hom*` are projections of trees of the models `V[G ∩ ℚ_{<δ}]`.** -/
 theorem exists_stage_homstar {A : H.Ext} (hA : A ∈ Homstar H) : ∃ δ, ∃ hδ : δ ∈ l, ∃ (t : TowerStage G δ)
     (Y T : t.J.Ext), IsAbsCompl (t.J.chkEmb l) omega Y T ∧
       f A = projM (t.E hl.1.1 hδ h.mem_iff T) omega (t.E hl.1.1 hδ h.mem_iff Y) ∩ f (Rstar H) := by
   obtain ⟨α, hα, K₁, h₁, Y, T, hT, rfl⟩ := (mem_Homstar hl.1.1 H).1 hA
   obtain ⟨δ, hδ, t, Y', T', hT', h2, h3⟩ := h.exists_stage_tree hl hl (Subset.refl _) hα h₁ hT
-  exact ⟨δ, hδ, t, Y', T', hT', by rw [h2, h3]; exact map_proj_inter_Rstar h₁ hT⟩
+  exact ⟨δ, hδ, t, Y', T', hT', by rw [h2, h3]; exact map_homSym f h₁ hT⟩
 
 /-- **The projections of the trees of the models `V[G ∩ ℚ_{<γ}]` are in `Hom*`.** -/
 theorem exists_homstar_stage (s : TowerStage G γ) (hγ : γ ∈ l) {Y T : s.J.Ext}
@@ -363,7 +363,7 @@ theorem exists_homstar_stage (s : TowerStage G γ) (hγ : γ ∈ l) {Y T : s.J.E
       f A = projM (s.E hl.1.1 hγ h.mem_iff T) omega (s.E hl.1.1 hγ h.mem_iff Y) ∩ f (Rstar H) := by
   obtain ⟨α, hα, K₁, h₁, Y', T', hT', h2, h3⟩ := h.exists_restr_tree hl hl (Subset.refl _) s hγ hT
   exact ⟨_, (mem_Homstar hl.1.1 H).2 ⟨α, hα, K₁, h₁, _, _, hT', rfl⟩, by
-    rw [← h2, ← h3]; exact map_proj_inter_Rstar h₁ hT'⟩
+    rw [← h2, ← h3]; exact map_homSym f h₁ hT'⟩
 
 /-- **`Hom* ⊆ i_G(Hom_{<l})`.** -/
 theorem homstar_subset {A : H.Ext} (hA : A ∈ Homstar H) :

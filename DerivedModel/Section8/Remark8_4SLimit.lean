@@ -211,7 +211,7 @@ theorem SealedLt.relP_iff {N : Type u} [L.Structure N] [IsZFC N] [Countable N] {
     relP (InL (HomLt l omega)) Φ ![HomLt l omega, proj T Y, r] ↔ relP (InL (HomLt (G.chkEmb l) omega)) Φ
       ![HomLt (G.chkEmb l) omega, proj (G.chkEmb T) (G.chkEmb Y), G.chkEmb r] := by
   have hlW := hl.lim
-  obtain ⟨β, hβ, h1⟩ := sizeLt_of_mem_Vs_lim hlW hℙ
+  obtain ⟨β, hβ, h1⟩ := IsLimWoodin.sizeLt_of_mem_Vs hlW hℙ
   obtain ⟨κ, hκl, hβκ, hκ⟩ := hl.2 β hβ
   have hℙκ : SizeLt ℙ.P κ := ⟨β, hβκ, h1⟩
   have hℙl : SizeLt ℙ.P l := ⟨β, hβ, h1⟩

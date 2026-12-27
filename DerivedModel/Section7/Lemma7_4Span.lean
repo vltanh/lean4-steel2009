@@ -331,14 +331,8 @@ section Ranks
 
 variable {V : Type u} [L.Structure V] [IsZF V] {ζ M X β : V}
 
-theorem finSeq_mem_Vs (hζ : IsLim ζ) (hω : omega ∈ ζ) (hM : M ∈ Vs ζ) : FinSeq M ∈ Vs ζ :=
-  isTrans_mem_Vs hζ (fun _ hs => mem_power.2 (let ⟨_, hn, h⟩ := mem_FinSeq.1 hs
-    fun p hp => let ⟨_, _, ha, hb, e⟩ := mem_prod.1 (h.1 p hp)
-      e ▸ opair_mem_prod.2 ⟨isOrd_omega.trans ha hn, hb⟩))
-    (power_mem_Vs hζ (prod_mem_Vs hζ (ord_mem_Vs hζ hω) hM))
-
 theorem bdL_mem_Vs (hζ : IsLim ζ) (hω : omega ∈ ζ) (hM : M ∈ Vs ζ) : bdL M ∈ Vs ζ :=
-  have h := finSeq_mem_Vs hζ hω hM
+  have h := FinSeq_mem_Vs hζ hω hM
   union_mem_Vs hζ (power_mem_Vs hζ hM) (union_mem_Vs hζ (power_mem_Vs hζ h)
     (power_mem_Vs hζ (prod_mem_Vs hζ (Vs_mem_Vs hζ hω) (power_mem_Vs hζ h))))
 
@@ -405,9 +399,9 @@ theorem exists_span_Lv {ζ : U} (hζ : IsLim ζ) (hω : omega ∈ ζ) (hr : ∀ 
   have hβ' : IsTrans (e₁ β) := e₁.isTrans_iff.2 hβ
   obtain ⟨o, ho⟩ := hr _ (ord_mem_Vs hζ hω)
   obtain ⟨W, hWe⟩ := hr _ hW
-  obtain ⟨F, hF⟩ := hr _ (finSeq_mem_Vs hζ hω hW)
+  obtain ⟨F, hF⟩ := hr _ (FinSeq_mem_Vs hζ hω hW)
   obtain ⟨T, hTe⟩ := hr _ hT
-  obtain ⟨T', hT'⟩ := hr _ (finSeq_mem_Vs hζ hω hT)
+  obtain ⟨T', hT'⟩ := hr _ (FinSeq_mem_Vs hζ hω hT)
   obtain ⟨B, hB⟩ := hr _ (bdL_mem_Vs hζ hω hL)
   obtain ⟨S, hS⟩ := hr _ (lam_mem_Vs (F := Lv (e₁ X)) (by prove_def) hζ hβζ hL fun δ hδ =>
     Lv_mono fun x hx => hβ' _ hδ _ hx)

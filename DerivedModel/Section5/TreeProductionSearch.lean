@@ -30,41 +30,10 @@ section Calculus
 variable {n : ℕ} {f g h k : ∀ A : ZModel.{u}, (Fin n → A) → A}
 
 open Classical in
-theorem s1t_ite {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (hP : D1 P) (hf : S1T f) (hg : S1T g) :
-    S1T fun A c => if P A c then f A c else g A c := by
-  have h1 : S1T fun A c => sep (f A c ∪ g A c) fun x => (P A c ∧ x ∈ f A c) ∨ (¬ P A c ∧ x ∈ g A c) := by
-    have h2 : D1 fun A (c : Fin (n + 1) → A) => P A (Fin.init c) :=
-      hP.comp (θ := fun i _ c => c i.castSucc) fun i => .var _
-    have h3 := hf.comp_init
-    have h4 := hg.comp_init
-    prove_s1
-  refine h1.congr fun A c => SetModel.ext fun x => ?_
-  rw [mem_sep, mem_union]
-  by_cases h : P A c
-  · rw [ite_eq_left h]; tauto
-  · rw [ite_eq_right h]; tauto
 
-local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_ite ?_ ?_ ?_)
+local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.ite ?_ ?_ ?_)
 
-theorem s1t_dbl (hf : S1T f) : S1T fun A c => dbl (f A c) := by
-  unfold SetModel.dbl SetModel.natRec
-  refine .recV (s1t_ite ?_ ?_ ?_) hf <;> prove_s1
-
-local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_dbl ?_)
-
-theorem s1t_evn (hf : S1T f) : S1T fun A c => evn (f A c) := by
-  have := hf.comp_init
-  unfold SetModel.evn; prove_s1
-
-theorem s1t_odd (hf : S1T f) : S1T fun A c => odd (f A c) := by
-  have := hf.comp_init
-  unfold SetModel.odd; prove_s1
-
-theorem s1t_pr (hf : S1T f) (hg : S1T g) : S1T fun A c => pr (f A c) (g A c) := by
-  have h1 := hg
-  unfold SetModel.pr SetModel.natRec
-  have h2 := hg.comp_init.comp_init
-  refine .recV (s1t_ite ?_ ?_ ?_) hf <;> prove_s1
+local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.dbl ?_)
 
 theorem s1t_ev (hf : S1T f) (hg : S1T g) : S1T fun A c => ev (f A c) (g A c) := by
   have h1 := hf.comp_init.comp_init
@@ -72,9 +41,9 @@ theorem s1t_ev (hf : S1T f) (hg : S1T g) : S1T fun A c => ev (f A c) (g A c) := 
   have h3 := h2.comp_init
   unfold SetModel.ev SetModel.evStep; prove_s1
 
-local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_evn ?_)
-local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_odd ?_)
-local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_pr ?_ ?_)
+local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.evn ?_)
+local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.odd ?_)
+local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.pr ?_ ?_)
 local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_ev ?_ ?_)
 
 /-- One formula defines the truth of `φ` in a transitive set, at two points, and one its
@@ -105,10 +74,10 @@ theorem d1_isGenOver (hf : S1T f) (hg : S1T g) (hh : S1T h) (hk : S1T k) :
 
 end Calculus
 
-local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_dbl ?_)
-local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_evn ?_)
-local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_odd ?_)
-local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_pr ?_ ?_)
+local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.dbl ?_)
+local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.evn ?_)
+local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.odd ?_)
+local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.pr ?_ ?_)
 local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_ev ?_ ?_)
 
 /-! ### The nodes and the branches -/
@@ -323,7 +292,7 @@ theorem s1_codA (ψ : L.BoundedFormula Empty 2) :
     S1.comp (s1_genSat ψ) (θ := ![fun _ c => c 1, fun _ c => SetModel.app (c 2) ∅,
       fun _ c => SetModel.app (c 2) (SetModel.succ ∅), fun _ c => SetModel.evn (c 0)]) fun i => by
         fin_cases i
-        exacts [.var 1, S1T.app (.var 2) .empty, S1T.app (.var 2) (.succ .empty), s1t_evn (.var 0)]
+        exacts [.var 1, S1T.app (.var 2) .empty, S1T.app (.var 2) (.succ .empty), S1T.evn (.var 0)]
   exact (S1.ex (P := fun A (c : Fin 1 → A) N => ∃ b, (IsFunc b omega N ∧
       (∀ z, z ∈ N → ∃ n, n ∈ (omega : A) ∧ app b n = z) ∧
       ∀ n, n ∈ (omega : A) → ∀ m, m ∈ (omega : A) →

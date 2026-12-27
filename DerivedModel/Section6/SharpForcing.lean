@@ -88,27 +88,13 @@ section Hull
 variable {W : Type u} [L.Structure W] [IsZFC W] [Countable W] {l b κ U n c x : W}
 
 omit [Countable W] in
-theorem opair_mem_sub {M : L.ElementarySubstructure W} {a d : W} (h : opair a d ∈ M) :
-    a ∈ M ∧ d ∈ M := by
-  constructor
-  · have := UT.mem_sub (f := fun _ c => pfst (c 0)) (by prove_up) M ![opair a d]
-      (by intro i; fin_cases i; exact h)
-    simpa using this
-  · have := UT.mem_sub (f := fun _ c => psnd (c 0)) (by prove_up) M ![opair a d]
-      (by intro i; fin_cases i; exact h)
-    simpa using this
-
-omit [Countable W] in
-theorem real_subset_Vs_omega {r : W} (hr : r ∈ Rl W) : r ⊆ Vs (omega : W) := fun z hz => by
-  obtain ⟨i, j, hi, hj, rfl⟩ := mem_prod.1 ((mem_Rl.1 hr).1 z hz)
-  exact opair_mem_Vs isLim_omega (ord_mem_Vs isLim_omega hi) (ord_mem_Vs isLim_omega hj)
 
 omit [Countable W] in
 /-- The collapse of an elementary submodel that is a set fixes the reals. -/
 theorem col_real {M : L.ElementarySubstructure W} {m r : W} (hm : ∀ z, z ∈ m ↔ z ∈ M) (hr : r ∈ Rl W) :
     col m r = r :=
   col_eq_self (isTrans_Vs isOrd_omega) (fun z hz => (hm z).2 (mem_of_mem_Vs_omega hm hz))
-    (real_subset_Vs_omega hr)
+    (Rl_subset_Vs_omega hr)
 
 omit [Countable W] in
 theorem col_hf {M : L.ElementarySubstructure W} {m r : W} (hm : ∀ z, z ∈ m ↔ z ∈ M)
@@ -125,10 +111,10 @@ theorem TowerHull.starTr (h : TowerHull l b (opair κ (opair U (opair n (opair c
   have hω := hl.omega_mem
   -- the parameters belong to `M`
   obtain ⟨hκM, h1⟩ : κ ∈ h.M ∧ opair U (opair n (opair c x)) ∈ h.M :=
-    opair_mem_sub h.α_mem
+    Sub.of_opair_mem h.α_mem
   obtain ⟨hUM, hnM, hcM, hxM⟩ : U ∈ h.M ∧ n ∈ h.M ∧ c ∈ h.M ∧ x ∈ h.M :=
-    ⟨(opair_mem_sub h1).1, (opair_mem_sub (opair_mem_sub h1).2).1,
-      opair_mem_sub (opair_mem_sub (opair_mem_sub h1).2).2⟩
+    ⟨(Sub.of_opair_mem h1).1, (Sub.of_opair_mem (Sub.of_opair_mem h1).2).1,
+      Sub.of_opair_mem (Sub.of_opair_mem (Sub.of_opair_mem h1).2).2⟩
   have hlM := h.l_mem
   -- the submodels `Y`, `M[C]` and `Y[C]`
   let Y := h.ptY hl.1

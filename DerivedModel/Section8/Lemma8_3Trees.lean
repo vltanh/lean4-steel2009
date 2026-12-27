@@ -129,20 +129,7 @@ theorem _root_.SetModel.D1.inProj (hf : S1T f) (hg : S1T g) (hh : S1T h) :
 
 local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine D1.inProj ?_ ?_ ?_)
 
-theorem _root_.SetModel.S1T.prod' (hf : S1T f) (hg : S1T g) : S1T fun A c =>
-    prod (f A c) (g A c) := by
-  have h1 := hf.comp_init
-  have h2 := hg.comp_init
-  have h3 := h2.comp_init
-  refine S1T.congr (f := fun A c => bigU (f A c) fun a => repl (g A c) fun b => opair a b)
-    (by prove_s1)
-    fun A c => SetModel.ext fun z => ?_
-  rw [mem_prod, mem_bigU]
-  constructor
-  · rintro ⟨a, b, ha, hb, rfl⟩; exact ⟨a, ha, (mem_repl).2 ⟨b, hb, rfl⟩⟩
-  · rintro ⟨a, ha, h⟩; obtain ⟨b, hb, rfl⟩ := (mem_repl).1 h; exact ⟨a, b, ha, hb, rfl⟩
-
-local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.prod' ?_ ?_)
+local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.prod ?_ ?_)
 
 /-- Substitution of `Σ₁` functions for the last three variables of a `Δ₁` relation. -/
 theorem _root_.SetModel.D1.closed₃ {C : ∀ A : ZModel.{u}, (Fin n → A) → A → A → A → Prop}
@@ -563,15 +550,6 @@ section S1
 variable {n : ℕ} {f g h k j : ∀ A : ZModel.{u}, (Fin n → A) → A}
 
 local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine D1.inProj ?_ ?_ ?_)
-
-/-- Substitution of `Σ₁` functions for all variables of a `Σ₁` function. -/
-theorem _root_.SetModel.S1T.comp {m : ℕ} {F : ∀ A : ZModel.{u}, (Fin m → A) → A} (hF : S1T F)
-    {θ : Fin m → ∀ A : ZModel.{u}, (Fin n → A) → A} (hθ : ∀ i, S1T (θ i)) :
-    S1T fun A c => F A fun i => θ i A c :=
-  (S1.comp hF (θ := Fin.snoc (α := fun _ => ∀ A : ZModel.{u}, (Fin (n + 1) → A) → A)
-    (fun i A c => θ i A (Fin.init c)) fun _ c => c (Fin.last n))
-      (Fin.lastCases (by simpa using S1T.var _)
-      fun i => by simpa using (hθ i).comp_init)).congr fun A c => by simp [Fin.init_def]
 
 theorem _root_.SetModel.S1T.cmpT (hf : S1T f) (hg : S1T g) (hh : S1T h) :
     S1T fun A c => cmpT (f A c) (g A c) (h A c) := by

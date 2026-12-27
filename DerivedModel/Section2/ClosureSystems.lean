@@ -63,9 +63,9 @@ theorem exists_branch_of_mono (hc : ∀ i, i ∈ (omega : V) → app c i ∈ Fin
   obtain ⟨x, hx, h1⟩ := exists_branch_of_chain (c := d) (Z := Z) fun n hn => by
     obtain ⟨i, hi, h2, h3⟩ := hd n hn
     obtain ⟨j, hj, h4, h5⟩ := hd _ (succ_mem_omega hn)
-    have h6 : n ⊆ dom (app c j) := Subset.trans (subset_succ n) h4
+    have h6 : n ⊆ dom (app c j) := Subset.trans (subset_succ_self n) h4
     refine ⟨h3 ▸ mem_pw.2 ⟨rst_mem_FinSeq_of_mem_omega (hc i hi) hn, dom_rst (hc i hi) h2⟩, ?_⟩
-    rw [h3, h5, rst_rst (subset_succ n)]; exact hr i j n hi hj h2 h6
+    rw [h3, h5, rst_rst (subset_succ_self n)]; exact hr i j n hi hj h2 h6
   refine ⟨x, hx, fun i hi => ?_⟩
   have hdi := dom_mem_omega (hc i hi)
   obtain ⟨j, hj, h2, h3⟩ := hd _ hdi
@@ -110,7 +110,7 @@ theorem exists_greatest {P : V → Prop} (hN : N ∈ (omega : V)) (h0 : P ∅)
     by_cases h : P (succ N)
     · exact ⟨_, succ_mem_omega hN, Subset.refl _, h, fun m _ h _ => h⟩
     · obtain ⟨n, hn, h1, h2, h3⟩ := ih
-      refine ⟨n, hn, Subset.trans h1 (subset_succ N), h2, fun m hm h4 h5 => h3 m hm ?_ h5⟩
+      refine ⟨n, hn, Subset.trans h1 (subset_succ_self N), h2, fun m hm h4 h5 => h3 m hm ?_ h5⟩
       rcases mem_succ.1 (mem_succ_of_subset hm (succ_mem_omega hN) h4) with h6 | h6
       · rcases mem_succ.1 h6 with h7 | rfl
         · exact hO.1 m h7
@@ -183,7 +183,7 @@ theorem ae_iff (hs : s ∈ FinSeq X) {P : V → Prop}
 
 theorem rst_slowS (hs : s ∈ FinSeq X) {m : V} (hm : m ∈ (omega : V)) (hms : m ⊆ dom s) :
     rst (slowS D s u) m = slowS D (rst s m) (rst u (app D (rst s m))) := by
-  rw [slowS, rst_lam hms, slowS, dom_rst hs hms]
+  rw [slowS, rst_lam (by prove_def) hms, slowS, dom_rst hs hms]
   refine lam_congr fun i hi => ?_
   have h1 := succ_subset_of_mem hm hi
   have h2 := h.mono (rst_mem_FinSeq_of_mem_omega hs hm) (succ_mem_omega (mem_omega_of_mem hm hi))
@@ -263,7 +263,7 @@ theorem mem_homS_iff (hx : IsFunc x omega X) (hν : IsMeasTower Z omega ν)
     have hub : ∀ m, m ∈ (omega : V) → ∃ i, i ∈ (omega : V) ∧ m ⊆ app D (rst x (succ i)) :=
       fun m hm => by
         obtain ⟨n, hn, h2⟩ := hu m hm
-        exact ⟨n, hn, Subset.trans h2 (hdm hn (succ_mem_omega hn) (subset_succ n))⟩
+        exact ⟨n, hn, Subset.trans h2 (hdm hn (succ_mem_omega hn) (subset_succ_self n))⟩
     obtain ⟨g, hg, h2⟩ := exists_branch_of_mono (c := G) (Z := Z) (fun i hi => (key' i hi).1)
       (fun i j hi hj hij => (key' j hj).2.2.2 i hi hij) fun m hm => by
         obtain ⟨i, hi, h2⟩ := hub m hm
@@ -291,7 +291,7 @@ theorem mem_homS_iff (hx : IsFunc x omega X) (hν : IsMeasTower Z omega ν)
     · have h2 := h1 _ (h.mem_omega (hs hn))
       rw [app_lam (h.mem_omega (hs hn))] at h2
       have h3 := ((mem_sep).1 h2).2 n hn rfl
-      rw [rst_lam (mem_omega_subset hn)]
+      rw [rst_lam (by prove_def) (mem_omega_subset hn)]
       convert h3 using 1
       rw [slowS, hdom hn]
       refine lam_congr fun i hi => ?_
@@ -326,7 +326,7 @@ theorem IsMeasTower.ctblComplete_of_prin (h : IsMeasTower Z omega μ)
     refine ⟨?_, ?_⟩
     · have h1 := (h.isDim hn).2
       rw [(hc n hn).2] at h1; exact (mem_prin.1 h1).2
-    · have h2 := (h.projects hs (subset_succ n) hn).eq_mprj (h.isUltOn hs) (h.isUltOn hn)
+    · have h2 := (h.projects hs (subset_succ_self n) hn).eq_mprj (h.isUltOn hs) (h.isUltOn hn)
         (h.isDim hn)
       rw [(hc n hn).2, (hc _ hs).2, mprj_prin (hc _ hs).1] at h2
       exact (hinj _ _ (hc n hn).1 h2).symm
@@ -356,11 +356,11 @@ theorem isHomK_funcs (κ Y : V) : IsHomK κ Y (funcs omega Y) := by
       have h1 := isDim_prin (mem_pw.1 (hz ht)).1
       rw [(mem_pw.1 (hz ht)).2] at h1
       have h2 := projects_mprj (isUltOn_prin (mem_pw.1 (hz ht)).1) h1 (dom_mem_omega hs)
-        (dom_subset_of_subset hst)
-      rwa [mprj_prin (mem_pw.1 (hz ht)).1, IsFn.ext ((isFn_lam _).rst (dom_subset_of_subset hst))
+        (dom_subset hst)
+      rwa [mprj_prin (mem_pw.1 (hz ht)).1, IsFn.ext ((isFn_lam _).rst (dom_subset hst))
         (isFn_lam (dom s) (F := fun _ => (∅ : V))) fun i hi => by
-          rw [(isFn_lam _).app_rst (dom_subset_of_subset hst) hi,
-            app_lam (dom_subset_of_subset hst i hi), app_lam hi] ] at h2
+          rw [(isFn_lam _).app_rst (dom_subset hst) hi,
+            app_lam (dom_subset hst i hi), app_lam hi] ] at h2
   refine ⟨omega, _, hsys, SetModel.ext fun x => ⟨fun hx => ?_, fun hx => homS_subset x hx⟩⟩
   have hx' := mem_funcs.1 hx
   exact mem_homS.2 ⟨hx', (hsys.isMeasTower hx').ctblComplete_of_countable (LeC.refl _)⟩
@@ -468,7 +468,7 @@ theorem isMeasTower_descM (hU : IsMeasOn κ K U) (hω : omega ∈ κ) :
   have hM1 := isMeasOn_descM hU hm1
   rw [app_lam hm, app_lam hm1]
   refine ⟨hM.isMeasOn₁ hω, isDim_descM hU hm, projects_of hM1.ult hM.ult (isDim_descM hU hm1)
-    (isDim_descM hU hm) (subset_succ m) fun A hA => ?_⟩
+    (isDim_descM hU hm) (subset_succ_self m) fun A hA => ?_⟩
   rw [descM_succ hm, ae_stepM_iff]
   refine ae_of_forall hU.ult fun α hα => ae_mono hM.ult (ae_and hM.ult
     ((mem_iff_ae (hM.ult.sub A hA)).1 hA) (isDim_descM hU hm).2) fun w hw h1 => ?_
@@ -600,7 +600,7 @@ theorem isHomK_closed (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsMeasOn κ �
     refine ae_mono (hM ht).ult ((hp.ae_iff (hM ht).ult (hM hs).ult (isDim_descM hU hm)).1
       ((mem_img).1 hA).2) fun w hw h1 => ?_
     convert h1 using 1
-    rw [maskS, rst_lam hdst, maskS]
+    rw [maskS, rst_lam (by prove_def) hdst, maskS]
     refine lam_congr fun i hi => ?_
     have h2 := succ_subset_of_mem hm hi
     have h3 : app (rst w (dom s)) i = app w i := by
@@ -636,7 +636,7 @@ theorem isHomK_closed (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsMeasOn κ �
       rw [hap hs] at h1
       obtain ⟨w, hw, h2⟩ := ae_exists (hM hs).ult ((mem_img).1 h1).2
       convert h2 using 1
-      rw [rst_lam (mem_omega_subset hm), maskS, dom_rst_branch hx hm]
+      rw [rst_lam (by prove_def) (mem_omega_subset hm), maskS, dom_rst_branch hx hm]
       refine lam_congr fun i hi => (eq_empty_iff.2 fun z hz => ?_).symm
       refine ((mem_sep).1 hz).2 fun j hj => ?_
       have hi' := mem_omega_of_mem hm hi
@@ -669,9 +669,10 @@ theorem isHomK_closed (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsMeasOn κ �
       refine (app_maskS (hd2.symm ▸ hi)).2 fun h7 => hcon ?_
       have hi' := mem_omega_of_mem hm2 hi
       have h8 := h7 j (mem_succ.2 (.inl (mem_succ_of_subset hj hi' (Subset.trans hjm hmi))))
-      rwa [rst_rst (Subset.trans hjm (Subset.trans (subset_succ m) (subset_succ _)))] at h8
+      rwa [rst_rst (Subset.trans hjm (Subset.trans (subset_succ_self m) (subset_succ_self _)))]
+        at h8
     rw [h6 m (mem_succ.2 (.inl (mem_succ.2 (.inr rfl)))) (Subset.refl m),
-      h6 (succ m) (mem_succ.2 (.inr rfl)) (subset_succ m)]
+      h6 (succ m) (mem_succ.2 (.inr rfl)) (subset_succ_self m)]
     exact h4 m (succ m) (h3 ▸ mem_succ.2 (.inr rfl)) (mem_succ.2 (.inr rfl))
 
 end ZFC

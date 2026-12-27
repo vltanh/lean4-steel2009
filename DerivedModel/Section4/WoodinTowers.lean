@@ -39,14 +39,14 @@ namespace WT
 
 theorem isFunc_cmp (he : ∀ y, y ∈ Y → app e y ∈ Z) (hu : IsFunc u k Y) :
     IsFunc (cmp e u) k Z :=
-  (isFn_cmpS hu).isFunc fun i hi => by rw [app_cmpS hu hi]; exact he _ (hu.app_mem hi)
+  (isFn_cmpS hu).isFunc fun i hi => by rw [app_cmp_of_isFunc hu hi]; exact he _ (hu.app_mem hi)
 
 theorem cmp_mem_FinSeq (he : ∀ y, y ∈ Y → app e y ∈ Z) (hu : u ∈ FinSeq Y) :
     cmp e u ∈ FinSeq Z :=
   mem_FinSeq.2 ⟨dom u, dom_mem_omega hu, isFunc_cmp he (isFunc_of_mem_FinSeq hu)⟩
 
 theorem cmp_mem_pw (he : ∀ y, y ∈ Y → app e y ∈ Z) (hu : u ∈ pw Y k) : cmp e u ∈ pw Z k :=
-  mem_pw.2 ⟨cmp_mem_FinSeq he (mem_pw.1 hu).1, by rw [dom_cmpS]; exact (mem_pw.1 hu).2⟩
+  mem_pw.2 ⟨cmp_mem_FinSeq he (mem_pw.1 hu).1, by rw [dom_cmp _]; exact (mem_pw.1 hu).2⟩
 
 /-- Restrictions of `e ∘ u` for a finite sequence `u`, also beyond its length. -/
 theorem rst_cmp_FinSeq (hu : u ∈ FinSeq Y) (hm : m ∈ (omega : V)) :
@@ -58,7 +58,7 @@ theorem rst_cmp_FinSeq (hu : u ∈ FinSeq Y) (hm : m ∈ (omega : V)) :
       refine SetModel.ext fun p => ⟨fun hp => rst_subset p hp, fun hp => ?_⟩
       obtain ⟨x, hx, hxp⟩ := (hv'.mem_iff (p := p)).1 hp
       exact mem_rst_iff.2 ⟨hp, x, h x (hv ▸ hx), _, hxp⟩
-    rw [h1 u rfl hf.isFn, h1 (cmp e u) (dom_cmpS u) (by rw [dom_cmpS]; exact isFn_lam _)]
+    rw [h1 u rfl hf.isFn, h1 (cmp e u) (dom_cmp _ u) (by rw [dom_cmp _]; exact isFn_lam _)]
 
 end WT
 

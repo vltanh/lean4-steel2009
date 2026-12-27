@@ -53,11 +53,6 @@ variable (V) in
 noncomputable def nbF : ForcingNotion V :=
   subF (nbP V) ⟨_, mem_nbP.2 ⟨∅, empty_mem_FinSeq_omega, rfl⟩⟩
 
-theorem rst_mem_FinSeq_omega {x n : V} (hx : x ∈ Rl V) (hn : n ∈ (omega : V)) :
-    rst x n ∈ FinSeq (omega : V) ∧ dom (rst x n) = n :=
-  have h := (mem_Rl.1 hx).rst (mem_omega_subset hn)
-  ⟨mem_FinSeq.2 ⟨n, hn, h⟩, h.dom_eq⟩
-
 /-- A real in a basic open set `U` has a basic neighborhood inside `U` whose elements have the same
 first `n` digits. -/
 theorem exists_nb_subset {U x n : V} (hU : U ∈ opR V) (hx : x ∈ U) (hn : n ∈ (omega : V)) :
@@ -65,7 +60,7 @@ theorem exists_nb_subset {U x n : V} (hU : U ∈ opR V) (hx : x ∈ U) (hn : n �
   have hxR := (mem_opR.1 hU).1 x hx
   obtain ⟨m, hm, h1⟩ := (mem_opR.1 hU).2 x hx
   obtain ⟨M, hM, hmM, hnM⟩ := exists_omega_max hm hn
-  obtain ⟨h2, h3⟩ := rst_mem_FinSeq_omega hxR hM
+  obtain ⟨h2, h3⟩ := rst_mem_FinSeq_Rl hxR hM
   have h4 : ∀ z, z ∈ nb (rst x M) → z ∈ Rl V ∧ rst z M = rst x M := fun z hz => by
     obtain ⟨h5, h6⟩ := mem_nb.1 hz
     rw [h3] at h6

@@ -96,12 +96,6 @@ theorem isTr_sumT (hQ : ∀ i, i ∈ I → IsTr X W (app Q i)) :
       exact (hQ i hi).2 _ _ _ h9 hn
     · rwa [rst_eq_self_of_subset h1 (h3 ▸ h5), rst_eq_self_of_subset h2 h5]
 
-theorem WT.empty_mem_succ (hn : n ∈ (omega : V)) : ∅ ∈ succ n := by
-  rcases (isOrd_empty (V := V)).trichotomy (isOrd_of_mem_omega hn) with h | h | h
-  · exact mem_succ.2 (.inl h)
-  · exact mem_succ.2 (.inr h)
-  · exact (notMem_empty _ h).elim
-
 /-- The projection of the sum is contained in the union of the projections. -/
 theorem mem_projM_sumT (hQ : ∀ i, i ∈ I → IsTr X W (app Q i))
     (h : x ∈ projM (sumT X W I Q) X (prod I W)) : ∃ i, i ∈ I ∧ x ∈ projM (app Q i) X W := by
@@ -116,10 +110,10 @@ theorem mem_projM_sumT (hQ : ∀ i, i ∈ I → IsTr X W (app Q i))
   have hns := mem_omega_subset hn'
   have hd : dom (rst y (succ n)) = succ n := (hy.rst hns).isFn.dom_eq
   have h2 := (opair_mem_sumT.1 (h1 _ hn')).2.2 ∅ (by
-    rw [hd]; exact WT.empty_mem_succ hn)
-  rw [hy.app_rst hns (WT.empty_mem_succ hn)] at h2
+    rw [hd]; exact empty_mem_succ hn)
+  rw [hy.app_rst hns (empty_mem_succ hn)] at h2
   have h3 := (hQ _ (hv _ h0).1).2 _ _ n h2.2 hn
-  have hsub : n ⊆ succ n := subset_succ n
+  have hsub : n ⊆ succ n := subset_succ_self n
   rw [rst_rst hsub] at h3
   have h4 : IsFn (sndF (rst y (succ n))) (succ n) := by
     have h5 : IsFn (sndF (rst y (succ n))) (dom (rst y (succ n))) := isFn_lam _
@@ -175,8 +169,8 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {l κ X Y Y' Z Z' T U A : V}
 theorem AbsCompl.enlarge (h : AbsCompl κ X Y Z T U) (hY : Y ⊆ Y') (hZ : Z ⊆ Z') :
     AbsCompl κ X Y' Z' T U :=
   ⟨h.left.enlarge hY, h.right.enlarge hZ, fun ℙ hℙ G => by
-    rw [WT.projM_enlarge (MS.isTr_map G.chkEmb h.left) (G.chkEmb.subset_iff.2 hY),
-      WT.projM_enlarge (MS.isTr_map G.chkEmb h.right) (G.chkEmb.subset_iff.2 hZ)]
+    rw [WT.projM_enlarge (EndEmb.isTr G.chkEmb h.left) (G.chkEmb.subset_iff.2 hY),
+      WT.projM_enlarge (EndEmb.isTr G.chkEmb h.right) (G.chkEmb.subset_iff.2 hZ)]
     exact h.generic ℙ hℙ G⟩
 
 /-- **Amalgamation of absolute complements.** Let `l` be a limit ordinal. A subset of `X^ω` that is

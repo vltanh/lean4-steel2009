@@ -128,17 +128,6 @@ theorem exists_isImg_of_chk {M U : Type u} [L.Structure M] [IsZF M] [L.Structure
   obtain ⟨a, rfl⟩ := k.val_surjective w
   rw [IsImg.emb_val, ← k.ev_gen, f.map_ev, hf]
 
-/-- The image of the set `p[T] ∩ ℝ*` of `HomSym l H` in an outer model. -/
-theorem map_homSym {V U : Type u} [L.Structure V] [Countable V] [IsZFC V] [L.Structure U] [IsZF U] {κ β l : V}
-    {H : Generic (levyCol κ)} (e : EndEmb H.Ext U) {K : Generic (levyCol β)} (hK : IsRestr H K) {Y T : K.Ext}
-    (hT : IsAbsCompl (K.chkEmb l) omega Y T) : e (proj (hK.emb T) (hK.emb Y) ∩ Rstar H) =
-      projM (e (hK.emb T)) omega (e (hK.emb Y)) ∩ e (Rstar H) := by
-  obtain ⟨_, _, h1⟩ := hT
-  have h2 := hK.emb.isTr h1.left
-  rw [hK.emb.map_omega] at h2
-  rw [← projM_omega]
-  exact map_projM_inter e h2 _
-
 /-- **The filters have the same `HomSym l`.** A tree of `V[H ↾ α]` belongs to some `V[g][J ↾ β]`,
 and it remains `l`-absolutely complemented there, because both models are small extensions of `V[g]`
 for `α` large enough. -/

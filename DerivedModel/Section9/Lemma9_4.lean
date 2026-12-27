@@ -30,19 +30,6 @@ section NoUnif
 
 variable {W : Type u} [L.Structure W] [IsZF W] {A B x y z f : W}
 
-/-- Under `AD` some real is not ordinal definable from `q`: the reals that are ordinal definable
-from `q` have a definable well-order, so they form a countable set.
-
-Lemma 9.4 (b) concerns definability in the models `L(B, ℝ)` for varying `B`. The model `L(B, ℝ)` is
-determined by the Wadge rank of `B`, so a real that is ordinal definable in it from `A` and `x` is
-ordinal definable from `A` and `x` in the universe (`ODIn.isOD`).
--/
-theorem exists_real_not_isOD (h : AD W) (q : W) : ∃ y, y ∈ Rl W ∧ ¬ IsOD q y := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨α, hα, h1⟩ := exists_leC_ord_of_isOD (S := Rl W) (P := q) hcon
-  exact not_Rl_leC_omega (h.countable_of_leC_ord (.refl _) hα h1)
-
 @[defn] protected theorem DP.notOD {n : ℕ} {f g h : (Fin n → W) → W} (hf : DT f) (hg : DT g) (hh : DT h) :
     DP fun c => NotOD (f c) (g c) (h c) := by unfold DerivedModel.NotOD; prove_def
 
@@ -95,9 +82,11 @@ theorem isPi21_notOD (h : AD W) (hdc : DCon (Rl W)) (hA : A ⊆ Rl W) :
   · rintro ⟨D, hD, h3⟩
     exact ⟨D, hD, (hQ D z hD hz).1 (h1 ![A, D] rfl h3)⟩
 
-/-- `R` is total. -/
+/-- `R` is total: by `AD.exists_not_isOD`, under `AD` some real is not ordinal definable from `(A, x)`.
+The model `L(B, ℝ)` is determined by the Wadge rank of `B`, so a real that is ordinal definable in it
+from `A` and `x` is ordinal definable from `A` and `x` in the universe (`ODIn.isOD`). -/
 theorem exists_notOD (h : AD W) (hdc : DCon (Rl W)) (x : W) : ∃ y, NotOD A x y := by
-  obtain ⟨y, hy, h1⟩ := exists_real_not_isOD h (opair A x)
+  obtain ⟨y, hy, h1⟩ := AD.exists_not_isOD h (opair A x)
   exact ⟨y, hy, fun B hB h2 => h1 (h2.isOD h hdc hB)⟩
 
 /-- `R` has no uniformization that is ordinal definable from `A` and a real in some `L(B, ℝ)`. -/

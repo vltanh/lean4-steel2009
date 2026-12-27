@@ -209,8 +209,8 @@ of the complete set under continuous functions. The codes of the functions belon
 theorem exists_mem_Homstar_of_scs (hA : AD W) {B : W} (hB : B ∈ scsC W) :
     ∃ A, A ∈ Homstar M.H ∧ M.f A = M.i B := by
   have hBs := mem_scsC.1 hB
-  obtain ⟨g₁, hg₁, h1⟩ := exists_pre_of_isSuslin hA S.sub S.not_sus hBs.1 hBs.subset
-  obtain ⟨g₂, hg₂, h2⟩ := exists_pre_of_isSuslin hA S.sub S.not_sus hBs.2 hBs.2.subset
+  obtain ⟨g₁, hg₁, h1⟩ := hA.exists_pre_of_isSuslin S.sub S.not_sus hBs.1
+  obtain ⟨g₂, hg₂, h2⟩ := hA.exists_pre_of_isSuslin S.sub S.not_sus hBs.2
   obtain ⟨c₁, hc₁, h3⟩ := exists_code_cts hg₁
   obtain ⟨c₂, hc₂, h4⟩ := exists_code_cts hg₂
   have h5 : ∀ z, z ∈ Rl W → (UnA (proj T κ) c₁ z ↔ z ∈ B) := fun z hz => by

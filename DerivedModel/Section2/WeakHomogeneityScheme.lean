@@ -90,9 +90,6 @@ noncomputable def padS (Y Z ρ D : V) : V := lam (FinSeq Y) fun s => padM Y Z ρ
 
 variable {n : ℕ}
 
-@[defn] protected theorem DT.cod {f : (Fin n → V) → V} (h : DT f) : DT fun c => cod (f c) := by
-  unfold SetModel.cod; prove_def
-
 @[defn] protected theorem DT.brT {f₁ f₂ f₃ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
     (h₃ : DT f₃) : DT fun c => brT (f₁ c) (f₂ c) (f₃ c) := by unfold DerivedModel.brT; prove_def
 
@@ -249,8 +246,8 @@ theorem isMeasTower_brT (hx : IsFunc x omega Y) (hy : IsFunc y omega omega)
     (dom_rst_branch hx (hc hs)) (hD _ hs) (by rw [dom_rst_branch hy hs]; simp)
   have h3 : cod (rst y n) ⊆ cod (rst y (succ n)) := by
     have := cod_rst_subset (hy.rst_mem_FinSeq hs) (k := n) (by rw [dom_rst_branch hy hs]; simp)
-    rwa [rst_rst (subset_succ n)] at this
-  rw [rst_rst (subset_succ n), rst_rst h3] at h2
+    rwa [rst_rst (subset_succ_self n)] at this
+  rw [rst_rst (subset_succ_self n), rst_rst h3] at h2
   rw [dom_rst_branch hy hn] at h1
   rw [app_brT hn, app_brT hs]
   exact ⟨h1.2.1, h1.2.2, h2.2⟩
@@ -485,7 +482,7 @@ theorem whomS_padS : whomS Y (padZ Y Z) (padS Y Z ρ D) = sep (funcs omega Y) fu
       have h3 := h.projects_padM (hsF hs) ht ((hsd hs).trans hc) hD hnt
       have h4 := rst_mem_FinSeq_of_mem_omega ht hn
       have h5 := rst_mem_FinSeq' (hsF hs) h4
-      have h6 := hT.projects hs (subset_succ n) hn
+      have h6 := hT.projects hs (subset_succ_self n) hn
       rw [hT' hs, hT' hn] at h6
       have h7 := h.padM_inj (hsF hn) h5 (h6.unique (h.isMeasOn₁_padM (hsF hs)).ult
         (h.isMeasOn₁_padM (hsF hn)).ult (h.isMeasOn₁_padM h5).ult h3.2 (hdim hn) h3.1)
@@ -531,7 +528,7 @@ theorem whomS_padS : whomS Y (padZ Y Z) (padS Y Z ρ D) = sep (funcs omega Y) fu
         have hs := succ_mem_omega hn
         obtain ⟨h1, h2, h3⟩ := ho hs
         have h4 : n ⊆ dom (ofCod (app i (succ n))) := by
-          rw [(hstep hn h1 h2 h3).1]; exact subset_succ n
+          rw [(hstep hn h1 h2 h3).1]; exact subset_succ_self n
         rw [hc hn, hc hs, ho' hn]
         exact ⟨mem_pw.2 ⟨rst_mem_FinSeq_of_mem_omega h1 hn, dom_rst h1 h4⟩, rfl⟩
     have hy2 : ∀ {n}, n ∈ (omega : V) → cod (rst y n) = app i n ∧
@@ -594,8 +591,8 @@ theorem whomS_padS : whomS Y (padZ Y Z) (padS Y Z ρ D) = sep (funcs omega Y) fu
         (by rw [dom_rst_branch hy hs]; simp)).2
       have h3 : cod (rst y n) ⊆ cod (rst y (succ n)) := by
         have := cod_rst_subset (hy.rst_mem_FinSeq hs) (k := n) (by rw [dom_rst_branch hy hs]; simp)
-        rwa [rst_rst (subset_succ n)] at this
-      rw [rst_rst (subset_succ n), rst_rst h3] at h2
+        rwa [rst_rst (subset_succ_self n)] at this
+      rw [rst_rst (subset_succ_self n), rst_rst h3] at h2
       rw [dom_rst_branch hy hn] at h1
       rw [hT' hn, hT' hs]
       exact ⟨h.isMeasOn₁_padM (hsF hn), h1, h2⟩

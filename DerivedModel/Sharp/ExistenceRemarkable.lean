@@ -32,13 +32,6 @@ namespace Sharp
 variable {V : Type u} [L.Structure V] [IsZF V]
   {c s B C D S X κ α β d e g i i' j k n p r t u v v' : V} {Lg : V → Prop}
 
-/-- An increasing function on an ordinal is above the identity. -/
-theorem IncS.subset_app (hκ : IsOrd κ) (hj : IncS j κ D) (hD : ∀ α, α ∈ D → IsOrd α) (hr : r ∈ κ) :
-    r ⊆ app j r := by
-  refine ((hD _ (hj.app_mem hr)).mem_or_subset (hκ.mem hr)).resolve_left fun h1 => ?_
-  obtain ⟨η, -, ⟨h2, h3⟩, h4⟩ := (hκ.mem hr).exists_least (P := fun η => η ∈ κ ∧ app j η ∈ η) ⟨hr, h1⟩
-  exact h4 _ h3 ⟨hκ.trans h3 h2, hj.mono h3 h2⟩
-
 /-- The increasing function on `κ` that is given by a definable operation. -/
 theorem incS_lam {F : V → V} (hF : DT fun c : Fin 1 → V => F (c 0)) (hκ : IsTrans κ)
     (h1 : ∀ r, r ∈ κ → F r ∈ S) (h2 : ∀ b, b ∈ κ → ∀ a, a ∈ b → F a ∈ F b) : IncS (lam κ F) κ S :=

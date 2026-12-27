@@ -116,7 +116,7 @@ theorem IsSlow.mem_homS_of_projects (h : IsSlow κ X Z l D) (hx : IsFunc x omega
   · rw [app_lam hi]
     exact rst_mem_FinSeq_of_mem_omega hu (h.mem_omega (hs (succ_mem_omega hi)))
   · have h3 := h2 n hn
-    rw [rst_lam (mem_omega_subset hn)]
+    rw [rst_lam (by prove_def) (mem_omega_subset hn)]
     convert h3 using 1
     rw [slowS, dom_rst_branch hx hn]
     refine lam_congr fun i hi => ?_
@@ -167,7 +167,7 @@ theorem isHomK_not_illfounded (hY : Y ⊆ meas κ Z) : IsHomK κ Y (funcs omega 
         obtain ⟨h7, h8, -⟩ := hD _ hs'
         rw [h6]
         exact (h2.spec h1).2.2 _ h7 (h3 _ h7
-          (Subset.trans h8 (dom_subset_of_subset rst_subset)) h5)
+          (Subset.trans h8 (dom_subset rst_subset)) h5)
       · rw [h4, hl hs]; exact (h2.spec h1).2.2 _ h1 (Subset.refl _)
   refine ⟨_, _, hS.isHomog, SetModel.ext fun t => ?_⟩
   by_cases ht : IsFunc t omega Y
@@ -189,7 +189,7 @@ theorem isHomK_not_illfounded (hY : Y ⊆ meas κ Z) : IsHomK κ Y (funcs omega 
     · have h1 := succ_mem_omega hm
       refine (hD _ (hs h1)).2.2.2 m hm ?_ ((isLstTwr_rst_iff (hdt.symm ▸ ht.isFn) h1
         (hdt.symm ▸ mem_omega_subset h1)).2 (.inr ⟨mem_succ.2 (.inr rfl), hT' hm⟩))
-      rw [dom_rst_branch ht h1]; exact subset_succ m
+      rw [dom_rst_branch ht h1]; exact subset_succ_self m
   · refine iff_of_true (fun h => hT h.1) ?_
     obtain ⟨N, hN, h1⟩ : ∃ N, N ∈ (omega : V) ∧ ∀ n, n ∈ (omega : V) → app D (rst t n) ⊆ N := by
       by_contra h1

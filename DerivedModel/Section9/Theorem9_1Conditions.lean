@@ -199,7 +199,7 @@ theorem Lg.isCds (h : LgHyp l) (hl : enN P (Cdn P) ⊆ l) : Lg l fun X => IsCds 
       .op₂ (F := fun _ D k => repl D fun u => rst u k) (by prove_up) (hC D h6).2.2
         (.ord (isOrd_of_mem_omega hk))⟩)
     obtain ⟨v, hv, rfl⟩ := (mem_repl).1 hz
-    exact rst_mem_pw (h7 v hv) hk (subset_succ k)
+    exact rst_mem_pw (h7 v hv) hk (subset_succ_self k)
   · obtain ⟨q, hq⟩ := (hC C h6).1
     have hq' := mem_pw.1 (h7 q hq)
     have hz : cstR ∅ ∈ Rl V := cstR_mem empty_mem_omega

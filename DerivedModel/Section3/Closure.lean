@@ -70,10 +70,6 @@ theorem pd_ext [Countable V] (hl : IsLimWoodin l) {ℙ : ForcingNotion V} (hℙ 
 theorem IsLimWoodin.chkEmb [Countable V] (hl : IsLimWoodin l) {ℙ : ForcingNotion V}
     (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) : IsLimWoodin (G.chkEmb l) := hl.ext hℙ G
 
-/-- For every real `x` the set `{x}` is in `Hom_{<l}`. (`text:singletons`) -/
-theorem singleton_mem_HomLt (hl : IsLimWoodin l) {x : V} (hx : x ∈ Rl V) :
-    upair x x ∈ HomLt l omega := HomLt.singleton hl hx
-
 /-- Every sequence `⟨F_n : n < ω⟩` of sets in `Hom_{<l}` is coded by a single one: `x ∈ F_n` if and
 only if `(n, x) ∈ B`, where the constant sequence with value `n` stands for `n`.
 (`text:sequences`) -/
@@ -135,7 +131,7 @@ theorem theorem3_6 [Countable V] (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega)
 /-- The stronger form of Theorem 3.6 that the paper derives from it: finitely many sets of
 `Hom_{<l}` and real parameters are allowed. (`text:3.6-parameters`)
 
-As in the paper, a real parameter `x` is given by the set `{x} ∈ Hom_{<l}` (`singleton_mem_HomLt`)
+As in the paper, a real parameter `x` is given by the set `{x} ∈ Hom_{<l}` (`HomLt.singleton`)
 as one of the finitely many sets: the extension of `{x}` is `{x}` (`IsExtn.singleton`), and `x` is
 definable from the predicate `{x}` (`exists_sentence_of_params`). The finitely many sets are the
 sections of one set in `Hom_{<l}`, and Theorem 3.6 for this set gives the claim

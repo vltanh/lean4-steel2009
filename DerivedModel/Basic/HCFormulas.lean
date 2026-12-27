@@ -15,7 +15,7 @@ directions one formula serves for all models of ZF.
 * `NodeCode z x`: the real `z` codes the hereditarily countable set `x`. The relation `NodeRel z` on
   `ω` is well-founded, and `x` is the value of the node `0` in its collapse. Equality of the coded
   sets is bisimilarity (`Bis`), and "`z` codes the real `y`" is a relation between reals
-  (`nodeCode_real_iff`).
+  (`nodeCode_real_iff`). `nodeCode_of_enum`: codes from enumerations of transitive sets.
 * `secR E i` is the set of the reals `y` with `jn (cstR i) y ∈ E`. The `k` predicates are given as
   the sections of one set `E` of reals.
 * `exists_real_of_HCSatR`: from formulas over `HC` to real formulas.
@@ -420,6 +420,25 @@ theorem NodeCode.isHC {z x : V} (h : NodeCode z x) : IsHC x := by
   · obtain ⟨j, hj, -, rfl⟩ := (hc ∅ empty_mem_omega a).1 ha
     exact (mem_repl).2 ⟨j, hj, rfl⟩
 
+/-- Let `e` be an enumeration, in the order type `ω`, of a transitive set. A real `z` that gives the
+relation `e(i) ∈ e(j)` codes the set `e(0)`. -/
+theorem nodeCode_of_enum {e z : V} (hz : z ∈ Rl V)
+    (h : ∀ i, i ∈ (omega : V) → ∀ j, j ∈ (omega : V) → (NodeRel z i j ↔ app e i ∈ app e j))
+    (he : ∀ i, i ∈ (omega : V) → ∀ w, w ∈ app e i → ∃ j, j ∈ (omega : V) ∧ w = app e j) :
+    NodeCode z (app e ∅) := by
+  refine ⟨hz, ?_, e, fun i hi w => ⟨fun hw => ?_, ?_⟩, rfl⟩
+  · rintro ⟨d, hd, h1⟩
+    have hdm : ∀ {m}, m ∈ (omega : V) → app d m ∈ (omega : V) := fun hm => (mem_Rl.1 hd).app_mem hm
+    obtain ⟨w, hw, -, hmin⟩ := exists_minimal (x := repl omega fun m => app e (app d m))
+      (P := fun _ => True) ⟨_, (mem_repl).2 ⟨∅, empty_mem_omega, rfl⟩, trivial⟩
+    obtain ⟨m, hm, rfl⟩ := (mem_repl).1 hw
+    exact hmin _ ((h _ (hdm (succ_mem_omega hm)) _ (hdm hm)).1 (h1 m hm))
+      ((mem_repl).2 ⟨_, succ_mem_omega hm, rfl⟩) trivial
+  · obtain ⟨j, hj, rfl⟩ := he i hi w hw
+    exact ⟨j, hj, (h j hj i hi).2 hw, rfl⟩
+  · rintro ⟨j, hj, h1, rfl⟩
+    exact (h j hj i hi).1 h1
+
 /-- Every hereditarily countable set has a code. -/
 theorem IsHC.exists_nodeCode {x : V} (h : IsHC x) : ∃ z, NodeCode z x := by
   obtain ⟨g, hg⟩ := h
@@ -446,19 +465,7 @@ theorem IsHC.exists_nodeCode {x : V} (h : IsHC x) : ∃ z, NodeCode z x := by
     have hu' := ((hF _ _).1 hu).1
     exact ⟨_, succ_mem_omega (hgt u hu'), by rw [app_lam (succ_mem_omega (hgt u hu')), hFw u hu']⟩
   obtain ⟨z, hz, hz'⟩ := exists_nodeRel fun i j => app e i ∈ app e j
-  refine ⟨z, hz, ?_, e, fun i hi w => ⟨fun hw => ?_, ?_⟩, he0⟩
-  · rintro ⟨d, hd, h1⟩
-    have hdm : ∀ {m}, m ∈ (omega : V) → app d m ∈ (omega : V) := fun hm => (mem_Rl.1 hd).app_mem hm
-    obtain ⟨w, hw, -, hmin⟩ := exists_minimal (x := repl omega fun m => app e (app d m))
-      (P := fun _ => True)
-      ⟨_, (mem_repl).2 ⟨∅, empty_mem_omega, rfl⟩, trivial⟩
-    obtain ⟨m, hm, rfl⟩ := (mem_repl).1 hw
-    exact hmin _ ((hz' _ _ (hdm (succ_mem_omega hm)) (hdm hm)).1 (h1 m hm))
-      ((mem_repl).2 ⟨_, succ_mem_omega hm, rfl⟩) trivial
-  · obtain ⟨j, hj, rfl⟩ := he i hi w hw
-    exact ⟨j, hj, (hz' j i hj hi).2 hw, rfl⟩
-  · rintro ⟨j, hj, h1, rfl⟩
-    exact (hz' j i hj hi).1 h1
+  exact ⟨z, he0 ▸ nodeCode_of_enum hz (fun i hi j hj => hz' i j hi hj) he⟩
 /-- The set of the node `j` of `z` is an element of the set of the node `i`. -/
 def MemN (z j i : V) : Prop := ∃ j', j' ∈ (omega : V) ∧ NodeRel z j' i ∧ Bis z j z j'
 

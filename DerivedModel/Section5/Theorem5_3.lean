@@ -51,45 +51,10 @@ theorem Leftmost.exists_isPlus (hδ : IsInacc δ) :
 theorem Leftmost.exists_isOrd_not_leC (Z : V) {α β : V} (hα : IsOrd α) (hβ : IsOrd β) :
     ∃ θ, IsOrd θ ∧ α ⊆ θ ∧ β ⊆ θ ∧ ¬ θ ≼ᶜ Z := by
   obtain ⟨κ, hκ, h⟩ := exists_hartogs Z
-  refine ⟨(α ∪ β) ∪ κ, isOrd_union (isOrd_union hα hβ) hκ.1,
+  refine ⟨(α ∪ β) ∪ κ, IsOrd.union (IsOrd.union hα hβ) hκ.1,
     fun z hz => mem_union.2 (.inl (mem_union.2 (.inl hz))),
     fun z hz => mem_union.2 (.inl (mem_union.2 (.inr hz))), fun h1 => ?_⟩
   exact mem_irrefl κ ((h κ).2 ⟨hκ.1, (leC_of_subset fun z hz => mem_union.2 (.inr hz)).trans h1⟩)
-
-/-- The Martin-Solovay tree is a tree. -/
-theorem Leftmost.isTr_msTree (Y Z μ θ : V) : IsTr Y (msB Y Z μ θ) (msTree Y Z μ θ) := by
-  refine ⟨fun z hz => ?_, fun s a k h hk => ?_⟩
-  · obtain ⟨s, a, rfl, ⟨hs, ha⟩, hd, -⟩ := mem_msTree.1 hz
-    exact ⟨dom s, dom_mem_omega hs, s, a, isFunc_of_mem_FinSeq hs,
-      hd ▸ isFunc_of_mem_FinSeq ha, rfl⟩
-  · obtain ⟨⟨hs, ha⟩, hd, h0, h1⟩ := opair_mem_msTree.1 h
-    have hs' := isFunc_of_mem_FinSeq hs
-    have ha' := isFunc_of_mem_FinSeq ha
-    have hdr : ∀ {f x y : V}, IsFunc f x y → ∀ i, i ∈ dom (rst f k) ↔ i ∈ x ∧ i ∈ k :=
-      fun {f x y} hf i => by
-        rw [mem_dom]
-        constructor
-        · rintro ⟨w, hw⟩
-          obtain ⟨h2, h3⟩ := opair_mem_rst.1 hw
-          exact ⟨hf.dom_eq ▸ mem_dom.2 ⟨w, h2⟩, h3⟩
-        · exact fun ⟨h2, h3⟩ => ⟨_, opair_mem_rst.2 ⟨hf.opair_app_mem h2, h3⟩⟩
-    have hda : ∀ i, i ∈ dom s → i ∈ k → app (rst a k) i = app a i := fun i hi hik => by
-      have h2 := isFunc_of_mem_FinSeq (rst_mem_FinSeq_of_mem_omega ha hk)
-      exact ((h2.opair_mem_iff ((hdr ha' i).2 ⟨hd.symm ▸ hi, hik⟩)).1
-        (opair_mem_rst.2 ⟨ha'.opair_app_mem (hd.symm ▸ hi), hik⟩)).symm
-    refine opair_mem_msTree.2 ⟨⟨rst_mem_FinSeq_of_mem_omega hs hk,
-      rst_mem_FinSeq_of_mem_omega ha hk⟩,
-      SetModel.ext fun i => by rw [hdr ha', hdr hs', hd], fun h2 => ?_, fun n hn => ?_⟩
-    · obtain ⟨h3, h4⟩ := (hdr hs' _).1 h2
-      rw [hda _ h3 h4]; exact h0 h3
-    · obtain ⟨h3, h4⟩ := (hdr hs' _).1 hn
-      have h5 : n ∈ succ n := mem_succ.2 (.inr rfl)
-      have h6 := isOrd_of_mem_omega hk
-      have h7 := isOrd_of_mem_omega (dom_mem_omega hs)
-      have h8 : succ n ⊆ k := h6.1 _ h4
-      rw [rst_rst h8, rst_rst fun z hz => h8 z (mem_succ.2 (.inl hz)), hda _ h3 h4,
-        hda _ (h7.trans h5 h3) (h6.trans h5 h4)]
-      exact h1 n h3
 
 section Tower
 
@@ -103,7 +68,7 @@ theorem towJ_msTree (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) 
     (h : IsHomog δ' omega Z μ) (hγ : IsOrd γ) (hγj : towJ J π γ = J.chkEmb γ) :
     towJ J π (msTree omega Z μ γ) = J.chkEmb (msTree omega Z μ γ) := by
   have hP : SizeLt (towerQ δ hl).P δ' :=
-    ⟨δ, hδ'.2.1, (leC_of_subset fun z hz => (mem_condQ.1 hz).1).trans (TowerFix.Vs_leC_self hδ.1)⟩
+    ⟨δ, hδ'.2.1, (leC_of_subset fun z hz => (mem_condQ.1 hz).1).trans (IsInacc.Vs_leC hδ.1)⟩
   have hFS : J.chkEmb (FinSeq omega) = FinSeq omega := by
     rw [J.chkEmb.map_FinSeq, J.chkEmb.map_omega]
   have hs := h.star J hδ'.1 hP
@@ -159,7 +124,7 @@ theorem isUBk_leftR (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (h : IsHomog δ' 
   have hω : omega ∈ δ' := hδ'.1.1.trans hδ.1.2.1 hδ'.2.1
   have hB : IsOrd (msB omega Z μ γ) :=
     isOrd_msB hγ.1 fun s hs' => (h.isMeasOn hs').isMeasOn₁ hω
-  have hT := Leftmost.isTr_msTree omega Z μ γ
+  have hT := isTr_msTree (Y := omega) (Z := Z) (μ := μ) (θ := γ)
   obtain ⟨φ, hφ⟩ := up_leftR.{u}
   -- the formula is absolute for end embeddings
   have key : ∀ {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] (e : EndEmb W U)
@@ -239,7 +204,7 @@ theorem theorem5_3 [Countable V] (hl : IsLimWoodin l) {A : V} (hA : A ∈ HomLt 
   have hB : IsOrd (msB omega Z μ γ) := isOrd_msB hγ.1 fun s hs' =>
     (hμ.isMeasOn hs').isMeasOn₁ (hδ₂'.1.1.trans hδ₂.1.2.1 hδ₂'.2.1)
   have hp : projM (msTree omega Z μ γ) omega (rk (msTree omega Z μ γ)) = A := by
-    rw [Leftmost.projM_rk hB (Leftmost.isTr_msTree omega Z μ γ),
+    rw [Leftmost.projM_rk hB isTr_msTree,
       projM_msTree hμ hγ.1 hγZ hωγ, ← hAμ]
     exact sdiff_sdiff_of_subset (mem_HomLt.1 hA).1
   have hU := isUBk_leftR hδ₂ hδ₂' hμ hγ hs hδγ hcof

@@ -67,7 +67,7 @@ theorem exists_UR_iff_ext (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Gene
       refine ⟨d 0, (hA _).2 (hd 0), ?_⟩
       rwa [show (![d 0] : Fin 1 → HC W) = d from funext fun i => by fin_cases i; rfl]
   have hA : ∀ y, y ∈ upair z z ↔ y = z := fun y => by simp
-  have hAl := singleton_mem_HomLt hl hz
+  have hAl := HomLt.singleton hl hz
   obtain ⟨A', hA'⟩ := exists_continues hl hAl G
   have hA'' : ∀ y, y ∈ A' ↔ y = G.chkEmb z := fun y => by
     rw [(IsExtn.of_continues hl hℙ hAl hA').unique (.singleton hl hℙ G hz) hl]; simp

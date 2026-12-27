@@ -35,7 +35,7 @@ theorem Tle.trans (hκ : IsOrd κ) (hN : N ∈ (omega : V)) (hP : IsFunc P omega
   · refine (h i hi hd h1).trans hκ (hP.app_mem hi) (hQ.app_mem hi) (hR.app_mem hi) (h' i hi ?_ (h1 ▸ hPR))
     rwa [← encn_congr' hi (fsq_congr hP hQ hi h1)]
   · have hjω := mem_omega_of_mem hi hj
-    have hji := subset_of_mem_nat hi hj
+    have hji := subset_of_mem_omega hi hj
     have h3 := rst_eq_of_subset hji hPR
     have h4 : app P j = app R j := by
       rw [← hP.app_rst (mem_omega_subset hi) hj, hPR, hR.app_rst (mem_omega_subset hi) hj]
@@ -215,8 +215,8 @@ theorem GmHyp.gmM_dich (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega : 
     obtain ⟨f, hf, hfix⟩ := exists_isLip_fix (G := fun σ τ => mix₂ N h h' σ (app C τ))
       (fun σ τ hσ hτ => mix₂_mem hN hh hh' hσ (hC2 τ hτ))
       (fun σ σ' τ τ' k hσ hσ' hτ hτ' hk h1 h2 => app_mix₂_congr hN hh hh' hσ hσ' (hC2 τ hτ) (hC2 τ' hτ') hk h1
-        fun i hi => (rst_real_iff (hC2 τ hτ) (hC2 τ' hτ') (succ_mem_omega hk)).1
-          (hC.2 τ τ' k hτ hτ' hk ((rst_real_iff hτ hτ' hk).2 h2)) i (mem_succ.2 (.inl hi)))
+        fun i hi => (rst_eq_iff (hC2 τ hτ) (hC2 τ' hτ') (succ_mem_omega hk)).1
+          (hC.2 τ τ' k hτ hτ' hk ((rst_eq_iff hτ hτ' hk).2 h2)) i (mem_succ.2 (.inl hi)))
     refine mem_gmM.2 ⟨fun _ h => (mem_sdiff.1 h).1, f, hf, fun σ hσ hσρ => ?_⟩
     have hτ := hf.1.app_mem hσ
     have h2 := hfix σ hσ
@@ -228,9 +228,9 @@ theorem GmHyp.gmM_dich (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega : 
     rw [← hψe] at h2 h3
     rw [← hNe] at h3 hσρ ⊢
     have h4 : rst τ N = ρ := by
-      rw [← hσρ]; exact (rst_real_iff hτ hσ hN).2 fun i hi => by rw [h2, app_mix₂_low hN hh hh' hi]
+      rw [← hσρ]; exact (rst_eq_iff hτ hσ hN).2 fun i hi => by rw [h2, app_mix₂_low hN hh hh' hi]
     have h5 := h3.2 h4
-    have hσψ : ∀ i, i ∈ N → app σ i = app ψ i := (rst_real_iff hσ hψ hN).1 (hσρ.trans h3.1.symm)
+    have hσψ : ∀ i, i ∈ N → app σ i = app ψ i := (rst_eq_iff hσ hψ hN).1 (hσρ.trans h3.1.symm)
     -- a leftmost witness for `τ` comes from `σ`
     have h6 : ∀ P, Wtn S κ τ P → (∀ Q, Wtn S κ τ Q → Lle κ P Q) → ∃ Q, Wtn S κ σ Q ∧ Tle κ N Q P := by
       intro P hP hP1
@@ -288,7 +288,7 @@ theorem GmHyp.gmM_iInter (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega 
     (fun σ τ hσ hτ => mixF_mem hN hF (hWR (hm hσ hτ)) (hWR (hm hσ hτ) _ h0ω))
     (fun σ σ' τ τ' k hσ hσ' hτ hτ' hk h1 h2 => by
       have h3 : ∀ j, j ∈ succ k → app (mix₂ N h h' σ τ) j = app (mix₂ N h h' σ' τ') j := fun j hj => by
-        have hjk : j ⊆ k := (mem_succ.1 hj).elim (subset_of_mem_nat hk) fun h => h ▸ Subset.refl _
+        have hjk : j ⊆ k := (mem_succ.1 hj).elim (subset_of_mem_omega hk) fun h => h ▸ Subset.refl _
         exact app_mix₂_congr hN hh hh' hσ hσ' hτ hτ' (mem_omega_of_mem (succ_mem_omega hk) hj)
           (fun a ha => h1 a ((mem_succ.1 ha).elim (fun h => mem_succ.2 (.inl (hjk a h))) fun h => h ▸ hj))
           fun a ha => h2 a (hjk a ha)
@@ -309,7 +309,7 @@ theorem GmHyp.gmM_iInter (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega 
   have hϕ : ϕ ∈ Rl V := hϕe ▸ hm hσ hτ
   rw [← hNe] at hσρ ⊢
   have h3 : rst ϕ N = ρ := by
-    rw [← hσρ]; exact (rst_real_iff hϕ hσ hN).2 fun i hi => by rw [hϕe, app_mix₂_low hN hh hh' hi]
+    rw [← hσρ]; exact (rst_eq_iff hϕ hσ hN).2 fun i hi => by rw [hϕe, app_mix₂_low hN hh hh' hi]
   rw [← hϕe] at h2
   obtain ⟨B, hBe⟩ : ∃ B, B = W ϕ := ⟨_, rfl⟩
   have hBR : ∀ i, i ∈ (omega : V) → app B i ∈ Rl V := hBe ▸ hWR hϕ
@@ -320,11 +320,11 @@ theorem GmHyp.gmM_iInter (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega 
     exact h4
   rw [← hBe] at h2
   have hdB : ∀ i, i ∈ (omega : V) → ∀ j, j ∈ N → app (app B ∅) j = app (app B i) j := fun i hi =>
-    (rst_real_iff (hBR _ h0ω) (hBR i hi) hN).1 ((hw _ h0ω).1.trans (hw i hi).1.symm)
+    (rst_eq_iff (hBR _ h0ω) (hBR i hi) hN).1 ((hw _ h0ω).1.trans (hw i hi).1.symm)
   have h6 : rst τ N = ρ := by
     rw [← (hw _ h0ω).1]
-    exact (rst_real_iff hτ (hBR _ h0ω) hN).2 fun i hi => by rw [h2, app_mixF_low hN hF hi]
-  have hστ : ∀ i, i ∈ N → app σ i = app τ i := (rst_real_iff hσ hτ hN).1 (hσρ.trans h6.symm)
+    exact (rst_eq_iff hτ (hBR _ h0ω) hN).2 fun i hi => by rw [h2, app_mixF_low hN hF hi]
+  have hστ : ∀ i, i ∈ N → app σ i = app τ i := (rst_eq_iff hσ hτ hN).1 (hσρ.trans h6.symm)
   have ht := fun {P Q R : V} (hP : IsFunc P omega (prod omega κ)) (hQ : IsFunc Q omega (prod omega κ))
     (hR : IsFunc R omega (prod omega κ)) => Tle.trans (N := N) H.ordS hN hP hQ hR
   have h7 : ∀ P, Wtn S κ τ P → ∃ R, Wtn S κ ϕ R ∧ Tle κ N R P := by

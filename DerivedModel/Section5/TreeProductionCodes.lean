@@ -23,10 +23,10 @@ namespace DerivedModel
 
 universe u
 
-local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_dbl ?_)
-local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_evn ?_)
-local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_odd ?_)
-local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_pr ?_ ?_)
+local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.dbl ?_)
+local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.evn ?_)
+local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.odd ?_)
+local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.pr ?_ ?_)
 local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_ev ?_ ?_)
 
 section Calculus
@@ -190,7 +190,7 @@ theorem exists_hullCode {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {ψ
   · have h5 : GenSat ψ (⟨N, hNY⟩ : Y) ⟨k, hkY⟩ ⟨a, haY⟩ ⟨x, hxY⟩ :=
       ((UP.map_iff (P := fun _ c => GenSat ψ (c 0) (c 1) (c 2) (c 3)) (by prove_up) (Sub.inc Y)
         ![⟨N, hNY⟩, ⟨k, hkY⟩, ⟨a, haY⟩, ⟨x, hxY⟩]).1 h1)
-    have h6 := (s1_genSat ψ).map c ![⟨N, hNY⟩, ⟨k, hkY⟩, ⟨a, haY⟩, ⟨x, hxY⟩] h5
+    have h6 := (s1_genSat ψ).endEmb c (c := ![⟨N, hNY⟩, ⟨k, hkY⟩, ⟨a, haY⟩, ⟨x, hxY⟩]) h5
     have h7 : c ⟨x, hxY⟩ = x := Sub.colEmb_real hy (x := ⟨x, hxY⟩)
       ((UP.map_iff (P := fun _ c => IsFunc (c 0) omega omega) (by prove_up) (Sub.inc Y)
         ![⟨x, hxY⟩]).1 h4)
@@ -295,7 +295,7 @@ theorem exists_searchTree (h : HullEmb n κ M σ) (hκω : omega ∈ κ) (hφ : 
     exact holdsAt_of_branch h hF hba hψ he (mem_Rl.2 hxR) hc₃ hB h4
   · set e := G.chkEmb with hce
     have hg := genSat_of_holdsAt h hκω hφ hψ hb hba hP hR G hx H
-    have he' : IsEnS (e en) := (d1_isEnS.map_iff e ![en]).2 he
+    have he' : IsEnS (e en) := (d1_isEnS.endEmb_iff e ![en]).2 he
     have hF' : IsFunc (e F) (FinSeq (e M)) (e M) := by
       have h1 : e (FinSeq M) = FinSeq (e M) := S1T.map (S1T.FinSeq (.var 0)) e ![M]
       rw [← h1]; exact e.isFunc_iff.2 hF.1
@@ -337,7 +337,7 @@ theorem exists_searchTree (h : HullEmb n κ M σ) (hκω : omega ∈ κ) (hφ : 
       · rw [← app_odd (pr_mem hm hl), hj2]; exact hsz m hm l hl
     have h3 := (forall_srC_iff he' (mem_Rl.1 hx) hfY).2 hB
     refine e.mem_proj_iniTree hC (mem_Rl.1 hx) hfY fun k u v hk _ _ hu hv => ?_
-    refine (d1_srC.map_iff e ![S, κ, b, F, en, k, u, v]).1 ?_
+    refine (d1_srC.endEmb_iff e ![S, κ, b, F, en, k, u, v]).1 ?_
     change srC (e S) (e κ) (e b) (e F) (e en) (e k) (e u) (e v)
     rw [hu, hv, e.map_succ]
     exact h3 _ (e.mem_omega_iff.2 hk)

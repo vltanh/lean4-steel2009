@@ -82,7 +82,7 @@ theorem MS.exists_rank_sectB (hT : IsTr Y Z T) (hx : IsFunc x omega Y) (hxT : x 
     obtain ⟨y, hy, h2⟩ := exists_branch_of_chain (Z := Z) (c := lam omega fun n => rst (app f n) n)
       fun n hn => by
         have hn' := succ_mem_omega hn
-        rw [app_lam hn, app_lam hn', rst_rst (subset_succ n)]
+        rw [app_lam hn, app_lam hn', rst_rst (subset_succ_self n)]
         refine ⟨rst_mem_pw (mem_pw.2 ⟨hf' hn, rfl⟩) hn (hd n hn), ?_⟩
         conv_lhs => rw [(h1 n hn).2]
         exact rst_rst (hd n hn)

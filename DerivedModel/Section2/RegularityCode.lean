@@ -177,26 +177,17 @@ theorem app_eq_of_bi {m : V} (hm : m ∈ (omega : V)) (h : bi x ∩ m = bi y ∩
       (isOrd_of_mem_omega ((mem_Rl.1 hy).app_mem hn)) h4
 
 include hx hy in
-theorem rst_eq_iff_app {n : V} (hn : n ∈ (omega : V)) :
-    rst x n = rst y n ↔ ∀ i, i ∈ n → app x i = app y i := by
-  have h1 := mem_omega_subset hn
-  constructor
-  · intro h i hi
-    rw [← (mem_Rl.1 hx).app_rst h1 hi, h, (mem_Rl.1 hy).app_rst h1 hi]
-  · intro h
-    refine ((mem_Rl.1 hx).rst h1).ext ((mem_Rl.1 hy).rst h1) fun i hi => ?_
-    rw [(mem_Rl.1 hx).app_rst h1 hi, (mem_Rl.1 hy).app_rst h1 hi, h i hi]
 
 include hx hy in
 theorem rst_eq_of_bi {m n : V} (hm : m ∈ (omega : V)) (h : bi x ∩ m = bi y ∩ m)
     (hn : n ∈ (omega : V)) (hnm : wgt x n ⊆ m) : rst x n = rst y n :=
-  (rst_eq_iff_app hx hy hn).2 (app_eq_of_bi hx hy hm h hn hnm)
+  (rst_eq_iff hx hy hn).2 (app_eq_of_bi hx hy hm h hn hnm)
 
 include hx hy in
 /-- The first `n` digits determine the restriction of the code to `w(x ↾ n)`. -/
 theorem bi_eq_of_rst {n : V} (hn : n ∈ (omega : V)) (h : rst x n = rst y n) :
     bi x ∩ wgt x n = bi y ∩ wgt x n := by
-  have h' := (rst_eq_iff_app hx hy hn).1 h
+  have h' := (rst_eq_iff hx hy hn).1 h
   have key : ∀ {x y : V}, x ∈ Rl V → y ∈ Rl V → (∀ i, i ∈ n → app x i = app y i) →
       bi x ∩ wgt x n ⊆ bi y := fun {x y} hx hy h z hz => by
     obtain ⟨h1, h2⟩ := mem_inter.1 hz
@@ -215,8 +206,8 @@ theorem bi_eq_of_rst {n : V} (hn : n ∈ (omega : V)) (h : rst x n = rst y n) :
 include hx hy in
 theorem bi_inter_eq_of_rst {n : V} (hn : n ∈ (omega : V)) (h : rst x n = rst y n) :
     bi x ∩ n = bi y ∩ n := by
-  rw [← inter_inter_of_subset (subset_wgt hx hn), bi_eq_of_rst hx hy hn h,
-    inter_inter_of_subset (subset_wgt hx hn)]
+  rw [← inter_inter_of (subset_wgt hx hn), bi_eq_of_rst hx hy hn h,
+    inter_inter_of (subset_wgt hx hn)]
 
 include hx hy in
 theorem bi_inj (h : bi x = bi y) : x = y :=
@@ -241,7 +232,7 @@ theorem exists_bi_eq {u : V} (hu : u ⊆ omega)
     · obtain ⟨x₀, hx₀, -⟩ := h ∅ empty_mem_omega
       refine ⟨opair ∅ (rst x₀ ∅), by rw [pfst_opair]; exact empty_mem_omega, fun x hx _ => ?_⟩
       rw [pfst_opair, psnd_opair, wgt_zero]
-      exact ⟨(rst_eq_iff_app hx hx₀ empty_mem_omega).2 fun i hi => (notMem_empty i hi).elim,
+      exact ⟨(rst_eq_iff hx hx₀ empty_mem_omega).2 fun i hi => (notMem_empty i hi).elim,
         Subset.refl _⟩
     · obtain ⟨p, hp, hqp⟩ := hinf _ hq
       have hpω := hu p hp
@@ -254,7 +245,7 @@ theorem exists_bi_eq {u : V} (hu : u ⊆ omega)
         obtain ⟨i, hi, h5⟩ := (mem_bi hx).1 h4
         have h6 : pfst q ⊆ succ p := fun z hz => mem_succ.2 (.inl (hqp z hz))
         have h7 := (ih x hx (by
-          rw [← inter_inter_of_subset h6, h3, inter_inter_of_subset h6])).2
+          rw [← inter_inter_of h6, h3, inter_inter_of h6])).2
         have h8 : n ⊆ i := subset_of_wgt hx hn hi (h5 ▸ fun z hz => hqp z (h7 z hz))
         have h9 : succ n ⊆ succ i := fun z hz => by
           rcases mem_succ.1 hz with h | rfl
@@ -280,7 +271,7 @@ theorem exists_bi_eq {u : V} (hu : u ⊆ omega)
     obtain ⟨N, hN, h5, h6⟩ := hle _ _ hM hn
     obtain ⟨x, hx, h7⟩ := h N hN
     have h8 : ∀ a, a ⊆ N → bi x ∩ a = u ∩ a := fun a ha => by
-      rw [← inter_inter_of_subset ha, ← h7, inter_inter_of_subset ha]
+      rw [← inter_inter_of ha, ← h7, inter_inter_of ha]
     exact ⟨x, hx, ((hg n hn).2 x hx (h8 _ fun z hz => h5 z (h3 z hz))).1,
       ((hg k hk).2 x hx (h8 _ fun z hz => h5 z (h4 z hz))).1, (h8 n h6).symm⟩
   let X : V := lam omega fun n => app (psnd (app g (succ n))) n
@@ -293,12 +284,12 @@ theorem exists_bi_eq {u : V} (hu : u ⊆ omega)
   refine ⟨X, hX, eq_of_inter_eq (bi_subset X) hu fun n hn => ?_⟩
   obtain ⟨x, hx, h3, -, h4⟩ := h2 n n hn hn
   rw [h4]
-  refine (bi_inter_eq_of_rst hx hX hn ((rst_eq_iff_app hx hX hn).2 fun k hk => ?_)).symm
+  refine (bi_inter_eq_of_rst hx hX hn ((rst_eq_iff hx hX hn).2 fun k hk => ?_)).symm
   have hkω := mem_omega_subset hn k hk
   obtain ⟨y, hy, h5, h6, -⟩ := h2 n (succ k) hn (succ_mem_omega hkω)
   rw [hXa k hkω, ← h6, (mem_Rl.1 hy).app_rst (mem_omega_subset (succ_mem_omega hkω))
     (mem_succ.2 (.inr rfl))]
-  exact (rst_eq_iff_app hx hy hn).1 (h3.trans h5.symm) k hk
+  exact (rst_eq_iff hx hy hn).1 (h3.trans h5.symm) k hk
 
 /-- The code of a real is an infinite set. -/
 theorem bi_notMem_fins {x : V} (hx : x ∈ Rl V) : bi x ∉ fins (omega : V) := fun h => by
@@ -310,12 +301,8 @@ theorem bi_notMem_fins {x : V} (hx : x ∈ Rl V) : bi x ∉ fins (omega : V) := 
 
 /-! ### Null sets -/
 
-theorem pad_mem_Rl {s : V} (hs : s ∈ FinSeq (omega : V)) :
-    pad s ∈ Rl V ∧ rst (pad s) (dom s) = s :=
-  ⟨mem_Rl.2 (mem_nb.1 (pad_mem_nb hs)).1, (mem_nb.1 (pad_mem_nb hs)).2⟩
-
 theorem wgt_pad {s : V} (hs : s ∈ FinSeq (omega : V)) : wgt s (dom s) = wgt (pad s) (dom s) := by
-  obtain ⟨h1, h2⟩ := pad_mem_Rl hs
+  obtain ⟨h1, h2⟩ := pad_mem hs
   have h3 := (mem_FinSeq_dom hs).1
   refine wgt_congr h3 fun i hi => ?_
   conv_lhs => rw [← h2]
@@ -372,8 +359,8 @@ theorem isNullR_of_nullC {N : V} (hN : N ⊆ Rl V) (h : NullC (repl N bi)) : IsN
           wgt s (dom s) ∈ (omega : V) → wgt s (dom s) ⊆ wgt s' (dom s') →
           (bi (pad s) ∩ wgt s (dom s)) ∪ t = (bi (pad s') ∩ wgt s' (dom s')) ∪ t' → s = s' :=
           fun {s s' t t'} hs hs' hB hM' ht ht' hw hww h => by
-        obtain ⟨h1, h2⟩ := pad_mem_Rl hs
-        obtain ⟨h1', h2'⟩ := pad_mem_Rl hs'
+        obtain ⟨h1, h2⟩ := pad_mem hs
+        obtain ⟨h1', h2'⟩ := pad_mem hs'
         have hd := (mem_FinSeq_dom hs).1
         have hd' := (mem_FinSeq_dom hs').1
         have h3 : bi (pad s) ∩ wgt s (dom s) = bi (pad s') ∩ wgt s (dom s) := by
@@ -391,12 +378,12 @@ theorem isNullR_of_nullC {N : V} (hN : N ⊆ Rl V) (h : NullC (repl N bi)) : IsN
             have h7 := wgt_strict h1' hd h6
             rw [← wgt_pad hs', show wgt (pad s') (dom s) = wgt s (dom s) by
               rw [wgt_pad hs]
-              exact wgt_congr hd fun i hi => (rst_eq_iff_app h1' h1 hd).1 (h4.trans h2.symm) i hi] at h7
+              exact wgt_congr hd fun i hi => (rst_eq_iff h1' h1 hd).1 (h4.trans h2.symm) i hi] at h7
             exact mem_irrefl _ (hww _ h7)
           · have h7 := Subset.antisymm h6 h5
             rw [h7, h2'] at h4; exact h4.symm
       have hwm : ∀ {s : V}, s ∈ FinSeq (omega : V) → wgt s (dom s) ∈ (omega : V) := fun {s} hs => by
-        rw [wgt_pad hs]; exact wgt_mem (pad_mem_Rl hs).1 (mem_FinSeq_dom hs).1
+        rw [wgt_pad hs]; exact wgt_mem (pad_mem hs).1 (mem_FinSeq_dom hs).1
       have hss : s = s' := (omega_total (hwm hsF) (hwm hsF')).elim
         (fun h => key hsF hsF' hsB hsM' ht ht' (hwm hsF) h hpq)
         fun h => (key hsF' hsF hsB' hsM ht' ht (hwm hsF') h hpq.symm).symm
@@ -409,7 +396,7 @@ theorem isNullR_of_nullC {N : V} (hN : N ⊆ Rl V) (h : NullC (repl N bi)) : IsN
       ⟨mem_FinSeq.2 ⟨l, hl, h⟩, h.dom_eq⟩
     have hBn : B (rst x n) := by
       obtain ⟨h2, h3⟩ := hrF n hn
-      obtain ⟨h4, h5⟩ := pad_mem_Rl h2
+      obtain ⟨h4, h5⟩ := pad_mem h2
       rw [h3] at h5
       refine ⟨n, hn, ?_, ?_⟩
       · rw [wgt_pad h2, h3]; exact subset_wgt h4 hn
@@ -443,11 +430,11 @@ theorem nullC_of_isNullR {N : V} (hN : N ⊆ Rl V) (h : IsNullR N) : NullC (repl
     have hxR := hN x hx
     obtain ⟨n, hn, h1⟩ := hSN x hx
     have hd : dom (rst x n) = n := ((mem_Rl.1 hxR).rst (mem_omega_subset hn)).dom_eq
-    obtain ⟨h2, h3⟩ := pad_mem_Rl (hS _ h1)
+    obtain ⟨h2, h3⟩ := pad_mem (hS _ h1)
     have h4 : wgt (rst x n) (dom (rst x n)) = wgt x n := by
       rw [wgt_pad (hS _ h1), hd]
       rw [hd] at h3
-      exact wgt_congr hn ((rst_eq_iff_app h2 hxR hn).1 h3)
+      exact wgt_congr hn ((rst_eq_iff h2 hxR hn).1 h3)
     refine ⟨wgt x n, wgt_mem hxR hn, (hW _).2 ⟨_, h1, ?_⟩⟩
     show _ = opair _ _
     rw [h4]
@@ -497,7 +484,7 @@ theorem exists_bi_inter {u m : V} (hm : m ∈ (omega : V)) : ∃ x, x ∈ Rl V �
   refine omega_induction (P := fun m => ∃ x n, x ∈ Rl V ∧ n ∈ (omega : V) ∧ wgt x n ⊆ m ∧
     m ⊆ addN (wgt x n) (app x n) ∧ u ∩ m = bi x ∩ m) (by prove_def) ?_
       (fun m hm ⟨x, n, hx, hn, h1, h2, h3⟩ => ?_) hm
-  · obtain ⟨x, hx⟩ : ∃ x, x ∈ Rl V := ⟨_, (pad_mem_Rl (mem_FinSeq.2
+  · obtain ⟨x, hx⟩ : ∃ x, x ∈ Rl V := ⟨_, (pad_mem (mem_FinSeq.2
       ⟨∅, empty_mem_omega, (isFn_lam (F := fun _ => (∅ : V)) ∅).isFunc
         fun k hk => (notMem_empty k hk).elim⟩)).1⟩
     refine ⟨x, ∅, hx, empty_mem_omega, by rw [wgt_zero]; exact Subset.refl _,

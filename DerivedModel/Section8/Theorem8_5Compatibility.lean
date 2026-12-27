@@ -154,15 +154,15 @@ theorem gle_of_mix (hmono : ∀ m k u v, m ∈ (omega : V) → k ∈ (omega : V)
     · obtain rfl := he.unique he' hN hx
       have h3 := ((hg _ he.2.1).2 x e hx he.1 rfl).1
       rw [← h2] at h3
-      exact (rst_real_iff (hFR x hx) hx he.1).1 (encn_inj (hFR x hx) hx he.1 he.1 h3).2 i hi
+      exact (rst_eq_iff (hFR x hx) hx he.1).1 (encn_inj (hFR x hx) hx he.1 he.1 h3).2 i hi
   refine ⟨F, isLip_of_digits (hF.isFunc hFR) fun x x' k hx hx' hk h2 => ?_, fun x k hx hk hxk => ?_⟩
   · obtain ⟨e, he⟩ := exists_isEx hN hx
-    have h3 := (rst_real_iff hx hx' (succ_mem_omega hk)).1 h2
+    have h3 := (rst_eq_iff hx hx' (succ_mem_omega hk)).1 h2
     rcases nat_mem_or_subset hk he.1 with hke | hek
     · -- before the exit
       have h4 : InDm N (encn x' (succ k)) := by
         rw [← encn_congr' (succ_mem_omega hk) h3, he.dm hN hx (succ_mem_omega hk)]
-        exact fun z hz => (mem_succ.1 hz).elim (subset_of_mem_nat he.1 hke z) fun h => h ▸ hke
+        exact fun z hz => (mem_succ.1 hz).elim (subset_of_mem_omega he.1 hke z) fun h => h ▸ hke
       obtain ⟨e', he'⟩ := exists_isEx hN hx'
       rw [hlow x e k hx he hke, hlow x' e' k hx' he' ((he'.dm hN hx' (succ_mem_omega hk)).1 h4 k hs), h3 k hs]
     · have he' : IsEx N x' e := he.congr fun i hi => h3 i ((mem_succ.1 hi).elim
@@ -189,7 +189,7 @@ theorem gle_of_mix (hmono : ∀ m k u v, m ∈ (omega : V) → k ∈ (omega : V)
           have h10 : encn x e = encn x' e := encn_congr' he.1 fun i hi => h3 i (mem_succ.2 (.inl (hek i hi)))
           rw [h5, h9, ← h10]
           have hL := (hg _ he.2.1).1
-          exact (rst_real_iff (hL.1.app_mem hx) (hL.1.app_mem hx') (succ_mem_omega hk)).1
+          exact (rst_eq_iff (hL.1.app_mem hx) (hL.1.app_mem hx') (succ_mem_omega hk)).1
             (hL.2 _ _ _ hx hx' (succ_mem_omega hk) h2) k hs
   · obtain ⟨e, he⟩ := exists_isEx hN hx
     rw [← hxk] at hmN
@@ -245,19 +245,19 @@ theorem exists_wtn_lle_mix (hκ : IsOrd κ) (hb : b ∈ Rl V) (hdb : ∀ i, i �
   have h9 : Ple κ (app P' e) (app P e) := by
     rw [← zpS_fsq_snq hP'.1, ← zpS_fsq_snq hP.1, app_zpS _ _ he.1, app_zpS _ _ he.1, h4]
     exact ple_of_subset ((mem_Rl.1 (fsq_mem hP'.1)).app_mem he.1) ((mem_Rl.1 (fsq_mem hP.1)).app_mem he.1)
-      (hP.isFunc_snq.app_mem he.1) (subset_of_mem_nat ((mem_Rl.1 (fsq_mem hP.1)).app_mem he.1) h5)
+      (hP.isFunc_snq.app_mem he.1) (subset_of_mem_omega ((mem_Rl.1 (fsq_mem hP.1)).app_mem he.1) h5)
   have hω := fun {P : V} (hP : IsFunc P omega (prod omega κ)) => hP.app_mem he.1
   rcases (isOrd_of_mem_omega hi).trichotomy (isOrd_of_mem_omega he.1) with h10 | rfl | h10
   · have h11 : app P' i = app P i := by
       rw [← hP'.1.app_rst (mem_omega_subset he.1) h10, h3, hP.1.app_rst (mem_omega_subset he.1) h10]
-    have h12 := subset_of_mem_nat he.1 h10
+    have h12 := subset_of_mem_omega he.1 h10
     rw [← h11]
     exact hD i hi h12 (h7.trans (rst_eq_of_subset h12 h3).symm)
   · exact (hD i hi (Subset.refl _) (h7.trans h3.symm)).trans hκ (hω hQ.1) (hω hP'.1) (hω hP.1) h9
   · have h11 : app Q e = app P e := by
       rw [← hQ.1.app_rst (mem_omega_subset hi) h10, h7, hP.1.app_rst (mem_omega_subset hi) h10]
     have h12 := hD e he.1 (Subset.refl _)
-      ((rst_eq_of_subset (subset_of_mem_nat hi h10) h7).trans h3.symm)
+      ((rst_eq_of_subset (subset_of_mem_omega hi h10) h7).trans h3.symm)
     rw [h11] at h12
     exact (h8 (h9.antisymm hκ (hω hP'.1) (hω hP.1) h12)).elim
 
@@ -281,8 +281,8 @@ theorem GmHyp.gmM_coh (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega : V
   refine mem_gmM.2 ⟨fun u hu => ((mem_sep).1 hu).1, lam (Rl V) fun σ => mix k h σ (app f σ),
     isLip_of_digits ((isFn_lam _).isFunc fun σ hσ => by rw [app_lam hσ]; exact hmR σ hσ)
       fun σ σ' j hσ hσ' hj h1 => ?_, fun σ hσ hσρ => ?_⟩
-  · have h2 := (rst_real_iff hσ hσ' (succ_mem_omega hj)).1 h1
-    have h3 := (rst_real_iff (hfR hσ) (hfR hσ') (succ_mem_omega hj)).1 (hf.2 _ _ _ hσ hσ' (succ_mem_omega hj) h1)
+  · have h2 := (rst_eq_iff hσ hσ' (succ_mem_omega hj)).1 h1
+    have h3 := (rst_eq_iff (hfR hσ) (hfR hσ') (succ_mem_omega hj)).1 (hf.2 _ _ _ hσ hσ' (succ_mem_omega hj) h1)
     rw [app_lam hσ, app_lam hσ']
     exact app_mix_congr hkω hh (hfR hσ) (hfR hσ') hj (h2 j (mem_succ.2 (.inr rfl)))
       fun i hi => h3 i (mem_succ.2 (.inl hi))
@@ -292,10 +292,10 @@ theorem GmHyp.gmM_coh (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega : V
   obtain ⟨h1, h2, h3⟩ := hfw σ hσ hσk
   have hbR := hfR hσ
   rw [← hb] at h1 h2 h3 hbR ⊢
-  have hσb : ∀ i, i ∈ k → app σ i = app b i := (rst_real_iff hσ hbR hkω).1 (hσk.trans h1.symm)
+  have hσb : ∀ i, i ∈ k → app σ i = app b i := (rst_eq_iff hσ hbR hkω).1 (hσk.trans h1.symm)
   have hτR := mix_mem hkω hh hσ hbR
   refine ⟨?_, fun P hP => ?_, fun hσA => ?_⟩
-  · rw [(rst_real_iff hτR hσ hN').2 fun i hi => app_mix_low hkω hh hN' hi, hσρ]
+  · rw [(rst_eq_iff hτR hσ hN').2 fun i hi => app_mix_low hkω hh hN' hi, hσρ]
   · obtain ⟨Q, hQ, h4⟩ := exists_wtn_lle_mix hkω hN' hkN hh H.ordS hbR hσb h2 hP
     exact ⟨Q, hQ, h4.tle⟩
   obtain ⟨h4, h5⟩ := h3 hσA

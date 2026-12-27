@@ -186,7 +186,7 @@ theorem exists_pair_formula (φ : (LP 3).BoundedFormula Empty 0) : ∃ χ :
       HCSat ![P, DerivedModel.secR D (num 0), DerivedModel.secR D (num 1)] φ ![] := fun c =>
     (hχ A ![P, D] c).symm.trans (iff_of_eq (congrArg _ (funext fun i => i.elim0)))
   exact ⟨fun ⟨c, _, h⟩ => (h1 c).1 h, fun h =>
-    ⟨fun _ => ⟨x, isHC_of_real hx⟩, fun i => by fin_cases i; rfl, (h1 _).2 h⟩⟩
+    ⟨fun _ => ⟨x, isHC_real hx⟩, fun i => by fin_cases i; rfl, (h1 _).2 h⟩⟩
 
 end Subst
 

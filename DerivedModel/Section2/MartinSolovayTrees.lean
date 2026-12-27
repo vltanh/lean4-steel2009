@@ -21,7 +21,7 @@ theorem*, on which the results of `Section2/MartinSolovay.lean` rest.
 * `MS.stepT T U`: the relation "one step longer" on the triples `(s, t, u)` with `(s, t) ∈ T` and
   `(s, u) ∈ U`; `MS.desc_stepT_iff`: it is ill-founded if and only if `p[T] ∩ p[U]` is not empty.
 * `MS.exists_mem_projM_iff`: whether `p[T] ∩ p[U]` is empty is absolute between a model of ZFC and
-  its end extensions. `MS.isTr_map`: being a tree is absolute.
+  its end extensions. `EndEmb.isTr`: being a tree is absolute.
 
 ## Homogeneity systems
 
@@ -77,7 +77,7 @@ theorem isTr_msTree : IsTr Y (msB Y Z μ θ) (msTree Y Z μ θ) := by
       have h5 : n ∈ dom (rst s j) := subset_of_mem_omega
         (dom_mem_omega (rst_mem_FinSeq_of_mem_omega hs hj)) hn _ (mem_succ.2 (.inr rfl))
       rw [(rst_entry ha hj (hd' ▸ hn)).2.2, (rst_entry ha hj (hd' ▸ h5)).2.2, rst_rst h4,
-        rst_rst fun z hz => h4 z (subset_succ n z hz)]
+        rst_rst fun z hz => h4 z (subset_succ_self n z hz)]
       exact h1 n h2
 
 theorem isTr_wmsTree : IsTr Y (msB Y Z μ θ) (wmsTree Y Z μ θ) := by
@@ -120,8 +120,8 @@ theorem mem_projM_msTree : x ∈ projM (msTree Y Z μ θ) Y (msB Y Z μ θ) ↔ 
       have hs := mem_succ.2 (.inr rfl : succ n ∈ succ n ∨ succ n = succ n)
       have h1 := (opair_mem_msTree.1 (h _ hk)).2.2.2 n (by rw [hdx hk]; exact hs)
       rw [ha.app_rst (mem_omega_subset hk) hs, ha.app_rst (mem_omega_subset hk)
-        (subset_succ _ _ (mem_succ.2 (.inr rfl))), rst_rst (subset_succ _),
-        rst_rst fun z hz => subset_succ _ z (subset_succ n z hz)] at h1
+        (subset_succ_self _ _ (mem_succ.2 (.inr rfl))), rst_rst (subset_succ_self _),
+        rst_rst fun z hz => subset_succ_self _ z (subset_succ_self n z hz)] at h1
       rwa [app_twr hn, app_twr hn']
   · rintro ⟨h0, -, h1⟩ k hk
     have hks := mem_omega_subset hk
@@ -156,8 +156,8 @@ theorem mem_projM_wmsTree : x ∈ projM (wmsTree Y Z μ θ) Y (msB Y Z μ θ) �
       have hmk := subset_of_mem_omega hk hm
       have h1 := (opair_mem_wmsTree.1 (h _ hk')).2.2.2 m k hm (by rw [hdx hk']; exact hs)
       rw [ha.app_rst (mem_omega_subset hk') hs, ha.app_rst (mem_omega_subset hk')
-        (subset_succ _ _ hm), rst_rst (subset_succ _),
-        rst_rst fun z hz => subset_succ _ z (hmk z hz)] at h1
+        (subset_succ_self _ _ hm), rst_rst (subset_succ_self _),
+        rst_rst fun z hz => subset_succ_self _ z (hmk z hz)] at h1
       exact h1 hp
   · rintro ⟨h0, h1⟩ k hk
     have hks := mem_omega_subset hk
@@ -301,8 +301,8 @@ theorem MS.desc_stepT_iff (hT : IsTr X Z T) (hU : IsTr X Z' U) :
     have hn' := succ_mem_omega hn
     rw [app_lam hn, app_lam hn', opair_mem_stepT]
     simp only [pfst_opair, psnd_opair]
-    rw [dom_rst_branch hx hn, dom_rst_branch hx hn', rst_rst (subset_succ n),
-      rst_rst (subset_succ n), rst_rst (subset_succ n)]
+    rw [dom_rst_branch hx hn, dom_rst_branch hx hn', rst_rst (subset_succ_self n),
+      rst_rst (subset_succ_self n), rst_rst (subset_succ_self n)]
     exact ⟨⟨opair_mem_trip.2 ⟨h1 _ hn', h2 _ hn'⟩, opair_mem_trip.2 ⟨h1 n hn, h2 n hn⟩⟩, rfl, rfl,
       rfl, rfl⟩
 
@@ -318,8 +318,9 @@ theorem MS.map_stepT [IsZF W] [IsZF M] (e : EndEmb W M) (T U : W) :
   exact e.map_sep fun p _ => by
     simp only [← e.map_pfst, ← e.map_psnd, ← e.map_dom, ← e.map_rst, ← e.map_succ, e.eq_iff]
 
-theorem MS.isTr_map [IsZF W] [IsZF M] (e : EndEmb W M) {X Z T : W} (hT : IsTr X Z T) :
-    IsTr (e X) (e Z) (e T) := by
+/-- Being a tree is absolute for end embeddings. -/
+theorem _root_.SetModel.EndEmb.isTr [IsZF W] [IsZF M] (e : EndEmb W M) {X Z T : W}
+    (hT : IsTr X Z T) : IsTr (e X) (e Z) (e T) := by
   refine ⟨fun z hz => ?_, fun s t n h1 hn => ?_⟩
   · obtain ⟨w, hw, rfl⟩ := e.mem_map.1 hz
     obtain ⟨n, hn, s, t, hs, ht, rfl⟩ := hT.1 w hw
@@ -337,7 +338,7 @@ theorem MS.exists_mem_projM_iff [IsZFC W] [IsZF M] (e : EndEmb W M) {X Z Z' T U 
     (hT : IsTr X Z T) (hU : IsTr X Z' U) :
     (∃ x, x ∈ projM (e T) (e X) (e Z) ∧ x ∈ projM (e U) (e X) (e Z')) ↔
       ∃ x, x ∈ projM T X Z ∧ x ∈ projM U X Z' := by
-  rw [← desc_stepT_iff (isTr_map e hT) (isTr_map e hU), ← map_stepT, e.desc_iff,
+  rw [← desc_stepT_iff (EndEmb.isTr e hT) (EndEmb.isTr e hU), ← map_stepT, e.desc_iff,
     desc_stepT_iff hT hU]
 
 /-- **Absoluteness of disjointness** (`text:disjointness`) for trees on `ω × Z` and an end extension
@@ -381,7 +382,7 @@ theorem IsHomog.projM_msTree_chk (h : IsHomog κ Y Z μ) (hκ : IsOrd κ) (hℙ 
     have h2 := mem_omega_of_mem (dom_mem_omega hs) hn
     have h3 := h.proj_rst (rst_mem_FinSeq_of_mem_omega hs h2)
       (mem_omega_of_mem h2 (mem_succ.2 (.inr rfl)))
-    rwa [rst_rst (subset_succ n)] at h3]
+    rwa [rst_rst (subset_succ_self n)] at h3]
   refine SetModel.ext fun x => ⟨fun hx => mem_sdiff.2 ⟨mem_funcs.2 (mem_projM.1 hx).1, fun h1 =>
     hs.notMem_projM_msTree h1 hx⟩, fun hx => ?_⟩
   obtain ⟨hx, hxS⟩ := mem_sdiff.1 hx

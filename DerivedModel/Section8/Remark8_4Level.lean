@@ -1,18 +1,17 @@
 module
 
+public import DerivedModel.Basic.Constructible
 public import DerivedModel.Basic.SetCodes
 public import DerivedModel.Basic.WadgeHulls
 public import SetModel.Determinacy.CodingStep
 public import SetModel.Determinacy.ElementaryHulls
+public import SetModel.SetTheory.ConstructibleChoice
 public import SetModel.SetTheory.LevyLevels
 public import SetModel.SetTheory.WoodinEmbeddings
-public import SetModel.SetTheory.ConstructibleChoice
 
 /-!
 # Reflection of `Σ₁` statements if `Θ` is regular for functions on the reals
 
-* `InL.closed_induction`: a class that contains the ordinals, the hereditarily finite sets and the transitive
-  closure of `{X}`, and is closed under uniformly definable functions, contains `L(X)`.
 * `exists_isOD_of_inL_power`: every element of `L(P(ℝ))` is definable from a set of reals and ordinals.
 * `exists_level_collapse`: a formula that holds in a level `L_ζ(X)` holds in a level `L_ζ(Y)` with `ζ < Θ`, where `Y` is
   the image of `X` in the collapse of a hull that is an image of the reals.
@@ -99,46 +98,13 @@ theorem of_UT {k : ℕ} {f : ∀ A : ZModel.{u}, (Fin k → A) → A} (hf : UT f
 
 end ODSet
 
-/-- Let `D` be a class that is closed under uniformly definable functions and contains the ordinals and the
-hereditarily finite sets. If `D` contains the transitive closure of `{X}`, then it contains `L(X)`. -/
-theorem _root_.SetModel.InL.closed_induction {X : V} {D : V → Prop}
-    (hf : ∀ {k : ℕ} {f : ∀ A : ZModel.{u}, (Fin k → A) → A}, UT f → ∀ {c : Fin k → V},
-      (∀ i, D (c i)) → D (f ⟨V⟩ c)) (ho : ∀ α, IsOrd α → D α) (hω : ∀ z, z ∈ Vs (omega : V) → D z)
-    (hX : ∀ z, z ∈ tc (upair X X) → D z) {z : V} (h : InL X z)
-    (hD : DP fun c : Fin 1 → V => D (c 0) := by prove_def) : D z := by
-  have hD' : ∀ {m : ℕ} {f : (Fin m → V) → V}, DT f → DP fun c => D (f c) := fun hf => DP.comp₁ hD hf
-  have hs : ∀ {M s : V}, (∀ x, x ∈ M → D x) → s ∈ FinSeq M → D s := fun hM hs =>
-    FinSeq_induction (Q := D) (ho _ isOrd_empty) (fun s x hx ih => by
-      have h1 := hf (f := fun _ (d : Fin 2 → _) => snoc (d 0) (d 1)) (by prove_up) (c := ![s, x])
-        fun i => by fin_cases i <;> [exact ih; exact hM x hx]
-      exact h1) hs
-  have hX0 : D X := hX X (subset_tc _ _ (by simp))
-  obtain ⟨α, hα, hz⟩ := h
-  refine IsOrd.induction (P := fun α => ∀ z, z ∈ Lv X α → D z) (fun α hα ih z hz => ?_) hα
-    (by prove_def) z hz
-  rcases mem_Lv.1 hz with hz | ⟨β, hβ, hz⟩
-  · exact hX z hz
-  · obtain ⟨hzM, c, hc, s, hs', h1⟩ := mem_PDef.1 hz
-    have h2 : z = sep (Lv X β) fun x => snoc s x ∈ Sat (Lv X β) c := SetModel.ext fun x => by
-      rw [mem_sep]
-      exact ⟨fun hx => ⟨hzM x hx, (h1 x (hzM x hx)).1 hx⟩, fun hx => (h1 x hx.1).2 hx.2⟩
-    rw [h2]
-    refine hf (f := fun _ d =>
-      sep (Lv (d 0) (d 1)) fun x => snoc (d 2) x ∈ Sat (Lv (d 0) (d 1)) (d 3)) (by prove_up)
-      (c := ![X, β, s, c]) fun i => ?_
-    fin_cases i
-    · exact hX0
-    · exact ho _ (hα.mem hβ)
-    · exact hs (ih β hβ) hs'
-    · exact hω _ hc
-
 /-- **Every element of `L(P(ℝ))` is definable from a set of reals and ordinals.** -/
 theorem exists_isOD_of_inL_power {z : V} (h : InL (power (Rl V)) z) : ODSet z := by
   have hX : ODSet (power (Rl V)) :=
     .of_empty (IsOD.of_UT (f := fun A (_ : Fin 0 → A) => power (Rl A)) (by prove_up)
       (c := Fin.elim0) fun i => i.elim0)
   refine InL.closed_induction (D := ODSet) (fun hf _ hc => .of_UT hf hc) (fun α hα => .of_empty (.ord hα))
-    (fun z hz => .of_empty (.of_mem_Vs_omega hz)) (fun z hz => ?_) h
+    (fun z hz => ?_) h
   let T : V := upair (power (Rl V)) (power (Rl V)) ∪ (power (Rl V) ∪ (Rl V ∪ Vs omega))
   have hT : ∀ z, z ∈ T ↔ z = power (Rl V) ∨ z ⊆ Rl V ∨ z ∈ Rl V ∨ z ∈ Vs (omega : V) :=
     fun z => by simp only [T, mem_union, mem_upair, or_self, mem_power]

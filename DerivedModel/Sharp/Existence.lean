@@ -198,9 +198,6 @@ omit [L.Structure W] [IsZF W] in
 @[defn] theorem _root_.SetModel.DT.sharpTySet {m : ℕ} {f₁ f₂ f₃ : (Fin m → U) → U} (h₁ : DT f₁) (h₂ : DT f₂)
     (h₃ : DT f₃) : DT fun c => tySet (f₁ c) (f₂ c) (f₃ c) := by unfold tySet; prove_def
 
-theorem exists_nat_emb {n : U} (hn : n ∈ (omega : U)) : ∃ m, m ∈ (omega : W) ∧ n = e m :=
-  e.mem_map.1 (by rwa [e.map_omega])
-
 theorem IsAbv.funcs_leC (h : IsAbv X κ) {n : W} (hn : n ∈ (omega : W)) : funcs (succ n) κ ≼ᶜ κ :=
   (leC_of_subset fun _ hf => mem_FinSeq.2 ⟨_, succ_mem_omega hn, SetModel.mem_funcs.1 hf⟩).trans
     (FinSeq_leC_ord h.isOrd (h.isOrd.1 _ h.small.2.1))
@@ -208,7 +205,7 @@ theorem IsAbv.funcs_leC (h : IsAbv X κ) {n : W} (hn : n ∈ (omega : W)) : func
 /-- There are fewer than `κ` types of increasing sequences of the length `n + 1`. -/
 theorem IsAbv.sizeLt_tySet (h : IsAbv X κ) (hR : e (Rl W) = Rl U) {n : U} (hn : n ∈ (omega : U)) :
     SizeLt (repl (funcs (succ n) (e κ)) (tySet (e X) n)) (e κ) := by
-  obtain ⟨m, hm, rfl⟩ := exists_nat_emb e hn
+  obtain ⟨m, hm, rfl⟩ := EndEmb.exists_omega e hn
   have h1 := sizeLt_emb e (h.sizeLt_repl_Rl (h.funcs_leC hm) (T := tySet X m)
     fun u _ z hz => (mem_tySet.1 hz).1)
   rwa [e.map_repl (F' := tySet (e X) (e m)) fun u _ => ?_, funcs_emb e (succ_mem_omega hm), e.map_succ] at h1
@@ -280,7 +277,7 @@ of sets in the ultrafilter. -/
 theorem IsAbv.isHmg (h : IsAbv X κ) (hR : e (Rl W) = Rl U) (hκ : SmallCard (e κ))
     (hμ : IsNU (e κ) μ) : IsHmg (e κ) (e X) (· ∈ μ) := fun n hn t' ht' α' hα' p' hp' d' hd' => by
   classical
-  obtain ⟨m, hm, rfl⟩ := exists_nat_emb e hn
+  obtain ⟨m, hm, rfl⟩ := EndEmb.exists_omega e hn
   obtain ⟨t, -, rfl⟩ := e.mem_map.1 (hR.symm ▸ ht')
   obtain ⟨α, hα, rfl⟩ := e.mem_map.1 hα'
   have hp : IsFunc p' (e (succ m)) (e κ) := by rwa [e.map_succ]

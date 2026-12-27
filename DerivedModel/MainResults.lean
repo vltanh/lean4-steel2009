@@ -95,17 +95,6 @@ theorem absComplE_iff [IsZFC V] {κ X Y Z T U : V} : AbsComplE κ X Y Z T U ↔ 
       (e (hG'.generic.chkEmb T)) (e (hG'.generic.chkEmb U)) := h4
     rwa [he, he, he, he, he] at h5
 
-/-- The notion of an absolutely complemented tree is invariant under isomorphisms of countable models. -/
-theorem isAbsCompl_equiv {M N : Type u} [L.Structure M] [L.Structure N] [IsZF M] [IsZF N] [Countable M]
-    (e : M ≃[L] N) {κ X Y T : M} : IsAbsCompl (e κ) (e X) (e Y) (e T) ↔ IsAbsCompl κ X Y T := by
-  have : Countable N := e.symm.injective.countable
-  obtain ⟨χ, hχ⟩ := exists_formula_isAbsCompl.{u}
-  have h1 := hχ N ![e κ, e X, e Y, e T]
-  have h2 := hχ M ![κ, X, Y, T]
-  refine h1.trans (Iff.trans ?_ h2.symm)
-  rw [← realize_equiv e]
-  exact iff_of_eq (congrArg _ (funext fun k => by fin_cases k <;> rfl))
-
 variable [Countable V] [IsZFC V] {l : V} {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
   {G : Generic (levyCol l)}
 
@@ -183,7 +172,7 @@ theorem isHomStar_iff (hl : IsOrd l) (e : G.Ext ≃[L] W) (he : ∀ x, e (G.chkE
       obtain ⟨f, hf, hf'⟩ := h.exists_equiv e he hK
       obtain ⟨Y, rfl⟩ := f.surjective Y
       obtain ⟨T, rfl⟩ := f.surjective T
-      refine ⟨K, hK, Y, T, (isAbsCompl_equiv f).1 ?_, ?_⟩
+      refine ⟨K, hK, Y, T, (IsAbsCompl.equiv f).1 ?_, ?_⟩
       · rw [hf, show f omega = omega from (isoEmb f).map_omega]
         exact ⟨Z, S, absComplE_iff.1 h1⟩
       · rw [hf', hf'] at h2; exact (hpr _ _ _ _).1 h2

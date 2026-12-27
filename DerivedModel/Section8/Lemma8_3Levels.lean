@@ -207,35 +207,7 @@ theorem _root_.SetModel.D1.lvDef (h₁ : S1T f₁) (h₂ : S1T f₂) (h₃ : S1T
           iff_of_eq (congrArg _ (funext fun i => by fin_cases i <;> rfl))
   exact h.comp (θ := ![f₁, f₂, f₃, f₄, f₅, f₆, f₇]) fun i => by fin_cases i <;> assumption
 
-open Classical in
-theorem _root_.SetModel.S1T.ite {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (hP : D1 P) (hf : S1T f₁)
-    (hg : S1T f₂) : S1T fun A c => if P A c then f₁ A c else f₂ A c := by
-  have h1 : S1T fun A c => sep (f₁ A c ∪ f₂ A c) fun x => (P A c ∧ x ∈ f₁ A c) ∨
-    (¬ P A c ∧ x ∈ f₂ A c) := by
-    have h2 : D1 fun A (c : Fin (n + 1) → A) => P A (Fin.init c) :=
-      hP.comp (θ := fun i _ c => c i.castSucc) fun i => .var _
-    have h3 := hf.comp_init
-    have h4 := hg.comp_init
-    prove_s1
-  refine h1.congr fun A c => SetModel.ext fun x => ?_
-  rw [mem_sep, mem_union]
-  by_cases h : P A c
-  · rw [ite_eq_left h]; tauto
-  · rw [ite_eq_right h]; tauto
-
-theorem _root_.SetModel.S1T.dbl (h₁ : S1T f₁) : S1T fun A c => dbl (f₁ A c) := by
-  unfold SetModel.dbl SetModel.natRec
-  refine .recV (.ite ?_ ?_ ?_) h₁ <;> prove_s1
-
 local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.dbl ?_)
-
-theorem _root_.SetModel.S1T.evn (h₁ : S1T f₁) : S1T fun A c => evn (f₁ A c) := by
-  have := h₁.comp_init
-  unfold SetModel.evn; prove_s1
-
-theorem _root_.SetModel.S1T.odd (h₁ : S1T f₁) : S1T fun A c => odd (f₁ A c) := by
-  have := h₁.comp_init
-  unfold SetModel.odd; prove_s1
 
 end Levels
 

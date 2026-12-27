@@ -34,7 +34,7 @@ theorem mem_pshT : X ∈ pshT Z s μ ↔ X ⊆ FinSeq (prod omega Z) ∧
 
 theorem zp_mem_pw {u : V} (hs : s ∈ FinSeq (omega : V)) (hu : u ∈ FinSeq Z)
     (h : dom u = dom s) : zp s u ∈ pw (prod omega Z) (dom s) := by
-  have h1 := isFunc_zp (isFunc_of_mem_FinSeq hs) (h ▸ isFunc_of_mem_FinSeq hu)
+  have h1 := isFunc_zp_prod (isFunc_of_mem_FinSeq hs) (h ▸ isFunc_of_mem_FinSeq hu)
   exact mem_pw.2 ⟨mem_FinSeq.2 ⟨_, dom_mem_omega hs, h1⟩, h1.dom_eq⟩
 
 variable (hs : s ∈ FinSeq (omega : V))
@@ -94,7 +94,7 @@ theorem projects_pshT (hμ : IsUltOn (FinSeq Z) μ) (hν : IsUltOn (FinSeq Z) ν
     (mem_pshT.1 hA).2
   refine ae_mono hμ (ae_and hμ hd.ae_dom h3) fun u hu h4 => ⟨h4.1, (mem_sep).2
     ⟨(mem_pw.1 (zp_mem_pw hs hu h4.1)).1, ?_⟩⟩
-  rw [rst_zp (isFunc_of_mem_FinSeq hs) (h4.1 ▸ isFunc_of_mem_FinSeq hu) hm]
+  rw [rst_zp_prod (isFunc_of_mem_FinSeq hs) (h4.1 ▸ isFunc_of_mem_FinSeq hu) hm]
   exact h4.2.2
 
 omit hs in
@@ -149,10 +149,10 @@ theorem isWHTree_exT (hκ : IsOrd κ) (h : IsHomogFor κ omega Z T μ) :
           have := hA n hn
           rw [happ hn] at this
           exact (mem_pshT.1 this).2
-      refine ⟨zp w f, (isFunc_zp hwf hf).isFn, fun n hn => ?_⟩
+      refine ⟨zp w f, (isFunc_zp_prod hwf hf).isFn, fun n hn => ?_⟩
       have h3 := h2 n hn
       rw [app_lam hn, mem_sep] at h3
-      rw [rst_zp hwf hf (mem_omega_subset hn)]
+      rw [rst_zp_prod hwf hf (mem_omega_subset hn)]
       exact h3.2.2
     · rw [happ hn]
       refine mem_pshT.2 ⟨sect_subset, ae_mono (hμ (hs hn)).ult (ae_and (hμ (hs hn)).ult

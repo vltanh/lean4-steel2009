@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Basic.HCFormulas
 public import DerivedModel.Basic.HCTransfer
 public import DerivedModel.Basic.Homogeneous
 public import DerivedModel.Section2.MeasureLemmas
@@ -75,7 +76,7 @@ theorem exists_chk_of_sigHom {ℙ : ForcingNotion V} (hh : IsHomogP ℙ) (G : Ge
     constructor
     · exact fun h1 => ⟨x.1, hx, (key x).2 ((h x hx).2 rfl), h1⟩
     · rintro ⟨y, hy, h1, h2⟩
-      have h3 := (h ⟨y, isHC_of_mem_Rl hy⟩ hy).1 ((key ⟨y, isHC_of_mem_Rl hy⟩).1 h1)
+      have h3 := (h ⟨y, isHC_real hy⟩ hy).1 ((key ⟨y, isHC_real hy⟩).1 h1)
       rwa [← h3]
 
 /-- In a homogeneous extension with a new real, some real is not `(Σ²₁)^{Hom_{<l}}` in a countable
@@ -83,8 +84,8 @@ ordinal. -/
 theorem not_realsSigHom_of_isHomogP {ℙ : ForcingNotion V} (hh : IsHomogP ℙ) (G : Generic ℙ) (l : V)
     (hnew : ∃ x, x ∈ Rl G.Ext ∧ ∀ y, x ≠ G.chkEmb y) : ¬ RealsSigHom (G.chkEmb l) := fun h => by
   obtain ⟨x, hx, hx'⟩ := hnew
-  obtain ⟨φ, α, hα, h1⟩ := h ⟨x, isHC_of_mem_Rl hx⟩ hx
-  obtain ⟨y, hy⟩ := exists_chk_of_sigHom hh G (x := ⟨x, isHC_of_mem_Rl hx⟩) hx hα h1
+  obtain ⟨φ, α, hα, h1⟩ := h ⟨x, isHC_real hx⟩ hx
+  obtain ⟨y, hy⟩ := exists_chk_of_sigHom hh G (x := ⟨x, isHC_real hx⟩) hx hα h1
   exact hx' y hy
 
 omit [Countable V] in

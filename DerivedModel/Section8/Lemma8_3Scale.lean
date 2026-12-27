@@ -300,15 +300,6 @@ theorem exists_formula_exs {k : ℕ} : ∀ {j : ℕ} (χ : L.BoundedFormula Empt
         refine ⟨Fin.init w, fun i => hw _, rIn_ex.2 ⟨w (Fin.last j), hw _, ?_⟩⟩
         rwa [← append_snoc_right, Fin.snoc_init_self]
 
-/-- Finitely many sets are elements of one set. -/
-theorem exists_mem_all {V : Type u} [L.Structure V] [IsZF V] : ∀ {m : ℕ} (c : Fin m → V), ∃ P :
-    V, ∀ i, c i ∈ P
-  | 0, _ => ⟨∅, fun i => i.elim0⟩
-  | m + 1, c =>
-    have ⟨P, h⟩ := exists_mem_all (Fin.init c)
-    ⟨P ∪ upair (c (Fin.last m)) (c (Fin.last m)),
-      Fin.lastCases (mem_union.2 (.inr (by simp))) fun i => mem_union.2 (.inl (h i))⟩
-
 /-- **Small witnesses.** If every set is in `L(C, ℝ)`, and a `Σ₁` relation holds of some subsets `c`
 of a transitive image `T` of the reals and some sets, then it holds of `c` and some elements of a
 transitive set that is an image of the reals. -/
@@ -321,7 +312,7 @@ theorem exists_small_witness_over {V : Type u} [L.Structure V] [IsZF V] {C T : V
   obtain ⟨χ, -, -, h1, h2⟩ := hP.exists_rIn
   obtain ⟨χ', hχ⟩ := exists_formula_exs.{u} χ
   obtain ⟨t, ht⟩ := h2 ⟨V⟩ _ h
-  obtain ⟨W, hW⟩ := exists_mem_all w
+  obtain ⟨W, hW⟩ := exists_bound w
   obtain ⟨N, hN, hNR, hTN, hcN, h3⟩ := exists_small_over hC hL hT hTI (χ := χ') hc
     ⟨W ∪ upair t t, fun N hN hcN htN => by
       refine (hχ ⟨V⟩ N c).2 ⟨w, fun i => hN _ htN _ (mem_union.2 (.inl (hW i))),
@@ -348,13 +339,6 @@ theorem exists_small_witness {V : Type u} [L.Structure V] [IsZF V] {C : V} (hC :
   ⟨N, h1, h2, fun y hy => h3 y (mem_union.2 (.inr hy)), h4⟩
 
 /-! ### The scale -/
-
-/-- `Δ₁` relations are absolute for end embeddings. -/
-theorem _root_.SetModel.D1.endEmb_iff {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W]
-    [IsZF U] {n : ℕ}
-    {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (h : D1 P) (e : EndEmb W U) (c : Fin n → W) :
-    P ⟨U⟩ (fun i => e (c i)) ↔ P ⟨W⟩ c :=
-  ⟨fun h1 => by_contra fun h2 => h.neg.endEmb e h2 h1, h.pos.endEmb e⟩
 
 section Scale
 

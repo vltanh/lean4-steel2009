@@ -364,14 +364,9 @@ theorem isExtn_real (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (h : IsExtn l G
 
 /-! ### Formulas with one free variable -/
 
-theorem DP.real₁ {W : Type u} [L.Structure W] [IsZF W] (φ : RF 1) (A : W) :
-    DP fun c : Fin 1 → W => φ.Real A ![c 0] :=
-  DP.real φ (t := fun i c => (![c 0] : Fin 1 → W) i) (.const A) fun i => by
-    have h : i = 0 := Subsingleton.elim _ _
-    subst h; exact .var 0
-
 theorem mem_real₁ {W : Type u} [L.Structure W] [IsZF W] {φ : RF 1} {A y : W} :
-    y ∈ sep (Rl W) (fun y => φ.Real A ![y]) ↔ y ∈ Rl W ∧ φ.Real A ![y] := mem_sep (DP.real₁ φ A)
+    y ∈ sep (Rl W) (fun y => φ.Real A ![y]) ↔ y ∈ Rl W ∧ φ.Real A ![y] := 
+  mem_sep (DP.real₁ φ (.const A) (.var 0))
 
 /-- The trees `T_{φ,κ}` for a real formula `φ` with one free variable. -/
 theorem hasTrees_real₁ (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (φ : RF 1) :

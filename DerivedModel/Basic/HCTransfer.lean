@@ -7,8 +7,8 @@ public import DerivedModel.Basic.HCStructure
 /-!
 # The hereditarily countable sets of two models with the same reals
 
-* `isHC_iff`, `IsHC.mem`, `IsHC.upair`, `IsHC.opair`, `isHC_of_isFunc`, `isHC_of_mem_Rl`,
-  `IsHC.of_countable`: closure properties of the hereditarily countable sets.
+* `isHC_iff`, `IsHC.mem`, `IsHC.upair`, `IsHC.opair`, `isHC_of_isFunc`, `IsHC.of_countable`: closure
+  properties of the hereditarily countable sets.
 * `EndEmb.exists_of_isHC`: if every real of `U` belongs to `W`, then every hereditarily countable
   set of `U` belongs to `W`. `EndEmb.isHC_iff`: in this case `W` and `U` have the same hereditarily
   countable sets.
@@ -125,12 +125,6 @@ theorem IsHC.of_countable {V : Type u} [L.Structure V] [IsZFC V] {x : V} (hx : x
   · exact ⟨z, h, subset_tc z w hw⟩
   · obtain ⟨y, hy, h2⟩ := (mem_bigU (by prove_def)).1 h
     exact ⟨y, hy, isTrans_tc y z h2 w hw⟩
-
-/-- A real is hereditarily countable: it is a subset of `V_ω`. -/
-theorem isHC_of_mem_Rl {V : Type u} [L.Structure V] [IsZFC V] {x : V} (hx : x ∈ Rl V) : IsHC x := by
-  refine isHC_of_subset (isTrans_Vs isOrd_omega) (fun z hz => ?_) Vs_omega_leC
-  obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 ((mem_Rl.1 hx).1 z hz)
-  exact opair_mem_Vs isLim_omega (ord_mem_Vs isLim_omega ha) (ord_mem_Vs isLim_omega hb)
 
 /-! ### The truth definition -/
 

@@ -79,7 +79,7 @@ theorem theorem4_1 [Countable V] (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') {Z' 
     exact hW.isMeasOn_cimg (mem_inter.1 hν).2
   · have hxf := (mem_projM.1 hx).1
     have hcx : cmp (lam omega fun n => n) x = x := (isFn_cmpS hxf).ext hxf.isFn fun n hn => by
-      rw [app_cmpS hxf hn, hid _ (hxf.app_mem hn)]
+      rw [app_cmp_of_isFunc hxf hn, hid _ (hxf.app_mem hn)]
     obtain ⟨t, ht, hta⟩ := ha x hxf (fun n hn => hωa _ (hxf.app_mem hn))
       (hW.compl x hxf (hcx.symm ▸ hx))
     have h1 := hW.cTw_image (S' := repl (a ∩ meas κ κ) (cimg κ Z e)) hxf ht fun n hn =>
@@ -182,7 +182,7 @@ theorem homLt_eq_uBk [Countable V] (hl : IsLimWoodin l) : HomLt l omega = UBk l 
     obtain ⟨δ₀, δ₀', h1, h2, h3, h4⟩ := hl.exists_isPlus hκ
     obtain ⟨δ₁, δ₁', h5, h6, h7, h8⟩ := hl.exists_isPlus h4
     have h9 := (theorem4_1 h6 h7 (h.mono (hl.isOrd.1 _ h8)).symm δ₀' h5).isWHomK
-    have h10 := h9.sdiff h2 h3 ⟨omega, h2.1.2.1, .refl _⟩ κ h1
+    have h10 := h9.isHomK_compl h2 h3 ⟨omega, h2.1.2.1, .refl _⟩ h1
     rwa [← h.ground ⟨succ ∅, hl.1.2.2 _ (empty_mem_lim hl.1), leC_of_subset fun z hz => by
       rw [mem_upair, or_self] at hz; exact mem_succ.2 (.inr hz)⟩] at h10
 
@@ -212,7 +212,7 @@ theorem theorem4_4 [Countable V] (hδ : IsWoodin δ) (hT : IsTr omega Z T) :
   by_cases hZ : ∃ z, z ∈ Z
   swap
   · refine ⟨∅, empty_mem_lim hl, fun G α _ => WT.isWHTree_of_not_exists ?_ fun ⟨z, hz⟩ => ?_⟩
-    · have := MS.isTr_map G.chkEmb hT; rwa [G.chkEmb.map_omega] at this
+    · have := EndEmb.isTr G.chkEmb hT; rwa [G.chkEmb.map_omega] at this
     · obtain ⟨z, hz, -⟩ := G.chkEmb.mem_map.1 hz; exact hZ ⟨z, hz⟩
   obtain ⟨z₀, hz₀⟩ := hZ
   -- the reduction to a tree on `ω × δ`

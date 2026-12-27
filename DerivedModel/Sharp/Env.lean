@@ -131,20 +131,9 @@ theorem mem_Dt {S : V} : a ∈ Dt S α ↔
   · rintro ⟨t, u, n, ht, hn, h, rfl⟩
     exact ⟨⟨t, u, ht, mem_FinSeq.2 ⟨_, succ_mem_omega hn, h.1⟩, rfl⟩, n, hn, by simpa using h⟩
 
-theorem sUnion_succ_of_isTrans (hn : IsTrans n) : sUnion (succ n) = n := SetModel.ext fun z => by
-  rw [mem_sUnion]
-  constructor
-  · rintro ⟨y, hy, hz⟩
-    rcases mem_succ.1 hy with hy | rfl
-    · exact hn y hy z hz
-    · exact hz
-  · exact fun hz => ⟨n, mem_succ.2 (.inr rfl), hz⟩
-
-theorem dom_cmp (j s : V) : dom (cmp j s) = dom s := (isFn_lam _).dom_eq
-
 theorem ev_opair {u : V} (hn : n ∈ (omega : V)) (hu : IncS u (succ n) α) :
     ev X i g (opair t u) = Fv X (cmp i (cmp g u)) n t := by
-  rw [ev, psnd_opair, pfst_opair, hu.1.dom_eq, sUnion_succ_of_isTrans (isOrd_of_mem_omega hn).1]
+  rw [ev, psnd_opair, pfst_opair, hu.1.dom_eq, sUnion_succ (isOrd_of_mem_omega hn).1]
 
 /-- The real `x` codes the term `a`, for the enumeration `w` of a finite set that contains the indices of
 `a`. -/
@@ -165,7 +154,7 @@ theorem Rep.zv_eq (h : Rep w m x a) (hW : ∀ k, k ∈ m → app W k = app i (ap
     rw [hW _ (h.inc.app_mem hk), SetModel.cmp, dom_cmp, app_lam hk', SetModel.cmp, app_lam hk']
   rw [Zv, ev, h1, h.fst]
   congr 1
-  rw [h.snd, dom_cmp, h.inc.1.dom_eq, sUnion_succ_of_isTrans (isOrd_of_mem_omega h.len).1]
+  rw [h.snd, dom_cmp, h.inc.1.dom_eq, sUnion_succ (isOrd_of_mem_omega h.len).1]
 
 /-- A term with indices in the range of `w` has a code. -/
 theorem exists_rep {S : V} (hS : S ⊆ Rl V) (hw : IncS w m α) (hm : m ∈ (omega : V))
@@ -421,9 +410,6 @@ theorem IsEnv₀.incS_cmp (h : IsEnv₀ c B α β s i g) (hw : IncS w m α) (hm 
   · rw [hw.app_cmp hb, hw.app_cmp (hm.trans ha hb)]
     exact h.mono _ (hd b hb) _ (hd a (hm.trans ha hb)) (hw.mono ha hb)
 
-theorem app_rst_of {f k : V} (hf : IsFn f n) (hm : m ⊆ n) (hk : k ∈ m) : app (rst f m) k = app f k :=
-  IsFunc.app_rst hf hm hk
-
 /-- **Types of values.** For every `Δ₁` relation `P` between `k` sets there is a formula whose number `K`
 decides whether `P` holds for the values of `k` terms at a sequence of indiscernibles. The answer depends
 only on the reals and on the places of the indices in the enumeration `w`. -/
@@ -446,7 +432,7 @@ theorem exists_ev_typ {k : ℕ} {P : ∀ A : ZModel.{u}, (Fin k → A) → Prop}
   rw [dc_en fun j => h.loc.sub _ (hx j)]
   refine (hr j).zv_eq fun k hk => ?_
   have hk' : k ∈ succ m := mem_succ.2 (.inl hk)
-  rw [app_rst_of hv.isFn_cmp (fun z hz => mem_succ.2 (.inl hz)) hk, hv.app_cmp hk',
+  rw [IsFn.app_rst hv.isFn_cmp (fun z hz => mem_succ.2 (.inl hz)) hk, hv.app_cmp hk',
     app_snoc_of_mem hu.1 hl hk, hw.app_cmp hk]
 
 /-- **Values do not depend on the environment.** The values of terms in two environments have the same

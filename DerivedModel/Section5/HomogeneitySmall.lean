@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Section2.MeasureLemmas
+public import DerivedModel.Section2.MartinSolovaySmall
 
 /-!
 # Complete ultrafilters of a small generic extension
@@ -9,9 +9,6 @@ Let `V[G]` be an extension by a poset of size less than the cardinal `κ`.
 
 * `IsMeasOn.isCM_self`: a `κ`-additive measure is closed under the intersections of the families that
   are indexed by elements of `V_κ`, for every ordinal `κ`.
-* `IsMeasOn.exists_agree`: a function of `V[G]` on `I` with values in `V` agrees with a function of `V`
-  on a set of measure one.
-* `IsMeasOn.ustar_chk`: the filter `μ*` is a `κ`-additive measure in `V[G]`.
 * `not_chk_leC`: the cardinal `κ` does not inject into the poset in `V[G]`.
 * `IsMeasOn.exists_ground_subset`, `IsMeasOn.exists_ustar_eq`: every `κ`-additive measure of `V[G]` on a
   set of `V` is `μ*` for a measure `μ ∈ V`.
@@ -28,10 +25,6 @@ universe u
 variable {V : Type u} [L.Structure V] [IsZFC V] {κ I μ : V}
 
 /-! ### Families indexed by elements of `V_κ` -/
-
-theorem ult_univ_mem (h : IsUltOn I μ) : I ∈ μ := by
-  refine (h.dich I (Subset.refl I)).resolve_right fun h1 => h.ne ?_
-  rwa [show I \ I = ∅ from eq_empty_iff.2 fun z hz => (mem_sdiff.1 hz).2 (mem_sdiff.1 hz).1] at h1
 
 /-- A `κ`-additive measure is closed under the intersections of the families that are indexed by
 `V_α`, for `α < κ`. For a family that is indexed by the subsets of a set `X`, for which the
@@ -87,7 +80,7 @@ theorem IsMeasOn.isCM_self (h : IsMeasOn κ I μ) (hκ : IsOrd κ) : IsCM κ I �
       sep I (fun u => ∀ j, j ∈ J → u ∈ app F j) ∈ μ := fun J F hJ hF => by
     classical
     obtain ⟨α, hα, h1⟩ := mem_Vs'.1 hJ
-    have hI : I ∈ μ := ult_univ_mem h.ult
+    have hI : I ∈ μ := IsUltOn.top_mem h.ult
     refine ae_mono h.ult (h.inter_Vs hκ α hα (lam (Vs α) fun x => if x ∈ J then app F x else I)
       fun x hx => ?_) fun u _ hu j hj => ?_
     · rw [app_lam hx]; split_ifs with h2
@@ -104,156 +97,9 @@ theorem IsMeasOn.isCM_self (h : IsMeasOn κ I μ) (hκ : IsOrd κ) : IsCM κ I �
   rw [app_lam hj] at h5
   exact (mem_sdiff.1 h5).2 h3
 
-/-! ### The measures `μ*` -/
-
-variable {ℙ : ForcingNotion V}
-
-/-- A function of `V[G]` on `I` with values in `V` agrees with a function of `V` on a set of
-measure one, for a `κ`-additive measure and a poset of size less than `κ`. -/
-theorem IsMeasOn.exists_agree (h : IsMeasOn κ I μ) (hκ : IsOrd κ) (hP : SizeLt ℙ.P κ) (G : Generic ℙ)
-    {f : G.Ext} (hf : ∀ u, u ∈ I → ∃ v, app f (G.chkEmb u) = G.chkEmb v) :
-    ∃ Z f', Z ∈ μ ∧ ∀ u, u ∈ Z → app f (G.chkEmb u) = G.chkEmb (app f' u) := by
-  obtain ⟨Q, hQ, hQ1, hQ2⟩ := G.exists_decides f
-  have hQd : ∀ {n : ℕ} {f g h : (Fin n → V) → V},
-      DT f → DT g → DT h → DP fun c => Q (f c) (g c) (h c) :=
-    fun hf hg hh => DP.comp₃ hQ hf hg hh
-  obtain ⟨p, hp, h1⟩ := G.meets' (D := fun p => sep I (fun u => ∃ v, Q p u v) ∈ μ ∨
-      ∃ u, u ∈ I ∧ ∀ r, Le ℙ.P ℙ.R r p → ¬ ∃ v, Q r u v) (by prove_def) fun q hq => by
-    by_cases h1 : ∃ u, u ∈ I ∧ ∀ r, Le ℙ.P ℙ.R r q → ¬ ∃ v, Q r u v
-    · exact ⟨q, ℙ.isPoset.refl hq, .inr h1⟩
-    · push Not at h1
-      obtain ⟨r, hr, h2⟩ := h.ae_bex hκ (SizeLt.mono (y := ℙ.P) (leC_of_subset
-          (x := sep ℙ.P fun r => Le ℙ.P ℙ.R r q) fun r hr => ((mem_sep).1 hr).1) hP)
-        (P := fun r u => ∃ v, Q r u v) (ae_of_forall h.ult fun u hu => by
-          obtain ⟨r, hr, h2⟩ := h1 u hu
-          exact ⟨r, (mem_sep).2 ⟨hr.1, hr⟩, h2⟩)
-      exact ⟨r, ((mem_sep).1 hr).2, .inl h2⟩
-  have h2 : sep I (fun u => ∃ v, Q p u v) ∈ μ := h1.resolve_right fun ⟨u, hu, h2⟩ => by
-    obtain ⟨v, hv⟩ := hf u hu
-    obtain ⟨r, hr, h3⟩ := (hQ1 u v).2 hv
-    obtain ⟨t, -, h4, h5⟩ := G.dir hr hp
-    exact h2 t h5 ⟨v, hQ2 _ _ _ _ h3 h4⟩
-  obtain ⟨f', -, hf'⟩ := exists_fn (R := fun u v => Q p u v) (sep I fun u => ∃ v, Q p u v)
-    fun u hu => ((mem_sep).1 hu).2
-  exact ⟨_, f', h2, fun u hu => (hQ1 _ _).1 ⟨p, hp, hf' u hu⟩⟩
-
-theorem mem_ustar_chk {G : Generic ℙ} {A : G.Ext} :
-    A ∈ ustar (G.chkEmb I) (G.chkEmb μ) ↔ A ⊆ G.chkEmb I ∧ ∃ B, B ∈ μ ∧ G.chkEmb B ⊆ A := by
-  rw [mem_ustar]
-  exact and_congr_right fun _ => G.chkEmb.exists_mem (P := fun B => B ⊆ A)
-
-/-- The sets of `V` that belong to `μ*` are the elements of `μ`. -/
-theorem chk_mem_ustar {G : Generic ℙ} (h : IsUltOn I μ) {A : V} :
-    G.chkEmb A ∈ ustar (G.chkEmb I) (G.chkEmb μ) ↔ A ∈ μ := by
-  rw [mem_ustar_chk, G.chkEmb.subset_iff]
-  constructor
-  · rintro ⟨hA, B, hB, hBA⟩; exact h.up B A hB (G.chkEmb.subset_iff.1 hBA) hA
-  · exact fun hA => ⟨h.sub A hA, A, hA, Subset.refl _⟩
-
-/-- **The measure `μ*`.** The sets that contain an element of `μ` form a `κ`-additive measure in
-`V[G]`. A set `A` of `V[G]` is decided at almost all `i` by one condition, and a family of fewer than
-`κ` sets of `V[G]` with elements of `μ` below them has fewer than `κ` candidates for these elements
-in `V`. -/
-theorem IsMeasOn.ustar_chk (h : IsMeasOn κ I μ) (hκ : IsOrd κ) (hP : SizeLt ℙ.P κ) (G : Generic ℙ) :
-    IsMeasOn (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) := by
-  classical
-  let i := G.chkEmb
-  have hm : ∀ {A : G.Ext}, A ∈ ustar (i I) (i μ) ↔ A ⊆ i I ∧ ∃ B, B ∈ μ ∧ i B ⊆ A :=
-    mem_ustar_chk
-  refine ⟨⟨fun A hA => (hm.1 hA).1, fun A A' hA hAA hA' => ?_, fun A A' hA hA' => ?_,
-    fun A hA => ?_, fun h0 => ?_⟩, fun F hF hFs => ?_⟩
-  · obtain ⟨-, B, hB, hBA⟩ := hm.1 hA
-    exact hm.2 ⟨hA', B, hB, Subset.trans hBA hAA⟩
-  · obtain ⟨h1, B, hB, hBA⟩ := hm.1 hA
-    obtain ⟨-, B', hB', hBA'⟩ := hm.1 hA'
-    refine hm.2 ⟨fun z hz => h1 z (mem_inter.1 hz).1, B ∩ B', h.ult.inter _ _ hB hB', ?_⟩
-    rw [i.map_inter]
-    exact fun z hz => mem_inter.2 ⟨hBA z (mem_inter.1 hz).1, hBA' z (mem_inter.1 hz).2⟩
-  · obtain ⟨Z, f, hZ, hf⟩ := h.exists_agree hκ hP G
-      (f := lam (i I) fun u => if u ∈ A then succ ∅ else ∅) fun u hu => by
-        rw [app_lam (i.mem_iff.2 hu)]
-        split_ifs
-        exacts [⟨succ ∅, by rw [G.chkEmb.map_succ, G.chkEmb.map_empty]⟩,
-          ⟨∅, by rw [G.chkEmb.map_empty]⟩]
-    have hf' : ∀ u, u ∈ Z → (i u ∈ A ↔ app f u = succ ∅) := fun u hu => by
-      have h1 := hf u hu
-      rw [app_lam (i.mem_iff.2 (h.ult.sub Z hZ u hu))] at h1
-      rw [← i.eq_iff, show i (app f u) = _ from h1.symm, i.map_succ, i.map_empty]
-      split_ifs with h2
-      exacts [iff_of_true h2 rfl, iff_of_false h2 fun h3 => succ_ne_empty _ h3.symm]
-    rcases em (sep I (fun u => app f u = succ ∅) ∈ μ) with h1 | h1
-    · refine .inl (hm.2 ⟨hA, _, h.ult.inter _ _ hZ h1, i.forall_mem.2 fun u hu => ?_⟩)
-      exact (hf' u (mem_inter.1 hu).1).2 ((mem_sep).1 (mem_inter.1 hu).2).2
-    · refine .inr (hm.2 ⟨fun z hz => (mem_sdiff.1 hz).1, _,
-        h.ult.inter _ _ hZ ((ae_not_iff h.ult).2 h1), i.forall_mem.2 fun u hu => ?_⟩)
-      obtain ⟨h2, h3⟩ := (mem_sep).1 (mem_inter.1 hu).2
-      exact mem_sdiff.2 ⟨i.mem_iff.2 h2, fun h4 => h3 ((hf' u (mem_inter.1 hu).1).1 h4)⟩
-  · obtain ⟨-, B, hB, hB0⟩ := hm.1 h0
-    rw [← i.map_empty, i.subset_iff] at hB0
-    exact h.ult.ne (h.ult.up _ _ hB hB0 fun z hz => (notMem_empty z hz).elim)
-  · obtain ⟨α', hα', g, hg, hinj⟩ := hFs
-    obtain ⟨α, hα, rfl⟩ := i.mem_map.1 hα'
-    -- elements of `μ` below the members of the family
-    obtain ⟨b, -, hb⟩ := exists_fn (R := fun ξ B => B ∈ i μ ∧ ∀ A, A ∈ F → app g A = ξ → B ⊆ A)
-        (i α) fun ξ _ => by
-      by_cases h1 : ∃ A, A ∈ F ∧ app g A = ξ
-      · obtain ⟨A, hA, rfl⟩ := h1
-        obtain ⟨-, B, hB, hBA⟩ := mem_ustar.1 (hF A hA)
-        exact ⟨B, hB, fun A' hA' h2 => hinj A' A hA' hA h2 ▸ hBA⟩
-      · exact ⟨i I, i.mem_iff.2 (ult_univ_mem h.ult), fun A hA h2 => (h1 ⟨A, hA, h2⟩).elim⟩
-    obtain ⟨Q, hQ, hQ1, -⟩ := G.exists_decides b
-    have hQd : ∀ {n : ℕ} {f g h : (Fin n → V) → V},
-        DT f → DT g → DT h → DP fun c => Q (f c) (g c) (h c) :=
-      fun hf hg hh => DP.comp₃ hQ hf hg hh
-    obtain ⟨H, -, hH⟩ := exists_fn (R := fun z B => B ∈ μ ∧
-        ((∃ B, B ∈ μ ∧ Q (pfst z) (psnd z) B) → Q (pfst z) (psnd z) B)) (prod ℙ.P α) fun z _ => by
-      by_cases h1 : ∃ B, B ∈ μ ∧ Q (pfst z) (psnd z) B
-      · obtain ⟨B, hB, h2⟩ := h1; exact ⟨B, hB, fun _ => h2⟩
-      · exact ⟨I, ult_univ_mem h.ult, fun h2 => (h1 h2).elim⟩
-    have hE := h.ae_ball hκ hP (P := fun p u => ∀ ξ, ξ ∈ α → u ∈ app H (opair p ξ)) fun p hp =>
-      h.ae_ball hκ ⟨α, hα, .refl α⟩ (P := fun ξ u => u ∈ app H (opair p ξ)) fun ξ hξ => by
-        have h1 := (hH _ (opair_mem_prod.2 ⟨hp, hξ⟩)).1
-        exact (mem_iff_ae (h.ult.sub _ h1)).1 h1
-    refine hm.2 ⟨fun z hz => ((mem_sep).1 hz).1, _, hE, i.forall_mem.2 fun u hu => ?_⟩
-    obtain ⟨huI, hu⟩ := (mem_sep).1 hu
-    refine (mem_sep).2 ⟨i.mem_iff.2 huI, fun A hA => ?_⟩
-    obtain ⟨ξ, hξ, h1⟩ := i.mem_map.1 (hg.app_mem hA)
-    obtain ⟨h2, h3⟩ := hb _ (hg.app_mem hA)
-    obtain ⟨B, hB, h4⟩ := i.mem_map.1 h2
-    rw [h1] at h4
-    obtain ⟨p, hp, h5⟩ := (hQ1 ξ B).2 h4
-    have h6 := (hH _ (opair_mem_prod.2 ⟨G.mem_P hp, hξ⟩)).2 (by
-      rw [pfst_opair, psnd_opair]; exact ⟨B, hB, h5⟩)
-    rw [pfst_opair, psnd_opair] at h6
-    have h7 := (hQ1 ξ _).1 ⟨p, hp, h6⟩
-    refine h3 A hA rfl _ ?_
-    rw [h1, show app b (i ξ) = _ from h7]
-    exact i.mem_iff.2 (hu p (G.mem_P hp) ξ hξ)
-
 /-! ### Cardinals above the size of the poset -/
 
-/-- A natural number is a cardinal. -/
-theorem not_succ_leC {c : V} (hc : c ∈ (omega : V)) : ¬ succ c ≼ᶜ c := by
-  refine omega_induction (P := fun c => ¬ succ c ≼ᶜ c) (by prove_def) ?_ (fun c hc ih h => ih ?_) hc
-  · rintro ⟨f, hf, -⟩
-    exact notMem_empty _ (hf.app_mem (mem_succ.2 (.inr rfl)))
-  · classical
-    obtain ⟨f, hf, hinj⟩ := h
-    have hl : succ c ∈ succ (succ c) := mem_succ.2 (.inr rfl)
-    have hs : ∀ {a}, a ∈ succ c → a ∈ succ (succ c) := fun h => mem_succ.2 (.inl h)
-    have hne : ∀ {a}, a ∈ succ c → app f a ≠ app f (succ c) := fun {a} ha h1 =>
-      mem_irrefl _ (hinj _ _ (hs ha) hl h1 ▸ ha)
-    -- the value `c` is replaced by the value at the last argument
-    refine leC_of (F := fun a => if app f a = c then app f (succ c) else app f a)
-      (fun a ha => ?_) fun a b ha hb h1 => ?_
-    · split_ifs with h1
-      · exact (mem_succ.1 (hf.app_mem hl)).resolve_right fun h2 => hne ha (h1.trans h2.symm)
-      · exact (mem_succ.1 (hf.app_mem (hs ha))).resolve_right h1
-    · split_ifs at h1 with h2 h3 h3
-      · exact hinj a b (hs ha) (hs hb) (h2.trans h3.symm)
-      · exact (hne hb h1.symm).elim
-      · exact (hne ha h1).elim
-      · exact hinj a b (hs ha) (hs hb) h1
+variable {ℙ : ForcingNotion V}
 
 /-- A cardinal larger than the size of the poset does not inject into the poset in `V[G]`. -/
 theorem not_chk_leC (hκ : IsCard κ) (hP : SizeLt ℙ.P κ) (G : Generic ℙ) :
@@ -271,7 +117,7 @@ theorem not_chk_leC (hκ : IsCard κ) (hP : SizeLt ℙ.P κ) (G : Generic ℙ) :
   · have h5 : succ c ⊆ κ := fun z hz => (mem_succ.1 hz).elim (hκ.1.trans · hcκ) (· ▸ hcκ)
     have h6 := (leC_of_subset (i.subset_iff.2 h5)).trans h3
     rw [i.map_succ] at h6
-    exact not_succ_leC (i.mem_omega_iff.2 h4) h6
+    exact succ_not_leC (i.mem_omega_iff.2 h4) h6
   · obtain ⟨χ, hχ, h5⟩ := exists_succCard (leC_of_subset h4)
     have hcχ : c ∈ χ := (h5 c).2 ⟨hc.1, .refl c⟩
     have hχκ : χ ⊆ κ := (hκ.1.mem_or_subset hχ.isOrd).resolve_left fun h6 =>
@@ -451,7 +297,7 @@ theorem IsMeasOn.exists_ustar_eq (h : IsMeasOn (G.chkEmb κ) (G.chkEmb I) ν) (h
       ⟨i α, i.mem_iff.2 hα, i.leC h1⟩
     rwa [i.map_sep (P' := fun u => ∀ A, A ∈ i F → u ∈ A) fun u _ => ?_]
     rw [i.forall_mem]; simp only [i.mem_iff]
-  · rw [mem_ustar_chk]
+  · rw [MS.mem_ustar_chk _]
     constructor
     · intro hA
       obtain ⟨C, h1, h2, h3⟩ := h.exists_ground_subset hκ.1 hP hA
