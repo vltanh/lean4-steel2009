@@ -1,7 +1,7 @@
 module
 
+public import DerivedModel.Basic.HCFormulas
 public import DerivedModel.Section3.ClosureReal
-public import DerivedModel.Section8.Lemma8_3Formulas
 
 /-!
 # Real formulas and formulas over `HC` in small generic extensions

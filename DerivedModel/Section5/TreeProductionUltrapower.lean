@@ -1,7 +1,7 @@
 module
 
+public import DerivedModel.Basic.Absorption
 public import DerivedModel.Section5.TreeProductionStages
-public import DerivedModel.Section6.Absorption
 public import SetModel.StationaryTower.ImageOfTrees
 public import SetModel.UniversallyBaire.CountableSystem
 

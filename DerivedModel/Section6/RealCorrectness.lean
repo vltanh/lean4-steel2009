@@ -1,8 +1,8 @@
 module
 
+public import DerivedModel.Basic.Homogeneous
 public import DerivedModel.Section4.StrongCol
 public import DerivedModel.Section6.Correctness
-public import DerivedModel.Section6.Homogeneous
 public import DerivedModel.Section6.UniversalFormula
 public import DerivedModel.Section7.ReflectionParameters
 

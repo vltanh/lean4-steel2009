@@ -1,8 +1,8 @@
 module
 
+public import DerivedModel.Basic.Homogeneous
 public import DerivedModel.Section3.ClosureTrees
 public import DerivedModel.Section5.TreeProductionLift
-public import DerivedModel.Section6.Homogeneous
 
 /-!
 # Trees for all posets with conditions in `H_κ`

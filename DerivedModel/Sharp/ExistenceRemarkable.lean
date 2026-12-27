@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpCountable
+public import DerivedModel.Sharp.Countable
 
 /-!
 # Remarkable sequences of indiscernibles from homogeneous sets

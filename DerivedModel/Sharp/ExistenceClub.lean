@@ -1,7 +1,7 @@
 module
 
-public import DerivedModel.Basic.SharpExistenceNormal
-public import DerivedModel.Basic.SharpGam
+public import DerivedModel.Sharp.ExistenceNormal
+public import DerivedModel.Sharp.Gam
 
 /-!
 # A normal ultrafilter on a partition cardinal

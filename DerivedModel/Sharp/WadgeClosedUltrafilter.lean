@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpWadgeClosedEmbedding
+public import DerivedModel.Sharp.WadgeClosedEmbedding
 public import SetModel.Reflection.SectionTrees
 public import SetModel.Determinacy.ExistsPartitionCardinals
 public import SetModel.Determinacy.NotExists

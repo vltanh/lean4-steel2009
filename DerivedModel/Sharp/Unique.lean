@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpWadge
+public import DerivedModel.Sharp.Wadge
 
 /-!
 # Sharps: uniqueness

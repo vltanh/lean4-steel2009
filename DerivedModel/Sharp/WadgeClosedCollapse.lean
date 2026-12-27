@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpWadgeClosedLos
+public import DerivedModel.Sharp.WadgeClosedLos
 public import SetModel.UniversallyBaire.Trees
 
 /-!

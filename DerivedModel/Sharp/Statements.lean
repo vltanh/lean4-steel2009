@@ -1,15 +1,15 @@
 module
 
-public import DerivedModel.Basic.SharpExistence
-public import DerivedModel.Basic.SharpFormula
+public import DerivedModel.Sharp.Existence
+public import DerivedModel.Sharp.Formula
 
 /-!
 # Sharps of the models `L(C, ℝ)`
 
 The theorems about the sharp `C^#` of a set `C` of reals. `IsSharp C B` says that `B` is `C^#`. All statements
 are about a model `V` of ZF, which need not be well-founded. The definition is in
-`DerivedModel.Basic.SharpDefs`, and the theorems are in this file and in `SharpUnique` (uniqueness),
-`SharpExistence`, `SharpWadge` (the Wadge order), `SharpAbsolute` and `SharpFormula` (definability and
+`DerivedModel.Sharp.Defs`, and the theorems are in this file and in `Unique` (uniqueness),
+`Existence`, `Wadge` (the Wadge order), `Absolute` and `Formula` (definability and
 correctness).
 
 * `IsSharp.unique`: there is at most one sharp.

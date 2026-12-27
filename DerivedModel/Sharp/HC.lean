@@ -1,7 +1,7 @@
 module
 
 public import DerivedModel.Section5.TreeProductionReflect
-public import DerivedModel.Basic.SharpTypes
+public import DerivedModel.Sharp.Types
 
 /-!
 # `Δ₁` relations over the hereditarily countable sets

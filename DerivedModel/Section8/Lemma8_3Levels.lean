@@ -1,7 +1,7 @@
 module
 
+public import DerivedModel.Basic.SetCodes
 public import DerivedModel.Section8.Defs
-public import DerivedModel.Section8.Lemma8_3Coding
 
 /-!
 # Ordinal definability in the models `L(C, ℝ)` in terms of levels

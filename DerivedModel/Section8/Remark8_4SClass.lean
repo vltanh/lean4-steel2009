@@ -1,7 +1,7 @@
 module
 
-public import DerivedModel.Basic.SharpHC
 public import DerivedModel.Section8.Remark8_4SSmall
+public import DerivedModel.Sharp.HC
 public import SetModel.HODWoodin.Vopenka
 public import SetModel.Reflection.CompareTrees
 

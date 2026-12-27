@@ -1,7 +1,7 @@
 module
 
-public import DerivedModel.Basic.SharpExistenceLevels
 public import DerivedModel.Section6.Indiscernibles
+public import DerivedModel.Sharp.ExistenceLevels
 
 /-!
 # Elementary levels below a measurable cardinal

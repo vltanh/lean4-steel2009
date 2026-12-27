@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpExistenceRemarkable
+public import DerivedModel.Sharp.ExistenceRemarkable
 public import SetModel.Determinacy.PartitionMeasures
 
 /-!

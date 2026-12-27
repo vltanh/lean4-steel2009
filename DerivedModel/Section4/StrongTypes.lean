@@ -1,7 +1,7 @@
 module
 
 public import DerivedModel.Section4.StrongRowbottom
-public import DerivedModel.Basic.Shoenfield
+public import DerivedModel.Section5.Shoenfield
 
 /-!
 # The measures of the order types of finite sequences

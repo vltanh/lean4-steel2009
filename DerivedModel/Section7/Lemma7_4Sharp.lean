@@ -1,8 +1,8 @@
 module
 
-public import DerivedModel.Basic.Sharp
 public import DerivedModel.Section7.Lemma7_4Models
 public import DerivedModel.Section7.ReflectionParameters
+public import DerivedModel.Sharp.Statements
 
 /-!
 # Lemma 7.4, Case 2: Claims 1 and 2

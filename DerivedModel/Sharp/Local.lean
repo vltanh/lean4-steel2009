@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpTypes
+public import DerivedModel.Sharp.Types
 
 /-!
 # Sharps: indiscernibles and their types

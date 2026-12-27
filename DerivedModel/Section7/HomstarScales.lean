@@ -1,9 +1,9 @@
 module
 
+public import DerivedModel.Basic.HCFormulas
 public import DerivedModel.Section5.Theorem5_3
 public import DerivedModel.Section7.Lemma7_4Star
 public import DerivedModel.Section7.Theorem7_1OrdDet
-public import DerivedModel.Section8.Lemma8_3Formulas
 
 /-!
 # Scales for the sets in `Hom*`

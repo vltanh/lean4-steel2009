@@ -1,9 +1,9 @@
 module
 
+public import DerivedModel.Basic.Absorption
 public import DerivedModel.Section3.Closure
 public import DerivedModel.Section3.ClosureWoodin
 public import DerivedModel.Section4.Statements
-public import DerivedModel.Section6.Absorption
 
 /-!
 # Two successive small extensions, and the continuations of sets of reals

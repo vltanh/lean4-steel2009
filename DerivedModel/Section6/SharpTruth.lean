@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpClass
+public import DerivedModel.Sharp.Class
 public import SetModel.OrdinalDefinability.HOD
 
 /-!

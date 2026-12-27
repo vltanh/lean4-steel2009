@@ -1,11 +1,11 @@
 module
 
+public import DerivedModel.Basic.Homogeneous
 public import DerivedModel.Section4.Strong
 public import DerivedModel.Section4.StrongIter
 public import DerivedModel.Section4.StrongPairs
 public import DerivedModel.Section4.WoodinSums
 public import DerivedModel.Section5.Theorem5_3
-public import DerivedModel.Section6.Homogeneous
 public import DerivedModel.Section7.Theorem7_1Converse
 public import DerivedModel.Section9.Defs
 public import DerivedModel.Section9.Theorem9_3Collapse

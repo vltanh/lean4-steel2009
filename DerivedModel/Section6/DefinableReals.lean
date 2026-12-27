@@ -1,8 +1,9 @@
 module
 
+public import DerivedModel.Basic.HCTransfer
+public import DerivedModel.Basic.Homogeneous
+public import DerivedModel.Section2.MeasureLemmas
 public import DerivedModel.Section6.Defs
-public import DerivedModel.Section6.HCTransfer
-public import DerivedModel.Section6.Homogeneous
 
 /-!
 # Definable reals in homogeneous extensions

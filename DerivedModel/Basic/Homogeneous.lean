@@ -1,7 +1,7 @@
 module
 
+public import DerivedModel.Basic.Absorption
 public import DerivedModel.Basic.CollapseOmega
-public import DerivedModel.Section6.Absorption
 
 /-!
 # Homogeneity of collapses

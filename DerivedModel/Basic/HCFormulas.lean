@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Section6.HCTransfer
+public import DerivedModel.Basic.HCTransfer
 
 /-!
 # Formulas over the hereditarily countable sets and real formulas

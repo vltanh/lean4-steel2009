@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.Shoenfield
+public import DerivedModel.Section5.Shoenfield
 public import DerivedModel.Section5.TreeProductionHulls
 
 /-!

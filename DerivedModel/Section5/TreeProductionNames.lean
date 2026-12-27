@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Section6.Absorption
+public import DerivedModel.Basic.Absorption
 public import SetModel.StationaryTower.HullPair
 
 /-!

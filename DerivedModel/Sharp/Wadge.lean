@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpGam
+public import DerivedModel.Sharp.Gam
 
 /-!
 # Sharps and the Wadge order

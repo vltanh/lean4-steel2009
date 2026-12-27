@@ -1,9 +1,9 @@
 module
 
+public import DerivedModel.Basic.HCTransfer
 public import DerivedModel.Section5.Corollary5_6
 public import DerivedModel.Section5.HomogeneityTower
 public import DerivedModel.Section6.Continuation
-public import DerivedModel.Section6.HCTransfer
 
 /-!
 # The generic embedding and `(HC, ∈, A)`

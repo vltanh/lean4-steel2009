@@ -1,7 +1,7 @@
 module
 
+public import DerivedModel.Basic.Absorption
 public import DerivedModel.Section7.Homstar
-public import DerivedModel.Section6.Absorption
 
 /-!
 # Homogeneity of the Levy collapse

@@ -1,9 +1,9 @@
 module
 
-public import DerivedModel.Basic.Sharp
 public import DerivedModel.Section6.SharpForcing
 public import DerivedModel.Section6.SharpNormal
 public import DerivedModel.Section7.Lemma7_4Production
+public import DerivedModel.Sharp.Statements
 
 /-!
 # The sharp of the reals from a normal measure, and `Hom_{<l}`

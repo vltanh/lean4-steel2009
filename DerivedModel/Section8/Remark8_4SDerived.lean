@@ -1,11 +1,11 @@
 module
 
-public import DerivedModel.Basic.SharpWadgeClosed
 public import DerivedModel.Section7.Theorem7_1
 public import DerivedModel.Section7.Theorem7_2Suslin
 public import DerivedModel.Section8.Remark8_4SDefs
 public import DerivedModel.Section8.Remark8_4SModel
 public import DerivedModel.Section8.Theorem8_1Setting
+public import DerivedModel.Sharp.WadgeClosed
 
 /-!
 # A model in which all sets of reals are Suslin is a derived model

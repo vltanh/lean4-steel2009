@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpRemarkable
+public import DerivedModel.Sharp.Remarkable
 
 /-!
 # Sharps: reduction to countable sequences of indiscernibles

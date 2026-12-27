@@ -1,8 +1,8 @@
 module
 
-public import DerivedModel.Section6.Absorption
+public import DerivedModel.Basic.Absorption
+public import DerivedModel.Basic.FiniteSequences
 public import DerivedModel.Basic.HCStructure
-public import DerivedModel.Section2.MeasureLemmas
 
 /-!
 # The hereditarily countable sets of two models with the same reals

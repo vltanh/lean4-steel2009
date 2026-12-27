@@ -1,7 +1,7 @@
 module
 
-public import DerivedModel.Basic.SharpWadgeClosedCollapse
 public import DerivedModel.Section8.Remark8_4Level
+public import DerivedModel.Sharp.WadgeClosedCollapse
 public import SetModel.OrdinalDefinability.NoMeasure
 public import SetModel.Forcing.BoxExtension
 

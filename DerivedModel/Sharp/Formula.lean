@@ -1,8 +1,8 @@
 module
 
-public import DerivedModel.Basic.SharpAbsolute
-public import DerivedModel.Basic.SharpCountable
-public import DerivedModel.Basic.SharpHC
+public import DerivedModel.Sharp.Absolute
+public import DerivedModel.Sharp.Countable
+public import DerivedModel.Sharp.HC
 
 /-!
 # Sharps: one formula over the hereditarily countable sets

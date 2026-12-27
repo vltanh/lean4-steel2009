@@ -1,7 +1,7 @@
 module
 
-public import DerivedModel.Basic.SharpClass
 public import DerivedModel.Section8.Lemma8_2Basis
+public import DerivedModel.Sharp.Class
 
 /-!
 # One formula for truth in `L(C, ℝ)` over the hereditarily countable sets

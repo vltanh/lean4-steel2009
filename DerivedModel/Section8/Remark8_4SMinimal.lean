@@ -1,7 +1,7 @@
 module
 
-public import DerivedModel.Basic.SharpHC
 public import DerivedModel.Section8.Remark8_4SReduction
+public import DerivedModel.Sharp.HC
 
 /-!
 # A minimal counterexample to the reflection theorem

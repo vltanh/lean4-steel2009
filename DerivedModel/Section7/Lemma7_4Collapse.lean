@@ -1,8 +1,8 @@
 module
 
+public import DerivedModel.Basic.Absorption
 public import DerivedModel.Section3.ClosureHom
 public import DerivedModel.Section3.ClosureWoodin
-public import DerivedModel.Section6.Absorption
 public import DerivedModel.Section7.Rstar
 
 /-!

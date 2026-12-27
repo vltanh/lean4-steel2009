@@ -1,7 +1,7 @@
 module
 
-public import DerivedModel.Section8.Lemma8_3Coding
-public import DerivedModel.Section8.Remark8_4Hull
+public import DerivedModel.Basic.SetCodes
+public import DerivedModel.Basic.WadgeHulls
 public import SetModel.Determinacy.CodingStep
 public import SetModel.Determinacy.ElementaryHulls
 public import SetModel.SetTheory.LevyLevels

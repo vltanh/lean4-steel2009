@@ -1,8 +1,8 @@
 module
 
-public import DerivedModel.Basic.SharpGam
 public import DerivedModel.Section6.SharpDefs
 public import DerivedModel.Section6.SharpLevels
+public import DerivedModel.Sharp.Gam
 
 /-!
 # The sharp of the reals from a normal measure

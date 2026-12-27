@@ -1,8 +1,8 @@
 module
 
-public import DerivedModel.Section7.ReflectionDefinability
+public import DerivedModel.Basic.Absorption
 public import DerivedModel.Section7.Lemma7_6Homstar
-public import DerivedModel.Section6.Absorption
+public import DerivedModel.Section7.ReflectionDefinability
 public import SetModel.Suslin.GoodTreeDefs
 
 /-!

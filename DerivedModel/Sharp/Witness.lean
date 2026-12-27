@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpEnv
+public import DerivedModel.Sharp.Env
 
 /-!
 # Sharps: terms for witnesses

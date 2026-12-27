@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpExistenceSmall
+public import DerivedModel.Sharp.ExistenceSmall
 
 /-!
 # Elementary levels of `L(X)` that are models of ZF

@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.Sharp
+public import DerivedModel.Sharp.Statements
 
 /-!
 # The sharp as the type of a class of indiscernibles

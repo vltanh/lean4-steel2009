@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Section6.HCTransfer
+public import DerivedModel.Basic.HCTransfer
 public import DerivedModel.Section7.Reflection
 public import DerivedModel.Section7.Theorem7_1ADPlus
 public import DerivedModel.Section7.Theorem7_1Converse

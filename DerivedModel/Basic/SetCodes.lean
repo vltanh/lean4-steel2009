@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Section8.Lemma8_3Formulas
+public import DerivedModel.Basic.HCFormulas
 
 /-!
 # Transitive sets coded by sets of reals

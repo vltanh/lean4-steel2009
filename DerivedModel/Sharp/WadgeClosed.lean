@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpWadgeClosedUltrafilter
+public import DerivedModel.Sharp.WadgeClosedUltrafilter
 public import SetModel.Forcing.UniformRelation
 
 /-!
@@ -22,13 +22,13 @@ sharp for `V` to which J. Steel and N. Trang refer in *AD⁺, derived models, an
 
 The parts of the proof:
 
-* `SharpWadgeClosedLos`: the ultrapower of a model by an ultrafilter with choice functions (`Sharp.ChUlt`), the
+* `WadgeClosedLos`: the ultrapower of a model by an ultrafilter with choice functions (`Sharp.ChUlt`), the
   theorem of Łoś (`Sharp.ChUlt.los`), the embedding `Sharp.ChUlt.j` and its elementarity.
-* `SharpWadgeClosedCollapse`: the collapse of the ultrapower inside a larger model that has the ultrafilter as an
+* `WadgeClosedCollapse`: the collapse of the ultrapower inside a larger model that has the ultrafilter as an
   element (`Sharp.ChUlt.IsIn.exists_endEmb`).
-* `SharpWadgeClosedEmbedding`: ultrafilters complete over `L(P)` (`Sharp.IsCplUlt`), their ultrapowers and the fixed
+* `WadgeClosedEmbedding`: ultrafilters complete over `L(P)` (`Sharp.IsCplUlt`), their ultrapowers and the fixed
   point argument.
-* `SharpWadgeClosedUltrafilter`: a Wadge closed `P` with a set of reals outside it (`Sharp.PropCl`), and the
+* `WadgeClosedUltrafilter`: a Wadge closed `P` with a set of reals outside it (`Sharp.PropCl`), and the
   ultrafilter complete over `L(P)` that AD and dependent choice for the reals give.
 
 ## References

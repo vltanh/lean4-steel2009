@@ -1,7 +1,7 @@
 module
 
-public import DerivedModel.Basic.SharpStretch
 public import DerivedModel.Section6.NormalMeasures
+public import DerivedModel.Sharp.Stretch
 
 /-!
 # Formulas about reals and indiscernibles

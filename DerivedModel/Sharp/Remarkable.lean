@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpUnique
+public import DerivedModel.Sharp.Unique
 
 /-!
 # Sharps: the sequences of indiscernibles are remarkable

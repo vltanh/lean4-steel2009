@@ -1,7 +1,7 @@
 module
 
+public import DerivedModel.Basic.Absorption
 public import DerivedModel.Section7.Theorem7_1
-public import DerivedModel.Section6.Absorption
 public import DerivedModel.Section8.Lemma8_3Wadge
 public import DerivedModel.Section9.Lemma9_4
 

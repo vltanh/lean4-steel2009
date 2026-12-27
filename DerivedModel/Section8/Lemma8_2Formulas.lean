@@ -1,8 +1,8 @@
 module
 
+public import DerivedModel.Basic.HCFormulas
 public import DerivedModel.Section8.Defs
 public import DerivedModel.Section8.Lemma8_2Counterexample
-public import DerivedModel.Section8.Lemma8_3Formulas
 
 /-!
 # Formulas over the hereditarily countable sets with coded predicates

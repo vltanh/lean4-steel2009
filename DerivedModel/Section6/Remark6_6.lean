@@ -12,6 +12,8 @@ public import DerivedModel.Section8.Lemma8_2Formulas
 
 Remark 6.6 of J. R. Steel, *The derived model theorem*. Let `l` be a limit of Woodin cardinals.
 
+* `remark6_6`: if there is a measurable cardinal above `l`, then the theory of `L(ℝ)`, with real parameters, is
+  `<l`-generically absolute.
 * `remark6_6_sharp`: if there is a measurable cardinal above `l`, then the sharp of `ℝ` exists and belongs to
   `Hom_{<l}`.
 * `remark6_6_implication`: if the sharp of `ℝ` belongs to `Hom_{<l}`, then the theory of `L(ℝ)`, with real parameters,
@@ -144,6 +146,18 @@ theorem remark6_6_implication (hl : IsLimWoodin l) (hS : ∃ B : V, IsSharp ∅ 
   have hy : ∀ i, (y i : G.Ext) ∈ Rl G.Ext := fun i => by rw [hxy]; exact G.chkEmb.mem_Rl_iff.2 (hx i)
   rw [h1 hS x hx, h1 (exists_isSharp_homLt_ext hl hS hℙ G) y hy, exists_UR_iff_ext hl hℙ G hP hx]
   simp only [hxy]
+
+/-- **Remark 6.6** (`rem:6.6`). If `l` is a limit of Woodin cardinals and there is a measurable
+cardinal above `l`, then the first order theory of `L(ℝ)`, with real parameters, is `<l`-generically
+absolute. The proof is the one of the paper: the sharp of `ℝ` is in `Hom_{<l}` (`remark6_6_sharp`), and
+this implies the absoluteness (`remark6_6_implication`). -/
+theorem remark6_6 (hl : IsLimWoodin l) {κ : V} (hκ : l ∈ κ) (hm : IsMeasurable κ)
+    {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {n : ℕ}
+    (φ : L.BoundedFormula Empty n) (x : Fin n → classSub (InL (Rl V)))
+    (y : Fin n → classSub (InL (Rl G.Ext))) (hx : ∀ i, (x i : V) ∈ Rl V)
+    (hxy : ∀ i, (y i : G.Ext) = G.chkEmb (x i)) :
+    φ.Realize Empty.elim x ↔ φ.Realize Empty.elim y :=
+  remark6_6_implication hl (remark6_6_sharp hl hκ hm) hℙ G φ x y hx hxy
 
 end Implication
 

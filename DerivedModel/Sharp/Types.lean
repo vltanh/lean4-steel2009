@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpDefs
+public import DerivedModel.Sharp.Defs
 
 /-!
 # Sharps: definability of the notions, and codes of formulas

@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpWitness
+public import DerivedModel.Sharp.Witness
 
 /-!
 # Sharps: the collapse of the terms

@@ -1,11 +1,11 @@
 module
 
-public import DerivedModel.Basic.SharpRemarkable
+public import DerivedModel.Sharp.Remarkable
 
 /-!
 # Sharps: absoluteness
 
-The notions of `DerivedModel.Basic.SharpDefs` are `Δ₁` for sets `s` of reals, so that two transitive models
+The notions of `DerivedModel.Sharp.Defs` are `Δ₁` for sets `s` of reals, so that two transitive models
 of ZF agree about them.
 
 * `Sharp.D1.isInd`, `Sharp.D1.isLoc`, `Sharp.D1.isGam`, `Sharp.D1.isRem`: one `Σ₁` formula defines the

@@ -1,7 +1,7 @@
 module
 
-public import DerivedModel.Basic.SharpExistenceClub
-public import DerivedModel.Basic.SharpExistenceLevels
+public import DerivedModel.Sharp.ExistenceClub
+public import DerivedModel.Sharp.ExistenceLevels
 public import SetModel.Determinacy.ExistsPartitionCardinals
 
 /-!

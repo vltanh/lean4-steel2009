@@ -1,7 +1,7 @@
 module
 
+public import DerivedModel.Basic.HCFormulas
 public import DerivedModel.Section8.Lemma8_2
-public import DerivedModel.Section8.Lemma8_3Formulas
 public import DerivedModel.Section8.Theorem8_1Setting
 
 /-!

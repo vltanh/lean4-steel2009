@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.SharpLocal
+public import DerivedModel.Sharp.Local
 
 /-!
 # Sharps: values of terms at finitely many indiscernibles
