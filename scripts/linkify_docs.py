@@ -39,8 +39,7 @@ from pathlib import Path
 
 # ---- configuration -------------------------------------------------------------------------
 # The Markdown documents to process.
-DOCS = ['README.md', 'docs/DerivedModel/REPORT.md', 'docs/DerivedModel/CREDITS.md',
-        'DerivedModel/External/Steel/README.md', 'DerivedModel/External/Larson/README.md', 'DerivedModel/External/Woodin/README.md']
+DOCS = ['README.md', 'docs/DerivedModel/REPORT.md', 'docs/DerivedModel/CREDITS.md']
 # Namespaces in which the documents name declarations without their prefix, most specific last:
 # the paper's library, then its Challenge.
 NAMESPACES = ['DerivedModel', 'DerivedModelChallenge']

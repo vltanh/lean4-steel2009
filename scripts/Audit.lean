@@ -4,6 +4,7 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all DerivedModel.Basic.Absorption
 import all DerivedModel.Basic.CollapseOmega
+import all DerivedModel.Basic.Constructible
 import all DerivedModel.Basic.ExternalSeparation
 import all DerivedModel.Basic.FiniteSequences
 import all DerivedModel.Basic.ForcedSets
@@ -12,6 +13,8 @@ import all DerivedModel.Basic.HCStructure
 import all DerivedModel.Basic.HCTransfer
 import all DerivedModel.Basic.Homogeneous
 import all DerivedModel.Basic.SetCodes
+import all DerivedModel.Basic.SigmaOne
+import all DerivedModel.Basic.SmallGames
 import all DerivedModel.Basic.UniformEvaluation
 import all DerivedModel.Basic.WadgeHulls
 import all DerivedModel.MainResults
@@ -749,8 +752,7 @@ meta def paperResults : List (String × Name) :=
    ("pd", ``DerivedModel.pd_of_isLimWoodin),
    ("pd extensions", ``DerivedModel.pd_ext),
    ("woodin limits", ``DerivedModel.IsLimWoodin.chkEmb),
-   ("singletons", ``DerivedModel.singleton_mem_HomLt),
-   ("singletons (2)", ``DerivedModel.HomLt.singleton),
+   ("singletons", ``DerivedModel.HomLt.singleton),
    ("sequences", ``DerivedModel.exists_code_HomLt),
    ("sequences (2)", ``DerivedModel.HomLt.exists_code),
    ("sequences (3)", ``DerivedModel.exists_isExtn_sct),
