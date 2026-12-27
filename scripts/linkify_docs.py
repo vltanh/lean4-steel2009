@@ -43,12 +43,11 @@ DOCS = ['README.md', 'docs/DerivedModel/REPORT.md', 'docs/DerivedModel/CREDITS.m
 # Namespaces in which the documents name declarations without their prefix, most specific last:
 # the paper's library, then its Challenge.
 NAMESPACES = ['DerivedModel', 'DerivedModelChallenge']
-# With several papers in one repository (references/multi-paper.md): the namespaces of the documents
-# in each top-level directory, tried before `NAMESPACES`, so that a short name in a paper's documents
-# names that paper's declaration; the first namespace that declares a name wins, and the longest
-# directory that contains the document is used. Example:
-# {'docs/PaperA': ['PaperA', 'PaperAChallenge'], 'docs/PaperB': ['PaperB', 'PaperBChallenge']}.
-NAMESPACES_BY_DIR = {}
+# The namespaces of the documents in each directory, tried before `NAMESPACES`; the first namespace
+# that declares a name wins. A main theorem has the same name in the library and in the Challenge, and
+# the documents link to the library's.
+NAMESPACES_BY_DIR = {'': ['DerivedModel', 'DerivedModelChallenge'],
+                     'docs/DerivedModel': ['DerivedModel', 'DerivedModelChallenge']}
 # Top-level module names of the project: a code span naming such a module links to its file. With
 # one paper, every module is under `DerivedModel`: the library's (`DerivedModel.Main`,
 # `DerivedModel.Section2.…`) and the Challenge and the Solution (`DerivedModel.Challenge`,
