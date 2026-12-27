@@ -9,16 +9,16 @@ public import DerivedModel.Sharp.Types
 A `Δ₁` relation between hereditarily countable sets is given by one first-order formula over the
 hereditarily countable sets, in all models of ZF.
 
-* `exists_countable_elemSub`: in a model of ZFC, a countable subset of a transitive set is contained in a
-  countable elementary subset.
-* `exists_isHC_witness_zfc`: in a model of ZFC, a `Σ₁` relation between hereditarily countable sets has a
-  hereditarily countable witness.
-* `exists_isHC_witness`: this holds for `Δ₁` relations in all models of ZF. The proof goes to a model `L[z]`,
-  for a real `z` that codes the hereditarily countable sets.
+* `exists_countable_elemSub`: in a model of ZFC, a countable subset of a transitive set is contained
+  in a countable elementary subset.
+* `exists_isHC_witness_zfc`: in a model of ZFC, a `Σ₁` relation between hereditarily countable sets
+  has a hereditarily countable witness.
+* `exists_isHC_witness`: this holds for `Δ₁` relations in all models of ZF. The proof goes to a
+  model `L[z]`, for a real `z` that codes the hereditarily countable sets.
 * `HP.of_d1`: the formula over the hereditarily countable sets.
 
-The argument is the one for the absoluteness theorem of A. Lévy: a countable elementary submodel, by the theorem
-of Löwenheim and Skolem, and its Mostowski collapse.
+The argument is the one for the absoluteness theorem of A. Lévy: a countable elementary submodel, by
+the theorem of Löwenheim and Skolem, and its Mostowski collapse.
 -/
 
 @[expose] public section
@@ -33,7 +33,8 @@ section ZFC
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {M S x t : V} {n : ℕ}
 
-/-- A countable subset of a transitive set `M` is contained in a countable elementary subset of `M`. -/
+/-- A countable subset of a transitive set `M` is contained in a countable elementary subset of
+`M`. -/
 theorem exists_countable_elemSub (hS : S ⊆ M) (h0 : ∃ x, x ∈ S) (hSω : S ≼ᶜ omega) :
     ∃ X, ElemSub X M ∧ S ⊆ X ∧ X ≼ᶜ omega := by
   obtain ⟨l, g, hl, hMl, hB⟩ := exists_isAlg_mem M
@@ -72,9 +73,9 @@ theorem exists_countable_elemSub (hS : S ⊆ M) (h0 : ∃ x, x ∈ S) (hSω : S 
     have h4 := mem_inter.2 ⟨hu', hu'M⟩
     exact h3 ((ih _ (hsn h4)).1 (h u' h4))
 
-/-- **Hereditarily countable witnesses.** Let `Q` be a `Δ₀` relation. If there is a set `t` such that
-`Q(c, t)` holds for the sets `c_i`, which are elements of a hereditarily countable set, then there is a
-hereditarily countable set `t` with this property. -/
+/-- **Hereditarily countable witnesses.** Let `Q` be a `Δ₀` relation. If there is a set `t` such
+that `Q(c, t)` holds for the sets `c_i`, which are elements of a hereditarily countable set, then
+there is a hereditarily countable set `t` with this property. -/
 theorem exists_isHC_witness_zfc {Q : ∀ A : ZModel.{u}, (Fin n → A) → A → Prop}
     (hQ : D0 fun A (c : Fin (n + 1) → A) => Q A (Fin.init c) (c (Fin.last n))) {c : Fin n → V} (hx : IsHC x)
     (hc : ∀ i, c i ∈ x) (h : ∃ t, Q ⟨V⟩ c t) : ∃ t, IsHC t ∧ Q ⟨V⟩ c t := by
@@ -152,8 +153,8 @@ theorem WFR.co_unique (h : WFR z) (hc : IsCo z c) (hc' : IsCo z c') (hi : i ∈ 
   refine exists_congr fun j => and_congr_right fun hj => and_congr_right fun hji => ?_
   rw [show app c j = app c' j from by_contra fun h3 => hmin j ((mem_sep).2 ⟨hj, h3⟩) hji]
 
-/-- If a real `z` that codes a set `x` belongs to a transitive submodel, then `x` belongs to the submodel and is
-hereditarily countable there. -/
+/-- If a real `z` that codes a set `x` belongs to a transitive submodel, then `x` belongs to the
+submodel and is hereditarily countable there. -/
 theorem _root_.SetModel.EndEmb.exists_of_nodeCode (e : EndEmb W V) {z : W} (h : NodeCode (e z) x) :
     ∃ x', IsHC x' ∧ e x' = x := by
   obtain ⟨hz, hwf, c, hc, hcx⟩ := h
@@ -166,17 +167,18 @@ theorem _root_.SetModel.EndEmb.exists_of_nodeCode (e : EndEmb W V) {z : W} (h : 
   rw [e.map_app, e.map_empty, ← hcx]
   exact hwf.co_unique (hc'.map e) hc empty_mem_omega
 
-/-- Every hereditarily countable set belongs to a model `L[z]` of ZFC, for a real `z`, and is hereditarily
-countable there. -/
+/-- Every hereditarily countable set belongs to a model `L[z]` of ZFC, for a real `z`, and is
+hereditarily countable there. -/
 theorem IsHC.exists_inL (hx : IsHC x) : ∃ z : V, IsZFC (classSub (InL z)) ∧
     ∃ x' : classSub (InL z), IsHC x' ∧ InL.emb z x' = x := by
   obtain ⟨z, hz⟩ := hx.exists_nodeCode
   exact ⟨z, isZFC_inL_of_subset_prod isOrd_omega (mem_Rl.1 hz.1).1,
     (InL.emb z).exists_of_nodeCode (z := InL.base z) hz⟩
 
-/-- **Hereditarily countable witnesses for `Δ₁` relations.** Let `P` be a `Δ₁` relation, and let `Q` be a `Δ₀`
-relation such that `P(c)` says that there is a set `t` with `Q(c, t)`. If the sets `c_i` are elements of a
-hereditarily countable set and `P(c)` holds, then there is a hereditarily countable `t` with `Q(c, t)`. -/
+/-- **Hereditarily countable witnesses for `Δ₁` relations.** Let `P` be a `Δ₁` relation, and let `Q`
+be a `Δ₀` relation such that `P(c)` says that there is a set `t` with `Q(c, t)`. If the sets `c_i`
+are elements of a hereditarily countable set and `P(c)` holds, then there is a hereditarily
+countable `t` with `Q(c, t)`. -/
 theorem exists_isHC_witness {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (hP : D1 P)
     {Q : ∀ A : ZModel.{u}, (Fin n → A) → A → Prop}
     (hQ : D0 fun A (c : Fin (n + 1) → A) => Q A (Fin.init c) (c (Fin.last n)))
@@ -204,8 +206,8 @@ theorem exists_isHC_mem : ∀ {n : ℕ} (c : Fin n → HC V), ∃ x : V, IsHC x 
 
 end ZF
 
-/-- **`Δ₁` relations over the hereditarily countable sets.** One formula over the hereditarily countable sets
-defines a `Δ₁` relation between hereditarily countable sets, in all models of ZF. -/
+/-- **`Δ₁` relations over the hereditarily countable sets.** One formula over the hereditarily
+countable sets defines a `Δ₁` relation between hereditarily countable sets, in all models of ZF. -/
 theorem HP.of_d1 {k n : ℕ} {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (hP : D1 P) :
     HP fun A (_ : Fin k → A) (c : Fin n → HC A) => P A fun i => (c i).1 := by
   obtain ⟨Q, hQ, h⟩ := hP.pos.exists_d0

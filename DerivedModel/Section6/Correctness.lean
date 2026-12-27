@@ -226,8 +226,9 @@ and `G` a `<l`-generic filter. For every sentence `φ` with two additional predi
 is a `B ∈ Hom_{<l}` with `(HC, ∈, A, B) ⊨ φ` in `V` if and only if there is one for `A^{V[G]}` in
 `V[G]`.
 
-In the direction from `V[G]` to `V` the generic filter for the tower comes from an isomorphic copy of
-the poset, whose conditions are ordinals and which belongs to `V_δ` for a Woodin cardinal `δ < l`. -/
+In the direction from `V[G]` to `V` the generic filter for the tower comes from an isomorphic copy
+of the poset, whose conditions are ordinals and which belongs to `V_δ` for a Woodin cardinal
+`δ < l`. -/
 theorem theorem6_1 (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) {ℙ : ForcingNotion V}
     (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) {A' : G.Ext} (hA' : Continues l G A A')
     (φ : (LP 2).BoundedFormula Empty 0) :

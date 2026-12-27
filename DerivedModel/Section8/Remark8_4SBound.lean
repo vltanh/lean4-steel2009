@@ -6,13 +6,14 @@ public import DerivedModel.Section8.Remark8_4Level
 /-!
 # Levels over the sets below one set of reals
 
-Let `C` be a set of reals and `segW C` the set of the sets of reals strictly below `C` in the Wadge order. Each element
-of a level `L_ζ(segW C)` is definable from `C`, a real and ordinals, so the levels have elementary hulls that are images
-of the reals.
+Let `C` be a set of reals and `segW C` the set of the sets of reals strictly below `C` in the Wadge
+order. Each element of a level `L_ζ(segW C)` is definable from `C`, a real and ordinals, so the
+levels have elementary hulls that are images of the reals.
 
-* `exists_level_iff_inL`: the existence of a level over `segW C` with a given property is absolute between `L(C, ℝ)` and
-  `V`.
-* `exists_level_lt_theta`: if a level over `segW C` satisfies a formula, then a level `L_ζ(segW C)` with `ζ < Θ` does.
+* `exists_level_iff_inL`: the existence of a level over `segW C` with a given property is absolute
+  between `L(C, ℝ)` and `V`.
+* `exists_level_lt_theta`: if a level over `segW C` satisfies a formula, then a level `L_ζ(segW C)`
+  with `ζ < Θ` does.
 -/
 
 @[expose] public section
@@ -29,7 +30,8 @@ section Absolute
 
 variable {V : Type u} [L.Structure V] [IsZF V] {C : V}
 
-/-- The existence of a level over the sets below `C` with a given property is absolute between `L(C, ℝ)` and `V`. -/
+/-- The existence of a level over the sets below `C` with a given property is absolute between
+`L(C, ℝ)` and `V`. -/
 theorem exists_level_iff_inL (χ : L.BoundedFormula Empty 2)
     (A : classSub (InL (opair C (Rl V)))) :
     (∃ ζ, IsOrd ζ ∧ RIn (Lv (segW (InL.set C)) ζ) χ ![A, segW (InL.set C)]) ↔
@@ -61,8 +63,9 @@ section Bound
 
 variable {V : Type u} [L.Structure V] [IsZF V] {A C θ : V}
 
-/-- **Levels below `Θ`.** If a level over the set of the sets below `C` satisfies a formula, then there is such a level
-`L_ζ(segW C)` with `ζ < Θ`: the collapse of a hull of a larger level that is an image of the reals. -/
+/-- **Levels below `Θ`.** If a level over the set of the sets below `C` satisfies a formula, then
+there is such a level `L_ζ(segW C)` with `ζ < Θ`: the collapse of a hull of a larger level that is
+an image of the reals. -/
 theorem exists_level_lt_theta (hθ : IsTheta θ) (hC : C ⊆ Rl V) (hA : A ∈ segW C) {χ : L.BoundedFormula Empty 2}
     (h : ∃ ζ, IsOrd ζ ∧ RIn (Lv (segW C) ζ) χ ![A, segW C]) :
     ∃ ζ, ζ ∈ θ ∧ RIn (Lv (segW C) ζ) χ ![A, segW C] := by

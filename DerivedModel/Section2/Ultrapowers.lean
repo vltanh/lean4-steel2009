@@ -56,14 +56,14 @@ instance (I μ : V) : L.Structure (MUlt I μ) where
 /-- The function `f*(u) = f(u ↾ m)` on `Z^{<ω}`. -/
 noncomputable def pull (Z m f : V) : V := lam (FinSeq Z) fun u => app f (rst u m)
 
-/-- The pair `(n, f)` is an element of the pair `(m, g)` in the ultrapower by the tower `μ`: for some
-`k` with `n, m ≤ k`, `f(u ↾ n) ∈ g(u ↾ m)` for `μ_k`-almost all `u`. -/
+/-- The pair `(n, f)` is an element of the pair `(m, g)` in the ultrapower by the tower `μ`: for
+some `k` with `n, m ≤ k`, `f(u ↾ n) ∈ g(u ↾ m)` for `μ_k`-almost all `u`. -/
 def MemT (Z μ n f m g : V) : Prop := ∃ k, k ∈ (omega : V) ∧ n ⊆ k ∧ m ⊆ k ∧
   MemU (FinSeq Z) (app μ k) (pull Z n f) (pull Z m g)
 
-/-- The ultrapower `Ult(V, ⟨μ_n : n < ω⟩)` by a tower is well-founded in the sense of `V`: there are no
-sequences `⟨n_i⟩` of natural numbers and `⟨f_i⟩` of functions on `Z^{<ω}` in `V` for which the elements
-of the ultrapower that are given by the pairs `(n_i, f_i)` form a descending sequence. -/
+/-- The ultrapower `Ult(V, ⟨μ_n : n < ω⟩)` by a tower is well-founded in the sense of `V`: there are
+no sequences `⟨n_i⟩` of natural numbers and `⟨f_i⟩` of functions on `Z^{<ω}` in `V` for which the
+elements of the ultrapower that are given by the pairs `(n_i, f_i)` form a descending sequence. -/
 def TowerWF (Z μ : V) : Prop := ¬ ∃ k f, IsFunc k omega omega ∧ IsFn f omega ∧
   (∀ i, i ∈ (omega : V) → IsFn (app f i) (FinSeq Z)) ∧
     ∀ i, i ∈ (omega : V) → MemT Z μ (app k (succ i)) (app f (succ i)) (app k i) (app f i)

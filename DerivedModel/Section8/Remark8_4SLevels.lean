@@ -7,14 +7,16 @@ public import DerivedModel.Section8.Remark8_4SUltrapower
 /-!
 # The least level over `Hom_{<l}` in a counterexample
 
-Let `V` be a countable model of `AD⁺` and `V = L(P(ℝ))` in which all sets of reals are Suslin, and let `N` be the model
-of a `HomModel` for `V`.
+Let `V` be a countable model of `AD⁺` and `V = L(P(ℝ))` in which all sets of reals are Suslin, and
+let `N` be the model of a `HomModel` for `V`.
 
 * `HomModel.exists_star_of_mem_homLt`: each set in `Hom_{<l}` of `N` gives a set of reals of `V`.
-* `HomModel.not_level_segW`: if reflection fails in `V` for the set given by `T`, then no level over the sets below some
-  `C ∈ Hom_{<l}` satisfies the formula at `p[T]`. The levels over the sets below one set satisfy the same formulas in `N`
-  and in `V` (`HomModel.level_star_iff_of`), and in `V` there is such a level below `Θ` (`exists_level_lt_theta`).
-* `HomModel.leastFor_of_rflCtr`: if `V` is a counterexample, then `LeastFor` holds in `N` for `Hom_{<l}`.
+* `HomModel.not_level_segW`: if reflection fails in `V` for the set given by `T`, then no level over
+  the sets below some `C ∈ Hom_{<l}` satisfies the formula at `p[T]`. The levels over the sets below
+  one set satisfy the same formulas in `N` and in `V` (`HomModel.level_star_iff_of`), and in `V`
+  there is such a level below `Θ` (`exists_level_lt_theta`).
+* `HomModel.leastFor_of_rflCtr`: if `V` is a counterexample, then `LeastFor` holds in `N` for
+  `Hom_{<l}`.
 
 ## References
 
@@ -49,8 +51,9 @@ theorem exists_star_of_mem_homLt (M : HomModel V) (hL : ∀ x : V, InL (power (R
   obtain ⟨C', -, h3⟩ := M.G.chkEmb.mem_map.1 h2
   exact ⟨Z, S, C', rfl, hS, h3⟩
 
-/-- **No level over the sets below one set.** If reflection fails in `V` for `φ` and the set `A` given by `T`, then for no
-`C ∈ Hom_{<l}` above `p[T]` does a level over the sets below `C` satisfy `φ` at `p[T]`. -/
+/-- **No level over the sets below one set.** If reflection fails in `V` for `φ` and the set `A`
+given by `T`, then for no `C ∈ Hom_{<l}` above `p[T]` does a level over the sets below `C` satisfy
+`φ` at `p[T]`. -/
 theorem not_level_segW (M : HomModel V) (hV : ADPlus V) (hL : ∀ x : V, InL (power (Rl V)) x)
     (hS : ∀ E, E ⊆ Rl V → IsSuslin E) {φ : L.BoundedFormula Empty 2} {A θ : V} (hθ : IsTheta θ) (hn : ¬ Rfl8 θ A φ)
     {Y T : M.N} (hA : M.Star Y T A) {C : M.N} (hC : C ∈ HomLt M.l omega) (hTC : proj T Y ∈ segW C) {ζ : M.N}
@@ -64,14 +67,15 @@ theorem not_level_segW (M : HomModel V) (hV : ADPlus V) (hL : ∀ x : V, InL (po
   · obtain ⟨h5, h6⟩ := mem_segW.1 hD
     exact mem_segW.2 ⟨hBD.trans h5, fun h7 => h6 (h7.trans hBD)⟩
 
-/-- **A counterexample in `N`.** Let `V` be a counterexample to reflection for `φ` and the set `A`, and let the tree `T`
-of `N` give `A`. Then `LeastFor` holds in `N` for `Hom_{<l}` and `p[T]`.
+/-- **A counterexample in `N`.** Let `V` be a counterexample to reflection for `φ` and the set `A`,
+and let the tree `T` of `N` give `A`. Then `LeastFor` holds in `N` for `Hom_{<l}` and `p[T]`.
 
-By `not_level_segW` no level over the sets below a set in `Hom_{<l}` satisfies `φ`. Let `γ` be an ordinal such that
-`L_γ(P(ℝ))` satisfies `φ` in `V`, and let `j` be the embedding of Lemma 7.6 with this level in the well-founded part of
-the ultrapower (`HomModel.exists_ultComp`). The set `P(ℝ)` of `V` is an initial segment of `j(Hom_{<l})`. If it were a
-proper one, then it would be the set of the sets below some `C ∈ j(Hom_{<l})`, and by elementarity there would be such a
-level in `N`. So it is `j(Hom_{<l})`, and the ultrapower satisfies that some level over this set satisfies `φ`. -/
+By `not_level_segW` no level over the sets below a set in `Hom_{<l}` satisfies `φ`. Let `γ` be an
+ordinal such that `L_γ(P(ℝ))` satisfies `φ` in `V`, and let `j` be the embedding of Lemma 7.6 with
+this level in the well-founded part of the ultrapower (`HomModel.exists_ultComp`). The set `P(ℝ)` of
+`V` is an initial segment of `j(Hom_{<l})`. If it were a proper one, then it would be the set of the
+sets below some `C ∈ j(Hom_{<l})`, and by elementarity there would be such a level in `N`. So it is
+`j(Hom_{<l})`, and the ultrapower satisfies that some level over this set satisfies `φ`. -/
 theorem leastFor_of_rflCtr (M : HomModel V) (hV : ADPlus V) (hL : ∀ x : V, InL (power (Rl V)) x)
     (hS : ∀ E, E ⊆ Rl V → IsSuslin E) {φ : L.BoundedFormula Empty 2} (hφ : IsSigma1 φ) {A θ : V} (hθ : IsTheta θ)
     (h : φ.Realize Empty.elim ![A, power (Rl V)]) (hn : ¬ Rfl8 θ A φ) {Y T : M.N} (hA : M.Star Y T A) :

@@ -5,15 +5,17 @@ public import DerivedModel.Section8.Theorem8_1Level
 /-!
 # Hull pairs in a stage that reflects all formulas
 
-The library obtains hull pairs of submodels of `V_μ` for an inaccessible cardinal `μ` (`exists_hullPair`). This
-file obtains them for a stage `V_Θ` that is an elementary submodel of the universe and contains its subsets of a
-given size, so that no inaccessible cardinal is needed. Every countable model of ZFC has an elementary extension
-with such a stage (`SetModel.exists_reflecting_extension`).
+The library obtains hull pairs of submodels of `V_μ` for an inaccessible cardinal `μ`
+(`exists_hullPair`). This file obtains them for a stage `V_Θ` that is an elementary submodel of the
+universe and contains its subsets of a given size, so that no inaccessible cardinal is needed. Every
+countable model of ZFC has an elementary extension with such a stage
+(`SetModel.exists_reflecting_extension`).
 
-* `exists_hullPair_stage`: the hull pair, for Woodin cardinals `δ_0 < δ_1 < …` with the supremum `l`.
+* `exists_hullPair_stage`: the hull pair, for Woodin cardinals `δ_0 < δ_1 < …` with the supremum
+  `l`.
 * `stgEmb`: the stage as an elementary submodel.
-* `not_symCt_symR`: over a countable model of ZFC with Woodin cardinals below `l`, in which the trees satisfy
-  `HullHyp` and `ParHyp`, no symmetric extension by `Col(ω, <l)` satisfies `SymCt`.
+* `not_symCt_symR`: over a countable model of ZFC with Woodin cardinals below `l`, in which the
+  trees satisfy `HullHyp` and `ParHyp`, no symmetric extension by `Col(ω, <l)` satisfies `SymCt`.
 
 ## References
 
@@ -32,10 +34,11 @@ section Exists
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
-/-- **A hull pair from a countable submodel**, for a stage `V_μ` that contains its subsets of size less than `χ`.
-Let `X` be a countable elementary submodel of `V_Λ` that captures the predense sets in `X` of the countable towers
-at the `δ_n`, with `V_μ ∈ X`. Its trace on `V_μ` is the first submodel of a hull pair of submodels of `V_μ`. The
-proof is that of `SetModel.exists_hullPair_of`. -/
+/-- **A hull pair from a countable submodel**, for a stage `V_μ` that contains its subsets of size
+less than `χ`. Let `X` be a countable elementary submodel of `V_Λ` that captures the predense sets
+in `X` of the countable towers at the `δ_n`, with `V_μ ∈ X`. Its trace on `V_μ` is the first
+submodel of a hull pair of submodels of `V_μ`. The proof is that of
+`SetModel.exists_hullPair_of`. -/
 theorem exists_hullPair_stage_of {μ χ : V} (hμl : IsLim μ)
     (hcl : ∀ s, s ⊆ Vs μ → SizeLt s χ → s ∈ Vs μ) [IsZF (setSub (Vs μ))] {δ l b c₀ :
     setSub (Vs μ)} {Λ g c X : V} (hΛ : IsLim Λ) (hB : IsAlg (Vs Λ) g c) (hX : IsElem (Vs Λ) g c X)
@@ -181,8 +184,8 @@ theorem exists_hullPair_stage_of {μ χ : V} (hμl : IsLim μ)
     change X ∩ ((sUnion (⟨a, _⟩ : setSub (Vs μ)) : setSub (Vs μ)) : V) ∈ a
     rw [hsU]; exact ha
 
-/-- **Hull pairs exist** in a stage `V_μ` that contains its subsets of size less than `χ`, if the power sets of the
-elements of `V_l` have size less than `χ`. -/
+/-- **Hull pairs exist** in a stage `V_μ` that contains its subsets of size less than `χ`, if the
+power sets of the elements of `V_l` have size less than `χ`. -/
 theorem exists_hullPair_stage {μ χ : V} (hμl : IsLim μ)
     (hcl : ∀ s, s ⊆ Vs μ → SizeLt s χ → s ∈ Vs μ) [IsZF (setSub (Vs μ))] {δ l b c₀ : setSub (Vs μ)}
     (hpχ : ∀ w, w ∈ Vs (l : V) → SizeLt (power w) χ)
@@ -219,9 +222,10 @@ theorem isZFC_stage [IsZFC V] {Θ : V} (hr : ∀ (n : ℕ) (φ : L.BoundedFormul
   have : setSub (Vs Θ) ⊨ ZFC := ((stgEmb hr).theory_model_iff ZFC).2 models_ZFC
   infer_instance
 
-/-- **No symmetric extension satisfies `SymCt`.** Let `M` be a countable model of ZFC with Woodin cardinals
-`δ_0 < δ_1 < …` with the supremum `l`, in which the trees satisfy `HullHyp` and `ParHyp`. Then the class over the
-trees and the reals of a symmetric extension by `Col(ω, <l)` does not satisfy `Ctx`. -/
+/-- **No symmetric extension satisfies `SymCt`.** Let `M` be a countable model of ZFC with Woodin
+cardinals `δ_0 < δ_1 < …` with the supremum `l`, in which the trees satisfy `HullHyp` and `ParHyp`.
+Then the class over the trees and the reals of a symmetric extension by `Col(ω, <l)` does not
+satisfy `Ctx`. -/
 theorem not_symCt_symR {M : Type u} [L.Structure M] [IsZFC M] [Countable M] {e : Fin 5 → ℕ} {ψ : RF 0}
     {δ l κ T κ' S x₀ ρ : M} (hδ : ∀ n, n ∈ (omega : M) → IsWoodin (app δ n))
     (hinc : ∀ n, n ∈ (omega : M) → app δ n ∈ app δ (succ n))

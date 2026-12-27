@@ -32,12 +32,12 @@ all `z` in the cone of `r` the real `r` is the odd part of an element of the deg
 
 ## References
 
-* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, the sets `T` of finite sequences in the two cases, and
-  Lemma 19.
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, the sets `T` of finite sequences in
+  the two cases, and Lemma 19.
 
-The entries take the place of the countable sets of sets of ordinals of Steel and Trang, and the function
-`E` gives the ordinal for the next entry for both cofinalities of `Θ` (see `Remark8_4SModel.lean`). The
-function for uncountable cofinality is not taken from a source.
+The entries take the place of the countable sets of sets of ordinals of Steel and Trang, and the
+function `E` gives the ordinal for the next entry for both cofinalities of `Θ` (see
+`Remark8_4SModel.lean`). The function for uncountable cofinality is not taken from a source.
 -/
 
 @[expose] public section

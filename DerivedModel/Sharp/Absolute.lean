@@ -5,13 +5,14 @@ public import DerivedModel.Sharp.Remarkable
 /-!
 # Sharps: absoluteness
 
-The notions of `DerivedModel.Sharp.Defs` are `Δ₁` for sets `s` of reals, so that two transitive models
-of ZF agree about them.
+The notions of `DerivedModel.Sharp.Defs` are `Δ₁` for sets `s` of reals, so that two transitive
+models of ZF agree about them.
 
-* `Sharp.D1.isInd`, `Sharp.D1.isLoc`, `Sharp.D1.isGam`, `Sharp.D1.isRem`: one `Σ₁` formula defines the
-  relation in all models of ZF, and one defines its negation.
-* `EndEmb.isSharp_of_isSharp`: let `W` be a transitive submodel of `V` with all the reals and all the
-  ordinals of `V`. If `B` is `C^#` in `W`, then `B` is `C^#` in `V`. Dependent choice is not used.
+* `Sharp.D1.isInd`, `Sharp.D1.isLoc`, `Sharp.D1.isGam`, `Sharp.D1.isRem`: one `Σ₁` formula defines
+  the relation in all models of ZF, and one defines its negation.
+* `EndEmb.isSharp_of_isSharp`: let `W` be a transitive submodel of `V` with all the reals and all
+  the ordinals of `V`. If `B` is `C^#` in `W`, then `B` is `C^#` in `V`. Dependent choice is not
+  used.
 -/
 
 @[expose] public section
@@ -139,8 +140,9 @@ end Sharp
 
 variable {V W : Type u} [L.Structure V] [IsZF V] [L.Structure W] [IsZF W]
 
-/-- **Upward correctness.** Let `W` be a transitive model of ZF in a model `V` of ZF, with all the reals and
-all the ordinals of `V`. A set that is the sharp of `C` in `W` is the sharp of `C` in `V`. -/
+/-- **Upward correctness.** Let `W` be a transitive model of ZF in a model `V` of ZF, with all the
+reals and all the ordinals of `V`. A set that is the sharp of `C` in `W` is the sharp of `C` in
+`V`. -/
 theorem _root_.SetModel.EndEmb.isSharp_of_isSharp (e : EndEmb W V)
     (hR : ∀ x, x ∈ Rl V → ∃ y, e y = x) (hO : ∀ α, IsOrd α → ∃ β, e β = α) {C B : W} (h : IsSharp C B) :
     IsSharp (e C) (e B) := by

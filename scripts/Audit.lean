@@ -662,15 +662,16 @@ axiom `sorryAx`). Its table of results is the source of the report's dependency 
 It also writes the *route* of every numbered result to `.lake/route_deps.tsv`: the other
 numbered results that its proof uses, found by following the proof through the library's helper
 lemmas and stopping at numbered results, together with the TeX label that the result's docstring
-names in backticks, or that `packageLabels` gives. `route_check.py` (in the skill's `scripts/`) compares these routes with the
-results that the paper's proofs cite.
+names in backticks, or that `packageLabels` gives. `route_check.py` (in the skill's `scripts/`)
+compares these routes with the results that the paper's proofs cite.
 
 The library's modules are imported with `import all`, which makes the proofs of their theorems
 available: the module system does not export them otherwise. The traversal tests membership in a
 precomputed set of the library's constants; looking up each constant's module instead
 (`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
 
-Keep one `import all` line per module of the library and of the package `SetModel`: a module that is missing is still imported through the others, but without its proofs, and the audit then misses the
+Keep one `import all` line per module of the library and of the package `SetModel`: a module that is
+missing is still imported through the others, but without its proofs, and the audit then misses the
 axioms and the routes inside them. The CI template checks the list.
 -/
 
@@ -679,8 +680,8 @@ open Lean Elab Command
 namespace Audit
 
 /-- The results from prior work, with a short label: the theorems proved in `External/` or, when
-general, in the package `SetModel`, and, in a conditional formalization, the propositions assumed as hypotheses.
-The traversal stops at them. -/
+general, in the package `SetModel`, and, in a conditional formalization, the propositions assumed as
+hypotheses. The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
   [("Martin, homogeneous sets are determined", ``DerivedModel.theorem2_7),
    ("Martin and Steel, projective determinacy", ``DerivedModel.theorem3_1),
@@ -979,8 +980,8 @@ meta def resultUses (env : Environment) (library results : NameSet) (root : Name
         if !visited.contains d then stack := d :: stack
   return found
 
-/-- The code spans of the docstring of `c` that contain no comma, and no space unless they begin like a label of a lemma or a
-corollary: the candidates for its TeX label. -/
+/-- The code spans of the docstring of `c` that contain no comma, and no space unless they begin
+like a label of a lemma or a corollary: the candidates for its TeX label. -/
 meta def docLabels (env : Environment) (c : Name) : IO (Array String) := do
   let some doc ← findDocString? env c | return #[]
   let mut out : Array String := #[]

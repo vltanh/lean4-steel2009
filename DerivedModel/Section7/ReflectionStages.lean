@@ -14,7 +14,8 @@ earlier ones by a small poset.
 * `IsRestr.step`: the embedding of `V[G ↾ α]` in `V[G ↾ β]`, for `α ⊆ β`. It commutes with the
   embeddings in `V[G]` (`IsRestr.emb_step`).
 * `IsRestr.exists_small`: `V[G ↾ β]` is an extension of `V[G ↾ α]` by a poset of size less than `l`.
-* `exists_stage`, `exists_common_isRestr`: finitely many elements of `ℝ*` belong to one of the models.
+* `exists_stage`, `exists_common_isRestr`: finitely many elements of `ℝ*` belong to one of the
+  models.
 * `IsAbsCompl.step`, `AbsCompl.step`: absolute complements remain absolute complements in the later
   models. `AbsCompl.star_eq`: their projections to `ℝ*` are complements in `ℝ*`.
 -/

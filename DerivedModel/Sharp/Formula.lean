@@ -7,15 +7,16 @@ public import DerivedModel.Sharp.HC
 /-!
 # Sharps: one formula over the hereditarily countable sets
 
-* `exists_formula_isSharp`: one formula over `(HC, ∈, C, B)` says that `B` is `C^#`, in all models of ZF and
-  dependent choice for the reals.
-* `EndEmb.isSharp_iff`: two transitive models with the same reals agree about sharps, if dependent choice for
-  the reals holds in the larger one.
+* `exists_formula_isSharp`: one formula over `(HC, ∈, C, B)` says that `B` is `C^#`, in all models
+  of ZF and dependent choice for the reals.
+* `EndEmb.isSharp_iff`: two transitive models with the same reals agree about sharps, if dependent
+  choice for the reals holds in the larger one.
 
-The formula says that for each real `r` and each countable limit ordinal `β > ω` there are a countable set `s`
-of reals with `r ∈ s` and a countable remarkable sequence of the length `β` of indiscernibles for
-`L(C ∩ s, s)` with the type `B ∩ s`. The relation between `C ∩ s`, `s`, `B ∩ s`, `β` and the sequence is `Δ₁`,
-and a formula over the hereditarily countable sets defines it (`HP.of_d1`).
+The formula says that for each real `r` and each countable limit ordinal `β > ω` there are a
+countable set `s` of reals with `r ∈ s` and a countable remarkable sequence of the length `β` of
+indiscernibles for `L(C ∩ s, s)` with the type `B ∩ s`. The relation between `C ∩ s`, `s`, `B ∩ s`,
+`β` and the sequence is `Δ₁`, and a formula over the hereditarily countable sets defines it
+(`HP.of_d1`).
 -/
 
 @[expose] public section
@@ -79,8 +80,8 @@ theorem HP.locC : HP fun (A : ZModel.{u}) (E : Fin 2 → A) (_ : Fin 0 → HC A)
 
 end Sharp
 
-/-- **The relation `B = C^#` is uniformly definable over `(HC, ∈, C, B)`** in the models of ZF and dependent
-choice for the reals.
+/-- **The relation `B = C^#` is uniformly definable over `(HC, ∈, C, B)`** in the models of ZF and
+dependent choice for the reals.
 
 J. R. Steel, *The derived model theorem*, p. 313, says that the relation `X = Y^#` is uniformly
 `Π¹₁` in `X`, `Y`. Read for all sets of reals this is false, by the following argument, which is not
@@ -95,8 +96,8 @@ theorem exists_formula_isSharp : ∃ φ : (LP 2).BoundedFormula Empty 0, ∀ (A 
   obtain ⟨φ, hφ⟩ := Sharp.HP.locC.{u}
   exact ⟨φ, fun A C B hdc hC hB => (hφ A ![C, B] ![]).symm.trans (Sharp.isSharp_iff_locC hdc hC hB).symm⟩
 
-/-- **Correctness.** Let `W` be a transitive model of ZF in a model `V` of ZF and dependent choice for the
-reals, and let every real of `V` be in `W`. Then `W` and `V` agree about sharps. -/
+/-- **Correctness.** Let `W` be a transitive model of ZF in a model `V` of ZF and dependent choice
+for the reals, and let every real of `V` be in `W`. Then `W` and `V` agree about sharps. -/
 theorem _root_.SetModel.EndEmb.isSharp_iff {V W : Type u} [L.Structure V] [IsZF V] [L.Structure W] [IsZF W]
     (e : EndEmb W V) (hR : ∀ x, x ∈ Rl V → ∃ y, e y = x) (hdc : DCon (Rl V)) {C B : W} (hC : C ⊆ Rl W)
     (hB : B ⊆ Rl W) : IsSharp (e C) (e B) ↔ IsSharp C B := by

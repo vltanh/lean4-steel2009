@@ -10,8 +10,8 @@ The points of the space are the subsets `u` of `ω`, and the basic open sets are
 one for which the node `(n, v)` has the measure `2^{-n}`.
 
 * `trc K m`: the set of the restrictions `u ∩ m` of the points `u ∈ K`.
-* `hit W m`: the set of the `t ⊆ m` that extend a node of `W` of length at most `m`. The measure of the
-  open set given by `W` is the supremum of `|hit W m| / 2^m`.
+* `hit W m`: the set of the `t ⊆ m` that extend a node of `W` of length at most `m`. The measure of
+  the open set given by `W` is the supremum of `|hit W m| / 2^m`.
 * `SmallC W X`: this measure is at most `1 / |X|`, for a finite set `X`.
 * `NullC N`: the set `N` has the outer measure `0`. `ClosedC K`: the set `K` is closed.
 * `NullC.sUnion`: a countable union of null sets is null.
@@ -128,8 +128,8 @@ theorem eq_of_inter_eq {u v : V} (hu : u ⊆ omega) (hv : v ⊆ omega)
   rwa [mem_upair, or_self] at h1
 
 open Classical in
-/-- **König's lemma.** If a property `B n v` of nodes is closed under restriction and some node of each
-length has it, then all restrictions of some point have it. -/
+/-- **König's lemma.** If a property `B n v` of nodes is closed under restriction and some node of
+each length has it, then all restrictions of some point have it. -/
 theorem exists_konig {B : V → V → Prop} (hBd : DP fun c : Fin 2 → V => B (c 0) (c 1))
     (hsub : ∀ n v, B n v → v ⊆ n)
     (hdown : ∀ m n v, m ∈ (omega : V) → n ∈ (omega : V) → n ⊆ m → B m v → B n (v ∩ n))
@@ -569,8 +569,8 @@ theorem leC_omega_of_disjoint {F : V} (hF : ∀ K, K ∈ F → ClosedC K ∧ ¬ 
   have h4 : N * pow2 μ ≤ pow2 κ * pow2 μ := h2.trans ((mul_le_mul' h3 le_rfl).trans (mul_comm _ _).le)
   exact absurd (le_of_mul_le_mul_right h4 (pow2_pos μ)) (not_le.2 (lt_add_one _))
 
-/-- A closed set `K` has a neighborhood, given by the nodes of some length `n`, such that the difference
-of the neighborhood and `K` has a small measure. -/
+/-- A closed set `K` has a neighborhood, given by the nodes of some length `n`, such that the
+difference of the neighborhood and `K` has a small measure. -/
 theorem ClosedC.exists_tail {K X : V} (hK : ClosedC K) (hX : Fi X) :
     ∃ n, n ∈ (omega : V) ∧ ∃ W, SmallC W X ∧ ∀ u, u ⊆ (omega : V) → u ∩ n ∈ trc K n → u ∉ K →
       ∃ l, l ∈ (omega : V) ∧ opair l (u ∩ l) ∈ W := by
@@ -650,8 +650,8 @@ theorem hit_union (W W' m : V) : hit (W ∪ W') m ⊆ hit W m ∪ hit W' m := fu
   exact mem_union.2 ((mem_union.1 h2).imp (fun h => mem_hit.2 ⟨h1, n, hn, hnm, h⟩)
     fun h => mem_hit.2 ⟨h1, n, hn, hnm, h⟩)
 
-/-- **Inner regularity.** Let `U` be closed and let `M` be a countable set of closed sets. If `U \ ⋃ M`
-is not null, then it contains a closed set that is not null. -/
+/-- **Inner regularity.** Let `U` be closed and let `M` be a countable set of closed sets. If
+`U \ ⋃ M` is not null, then it contains a closed set that is not null. -/
 theorem exists_closed_subset {U M : V} (hU : ClosedC U) (hM : M ≼ᶜ omega)
     (h : ∀ K, K ∈ M → ClosedC K) (hN : ¬ NullC (U \ sUnion M)) :
     ∃ Z, ClosedC Z ∧ ¬ NullC Z ∧ Z ⊆ U \ sUnion M := by

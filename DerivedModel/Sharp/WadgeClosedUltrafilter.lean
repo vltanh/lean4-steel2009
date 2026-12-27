@@ -8,19 +8,21 @@ public import SetModel.Determinacy.NotExists
 /-!
 # Ultrafilters that are complete over `L(P)`, under AD
 
-Let `P` be the set of the sets of reals of `L(P)`, let `ℝ ∈ P`, and let `D` be a set of reals outside of `P`. Under
-AD and dependent choice for the reals, some ordinal has an ultrafilter that is complete over `L(P)`
-(`Sharp.PropCl.exists_isCplUlt`). The ordinal is a partition cardinal `κ` above `Θ` of `L(P)` and above the Wadge
-rank of `D`, and the ultrafilter is the partition measure for the exponent `ω`.
+Let `P` be the set of the sets of reals of `L(P)`, let `ℝ ∈ P`, and let `D` be a set of reals
+outside of `P`. Under AD and dependent choice for the reals, some ordinal has an ultrafilter that is
+complete over `L(P)` (`Sharp.PropCl.exists_isCplUlt`). The ordinal is a partition cardinal `κ` above
+`Θ` of `L(P)` and above the Wadge rank of `D`, and the ultrafilter is the partition measure for the
+exponent `ω`.
 
-The completeness for a family `⟨S_α : α < κ⟩` in `L(P)` of sets that meet `P` has two steps. The least Wadge rank of
-an element of `S_α ∩ P` is constant almost everywhere, so there is one `A ∈ P` such that `S_α` has an element that is
-reducible to `A`. The set `T_α` of the codes of these reductions is an element of `P`, its Wadge rank is constant
-almost everywhere, and the least index of `T_α` in the sequence is given by a norm in `L(P)` on codes of reductions.
-So the least index has fewer than `κ` values almost everywhere, and `T_α` is constant almost everywhere.
+The completeness for a family `⟨S_α : α < κ⟩` in `L(P)` of sets that meet `P` has two steps. The
+least Wadge rank of an element of `S_α ∩ P` is constant almost everywhere, so there is one `A ∈ P`
+such that `S_α` has an element that is reducible to `A`. The set `T_α` of the codes of these
+reductions is an element of `P`, its Wadge rank is constant almost everywhere, and the least index
+of `T_α` in the sequence is given by a norm in `L(P)` on codes of reductions. So the least index has
+fewer than `κ` values almost everywhere, and `T_α` is constant almost everywhere.
 
-The step from Wadge ranks to one code is the completeness for families indexed by the reals of J. R. Steel, *The
-derived model theorem*, p. 313, footnote 15, for `L(P)` in place of `L(C, ℝ)`.
+The step from Wadge ranks to one code is the completeness for families indexed by the reals of J. R.
+Steel, *The derived model theorem*, p. 313, footnote 15, for `L(P)` in place of `L(C, ℝ)`.
 -/
 
 @[expose] public section
@@ -63,14 +65,15 @@ theorem lrg_of (h : ∀ α, α ∈ κ → Q α) : Lrg μ Q := ⟨κ, hμ.top_mem
 
 end Lrg
 
-/-- The ultrafilter `μ` on `κ` is `κ`-complete, for functions that are almost everywhere below an ordinal less than
-`κ`, and contains no singleton. -/
+/-- The ultrafilter `μ` on `κ` is `κ`-complete, for functions that are almost everywhere below an
+ordinal less than `κ`, and contains no singleton. -/
 structure IsCplOn (κ μ : V) : Prop where
   ult : IsUltOn κ μ
   const : ∀ ρ f : V, ρ ∈ κ → (Lrg μ fun α => app f α ∈ ρ) → ∃ ξ, ξ ∈ ρ ∧ Lrg μ fun α => app f α = ξ
   single : ∀ ξ, ξ ∈ κ → ¬ Lrg μ fun α => α = ξ
 
-/-- A partition cardinal has a complete ultrafilter without singletons: the partition measure for the exponent `ω`. -/
+/-- A partition cardinal has a complete ultrafilter without singletons: the partition measure for
+the exponent `ω`. -/
 theorem exists_isCplOn (hκ : IsPC κ) : ∃ μ, IsCplOn κ μ := by
   classical
   have hsm := hκ.smallCard
@@ -119,8 +122,8 @@ theorem exists_isCplOn (hκ : IsPC κ) : ∃ μ, IsCplOn κ μ := by
 
 /-! ### The least index of a set in a sequence -/
 
-/-- Let `T` be a sequence of sets of reals of length `κ`. A norm of length less than `Θ` on the codes of the
-reductions to `A` separates the codes of different sets of the sequence. -/
+/-- Let `T` be a sequence of sets of reals of length `κ`. A norm of length less than `Θ` on the
+codes of the reductions to `A` separates the codes of different sets of the sequence. -/
 theorem exists_index {θ : V} (hθ : IsTheta θ) (κ T A : V) : ∃ g α, α ∈ θ ∧ IsFunc g (Rl V) α ∧
     ∀ c c' β β', c ∈ Rl V → c' ∈ Rl V → β ∈ κ → β' ∈ κ → IsOrd κ → app T β = rd A c → app T β' = rd A c' →
       app g c = app g c' → rd A c = rd A c' := by
@@ -147,7 +150,8 @@ theorem exists_index {θ : V} (hθ : IsTheta θ) (κ T A : V) : ∃ g α, α ∈
 
 /-! ### Proper classes of sets of reals -/
 
-/-- `P` is the set of the sets of reals of `L(P)` and contains `ℝ`, and `D` is a set of reals that is not in `P`. -/
+/-- `P` is the set of the sets of reals of `L(P)` and contains `ℝ`, and `D` is a set of reals that
+is not in `P`. -/
 structure PropCl (P D : V) : Prop where
   sub : ∀ B, B ∈ P → B ⊆ Rl V
   mem : ∀ B, B ⊆ Rl V → InL P B → B ∈ P
@@ -378,8 +382,8 @@ theorem exists_rank (hdc : DCon (Rl V)) (hμ : IsUltOn κ μ) {F : V} (hF : ∀ 
     exact ((mem_sep).1 h3).2
   exact ⟨c, fun f g hf hg hfg => (hc g hg _).2 ⟨f, hf, hfg, rfl⟩⟩
 
-/-- **Existence of a complete ultrafilter over `L(P)`** under AD and dependent choice for the reals, if some set of
-reals is not in `P`. -/
+/-- **Existence of a complete ultrafilter over `L(P)`** under AD and dependent choice for the reals,
+if some set of reals is not in `P`. -/
 theorem exists_isCplUlt (hdc : DCon (Rl V)) : ∃ κ μ, IsCplUlt κ P μ := by
   have hw := hAD.isWadgeWo hdc
   obtain ⟨θ, hθ⟩ := exists_isTheta (V := V)

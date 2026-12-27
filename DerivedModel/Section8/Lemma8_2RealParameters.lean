@@ -21,10 +21,10 @@ dependent choice for the reals in which all sets of reals are Suslin.
 * `not_scaleProperty_real_parameters`: the two conclusions of the lemma fail for `nOD W`.
 
 For the lightface pointclass, G. Goldberg and D. Hathaway show, under `ZF + AD⁺ + AD_ℝ + DC`, that
-conclusion (2) fails for the set `ℝ \ HOD` with the collection of its scales. Under `AD` and dependent
-choice for the reals both conclusions fail for this set (`not_scaleProperty_coOD`) and for some
-countable set (`not_scaleProperty_countable`). With real parameters these two sets refute nothing,
-because a real can enumerate the countable set, or the countable complement.
+conclusion (2) fails for the set `ℝ \ HOD` with the collection of its scales. Under `AD` and
+dependent choice for the reals both conclusions fail for this set (`not_scaleProperty_coOD`) and for
+some countable set (`not_scaleProperty_countable`). With real parameters these two sets refute
+nothing, because a real can enumerate the countable set, or the countable complement.
 
 ## References
 

@@ -9,14 +9,15 @@ public import Mathlib.Tactic.Linarith
 /-!
 # Arithmetic of the natural numbers of a model
 
-The natural numbers of a model `V` of ZFC form the type `Nm V`. It is an ordered commutative semiring:
-the sum and the product are the cardinalities of the disjoint union and of the product of sets. The
-type can contain nonstandard numbers, and induction is available for definable properties only
-(`omega_induction`).
+The natural numbers of a model `V` of ZFC form the type `Nm V`. It is an ordered commutative
+semiring: the sum and the product are the cardinalities of the disjoint union and of the product of
+sets. The type can contain nonstandard numbers, and induction is available for definable properties
+only (`omega_induction`).
 
 * `nc a`: the cardinality of the set `a` if `a` is finite (`Fi a`), and `0` if not.
 * `nc_le_iff`: for finite sets, `nc a ≤ nc b` if and only if `a ≼ᶜ b`.
-* `nc_union`, `nc_union_le`, `nc_prod`, `pow2_succ`: the cardinalities of unions, products and power sets.
+* `nc_union`, `nc_union_le`, `nc_prod`, `pow2_succ`: the cardinalities of unions, products and power
+  sets.
 * `pow2 m = nc (power m)`: the power `2^m`.
 * `fi_bound`: a finite family of monotone properties of numbers, each with a witness, has a common
   witness.
@@ -599,8 +600,8 @@ theorem lt_pow2 (a : Nm V) : a < pow2 a := by
 
 /-! ### Bounds of finite families -/
 
-/-- If each element `s` of a finite set has a number `n` with the monotone property `R s n`, then some
-number has the property for all elements. -/
+/-- If each element `s` of a finite set has a number `n` with the monotone property `R s n`, then
+some number has the property for all elements. -/
 theorem fi_bound {S : V} (hS : Fi S) {R : V → V → Prop}
     (hR : DP fun c : Fin 2 → V => R (c 0) (c 1))
     (hm : ∀ s m n, m ∈ (omega : V) → n ∈ (omega : V) → m ⊆ n → R s m → R s n)

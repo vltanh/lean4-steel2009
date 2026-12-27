@@ -9,14 +9,15 @@ public import DerivedModel.Section8.Theorem8_1Setting
 /-!
 # Reflection of `Σ₁` statements about the sets of reals
 
-Remark 8.4 of J. R. Steel, *The derived model theorem*, a result of Woodin that the paper quotes, and its
-consequence for ordinal definability.
+Remark 8.4 of J. R. Steel, *The derived model theorem*, a result of Woodin that the paper quotes,
+and its consequence for ordinal definability.
 
-* `rfl8_of_forall_isSuslin`: the reflection theorem for a model in which all sets of reals are Suslin.
+* `rfl8_of_forall_isSuslin`: the reflection theorem for a model in which all sets of reals are
+  Suslin.
 * `remark8_4`, `remark8_4_od`: the statements of the paper.
 
-If all sets of reals are Suslin and `Θ` is singular, the proof represents `L(P(ℝ))` as a derived model
-(`Remark8_4Singular` and the files `Remark8_4S*`).
+If all sets of reals are Suslin and `Θ` is singular, the proof represents `L(P(ℝ))` as a derived
+model (`Remark8_4Singular` and the files `Remark8_4S*`).
 
 ## References
 
@@ -33,8 +34,8 @@ universe u
 
 variable {W : Type u} [L.Structure W] [IsZF W]
 
-/-- Reflection in a model of `AD⁺` in which every set of reals is Suslin. The statement is reflected in
-`L(P(ℝ))`, where `AD⁺` holds as well. -/
+/-- Reflection in a model of `AD⁺` in which every set of reals is Suslin. The statement is reflected
+in `L(P(ℝ))`, where `AD⁺` holds as well. -/
 theorem rfl8_of_forall_isSuslin (hW : ADPlus W) (hS : ∀ E, E ⊆ Rl W → IsSuslin E) {θ : W}
     (hθ : IsTheta θ) {φ : L.BoundedFormula Empty 2} (hφ : IsSigma1 φ)
     {a : classSub (InL (power (Rl W)))} (ha : (a : W) ⊆ Rl W)
@@ -54,23 +55,24 @@ theorem rfl8_of_forall_isSuslin (hW : ADPlus W) (hS : ∀ E, E ⊆ Rl W → IsSu
   rw [hp] at h
   exact Rfl8.of_inner (A := a) (rfl8_of_forall_isSuslin_of_inL hV hL hS' ht (hsub.2 ha) hφ h)
 
-/-- **Remark 8.4** (`rem:8.4`) (Woodin). Under `AD⁺`, let `A` be a set of reals and let `φ(v₀, v₁)` be a `Σ₁`
-formula that holds at `A` and `P(ℝ)` in `L(P(ℝ))`. Then it holds at `A` and `P_β(ℝ)`, the set of the sets
-of reals of Wadge rank less than `β`, in `L_α(P_β(ℝ))` for some `α, β < Θ`. The set `P_β(ℝ)` is given
-as a set `P` of sets of reals that is closed under Wadge reducibility and is not all of `P(ℝ)`. By
-`exists_wr_of_wadgeClosed` these are exactly the sets `P_β(ℝ)` with `β < Θ`.
+/-- **Remark 8.4** (`rem:8.4`) (Woodin). Under `AD⁺`, let `A` be a set of reals and let `φ(v₀, v₁)`
+be a `Σ₁` formula that holds at `A` and `P(ℝ)` in `L(P(ℝ))`. Then it holds at `A` and `P_β(ℝ)`, the
+set of the sets of reals of Wadge rank less than `β`, in `L_α(P_β(ℝ))` for some `α, β < Θ`. The set
+`P_β(ℝ)` is given as a set `P` of sets of reals that is closed under Wadge reducibility and is not
+all of `P(ℝ)`. By `exists_wr_of_wadgeClosed` these are exactly the sets `P_β(ℝ)` with `β < Θ`.
 
 If some set of reals is not Suslin, then every function from the reals to `Θ` is bounded
-(`ADPlus.bounded_of_not_isSuslin`), and the statement is reflected by the collapse of a hull of a level of
-`L(P(ℝ))` (`sigma1_reflection_of_bounded`). If all sets of reals are Suslin, then `L(P(ℝ))` satisfies `AD⁺`, and
-the same argument applies in it unless some function from the reals to `Θ` is unbounded, that is, unless `Θ` is
-singular. In this last case `L(P(ℝ))` is a derived model, and a minimal counterexample gives a smaller one
-(`rfl8_of_forall_isSuslin_of_inL`).
+(`ADPlus.bounded_of_not_isSuslin`), and the statement is reflected by the collapse of a hull of a
+level of `L(P(ℝ))` (`sigma1_reflection_of_bounded`). If all sets of reals are Suslin, then `L(P(ℝ))`
+satisfies `AD⁺`, and the same argument applies in it unless some function from the reals to `Θ` is
+unbounded, that is, unless `Θ` is singular. In this last case `L(P(ℝ))` is a derived model, and a
+minimal counterexample gives a smaller one (`rfl8_of_forall_isSuslin_of_inL`).
 
-The source is J. Steel and N. Trang, *AD⁺, derived models, and Σ₁-reflection*. Their Lemma 12 has a real as the
-parameter, where the statement here has a set `A` of reals and `P(ℝ)`, and it asserts only that there is a
-transitive model. If `A` is not Suslin, the statement is not contained in their Theorem 1, which is about
-parameters in the model of the Suslin and co-Suslin sets. It follows from the proofs of their Lemmas 12 and 13. -/
+The source is J. Steel and N. Trang, *AD⁺, derived models, and Σ₁-reflection*. Their Lemma 12 has a
+real as the parameter, where the statement here has a set `A` of reals and `P(ℝ)`, and it asserts
+only that there is a transitive model. If `A` is not Suslin, the statement is not contained in their
+Theorem 1, which is about parameters in the model of the Suslin and co-Suslin sets. It follows from
+the proofs of their Lemmas 12 and 13. -/
 theorem remark8_4 (hW : ADPlus W) {θ A : W} (hθ : IsTheta θ) (hA : A ⊆ Rl W)
     {φ : L.BoundedFormula Empty 2} (hφ : IsSigma1 φ)
     (h : ∃ a p : classSub (InL (power (Rl W))), (a : W) = A ∧ (p : W) = power (Rl W) ∧
@@ -87,14 +89,15 @@ theorem remark8_4 (hW : ADPlus W) {θ A : W} (hθ : IsTheta θ) (hA : A ⊆ Rl W
       (fun f hf => hW.bounded_of_not_isSuslin hE hn hθ hf) hA hφ h
 
 /-- The consequence of Remark 8.4: under `AD⁺` and `V = L(P(ℝ))`, a set `A` of reals is ordinal
-definable if and only if it is ordinal definable in `L(B, ℝ)` for some set `B` of reals. (`rem:8.4-od`)
+definable if and only if it is ordinal definable in `L(B, ℝ)` for some set `B` of reals.
+(`rem:8.4-od`)
 
 The paper does not mention the condition `V = L(P(ℝ))`: Remark 8.4 is about the definability in
 `L(P(ℝ))`, and a larger model may define more sets of reals.
 
-A definition of `A` from ordinals in a level of `L(P(ℝ))` is a `Σ₁` statement about `A` and `P(ℝ)`. By Remark 8.4,
-`A` is defined from ordinals in some `L_α(P_β(ℝ))`. This level belongs to `L(B, ℝ)` for some set `B` of reals, and
-`P_β(ℝ)` is ordinal definable there (`exists_odIn_of_lvDef`). -/
+A definition of `A` from ordinals in a level of `L(P(ℝ))` is a `Σ₁` statement about `A` and `P(ℝ)`.
+By Remark 8.4, `A` is defined from ordinals in some `L_α(P_β(ℝ))`. This level belongs to `L(B, ℝ)`
+for some set `B` of reals, and `P_β(ℝ)` is ordinal definable there (`exists_odIn_of_lvDef`). -/
 theorem remark8_4_od (hW : ADPlus W) (hL : ∀ x : W, InL (power (Rl W)) x) {A : W}
     (hA : A ⊆ Rl W) : IsOD ∅ A ↔ ∃ B, B ⊆ Rl W ∧ ODIn B ∅ A := by
   refine ⟨fun h => ?_, fun ⟨B, hB, h⟩ => h.isOD hW.ad hW.dc hB⟩

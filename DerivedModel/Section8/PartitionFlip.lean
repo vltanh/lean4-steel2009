@@ -7,34 +7,37 @@ public import SetModel.Determinacy.ExistsPartitionCardinals
 /-!
 # The function on measures that flips towers
 
-The construction of Lemma 8.7 of J. R. Steel, *The derived model theorem* (after Martin). Let `l` be a
-partition cardinal and `κ < l`. A measure `μ` on `κ^{<ω}` of dimension `n` is sent to a measure
+The construction of Lemma 8.7 of J. R. Steel, *The derived model theorem* (after Martin). Let `l` be
+a partition cardinal and `κ < l`. A measure `μ` on `κ^{<ω}` of dimension `n` is sent to a measure
 `F(μ)` on finite sequences of ordinals:
 
 * `wnS κ n` is `W_n`, the set of the sequences in `κ^{<ω}` of length at most `n`. Its order is the
-  Brouwer-Kleene order `kbR (memR κ) κ`, in which `u` comes before the proper initial segments of `u`.
-* `pm l R S` of the library is the measure `σ_W` on the increasing functions from `W = (S, R)` to `l` that
-  the partition relation gives. `footnote19`: it is a countably complete measure if the order type of `W` is
-  at most `l`.
-* `padF κ f` extends a function `f` on `W_n` by the value `0` to `κ^{<ω}`. `flS κ l μ n f` is the sequence
-  `⟨[f ↾ κ^1]_{μ_1}, …, [f ↾ κ^n]_{μ_n}⟩`, where `μ_i` is the projection `mprj κ i μ` of `μ` to `κ^i` and
-  `[f]_{μ_i}` is the ordinal `ur (FinSeq κ) l μ_i f` that `f` represents modulo `μ_i`.
+  Brouwer-Kleene order `kbR (memR κ) κ`, in which `u` comes before the proper initial segments of
+  `u`.
+* `pm l R S` of the library is the measure `σ_W` on the increasing functions from `W = (S, R)` to
+  `l` that the partition relation gives. `footnote19`: it is a countably complete measure if the
+  order type of `W` is at most `l`.
+* `padF κ f` extends a function `f` on `W_n` by the value `0` to `κ^{<ω}`. `flS κ l μ n f` is the
+  sequence `⟨[f ↾ κ^1]_{μ_1}, …, [f ↾ κ^n]_{μ_n}⟩`, where `μ_i` is the projection `mprj κ i μ` of
+  `μ` to `κ^i` and `[f]_{μ_i}` is the ordinal `ur (FinSeq κ) l μ_i f` that `f` represents modulo
+  `μ_i`.
 * `flM κ l θ μ` is `F(μ)`: `A` has measure one if `flS κ l μ n f ∈ A` for `σ_{W_n}`-almost all `f`.
   `flF κ l θ` is the function `F` on `meas₁ κ`, with values in `meas₁ θ`.
 
-The hypotheses on `κ`, `l`, `θ` are collected in `FlipHyp κ l θ`, and `AD.flipHyp` proves them under `AD`
-and dependent choice for the reals. For a measure `μ` on `κ^{<ω}`:
+The hypotheses on `κ`, `l`, `θ` are collected in `FlipHyp κ l θ`, and `AD.flipHyp` proves them under
+`AD` and dependent choice for the reals. For a measure `μ` on `κ^{<ω}`:
 
-* `FlipHyp.isMeasOn₁_flM`, `FlipHyp.isDim_flM`: `F(μ)` is a countably complete measure of the dimension of
-  `μ`.
+* `FlipHyp.isMeasOn₁_flM`, `FlipHyp.isDim_flM`: `F(μ)` is a countably complete measure of the
+  dimension of `μ`.
 * `FlipHyp.mprj_flM`, `FlipHyp.projects_flM`: `F` commutes with projections.
 * `FlipHyp.flD_mem`: `F(μ)` concentrates on the set `flD κ l θ μ` of the descending chains in the
-  ultrapowers: the sequences `⟨α_1, …, α_n⟩` with `α_i ∈ i_{μ_i}(l)` such that `α_i` is below the image of
-  `α_k` under the map from the ultrapower by `μ_k` to the ultrapower by `μ_i`, for `k < i`.
-* `FlipHyp.finSeq_mem_flM`: `F(μ)` concentrates on `β^{<ω}` if `β` contains the ordinals `i_{μ_i}(l)`.
-  `AD.exists_flM_bound`: one `β < Θ` serves for a set of measures of size less than `Θ`.
-* `FlipHyp.isMeasTower_flM`, `FlipHyp.ctblComplete_iff`: `F` sends a tower to a tower, and exactly one of the
-  two is countably complete.
+  ultrapowers: the sequences `⟨α_1, …, α_n⟩` with `α_i ∈ i_{μ_i}(l)` such that `α_i` is below the
+  image of `α_k` under the map from the ultrapower by `μ_k` to the ultrapower by `μ_i`, for `k < i`.
+* `FlipHyp.finSeq_mem_flM`: `F(μ)` concentrates on `β^{<ω}` if `β` contains the ordinals
+  `i_{μ_i}(l)`. `AD.exists_flM_bound`: one `β < Θ` serves for a set of measures of size less than
+  `Θ`.
+* `FlipHyp.isMeasTower_flM`, `FlipHyp.ctblComplete_iff`: `F` sends a tower to a tower, and exactly
+  one of the two is countably complete.
 -/
 
 @[expose] public section
@@ -78,9 +81,9 @@ noncomputable def flS (κ l μ n f : V) : V :=
     (h₃ : DT f₃) (h₄ : DT f₄) (h₅ : DT f₅) :
     DT fun c => flS (f₁ c) (f₂ c) (f₃ c) (f₄ c) (f₅ c) := by unfold DerivedModel.flS; prove_def
 
-/-- **The measure `F(μ)`** of Lemma 8.7: `A` has measure one if the sequence `flS κ l μ n f` is in `A` for
-almost all `f : W_n → l`, where `n` is the dimension of `μ` and the functions are measured by the
-partition measure of the Brouwer-Kleene order of `W_n`. -/
+/-- **The measure `F(μ)`** of Lemma 8.7: `A` has measure one if the sequence `flS κ l μ n f` is in
+`A` for almost all `f : W_n → l`, where `n` is the dimension of `μ` and the functions are measured
+by the partition measure of the Brouwer-Kleene order of `W_n`. -/
 noncomputable def flM (κ l θ μ : V) : V := sep (power (FinSeq θ)) fun A =>
   sep (funcs (wnS κ (dimM κ μ)) l) (fun f => flS κ l μ (dimM κ μ) f ∈ A) ∈
     pm l (kbR (memR κ) κ) (wnS κ (dimM κ μ))
@@ -97,8 +100,8 @@ noncomputable def flF (κ l θ : V) : V := lam (meas₁ κ) fun μ => flM κ l �
   unfold DerivedModel.flF; prove_def
 
 /-- The descending chains in the ultrapowers by the projections of `μ`: the sequences `s` of length
-`n = dim(μ)` such that `s(i)` is an ordinal of the ultrapower of `l` by `μ_{i+1}`, and is below the image of
-`s(k)` for each `k < i`. -/
+`n = dim(μ)` such that `s(i)` is an ordinal of the ultrapower of `l` by `μ_{i+1}`, and is below the
+image of `s(k)` for each `k < i`. -/
 noncomputable def flD (κ l θ μ : V) : V := sep (FinSeq θ) fun s => dom s = dimM κ μ ∧
   ∀ i, i ∈ dimM κ μ → app s i ∈ jO (FinSeq κ) l (mprj κ (succ i) μ) ∧
     ∀ k, k ∈ i → app s i ∈
@@ -109,8 +112,9 @@ noncomputable def flD (κ l θ μ : V) : V := sep (FinSeq θ) fun s => dom s = d
   unfold DerivedModel.flD; prove_def
 
 /-- The hypotheses of the construction: `l` is a partition cardinal above `κ`, the functions from
-`κ^{<ω}` to `l` are prewellordered modulo every ultrafilter on `κ^{<ω}`, the ordinals that they represent
-are in the ordinal `θ`, and there is dependent choice for these functions and for the subsets of `l`. -/
+`κ^{<ω}` to `l` are prewellordered modulo every ultrafilter on `κ^{<ω}`, the ordinals that they
+represent are in the ordinal `θ`, and there is dependent choice for these functions and for the
+subsets of `l`. -/
 structure FlipHyp (κ l θ : V) : Prop where
   pc : IsPC l
   mem : κ ∈ l
@@ -152,8 +156,8 @@ variable {V : Type u} [L.Structure V] [IsZF V] {κ l θ μ ν n m k f s t u i A 
 
 /-! ### The partition measures -/
 
-/-- Every club in `l` has an increasing function of block type on a well-ordered set of order type at most
-`l`. The block of `w ∈ S` is the block of the club with the rank of `w` as its number. -/
+/-- Every club in `l` has an increasing function of block type on a well-ordered set of order type
+at most `l`. The block of `w ∈ S` is the block of the club with the rank of `w` as its number. -/
 theorem exists_ofType_of_ran_subset (hl : SmallCard l) (hR : IsWellOn R S) (hS : ran (wrk R S) ⊆ l)
     (hC : IsClub l C) : ∃ k, OfType R S C k := by
   have h1 : ∅ ∈ succ (∅ : V) := mem_succ.2 (.inr rfl)
@@ -175,14 +179,15 @@ theorem exists_ofType_of_ran_subset (hl : SmallCard l) (hR : IsWellOn R S) (hS :
     · exact ((hH _ (hr hw)).2 _ (hp hm)).2 _ (hr hw') ((hR.wrk_mem_iff hw hw').2 h) _ (hp hm')
     · exact (hH _ (hr hw)).1.2 _ _ _ _ h1 hm h1 hm' (.inr ⟨rfl, h⟩)
 
-/-- **Footnote 19** (`fn:19`). Let `l` be a partition cardinal and `W` a well-ordered set of order type at
-most `l`. If the order type is `l`, let `l` have the strong partition property `l → (l)^l`. Then the measure
-`σ_W` that the partition relation gives on the functions from `W` to `l` is a countably complete measure.
+/-- **Footnote 19** (`fn:19`). Let `l` be a partition cardinal and `W` a well-ordered set of order
+type at most `l`. If the order type is `l`, let `l` have the strong partition property `l → (l)^l`.
+Then the measure `σ_W` that the partition relation gives on the functions from `W` to `l` is a
+countably complete measure.
 
-The dichotomy is the argument of the footnote. For the countable completeness, choose a club for each of
-countably many sets of measure one, and take the intersection of the clubs. The choice is dependent choice
-for the subsets of `l`, which follows from `AD` and dependent choice for the reals if `l < Θ`
-(`FlipHyp.dcP`). -/
+The dichotomy is the argument of the footnote. For the countable completeness, choose a club for
+each of countably many sets of measure one, and take the intersection of the clubs. The choice is
+dependent choice for the subsets of `l`, which follows from `AD` and dependent choice for the reals
+if `l < Θ` (`FlipHyp.dcP`). -/
 theorem footnote19 (hl : IsPC l) (hdc : DCon (prod omega (power l))) (hR : IsWellOn R S)
     (hS : ran (wrk R S) ⊆ l) (hs : ran (wrk R S) = l → SetModel.Hom l l) : IsMeasOn₁ (funcs S l) (pm l R S) := by
   have hsl := hl.smallCard
@@ -353,8 +358,8 @@ theorem isDim_flM_iff (hμ : IsMeasOn₁ (FinSeq κ) μ) : IsDim κ μ n ↔ IsD
   have h1 := h.isDim_flM hμ.ult hm
   exact ⟨h.isDim_flM hμ.ult, fun h2 => h1.unique (h.isMeasOn₁_flM hμ).ult h2 ▸ hm⟩
 
-/-- The sequence for the restriction of `f` to `W_m` and the projection of `μ` to `κ^m` is the restriction
-of the sequence for `f` and `μ`. -/
+/-- The sequence for the restriction of `f` to `W_m` and the projection of `μ` to `κ^m` is the
+restriction of the sequence for `f` and `μ`. -/
 theorem flS_rst (hμ : IsUltOn (FinSeq κ) μ) (hn : IsDim κ μ n) (hm : m ∈ (omega : V)) (hmn : m ⊆ n)
     (hf : f ∈ funcs (wnS κ n) l) :
     flS κ l (mprj κ m μ) m (rst f (wnS κ m)) = rst (flS κ l μ n f) m := by
@@ -404,8 +409,8 @@ theorem isMeasTower_flM (ht : IsMeasTower κ omega t) :
 
 /-! ### Descending chains -/
 
-/-- **`F(μ)` concentrates on the descending chains in the ultrapowers.** An increasing function on `W_n` is
-smaller at a sequence than at its proper initial segments. -/
+/-- **`F(μ)` concentrates on the descending chains in the ultrapowers.** An increasing function on
+`W_n` is smaller at a sequence than at its proper initial segments. -/
 theorem flD_mem (hμ : IsMeasOn₁ (FinSeq κ) μ) : flD κ l θ μ ∈ flM κ l θ μ := by
   obtain ⟨n, hn⟩ := hμ.exists_isDim
   have hl := h.pc.smallCard
@@ -454,8 +459,8 @@ theorem finSeq_mem_flM (hμ : IsMeasOn₁ (FinSeq κ) μ) (hβ : β ⊆ θ)
 
 /-! ### Towers -/
 
-/-- **A countably complete tower has an image that is not countably complete.** A thread through the sets of
-descending chains would give a descending sequence in the ultrapowers. -/
+/-- **A countably complete tower has an image that is not countably complete.** A thread through the
+sets of descending chains would give a descending sequence in the ultrapowers. -/
 theorem not_ctblComplete (ht : IsMeasTower κ omega t) (hc : CtblComplete t) :
     ¬ CtblComplete (lam omega fun n => flM κ l θ (app t n)) := fun hc' => by
   have hl := h.pc.smallCard
@@ -502,9 +507,9 @@ theorem not_ctblComplete (ht : IsMeasTower κ omega t) (hc : CtblComplete t) :
     exact (key _ hsm (succ j) (mem_succ.2 (.inr rfl))).2 j (mem_succ.2 (.inr rfl))
 
 /-- **A tower that is not countably complete has a countably complete image.** The sequences in sets
-`B_n` without a thread form a set `T` that the Brouwer-Kleene order well-orders. For clubs `C_n` that give
-the sets `A_n`, there are functions on the sets `W_n` with values in the intersection of the clubs that
-agree on `T`, and the ordinals that they represent form a thread. -/
+`B_n` without a thread form a set `T` that the Brouwer-Kleene order well-orders. For clubs `C_n`
+that give the sets `A_n`, there are functions on the sets `W_n` with values in the intersection of
+the clubs that agree on `T`, and the ordinals that they represent form a thread. -/
 theorem ctblComplete_of_not (ht : IsMeasTower κ omega t) (hc : ¬ CtblComplete t) :
     CtblComplete (lam omega fun n => flM κ l θ (app t n)) := fun A hA => by
   have hκO := h.isOrd
@@ -588,11 +593,13 @@ omit hdc in
 theorem AD.isImR_funcs_of_mem_theta (h0 : ∅ ∈ l) : IsImR (funcs (FinSeq κ) l) :=
   hA.isImR_funcs_FinSeq hθ hκ hl ⟨∅, h0⟩
 
-/-- For `κ, l < Θ` the functions from `κ^{<ω}` to `l` are prewellordered modulo every ultrafilter on `κ^{<ω}`. -/
+/-- For `κ, l < Θ` the functions from `κ^{<ω}` to `l` are prewellordered modulo every ultrafilter on
+`κ^{<ω}`. -/
 theorem AD.isUlp_of_mem_theta (h0 : ∅ ∈ l) {U : V} (hU : IsUltOn (FinSeq κ) U) : IsUlp (FinSeq κ) l U :=
   hA.isUlp hU (hθ.isOrd.mem hl) ((AD.isImR_funcs_of_mem_theta hA hθ hκ hl h0).dcon hdc)
 
-/-- For `κ, l < Θ` the ordinals of the ultrapowers of `l` by the ultrafilters on `κ^{<ω}` are below `Θ`. -/
+/-- For `κ, l < Θ` the ordinals of the ultrapowers of `l` by the ultrafilters on `κ^{<ω}` are below
+`Θ`. -/
 theorem AD.jO_subset_theta (h0 : ∅ ∈ l) {U : V} (hU : IsUltOn (FinSeq κ) U) : jO (FinSeq κ) l U ⊆ θ := by
   have h1 := AD.isUlp_of_mem_theta hA hdc hθ hκ hl h0 hU
   refine hθ.isOrd.1 _ (hθ.mem_of_isImR h1.isOrd_jO ?_)
@@ -610,8 +617,8 @@ theorem AD.flipHyp (hpc : IsPC l) (hκl : κ ∈ l) : FlipHyp κ l θ := by
     (isImR_omega.prod (hA.isImR_power hlO (hθ.isImR hl fun h1 => notMem_empty _ (h1 ▸ h0)))).dcon hdc⟩
 
 /-- **One bound for a small set of measures**: for a set `Y` of size less than `Θ` of measures on
-`κ^{<ω}` there is `β < Θ` such that `F(μ)` concentrates on `β^{<ω}` for all `μ ∈ Y`. The ordinals of the
-ultrapowers by the projections of the measures in `Y` form an image of the reals. -/
+`κ^{<ω}` there is `β < Θ` such that `F(μ)` concentrates on `β^{<ω}` for all `μ ∈ Y`. The ordinals of
+the ultrapowers by the projections of the measures in `Y` form an image of the reals. -/
 theorem AD.exists_flM_bound (hpc : IsPC l) (hκl : κ ∈ l) (hY : Y ⊆ meas₁ κ) (hYs : SizeLt Y θ) :
     ∃ β, β ∈ θ ∧ ∀ μ, μ ∈ Y → FinSeq β ∈ flM κ l θ μ := by
   have h := AD.flipHyp hA hdc hθ hκ hl hpc hκl

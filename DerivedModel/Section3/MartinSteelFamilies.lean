@@ -10,13 +10,13 @@ public import SetModel.UniversallyBaire.InitialTrees
 The library builds the iteration trees of Martin and Steel for one system `(ν, l)` of measures on
 `Z`, indexed by the finite sequences `s` of elements of a set `S` (`MSys.exists_nodes`), and derives
 a homogeneity system for the tree `msT Γ ν l S F` (`MSys.exists_homSys`). This file does the same
-for all systems `(N(m), L(m))`, `m ∈ M`, of a set at once. The choices at the node `s` are made by one
-choice function from the values `N(m)(s ↾ i)`, `L(m)(s ↾ i)`, `i ≤ dom s`, and from the earlier
-choices. So the measure at `s` depends only on these finitely many values. This is the continuity
-of Remark 3.2 in J. R. Steel, *The derived model theorem*.
+for all systems `(N(m), L(m))`, `m ∈ M`, of a set at once. The choices at the node `s` are made by
+one choice function from the values `N(m)(s ↾ i)`, `L(m)(s ↾ i)`, `i ≤ dom s`, and from the earlier
+choices. So the measure at `s` depends only on these finitely many values. This is the continuity of
+Remark 3.2 in J. R. Steel, *The derived model theorem*.
 
-* `ItInv.congr`: the invariant of the construction for `s` depends only on the values of the system at
-  the restrictions of `s`.
+* `ItInv.congr`: the invariant of the construction for `s` depends only on the values of the system
+  at the restrictions of `s`.
 * `cdSys ν l s`: the sequence `s` with the values of the system at its restrictions.
 * `exists_nodes_family`: the construction for a family.
 * `homSys_of_nodes`: the homogeneity system `msM` of the tree `msT`, for given nodes.
@@ -103,8 +103,8 @@ theorem eq_of_cdSys_eq (hs : s ∈ FinSeq S) (ht : t ∈ FinSeq S) (h1 : cdSys �
   simp only [app_cdSys hi, app_cdSys (hd ▸ hi)] at h2
   exact (opair_inj.1 h2).1
 
-/-- Two systems with the same code at `s` have the same values at the restrictions of `s` to positive
-numbers. -/
+/-- Two systems with the same code at `s` have the same values at the restrictions of `s` to
+positive numbers. -/
 theorem agree_of_cdSys_eq (hs : s ∈ FinSeq S) (h1 : cdSys ν l s = cdSys ν' l' s) {i : V}
     (hi : i ∈ succ (dom s)) (hi0 : i ≠ ∅) :
     app ν (rst s i) = app ν' (rst s i) ∧ app l (rst s i) = app l' (rst s i) := by
@@ -441,13 +441,13 @@ section
 variable [IsZFC V] {δ S Γ Z M N L σ ν₀ : V}
 
 /-- **The theorem of Martin and Steel for a family of systems of measures.** Let `δ` be a Woodin
-cardinal and `S ∈ V_δ`. For each `m ∈ M` let `ν = N(m)` be a system of ultrafilters on `Z`, indexed by
-the finite sequences `s` of elements of `S`, that are complete for partitions into `V_δ` pieces, and
-let `ν_s` project to `ν_{s ↾ l(s)}` by the relation `Γ`, for `l = L(m)`. Suppose that the sections of
-the elements of the projection of `msT Γ ν l S (Z → c)` have ranks below `σ`, for each `c`. Then
-there is one set `F = (Z → c)` such that for each `κ < δ` the trees `msT Γ ν l S F` have
-`κ`-complete homogeneity systems, and the measure at `s` depends only on the values of `ν` and `l` at the
-restrictions of `s`. -/
+cardinal and `S ∈ V_δ`. For each `m ∈ M` let `ν = N(m)` be a system of ultrafilters on `Z`, indexed
+by the finite sequences `s` of elements of `S`, that are complete for partitions into `V_δ` pieces,
+and let `ν_s` project to `ν_{s ↾ l(s)}` by the relation `Γ`, for `l = L(m)`. Suppose that the
+sections of the elements of the projection of `msT Γ ν l S (Z → c)` have ranks below `σ`, for each
+`c`. Then there is one set `F = (Z → c)` such that for each `κ < δ` the trees `msT Γ ν l S F` have
+`κ`-complete homogeneity systems, and the measure at `s` depends only on the values of `ν` and `l`
+at the restrictions of `s`. -/
 theorem exists_homSys_family (hδ : HasStrongEmb δ) (hS : S ∈ Vs δ) (hσ : IsOrd σ)
     (h0 : ∀ m, m ∈ M → app (app N m) ∅ = ν₀)
     (hl : ∀ m, m ∈ M → ∀ s, s ∈ FinSeq S → dom s ≠ ∅ → app (app L m) s ∈ dom s)

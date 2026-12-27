@@ -5,30 +5,32 @@ public import SetModel
 /-!
 # Comparison with a set that codes a scale, without levels
 
-Let `Q` be a transitive submodel of `P` with the same reals, such that `Q` satisfies AD and contains a tree
-`T` on `ω × κ` for which the complement of `p[T]` is not Suslin in `Q`. Let `C` be a set of reals of `P` that
-is not in `Q`. This file gives a property of `C`, stated in `P`, from which it follows that every set of
-reals of `Q` is Wadge reducible to `C`, and which holds for every set `C` of reals of `Q`. So the property can
-be moved by an elementary embedding from sets in `Q` to a set outside `Q`. No level of `L(C, ℝ)` is mentioned.
+Let `Q` be a transitive submodel of `P` with the same reals, such that `Q` satisfies AD and contains
+a tree `T` on `ω × κ` for which the complement of `p[T]` is not Suslin in `Q`. Let `C` be a set of
+reals of `P` that is not in `Q`. This file gives a property of `C`, stated in `P`, from which it
+follows that every set of reals of `Q` is Wadge reducible to `C`, and which holds for every set `C`
+of reals of `Q`. So the property can be moved by an elementary embedding from sets in `Q` to a set
+outside `Q`. No level of `L(C, ℝ)` is mentioned.
 
-* `TDet T κ C`: there is a sequence of types over `T`, all Wadge reducible to `C`, whose functions form a
-  semiscale on the complement of `p[T]`, or every type over `T` is comparable with `C`.
+* `TDet T κ C`: there is a sequence of types over `T`, all Wadge reducible to `C`, whose functions
+  form a semiscale on the complement of `p[T]`, or every type over `T` is comparable with `C`.
 * `tDet_of_mem`: `TDet T κ C` holds in `P` if `C` belongs to `Q`.
-* `wLe_of_tDet`: if `C` does not belong to `Q`, then `TDet T κ C` implies that every set of reals of `Q`
-  is Wadge reducible to `C`.
-* `cU C`, `tOf C φ κ d`: the set on whose complement `C` codes a scale, and the tree that is coded by `C`, a
-  norm `φ` on `cU C` and a real `d`.
-* `TDetAll a C`: `TDet` for all trees that are coded in this way. `tDetAll_of_mem`: it holds for the sets in `Q`.
-  `exists_rd_of_tDetAll`: it implies the reduction for a good tree of `Q`.
+* `wLe_of_tDet`: if `C` does not belong to `Q`, then `TDet T κ C` implies that every set of reals of
+  `Q` is Wadge reducible to `C`.
+* `cU C`, `tOf C φ κ d`: the set on whose complement `C` codes a scale, and the tree that is coded
+  by `C`, a norm `φ` on `cU C` and a real `d`.
+* `TDetAll a C`: `TDet` for all trees that are coded in this way. `tDetAll_of_mem`: it holds for the
+  sets in `Q`. `exists_rd_of_tDetAll`: it implies the reduction for a good tree of `Q`.
 
-The theorem that is used is `EndEmb.types_wadge` of the library: the Wadge game of two types over a tree of a
-model of AD is determined in every larger model of dependent choice with the same reals.
+The theorem that is used is `EndEmb.types_wadge` of the library: the Wadge game of two types over a
+tree of a model of AD is determined in every larger model of dependent choice with the same reals.
 
 ## References
 
-* T. M. Wilson, *Contributions to descriptive inner model theory*, PhD thesis, University of California,
-  Berkeley, 2012, Sections 3.2, 3.6 and 3.7. Theorem 3.6.5 gives semiscales with norms in the envelope, and
-  Theorem 3.7.1 is the comparison of two models. Types over a tree take the place of the envelope here.
+* T. M. Wilson, *Contributions to descriptive inner model theory*, PhD thesis, University of
+  California, Berkeley, 2012, Sections 3.2, 3.6 and 3.7. Theorem 3.6.5 gives semiscales with norms
+  in the envelope, and Theorem 3.7.1 is the comparison of two models. Types over a tree take the
+  place of the envelope here.
 -/
 
 @[expose] public section
@@ -45,8 +47,9 @@ section Defs
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {T κ C φ d : V}
 
-/-- There is a sequence of types over `T`, all Wadge reducible to `C`, whose functions form a semiscale on the
-complement of `p[T]`, or every type over `T` is comparable with `C` in the Wadge order. -/
+/-- There is a sequence of types over `T`, all Wadge reducible to `C`, whose functions form a
+semiscale on the complement of `p[T]`, or every type over `T` is comparable with `C` in the Wadge
+order. -/
 def TDet (T κ C : V) : Prop :=
   (∃ F, IsTSq T κ F ∧ ∀ i, i ∈ (omega : V) → WLe (app F i) C) ∨
     ∀ C', IsType T κ C' → WLe C' C ∨ WLe C C'
@@ -62,15 +65,16 @@ noncomputable def cU (C : V) : V := sep (Rl V) fun z => ¬ ScLe C ∅ z z
 
 theorem mem_cU {z : V} : z ∈ cU C ↔ z ∈ Rl V ∧ ¬ ScLe C ∅ z z := mem_sep
 
-/-- The set of pairs of finite sequences that is coded by a norm `φ` of `cU C` onto `κ` and a real `d`. -/
+/-- The set of pairs of finite sequences that is coded by a norm `φ` of `cU C` onto `κ` and a real
+`d`. -/
 noncomputable def tOf (C φ κ d : V) : V := sqT κ (cds (seqOrd κ) (sqN (cU C) φ κ) d)
 
 @[defn] protected theorem DT.tOf {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃)
     (h₄ : DT f₄) : DT fun c => tOf (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
   unfold DerivedModel.tOf; prove_def
 
-/-- The function `φ` is a norm of `cU C` onto `κ`, and its prewellorder is the relation with the number `a`
-that is coded by `cU C`. -/
+/-- The function `φ` is a norm of `cU C` onto `κ`, and its prewellorder is the relation with the
+number `a` that is coded by `cU C`. -/
 def IsCUNorm (a C φ κ : V) : Prop := IsNm (cU C) φ κ ∧
   ∀ x, x ∈ cU C → ∀ y, y ∈ cU C → (LeN a (cU C) ∅ x y ↔ app φ x ⊆ app φ y)
 
@@ -145,8 +149,9 @@ theorem tDet_of_mem (hR : e (Rl Q) = Rl P) (hA : AD Q) (hD : DCon (Rl P)) (hκ :
     rw [← e.map_app]
     exact (e.wLe_iff hR).2 (h1 i hi').1
 
-/-- **The property for a set outside the submodel.** Let the complement of `p[T]` not be Suslin in `Q`, and let
-`C` be a set of reals of `P` that is not in `Q`. Then every set of reals of `Q` is Wadge reducible to `C`. -/
+/-- **The property for a set outside the submodel.** Let the complement of `p[T]` not be Suslin in
+`Q`, and let `C` be a set of reals of `P` that is not in `Q`. Then every set of reals of `Q` is
+Wadge reducible to `C`. -/
 theorem wLe_of_tDet (hR : e (Rl Q) = Rl P) (hA : AD Q) (hD : DCon (Rl P)) (hκ : IsOrd κ)
     (hT : IsTreeOn T κ) (hs : ¬ IsSuslin (Rl Q \ proj T κ)) {C : P} (hn : ∀ C' : Q, e C' ≠ C)
     (h : TDet (e T) (e κ) C) {E : Q} (hE : E ⊆ Rl Q) : WLe (e E) C := by
@@ -242,9 +247,10 @@ theorem _root_.SetModel.AD.exists_sqT_eq (hA : AD Q) {X φ : Q} (hX : X ⊆ Rl Q
     rw [pfst_opair, psnd_opair] at h7
     exact (h6 hs ht).1 h7
 
-/-- **Reduction to a set that codes a scale.** Let `C` be a set of reals of `P` that codes a scale on the
-complement of the projection of a good tree `T` of `Q`, such that `C` is not in `Q`. If the complement is not
-Suslin in `Q`, and `TDetAll` holds for `C`, then every set of reals of `Q` has the form `rd C r`. -/
+/-- **Reduction to a set that codes a scale.** Let `C` be a set of reals of `P` that codes a scale
+on the complement of the projection of a good tree `T` of `Q`, such that `C` is not in `Q`. If the
+complement is not Suslin in `Q`, and `TDetAll` holds for `C`, then every set of reals of `Q` has the
+form `rd C r`. -/
 theorem exists_rd_of_tDetAll (hR : e (Rl Q) = Rl P) (hA : AD Q) (hD : DCon (Rl P)) {a : Fin 5 → ℕ} {Ξ : Q}
     (hG : IsGT a κ T Ξ) (hs : ¬ IsSuslin (Rl Q \ proj T κ)) {C : P}
     (hS : ScaleOn C (Rl P \ e (proj T κ))) (h : TDetAll (num (a 0)) C) (hn : ∀ C' : Q, e C' ≠ C) {E : Q}

@@ -87,7 +87,8 @@ theorem isSuslin_Rl : IsSuslin (Rl W) := by
     refine mem_proj.2 ⟨mem_Rl.1 hx, _, h1, fun n hn => (hT _).2 ⟨n, hn, _, _, ?_, ?_, rfl⟩⟩
     exacts [(mem_Rl.1 hx).rst (isOrd_omega.1 _ hn), h1.rst (isOrd_omega.1 _ hn)]
 
-/-- The set `P_η(ℝ)` of the sets of reals of Wadge rank below an ordinal `η` is ordinal definable. -/
+/-- The set `P_η(ℝ)` of the sets of reals of Wadge rank below an ordinal `η` is ordinal
+definable. -/
 theorem isOD_of_wr_initial {η : W} (hη : IsOrd η) (hΓ : ∀ A, A ∈ Γ ↔ A ⊆ Rl W ∧ wr A ∈ η) :
     IsOD (∅ : W) Γ :=
   IsOD.of_UP (k := 1) (c := ![η]) (Φ := fun M c Γ => ∀ A, A ∈ Γ ↔ A ⊆ Rl M ∧ wr A ∈ c 0) (by prove_up)
@@ -168,8 +169,8 @@ theorem exists_pre_of_not_scs (h : AD W) (hB : B ⊆ Rl W) (hB' : B ∉ Γ) (hA 
   exact (h.wadge hA hB).resolve_right fun ⟨f, hf, h1⟩ => hB' ((hΓ B).2 ⟨hB, h1 ▸ hA'.compl.pre hf⟩)
 
 /-- **The universe is `L(B, ℝ)`** if `B` is a set of reals that is not in `Γ`
-(`text:homstar-initial`). The set `Γ = P_η(ℝ)` is an initial segment of the Wadge order below `B`, so it
-belongs to `L(B, ℝ)`. -/
+(`text:homstar-initial`). The set `Γ = P_η(ℝ)` is an initial segment of the Wadge order below `B`,
+so it belongs to `L(B, ℝ)`. -/
 theorem inL_of_not_scs (h : AD W) (hdc : DCon (Rl W)) (hL : ∀ z : W, InL (opair (Rl W) Γ) z)
     (hB : B ⊆ Rl W) (hB' : B ∉ Γ) (z : W) : InL (opair B (Rl W)) z := by
   have hw := h.isWadgeWo hdc

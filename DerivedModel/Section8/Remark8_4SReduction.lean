@@ -7,16 +7,17 @@ public import DerivedModel.Section8.Remark8_4SSealing
 /-!
 # A counterexample to the reflection theorem gives a smaller one
 
-* `rfl8_of_forall_bounded`: the reflection theorem for a model of `V = L(P(ℝ))` in which every function from the reals
-  to `Θ` is bounded.
-* `RflCtr.exists_unbounded`: so in a counterexample some function from the reals to `Θ` is unbounded.
-* `adPlus_inL_homLt`, `isSuslin_inL_homLt`: if every set of reals in `L(Hom_{<l})` belongs to `Hom_{<l}`, then
-  `L(Hom_{<l})` satisfies `AD⁺`, and all its sets of reals are Suslin in it.
-* `HomModel.rflCtr_inL_homLt`: if `V` is a counterexample, then `L(Hom_{<l})` of the model of a `HomModel` for `V` is a
-  counterexample.
+* `rfl8_of_forall_bounded`: the reflection theorem for a model of `V = L(P(ℝ))` in which every
+  function from the reals to `Θ` is bounded.
+* `RflCtr.exists_unbounded`: so in a counterexample some function from the reals to `Θ` is
+  unbounded.
+* `adPlus_inL_homLt`, `isSuslin_inL_homLt`: if every set of reals in `L(Hom_{<l})` belongs to
+  `Hom_{<l}`, then `L(Hom_{<l})` satisfies `AD⁺`, and all its sets of reals are Suslin in it.
+* `HomModel.rflCtr_inL_homLt`: if `V` is a counterexample, then `L(Hom_{<l})` of the model of a
+  `HomModel` for `V` is a counterexample.
 * `UP.rflCtr`: one formula says in all models that the model is a counterexample.
-* `HomModel.exists_isHC_homLt`: the set `Hom_{<l}` belongs to `HC` of `V`, so `L(Hom_{<l})` is a class `L(P)` of `V` for
-  a hereditarily countable set `P`.
+* `HomModel.exists_isHC_homLt`: the set `Hom_{<l}` belongs to `HC` of `V`, so `L(Hom_{<l})` is a
+  class `L(P)` of `V` for a hereditarily countable set `P`.
 
 ## References
 
@@ -46,7 +47,8 @@ theorem realize_classTop {X : W} (hL : ∀ x : W, InL X x) {φ : L.BoundedFormul
   funext i
   fin_cases i <;> rfl
 
-/-- Reflection in a model of `V = L(P(ℝ))` in which every function from the reals to `Θ` is bounded. -/
+/-- Reflection in a model of `V = L(P(ℝ))` in which every function from the reals to `Θ` is
+bounded. -/
 theorem rfl8_of_forall_bounded (hW : ADPlus W) (hL : ∀ x : W, InL (power (Rl W)) x) {θ A : W}
     (hθ : IsTheta θ) (hb : ∀ f, IsFunc f (Rl W) θ → ∃ β, β ∈ θ ∧ ∀ x, x ∈ Rl W → app f x ∈ β)
     (hA : A ⊆ Rl W) {φ : L.BoundedFormula Empty 2} (hφ : IsSigma1 φ)
@@ -104,14 +106,15 @@ section LHom
 variable {N : Type u} [L.Structure N] [IsZFC N] [Countable N] {l : N}
 
 omit [Countable N] in
-/-- The reals of `L(Hom_{<l})` are all the reals, since `Hom_{<l}` contains the singletons of the reals. -/
+/-- The reals of `L(Hom_{<l})` are all the reals, since `Hom_{<l}` contains the singletons of the
+reals. -/
 theorem map_Rl_inL_homLt (hl : IsLimWoodin l) : InL.emb (HomLt l omega) (Rl _) = Rl N :=
   (InL.emb (HomLt l omega)).map_Rl_eq fun x hx =>
     ⟨⟨x, ((inL_self _).mem (HomLt.singleton hl hx)).mem (mem_upair.2 (.inl rfl))⟩, rfl⟩
 
 omit [Countable N] in
-/-- If every set of reals in `L(Hom_{<l})` belongs to `Hom_{<l}`, then `Hom_{<l}` is the power set of the reals in
-`L(Hom_{<l})`. -/
+/-- If every set of reals in `L(Hom_{<l})` belongs to `Hom_{<l}`, then `Hom_{<l}` is the power set
+of the reals in `L(Hom_{<l})`. -/
 theorem map_power_inL_homLt (hl : IsLimWoodin l)
     (h : ∀ E : N, E ⊆ Rl N → InL (HomLt l omega) E → E ∈ HomLt l omega) :
     InL.emb (HomLt l omega) (power (Rl _)) = HomLt l omega := by
@@ -122,8 +125,9 @@ theorem map_power_inL_homLt (hl : IsLimWoodin l)
     exact h _ (hR ▸ e.subset_iff.2 (mem_power.1 (e.mem_iff.1 hB))) B.2
   · exact e.mem_map.2 ⟨⟨B, (inL_self _).mem hB⟩, mem_power.2 (e.subset_iff.1 (hR ▸ (mem_HomLt.1 hB).1)), rfl⟩
 
-/-- If every set of reals in `L(Hom_{<l})` belongs to `Hom_{<l}`, then all sets of reals of `L(Hom_{<l})` are Suslin in
-`L(Hom_{<l})`: a set in `Hom_{<l}` has a scale whose relation is in `Hom_{<l}`, by Theorem 5.3. -/
+/-- If every set of reals in `L(Hom_{<l})` belongs to `Hom_{<l}`, then all sets of reals of
+`L(Hom_{<l})` are Suslin in `L(Hom_{<l})`: a set in `Hom_{<l}` has a scale whose relation is in
+`Hom_{<l}`, by Theorem 5.3. -/
 theorem isSuslin_inL_homLt (hl : IsLimWoodin l)
     (h : ∀ E : N, E ⊆ Rl N → InL (HomLt l omega) E → E ∈ HomLt l omega) {E : classSub (InL (HomLt l omega))}
     (hE : E ⊆ Rl _) : IsSuslin E := by
@@ -142,8 +146,9 @@ theorem isSuslin_inL_homLt (hl : IsLimWoodin l)
   rw [← h1]
   exact (h2.scaleOn hdc (tsec_subset _ _) (tsec_subset _ _)).isSuslin hdc.ccRl
 
-/-- If every set of reals in `L(Hom_{<l})` belongs to `Hom_{<l}`, then `L(Hom_{<l})` satisfies `AD⁺`: the sets in
-`Hom_{<l}` are determined, and `AD⁺` holds in a model of AD in which all sets of reals are Suslin. -/
+/-- If every set of reals in `L(Hom_{<l})` belongs to `Hom_{<l}`, then `L(Hom_{<l})` satisfies
+`AD⁺`: the sets in `Hom_{<l}` are determined, and `AD⁺` holds in a model of AD in which all sets of
+reals are Suslin. -/
 theorem adPlus_inL_homLt (hl : IsLimWoodin l)
     (h : ∀ E : N, E ⊆ Rl N → InL (HomLt l omega) E → E ∈ HomLt l omega) :
     ADPlus (classSub (InL (HomLt l omega))) := by
@@ -158,11 +163,12 @@ theorem adPlus_inL_homLt (hl : IsLimWoodin l)
 
 end LHom
 
-/-- **`L(Hom_{<l})` is a counterexample.** Its sets of reals are the elements of `Hom_{<l}`, since `Hom_{<l}` is sealed
-(`HomModel.sealedLt_of_rflCtr`, `SealedLt.mem_homLt_of_inL`). They are determined and Suslin in `L(Hom_{<l})`, so it
-satisfies `AD⁺` (`adPlus_inL_homLt`). The formula holds in `L(Hom_{<l})` because it holds in a level. If it held in a
-level over a proper initial segment of the Wadge order, then this would be the set of the sets below some
-`C ∈ Hom_{<l}`, against `HomModel.leastFor_of_rflCtr`. -/
+/-- **`L(Hom_{<l})` is a counterexample.** Its sets of reals are the elements of `Hom_{<l}`, since
+`Hom_{<l}` is sealed (`HomModel.sealedLt_of_rflCtr`, `SealedLt.mem_homLt_of_inL`). They are
+determined and Suslin in `L(Hom_{<l})`, so it satisfies `AD⁺` (`adPlus_inL_homLt`). The formula
+holds in `L(Hom_{<l})` because it holds in a level. If it held in a level over a proper initial
+segment of the Wadge order, then this would be the set of the sets below some `C ∈ Hom_{<l}`,
+against `HomModel.leastFor_of_rflCtr`. -/
 theorem HomModel.rflCtr_inL_homLt (M : HomModel V) (hφ : IsSigma1 φ) (h : RflCtr φ V) {A : V}
     (h1 : φ.Realize Empty.elim ![A, power (Rl V)]) (h2 : ∀ θ, IsTheta θ → ¬ Rfl8 θ A φ) {Y T : M.N}
     (hT : M.Star Y T A) : RflCtr φ (classSub (InL (HomLt M.l omega))) := by
@@ -211,8 +217,9 @@ theorem HomModel.rflCtr_inL_homLt (M : HomModel V) (hφ : IsSigma1 φ) (h : RflC
     rw [← hPe]
     exact (key P α).2 h6
 
-/-- The set `Hom_{<l}` of `N` belongs to `HC` of `V`, and `L(Hom_{<l})` is the same in `N` and in `V`. The set is an
-element of a level of `N` below `l`, and these levels are countable sets of `V`. -/
+/-- The set `Hom_{<l}` of `N` belongs to `HC` of `V`, and `L(Hom_{<l})` is the same in `N` and in
+`V`. The set is an element of a level of `N` below `l`, and these levels are countable sets of
+`V`. -/
 theorem HomModel.exists_isHC_homLt (M : HomModel V) :
     ∃ P : V, IsHC P ∧ Nonempty (classSub (InL (HomLt M.l omega)) ≃[L] classSub (InL P)) := by
   have hl := M.lim.1

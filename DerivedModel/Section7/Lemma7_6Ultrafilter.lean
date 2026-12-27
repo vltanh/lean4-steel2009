@@ -6,15 +6,18 @@ public import DerivedModel.Section7.Lemma7_6Defs
 /-!
 # The ultrapower by the second filter
 
-Let `H, G, F, E` have the properties of `IsPair` over `V`. This module derives the parts of Lemma 7.6 of
-J. R. Steel, *The derived model theorem*, that do not mention `Hom*`.
+Let `H, G, F, E` have the properties of `IsPair` over `V`. This module derives the parts of Lemma
+7.6 of J. R. Steel, *The derived model theorem*, that do not mention `Hom*`.
 
 * `IsPair.genAt`: for a successor Woodin cardinal `δ < l` with `⋃b ∈ V_δ`, the set `G ∩ ℚ_{<δ}` is a
   `V`-generic filter. This is part (a).
-* `IsPair.uf`: the filter `G` is an ultrafilter on the tower `ℚ_{<l}`, so that `Ult(V, G)` is defined.
-* `IsPair.hasInitial`: the ordinals up to `α` are in the well-founded part of `Ult(V, G)`. This is part (b).
+* `IsPair.uf`: the filter `G` is an ultrafilter on the tower `ℚ_{<l}`, so that `Ult(V, G)` is
+  defined.
+* `IsPair.hasInitial`: the ordinals up to `α` are in the well-founded part of `Ult(V, G)`. This is
+  part (b).
 * `IsPair.exists_realOf`: each real of `Ult(V, G)` is a real of the outer model.
-  `IsPair.exists_realOf_iff`: the reals of `Ult(V, G)` are the reals represented by the functions in `V`.
+  `IsPair.exists_realOf_iff`: the reals of `Ult(V, G)` are the reals represented by the functions in
+  `V`.
 * `exists_tower_ultrafilter`: Lemma 7.6 without the clauses on `Hom*`.
 -/
 
@@ -55,9 +58,9 @@ theorem cls_notMem_of (hc : c ∈ J.J) (h : KNot c f.val g.val) : J.cls f ∉ J.
 theorem cls_mem_j_of {N : V} (h : ∀ x, x ∈ dom f.val → app f.val x ∈ N) : J.cls f ∈ J.j N :=
   (TowerUF.cls_mem_j J).2 ⟨dom f.val, f.dm_mem, .refl _, fun x hx => by rw [kk_eq_app hx]; exact h x hx⟩
 
-/-- If a relation `F` between the ordinals `β ≤ α` and functions with values in `α + 1` has the properties of
-the relation "`f` represents `β`", then the ordinals up to `α` are in the well-founded part of the
-ultrapower. -/
+/-- If a relation `F` between the ordinals `β ≤ α` and functions with values in `α + 1` has the
+properties of the relation "`f` represents `β`", then the ordinals up to `α` are in the well-founded
+part of the ultrapower. -/
 theorem exists_initial_of (hα : IsOrd α) {F : V → J.Fnc → Prop} (h1 : ∀ β, β ∈ succ α → ∃ f, F β f)
     (h2 : ∀ β, β ∈ succ α → ∀ γ, γ ∈ β → ∀ f g, F β f → F γ g → J.cls g ∈ J.cls f)
     (h3 : ∀ β, β ∈ succ α → ∀ f g, F β f → F β g → J.cls f = J.cls g)
@@ -169,8 +172,8 @@ theorem val_mem_fnS {N : V} {f : (h.uf hl hb).Fnc} (hf : ∀ x, x ∈ dom f.val 
 
 /-! ### Part (b): the well-founded part -/
 
-/-- The classes of the functions that represent the ordinals up to `α` in the relation `F` form an initial
-segment of the ordinals of the ultrapower. -/
+/-- The classes of the functions that represent the ordinals up to `α` in the relation `F` form an
+initial segment of the ordinals of the ultrapower. -/
 theorem exists_initial (hα : IsOrd α) : ∃ Φ : V → (h.uf hl hb).Ult,
     (∀ β, β ∈ succ α → ∀ f : (h.uf hl hb).Fnc, f.val ∈ Fords l α ∧ F β f.val →
       (h.uf hl hb).cls f = Φ β) ∧
@@ -337,10 +340,10 @@ end Outer
 
 /-! ### Lemma 7.6 without the clauses on `Hom*` -/
 
-/-- **The ultrafilter on the tower.** Lemma 7.6 without the clauses on `Hom*`: in a generic extension of `V[H]`
-there is an ultrafilter on `ℚ_{<l}` that contains `b`, whose restrictions to the towers at the successor
-Woodin cardinals above `rk ⋃b` are generic, such that `α` is in the well-founded part of the ultrapower and
-the reals of the ultrapower are the elements of `ℝ*`. -/
+/-- **The ultrafilter on the tower.** Lemma 7.6 without the clauses on `Hom*`: in a generic
+extension of `V[H]` there is an ultrafilter on `ℚ_{<l}` that contains `b`, whose restrictions to the
+towers at the successor Woodin cardinals above `rk ⋃b` are generic, such that `α` is in the
+well-founded part of the ultrapower and the reals of the ultrapower are the elements of `ℝ*`. -/
 theorem exists_tower_ultrafilter [Countable V] (hl : IsLimWoodin l) (H : Generic (levyCol l)) (hα : IsOrd α)
     (hb : b ∈ condQ l) :
     ∃ (ℍ : ForcingNotion H.Ext) (K : Generic ℍ) (g : K.Ext) (G : TowerUF V),

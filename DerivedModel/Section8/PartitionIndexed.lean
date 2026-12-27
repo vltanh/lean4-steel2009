@@ -7,20 +7,22 @@ public import DerivedModel.Section8.PartitionFlip
 # The function that flips towers, with the indices of the measures
 
 The function `F` of the construction of Lemma 8.7 (`flF`) commutes with projections, but it is not
-injective: a measure of dimension one that is principal at `⟨α⟩` goes to the measure that is given by the
-values `f(⟨α⟩)` of the functions `f` alone, and this measure is the same for all `α`. So `F(μ)` can project
-to `F(ν)` although `μ` does not project to `ν`. This file corrects the function: each coordinate `α_i` of
-the sequences is replaced by a code of the pair of `α_i` and the index of the projection `μ_i` in the
-ordinal definable enumeration `measIx κ` of the measures on `κ^{<ω}`.
+injective: a measure of dimension one that is principal at `⟨α⟩` goes to the measure that is given
+by the values `f(⟨α⟩)` of the functions `f` alone, and this measure is the same for all `α`. So
+`F(μ)` can project to `F(ν)` although `μ` does not project to `ν`. This file corrects the function:
+each coordinate `α_i` of the sequences is replaced by a code of the pair of `α_i` and the index of
+the projection `μ_i` in the ordinal definable enumeration `measIx κ` of the measures on `κ^{<ω}`.
 
-* `cdp θ a e`: the code of the pair of ordinals `a`, `e` below `θ`, the rank of the pair in the order of
-  `θ × θ` in which the maximum comes first. For `θ = Θ` the codes are below `Θ` (`cdp_mem_theta`), and the
-  codes of the pairs of elements of `γ` are below the code of `(γ, γ)` (`cdp_mem_cdp`).
-* `ixS κ θ μ s`: the sequence of the codes of the pairs of `s(i)` and the index of `mprj κ (i + 1) μ`.
+* `cdp θ a e`: the code of the pair of ordinals `a`, `e` below `θ`, the rank of the pair in the
+  order of `θ × θ` in which the maximum comes first. For `θ = Θ` the codes are below `Θ`
+  (`cdp_mem_theta`), and the codes of the pairs of elements of `γ` are below the code of `(γ, γ)`
+  (`cdp_mem_cdp`).
+* `ixS κ θ μ s`: the sequence of the codes of the pairs of `s(i)` and the index of
+  `mprj κ (i + 1) μ`.
 * `ixM κ l θ μ`: the image of `F(μ)` under `ixS κ θ μ`. `ixF κ l θ`: this function on `meas₁ κ`.
 * `AD.projects_ixM_iff`: `μ` projects to `ν` if and only if `ixM κ l θ μ` projects to `ixM κ l θ ν`.
-* `AD.ctblComplete_ixM_iff`: for a tower the images under `ixM` and under `flM` are both countably complete
-  or both not.
+* `AD.ctblComplete_ixM_iff`: for a tower the images under `ixM` and under `flM` are both countably
+  complete or both not.
 -/
 
 @[expose] public section
@@ -35,8 +37,8 @@ section Defs
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
-/-- The order of the pairs of elements of the ordinal `θ` in which the maximum comes first, then the first
-component, then the second component. -/
+/-- The order of the pairs of elements of the ordinal `θ` in which the maximum comes first, then the
+first component, then the second component. -/
 noncomputable def gpR (θ : V) : V := sep (prod (prod θ θ) (prod θ θ)) fun q =>
   opair (opair (pfst (pfst q) ∪ psnd (pfst q)) (pfst q))
     (opair (pfst (psnd q) ∪ psnd (psnd q)) (psnd q)) ∈
@@ -60,8 +62,8 @@ noncomputable def ixS (κ θ μ s : V) : V :=
     (h₃ : DT f₃) (h₄ : DT f₄) : DT fun c => ixS (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
   unfold DerivedModel.ixS; prove_def
 
-/-- The image of the measure `F(μ)` under the map that joins the index of the projection of `μ` to each
-coordinate. -/
+/-- The image of the measure `F(μ)` under the map that joins the index of the projection of `μ` to
+each coordinate. -/
 noncomputable def ixM (κ l θ μ : V) : V := sep (power (FinSeq θ)) fun A =>
   sep (FinSeq θ) (fun s => ixS κ θ μ s ∈ A) ∈ flM κ l θ μ
 
@@ -202,8 +204,8 @@ theorem AD.ixS_mem (hμ : IsMeasOn₁ (FinSeq κ) μ) (hs : s ∈ FinSeq θ) : i
     exact cdp_mem_theta hθ ((isFunc_of_mem_FinSeq hs).app_mem hi)
       (AD.measIx_mprj_mem hA hdc hθ hκ hμ (succ_mem_omega (mem_omega_of_mem hd hi)))⟩
 
-/-- A property holds almost everywhere for the measure with indices if it holds at the sequence of the codes
-for almost all sequences. -/
+/-- A property holds almost everywhere for the measure with indices if it holds at the sequence of
+the codes for almost all sequences. -/
 theorem AD.ae_ixM_iff (hμ : IsMeasOn₁ (FinSeq κ) μ) {P : V → Prop}
     (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def) :
     sep (FinSeq θ) P ∈ ixM κ l θ μ ↔ sep (FinSeq θ) (fun s => P (ixS κ θ μ s)) ∈ flM κ l θ μ := by
@@ -275,8 +277,8 @@ theorem AD.ixM_inj (hμ : IsMeasOn₁ (FinSeq κ) μ) (hν : IsMeasOn₁ (FinSeq
       (AD.measIx_mem_theta hA hdc hθ hκ hμ') hb (AD.measIx_mem_theta hA hdc hθ hκ hν')
       (h3.symm.trans h4)).2
 
-/-- **Clause (b) of Lemma 8.7**: `μ` projects to `ν` if and only if the image of `μ` projects to the image
-of `ν`. -/
+/-- **Clause (b) of Lemma 8.7**: `μ` projects to `ν` if and only if the image of `μ` projects to the
+image of `ν`. -/
 theorem AD.projects_ixM_iff (hμ : IsMeasOn₁ (FinSeq κ) μ) (hν : IsMeasOn₁ (FinSeq κ) ν) :
     Projects κ μ ν ↔ Projects θ (ixM κ l θ μ) (ixM κ l θ ν) := by
   obtain ⟨n, hn⟩ := hμ.exists_isDim
@@ -297,9 +299,9 @@ theorem AD.projects_ixM_iff (hμ : IsMeasOn₁ (FinSeq κ) μ) (hν : IsMeasOn�
     rw [AD.ixM_inj hA hdc hθ hκ hF hν (hμ.mprj hm.1) h1]
     exact projects_mprj hμ.ult hn hm.1 hmn
 
-/-- For each measure `μ` there is `β < Θ` such that the measure with indices concentrates on `β^{<ω}`. The
-bound depends on the index of `μ`. A common bound for a small set of measures is stated for `flM` only
-(`AD.exists_flM_bound`). -/
+/-- For each measure `μ` there is `β < Θ` such that the measure with indices concentrates on
+`β^{<ω}`. The bound depends on the index of `μ`. A common bound for a small set of measures is
+stated for `flM` only (`AD.exists_flM_bound`). -/
 theorem AD.exists_ixM_bound {β₀ : V} (hμ : IsMeasOn₁ (FinSeq κ) μ) (hβ₀ : β₀ ∈ θ)
     (h1 : FinSeq β₀ ∈ flM κ l θ μ) : ∃ β, β ∈ θ ∧ FinSeq β ∈ ixM κ l θ μ := by
   have hO := hθ.isOrd

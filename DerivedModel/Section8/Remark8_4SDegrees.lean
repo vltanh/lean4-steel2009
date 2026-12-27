@@ -8,20 +8,20 @@ public import SetModel.HODWoodin.DegreeModels
 /-!
 # An ultrafilter on the sequences of degrees
 
-Let `D` be a set with an ultrafilter `U_s` for each finite sequence `s` of elements of `D`. A set `C` of
-`ω`-sequences is large if there is a function `Φ` with `Φ(s) ∈ U_s` such that each sequence `x` with
-`x(k) ∈ Φ(x ↾ k)` for all `k` belongs to `C`. These sets form a filter.
+Let `D` be a set with an ultrafilter `U_s` for each finite sequence `s` of elements of `D`. A set
+`C` of `ω`-sequences is large if there is a function `Φ` with `Φ(s) ∈ U_s` such that each sequence
+`x` with `x(k) ∈ Φ(x ↾ k)` for all `k` belongs to `C`. These sets form a filter.
 
 * `trf D U`: this filter.
-* `trf_dich`: under `AD_ℝ`, for the degrees relative to `Y` and the cone measure, every set of sequences is large or
-  has a large complement.
-* `isUltOn_trf`, `ctblCompl_trf`: so the filter is an ultrafilter, and it is closed under countable intersections,
-  like every ultrafilter in a model of AD.
+* `trf_dich`: under `AD_ℝ`, for the degrees relative to `Y` and the cone measure, every set of
+  sequences is large or has a large complement.
+* `isUltOn_trf`, `ctblCompl_trf`: so the filter is an ultrafilter, and it is closed under countable
+  intersections, like every ultrafilter in a model of AD.
 
-The proof of `trf_dich` is by the game in which the players choose reals `x_0, x_1, …` and the `n`-th degree is the
-degree of `x_{2n} ⊕ x_{2n+1}`. For a strategy of one of the players, a function `Φ` such that all sequences with
-`x(k) ∈ Φ(x ↾ k)` are the sequences of the degrees of plays that follow the strategy is given by
-`exists_degree_function`.
+The proof of `trf_dich` is by the game in which the players choose reals `x_0, x_1, …` and the
+`n`-th degree is the degree of `x_{2n} ⊕ x_{2n+1}`. For a strategy of one of the players, a function
+`Φ` such that all sequences with `x(k) ∈ Φ(x ↾ k)` are the sequences of the degrees of plays that
+follow the strategy is given by `exists_degree_function`.
 
 ## References
 
@@ -29,8 +29,8 @@ degree of `x_{2n} ⊕ x_{2n+1}`. For a strategy of one of the players, a functio
 * P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Section 6.2.
 
 The ultrafilter `trf` takes the place of the supercompactness measures of Steel and Trang, for which
-Lemmas 15 and 27 give the properties of almost all sets (see `Remark8_4SModel.lean`). They obtain the
-measures from `AD_ℝ` as well, by Solovay's measure on the countable sets of reals. The proof of
+Lemmas 15 and 27 give the properties of almost all sets (see `Remark8_4SModel.lean`). They obtain
+the measures from `AD_ℝ` as well, by Solovay's measure on the countable sets of reals. The proof of
 `trf_dich` is not taken from a source.
 -/
 
@@ -68,8 +68,8 @@ theorem isNodeUlt_cnU (h : AD V) (Y : V) : IsNodeUlt (𝔻 Y) (cnU Y) := fun s h
 
 theorem app_cnU {s : V} (hs : s ∈ FinSeq (𝔻 Y)) : app (cnU Y) s = μD Y := app_lam (F := fun _ => μD Y) hs
 
-/-- **The Ramsey property for the degrees.** Under `AD_ℝ` every set of `ω`-sequences of degrees is large or has a
-large complement. -/
+/-- **The Ramsey property for the degrees.** Under `AD_ℝ` every set of `ω`-sequences of degrees is
+large or has a large complement. -/
 theorem trf_dich (h : AD V) (hdc : DCon (Rl V)) (hR : ADR V) (hC : C ⊆ funcs omega (𝔻 Y)) :
     C ∈ trf (𝔻 Y) (cnU Y) ∨ funcs omega (𝔻 Y) \ C ∈ trf (𝔻 Y) (cnU Y) := by
   have hA : ∀ w, w ∈ sep (funcs omega (Rl V)) (fun w => dsq Y w ∈ C) ↔ IsFunc w omega (Rl V) ∧ dsq Y w ∈ C :=

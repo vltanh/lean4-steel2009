@@ -10,10 +10,11 @@ public import DerivedModel.Section8.Theorem8_1Level
 
 Let `N` be a countable model of ZFC and let `l` be a limit of Woodin cardinals.
 
-* `SealedTow l`: the embeddings by the countable towers of `N` at the Woodin cardinals below `l` send `Hom_{<l}` to
-  `Hom_{<l}` of the extension by the tower. `SealedTow.map`: this is invariant under isomorphisms.
-* `SealedLt.tow`, `SealedLt.ext`: if `Hom_{<l}` is sealed, then `SealedTow` holds in `N`, and `Hom_{<l}` is sealed in
-  the extensions of `N` by forcing notions of size less than `l`.
+* `SealedTow l`: the embeddings by the countable towers of `N` at the Woodin cardinals below `l`
+  send `Hom_{<l}` to `Hom_{<l}` of the extension by the tower. `SealedTow.map`: this is invariant
+  under isomorphisms.
+* `SealedLt.tow`, `SealedLt.ext`: if `Hom_{<l}` is sealed, then `SealedTow` holds in `N`, and
+  `Hom_{<l}` is sealed in the extensions of `N` by forcing notions of size less than `l`.
 
 ## References
 
@@ -34,13 +35,14 @@ section Transport
 
 variable {A B : Type u} [L.Structure A] [L.Structure B] [IsZFC A] [IsZFC B]
 
-/-- The embeddings by the countable towers at the Woodin cardinals below `l` send `Hom_{<l}` to `Hom_{<l}` of the
-extension by the tower. -/
+/-- The embeddings by the countable towers at the Woodin cardinals below `l` send `Hom_{<l}` to
+`Hom_{<l}` of the extension by the tower. -/
 def SealedTow (l : A) : Prop :=
   ∀ (δ : A) (hδ : IsLim δ), IsWoodin δ → δ ∈ l → ∀ (J : Generic (towerQ δ hδ)) (π : (J.uf (.countable hδ)).Ult → J.Ext),
     J.IsCollapse (.countable hδ) π → towJ J π (HomLt l omega) = HomLt (J.chkEmb l) omega
 
-/-- A generic filter over an isomorphic model gives a generic filter, and the extensions are isomorphic. -/
+/-- A generic filter over an isomorphic model gives a generic filter, and the extensions are
+isomorphic. -/
 theorem exists_generic_of_map (e : EndEmb A B) (he : Function.Surjective e) {ℙ : ForcingNotion A}
     {ℙ' : ForcingNotion B} (h : ℙ' = e.mapF ℙ) (K : Generic ℙ') :
     ∃ (G : Generic ℙ) (E : EndEmb G.Ext K.Ext), (∀ p, p ∈ G ↔ e p ∈ K) ∧ Function.Surjective E ∧
@@ -144,7 +146,8 @@ section Small
 variable {N : Type u} [L.Structure N] [IsZFC N] [Countable N] {l : N}
 
 omit [Countable N] in
-/-- An extension by a forcing notion of size less than `l` is an extension by a forcing notion in `V_l`. -/
+/-- An extension by a forcing notion of size less than `l` is an extension by a forcing notion in
+`V_l`. -/
 theorem exists_copy_mem_Vs (hl : IsLim l) {ℙ : ForcingNotion N} (hℙ : SizeLt ℙ.P l) (G : Generic ℙ) :
     ∃ (ℙ' : ForcingNotion N) (G' : Generic ℙ') (e : G'.Ext ≃[L] G.Ext), ℙ'.P ∈ Vs l ∧
       ∀ x, e (G'.chkEmb x) = G.chkEmb x := by
@@ -160,7 +163,8 @@ theorem SealedLt.tow_ext (hl : IsLim l) (hs : SealedLt l) {ℙ : ForcingNotion N
   exact SealedTow.map (equivEmb e) e.surjective (hs ℙ' h1 G')
 
 omit [Countable N] in
-/-- If `Hom_{<l}` is sealed, then the embeddings by the countable towers of `N` send `Hom_{<l}` to `Hom_{<l}`. -/
+/-- If `Hom_{<l}` is sealed, then the embeddings by the countable towers of `N` send `Hom_{<l}` to
+`Hom_{<l}`. -/
 theorem SealedLt.tow (hl : IsLim l) (hs : SealedLt l) : SealedTow l := by
   obtain ⟨ℙ, G, e, hP, he⟩ := exists_trivial_generic (V := N)
   have h1 : ℙ.P ∈ Vs l := hP ▸ one_mem_Vs hl
@@ -182,8 +186,8 @@ theorem SealedLt.map {M : Type u} [L.Structure M] [IsZFC M] (e : EndEmb N M) (he
   rw [← hEx]
   exact SealedTow.map E hE (hs ℚ' h1 H')
 
-/-- **Sealing in small extensions.** If `Hom_{<l}` is sealed, then it is sealed in the extensions by forcing notions of
-size less than `l`. -/
+/-- **Sealing in small extensions.** If `Hom_{<l}` is sealed, then it is sealed in the extensions by
+forcing notions of size less than `l`. -/
 theorem SealedLt.ext (hl : IsLimWoodin l) (hs : SealedLt l) {ℙ : ForcingNotion N} (hℙ : SizeLt ℙ.P l)
     (G : Generic ℙ) : SealedLt (G.chkEmb l) := by
   obtain ⟨ℙ', G', e, h1, he⟩ := exists_copy_mem_Vs hl.1 hℙ G

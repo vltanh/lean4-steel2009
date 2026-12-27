@@ -7,32 +7,41 @@ public import Mathlib.ModelTheory.Satisfiability
 /-!
 # The derived model theorem: statements
 
-J. R. Steel, *The derived model theorem*, Logic Colloquium '06, Lecture Notes in Logic 32 (2009), 280-327.
+J. R. Steel, *The derived model theorem*, Logic Colloquium '06, Lecture Notes in Logic 32 (2009),
+280-327.
 
-**Setting.** `V` is an arbitrary countable model of ZFC: a structure for the language `L` with one binary relation symbol `∈` that satisfies `IsZFC`,
-which lists the axioms of ZFC as statements about `V`. Separation and replacement range over the predicates that first-order formulas with parameters in
-`V` define (`DP`). `V` is countable, so that generic filters exist. A theorem about all countable models of ZFC is a theorem of ZFC, by the completeness
-theorem.
+**Setting.** `V` is an arbitrary countable model of ZFC: a structure for the language `L` with one
+binary relation symbol `∈` that satisfies `IsZFC`, which lists the axioms of ZFC as statements about
+`V`. Separation and replacement range over the predicates that first-order formulas with parameters
+in `V` define (`DP`). `V` is countable, so that generic filters exist. A theorem about all countable
+models of ZFC is a theorem of ZFC, by the completeness theorem.
 
-Every notion of set theory is defined inside the model: `x ∈ y`, `x ⊆ y`, `opair x y`, `power x`, `omega` and so on are the pair, the power set and the
-natural numbers of the model, not of Lean.
+Every notion of set theory is defined inside the model: `x ∈ y`, `x ⊆ y`, `opair x y`, `power x`,
+`omega` and so on are the pair, the power set and the natural numbers of the model, not of Lean.
 
 **Conventions.**
 
-* `IsGen P R J`: `J` is a `V`-generic filter on the poset `(P, R)` of `V`. `IsGenExt J W i`: the model `W`, with the embedding `i : V → W`, is the generic
-  extension `V[J]`, the least transitive model of ZFC that contains `V` and `J`. `exists_genExt` and `genExt_unique` say that it exists and is unique.
-* `colP l` is the set of the conditions of the Levy collapse `Col(ω, <l)`, with the order `colR l`. `IsLimWoodin l`: `l` is a limit of Woodin cardinals.
-* `IsRStar l J i r`: `r` is the set `ℝ*` of the reals that belong to `V[J ↾ α]` for some `α < l`. `IsHomStar l J i r h`: `h` is the set `Hom*` of the sets
-  `p[T] ∩ ℝ*`, for the trees `T ∈ V[J ↾ α]`, `α < l`, that are `l`-absolutely complemented in `V[J ↾ α]`. `exists_star` says that these sets exist in `V[J]`
-  and are unique. `DM r h` is the derived model `L(ℝ*, Hom*)`.
-* `ADPlus W` is the theory `AD⁺`: the axiom of determinacy, dependent choice for the reals, Ordinal Determinacy, and the statement that every set of reals
-  has an `∞`-Borel code. `ADR W` is `AD_ℝ`, the determinacy of all games on the reals. `SCS A`: the set `A` of reals is Suslin and co-Suslin.
-* `HomLt l omega` is the set `Hom_{<l}` of the sets of reals that are `κ`-homogeneous for all `κ < l`.
+* `IsGen P R J`: `J` is a `V`-generic filter on the poset `(P, R)` of `V`. `IsGenExt J W i`: the
+  model `W`, with the embedding `i : V → W`, is the generic extension `V[J]`, the least transitive
+  model of ZFC that contains `V` and `J`. `exists_genExt` and `genExt_unique` say that it exists and
+  is unique.
+* `colP l` is the set of the conditions of the Levy collapse `Col(ω, <l)`, with the order `colR l`.
+  `IsLimWoodin l`: `l` is a limit of Woodin cardinals.
+* `IsRStar l J i r`: `r` is the set `ℝ*` of the reals that belong to `V[J ↾ α]` for some `α < l`.
+  `IsHomStar l J i r h`: `h` is the set `Hom*` of the sets `p[T] ∩ ℝ*`, for the trees
+  `T ∈ V[J ↾ α]`, `α < l`, that are `l`-absolutely complemented in `V[J ↾ α]`. `exists_star` says
+  that these sets exist in `V[J]` and are unique. `DM r h` is the derived model `L(ℝ*, Hom*)`.
+* `ADPlus W` is the theory `AD⁺`: the axiom of determinacy, dependent choice for the reals, Ordinal
+  Determinacy, and the statement that every set of reals has an `∞`-Borel code. `ADR W` is `AD_ℝ`,
+  the determinacy of all games on the reals. `SCS A`: the set `A` of reals is Suslin and co-Suslin.
+* `HomLt l omega` is the set `Hom_{<l}` of the sets of reals that are `κ`-homogeneous for all
+  `κ < l`.
 
 **Theorems.**
 
 * `theorem7_1`: the paper's Theorem 7.1, the derived model theorem.
-* `theorem9_3`: the paper's Theorem 9.3. If `l` is also a limit of `<l`-strong cardinals, then the derived model satisfies `AD_ℝ`.
+* `theorem9_3`: the paper's Theorem 9.3. If `l` is also a limit of `<l`-strong cardinals, then the
+  derived model satisfies `AD_ℝ`.
 * `theorem5_3`: the paper's Theorem 5.3. Every set in `Hom_{<l}` has a scale in `Hom_{<l}`.
 -/
 
@@ -683,8 +692,8 @@ and `ν(A) = μ({u : u ↾ m ∈ A})` for all `A ⊆ Z^m`. -/
 def Projects (Z μ ν : V) : Prop := ∃ m n, m ⊆ n ∧ IsDim Z μ n ∧ IsDim Z ν m ∧
   ∀ A, A ⊆ pw Z m → (A ∈ ν ↔ sep (pw Z n) (fun u => rst u m ∈ A) ∈ μ)
 
-/-- The sequence `⟨μ_n : n < ω⟩` is countably complete: whenever `μ_n(A_n) = 1` for all `n`, there is
-a function `f` on `ω` with `f ↾ n ∈ A_n` for all `n`. -/
+/-- The sequence `⟨μ_n : n < ω⟩` is countably complete: whenever `μ_n(A_n) = 1` for all `n`, there
+is a function `f` on `ω` with `f ↾ n ∈ A_n` for all `n`. -/
 def CtblComplete (μ : V) : Prop := ∀ A, (∀ n, n ∈ (omega : V) → app A n ∈ app μ n) →
   ∃ f, IsFn f omega ∧ ∀ n, n ∈ (omega : V) → rst f n ∈ app A n
 
@@ -733,8 +742,8 @@ variable {W : Type u} [L.Structure W] [IsZF W]
 def IsInfBorel (A : W) : Prop := ∃ S l i, IsCode S l ∧ i ∈ l ∧ cdA S i = A
 
 variable (W) in
-/-- **Ordinal Determinacy.** For every nonzero `l < Θ`, every continuous `f : l^ω → ω^ω` and every set
-`A` of reals, the game on `l` with the payoff set `f⁻¹(A)` is determined. -/
+/-- **Ordinal Determinacy.** For every nonzero `l < Θ`, every continuous `f : l^ω → ω^ω` and every
+set `A` of reals, the game on `l` with the payoff set `f⁻¹(A)` is determined. -/
 def OrdDet : Prop := ∀ θ l f A : W, IsTheta θ → l ∈ θ → l ≠ ∅ → IsCtsM l f → A ⊆ Rl W →
   IsDet l evs (sep (funcs omega l) fun p => app f p ∈ A)
 
@@ -857,15 +866,16 @@ def IsRStar {W : Type u} [L.Structure W] [IsZFC W] (l : V) (J : Set V) (i : V �
     (e : U → W), IsInterm J i α k e ∧ ∃ y, x = e y
 
 /-- The trees `T` on `X × Y` and `U` on `X × Z` are `κ`-absolute complements: `p[T] = X^ω \ p[U]`
-holds in every generic extension of `V` by a poset of size less than `κ`. The definition is meant for
-countable `V`, for which there are generic filters for every poset. -/
+holds in every generic extension of `V` by a poset of size less than `κ`. The definition is meant
+for countable `V`, for which there are generic filters for every poset. -/
 def AbsComplE (κ X Y Z T U : V) : Prop := IsTr X Y T ∧ IsTr X Z U ∧
   ∀ P R, IsPoset P R → SizeLt P κ → ∀ G, IsGen P R G →
     ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W), IsGenExt G W i →
       projM (i T) (i X) (i Y) = funcs omega (i X) \ projM (i U) (i X) (i Z)
 
-/-- The set `h` of `W = V[J]` is `Hom*`: its elements are the sets `p[T] ∩ ℝ*`, where `T` is a tree on
-some `ω × Y` that belongs to `V[J ↾ α]` for some `α < l` and is `l`-absolutely complemented there. -/
+/-- The set `h` of `W = V[J]` is `Hom*`: its elements are the sets `p[T] ∩ ℝ*`, where `T` is a tree
+on some `ω × Y` that belongs to `V[J ↾ α]` for some `α < l` and is `l`-absolutely complemented
+there. -/
 def IsHomStar {W : Type u} [L.Structure W] [IsZFC W] (l : V) (J : Set V) (i : V → W) (r h : W) :
     Prop :=
   ∀ A, A ∈ h ↔ ∃ α, α ∈ l ∧ ∃ (U : Type u) (_ : L.Structure U) (_ : IsZFC U) (k : V → U) (e : U → W),
@@ -885,7 +895,8 @@ namespace DerivedModelChallenge
 
 open SetModel DerivedModel
 
-/-- Over a countable model every condition `p` of a poset belongs to a generic filter `G`, and the extension `V[G]` exists. -/
+/-- Over a countable model every condition `p` of a poset belongs to a generic filter `G`, and the
+extension `V[G]` exists. -/
 theorem exists_genExt {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R p : V} (hP : IsPoset P R) (hp : p ∈ P) :
     ∃ G : Set V, IsGen P R G ∧ p ∈ G ∧ ∃ (W : Type u) (_ : L.Structure W) (_ : IsZFC W) (i : V → W), IsGenExt G W i := by
   sorry
@@ -902,22 +913,25 @@ theorem exists_star {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V}
     ∃ r h, IsRStar l J i r ∧ IsHomStar l J i r h ∧ (∀ r', IsRStar l J i r' → r' = r) ∧ ∀ h', IsHomStar l J i r h' → h' = h := by
   sorry
 
-/-- **Theorem 7.1** (Woodin, the derived model theorem). Let `l` be a limit of Woodin cardinals, and let `L(ℝ*, Hom*)` be a derived model at `l`. Then
-`L(ℝ*, Hom*)` satisfies `AD⁺`, and `Hom*` is the set of the sets `A ⊆ ℝ*` that are Suslin and co-Suslin in `L(ℝ*, Hom*)`. -/
+/-- **Theorem 7.1** (Woodin, the derived model theorem). Let `l` be a limit of Woodin cardinals, and
+let `L(ℝ*, Hom*)` be a derived model at `l`. Then `L(ℝ*, Hom*)` satisfies `AD⁺`, and `Hom*` is the
+set of the sets `A ⊆ ℝ*` that are Suslin and co-Suslin in `L(ℝ*, Hom*)`. -/
 theorem theorem7_1 {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V} {J : Set V} {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
     (hl : IsLimWoodin l) (hJ : IsGen (colP l) (colR l) J) (hW : IsGenExt J W i) {r h : W} (hr : IsRStar l J i r) (hh : IsHomStar l J i r h) :
     ∃ _ : IsZF (DM r h), ADPlus (DM r h) ∧ ∀ A : W, A ∈ h ↔ ∃ B : DM r h, (B : W) = A ∧ B ⊆ Rl (DM r h) ∧ SCS B := by
   sorry
 
-/-- **Theorem 9.3** (Woodin). Let `l` be a limit of Woodin cardinals and of cardinals that are `<l`-strong. In a derived model at `l` the sets of reals are
-the elements of `Hom*`, and the derived model satisfies `AD_ℝ`. -/
+/-- **Theorem 9.3** (Woodin). Let `l` be a limit of Woodin cardinals and of cardinals that are
+`<l`-strong. In a derived model at `l` the sets of reals are the elements of `Hom*`, and the derived
+model satisfies `AD_ℝ`. -/
 theorem theorem9_3 {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V} {J : Set V} {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
     (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ) (hJ : IsGen (colP l) (colR l) J) (hW : IsGenExt J W i) {r h : W}
     (hr : IsRStar l J i r) (hh : IsHomStar l J i r h) :
     ∃ _ : IsZF (DM r h), (∀ A : DM r h, A ⊆ Rl (DM r h) ↔ (A : W) ∈ h) ∧ ADR (DM r h) := by
   sorry
 
-/-- **Theorem 5.3** (Steel). If `l` is a limit of Woodin cardinals, then every set in `Hom_{<l}` has a scale whose relation is in `Hom_{<l}`. -/
+/-- **Theorem 5.3** (Steel). If `l` is a limit of Woodin cardinals, then every set in `Hom_{<l}` has
+a scale whose relation is in `Hom_{<l}`. -/
 theorem theorem5_3 {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V} (hl : IsLimWoodin l) {A : V} (hA : A ∈ HomLt l omega) :
     ∃ ψ, IsScale ψ A ∧ scaleRel ψ A ∈ HomLt l omega := by
   sorry

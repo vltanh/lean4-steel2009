@@ -5,12 +5,14 @@ public import DerivedModel.Section7.Lemma7_6Matching
 /-!
 # The filters of the hull satisfy the clauses
 
-Let `M` be the hull of the proof of Lemma 7.6 of J. R. Steel, *The derived model theorem*, for the parameters
-`l, b, α`, and let `H` be the generic filter on `Col(ω, <l)` over the collapse of `M` that Lemma 7.5 gives.
+Let `M` be the hull of the proof of Lemma 7.6 of J. R. Steel, *The derived model theorem*, for the
+parameters `l, b, α`, and let `H` be the generic filter on `Col(ω, <l)` over the collapse of `M`
+that Lemma 7.5 gives.
 
-* `TowerHull.ords`: the values `f(m ∩ ⋃dom f) ≤ α`, for `f ∈ M` with domain in the filter `G` of the hull.
-  `TowerHull.exists_ords_col`: the order type of this set is at least the image of `α + 1` under the
-  collapse of `M`. So the image of `α` is in the well-founded part of the ultrapower of the collapse.
+* `TowerHull.ords`: the values `f(m ∩ ⋃dom f) ≤ α`, for `f ∈ M` with domain in the filter `G` of the
+  hull. `TowerHull.exists_ords_col`: the order type of this set is at least the image of `α + 1`
+  under the collapse of `M`. So the image of `α` is in the well-founded part of the ultrapower of
+  the collapse.
 * `TowerHull.isPair`: the filters `H` and `G` have the properties of `IsPair` over `M`.
 * `TowerHull.exists_solution`: the image of the set of clauses under the collapse has a solution.
 -/
@@ -62,8 +64,8 @@ theorem mem_ords_of (hb : b ∈ condQ l) {β : W} (hβ : β ∈ succ α) (hβM :
 
 variable {h}
 
-/-- Every element of the image of `α + 1` under the collapse of `M` is the order type of the set of the
-values below some value `f(m ∩ ⋃dom f)`. -/
+/-- Every element of the image of `α + 1` under the collapse of `M` is the order type of the set of
+the values below some value `f(m ∩ ⋃dom f)`. -/
 theorem exists_ords_col (hα : IsOrd α) (hb : b ∈ condQ l) {β : h.M} (hβ : (β : W) ∈ succ α) :
     ∃ o, o ∈ h.ords ∧ col h.ords o = h.emb β := by
   have hO : ∀ o, o ∈ h.ords → IsOrd o := fun o ho => hα.succ.mem (h.ords_subset ho)
@@ -122,7 +124,8 @@ def RepReal (S : W) (f t : h.M) : Prop :=
 
 variable {h}
 
-/-- The relation between two values `f(m ∩ ⋃dom f)`, `g(m ∩ ⋃dom g)` holds on a set in the filter. -/
+/-- The relation between two values `f(m ∩ ⋃dom f)`, `g(m ∩ ⋃dom g)` holds on a set in the
+filter. -/
 theorem exists_inG_two {Q : ∀ A : ZModel.{u}, (Fin 3 → A) → Prop} (hQ : UP.{u} Q) (hl : IsLim l) {f g : h.M}
     {X Y : W} (hf : (f : W) ∈ fnS (condQ l) X) (hg : (g : W) ∈ fnS (condQ l) Y)
     (hfG : h.InG (dom (f : W))) (hgG : h.InG (dom (g : W))) (h1 : Q ⟨W⟩ ![kk h.m f, kk h.m g, ∅]) :
@@ -133,8 +136,8 @@ theorem exists_inG_two {Q : ∀ A : ZModel.{u}, (Fin 3 → A) → Prop} (hQ : UP
   exact ⟨⟨c, h2.1⟩, h.mem_condQ_iff.2 h3, h2, h4, h5, h6⟩
 
 /-- **The filters of the hull.** The filter `H` on `Col(ω, <l)` given by Lemma 7.5, the filter
-`G = {a : m ∩ ⋃a ∈ a}`, and the representations of ordinals and reals by the values `f(m ∩ ⋃dom f)` have
-the properties of `IsPair`, over `M`. -/
+`G = {a : m ∩ ⋃a ∈ a}`, and the representations of ordinals and reals by the values `f(m ∩ ⋃dom f)`
+have the properties of `IsPair`, over `M`. -/
 theorem isPair (hl : IsLimWoodin l) (hb : b ∈ condQ l) (hα : IsOrd α) {H : Generic (levyCol h.lM)} {S : W}
     (hS : IsImg h.emb H S) (hR : ∀ x, x ∈ Rl W →
       ((∃ β, β ∈ h.lM ∧ InExt h.emb (S ∩ h.emb (colP β)) x) ↔
@@ -393,8 +396,8 @@ theorem solAt_aE {S : W} {f t : h.M} : h.SolAt S ((aE f t : h.M) : W) ↔ h.RepR
       inG_dom_iff.1 h2, h3⟩))
 
 variable (h) in
-/-- **The image of the set of clauses under the collapse of the hull has a solution.** This is the paper's
-"there is such a `G`" for the collapse `N` of the hull. -/
+/-- **The image of the set of clauses under the collapse of the hull has a solution.** This is the
+paper's "there is such a `G`" for the collapse `N` of the hull. -/
 theorem exists_solution [Countable W] (hl : IsLimWoodin l) (hb : b ∈ condQ l) (hα : IsOrd α) :
     ∃ R : W, SatCl (h.emb (cl76 h.lM h.αM h.bM)) R := by
   obtain ⟨H, S, hS, hR⟩ := h.exists_collapse hl hb

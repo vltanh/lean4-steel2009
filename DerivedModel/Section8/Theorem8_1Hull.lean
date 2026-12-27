@@ -5,36 +5,37 @@ public import DerivedModel.Section8.Theorem8_1Types
 /-!
 # The hull theorem for a counterexample with a parameter
 
-The reflection theorem of the library (`SetModel.reflectsGood_SCS`) is about sentences with a set `E` of reals
-and a real parameter, and it describes a counterexample by a level of `L(C, ℝ)` that satisfies ZF. This file
-has the part of its proof that is about one pair of hulls, for a sentence about a Suslin and co-Suslin set and
-a set `E`, and without levels.
+The reflection theorem of the library (`SetModel.reflectsGood_SCS`) is about sentences with a set
+`E` of reals and a real parameter, and it describes a counterexample by a level of `L(C, ℝ)` that
+satisfies ZF. This file has the part of its proof that is about one pair of hulls, for a sentence
+about a Suslin and co-Suslin set and a set `E`, and without levels.
 
 * `jn2 A B`: the set of reals whose sections `0` and `1` are `A` and `B`.
-* `parA κ T x`: the section of `p[T]` that is coded by the real `x`. For a good tree `T` every Suslin set has this
-  form.
-* `ParHyp l κ T x₀`: the sections that are coded by `evn x₀` and `odd x₀` are complements of each other, and so are
-  the projections of their trees in all extensions by forcing notions below `l`.
-* `Ctx e ψ κ T κ' S x₀`: the properties of a model `L(A, ℝ)` of AD in which the sentence `ψ` holds for the
-  parameter `parA κ T (evn x₀)` and some set of reals, but for no Suslin and co-Suslin set. The predicate differs
-  from `SetModel.Ctr` by the parameter and by the absence of the clause on levels.
+* `parA κ T x`: the section of `p[T]` that is coded by the real `x`. For a good tree `T` every
+  Suslin set has this form.
+* `ParHyp l κ T x₀`: the sections that are coded by `evn x₀` and `odd x₀` are complements of each
+  other, and so are the projections of their trees in all extensions by forcing notions below `l`.
+* `Ctx e ψ κ T κ' S x₀`: the properties of a model `L(A, ℝ)` of AD in which the sentence `ψ` holds
+  for the parameter `parA κ T (evn x₀)` and some set of reals, but for no Suslin and co-Suslin set.
+  The predicate differs from `SetModel.Ctr` by the parameter and by the absence of the clause on
+  levels.
 * `UP.ctx`: one formula defines `Ctx` in all models of ZF.
-* `not_ctx_of_hullPair`: two hulls `X ⊆ Y` exclude a transitive model of `Ctx` over the collapse of `X` with the
-  reals of the collapse of `Y`.
+* `not_ctx_of_hullPair`: two hulls `X ⊆ Y` exclude a transitive model of `Ctx` over the collapse of
+  `X` with the reals of the collapse of `Y`.
 
-The last theorem follows `SetModel.hullCore`. The comparison of the sets of reals with a section of `p[T]` that
-is not in the model uses `exists_rd_of_tDetAll` in place of a level that satisfies AD.
+The last theorem follows `SetModel.hullCore`. The comparison of the sets of reals with a section of
+`p[T]` that is not in the model uses `exists_rd_of_tDetAll` in place of a level that satisfies AD.
 
-The argument is not the one of Steel and Trang, who refer to unpublished notes for the case of a largest Suslin
-cardinal. It is that of the reflection theorem of the library, with the comparison of Wilson's thesis, in which types
-over a tree take the place of the envelope.
+The argument is not the one of Steel and Trang, who refer to unpublished notes for the case of a
+largest Suslin cardinal. It is that of the reflection theorem of the library, with the comparison of
+Wilson's thesis, in which types over a tree take the place of the envelope.
 
 ## References
 
 * J. R. Steel, *The derived model theorem*, Sections 6 and 7.
 * J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Theorem 1.
-* T. M. Wilson, *Contributions to descriptive inner model theory*, PhD thesis, University of California,
-  Berkeley, 2012, Theorems 3.6.5 and 3.7.1.
+* T. M. Wilson, *Contributions to descriptive inner model theory*, PhD thesis, University of
+  California, Berkeley, 2012, Theorems 3.6.5 and 3.7.1.
 -/
 
 @[expose] public section
@@ -60,24 +61,24 @@ noncomputable def jn2 (A B : V) : V := sep (Rl V) fun z =>
 
 theorem jn2_subset (A B : V) : jn2 A B ⊆ Rl V := fun _ h => ((mem_sep).1 h).1
 
-/-- The section of the projection of `T` that is coded by the real `x`: the section at `odd x`, for the number
-`tg x`. -/
+/-- The section of the projection of `T` that is coded by the real `x`: the section at `odd x`, for
+the number `tg x`. -/
 noncomputable def parA (κ T x : V) : V := gsc (tg x) (proj T κ) (odd x)
 
 @[defn] protected theorem DT.parA {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
     DT fun c => parA (f c) (g c) (h c) := by unfold DerivedModel.parA; prove_def
 
-/-- The two halves of the real `x₀` code sections of the projection of `T` that are complements of each other, and
-the projections of the trees of these sections are complements of each other in all extensions by forcing notions
-in `V_l`. -/
+/-- The two halves of the real `x₀` code sections of the projection of `T` that are complements of
+each other, and the projections of the trees of these sections are complements of each other in all
+extensions by forcing notions in `V_l`. -/
 def ParHyp (l κ T x₀ : V) : Prop :=
   (∀ v, v ∈ Rl V → (v ∈ parA κ T (odd x₀) ↔ v ∉ parA κ T (evn x₀))) ∧
     CmBelow l (sctT (tg (evn x₀)) (odd (evn x₀)) T κ) (sctT (tg (odd x₀)) (odd (odd x₀)) T κ) κ
 
-/-- The properties of a model `L(A, ℝ)` of AD and DC with a good tree `T` for the largest class of Suslin sets,
-in which `ψ` holds for the pair of the parameter `parA κ T (evn x₀)` and some set of reals, but for no such pair with
-a set that is reducible to a section of `p[T]` at a point of `p[T]`. The ordinal `κ'` and the tree `S` are the
-cone ultrapowers of `κ` and `T`. -/
+/-- The properties of a model `L(A, ℝ)` of AD and DC with a good tree `T` for the largest class of
+Suslin sets, in which `ψ` holds for the pair of the parameter `parA κ T (evn x₀)` and some set of
+reals, but for no such pair with a set that is reducible to a section of `p[T]` at a point of
+`p[T]`. The ordinal `κ'` and the tree `S` are the cone ultrapowers of `κ` and `T`. -/
 structure Ctx (e : Fin 5 → ℕ) (ψ : RF 0) (κ T κ' S x₀ : V) : Prop where
   ad : AD V
   dc : DC V
@@ -165,8 +166,8 @@ variable [IsZF A] [IsZF N] {i : EndEmb A N} {δ l : A} (P : HullPair i δ l)
 
 include hqR hqO
 
-/-- Every set of reals of the model of `Ctx` belongs to the collapse of `Y`: it is computed there from the
-image of the cone ultrapower of the tree. -/
+/-- Every set of reals of the model of `Ctx` belongs to the collapse of `Y`: it is computed there
+from the image of the cone ultrapower of the tree. -/
 theorem exists_eq_of_ctx [Countable N] {e : Fin 5 → ℕ} {ψ : RF 0} {κ₁ T₁ κ₁' S₁ x₁ : Q}
     (hc : Ctx e ψ κ₁ T₁ κ₁' S₁ x₁) {κ' S : P.X} (hκ' : IsOrd κ') (hS : IsTreeOn S κ')
     (h1 : q κ₁' = P.cX κ') (h2 : q S₁ = P.cX S) {E : Q} (hE : E ⊆ Rl Q) : ∃ E' : P.Y, P.cY E' = q E := by
@@ -211,8 +212,8 @@ variable [IsZFC A] [IsZFC N] [Countable N] {i : EndEmb A N} {δ l : A} (P : Hull
 include hqR hκ hT hκ₁ hT₁ hd hdR
 
 omit hqR in
-/-- The section that is coded by the first half of a real of `X` as in `ParHyp` has the same image in the collapse
-of `Y` as the section that is coded by this real in `Q`. -/
+/-- The section that is coded by the first half of a real of `X` as in `ParHyp` has the same image
+in the collapse of `Y` as the section that is coded by this real in `Q`. -/
 theorem map_parA_eq (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈ app δ (succ n)) (hκO : IsOrd κ)
     (hTt : IsTreeOn T κ) {y : P.X} (hyR : y ∈ Rl P.X) (hy : ParHyp P.lX κ T y) {y₁ : Q} (h : d y₁ = P.j y) :
     d (parA κ₁ T₁ (evn y₁)) = P.j (parA κ T (evn y)) := by
@@ -247,7 +248,8 @@ theorem map_parA_eq (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈ app δ (su
   · obtain ⟨z, hz', rfl⟩ := d.mem_map.1 (hdR ▸ h2 z hz)
     exact d.mem_iff.2 ((h3 z hz').1 hz)
 
-/-- If `TDetAll` holds in `P.Y` for the sections at the reals of `X`, then it holds for all sections. -/
+/-- If `TDetAll` holds in `P.Y` for the sections at the reals of `X`, then it holds for all
+sections. -/
 theorem tDetAll_section (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈ app δ (succ n))
     (hX : HullHyp e P.lX κ T κ' S x₀ ρ) (hA : AD Q) {x : P.Y} (hx : x ∈ proj (P.j T) (P.j κ)) :
     TDetAll (num (e 0)) (gsc (num (e 2)) (proj (P.j T) (P.j κ)) x) := by
@@ -261,8 +263,8 @@ theorem tDetAll_section (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈ app δ
   exact (UP.map_iff (P := fun _ c => TDetAll (num (e 0)) (c 0)) (by prove_up) P.j
     ![gsc (num (e 2)) (proj T κ) x]).1 h1
 
-/-- If the sentence `ψ` holds in the collapse of `Y` for the parameter and a set that is reducible to a section
-of the tree, then it holds in `Q` for the parameter and such a set. -/
+/-- If the sentence `ψ` holds in the collapse of `Y` for the parameter and a set that is reducible
+to a section of the tree, then it holds in `Q` for the parameter and such a set. -/
 theorem exists_real_section₀ (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈ app δ (succ n))
     (hX : HullHyp e P.lX κ T κ' S x₀ ρ) (hx₀ : ParHyp P.lX κ T x₀) (ψ : RF 0) {x₁ : Q} (hx₁ : d x₁ = P.j x₀)
     {x r : P.Y} (hx : x ∈ proj (P.j T) (P.j κ)) (hr : r ∈ Rl P.Y) (hc : IsCts (lam (Rl P.Y) (cf (odd r))))
@@ -288,10 +290,10 @@ theorem exists_real_section₀ (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈
 
 end Sections
 
-/-- **The hull theorem for one pair of hulls.** Let the trees satisfy `HullHyp` in the hull `X`, and let the
-trace of `X` on `V_{ρ+1}` be missed by `T`. There is no transitive model `Q` of `Ctx` for the images of the trees
-under the collapse of `X`, whose reals are the reals of the collapse of `Y`, and whose ordinals belong to the
-collapse of `Y`. -/
+/-- **The hull theorem for one pair of hulls.** Let the trees satisfy `HullHyp` in the hull `X`, and
+let the trace of `X` on `V_{ρ+1}` be missed by `T`. There is no transitive model `Q` of `Ctx` for
+the images of the trees under the collapse of `X`, whose reals are the reals of the collapse of `Y`,
+and whose ordinals belong to the collapse of `Y`. -/
 theorem not_ctx_of_hullPair [IsZFC A] [IsZFC N] [Countable N] {i : EndEmb A N} {δ l : A} (P : HullPair i δ l)
     (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈ app δ (succ n)) {e : Fin 5 → ℕ} {ψ : RF 0}
     {κ T κ' S x₀ ρ : P.X} (hX : HullHyp e P.lX κ T κ' S x₀ ρ)

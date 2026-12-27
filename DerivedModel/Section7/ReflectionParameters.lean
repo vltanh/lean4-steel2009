@@ -15,8 +15,8 @@ hereditarily countable sets. The parameters are replaced by reals that code them
 * `HP.exFin`, `HP.allFin`: finitely many quantifiers and finite conjunctions in formulas over the
   hereditarily countable sets.
 * `HP.hCode`: one formula over the hereditarily countable sets says that three reals code a set.
-* `exists_formula_on_hCodes`: for every formula `φ` over the hereditarily countable sets there is one
-  that holds at the codes of `c_0, …, c_{n-1}` if and only if `φ` holds at `c_0, …, c_{n-1}`.
+* `exists_formula_on_hCodes`: for every formula `φ` over the hereditarily countable sets there is
+  one that holds at the codes of `c_0, …, c_{n-1}` if and only if `φ` holds at `c_0, …, c_{n-1}`.
 * `hcSat_iff_ext`: if `B` is the extension `A^{V[G]}` of `A ∈ Hom_{<l}` in a `<l`-generic extension
   `V[G]`, then `(HC, ∈, A)` is an elementary substructure of `(HC^{V[G]}, ∈, B)`, for finitely many
   sets `A`.
@@ -138,8 +138,8 @@ theorem onHCodes_iff {φ : (LP k).BoundedFormula Empty n} {V : Type u} [L.Struct
   have h2 : c' = c := funext fun i => Subtype.ext (HCode.unique ⟨(hc i).1, h1 i⟩ (hc i))
   exact h2 ▸ h
 
-/-- One formula over the hereditarily countable sets defines `OnHCodes φ`. The codes are given by one
-sequence of sets, and `r₁`, `r₂`, `r₃` are the places of the three reals. -/
+/-- One formula over the hereditarily countable sets defines `OnHCodes φ`. The codes are given by
+one sequence of sets, and `r₁`, `r₂`, `r₃` are the places of the three reals. -/
 theorem HP.onHCodes (φ : (LP k).BoundedFormula Empty n) {m : ℕ} (r₁ r₂ r₃ : Fin n → Fin m) :
     HP.{u} fun A (E : Fin k → A) (d : Fin m → HC A) =>
       OnHCodes φ E (fun i => (d (r₁ i)).1) (fun i => (d (r₂ i)).1) fun i => (d (r₃ i)).1 := by
@@ -152,9 +152,9 @@ theorem HP.onHCodes (φ : (LP k).BoundedFormula Empty n) {m : ℕ} (r₁ r₂ r�
   exact HP.exFin (P := fun A E d c => (∀ i, ∃ f t, HCode₀ (d (r₁ i)).1 (d (r₂ i)).1 (d (r₃ i)).1 (c i).1 f t) ∧
     HCSat E φ c) (h0.and h1)
 
-/-- **Formulas on codes.** For every formula `φ` over the hereditarily countable sets there is a formula
-that holds at the reals `z_i`, `p_i`, `q_i` that code sets `c_i` if and only if `φ` holds at the
-sets `c_i`. -/
+/-- **Formulas on codes.** For every formula `φ` over the hereditarily countable sets there is a
+formula that holds at the reals `z_i`, `p_i`, `q_i` that code sets `c_i` if and only if `φ` holds at
+the sets `c_i`. -/
 theorem exists_formula_on_hCodes (φ : (LP k).BoundedFormula Empty n) :
     ∃ χ : (LP k).BoundedFormula Empty (n + (n + n)), ∀ (A : ZModel.{u}) (E : Fin k → A) (z p q : Fin n → A)
       (c : Fin n → HC A), (∀ i, HCode (z i) (p i) (q i) (c i).1) →

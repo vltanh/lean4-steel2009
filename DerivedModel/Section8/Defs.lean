@@ -7,9 +7,9 @@ public import DerivedModel.Section7.Defs
 /-!
 # The pointclass `Σ²₁(A)` and the scale property
 
-* `IsSigma21 A U`: the set `U` of reals is `Σ²₁(A)`: `x ∈ U` if and only if there is a set `B` of reals
-  with `(HC, ∈, A, B) ⊨ φ[x]`, for some formula `φ`. `IsDelta21 A U`: `U` and its complement are
-  `Σ²₁(A)`. For `A = ∅` these are the lightface pointclasses `Σ²₁` and `Δ²₁`.
+* `IsSigma21 A U`: the set `U` of reals is `Σ²₁(A)`: `x ∈ U` if and only if there is a set `B` of
+  reals with `(HC, ∈, A, B) ⊨ φ[x]`, for some formula `φ`. `IsDelta21 A U`: `U` and its complement
+  are `Σ²₁(A)`. For `A = ∅` these are the lightface pointclasses `Σ²₁` and `Δ²₁`.
 * `Sigma21Coll A 𝒮`: the collection `𝒮` of sets of reals is `Σ²₁(A)`: it is
   `{B : ∃ C ⊆ ℝ, (HC, ∈, A, B, C) ⊨ φ}` for a sentence `φ`.
 * `HasScale21 A U`: there is a scale on `U` for which the relations `x ≤*_n y` and `x <*_n y` are
@@ -38,8 +38,8 @@ def IsDelta21 (A U : V) : Prop := IsSigma21 A U ∧ IsSigma21 A (Rl V \ U)
 def Sigma21Coll (A : V) (S : V → Prop) : Prop := ∃ φ : (LP 3).BoundedFormula Empty 0,
   ∀ B, S B ↔ B ⊆ Rl V ∧ ∃ C, C ⊆ Rl V ∧ HCSat ![A, B, C] φ ![]
 
-/-- The relation `x ≤*_n y`: `x ∈ U`, and `y ∉ U` or `ψ_n(x) ≤ ψ_n(y)`, as a set of reals: the code of
-`(n, x, y)` is any real `jn z (jn x y)` with `z(0) = n`. -/
+/-- The relation `x ≤*_n y`: `x ∈ U`, and `y ∉ U` or `ψ_n(x) ≤ ψ_n(y)`, as a set of reals: the code
+of `(n, x, y)` is any real `jn z (jn x y)` with `z(0) = n`. -/
 noncomputable def leStar (ψ U : V) : V := sep (Rl V) fun w =>
   evn (odd w) ∈ U ∧ (odd (odd w) ∉ U ∨
     app (app ψ (app (evn w) ∅)) (evn (odd w)) ⊆ app (app ψ (app (evn w) ∅)) (odd (odd w)))

@@ -5,22 +5,26 @@ public import DerivedModel.Sharp.Statements
 /-!
 # The sharp as the type of a class of indiscernibles
 
-J. R. Steel, *The derived model theorem*, p. 312, defines `C^#` as the type of a closed unbounded class of
-indiscernibles for `L(C, ℝ)`, in the language of set theory with names for the reals. The definition of `IsSharp` speaks
-about sequences of indiscernibles of all limit lengths, and about truth in levels of `L(C, ℝ)`. This file proves the
-statement about the class and about truth in `L(C, ℝ)`, in models of ZF.
+J. R. Steel, *The derived model theorem*, p. 312, defines `C^#` as the type of a closed unbounded
+class of indiscernibles for `L(C, ℝ)`, in the language of set theory with names for the reals. The
+definition of `IsSharp` speaks about sequences of indiscernibles of all limit lengths, and about
+truth in levels of `L(C, ℝ)`. This file proves the statement about the class and about truth in
+`L(C, ℝ)`, in models of ZF.
 
-* `IsSharp.exists_class`: if `B` is `C^#`, then `B` is the type of a closed unbounded class of indiscernibles for
-  `L(C, ℝ)`.
+* `IsSharp.exists_class`: if `B` is `C^#`, then `B` is the type of a closed unbounded class of
+  indiscernibles for `L(C, ℝ)`.
 * `IsSharp.mem_iff_rC_ind`: the same for the function `jF C B`, which lists the indiscernibles.
-* `IsSharp.mem_iff_rC`: the case without indiscernibles, the truth of a formula in `L(C, ℝ)` at a real.
-* `IsSharp.exists_eq_fv`: every element of `L(C, ℝ)` is the value of a term at a real and finitely many elements of
-  the class.
-* `InL.exists_stage_op`: reflection of a formula from `L(X)` to a level that is closed under an operation on ordinals.
+* `IsSharp.mem_iff_rC`: the case without indiscernibles, the truth of a formula in `L(C, ℝ)` at a
+  real.
+* `IsSharp.exists_eq_fv`: every element of `L(C, ℝ)` is the value of a term at a real and finitely
+  many elements of the class.
+* `InL.exists_stage_op`: reflection of a formula from `L(X)` to a level that is closed under an
+  operation on ordinals.
 
-For the proof let `jF C B ξ` be the indiscernible with the index `ξ`. A limit ordinal `Θ` that is closed under `jF C B`
-is an indiscernible with itself as the index. Among these ordinals there are some for which the level `L_Θ(C, ℝ)`
-reflects a given formula, and `B` decides the truth in this level.
+For the proof let `jF C B ξ` be the indiscernible with the index `ξ`. A limit ordinal `Θ` that is
+closed under `jF C B` is an indiscernible with itself as the index. Among these ordinals there are
+some for which the level `L_Θ(C, ℝ)` reflects a given formula, and `B` decides the truth in this
+level.
 -/
 
 @[expose] public section
@@ -83,10 +87,10 @@ open Sharp
 
 variable {V : Type u} [L.Structure V] [IsZF V] {B C r x α n v : V}
 
-/-- **The type of the indiscernibles.** Let `B` be the sharp of `C`, and let `K` be the number of the formula `φ`. For a
-real `r` and an increasing sequence `v` of ordinals of the length `n`, the real that codes `n`, `K` and `r` is in `B` if
-and only if `φ` is true in `L(C, ℝ)` at `(C, ℝ)`, `r` and the sequence of the indiscernibles with the indices
-`v(0), …, v(n - 1)`. -/
+/-- **The type of the indiscernibles.** Let `B` be the sharp of `C`, and let `K` be the number of
+the formula `φ`. For a real `r` and an increasing sequence `v` of ordinals of the length `n`, the
+real that codes `n`, `K` and `r` is in `B` if and only if `φ` is true in `L(C, ℝ)` at `(C, ℝ)`, `r`
+and the sequence of the indiscernibles with the indices `v(0), …, v(n - 1)`. -/
 theorem IsSharp.mem_iff_rC_ind (h : IsSharp C B) {φ : L.BoundedFormula Empty 3} {K : ℕ}
     (hK : (hfe (num K) : V) = code φ) (hr : r ∈ Rl V) (hn : n ∈ (omega : V)) (hα : IsOrd α)
     (hv : IncS v n α) :
@@ -127,7 +131,8 @@ theorem IsSharp.mem_iff_rC_ind (h : IsSharp C B) {φ : L.BoundedFormula Empty 3}
   rw [h2, Sharp.Tr, hK, h3, h4, ← h1 _ hc, ← sq_mem_Sat φ hc]
   rfl
 
-/-- **Truth in `L(C, ℝ)` at a real.** The case of `IsSharp.mem_iff_rC_ind` without indiscernibles. -/
+/-- **Truth in `L(C, ℝ)` at a real.** The case of `IsSharp.mem_iff_rC_ind` without
+indiscernibles. -/
 theorem IsSharp.mem_iff_rC (h : IsSharp C B) {φ : L.BoundedFormula Empty 3} {K : ℕ}
     (hK : (hfe (num K) : V) = code φ) (hr : r ∈ Rl V) :
     mk ∅ (mk (num K) r) ∈ B ↔ RC (InL (opair C (Rl V))) φ ![opair C (Rl V), r, ∅] := by
@@ -149,20 +154,22 @@ theorem IsSharp.exists_eq_fv (h : IsSharp C B) (hx : InL (opair C (Rl V)) x) :
   rw [SetModel.cmp, hv.1.dom_eq]
   exact congrArg (fun w => Fv (opair C (Rl V)) w n t) (lam_congr fun k hk => (IsSharp.jF_eq hi (hv.app_mem hk)).symm)
 
-/-- **The sharp is the type of a closed unbounded class of indiscernibles** (`text:sharp`). This is the definition of
-`C^#` on p. 312. Let `B` be `C^#` in the sense of `IsSharp`. There is a definable, strictly increasing and continuous
-function `J` on the ordinals, which lists a closed unbounded class, such that `B` is the type of this class: for every
-formula `φ` with the number `K`, every natural number `n`, every real `r` and every increasing sequence `v` of ordinals
-of the length `n`, the real that codes `n`, `K` and `r` is in `B` if and only if `φ` is true in `L(C, ℝ)` at `(C, ℝ)`,
-`r` and the sequence `J(v(0)), …, J(v(n - 1))`. The left side does not depend on `v`, so the elements of the class are
-indiscernible. Every formula has a number `K`, which is the same in all models (`Sharp.Nb.code`). One real `r` codes
-finitely many names for reals.
+/-- **The sharp is the type of a closed unbounded class of indiscernibles** (`text:sharp`). This is
+the definition of `C^#` on p. 312. Let `B` be `C^#` in the sense of `IsSharp`. There is a definable,
+strictly increasing and continuous function `J` on the ordinals, which lists a closed unbounded
+class, such that `B` is the type of this class: for every formula `φ` with the number `K`, every
+natural number `n`, every real `r` and every increasing sequence `v` of ordinals of the length `n`,
+the real that codes `n`, `K` and `r` is in `B` if and only if `φ` is true in `L(C, ℝ)` at `(C, ℝ)`,
+`r` and the sequence `J(v(0)), …, J(v(n - 1))`. The left side does not depend on `v`, so the
+elements of the class are indiscernible. Every formula has a number `K`, which is the same in all
+models (`Sharp.Nb.code`). One real `r` codes finitely many names for reals.
 
-Departure from the paper: the pair `(C, ℝ)` is a parameter, so that the language has a name for `C`. The paper names
-only the reals, but its proof of Claim 3 of Lemma 7.4 uses that the sets of reals in `L(C, ℝ)` are reducible to `C^#`
-(`IsSharp.exists_pre`), and the terms for these sets contain `C`.
+Departure from the paper: the pair `(C, ℝ)` is a parameter, so that the language has a name for `C`.
+The paper names only the reals, but its proof of Claim 3 of Lemma 7.4 uses that the sets of reals in
+`L(C, ℝ)` are reducible to `C^#` (`IsSharp.exists_pre`), and the terms for these sets contain `C`.
 
-The converse, that the type of every such class is a sharp in the sense of `IsSharp`, is not stated here. -/
+The converse, that the type of every such class is a sharp in the sense of `IsSharp`, is not stated
+here. -/
 theorem IsSharp.exists_class (h : IsSharp C B) : ∃ J : V → V, (DT fun c : Fin 1 → V => J (c 0)) ∧
     (∀ ξ, IsOrd ξ → IsOrd (J ξ)) ∧ (∀ ξ η, IsOrd ξ → η ∈ ξ → J η ∈ J ξ) ∧
     (∀ ξ, IsLim ξ → ∀ δ, δ ∈ J ξ → ∃ η, η ∈ ξ ∧ δ ∈ J η) ∧

@@ -5,18 +5,18 @@ public import DerivedModel.Section2.RegularityCode
 /-!
 # Lebesgue measurability of universally Baire sets
 
-The poset is the set `raP V` of the closed sets of positive measure, up to the coding `bi` of the reals
-by points of the Cantor space: a set `Q` of reals is a condition if its codes form a closed set that is
-not null. The order is inclusion. Up to equivalence this is random forcing.
+The poset is the set `raP V` of the closed sets of positive measure, up to the coding `bi` of the
+reals by points of the Cantor space: a set `Q` of reals is a condition if its codes form a closed
+set that is not null. The order is inclusion. Up to equivalence this is random forcing.
 
 * `mem_raP_of_closed`: a closed set of codes that is not null gives a condition.
-* `exists_cond_subset`: a set of reals that is not null, and is the difference of a condition, or of the
-  set of all reals, and the union of countably many conditions, contains a condition.
-* `raF V`: the poset. `isRealForcing_raF`, `isSmallIdeal_raF`: with the ideal of the null sets, it has
-  the properties that decide membership by forcing (`IsRealForcing.exists_countable_decision`).
+* `exists_cond_subset`: a set of reals that is not null, and is the difference of a condition, or of
+  the set of all reals, and the union of countably many conditions, contains a condition.
+* `raF V`: the poset. `isRealForcing_raF`, `isSmallIdeal_raF`: with the ideal of the null sets, it
+  has the properties that decide membership by forcing (`IsRealForcing.exists_countable_decision`).
 * `raP_leC`: there are at most `2^ω` conditions.
-* `isLebMeas_of_trees`: trees with complementary projections in the extensions by posets of size at most
-  `2^ω` have Lebesgue measurable projections.
+* `isLebMeas_of_trees`: trees with complementary projections in the extensions by posets of size at
+  most `2^ω` have Lebesgue measurable projections.
 -/
 
 @[expose] public section

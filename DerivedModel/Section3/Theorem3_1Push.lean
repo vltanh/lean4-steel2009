@@ -6,10 +6,11 @@ public import DerivedModel.Section3.Theorem3_1Systems
 /-!
 # From the trees of Martin and Steel to the Martin-Solovay trees
 
-Let `T` be weakly homogeneous via `μ`, and let `(t, u)` be an element of the tree `msT` of the library
-for the system of `Theorem3_1Systems.lean`. The functions `u_i` have values in a set `c`, and their
-values descend almost everywhere along the predecessors. The ordinals `[rk ∘ u_i]`, in the
-ultrapowers by the measures `μ_{s ↾ i}`, `s = d ∘ t`, form an element of `ms(μ, θ)`, for `θ ≥ rk(c)`.
+Let `T` be weakly homogeneous via `μ`, and let `(t, u)` be an element of the tree `msT` of the
+library for the system of `Theorem3_1Systems.lean`. The functions `u_i` have values in a set `c`,
+and their values descend almost everywhere along the predecessors. The ordinals `[rk ∘ u_i]`, in the
+ultrapowers by the measures `μ_{s ↾ i}`, `s = d ∘ t`, form an element of `ms(μ, θ)`, for
+`θ ≥ rk(c)`.
 
 * `ordM Z μ b s u`: the sequence of the ordinals `[rk ∘ u_i]`. `rst_ordM`: it commutes with
   restriction. `ordM_congr`: it depends only on the measures at the restrictions of `s`.
@@ -268,7 +269,8 @@ theorem app_pshO {β b e : V} (hs : s ∈ FinSeq Y) : app (pshO Y Z F β μ b e 
     (by unfold img; prove_def)
 
 /-- **The images of the measures of Martin and Steel are a homogeneity system for `ms(μ, θ)`.** The
-hypothesis `hr` says that the sequences outside of `p[T]` are in the projection of the tree `msT`. -/
+hypothesis `hr` says that the sequences outside of `p[T]` are in the projection of the tree
+`msT`. -/
 theorem isHomogFor_pshO {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d S Y)
     (he : IsFunc e Y S) (hde : ∀ y, y ∈ Y → app d (app e y) = y) (hθ : IsOrd θ) (hc : rk c ⊆ θ)
     (hκ : IsLim κ) (hω : omega ∈ κ) (hβ : msB Y Z μ θ ⊆ β)

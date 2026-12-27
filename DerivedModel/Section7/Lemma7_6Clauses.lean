@@ -5,16 +5,18 @@ public import SetModel
 /-!
 # `Σ¹₁` absoluteness for solutions of systems of clauses
 
-The proof of Lemma 7.6 of J. R. Steel, *The derived model theorem*, uses that the existence of a pair of
-filters with certain properties is a `Σ¹₁` statement about countable structures, and hence absolute. The
-statement has the form "there is a set `R` that satisfies a countable set of clauses".
+The proof of Lemma 7.6 of J. R. Steel, *The derived model theorem*, uses that the existence of a
+pair of filters with certain properties is a `Σ¹₁` statement about countable structures, and hence
+absolute. The statement has the form "there is a set `R` that satisfies a countable set of clauses".
 
-* A clause is a pair `(u, v)` of a finite set `u` and a set `v` of finite sets. The set `R` satisfies it if
-  `u ⊆ R` implies `s ⊆ R` for some `s ∈ v`. `SatCl C R` says that `R` satisfies all the clauses in `C`.
-* `SatX C 𝓡` is the same notion for a property `𝓡` of the elements of a model that need not be definable
-  there. It describes the set `R` of an outer model (`satCl_iff_satX`).
-* `EndEmb.exists_satCl`: if a countable set of clauses of a model `W` of ZFC has a solution in an outer model,
-  then it has one in `W`. The solution is found from a branch of the tree of finite approximations.
+* A clause is a pair `(u, v)` of a finite set `u` and a set `v` of finite sets. The set `R`
+  satisfies it if `u ⊆ R` implies `s ⊆ R` for some `s ∈ v`. `SatCl C R` says that `R` satisfies all
+  the clauses in `C`.
+* `SatX C 𝓡` is the same notion for a property `𝓡` of the elements of a model that need not be
+  definable there. It describes the set `R` of an outer model (`satCl_iff_satX`).
+* `EndEmb.exists_satCl`: if a countable set of clauses of a model `W` of ZFC has a solution in an
+  outer model, then it has one in `W`. The solution is found from a branch of the tree of finite
+  approximations.
 -/
 
 @[expose] public section
@@ -46,8 +48,8 @@ section Outer
 
 variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] (e : EndEmb W U)
 
-/-- A set `R` of an outer model satisfies the clauses in `C ∈ W` if and only if the property `e x ∈ R`
-satisfies them. -/
+/-- A set `R` of an outer model satisfies the clauses in `C ∈ W` if and only if the property
+`e x ∈ R` satisfies them. -/
 theorem satCl_iff_satX {C : W} {R : U} : SatCl (e C) R ↔ SatX C fun x => e x ∈ R := by
   constructor
   · intro h u v huv hu
@@ -84,10 +86,10 @@ theorem exists_subset_of_fins {V : Type u} [L.Structure V] [IsZF V] {X f s : V}
 
 variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZFC W] [IsZFC U]
 
-/-- **`Σ¹₁` absoluteness for systems of clauses.** A countable set of clauses of `W` that has a solution in
-an outer model `U` has a solution in `W`. The nodes of the tree of attempts are the pairs `(k, s)` of a number
-`k` and a finite set `s`, and a successor `(k + 1, s')` of `(k, s)` satisfies `s ⊆ s'` and treats the first
-`k` clauses for `s`. -/
+/-- **`Σ¹₁` absoluteness for systems of clauses.** A countable set of clauses of `W` that has a
+solution in an outer model `U` has a solution in `W`. The nodes of the tree of attempts are the
+pairs `(k, s)` of a number `k` and a finite set `s`, and a successor `(k + 1, s')` of `(k, s)`
+satisfies `s ⊆ s'` and treats the first `k` clauses for `s`. -/
 theorem _root_.SetModel.EndEmb.exists_satCl (e : EndEmb W U) {C A : W} (hC : C ≼ᶜ omega)
     (hA : ∀ u v, opair u v ∈ C → u ∈ fins A ∧ v ⊆ fins A) {R : U} (hR : SatCl (e C) R) :
     ∃ R' : W, R' ⊆ A ∧ SatCl C R' := by

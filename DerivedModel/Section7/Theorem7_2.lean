@@ -62,9 +62,9 @@ from determinacy*: Theorems 6.2 and 6.20 for the Prikry forcing through the degr
 cardinals, and the proof of Theorem 6.21 for the supremum `ω₁` of the Woodin cardinals and for the
 symmetric extension. Their Theorem 8.13 states the converse of the derived model theorem for the
 models of `AD⁺` and `V = L(P(ℝ))`, with a proof that generalizes the one of Theorem 6.20. The proof
-here differs from theirs in the following points. The model `N` is a class `L(X)`, where they have a class HOD. The
-forcing is a forcing of the inner model `W`. The derived model is `L(ℝ, Γ)`, where they have
-`L(P(ℝ))`.
+here differs from theirs in the following points. The model `N` is a class `L(X)`, where they have a
+class HOD. The forcing is a forcing of the inner model `W`. The derived model is `L(ℝ, Γ)`, where
+they have `L(P(ℝ))`.
 
 That there is a largest Suslin cardinal if some set of reals is not Suslin is in P. B. Larson,
 *Extensions of the axiom of determinacy*, Corollaries 6.19 and 11.23. The set `X` replaces it here.
@@ -77,12 +77,12 @@ this model in a generic extension of it. The argument here, by tree production, 
 comparison in the Wadge order, is a different one.
 
 The case that all sets of reals are Suslin and `Θ` is singular is proved by Steel and Trang (Theorem
-3, with Lemma 25 for cofinality `ω`, and the text after Lemma 29). Their generic sequences consist of
-countable sets `σ` of subsets of a cardinal `κ < Θ` for cofinality `ω`, and of bounded subsets of an
-ordinal `Θ_α` for uncountable cofinality. The Woodin cardinals come from `Θ` of the models
+3, with Lemma 25 for cofinality `ω`, and the text after Lemma 29). Their generic sequences consist
+of countable sets `σ` of subsets of a cardinal `κ < Θ` for cofinality `ω`, and of bounded subsets of
+an ordinal `Θ_α` for uncountable cofinality. The Woodin cardinals come from `Θ` of the models
 `HOD_{σ ∪ {σ}}`, which satisfy `AD⁺` and not `AD_ℝ` in the first case, and `AD_ℝ` in the second one.
-The forcing notion here serves for both cases. It has countable sets of ordinals in place of the sets
-`σ`, and `ω`-sequences of degrees in place of these models.
+The forcing notion here serves for both cases. It has countable sets of ordinals in place of the
+sets `σ`, and `ω`-sequences of degrees in place of these models.
 -/
 
 @[expose] public section
@@ -158,11 +158,11 @@ are Suslin and `Θ` is regular in `L(P(ℝ))` is left out. For this case the con
 model theorem is stated without a proof by P. Koellner and W. H. Woodin, *Large cardinals from
 determinacy* (Theorem 8.13), by P. B. Larson, *An introduction to AD⁺* (Theorem 3.15), by R.
 Ketchersid, *More structural consequences of AD* (section 7), and by D. Levinson, N. Trang and T.
-Wilson, *More derived models in PFA* (introduction), but J. Steel and N. Trang, *AD⁺, derived models,
-and Σ₁-reflection* (Remark 4), say that it is not known whether such a model is a derived model. The
-proof for singular `Θ` uses an unbounded function from the reals to `Θ`. Under `AD⁺` all sets of reals
-are Suslin if and only if `AD_ℝ` holds (`theorem9_1`, `theorem9_2`), so the case left out is `AD_ℝ`
-with `Θ` regular.
+Wilson, *More derived models in PFA* (introduction), but J. Steel and N. Trang, *AD⁺, derived
+models, and Σ₁-reflection* (Remark 4), say that it is not known whether such a model is a derived
+model. The proof for singular `Θ` uses an unbounded function from the reals to `Θ`. Under `AD⁺` all
+sets of reals are Suslin if and only if `AD_ℝ` holds (`theorem9_1`, `theorem9_2`), so the case left
+out is `AD_ℝ` with `Θ` regular.
 
 The derived model of Koellner and Woodin and of Larson is `L(𝒜, ℝ*)`, where `𝒜` is the set of the
 `A ⊆ ℝ*` in the symmetric extension with `L(A, ℝ*) ⊨ AD⁺`. The sets in `Hom*` are those that are

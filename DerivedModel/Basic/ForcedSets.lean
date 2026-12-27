@@ -7,8 +7,8 @@ public import SetModel
 
 * `exists_set_of_forced`: let `b` be a set of the generic extension `V[G]` and `Q` a property of its
   elements. If there is a definable relation `S` of `V` between names and conditions such that `Q`
-  holds at the value of `σ` if and only if `S σ q` for some `q ∈ G`, then `{x ∈ b : Q x}` is a set of
-  `V[G]`.
+  holds at the value of `σ` if and only if `S σ q` for some `q ∈ G`, then `{x ∈ b : Q x}` is a set
+  of `V[G]`.
 -/
 
 @[expose] public section
@@ -21,8 +21,8 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- A subset of a set of `V[G]` is a set of `V[G]` if membership of the value of a name is decided by
-a definable relation between names and conditions. -/
+/-- A subset of a set of `V[G]` is a set of `V[G]` if membership of the value of a name is decided
+by a definable relation between names and conditions. -/
 theorem exists_set_of_forced {ℙ : ForcingNotion V} (G : Generic ℙ) (b : G.Ext) {Q : G.Ext → Prop}
     {S : V → V → Prop} (hS : DP fun c : Fin 2 → V => S (c 0) (c 1))
     (h : ∀ σ, G.val σ ∈ b → (Q (G.val σ) ↔ ∃ q, q ∈ G ∧ S σ q)) :

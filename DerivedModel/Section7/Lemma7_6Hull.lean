@@ -6,14 +6,15 @@ public import SetModel.StationaryTower.HullOrdinals
 /-!
 # The hull of Lemma 7.6 and its filters
 
-The proof of Lemma 7.6 of J. R. Steel, *The derived model theorem*, takes a countable elementary submodel `X`
-of some `V_θ` whose trace on `V_l` is one of the sets of Sublemma 7.7, the collapse `N` of `X`, and the
-filter `G` of the conditions `a ∈ X` with `X ∩ ⋃a ∈ a`.
+The proof of Lemma 7.6 of J. R. Steel, *The derived model theorem*, takes a countable elementary
+submodel `X` of some `V_θ` whose trace on `V_l` is one of the sets of Sublemma 7.7, the collapse `N`
+of `X`, and the filter `G` of the conditions `a ∈ X` with `X ∩ ⋃a ∈ a`.
 
-* `exists_isMaxAntichain`: in a model of ZFC every dense subset of a poset contains a maximal antichain.
-* `TowerHull l b α`: a countable set `m` whose elements form an elementary submodel `M` of the universe `W`,
-  with `l, b, α ∈ M` and `m ∩ ⋃b ∈ b`, that captures the maximal antichains of `ℚ_{<δ}` in `M`, for the
-  successor Woodin cardinals `δ < l` in `M` with `⋃b ∈ V_δ`.
+* `exists_isMaxAntichain`: in a model of ZFC every dense subset of a poset contains a maximal
+  antichain.
+* `TowerHull l b α`: a countable set `m` whose elements form an elementary submodel `M` of the
+  universe `W`, with `l, b, α ∈ M` and `m ∩ ⋃b ∈ b`, that captures the maximal antichains of
+  `ℚ_{<δ}` in `M`, for the successor Woodin cardinals `δ < l` in `M` with `⋃b ∈ V_δ`.
 * `exists_towerHull`: some elementary extension `W` of `V` has such a hull.
 * `TowerHull.isStat`: a set `a ∈ M` with `m ∩ ⋃a ∈ a` is stationary.
 * `TowerHull.gen`: the filter `{a ∈ M ∩ ℚ_{<δ} : m ∩ ⋃a ∈ a}` is generic over `M`.
@@ -97,9 +98,10 @@ section Hull
 
 variable {W : Type u} [L.Structure W] [IsZFC W] {l b α δ : W}
 
-/-- The countable set `m` is the set of the elements of an elementary submodel `M` of the universe, which
-contains `l`, `b` and `α`. The trace of `m` on `⋃b` belongs to `b`, and `m` captures every maximal antichain
-`A ∈ M` of `ℚ_{<δ}`, for every successor Woodin cardinal `δ < l` in `M` with `⋃b ∈ V_δ`. -/
+/-- The countable set `m` is the set of the elements of an elementary submodel `M` of the universe,
+which contains `l`, `b` and `α`. The trace of `m` on `⋃b` belongs to `b`, and `m` captures every
+maximal antichain `A ∈ M` of `ℚ_{<δ}`, for every successor Woodin cardinal `δ < l` in `M` with
+`⋃b ∈ V_δ`. -/
 structure TowerHull (l b α : W) where
   /-- The elementary submodel. -/
   M : L.ElementarySubstructure W
@@ -188,13 +190,14 @@ theorem UP.isLimWoodin : UP.{u} fun _ (c : Fin 1 → _) => IsLimWoodin (c 0) := 
     UP.isWoodin.subst (t := ![fun _ c => c 2]) fun i => by fin_cases i; exact UT.var 2
   exact .and (by prove_up) (.all (.imp (by prove_up) (.ex (.and (by prove_up) (.and (by prove_up) h2)))))
 
-/-- **The hull of the proof of Lemma 7.6.** Some countable elementary extension `W` of `V` has a hull for the
-images of `l`, `b` and `α`.
+/-- **The hull of the proof of Lemma 7.6.** Some countable elementary extension `W` of `V` has a
+hull for the images of `l`, `b` and `α`.
 
-Departure from the paper: the paper takes the hull in `V_θ` with `θ = α + ω` and applies Lemma 7.5 and
-Corollary 5.6 to its collapse, for which these results are not stated, because `V_{α+ω}` is not a model of
-ZFC. The hull of a stage `V_Θ` that is an elementary submodel of the universe is a model of ZFC. There need
-not be such a stage in `V`, but there is one in an elementary extension of `V`. -/
+Departure from the paper: the paper takes the hull in `V_θ` with `θ = α + ω` and applies Lemma 7.5
+and Corollary 5.6 to its collapse, for which these results are not stated, because `V_{α+ω}` is not
+a model of ZFC. The hull of a stage `V_Θ` that is an elementary submodel of the universe is a model
+of ZFC. There need not be such a stage in `V`, but there is one in an elementary extension of
+`V`. -/
 theorem exists_towerHull {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l b α : V}
     (hl : IsLimWoodin l) (hb : b ∈ condQ l) :
     ∃ (W : Type u) (_ : L.Structure W) (_ : Countable W) (_ : IsZFC W) (e : V ↪ₑ[L] W),
@@ -225,8 +228,8 @@ variable {W : Type u} [L.Structure W] [IsZFC W] {l b α : W} (h : TowerHull l b 
 
 section Traces
 
-/-- The set `a ∈ M` of countable sets contains the trace of `m` on its union: it is in the filter of the
-hull. -/
+/-- The set `a ∈ M` of countable sets contains the trace of `m` on its union: it is in the filter of
+the hull. -/
 def InG (a : W) : Prop := a ∈ h.M ∧ (∀ x, x ∈ a → x ≼ᶜ omega) ∧ h.m ∩ sUnion a ∈ a
 
 theorem omega_sub {k : W} (hk : k ∈ (omega : W)) : k ∈ h.M := Sub.nat_mem hk h.mem_m
@@ -243,8 +246,8 @@ theorem fins_mem {w s : W} (hs : s ∈ fins (h.m ∩ w)) : s ∈ h.M := by
   exact UT.mem_sub (f := fun _ c => upair (c 0) (c 0)) (by prove_up) h.M ![z]
     (by simpa using (h.mem_m z).1 (mem_inter.1 hz).1)
 
-/-- **Trace lemma.** A set `a ∈ M` with `m ∩ ⋃a ∈ a` is stationary: otherwise some function `F ∈ M` on the
-finite subsets of `⋃a` has no closed set in `a`, but `m ∩ ⋃a` is closed under `F`. -/
+/-- **Trace lemma.** A set `a ∈ M` with `m ∩ ⋃a ∈ a` is stationary: otherwise some function `F ∈ M`
+on the finite subsets of `⋃a` has no closed set in `a`, but `m ∩ ⋃a` is closed under `F`. -/
 theorem isStat {a : W} (ha : a ∈ h.M) (h1 : h.m ∩ sUnion a ∈ a) : IsStat a := by
   by_contra hcon
   have h2 : ∃ F, IsFunc F (fins (sUnion a)) (fins (sUnion a)) ∧ ∀ v, v ∈ a → ¬ SetModel.ClosedUnder F v := by
@@ -270,9 +273,9 @@ theorem inG_of_condQ {a δ : W} (ha : a ∈ h.M) (hδ : a ∈ condQ δ) (h1 : h.
 theorem InG.up {a c : W} (ha : h.InG a) (hc : c ∈ h.M) (hω : ∀ x, x ∈ c → x ≼ᶜ omega) (hac : Pr a c) :
     h.InG c := ⟨hc, hω, inter_inter_of (x := h.m) hac.1 ▸ hac.2 _ ha.2.2⟩
 
-/-- **The filter and the values at the trace.** If a relation `Q`, given by one formula in all models, holds
-for the values `f(m ∩ ⋃dom f)`, `g(m ∩ ⋃dom g)` and a parameter `p ∈ M`, then it holds for the
-values at all elements of some set `c` in the filter that refines `dom f` and `dom g`. -/
+/-- **The filter and the values at the trace.** If a relation `Q`, given by one formula in all
+models, holds for the values `f(m ∩ ⋃dom f)`, `g(m ∩ ⋃dom g)` and a parameter `p ∈ M`, then it holds
+for the values at all elements of some set `c` in the filter that refines `dom f` and `dom g`. -/
 theorem exists_inG {Q : ∀ A : ZModel.{u}, (Fin 3 → A) → Prop} (hQ : UP.{u} Q) {f g p δ : W}
     (hδ : IsLim δ) (hf : f ∈ h.M) (hg : g ∈ h.M) (hp : p ∈ h.M) (hfG : h.InG (dom f))
     (hgG : h.InG (dom g)) (hfδ : dom f ∈ Vs δ) (hgδ : dom g ∈ Vs δ)
@@ -332,8 +335,8 @@ section Generic
 theorem UP.isMaxAntichain_condQ : UP.{u} fun _ (c : Fin 2 → _) =>
     IsMaxAntichain (condQ (c 0)) (towerRel (condQ (c 0))) (c 1) := by unfold IsMaxAntichain; prove_up
 
-/-- The collapse of the hull, as an embedding of `M` in the universe. Its range is the model `N` of the
-paper. -/
+/-- The collapse of the hull, as an embedding of `M` in the universe. Its range is the model `N` of
+the paper. -/
 noncomputable def emb : EndEmb h.M W := Sub.colEmb h.m h.mem_m
 
 /-- The ordinal `l`, as an element of `M`. -/
@@ -373,9 +376,9 @@ theorem InG.dir {a c δ : W} (hδ : IsLim δ) (ha : h.InG a) (hc : h.InG c) (ha�
 
 variable (h)
 
-/-- **The generic filters.** The filter `{a ∈ M ∩ ℚ_{<δ} : m ∩ ⋃a ∈ a}` is generic over `M`, for every
-successor Woodin cardinal `δ < l` in `M` with `⋃b ∈ V_δ`: a dense set contains a maximal antichain,
-which `m` captures. -/
+/-- **The generic filters.** The filter `{a ∈ M ∩ ℚ_{<δ} : m ∩ ⋃a ∈ a}` is generic over `M`, for
+every successor Woodin cardinal `δ < l` in `M` with `⋃b ∈ V_δ`: a dense set contains a maximal
+antichain, which `m` captures. -/
 def gen {δ : h.M} (hδ : IsLim δ) (hg : GoodWd l b (δ : W)) : Generic (towerQ δ hδ) where
   carrier := {a | (a : W) ∈ condQ (δ : W) ∧ h.InG a}
   mem_P ha := (h.mem_condQ_iff).2 ha.1
@@ -456,8 +459,8 @@ theorem app_kk_iff {f n k δ : W} (hδ : IsLim δ) (hf : f ∈ h.M) (hfG : h.InG
     have := h3 _ h1.2.2
     rwa [kk_inter h2] at this
 
-/-- A real `f(m ∩ ⋃dom f)`, for a function `f ∈ M` with domain in `ℚ_{<δ}`, belongs to the extension of
-the collapse of `M` by the generic filter at `δ`. -/
+/-- A real `f(m ∩ ⋃dom f)`, for a function `f ∈ M` with domain in `ℚ_{<δ}`, belongs to the extension
+of the collapse of `M` by the generic filter at `δ`. -/
 theorem inExt_kk {f : W} {δ : h.M} (hδ : IsLim δ) (hg : GoodWd l b (δ : W)) (hf : f ∈ h.M)
     (hfG : h.InG (dom f)) (hfδ : dom f ∈ condQ (δ : W)) (hR : kk h.m f ∈ Rl W) :
     InExt h.emb (h.img δ) (kk h.m f) := by
@@ -506,8 +509,8 @@ theorem inExt_kk {f : W} {δ : h.M} (hδ : IsLim δ) (hg : GoodWd l b (δ : W)) 
     exact hR'.opair_app_mem hn'
 
 /-- Every real of the extension of the collapse of `M` by the generic filter at `δ` is
-`f(m ∩ ⋃dom f)` for a function `f ∈ M` with reals as values and domain in the filter: the generic ultrapower
-of `M` by the filter contains the reals of the extension. -/
+`f(m ∩ ⋃dom f)` for a function `f ∈ M` with reals as values and domain in the filter: the generic
+ultrapower of `M` by the filter contains the reals of the extension. -/
 theorem exists_kk_eq {x : W} {δ : h.M} (hδ : IsLim δ) (hg : GoodWd l b (δ : W))
     (hx : x ∈ Rl W) (h1 : InExt h.emb (h.img δ) x) :
     ∃ f, f ∈ h.M ∧ f ∈ fnS (condQ (δ : W)) (Rl W) ∧ h.InG (dom f) ∧ x = kk h.m f := by

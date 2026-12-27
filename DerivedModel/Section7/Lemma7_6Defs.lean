@@ -36,8 +36,8 @@ def RealOf (i : EndEmb V U) (d : G.Ult) (x : U) : Prop := d ∈ Rl G.Ult ∧ x �
 def SetOf (i : EndEmb V U) (D : G.Ult) (B : U) : Prop := D ⊆ Rl G.Ult ∧
   (∀ x, x ∈ B → ∃ d, RealOf G i d x) ∧ ∀ d x, RealOf G i d x → (d ∈ D ↔ x ∈ B)
 
-/-- The map `F` sends the ordinals up to `α` to an initial segment of the ordinals of the ultrapower,
-and it is amenable to the model `U ⊇ V`. -/
+/-- The map `F` sends the ordinals up to `α` to an initial segment of the ordinals of the
+ultrapower, and it is amenable to the model `U ⊇ V`. -/
 structure HasInitial (i : EndEmb V U) (α : V) (F : V → G.Ult) : Prop where
   mem_iff : ∀ β, β ∈ succ α → ∀ u, u ∈ F β ↔ ∃ γ, γ ∈ β ∧ u = F γ
   amenable : ∀ S : V, ∃ g : U, ∀ f : G.Fnc, f.val ∈ S → ∀ β, β ∈ succ α →

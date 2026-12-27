@@ -317,10 +317,10 @@ theorem StgF.odd (hP : StgF p κ Y θ P) : StgF p κ Y θ fun μ x => P μ (SetM
     (not_congr (not_congr ⟨fun ⟨y, _, hy, h⟩ => (show y = SetModel.odd x from h) ▸ hy,
       fun h => ⟨_, odd_mem hx, h, rfl⟩⟩)).trans not_not
 
-/-- **The induction on the real formula** (`lem:8.8`): Lemma 8.8 with a set `B(μ)` of reals in place of
-`S_μ`. If `B(μ)` is given by a stage, then so is the set of the reals whose sections satisfy the formula
-for `B(μ)`. Lemma 8.8 is the case `B(μ) = S_μ`, and the proof of Lemma 8.2 uses the case in which `B(μ)`
-codes the pair of `S_μ` and a fixed set. -/
+/-- **The induction on the real formula** (`lem:8.8`): Lemma 8.8 with a set `B(μ)` of reals in place
+of `S_μ`. If `B(μ)` is given by a stage, then so is the set of the reals whose sections satisfy the
+formula for `B(μ)`. Lemma 8.8 is the case `B(μ) = S_μ`, and the proof of Lemma 8.2 uses the case in
+which `B(μ)` codes the pair of `S_μ` and a fixed set. -/
 theorem StgF.real {B : V → V} (hB : StgF p κ Y θ fun μ x => x ∈ B μ) {n : ℕ} (φ : RF n) :
     StgF p κ Y θ fun μ x => φ.Real (B μ) fun i => sc x (num i) := by
   induction φ with

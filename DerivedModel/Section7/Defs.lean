@@ -6,12 +6,13 @@ public import DerivedModel.Section2.Defs
 /-!
 # The derived model
 
-The definitions of Section 7 of J. R. Steel, *The derived model theorem*. Let `l` be a limit of Woodin
-cardinals of the model `V`, and let `G` be a `V`-generic filter on `Col(ω, <l)`.
+The definitions of Section 7 of J. R. Steel, *The derived model theorem*. Let `l` be a limit of
+Woodin cardinals of the model `V`, and let `G` be a `V`-generic filter on `Col(ω, <l)`.
 
 * `IsLimWoodin l`: the ordinal `l` is a limit of Woodin cardinals.
-* `gRestr G α` is the filter `G ↾ α = G ∩ Col(ω, <α)`, as a set of `V[G]`, and `IsRestr G K` says that
-  the generic filter `K` on `Col(ω, <α)` is `G ↾ α`. Its extension embeds in `V[G]` (`IsRestr.emb`).
+* `gRestr G α` is the filter `G ↾ α = G ∩ Col(ω, <α)`, as a set of `V[G]`, and `IsRestr G K` says
+  that the generic filter `K` on `Col(ω, <α)` is `G ↾ α`. Its extension embeds in `V[G]`
+  (`IsRestr.emb`).
 * `Rstar G` is the set `ℝ*` of the reals that belong to `V[G ↾ α]` for some `α < l`.
 * `Homstar G` is the set `Hom*` of the sets `p[T] ∩ ℝ*`, where `T` is a tree in `V[G ↾ α]`, `α < l`,
   that is `l`-absolutely complemented in `V[G ↾ α]`.
@@ -36,8 +37,8 @@ variable {W : Type u} [L.Structure W] [IsZF W]
 def IsInfBorel (A : W) : Prop := ∃ S l i, IsCode S l ∧ i ∈ l ∧ cdA S i = A
 
 variable (W) in
-/-- **Ordinal Determinacy.** For every nonzero `l < Θ`, every continuous `f : l^ω → ω^ω` and every set
-`A` of reals, the game on `l` with the payoff set `f⁻¹(A)` is determined. -/
+/-- **Ordinal Determinacy.** For every nonzero `l < Θ`, every continuous `f : l^ω → ω^ω` and every
+set `A` of reals, the game on `l` with the payoff set `f⁻¹(A)` is determined. -/
 def OrdDet : Prop := ∀ θ l f A : W, IsTheta θ → l ∈ θ → l ≠ ∅ → IsCtsM l f → A ⊆ Rl W →
   IsDet l evs (sep (funcs omega l) fun p => app f p ∈ A)
 
@@ -76,8 +77,8 @@ noncomputable def IsRestr.emb {G : Generic (levyCol l)} {α : V} {K : Generic (l
 noncomputable def Rstar (G : Generic (levyCol l)) : G.Ext :=
   extSep (Rl G.Ext) fun x => ∃ α, α ∈ l ∧ InExt G.chkEmb (gRestr G α) x
 
-/-- The set `A` of `V[G]` is `p[T] ∩ ℝ*` for a tree `T` on some `ω × Y` that belongs to `V[G ↾ α]` for
-some `α < l` and is `l`-absolutely complemented there. -/
+/-- The set `A` of `V[G]` is `p[T] ∩ ℝ*` for a tree `T` on some `ω × Y` that belongs to `V[G ↾ α]`
+for some `α < l` and is `l`-absolutely complemented there. -/
 noncomputable def IsHomstar (G : Generic (levyCol l)) (A : G.Ext) : Prop :=
   ∃ α, α ∈ l ∧ ∃ (K : Generic (levyCol α)) (h : IsRestr G K) (Y T : K.Ext),
     IsAbsCompl (K.chkEmb l) omega Y T ∧ A = proj (h.emb T) (h.emb Y) ∩ Rstar G

@@ -13,9 +13,9 @@ Let `G` be a generic filter on `Col(ω, <κ)`. The sets `p[T] ∩ ℝ*`, for the
 (`mem_homSym`). The filter `G ↾ α` contains a condition that forces the tree to be absolutely
 complemented, so membership is decided by a definable relation of `V` between names and conditions.
 
-The ordinal `κ` bounds the models that contain the trees, and `l` bounds the forcing notions for which
-the trees are complements. The set `Hom*` is the case `κ = l` (`mem_Homstar`). The case `κ < l` is used
-for Remark 8.4 of J. R. Steel, *The derived model theorem*.
+The ordinal `κ` bounds the models that contain the trees, and `l` bounds the forcing notions for
+which the trees are complements. The set `Hom*` is the case `κ = l` (`mem_Homstar`). The case
+`κ < l` is used for Remark 8.4 of J. R. Steel, *The derived model theorem*.
 -/
 
 @[expose] public section
@@ -44,18 +44,19 @@ section HomSym
 
 variable {κ : V}
 
-/-- The set `A` of `V[G]` is `p[T] ∩ ℝ*` for a tree `T` on some `ω × Y` that belongs to `V[G ↾ α]` for some `α < κ` and
-is `l`-absolutely complemented there. -/
+/-- The set `A` of `V[G]` is `p[T] ∩ ℝ*` for a tree `T` on some `ω × Y` that belongs to `V[G ↾ α]`
+for some `α < κ` and is `l`-absolutely complemented there. -/
 noncomputable def IsHomSym (l : V) (G : Generic (levyCol κ)) (A : G.Ext) : Prop :=
   ∃ α, α ∈ κ ∧ ∃ (K : Generic (levyCol α)) (h : IsRestr G K) (Y T : K.Ext),
     IsAbsCompl (K.chkEmb l) omega Y T ∧ A = proj (h.emb T) (h.emb Y) ∩ Rstar G
 
-/-- The set of the sets `p[T] ∩ ℝ*`, where `T` is `l`-absolutely complemented in some `V[G ↾ α]`, `α < κ`. -/
+/-- The set of the sets `p[T] ∩ ℝ*`, where `T` is `l`-absolutely complemented in some `V[G ↾ α]`,
+`α < κ`. -/
 noncomputable def HomSym (l : V) (G : Generic (levyCol κ)) : G.Ext :=
   extSep (power (Rstar G)) (IsHomSym l G)
 
-/-- The set `A` is in `HomSym l G` if and only if a condition in `G ↾ α`, for some `α < κ`, forces the tree given by a
-name `t` to be `l`-absolutely complemented, and `A` is its projection. -/
+/-- The set `A` is in `HomSym l G` if and only if a condition in `G ↾ α`, for some `α < κ`, forces
+the tree given by a name `t` to be `l`-absolutely complemented, and `A` is its projection. -/
 theorem isHomSym_iff (hκ : IsOrd κ) {χ : L.BoundedFormula Empty 4}
     (hχ : ∀ (V : Type u) [L.Structure V] [IsZF V] [Countable V] (c : Fin 4 → V),
       IsAbsCompl (c 0) (c 1) (c 2) (c 3) ↔ χ.Realize Empty.elim c)
@@ -126,8 +127,8 @@ end HomSym
 
 /-! ### The set `Hom*` -/
 
-/-- The set `A` is in `Hom*` if and only if a condition in `G ↾ α`, for some `α < l`, forces the tree
-given by a name `t` to be absolutely complemented, and `A` is its projection. -/
+/-- The set `A` is in `Hom*` if and only if a condition in `G ↾ α`, for some `α < l`, forces the
+tree given by a name `t` to be absolutely complemented, and `A` is its projection. -/
 theorem isHomstar_iff (hl : IsOrd l) {χ : L.BoundedFormula Empty 4}
     (hχ : ∀ (V : Type u) [L.Structure V] [IsZF V] [Countable V] (c : Fin 4 → V),
       IsAbsCompl (c 0) (c 1) (c 2) (c 3) ↔ χ.Realize Empty.elim c)

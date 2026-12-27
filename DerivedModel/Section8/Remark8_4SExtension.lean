@@ -7,21 +7,26 @@ public import SetModel.Reflection.SymmetricExtension
 /-!
 # Construction of the models of a `HomModel`, and their small extensions
 
-Let `N` and `V` be submodels of a model `U`, with end embeddings `e` and `i`, and let `l` be a limit of limits of Woodin
-cardinals of `N`. The property `HomLevels e i l` describes a `HomModel` for `V` without the symmetric collapse: the
-levels of `N` below `l` are countable in `V`, each real of `V` belongs to an extension of `N` by a small generic filter in
-`V`, and each set of reals of `V` is given by an absolutely complemented tree of such an extension.
+Let `N` and `V` be submodels of a model `U`, with end embeddings `e` and `i`, and let `l` be a limit
+of limits of Woodin cardinals of `N`. The property `HomLevels e i l` describes a `HomModel` for `V`
+without the symmetric collapse: the levels of `N` below `l` are countable in `V`, each real of `V`
+belongs to an extension of `N` by a small generic filter in `V`, and each set of reals of `V` is
+given by an absolutely complemented tree of such an extension.
 
-* `TreeOf e i l Y T A`: the tree `T` of `N` is `l`-absolutely complemented and gives the set `A` of reals of `V`.
-* `exists_quotient_img`: if `N[k] ⊆ N[k']`, then `N[k']` is a generic extension of `N[k]`, as submodels of `U`.
+* `TreeOf e i l Y T A`: the tree `T` of `N` is `l`-absolutely complemented and gives the set `A` of
+  reals of `V`.
+* `exists_quotient_img`: if `N[k] ⊆ N[k']`, then `N[k']` is a generic extension of `N[k]`, as
+  submodels of `U`.
 * `HomLevels.ext`: the property holds for each small extension `N[k]` by a filter `k` in `V`.
 * `HomModel.homLevels`: the model of a `HomModel` has the property.
-* `HomLevels.exists_homModel`: if `U` is a generic extension of `V`, then a model with the property is the model of a
-  `HomModel`. The filter on the collapse is given by `RealLevels.exists_symmetric`.
+* `HomLevels.exists_homModel`: if `U` is a generic extension of `V`, then a model with the property
+  is the model of a `HomModel`. The filter on the collapse is given by
+  `RealLevels.exists_symmetric`.
 * `HomModel.Star M Y T A`: the tree `T` of the model of `M` gives the set `A` of reals of `V`.
-* `HomModel.exists_ext`: a small generic extension of the model of a `HomModel` for `V` is again the model of a
-  `HomModel` for `V`.
-* `HomModel.exists_star`: after a small extension of the model every set of reals of `V` is given by a tree of the model.
+* `HomModel.exists_ext`: a small generic extension of the model of a `HomModel` for `V` is again the
+  model of a `HomModel` for `V`.
+* `HomModel.exists_star`: after a small extension of the model every set of reals of `V` is given by
+  a tree of the model.
 -/
 
 @[expose] public section
@@ -45,8 +50,9 @@ theorem IsImg.emb_emb {s : k'.Ext} (h' : IsImg e k' y) (hs : IsImg k'.chkEmb k s
   obtain ⟨a, rfl⟩ := k.val_surjective w
   rw [hs.emb_val, h.emb_val, h'.emb.map_ev, h'.emb_chk]
 
-/-- **The quotient in an outer model.** If `N[k] ⊆ N[k']`, then `N[k']` is a generic extension of `N[k]` by a set of
-conditions for `k'`, and the generic filter is given by the same set of the outer model. -/
+/-- **The quotient in an outer model.** If `N[k] ⊆ N[k']`, then `N[k']` is a generic extension of
+`N[k]` by a set of conditions for `k'`, and the generic filter is given by the same set of the outer
+model. -/
 theorem exists_quotient_img [Countable N] (h : IsImg e k x) (h' : IsImg e k' y) (hxy : InExt e y x) :
     ∃ 𝕋 : ForcingNotion k.Ext, 𝕋.P ⊆ k.chkEmb ℚ.P ∧ ∃ (J : Generic 𝕋) (hJ : IsImg h.emb J y)
       (F : k'.Ext ≃[L] J.Ext), ∀ z, hJ.emb (F z) = h'.emb z := by
@@ -84,7 +90,8 @@ section Trees
 
 variable {N W U : Type u} [L.Structure N] [L.Structure W] [L.Structure U] [IsZFC N] [Countable N] [IsZF W] [IsZF U]
 
-/-- The tree `T` on `ω × Y` of `N` is `l`-absolutely complemented and gives the set `A` of reals of `W`. -/
+/-- The tree `T` on `ω × Y` of `N` is `l`-absolutely complemented and gives the set `A` of reals of
+`W`. -/
 def TreeOf (e : EndEmb N U) (i : EndEmb W U) (l Y T : N) (A : W) : Prop :=
   IsAbsCompl l omega Y T ∧ ∀ x, x ∈ Rl W → (x ∈ A ↔ i x ∈ proj (e T) (e Y))
 
@@ -121,9 +128,10 @@ section Levels
 
 variable {N W U : Type u} [L.Structure N] [L.Structure W] [L.Structure U] [IsZFC N] [Countable N] [IsZF W] [IsZF U]
 
-/-- The property of the model of a `HomModel` without the symmetric collapse: `l` is a limit of limits of Woodin
-cardinals, each real of `W` belongs to a small extension of `N` by a filter in `W`, and each set of reals of `W` is given by
-an absolutely complemented tree of a small extension of `N` by a filter in `W`. -/
+/-- The property of the model of a `HomModel` without the symmetric collapse: `l` is a limit of
+limits of Woodin cardinals, each real of `W` belongs to a small extension of `N` by a filter in `W`,
+and each set of reals of `W` is given by an absolutely complemented tree of a small extension of `N`
+by a filter in `W`. -/
 structure HomLevels (e : EndEmb N U) (i : EndEmb W U) (l : N) : Prop extends RealLevels e i l where
   limlim : IsLimLimWoodin l
   hom : ∀ B : W, B ⊆ Rl W → ∃ ℚ : ForcingNotion N, ℚ.P ∈ Vs l ∧ ∃ (k : Generic ℚ) (s : W) (h : IsImg e k (i s))
@@ -152,8 +160,8 @@ theorem exists_common {r r' : W} (hr : r ∈ Rl W) (hr' : r' ∈ Rl W) {y y' : U
   obtain ⟨ℚ, hQ, k, s, hk, h3⟩ := h.real _ (jn_mem hr hr')
   exact ⟨ℚ, hQ, k, s, hk, (h1.trans hy) _ k _ hk h3, (h2.trans hy') _ k _ hk h3⟩
 
-/-- **Small extensions of the model.** If the filter `k` belongs to `W` and is generic over `N` for a forcing notion in
-`V_l`, then `N[k]` has the property as well. -/
+/-- **Small extensions of the model.** If the filter `k` belongs to `W` and is generic over `N` for
+a forcing notion in `V_l`, then `N[k]` has the property as well. -/
 theorem ext {ℚ : ForcingNotion N} (hQ : ℚ.P ∈ Vs l) {k : Generic ℚ} {s : W} (hk : IsImg e k (i s)) :
     HomLevels hk.emb i (k.chkEmb l) := by
   have hlim := h.limlim.chkEmb (IsLimWoodin.sizeLt_of_mem_Vs h.limlim.lim hQ) k
@@ -227,8 +235,8 @@ theorem mem_proj_outer_iff {N W U : Type u} [L.Structure N] [L.Structure W] [L.S
   rw [e.map_omega] at h2
   exact j.mem_proj_iff_of_ord h2 ⟨e κ, e.isOrd_iff.2 hκ.1, e.leC h1⟩
 
-/-- If the elements of `ℝ*` are the reals of `V`, then the restrictions of the filter on the collapse belong to `V`,
-because they are coded by elements of `ℝ*`. -/
+/-- If the elements of `ℝ*` are the reals of `V`, then the restrictions of the filter on the
+collapse belong to `V`, because they are coded by elements of `ℝ*`. -/
 theorem exists_eq_gRestr {N V U : Type u} [L.Structure N] [L.Structure V] [L.Structure U] [IsZFC N] [IsZF V] [IsZF U]
     {l α : N} {H : Generic (levyCol l)} (hl : IsLimWoodin l) (f : EndEmb H.Ext U) (i : EndEmb V U)
     (hR : f (Rstar H) = i (Rl V)) (hα : α ∈ l) : ∃ s : V, i s = f (gRestr H α) := by
@@ -283,8 +291,9 @@ theorem homLevels : HomLevels M.emb M.G.chkEmb M.l := by
 
 end HomModel
 
-/-- **The symmetric collapse of a model with the property.** Let `V` be countable and `U = V[G]`. A model `N` with the
-property `HomLevels` is the model of a `HomModel` for `V`, and its trees give the same sets of reals of `V`. -/
+/-- **The symmetric collapse of a model with the property.** Let `V` be countable and `U = V[G]`. A
+model `N` with the property `HomLevels` is the model of a `HomModel` for `V`, and its trees give the
+same sets of reals of `V`. -/
 theorem HomLevels.exists_homModel {V N : Type u} [L.Structure V] [IsZF V] [Countable V] [L.Structure N] [IsZFC N]
     [Countable N] {ℙ : ForcingNotion V} {G : Generic ℙ} {e : EndEmb N G.Ext} {l : N} (h : HomLevels e G.chkEmb l)
     (hO : ∀ α : G.Ext, IsOrd α → ∃ β, e β = α) :
@@ -356,8 +365,8 @@ namespace HomModel
 
 variable {V : Type u} [L.Structure V] [IsZF V] [Countable V] (M : HomModel V)
 
-/-- The tree `T` on `ω × Y` of `N` is `l`-absolutely complemented, and its projection to `ℝ*` is the set `A` of reals
-of `V`. -/
+/-- The tree `T` on `ω × Y` of `N` is `l`-absolutely complemented, and its projection to `ℝ*` is the
+set `A` of reals of `V`. -/
 def Star (Y T : M.N) (A : V) : Prop :=
   IsAbsCompl M.l omega Y T ∧
     M.f (proj (M.H.chkEmb T) (M.H.chkEmb Y) ∩ Rstar M.H) = M.G.chkEmb A
@@ -393,9 +402,9 @@ theorem exists_emb_eq {α : M.G.Ext} (hα : IsOrd α) : ∃ β, M.emb β = α :=
   obtain ⟨γ, rfl⟩ := M.H.exists_eq_chk_of_isOrd (M.f.isOrd_iff.1 hα)
   exact ⟨γ, rfl⟩
 
-/-- **Small extensions.** Let `ℙ` be a forcing notion of `N` in `V_l`, and let `p` be a condition. There are a generic
-filter `g` that contains `p` and a `HomModel` for `V` with the model `N[g]`, in which the trees of `N` give the same
-sets of reals of `V`. -/
+/-- **Small extensions.** Let `ℙ` be a forcing notion of `N` in `V_l`, and let `p` be a condition.
+There are a generic filter `g` that contains `p` and a `HomModel` for `V` with the model `N[g]`, in
+which the trees of `N` give the same sets of reals of `V`. -/
 theorem exists_ext {ℙ : ForcingNotion M.N} (hℙ : ℙ.P ∈ Vs M.l) {p : M.N} (hp : p ∈ ℙ.P) :
     ∃ (g : Generic ℙ) (M' : HomModel V) (e : g.Ext ≃[L] M'.N), p ∈ g ∧ e (g.chkEmb M.l) = M'.l ∧
       ∀ Y T A, M.Star Y T A → M'.Star (e (g.chkEmb Y)) (e (g.chkEmb T)) A := by

@@ -6,10 +6,11 @@ public import SetModel.OrdinalDefinability.HOD
 /-!
 # The sharp of the reals and truth in `L(ℝ)`
 
-Let `B` be the sharp of `ℝ`, and let `φ` be a formula. Finitely many reals `y` are given by one real `r`, their code.
-The formula `atReal τ φ` says that there are `y` with `τ(r, y)` and `φ(y)`. Here `τ` says that `r` is a code of `y`, and
-it does not depend on `φ`. The real that codes the natural number `0`, the number of the formula `atReal τ φ` and the
-real `r` belongs to `B` if and only if `φ` is true in `L(ℝ)` at the reals that `r` codes (`exists_sharp_number`).
+Let `B` be the sharp of `ℝ`, and let `φ` be a formula. Finitely many reals `y` are given by one real
+`r`, their code. The formula `atReal τ φ` says that there are `y` with `τ(r, y)` and `φ(y)`. Here
+`τ` says that `r` is a code of `y`, and it does not depend on `φ`. The real that codes the natural
+number `0`, the number of the formula `atReal τ φ` and the real `r` belongs to `B` if and only if
+`φ` is true in `L(ℝ)` at the reals that `r` codes (`exists_sharp_number`).
 -/
 
 @[expose] public section
@@ -29,7 +30,8 @@ theorem inL_opair_empty {V : Type u} [L.Structure V] [IsZF V] (X : V) : InL (opa
     exact h2 ▸ (opair ∅ (⟨X, inL_self X⟩ : classSub (InL X))).property
   exact funext fun x => propext ⟨InL.trans h1, InL.trans (inL_right ∅ X)⟩
 
-/-- The formula `∃ y_0, …, y_{n-1}, ψ`, where the `y_j` are the variables of `ψ` after the first three. -/
+/-- The formula `∃ y_0, …, y_{n-1}, ψ`, where the `y_j` are the variables of `ψ` after the first
+three. -/
 def exLast : ∀ n : ℕ, L.BoundedFormula Empty (3 + n) → L.BoundedFormula Empty 3
   | 0, ψ => ψ
   | n + 1, ψ => exLast n ψ.ex
@@ -75,10 +77,11 @@ theorem exists_decode (n : ℕ) : ∃ τ : L.BoundedFormula Empty (3 + n), ∀ (
   refine ⟨τ, fun A c y => (hτ A _).symm.trans ?_⟩
   simp only [Fin.append_right, Fin.append_left]
 
-/-- **The sharp of `ℝ` and truth in `L(ℝ)`.** There are formulas `τ n`, one for each number `n` of free variables, with
-the following property. Let `φ` be a formula with `n` free variables, and let `K` be the number of the formula
-`atReal (τ n) φ`. In all models of ZF in which the sharp `B` of `ℝ` exists, `φ` is true in `L(ℝ)` at the reals `x` if
-and only if the real that codes `0`, `K` and `x` is in `B`. -/
+/-- **The sharp of `ℝ` and truth in `L(ℝ)`.** There are formulas `τ n`, one for each number `n` of
+free variables, with the following property. Let `φ` be a formula with `n` free variables, and let
+`K` be the number of the formula `atReal (τ n) φ`. In all models of ZF in which the sharp `B` of `ℝ`
+exists, `φ` is true in `L(ℝ)` at the reals `x` if and only if the real that codes `0`, `K` and `x`
+is in `B`. -/
 theorem exists_sharp_number : ∃ τ : ∀ n : ℕ, L.BoundedFormula Empty (3 + n),
     ∀ {V : Type u} [L.Structure V] [IsZF V] {B : V}, IsSharp ∅ B → ∀ {n : ℕ} (φ : L.BoundedFormula Empty n) (K : ℕ),
       (hfe (num K) : V) = code (atReal (τ n) φ) → ∀ x : Fin n → classSub (InL (Rl V)), (∀ i, (x i : V) ∈ Rl V) →

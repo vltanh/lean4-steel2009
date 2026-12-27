@@ -12,13 +12,14 @@ public import SetModel.SetTheory.WoodinEmbeddings
 /-!
 # Reflection of `Σ₁` statements if `Θ` is regular for functions on the reals
 
-* `exists_isOD_of_inL_power`: every element of `L(P(ℝ))` is definable from a set of reals and ordinals.
-* `exists_level_collapse`: a formula that holds in a level `L_ζ(X)` holds in a level `L_ζ(Y)` with `ζ < Θ`, where `Y` is
-  the image of `X` in the collapse of a hull that is an image of the reals.
-* `sigma1_reflection_of_bounded`: assume that the Wadge order is a prewellorder and that every function
-  from the reals to `Θ` is bounded. A `Σ₁` formula that holds at a set `A` of reals and `P(ℝ)` in
-  `L(P(ℝ))` holds at `A` and `P_β(ℝ)` in `L_α(P_β(ℝ))` for some `α, β < Θ`. The level is the collapse of
-  a hull of `exists_hull_of_bounded` in a level of `L(P(ℝ))`.
+* `exists_isOD_of_inL_power`: every element of `L(P(ℝ))` is definable from a set of reals and
+  ordinals.
+* `exists_level_collapse`: a formula that holds in a level `L_ζ(X)` holds in a level `L_ζ(Y)` with
+  `ζ < Θ`, where `Y` is the image of `X` in the collapse of a hull that is an image of the reals.
+* `sigma1_reflection_of_bounded`: assume that the Wadge order is a prewellorder and that every
+  function from the reals to `Θ` is bounded. A `Σ₁` formula that holds at a set `A` of reals and
+  `P(ℝ)` in `L(P(ℝ))` holds at `A` and `P_β(ℝ)` in `L_α(P_β(ℝ))` for some `α, β < Θ`. The level is
+  the collapse of a hull of `exists_hull_of_bounded` in a level of `L(P(ℝ))`.
 
 ## References
 
@@ -139,7 +140,8 @@ theorem _root_.SetModel.IsSigma1.exists_rIn {φ : L.BoundedFormula Empty n} (hφ
     exact rIn_ex.2 ⟨x, hxN, ht N hN (Fin.lastCases (by simpa using hxN) fun i => by simpa using h1 i)
       (hN _ h2 t (by simp))⟩
 
-/-- The statement that `φ` holds at `a` and `p` in the level `L_γ(p)`, as a relation of `a`, `p`, `γ`. -/
+/-- The statement that `φ` holds at `a` and `p` in the level `L_γ(p)`, as a relation of `a`, `p`,
+`γ`. -/
 theorem s1_level (φ : L.BoundedFormula Empty 2) : S1.{u} fun A (c : Fin 3 → A) =>
     IsOrd (c 2) ∧ RIn (Lv (c 1) (c 2)) φ ![c 0, c 1] := by
   have h1 : D1 fun A (c : Fin 3 → A) => RIn (Lv (c 1) (c 2)) φ fun i =>
@@ -168,10 +170,11 @@ theorem _root_.SetModel.InL.exists_level_of_fin {X : V} : ∀ {k : ℕ} (c : Fin
     exact ⟨α ∪ β, hα.union hβ, Fin.lastCases (Lv_mono (fun z hz => mem_union.2 (.inr hz)) _ h2)
       fun i => Lv_mono (fun z hz => mem_union.2 (.inl hz)) _ (h1 i)⟩
 
-/-- **The collapse of a hull of a level.** Let a level `L_ζ(X)` satisfy `χ` at `A` and `X`. Then there are a transitive
-set `N ⊆ L(X)`, which contains `A`, `X` and a given element `E` of `L(X)`, and `γ ∈ N` as follows. If `H ⊆ N` is an image
-of the reals that contains `A`, `X` and `γ` and satisfies the same formulas as `N`, and `Y` is the image of `X` in the
-collapse of `H`, then `L_ζ(Y)` satisfies `χ` at the images of `A` and `X` for some `ζ < Θ`. -/
+/-- **The collapse of a hull of a level.** Let a level `L_ζ(X)` satisfy `χ` at `A` and `X`. Then
+there are a transitive set `N ⊆ L(X)`, which contains `A`, `X` and a given element `E` of `L(X)`,
+and `γ ∈ N` as follows. If `H ⊆ N` is an image of the reals that contains `A`, `X` and `γ` and
+satisfies the same formulas as `N`, and `Y` is the image of `X` in the collapse of `H`, then
+`L_ζ(Y)` satisfies `χ` at the images of `A` and `X` for some `ζ < Θ`. -/
 theorem exists_level_collapse {X A E : V} {χ : L.BoundedFormula Empty 2} (hA : InL X A) (hE : InL X E)
     (h : ∃ ζ, IsOrd ζ ∧ RIn (Lv X ζ) χ ![A, X]) :
     ∃ N γ : V, IsTrans N ∧ (∀ y : V, y ∈ N → InL X y) ∧ A ∈ N ∧ X ∈ N ∧ E ∈ N ∧ γ ∈ N ∧
@@ -224,10 +227,10 @@ theorem exists_level_collapse {X A E : V} {χ : L.BoundedFormula Empty 2} (hA : 
   · exact .inl h9
   · exact .inr (hcI.of_subset (isTrans_clp H _ (hc hγH)) (nonempty_iff.1 h9))
 
-/-- **Reflection of `Σ₁` statements if `Θ` is regular for functions on the reals.** If the Wadge order is
-a prewellorder and every function from the reals to `Θ` is bounded, then a `Σ₁` formula that holds at a
-set `A` of reals and `P(ℝ)` in `L(P(ℝ))` holds at `A` and `P` in `L_α(P)`, where `α < Θ` and `P` is the
-set of the sets of reals of rank less than some `β < Θ`. -/
+/-- **Reflection of `Σ₁` statements if `Θ` is regular for functions on the reals.** If the Wadge
+order is a prewellorder and every function from the reals to `Θ` is bounded, then a `Σ₁` formula
+that holds at a set `A` of reals and `P(ℝ)` in `L(P(ℝ))` holds at `A` and `P` in `L_α(P)`, where
+`α < Θ` and `P` is the set of the sets of reals of rank less than some `β < Θ`. -/
 theorem sigma1_reflection_of_bounded (hW : IsWadgeWo V) (hθ : IsTheta θ)
     (hb : ∀ h, IsFunc h (Rl V) θ → ∃ β, β ∈ θ ∧ ∀ x, x ∈ Rl V → app h x ∈ β) (hA : A ⊆ Rl V)
     {φ : L.BoundedFormula Empty 2} (hφ : IsSigma1 φ)

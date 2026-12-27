@@ -5,21 +5,23 @@ public import DerivedModel.Section8.Theorem8_1Hull
 /-!
 # The class of a counterexample over a symmetric extension
 
-A counterexample to reflection is described by the class `L(⟨p, R⟩)`, where `p` is the tuple of a good tree,
-its cone ultrapower and a real, and `R` is a set of reals. The statement that `R` is the set of the reals of
-this class and that the class satisfies `Ctx` is given by one formula, so it can be forced.
+A counterexample to reflection is described by the class `L(⟨p, R⟩)`, where `p` is the tuple of a
+good tree, its cone ultrapower and a real, and `R` is a set of reals. The statement that `R` is the
+set of the reals of this class and that the class satisfies `Ctx` is given by one formula, so it can
+be forced.
 
-* `SymCt e ψ κ T κ' S x₀ R`: the class `L(⟨p, R⟩)` satisfies `Ctx`, and its reals are the elements of `R`.
-* `relP_inL_iff`, `symCt_iff_of_emb`: properties of the class `L(X)` are absolute between transitive models with
-  the same ordinals.
+* `SymCt e ψ κ T κ' S x₀ R`: the class `L(⟨p, R⟩)` satisfies `Ctx`, and its reals are the elements
+  of `R`.
+* `relP_inL_iff`, `symCt_iff_of_emb`: properties of the class `L(X)` are absolute between transitive
+  models with the same ordinals.
 * `SymCt.exists_model`: the class as a model.
-* `SymFc e ψ q κ T κ' S x₀ l`: the condition `q` of `Col(ω, <l)` forces `SymCt` for the reals of the symmetric
-  extension.
+* `SymFc e ψ q κ T κ' S x₀ l`: the condition `q` of `Col(ω, <l)` forces `SymCt` for the reals of the
+  symmetric extension.
 * `not_symFc_of_hullPair`: no condition in a hull `X` forces this over the collapse of `X`.
 * `exists_symCt_of_realLevels`: the property moves to a symmetric extension of a smaller model.
 
-The arguments are those of `SetModel/Reflection/SymmetricLevel.lean` and `SetModel/Reflection/HullLevel.lean`,
-with the class in place of a level that satisfies ZF.
+The arguments are those of `SetModel/Reflection/SymmetricLevel.lean` and
+`SetModel/Reflection/HullLevel.lean`, with the class in place of a level that satisfies ZF.
 
 ## References
 
@@ -51,7 +53,8 @@ noncomputable def inLEquiv (X : W) : classSub (InL X) ≃[L] classSub (InL (e X)
 
 include hO
 
-/-- A property that is given by one formula holds in `L(X)` of `W` if and only if it holds in `L(X)` of `U`. -/
+/-- A property that is given by one formula holds in `L(X)` of `W` if and only if it holds in `L(X)`
+of `U`. -/
 theorem relP_inL_iff {k : ℕ} {Φ : ∀ A : ZModel.{u}, (Fin k → A) → Prop} (hΦ : UP Φ) (X : W) (c : Fin k → W) :
     relP (InL (e X)) Φ (fun i => e (c i)) ↔ relP (InL X) Φ c := by
   have h1 : ∀ h : ∀ i, InL X (c i), (Φ ⟨classSub (InL (e X))⟩ (fun i => ⟨e (c i), (e.inL_iff hO).2 (h i)⟩) ↔
@@ -68,8 +71,8 @@ section Defs
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- The set from which the class is constructed: the pair of the tuple of `κ`, `T`, `κ'`, `S`, `x₀` and the set
-`R`. -/
+/-- The set from which the class is constructed: the pair of the tuple of `κ`, `T`, `κ'`, `S`, `x₀`
+and the set `R`. -/
 noncomputable def ctxX (κ T κ' S x₀ R : V) : V :=
   opair (opair (opair κ T) (opair (opair κ' S) x₀)) R
 
@@ -146,8 +149,8 @@ noncomputable def sctF (e : Fin 5 → ℕ) (ψ : RF 0) : L.BoundedFormula Empty 
 noncomputable def sctV {V : Type u} [L.Structure V] [IsZF V] (κ T κ' S x₀ l : V) : Fin 8 → V :=
   ![chk κ, chk T, chk κ', chk S, chk x₀, chk l, chk (symD l), genN (colP l)]
 
-/-- The condition `q` of `Col(ω, <l)` forces that the class over the trees and the reals of the symmetric
-extension satisfies `Ctx`. -/
+/-- The condition `q` of `Col(ω, <l)` forces that the class over the trees and the reals of the
+symmetric extension satisfies `Ctx`. -/
 def SymFc {V : Type u} [L.Structure V] [IsZF V] (e : Fin 5 → ℕ) (ψ : RF 0) (q κ T κ' S x₀ l : V) : Prop :=
   Forces (colP l) (colR l) (sctF.{u} e ψ) q (sctV κ T κ' S x₀ l)
 
@@ -217,10 +220,10 @@ theorem not_symFc_of_hullPair {A N : Type u} [L.Structure A] [L.Structure N] [Is
 
 /-! ### The symmetric extension of a smaller model -/
 
-/-- **A symmetric extension with a given class.** Let the reals and the levels below `l` of a model `W` be given
-by a submodel `A` of an extension of `W`, such that `A` has all ordinals. If `SymCt` holds in `W` for the reals and
-the trees, then it holds in the extension of `A` by some generic filter on `Col(ω, <l)`, for the reals of the
-symmetric extension. -/
+/-- **A symmetric extension with a given class.** Let the reals and the levels below `l` of a model
+`W` be given by a submodel `A` of an extension of `W`, such that `A` has all ordinals. If `SymCt`
+holds in `W` for the reals and the trees, then it holds in the extension of `A` by some generic
+filter on `Col(ω, <l)`, for the reals of the symmetric extension. -/
 theorem exists_symCt_of_realLevels {A W U : Type u} [L.Structure A] [L.Structure W] [L.Structure U] [IsZFC A]
     [IsZF W] [IsZF U] [Countable A] [Countable U] {f : EndEmb A U} {i : EndEmb W U} {l₀ : A}
     (hrl : RealLevels f i l₀) (hOf : ∀ α : U, IsOrd α → ∃ β, f β = α) (hOi : ∀ α : U, IsOrd α → ∃ β, i β = α)

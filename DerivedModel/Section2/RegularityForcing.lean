@@ -6,22 +6,23 @@ public import DerivedModel.Section2.MeasureLemmas
 # Trees that decide membership outside a small set
 
 Let `ℙ` be a poset of nonempty sets of reals with the inclusion order, such that the generic filter
-determines a real (`IsRealForcing`), and let `T` and `U` be trees whose projections are complementary in
-the extensions `V[G]`. The generic real belongs to `p[T]` or to `p[U]`, so that densely many conditions
-decide which of the trees has a branch over it, and also the initial segments of such a branch.
+determines a real (`IsRealForcing`), and let `T` and `U` be trees whose projections are
+complementary in the extensions `V[G]`. The generic real belongs to `p[T]` or to `p[U]`, so that
+densely many conditions decide which of the trees has a branch over it, and also the initial
+segments of such a branch.
 
-Let `I` be a `σ`-ideal of sets of reals such that every dense set of conditions has a countable subset
-that covers all reals outside a set in `I` (`IsSmallIdeal`). Then almost every real, in the sense of `I`,
-is in a condition that decides the tree and in conditions that decide the initial segments of a
-branch. The decided values are a branch over the real. So the trees decide membership in `p[T]` as the
-forcing relation does: outside a set of `I`, the set `p[T]` is a countable union of conditions
-(`exists_countable_decision`).
+Let `I` be a `σ`-ideal of sets of reals such that every dense set of conditions has a countable
+subset that covers all reals outside a set in `I` (`IsSmallIdeal`). Then almost every real, in the
+sense of `I`, is in a condition that decides the tree and in conditions that decide the initial
+segments of a branch. The decided values are a branch over the real. So the trees decide membership
+in `p[T]` as the forcing relation does: outside a set of `I`, the set `p[T]` is a countable union of
+conditions (`exists_countable_decision`).
 
 This is the argument by which Solovay and Feng, Magidor and Woodin prove that universally Baire sets
-are regular. It applies to the basic open sets and the meager sets, and to the closed sets of positive
-measure and the null sets. The countable families of conditions take the place of a countable
-elementary submodel: a real is generic enough if it avoids the corresponding countably many sets in
-`I`.
+are regular. It applies to the basic open sets and the meager sets, and to the closed sets of
+positive measure and the null sets. The countable families of conditions take the place of a
+countable elementary submodel: a real is generic enough if it avoids the corresponding countably
+many sets in `I`.
 -/
 
 @[expose] public section
@@ -47,9 +48,9 @@ structure IsRealForcing (ℙ : ForcingNotion V) : Prop where
   const : ∀ U n, U ∈ ℙ.P → n ∈ (omega : V) →
     ∃ W, W ∈ ℙ.P ∧ W ⊆ U ∧ ∃ s, ∀ z, z ∈ W → rst z n = s
 
-/-- The class `I` is a `σ`-ideal of sets of reals. Two conditions with an intersection outside `I` have
-a common extension, and every set `D` of conditions that is dense below `U` has a countable subset that
-covers `U` up to a set in `I`. Here `U` is a condition or the set of all reals. -/
+/-- The class `I` is a `σ`-ideal of sets of reals. Two conditions with an intersection outside `I`
+have a common extension, and every set `D` of conditions that is dense below `U` has a countable
+subset that covers `U` up to a set in `I`. Here `U` is a condition or the set of all reals. -/
 structure IsSmallIdeal (ℙ : ForcingNotion V) (I : V → Prop) : Prop where
   dp : DP fun c : Fin 1 → V => I (c 0)
   mono : ∀ A B, A ⊆ B → I B → I A
@@ -146,8 +147,8 @@ theorem IsRealForcing.isFunc_rfR : IsFunc (rfR G) omega omega := by
     rw [← (mem_rfN.1 h1).2 x (((hℙ.le_iff _ _).1 h4).2.2 x hx),
       (mem_rfN.1 h2).2 x (((hℙ.le_iff _ _).1 h5).2.2 x hx)]
 
-/-- If the elements of a condition in the generic filter have the same first `n` digits, then these are
-the first `n` digits of the generic real. -/
+/-- If the elements of a condition in the generic filter have the same first `n` digits, then these
+are the first `n` digits of the generic real. -/
 theorem IsRealForcing.rst_rfR {U n s : V} (hU : U ∈ G) (hn : n ∈ (omega : V))
     (h : ∀ x, x ∈ U → rst x n = s) : rst (rfR G) (G.chkEmb n) = G.chkEmb s := by
   let i := G.chkEmb
@@ -210,9 +211,9 @@ section Decided
 variable [IsZFC V] [Countable V] {ℙ : ForcingNotion V} (hℙ : IsRealForcing ℙ)
 include hℙ
 
-/-- Let `U` force that `σ` is a branch of `T` over the generic real. If conditions `W ⊆ U` that decide
-the restrictions `σ ↾ n` agree with `x` below `n`, and any two of them are compatible, then the decided
-values form a branch over `x`. -/
+/-- Let `U` force that `σ` is a branch of `T` over the generic real. If conditions `W ⊆ U` that
+decide the restrictions `σ ↾ n` agree with `x` below `n`, and any two of them are compatible, then
+the decided values form a branch over `x`. -/
 theorem IsRealForcing.mem_proj_of_decided {T Y σ x U : V}
     (hB : ∀ H : Generic ℙ, U ∈ H → IsBranch (H.chkEmb T) (H.chkEmb Y) (rfR H) (H.val σ))
     (hx : x ∈ Rl V) {D : V → V → V → Prop} (hDd : DP fun c : Fin 3 → V => D (c 0) (c 1) (c 2))
@@ -269,8 +270,8 @@ theorem IsRealForcing.mem_proj_of_decided {T Y σ x U : V}
   rw [h2, h3, ← H.chkEmb.map_opair, H.chkEmb.mem_iff] at h4
   rwa [h1]
 
-/-- **Trees decide membership outside a small set.** Let the projections of the trees `T₀` and `T₁` be
-complementary in the extensions by the poset `ℙ` of sets of reals. For a `σ`-ideal `I` as in
+/-- **Trees decide membership outside a small set.** Let the projections of the trees `T₀` and `T₁`
+be complementary in the extensions by the poset `ℙ` of sets of reals. For a `σ`-ideal `I` as in
 `IsSmallIdeal` there are countably many conditions whose union agrees with `p[T₀]` outside a set in
 `I`. -/
 theorem IsRealForcing.exists_countable_decision {I : V → Prop} (hI : IsSmallIdeal ℙ I)

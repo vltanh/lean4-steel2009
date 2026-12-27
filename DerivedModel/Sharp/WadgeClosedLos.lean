@@ -5,13 +5,14 @@ public import SetModel.Forcing.Iteration
 /-!
 # Ultrapowers of a model of ZF by an ultrafilter with choice functions
 
-Let `V` be a model of ZF. The ultrafilter `J` on `κ ∈ V` consists of sets of `V` and need not be in `V`. If
-every sequence `⟨S_α : α < κ⟩` of nonempty sets in `V` has a function in `V` that chooses an element of `S_α` for
-almost all `α` (`Sharp.ChUlt`), then Łoś's theorem holds for the ultrapower of `V` by the functions in `V`. The
-axiom of choice is not needed in `V`.
+Let `V` be a model of ZF. The ultrafilter `J` on `κ ∈ V` consists of sets of `V` and need not be in
+`V`. If every sequence `⟨S_α : α < κ⟩` of nonempty sets in `V` has a function in `V` that chooses an
+element of `S_α` for almost all `α` (`Sharp.ChUlt`), then Łoś's theorem holds for the ultrapower of
+`V` by the functions in `V`. The axiom of choice is not needed in `V`.
 
 * `Sharp.ChUlt.los`: Łoś's theorem.
-* `Sharp.ChUlt.realize_j`, `Sharp.ChUlt.up_j`: the embedding `j` by the constant functions is elementary.
+* `Sharp.ChUlt.realize_j`, `Sharp.ChUlt.up_j`: the embedding `j` by the constant functions is
+  elementary.
 * The ultrapower is a model of ZF.
 -/
 
@@ -27,8 +28,8 @@ namespace Sharp
 
 variable {V : Type u} [L.Structure V] [IsZF V] {κ : V}
 
-/-- An ultrafilter on the set `κ` of the model `V`, not necessarily in `V`, such that every sequence of nonempty
-sets has a choice function almost everywhere. -/
+/-- An ultrafilter on the set `κ` of the model `V`, not necessarily in `V`, such that every sequence
+of nonempty sets has a choice function almost everywhere. -/
 structure ChUlt (κ : V) where
   /-- The sets in the ultrafilter. -/
   U : Set V

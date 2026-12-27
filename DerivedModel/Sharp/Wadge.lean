@@ -11,8 +11,8 @@ Let `B` be the sharp of the set `C` of reals.
 * `Sharp.IsGam.inL_section`: the type of the sequences of `n` indiscernibles is in `L(C, ℝ)`.
 * `Sharp.IsGam.not_inL`: the sharp is not in `L(C, ℝ)`.
 * `Sharp.IsGam.exists_pre_of_not_inL`: under `AD` and dependent choice for the reals, the sharp is a
-  continuous preimage of every set of reals that is not in `L(C, ℝ)`. The reductions of the types of the
-  sequences of `n` indiscernibles are chosen by countable choice for the reals.
+  continuous preimage of every set of reals that is not in `L(C, ℝ)`. The reductions of the types of
+  the sequences of `n` indiscernibles are chosen by countable choice for the reals.
 
 The first three statements are standard for the sharp of a real: A. Kanamori, *The Higher Infinite*,
 Section 9.
@@ -149,7 +149,8 @@ open Sharp
 
 variable {V : Type u} [L.Structure V] [IsZF V] {C D A B f n : V}
 
-/-- Every set of reals in `L(C, ℝ)` is in one of the levels given by a sequence of indiscernibles. -/
+/-- Every set of reals in `L(C, ℝ)` is in one of the levels given by a sequence of
+indiscernibles. -/
 theorem IsSharp.exists_level (h : IsSharp C B) (hi : InL (opair C (Rl V)) A) :
     ∃ α i ξ, IsGam C (Rl V) B α i ∧ ξ ∈ α ∧ A ∈ Lv (opair C (Rl V)) (app i ξ) := by
   obtain ⟨δ, hδ, hA⟩ := hi
@@ -199,8 +200,8 @@ theorem IsSharp.not_inL (h : IsSharp C B) : ¬ InL (opair C (Rl V)) B := by
     rw [h2, mem_pre, and_iff_right hc, h3 c hc]
   exact (iff_not_self (h5.symm.trans h4)).elim
 
-/-- **The sharp is below every set of reals outside `L(C, ℝ)`.** Under `AD` and dependent choice for the
-reals the sharp is a continuous preimage of every set of reals that is not in `L(C, ℝ)`. -/
+/-- **The sharp is below every set of reals outside `L(C, ℝ)`.** Under `AD` and dependent choice for
+the reals the sharp is a continuous preimage of every set of reals that is not in `L(C, ℝ)`. -/
 theorem IsSharp.exists_pre_of_not_inL (hAD : AD V) (hdc : DCon (Rl V)) (h : IsSharp C B) (hD : D ⊆ Rl V)
     (hi : ¬ InL (opair C (Rl V)) D) : ∃ f, IsCts f ∧ B = pre (Rl V) f D := by
   -- the reductions of the types of the finite sequences

@@ -7,11 +7,12 @@ public import SetModel.UniversallyBaire.Trees
 /-!
 # The collapse of an ultrapower in a larger model
 
-Let `J` be an ultrafilter on `κ ∈ V` with choice functions (`Sharp.ChUlt`) that is a set of the larger model `M`,
-and let the ultrapower be well-founded in the sense of `M`: for each set `F` of functions in `V`, a function in `M`
-is a rank function for the membership of the ultrapower on `F`. Then the ultrapower is isomorphic to a transitive
-class of `M` (`Sharp.ChUlt.exists_endEmb`), and the restriction to each set of `V` of the map `x ↦ π(j(x))` is in
-`M`. The models can be ill-founded.
+Let `J` be an ultrafilter on `κ ∈ V` with choice functions (`Sharp.ChUlt`) that is a set of the
+larger model `M`, and let the ultrapower be well-founded in the sense of `M`: for each set `F` of
+functions in `V`, a function in `M` is a rank function for the membership of the ultrapower on `F`.
+Then the ultrapower is isomorphic to a transitive class of `M` (`Sharp.ChUlt.exists_endEmb`), and
+the restriction to each set of `V` of the map `x ↦ π(j(x))` is in `M`. The models can be
+ill-founded.
 -/
 
 @[expose] public section
@@ -34,7 +35,8 @@ namespace ChUlt
 
 variable (J : ChUlt κ) (i : EndEmb V M) {u : M} {F F' f f' g : V} {c c' : M}
 
-/-- The ultrafilter is the trace of the set `u` of the larger model, and the ultrapower is well-founded there. -/
+/-- The ultrafilter is the trace of the set `u` of the larger model, and the ultrapower is
+well-founded there. -/
 structure IsIn (u : M) : Prop where
   mem_iff : ∀ X, X ⊆ κ → (X ∈ J.U ↔ i X ∈ u)
   rank : ∀ F : V, ∃ r : M, ∀ f g, f ∈ F → g ∈ F → MemU (i κ) u (i f) (i g) → app r (i f) ∈ app r (i g)
@@ -65,8 +67,8 @@ theorem IsIn.exists_min (h : J.IsIn i u) {Q : M → Prop} (hf : f ∈ F) (hQ : Q
     (mem_repl_of_mem (i.mem_iff.2 hk)) ⟨_, i.mem_iff.2 hk, hQk, rfl⟩⟩
 
 variable (J) in
-/-- Every function that is almost everywhere an element of a function in `F` is equal to one in `F` almost
-everywhere. -/
+/-- Every function that is almost everywhere an element of a function in `F` is equal to one in `F`
+almost everywhere. -/
 def Cl (F : V) : Prop := ∀ f g, f ∈ F → (J.Al fun α => app g α ∈ app f α) →
   ∃ g', g' ∈ F ∧ J.Al fun α => app g α = app g' α
 

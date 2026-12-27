@@ -8,26 +8,32 @@ public import SetModel.Reflection.CompareTrees
 /-!
 # The hereditarily ordinal definable sets of `L(P)` are a class `L(X)`
 
-Let `W` be a countable model of ZF such that `W = L(P)`, and let `N = HM P` be the class of the sets of `W` that are
-hereditarily ordinal definable from `P`. Then `N = L(X)` for an element `X` of `N` (`exists_forall_inL_HM`).
+Let `W` be a countable model of ZF such that `W = L(P)`, and let `N = HM P` be the class of the sets
+of `W` that are hereditarily ordinal definable from `P`. Then `N = L(X)` for an element `X` of `N`
+(`exists_forall_inL_HM`).
 
-* `vkF hT h0`: the nonempty open sets of the forcing notion `Col(ω, T)`, where `T` is the transitive closure of `{P}`,
-  that are ordinal definable from `P`, ordered by inclusion. As in the algebra of Vopěnka they are listed by an ordinal in
-  the order of their definitions, and the order on the ordinal belongs to `N`.
-* `vkGen`: a generic filter `c` on `Col(ω, T)` gives a filter on this forcing notion that is generic over `N`.
-* The filter `c` gives a function of `ω` onto `T`, and the relation `∈` between the values of this function can be
-  computed from the generic filter over `N` by a relation of `N`. Let `X` be the pair of the forcing notion and this
-  relation. Then the extension of `L(X)` contains a real that codes `P`, so it contains `L(P) = W` and `N`.
-* If a set `Z` of `N` with elements in `L(X)` is the value of a name `σ` of `L(X)`, then a condition forces this over `N`,
-  and `Z` is the set of the elements that this condition forces to belong to `σ`. The forcing relation is that of `L(X)`,
-  so `Z` is in `L(X)`.
+* `vkF hT h0`: the nonempty open sets of the forcing notion `Col(ω, T)`, where `T` is the transitive
+  closure of `{P}`, that are ordinal definable from `P`, ordered by inclusion. As in the algebra of
+  Vopěnka they are listed by an ordinal in the order of their definitions, and the order on the
+  ordinal belongs to `N`.
+* `vkGen`: a generic filter `c` on `Col(ω, T)` gives a filter on this forcing notion that is generic
+  over `N`.
+* The filter `c` gives a function of `ω` onto `T`, and the relation `∈` between the values of this
+  function can be computed from the generic filter over `N` by a relation of `N`. Let `X` be the
+  pair of the forcing notion and this relation. Then the extension of `L(X)` contains a real that
+  codes `P`, so it contains `L(P) = W` and `N`.
+* If a set `Z` of `N` with elements in `L(X)` is the value of a name `σ` of `L(X)`, then a condition
+  forces this over `N`, and `Z` is the set of the elements that this condition forces to belong to
+  `σ`. The forcing relation is that of `L(X)`, so `Z` is in `L(X)`.
 
-`exists_forall_inL_parP` is the case of the Prikry forcing: the model `N` of the `HomModel` is a class `L(X)`.
+`exists_forall_inL_parP` is the case of the Prikry forcing: the model `N` of the `HomModel` is a
+class `L(X)`.
 
 ## References
 
 * P. Vopěnka, P. Hájek, *The theory of semisets*, North-Holland (1972).
-* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Theorem 3. The model there is a class `L[X]`.
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Theorem 3. The model there is a
+  class `L[X]`.
 -/
 
 @[expose] public section
@@ -150,9 +156,9 @@ noncomputable def vkF (hT : IsOD P T) : ForcingNotion (HM P) where
   R := ⟨vkR P T, hD_vkR hT⟩
   isPoset := (HM.emb P).isPoset_iff.1 (isPoset_vk hT)
 
-/-- **A generic filter on `Col(ω, T)` gives a generic filter over `HM P`**: the set of the definable open sets that it
-meets. The union of a definable dense set of definable open sets is dense, because the set of the conditions without an
-extension in the union is open and definable. -/
+/-- **A generic filter on `Col(ω, T)` gives a generic filter over `HM P`**: the set of the definable
+open sets that it meets. The union of a definable dense set of definable open sets is dense, because
+the set of the conditions without an extension in the union is open and definable. -/
 noncomputable def vkGen (hT : IsOD P T) (c : Generic (seqCol T)) : Generic (vkF hT) where
   carrier := {ξ | (ξ : V) ∈ vkN P T ∧ ∃ p, p ∈ c ∧ p ∈ vkI P T (ξ : V)}
   mem_P h := SetModel.coe_mem_coe.1 h.1
@@ -203,7 +209,8 @@ end Open
 
 /-! ### Sets of names -/
 
-/-- The extension of a submodel is contained in the extension of the model, and the values of the names are the same. -/
+/-- The extension of a submodel is contained in the extension of the model, and the values of the
+names are the same. -/
 theorem exists_pullEmb_val {A B : Type u} [L.Structure A] [L.Structure B] [IsZF A] [IsZF B] (e : EndEmb A B)
     {ℚ : ForcingNotion A} (K : Generic (e.mapF ℚ)) :
     ∃ E : EndEmb (K.pull e).Ext K.Ext, (∀ x, E ((K.pull e).chkEmb x) = K.chkEmb (e x)) ∧
@@ -220,9 +227,10 @@ theorem exists_pullEmb_val {A B : Type u} [L.Structure A] [L.Structure B] [IsZF 
       exact ⟨e q, hq, hE q⟩
   exact ⟨E, hE, fun a => by rw [← (K.pull e).ev_gen, E.map_ev, h3, hE, K.ev_gen]⟩
 
-/-- **Sets of the ground model with a name in a smaller model.** Let `ℚ` be a forcing notion of the class `L(X)` of the
-countable model `N`, and let `k` be a filter on `ℚ` that is generic over `N`. If a set `Z` of `N` with elements in `L(X)`
-belongs to the extension of `L(X)` by `k`, then `Z` is in `L(X)`. -/
+/-- **Sets of the ground model with a name in a smaller model.** Let `ℚ` be a forcing notion of the
+class `L(X)` of the countable model `N`, and let `k` be a filter on `ℚ` that is generic over `N`. If
+a set `Z` of `N` with elements in `L(X)` belongs to the extension of `L(X)` by `k`, then `Z` is in
+`L(X)`. -/
 theorem inL_of_name {N : Type u} [L.Structure N] [IsZF N] [Countable N] {X Z : N}
     {ℚ : ForcingNotion (classSub (InL X))} (k : Generic ((InL.emb X).mapF ℚ)) (hZ : ∀ w, w ∈ Z → InL X w)
     {σ : classSub (InL X)} (h : k.val (σ : N) = k.chkEmb Z) : InL X Z := by
@@ -274,7 +282,8 @@ theorem exists_FinSeq_mem_dom {T z q m : W} (hz : z ∈ T) (hm : m ∈ (omega : 
     rw [(isFunc_snoc h5 hz).dom_eq, (isOrd_of_mem_omega (succ_mem_omega hm)).mem_succ_iff (isOrd_of_mem_omega h4)]
     exact succ_subset_of_mem h4 h3
 
-/-- The set of the finite sequences with `p(i) ∈ p(j)` is a definable open set, if it is not empty. -/
+/-- The set of the finite sequences with `p(i) ∈ p(j)` is a definable open set, if it is not
+empty. -/
 theorem vkB_mem_vkS {T i j p : W} (hT : IsOD P T) (hi : i ∈ (omega : W)) (hj : j ∈ (omega : W)) (hp : p ∈ vkB T i j) :
     vkB T i j ∈ vkS P T := by
   refine mem_vkS.2 ⟨fun q hq => (mem_vkB.1 hq).1, nonempty_iff.2 ⟨p, hp⟩,
@@ -287,8 +296,8 @@ theorem vkB_mem_vkS {T i j p : W} (hT : IsOD P T) (hi : i ∈ (omega : W)) (hj :
     exact ⟨h7, (((mem_FinSeq_dom hr).2.opair_mem_iff h7).1 h6).symm⟩
   exact mem_vkB.2 ⟨hr, (h5 h2).1, (h5 h3).1, by rw [(h5 h2).2, (h5 h3).2]; exact h4⟩
 
-/-- **The hereditarily ordinal definable sets of `L(P)` are a class `L(X)`.** Let `W` be a countable model of ZF with
-`W = L(P)`. Then `HM P` satisfies `V = L(X)` for some `X`. -/
+/-- **The hereditarily ordinal definable sets of `L(P)` are a class `L(X)`.** Let `W` be a countable
+model of ZF with `W = L(P)`. Then `HM P` satisfies `V = L(X)` for some `X`. -/
 theorem exists_forall_inL_HM [Countable W] (hL : ∀ x : W, InL P x) : ∃ X : HM P, ∀ x : HM P, InL X x := by
   let T : W := tc (upair P P)
   have hT : IsOD P T := IsOD.op₁ (F := fun _ P => tc (upair P P)) (by prove_up) (.self P)
@@ -403,8 +412,8 @@ end Class
 
 section Prikry
 
-/-- The condition `x = (p, Φ)` belongs to the filter that the sequence `s` gives: `p` is an initial segment of `s`, and
-the later terms of `s` are in the sets that `Φ` gives. -/
+/-- The condition `x = (p, Φ)` belongs to the filter that the sequence `s` gives: `p` is an initial
+segment of `s`, and the later terms of `s` are in the sets that `Φ` gives. -/
 def SegT {A : Type u} [L.Structure A] [IsZF A] (s x : A) : Prop := ∃ k, k ∈ (omega : A) ∧ pfst x = rst s k ∧
   ∀ i, i ∈ (omega : A) → k ⊆ i → app s i ∈ app (psnd x) (rst s i)
 
@@ -466,7 +475,8 @@ theorem mem_iff_segT (G : Generic (npk hU)) {x : V} (hx : x ∈ npkP D U) :
     rwa [NPrikry.app_seq hq hi, NPrikry.rst_seq hq ((isOrd_of_mem_omega hdq).1 i hi), ← G.chkEmb.map_psnd, psnd_opair,
       ← G.chkEmb.map_app, G.chkEmb.mem_iff] at h7
 
-/-- The extension of `V = L(P(ℝ))` by the Prikry forcing is the class `L(P)` of the parameter `P = parP G E`. -/
+/-- The extension of `V = L(P(ℝ))` by the Prikry forcing is the class `L(P)` of the parameter
+`P = parP G E`. -/
 theorem forall_inL_parP (hL : ∀ x : V, InL (power (Rl V)) x) (G : Generic (npk hU)) (E : V) (x : G.Ext) :
     InL (parP G E) x := by
   let i := InL.emb (parP G E)

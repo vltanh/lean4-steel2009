@@ -9,11 +9,11 @@ public import DerivedModel.Section8.Defs
 J. R. Steel, *The derived model theorem*, states Lemma 8.2 for `Σ²₁(A)`, for every Suslin and
 co-Suslin set `A` of reals. This file refutes the general statement.
 
-G. Goldberg and D. Hathaway show, under `ZF + AD⁺ + AD_ℝ + DC`, that conclusion (2) of the lemma fails
-for the set `ℝ \ HOD` with the collection of its scales. The same set refutes conclusion (1), since a
-scale with `Σ²₁(A)` relations is ordinal definable from `A`, and `AD` and dependent choice for the
-reals are enough for both (`not_scaleProperty_coOD`). A second example is a countable set without an
-element that is ordinal definable from it (`not_scaleProperty_countable`).
+G. Goldberg and D. Hathaway show, under `ZF + AD⁺ + AD_ℝ + DC`, that conclusion (2) of the lemma
+fails for the set `ℝ \ HOD` with the collection of its scales. The same set refutes conclusion (1),
+since a scale with `Σ²₁(A)` relations is ordinal definable from `A`, and `AD` and dependent choice
+for the reals are enough for both (`not_scaleProperty_coOD`). A second example is a countable set
+without an element that is ordinal definable from it (`not_scaleProperty_countable`).
 
 * `IsSigma21.isOD`: a `Σ²₁(A)` set is ordinal definable from `A`.
 * `exists_degree_not_isOD`: under AD there is a real `z` such that no real of the same degree as `z`
@@ -23,9 +23,9 @@ element that is ordinal definable from it (`not_scaleProperty_countable`).
 * `scs_of_enum`: a set of reals that is enumerated by the natural numbers is Suslin and co-Suslin.
 * `IsScale.exists_isOD`: a nonempty set of reals with a scale has an element that is ordinal
   definable from the relation `≤*` of the scale.
-* `not_scaleProperty_of_not_isOD`: for a nonempty set `A` of reals without an element that is ordinal
-  definable from `A`, the pointclass `Σ²₁(A)` does not have the scale property, and a nonempty
-  `Σ²₁(A)` collection of sets of reals has no `Δ²₁(A)` member.
+* `not_scaleProperty_of_not_isOD`: for a nonempty set `A` of reals without an element that is
+  ordinal definable from `A`, the pointclass `Σ²₁(A)` does not have the scale property, and a
+  nonempty `Σ²₁(A)` collection of sets of reals has no `Δ²₁(A)` member.
 * `coOD W`: the set of the reals that are not ordinal definable, which is `ℝ \ HOD`;
   `not_scaleProperty_coOD`: under AD and dependent choice for the reals it is ordinal definable, its
   complement is countable, it is Suslin and co-Suslin, and both conclusions fail for it.
@@ -450,15 +450,15 @@ theorem not_scaleProperty_coOD (h : AD W) (hdc : DCon (Rl W)) :
 
 /-- **A countable set for which both conclusions fail** (`text:8.2-counterexample`). Under `AD` and
 dependent choice for the reals there is a countable set `A` of reals, hence a Suslin and co-Suslin
-one, without an element that is ordinal definable from `A`. `Σ²₁(A)` does not have the scale property,
-and some nonempty `Σ²₁(A)` collection of sets of reals has no `Δ²₁(A)` member. The collection
-consists of the sets `{x}` for `x ∈ A`.
+one, without an element that is ordinal definable from `A`. `Σ²₁(A)` does not have the scale
+property, and some nonempty `Σ²₁(A)` collection of sets of reals has no `Δ²₁(A)` member. The
+collection consists of the sets `{x}` for `x ∈ A`.
 
 As in `not_scaleProperty_coOD`, which has the set of G. Goldberg and D. Hathaway, this refutes both
 conclusions of Lemma 8.2 in the lightface reading. With real parameters neither of the two sets
-refutes the statement, because a real that enumerates the countable set, or the countable complement,
-is allowed as a parameter. That form fails for another set in the models in which all sets of reals
-are Suslin (`not_scaleProperty_real_parameters`). -/
+refutes the statement, because a real that enumerates the countable set, or the countable
+complement, is allowed as a parameter. That form fails for another set in the models in which all
+sets of reals are Suslin (`not_scaleProperty_real_parameters`). -/
 theorem not_scaleProperty_countable (h : AD W) (hdc : DCon (Rl W)) :
     ∃ A : W, A ⊆ Rl W ∧ A ≼ᶜ omega ∧ SCS A ∧ (∀ x, x ∈ A → ¬ IsOD A x) ∧ ¬ ScaleProperty A ∧
       ∃ S : W → Prop, Sigma21Coll A S ∧ (∃ B, S B) ∧ ∀ B, S B → ¬ IsDelta21 A B := by

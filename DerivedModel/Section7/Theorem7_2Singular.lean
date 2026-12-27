@@ -14,8 +14,8 @@ in which every set of reals is Suslin and `Θ` is singular in `L(P(ℝ))`.
 * `ADPlus.exists_homModel_outer`: if `V` is an inner model of a countable model `U`, then the model
   of the `HomModel` for `V` is a class `L(X)` of a generic extension of `U`.
 * `theorem7_2_extension_singular`: the class `L(ℝ, Γ)` of `M`, where `Γ` is the set of all sets of
-  reals, is a derived model of a class `L(X)` of a generic extension of `M`. The construction is carried
-  out over the inner model `L(P(ℝ))` of `M`.
+  reals, is a derived model of a class `L(X)` of a generic extension of `M`. The construction is
+  carried out over the inner model `L(P(ℝ))` of `M`.
 
 ## References
 
@@ -89,11 +89,12 @@ theorem ADPlus.exists_homModel_outer {V U : Type u} [L.Structure V] [IsZF V] [Co
 
 variable {M : Type u} [L.Structure M] [IsZF M]
 
-/-- **The model `N` of Theorem 7.2 in a generic extension of `M`** (`text:7.2-extension`), if all sets
-of reals of `M` are Suslin and `Θ` is singular in the class `L(P(ℝ))` of `M`. The class `L(ℝ, Γ)` is a
-derived model of a model `N`. There are a forcing notion `ℙ` of `M`, a filter `K` on `ℙ` that is
-generic over `M`, and an element `X` of `M[K]` such that `N` is isomorphic to the class `L(X)` of
-`M[K]`, and the isomorphism sends `l` to `ω₁` of `M`. The other case is `theorem7_2_extension`. -/
+/-- **The model `N` of Theorem 7.2 in a generic extension of `M`** (`text:7.2-extension`), if all
+sets of reals of `M` are Suslin and `Θ` is singular in the class `L(P(ℝ))` of `M`. The class
+`L(ℝ, Γ)` is a derived model of a model `N`. There are a forcing notion `ℙ` of `M`, a filter `K` on
+`ℙ` that is generic over `M`, and an element `X` of `M[K]` such that `N` is isomorphic to the class
+`L(X)` of `M[K]`, and the isomorphism sends `l` to `ω₁` of `M`. The other case is
+`theorem7_2_extension`. -/
 theorem theorem7_2_extension_singular [Countable M] (h : ADPlus M) (hS : ∀ A : M, A ⊆ Rl M → IsSuslin A)
     {θ : classSub (InL (power (Rl M)))} (hθ : IsTheta θ) (hn : ¬ IsReg θ) {Γ : M}
     (hΓ : ∀ A, A ∈ Γ ↔ A ⊆ Rl M ∧ SCS A) :

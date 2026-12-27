@@ -6,34 +6,39 @@ public import SetModel.Forcing.UniformRelation
 /-!
 # Forcing extensions of `L(P(ℝ))` and larger models of determinacy
 
-Let `V` be a countable model of ZF, not necessarily well-founded, with `V = L(P(ℝ))`. No extension of `V` by a set
-forcing contains a transitive class `W` with all ordinals and the reals of `V` that satisfies AD and dependent choice
-for the reals, has `P(ℝ)^V` as an element and has a further set of reals (`not_genericExt_of_wadgeClosed`). This is
-used for the theorem that a model of AD⁺ in which all sets of reals are Suslin is a derived model.
+Let `V` be a countable model of ZF, not necessarily well-founded, with `V = L(P(ℝ))`. No extension
+of `V` by a set forcing contains a transitive class `W` with all ordinals and the reals of `V` that
+satisfies AD and dependent choice for the reals, has `P(ℝ)^V` as an element and has a further set of
+reals (`not_genericExt_of_wadgeClosed`). This is used for the theorem that a model of AD⁺ in which
+all sets of reals are Suslin is a derived model.
 
-The proof takes one ultrapower. In `W` there is an ultrafilter on an ordinal that is complete over `V`
-(`Sharp.PropCl.exists_isCplUlt`), and it stays complete over `V` in the extension (`Sharp.IsCplUlt.map`). Let `κ` be
-the least ordinal such that some condition of some forcing of `V` forces an ultrafilter of this kind on `κ` to exist.
-Then `κ` is definable in `V` without parameters. In an extension by this forcing, the ultrapower of `V` gives an
-elementary embedding of `V` in `V` with critical point `κ`. The embedding fixes `κ`, because `κ` is definable: a
-contradiction (`Sharp.IsCplUlt.false_of_definable`). This is the argument by which A. Suzuki shows that no elementary
-embedding of `V` in `V` is definable from parameters, applied to extensions by forcing. It takes the place of the
-sharp for `V` to which J. Steel and N. Trang refer in *AD⁺, derived models, and `Σ₁`-reflection*.
+The proof takes one ultrapower. In `W` there is an ultrafilter on an ordinal that is complete over
+`V` (`Sharp.PropCl.exists_isCplUlt`), and it stays complete over `V` in the extension
+(`Sharp.IsCplUlt.map`). Let `κ` be the least ordinal such that some condition of some forcing of `V`
+forces an ultrafilter of this kind on `κ` to exist. Then `κ` is definable in `V` without parameters.
+In an extension by this forcing, the ultrapower of `V` gives an elementary embedding of `V` in `V`
+with critical point `κ`. The embedding fixes `κ`, because `κ` is definable: a contradiction
+(`Sharp.IsCplUlt.false_of_definable`). This is the argument by which A. Suzuki shows that no
+elementary embedding of `V` in `V` is definable from parameters, applied to extensions by forcing.
+It takes the place of the sharp for `V` to which J. Steel and N. Trang refer in *AD⁺, derived
+models, and `Σ₁`-reflection*.
 
 The parts of the proof:
 
-* `WadgeClosedLos`: the ultrapower of a model by an ultrafilter with choice functions (`Sharp.ChUlt`), the
-  theorem of Łoś (`Sharp.ChUlt.los`), the embedding `Sharp.ChUlt.j` and its elementarity.
-* `WadgeClosedCollapse`: the collapse of the ultrapower inside a larger model that has the ultrafilter as an
-  element (`Sharp.ChUlt.IsIn.exists_endEmb`).
-* `WadgeClosedEmbedding`: ultrafilters complete over `L(P)` (`Sharp.IsCplUlt`), their ultrapowers and the fixed
-  point argument.
-* `WadgeClosedUltrafilter`: a Wadge closed `P` with a set of reals outside it (`Sharp.PropCl`), and the
-  ultrafilter complete over `L(P)` that AD and dependent choice for the reals give.
+* `WadgeClosedLos`: the ultrapower of a model by an ultrafilter with choice functions
+  (`Sharp.ChUlt`), the theorem of Łoś (`Sharp.ChUlt.los`), the embedding `Sharp.ChUlt.j` and its
+  elementarity.
+* `WadgeClosedCollapse`: the collapse of the ultrapower inside a larger model that has the
+  ultrafilter as an element (`Sharp.ChUlt.IsIn.exists_endEmb`).
+* `WadgeClosedEmbedding`: ultrafilters complete over `L(P)` (`Sharp.IsCplUlt`), their ultrapowers
+  and the fixed point argument.
+* `WadgeClosedUltrafilter`: a Wadge closed `P` with a set of reals outside it (`Sharp.PropCl`), and
+  the ultrafilter complete over `L(P)` that AD and dependent choice for the reals give.
 
 ## References
 
-* A. Suzuki, *No elementary embedding from V into V is definable from parameters*, J. Symbolic Logic 64 (1999).
+* A. Suzuki, *No elementary embedding from V into V is definable from parameters*, J. Symbolic Logic
+  64 (1999).
 * J. Steel, N. Trang, *AD⁺, derived models, and `Σ₁`-reflection*.
 -/
 
@@ -47,10 +52,11 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- **No extension of `L(P(ℝ))` by a set forcing contains a larger model of determinacy.** Let `V` be a countable
-model of ZF in which every set is in `L(P(ℝ))`. Let `W` be a transitive class of `V[G]` that has all ordinals and
-the same reals as `V`, satisfies AD and dependent choice for the reals, and has the set `P` of the sets of reals of
-`V` as an element. Then every set of reals of `W` is in `P`. -/
+/-- **No extension of `L(P(ℝ))` by a set forcing contains a larger model of determinacy.** Let `V`
+be a countable model of ZF in which every set is in `L(P(ℝ))`. Let `W` be a transitive class of
+`V[G]` that has all ordinals and the same reals as `V`, satisfies AD and dependent choice for the
+reals, and has the set `P` of the sets of reals of `V` as an element. Then every set of reals of `W`
+is in `P`. -/
 theorem not_genericExt_of_wadgeClosed [Countable V] (hL : ∀ x : V, InL (power (Rl V)) x) {ℙ : ForcingNotion V}
     (G : Generic ℙ) {W : Type u} [L.Structure W] [IsZF W] (e : EndEmb W G.Ext)
     (hO : ∀ α : G.Ext, IsOrd α → ∃ β, e β = α) (hAD : AD W) (hdc : DCon (Rl W)) {P D : W}

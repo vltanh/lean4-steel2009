@@ -11,9 +11,9 @@ The hypotheses `GmHyp` for the proof of Theorem 8.5 of J. R. Steel, *The derived
 Second periodicity (`AD.isSemiscale_pnm`) turns the semiscale of a tree for `A` into a semiscale on
 `A*`. Its norms are those of the games of D. A. Martin and J. R. Steel, *The tree of a Moschovakis
 scale is homogeneous*, on p. 3 of the authors' preprint of December 2, 2002, up to the index: the
-source gives the game at a finite sequence `u` the norm `φ_{dom(u)}` of `A`, and here it has the norm
-`φ_m` for the code `m` of `u`. The later norms refine the earlier ones, so the argument is the same.
-The values of the norms are below an ordinal less than `Θ`; the source has no such bound.
+source gives the game at a finite sequence `u` the norm `φ_{dom(u)}` of `A`, and here it has the
+norm `φ_m` for the code `m` of `u`. The later norms refine the earlier ones, so the argument is the
+same. The values of the norms are below an ordinal less than `Θ`; the source has no such bound.
 
 * `lpS A`: the set of the reals that code a pair `σ`, `x` with `σ*(x) ∈ A`. `allR_lpS`: the set `A*`
   is the set of the `σ` such that this holds for all `x`. `lpN φ A`: the norms `φ` as norms on

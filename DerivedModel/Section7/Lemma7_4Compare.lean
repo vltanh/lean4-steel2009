@@ -12,8 +12,8 @@ The proof of Lemma 7.4 of J. R. Steel, *The derived model theorem*, uses that th
 
 * `SymPair g e₁ e₂`: the filters `H` over `V` and `J` over `V[g]` have the same sets in their models
   `V[H ↾ α]` and `V[g][J ↾ α]`, `α < l`, inside an outer model.
-* `SymPair.rstar`, `SymPair.homSym`, `SymPair.homstar`: then `ℝ*`, `HomSym l` for a bound `l` on the forcing notions, and
-  `Hom*` are the same for `H` and `J`.
+* `SymPair.rstar`, `SymPair.homSym`, `SymPair.homstar`: then `ℝ*`, `HomSym l` for a bound `l` on the
+  forcing notions, and `Hom*` are the same for `H` and `J`.
 * `exists_symPair`: for every `J` there is such an `H`.
 * `IsRestr.exists_symPair`: for `V[g] = V[G ↾ α]` and `H = G` there is such a `J`.
 -/
@@ -112,7 +112,8 @@ end SymPair
 theorem _root_.SetModel.SizeLt.of_bound {V : Type u} [L.Structure V] [IsZF V] {κ l x : V} (h : SizeLt x κ) (hκ : κ ⊆ l) :
     SizeLt x l := let ⟨α, hα, h1⟩ := h; ⟨α, hκ _ hα, h1⟩
 
-/-- An embedding of `M[k]` that extends an embedding `e` of `M` is given by the image of the filter `k`. -/
+/-- An embedding of `M[k]` that extends an embedding `e` of `M` is given by the image of the filter
+`k`. -/
 theorem exists_isImg_of_chk {M U : Type u} [L.Structure M] [IsZF M] [L.Structure U] [IsZF U] {ℚ : ForcingNotion M}
     {k : Generic ℚ} (e : EndEmb M U) (f : EndEmb k.Ext U) (hf : ∀ x, f (k.chkEmb x) = e x) :
     ∃ h : IsImg e k (f k.gen), ∀ w, IsImg.emb h w = f w := by

@@ -7,14 +7,17 @@ public import DerivedModel.Section8.Theorem8_5Game
 
 Facts on the game of `Theorem8_5Game` that the claims in the proof of Theorem 8.5 share.
 
-* `GmHyp.mem_stA_iff`: a real is in `A*` if and only if it has no witness. `exists_leftmost_wtn`: the leftmost
-  witness.
+* `GmHyp.mem_stA_iff`: a real is in `A*` if and only if it has no witness. `exists_leftmost_wtn`:
+  the leftmost witness.
 * `Tle.refl`, `Lle.trans_tle`, `Tle.trans_lle`: the orders of witnesses.
 * `zpS x f`: the sequence of the pairs `(x_i, f_i)`. `wtn_zpS`: a real and a branch give a witness.
-* `wtn_mix_cases`: a witness for an amalgamation is a witness for the default code, or it comes from a witness
-  for the embedded code that is smaller at the exit. `wtn_mix_of_wtn`, `mem_stA_of_mix`, `mix_mem_stA`.
-* `gle_mix`: over a finite code the embedded code is below the amalgamation in the relations `Gle φ m`.
-* `wtn_mixF_cases`, `mem_stA_of_mixF`, `gle_mixF`: the same for the amalgamation of a sequence of codes.
+* `wtn_mix_cases`: a witness for an amalgamation is a witness for the default code, or it comes from
+  a witness for the embedded code that is smaller at the exit. `wtn_mix_of_wtn`, `mem_stA_of_mix`,
+  `mix_mem_stA`.
+* `gle_mix`: over a finite code the embedded code is below the amalgamation in the relations
+  `Gle φ m`.
+* `wtn_mixF_cases`, `mem_stA_of_mixF`, `gle_mixF`: the same for the amalgamation of a sequence of
+  codes.
 * `win_iff_src`: the winning condition `Win` is the one of the source.
 -/
 
@@ -210,9 +213,9 @@ variable (hN : N ∈ (omega : V)) (hN' : N' ∈ (omega : V)) (hNN : N ⊆ N') (h
 include hN hN' hNN hh hd hb hdb
 
 omit hd in
-/-- **Witnesses for amalgamations.** A witness `Q` for the amalgamation is a witness for the default code
-`d`, or it comes from a witness `P` for the embedded code `b`. Then `P` and `Q` agree up to the exit `e` from
-the domain, and the first component of `P` is smaller at `e`. -/
+/-- **Witnesses for amalgamations.** A witness `Q` for the amalgamation is a witness for the default
+code `d`, or it comes from a witness `P` for the embedded code `b`. Then `P` and `Q` agree up to the
+exit `e` from the domain, and the first component of `P` is smaller at `e`. -/
 theorem wtn_mix_cases (hQ : Wtn S κ (mix N h d b) Q) : Wtn S κ d Q ∨
     ∃ P e, Wtn S κ b P ∧ IsEx N (fsq P) e ∧ fsq Q = embR N h (fsq P) ∧ rst P e = rst Q e ∧
       snq P = snq Q ∧ app (fsq P) e ∈ app (fsq Q) e := by
@@ -276,8 +279,8 @@ variable (hN : N ∈ (omega : V)) (hH : IsFam N H) (hB : ∀ i, i ∈ (omega : V
   (hdB : ∀ i, i ∈ (omega : V) → ∀ j, j ∈ N → app d j = app (app B i) j)
 include hN hH hB hdB
 
-/-- A witness for the amalgamation of the codes `B_i` is a witness for the default code, or it comes from a
-witness for some `B_i` that is smaller at the exit. -/
+/-- A witness for the amalgamation of the codes `B_i` is a witness for the default code, or it comes
+from a witness for some `B_i` that is smaller at the exit. -/
 theorem wtn_mixF_cases (hQ : Wtn S κ (mixF N H d B) Q) : Wtn S κ d Q ∨
     ∃ i P e, i ∈ (omega : V) ∧ Wtn S κ (app B i) P ∧ IsEx N (fsq P) e ∧ rst P e = rst Q e ∧
       app (fsq P) e ∈ app (fsq Q) e := by
@@ -345,7 +348,8 @@ theorem tle_iff_exLex (hκ : IsOrd κ) (hN : N ∈ (omega : V)) (hP : IsFunc P o
         rw [h5] at h3
         exact ((isWellOn_ple hκ).irrefl (hQ.app_mem hjω) h3).elim
 
-/-- **The payoff is the one of the source**: the conditions (1), (2) and (3) on p. 4 of the preprint. -/
+/-- **The payoff is the one of the source**: the conditions (1), (2) and (3) on p. 4 of the
+preprint. -/
 theorem win_iff_src (H : GmHyp A φ Θ l S κ) (hN : N ∈ (omega : V)) (hσ : σ ∈ Rl V) (hτ : τ ∈ Rl V) :
     Win A Θ S κ N X σ τ ↔ SrcWin A Θ S κ N X σ τ := by
   have hσ' := H.mem_stA_iff hσ

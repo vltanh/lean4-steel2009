@@ -5,8 +5,8 @@ public import SetModel
 /-!
 # The collapse of a set to `ω`
 
-`colOm κ` is the forcing notion `Col(ω, κ)`: the finite partial functions from `ω` to `κ`, ordered by
-reverse inclusion.
+`colOm κ` is the forcing notion `Col(ω, κ)`: the finite partial functions from `ω` to `κ`, ordered
+by reverse inclusion.
 -/
 
 @[expose] public section

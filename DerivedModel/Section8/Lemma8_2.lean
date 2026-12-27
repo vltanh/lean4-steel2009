@@ -166,8 +166,8 @@ amalgamation is the tree for the set (`exists_isOD_tree_of_local`).
 With `A` alone as the parameter both conclusions of Lemma 8.2 fail for `A = ℝ \ HOD`, under `AD` and
 dependent choice for the reals (`not_scaleProperty_coOD`). G. Goldberg, D. Hathaway, *On (Σ²₁)^uB
 absoluteness between V and HOD* (arXiv 2505.01393v3), show under `ZF + AD⁺ + AD_ℝ + DC` that
-conclusion (2) fails for this set (Remark 6.2), and state conclusion (2) under `ZF + AD⁺` with scales
-on the set and on its complement as the parameters (Fact 6.1). -/
+conclusion (2) fails for this set (Remark 6.2), and state conclusion (2) under `ZF + AD⁺` with
+scales on the set and on its complement as the parameters (Fact 6.1). -/
 theorem lemma8_2_relative (h : ADPlus W) (hr : SCSReflection W) {θ κ ν : W} (hθ : IsTheta θ)
     (hκ : κ ∈ θ) (hν : IsHomog omega omega κ ν) :
     (∀ U, IsSigma21 (homS omega ν) U →

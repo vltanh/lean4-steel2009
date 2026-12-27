@@ -10,15 +10,16 @@ public import DerivedModel.Sharp.WadgeClosed
 /-!
 # A model in which all sets of reals are Suslin is a derived model
 
-Let `V` be a countable model of `AD⁺` and `V = L(P(ℝ))` in which all sets of reals are Suslin, and let some function
-from the reals to `Θ` be unbounded.
+Let `V` be a countable model of `AD⁺` and `V = L(P(ℝ))` in which all sets of reals are Suslin, and
+let some function from the reals to `Θ` be unbounded.
 
 * `ADPlus.exists_homModel` (`Remark8_4SModel`): there is a `HomModel` for `V`.
-* `exists_chkEmb_eq_of_wadgeClosed`: a set generic extension of `V` has no transitive submodel of AD and dependent choice
-  for the reals with the reals of `V`, all sets of reals of `V`, and a further set of reals.
+* `exists_chkEmb_eq_of_wadgeClosed`: a set generic extension of `V` has no transitive submodel of AD
+  and dependent choice for the reals with the reals of `V`, all sets of reals of `V`, and a further
+  set of reals.
 * `HomModel.homstar_eq`: so `Hom*` is the set of the sets of reals of `V`.
-* `HomModel.exists_equiv_outer`, `HomModel.exists_equiv_derivedM`: `V` is isomorphic to the derived model, by a map that
-  sends `ℝ` to `ℝ*` and `P(ℝ)` to `Hom*`.
+* `HomModel.exists_equiv_outer`, `HomModel.exists_equiv_derivedM`: `V` is isomorphic to the derived
+  model, by a map that sends `ℝ` to `ℝ*` and `P(ℝ)` to `Hom*`.
 
 ## References
 
@@ -41,16 +42,17 @@ theorem map_rd_sep {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF
   rw [rd, e.map_sep (P' := fun x => tg (e c) = ∅ ↔ cf (odd (e c)) x ∈ e A) fun x _ => by
     rw [← e.map_odd, ← e.map_cf, e.mem_iff, ← e.map_tg, ← e.map_empty, e.eq_iff] ]
 
-/-- **No new sets of reals in models of determinacy.** Let `V` be countable and satisfy `V = L(P(ℝ))`. Let `W` be a
-transitive submodel, with the same ordinals, of an extension of `V` by a set forcing, such that `W` satisfies AD and
-dependent choice for the reals and has the reals of `V`. If every set of reals of `V` belongs to `W`, then `W` has no
-other set of reals.
+/-- **No new sets of reals in models of determinacy.** Let `V` be countable and satisfy
+`V = L(P(ℝ))`. Let `W` be a transitive submodel, with the same ordinals, of an extension of `V` by a
+set forcing, such that `W` satisfies AD and dependent choice for the reals and has the reals of `V`.
+If every set of reals of `V` belongs to `W`, then `W` has no other set of reals.
 
-Suppose that `W` has a further set of reals, and let `C` be one of least Wadge rank. The set `P = P(ℝ)` of `V` is the
-set of the sets of reals of `W` that are strictly below `C`, so `P` belongs to `W`. This is impossible by
-`not_genericExt_of_wadgeClosed`: an ultrapower of `V = L(P)` by an ultrafilter of `W` gives an elementary embedding of
-`V` into `V`, and such an embedding contradicts the argument of A. Suzuki, *No elementary embedding from V into V is
-definable from parameters*, J. Symbolic Logic 64 (1999). -/
+Suppose that `W` has a further set of reals, and let `C` be one of least Wadge rank. The set
+`P = P(ℝ)` of `V` is the set of the sets of reals of `W` that are strictly below `C`, so `P` belongs
+to `W`. This is impossible by `not_genericExt_of_wadgeClosed`: an ultrapower of `V = L(P)` by an
+ultrafilter of `W` gives an elementary embedding of `V` into `V`, and such an embedding contradicts
+the argument of A. Suzuki, *No elementary embedding from V into V is definable from parameters*, J.
+Symbolic Logic 64 (1999). -/
 theorem exists_chkEmb_eq_of_wadgeClosed [Countable V] (hL : ∀ x : V, InL (power (Rl V)) x)
     {ℙ : ForcingNotion V} (G : Generic ℙ) {W : Type u} [L.Structure W] [IsZF W] (e : EndEmb W G.Ext)
     (hO : ∀ α : G.Ext, IsOrd α → ∃ β, e β = α) (hADW : AD W) (hdcW : DCon (Rl W))
@@ -114,11 +116,12 @@ theorem dm_ord (α : M.G.Ext) (hα : IsOrd α) : ∃ β, M.dm β = α := by
   obtain ⟨γ, rfl⟩ := InL.exists_ord (opair (Rstar M.H) (Homstar M.H)) (M.f.isOrd_iff.1 hα)
   exact ⟨γ, rfl⟩
 
-/-- **`Hom*` is the set of the sets of reals of `V`** (Steel, Trang, Lemma 25). By the hypotheses of a `HomModel` every set
-of reals of `V` is in `Hom*`. The other inclusion is `exists_chkEmb_eq_of_wadgeClosed` for the derived model.
+/-- **`Hom*` is the set of the sets of reals of `V`** (Steel, Trang, Lemma 25). By the hypotheses of
+a `HomModel` every set of reals of `V` is in `Hom*`. The other inclusion is
+`exists_chkEmb_eq_of_wadgeClosed` for the derived model.
 
-Departure from Steel and Trang: they derive from a further set in `Hom*` that a sharp for `V` exists in a generic
-extension of `V`. Here such a set gives an elementary embedding of `V` into `V`. -/
+Departure from Steel and Trang: they derive from a further set in `Hom*` that a sharp for `V` exists
+in a generic extension of `V`. Here such a set gives an elementary embedding of `V` into `V`. -/
 theorem homstar_eq (hL : ∀ x : V, InL (power (Rl V)) x) :
     M.f (Homstar M.H) = M.G.chkEmb (power (Rl V)) := by
   have h71 := (theorem7_1 M.lim M.H).1
@@ -145,7 +148,8 @@ theorem exists_equiv_outer (hL : ∀ x : V, InL (power (Rl V)) x) :
   have h2 : ∀ x : V, InL (opair (Rl V) (power (Rl V))) x := fun x => InL.trans (inL_right _ _) (hL x)
   exact ⟨F.comp (classTop h2).symm, fun x => hF ((classTop h2).symm x)⟩
 
-/-- **`V` is a derived model of `N`.** The isomorphism sends the reals to `ℝ*` and the sets of reals to `Hom*`. -/
+/-- **`V` is a derived model of `N`.** The isomorphism sends the reals to `ℝ*` and the sets of reals
+to `Hom*`. -/
 theorem exists_equiv_derivedM (hL : ∀ x : V, InL (power (Rl V)) x) :
     ∃ F : V ≃[L] DerivedM M.H, ((F (Rl V) : DerivedM M.H) : M.H.Ext) = Rstar M.H ∧
       ((F (power (Rl V)) : DerivedM M.H) : M.H.Ext) = Homstar M.H := by

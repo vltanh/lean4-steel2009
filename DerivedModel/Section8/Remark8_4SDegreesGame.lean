@@ -7,20 +7,22 @@ public import SetModel.Suslin.ConeGame
 /-!
 # Games on the reals in which the players build a sequence of degrees
 
-Two players choose reals `x_0, x_1, …`. The `n`-th degree of the play is the `Y`-degree of `x_{2n} ⊕ x_{2n+1}`.
+Two players choose reals `x_0, x_1, …`. The `n`-th degree of the play is the `Y`-degree of
+`x_{2n} ⊕ x_{2n+1}`.
 
 * `dsq Y w`: the sequence of the degrees of the play `w`.
-* `Posn Y t`: the set of the positions whose degrees are the terms of the finite sequence `t`. Under AD it is countable,
-  because the moves of these positions are computed from one real (`AD.countable_Posn`).
+* `Posn Y t`: the set of the positions whose degrees are the terms of the finite sequence `t`. Under
+  AD it is countable, because the moves of these positions are computed from one real
+  (`AD.countable_Posn`).
 * `cn_of_cofinal`: a property of degrees holds on a cone if it holds for degrees above each real.
-* `exists_degree_function`: for a strategy `σ` of one of the players there is a function `Φ`, with values in the cone
-  ultrafilter, such that each sequence `x` of degrees with `x(k) ∈ Φ(x ↾ k)` for all `k` is the sequence of the degrees
-  of a play that follows `σ`.
+* `exists_degree_function`: for a strategy `σ` of one of the players there is a function `Φ`, with
+  values in the cone ultrafilter, such that each sequence `x` of degrees with `x(k) ∈ Φ(x ↾ k)` for
+  all `k` is the sequence of the degrees of a play that follows `σ`.
 
 ## References
 
-The degrees are those of P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Section 6.2. The
-theorem on strategies is not taken from a source. Its use is explained in `Remark8_4SDegrees`.
+The degrees are those of P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Section 6.2.
+The theorem on strategies is not taken from a source. Its use is explained in `Remark8_4SDegrees`.
 -/
 
 @[expose] public section
@@ -89,8 +91,8 @@ theorem exists_real_above (ht : t ∈ FinSeq (𝔻 Y)) :
       have h5 : z ∈ dgr Y y := hzi ▸ mem_dgr_self hz
       exact (mem_dgr.1 h5).2.1.trans h4
 
-/-- **There are countably many positions with given degrees**, under AD: the moves of such a position are computed from
-one real, and only countably many reals are computed from a real. -/
+/-- **There are countably many positions with given degrees**, under AD: the moves of such a
+position are computed from one real, and only countably many reals are computed from a real. -/
 theorem _root_.SetModel.AD.countable_Posn (h : AD V) (ht : t ∈ FinSeq (𝔻 Y)) : Posn Y t ≼ᶜ omega := by
   obtain ⟨r, hr, h1⟩ := exists_real_above ht
   have hd := (mem_FinSeq_dom ht).1
@@ -120,7 +122,8 @@ theorem cn_of_cofinal (h : AD V) {P : V → Prop} (hc : ∀ r, r ∈ Rl V → �
 
 /-! ### Strategies -/
 
-/-- The moves `a`, `b` after the position `s` of even length agree with the strategy `σ` for the moves in `E`. -/
+/-- The moves `a`, `b` after the position `s` of even length agree with the strategy `σ` for the
+moves in `E`. -/
 def Nxt (σ E s a b : V) : Prop := (dom s ∈ E → a = app σ s) ∧ (succ (dom s) ∈ E → b = app σ (snoc s a))
 
 @[defn] protected theorem DP.nxt {f₁ f₂ f₃ f₄ f₅ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃)
@@ -141,8 +144,8 @@ theorem IsSide.exists_nxt (hE : IsSide E) (hσ : IsFunc σ (FinSeq (Rl V)) (Rl V
     refine ⟨r, hr, app σ (snoc s r), hb, ⟨fun h => ((mem_sdiff.1 h).2 (hd ▸ dbl_mem_evs hk)).elim, fun _ => rfl⟩, ?_⟩
     have := (DY.refl Y (jn r (app σ (snoc s r)))).evn; rwa [evn_jn hr hb] at this
 
-/-- The degrees `d` such that each position with the degrees `t` has an extension by two moves that agrees with `σ` and
-has the degree `d` as its last degree. -/
+/-- The degrees `d` such that each position with the degrees `t` has an extension by two moves that
+agrees with `σ` and has the degree `d` as its last degree. -/
 noncomputable def stF (Y σ E t : V) : V := sep (𝔻 Y) fun d => ∀ p, p ∈ Posn Y t → ∃ a, a ∈ Rl V ∧ ∃ b, b ∈ Rl V ∧
   Nxt σ E p a b ∧ dgr Y (jn a b) = d
 
@@ -162,8 +165,8 @@ theorem stF_mem_μD (h : AD V) (hE : IsSide E) (hσ : IsFunc σ (FinSeq (Rl V)) 
   obtain ⟨a, ha, b, hb, h3, h4⟩ := hE.exists_nxt (Y := Y) hσ (mem_FinSeq_dom ht).1 hp h2 hr
   exact ⟨jn a b, jn_mem ha hb, h4, a, ha, b, hb, h3, rfl⟩
 
-/-- The position `s` follows `σ`, its degrees are terms of `x`, and if its length is odd, then there is a next move for
-which this remains true. -/
+/-- The position `s` follows `σ`, its degrees are terms of `x`, and if its length is odd, then there
+is a next move for which this remains true. -/
 def GoodPos (Y σ E x s : V) : Prop :=
   (∀ m, m ∈ dom s → m ∈ E → app s m = app σ (rst s m)) ∧
     (∀ i, i ∈ (omega : V) → succ (dbl i) ∈ dom s → dpr Y s i = app x i) ∧
@@ -229,12 +232,14 @@ theorem GoodPos.exists_snoc (hx : IsFunc x omega (𝔻 Y)) (h : ∀ k, k ∈ (om
     · rw [dom_snoc hs hb, hdk, ← dbl_succ hk] at h4
       exact (dbl_ne (succ_mem_omega hk) hi h4).elim
 
-/-- **The degrees of the plays that follow a strategy.** Let `σ` be a strategy of one of the players in a game on the
-reals. There is a function `Φ` on the finite sequences of degrees, with values in the cone ultrafilter, such that each
-sequence `x` with `x(k) ∈ Φ(x ↾ k)` for all `k` is the sequence of the degrees of a play that follows `σ`. The value
-`Φ(t)` is the set of the degrees `d` such that each position with the degrees `t` has an extension by two moves with the
-degree `d`. For one position these degrees are cofinal, since one of the two moves is free, so they contain a cone. There
-are only countably many positions with the degrees `t`. The play is chosen by dependent choice for the reals. -/
+/-- **The degrees of the plays that follow a strategy.** Let `σ` be a strategy of one of the players
+in a game on the reals. There is a function `Φ` on the finite sequences of degrees, with values in
+the cone ultrafilter, such that each sequence `x` with `x(k) ∈ Φ(x ↾ k)` for all `k` is the sequence
+of the degrees of a play that follows `σ`. The value `Φ(t)` is the set of the degrees `d` such that
+each position with the degrees `t` has an extension by two moves with the degree `d`. For one
+position these degrees are cofinal, since one of the two moves is free, so they contain a cone.
+There are only countably many positions with the degrees `t`. The play is chosen by dependent choice
+for the reals. -/
 theorem exists_degree_function (h : AD V) (hdc : DCon (Rl V)) (hE : IsSide E) (hσ : IsFunc σ (FinSeq (Rl V)) (Rl V)) :
     ∃ Φ, IsFunc Φ (FinSeq (𝔻 Y)) (power (𝔻 Y)) ∧ (∀ s, s ∈ FinSeq (𝔻 Y) → app Φ s ∈ μD Y) ∧
       ∀ x, IsFunc x omega (𝔻 Y) → (∀ k, k ∈ (omega : V) → app x k ∈ app Φ (rst x k)) →

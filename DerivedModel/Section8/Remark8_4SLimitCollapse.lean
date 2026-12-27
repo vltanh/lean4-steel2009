@@ -6,16 +6,18 @@ public import DerivedModel.Section7.Lemma7_6Homstar
 /-!
 # The collapse of an ultrapower that embeds in a generic ultrapower
 
-Let `K` be a generic filter on a countable stationary tower and let `G ⊆ K` be an ultrafilter that consists of the
-conditions of `K` in a set `P`. The filter `G` need not be generic, and the collapse of `Ult(V, G)` is not given by the
-theorems about generic ultrapowers. But `Ult(V, G)` embeds elementarily in `Ult(V, K)`, so it is well-founded in `V[K]`,
-and `V[K]` contains its Mostowski collapse.
+Let `K` be a generic filter on a countable stationary tower and let `G ⊆ K` be an ultrafilter that
+consists of the conditions of `K` in a set `P`. The filter `G` need not be generic, and the collapse
+of `Ult(V, G)` is not given by the theorems about generic ultrapowers. But `Ult(V, G)` embeds
+elementarily in `Ult(V, K)`, so it is well-founded in `V[K]`, and `V[K]` contains its Mostowski
+collapse.
 
-* `IsColSet σ X`: the set `X` consists of values of the embedding `σ`, and is closed under the elements that are values.
-* `exists_collapse_range`: if an embedding `σ : W → U` has such sets, then `W` is isomorphic to a transitive class of
-  `U`.
-* `exists_limit_collapse`: the collapse `ρ` of `Ult(V, G)` in `V[K]`. It contains the ordinals of `V[K]`, and it is the
-  identity on the reals.
+* `IsColSet σ X`: the set `X` consists of values of the embedding `σ`, and is closed under the
+  elements that are values.
+* `exists_collapse_range`: if an embedding `σ : W → U` has such sets, then `W` is isomorphic to a
+  transitive class of `U`.
+* `exists_limit_collapse`: the collapse `ρ` of `Ult(V, G)` in `V[K]`. It contains the ordinals of
+  `V[K]`, and it is the identity on the reals.
 
 ## References
 
@@ -34,7 +36,8 @@ section Range
 
 variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U]
 
-/-- The set `X` consists of values of `σ`. If it contains `σ(w)`, then it contains `σ(z)` for all `z ∈ w`. -/
+/-- The set `X` consists of values of `σ`. If it contains `σ(w)`, then it contains `σ(z)` for all
+`z ∈ w`. -/
 structure IsColSet (σ : W → U) (X : U) : Prop where
   exists_eq : ∀ y, y ∈ X → ∃ w, y = σ w
   mem : ∀ w z, σ w ∈ X → z ∈ w → σ z ∈ X
@@ -66,9 +69,9 @@ theorem IsColSet.col_eq {X X' : U} (h : IsColSet σ X) (h' : IsColSet σ X') {w 
   · have h1 := key h' h y (mem_inter.2 ⟨(mem_inter.1 hy).2, (mem_inter.1 hy).1⟩) z hz hzX
     exact mem_inter.2 ⟨(mem_inter.1 h1).2, (mem_inter.1 h1).1⟩
 
-/-- **The collapse of the range of an embedding.** If every value of the embedding `σ : W → U` belongs to a set of
-values that is closed under the elements that are values, then the Mostowski collapses of these sets form an isomorphism
-of `W` and a transitive class of `U`. -/
+/-- **The collapse of the range of an embedding.** If every value of the embedding `σ : W → U`
+belongs to a set of values that is closed under the elements that are values, then the Mostowski
+collapses of these sets form an isomorphism of `W` and a transitive class of `U`. -/
 theorem exists_collapse_range (hX : ∀ w, ∃ X, IsColSet σ X ∧ σ w ∈ X) :
     ∃ ρ : EndEmb W U, ∀ w X, IsColSet σ X → σ w ∈ X → ρ w = col X (σ w) := by
   choose X hX hw using hX
@@ -99,8 +102,8 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {δ P : V} {hδ : IsLim δ} {K :
 
 include hπ hP
 
-/-- For a transitive set `N` of `V`, the images in the collapse of `Ult(V, K)` of the elements of `j_G(N)` form a set of
-`V[K]`. -/
+/-- For a transitive set `N` of `V`, the images in the collapse of `Ult(V, K)` of the elements of
+`j_G(N)` form a set of `V[K]`. -/
 theorem exists_colSet {N : V} (hN : IsTrans N) : ∃ X : K.Ext,
     (∀ y, y ∈ X ↔ ∃ d, d ∈ G.j N ∧ y = π (TowerUF.incl hG d)) ∧ IsColSet (fun d => π (TowerUF.incl hG d)) X := by
   obtain ⟨g, hg⟩ := hπ.amenable (fnS P N)
@@ -129,9 +132,10 @@ theorem exists_colSet {N : V} (hN : IsTrans N) : ∃ X : K.Ext,
     obtain rfl := hinj h
     exact (hX _).2 ⟨z, hj _ hd _ hz, rfl⟩
 
-/-- **The collapse of the limit ultrapower.** Let `G` be an ultrafilter that consists of the conditions in `P` of the
-generic filter `K` on the countable tower. Then `V[K]` contains the Mostowski collapse `ρ` of `Ult(V, G)`. Every ordinal
-of `V[K]` belongs to its range, and `ρ` agrees on the reals with the map `Ult(V, G) → Ult(V, K) → V[K]`. -/
+/-- **The collapse of the limit ultrapower.** Let `G` be an ultrafilter that consists of the
+conditions in `P` of the generic filter `K` on the countable tower. Then `V[K]` contains the
+Mostowski collapse `ρ` of `Ult(V, G)`. Every ordinal of `V[K]` belongs to its range, and `ρ` agrees
+on the reals with the map `Ult(V, G) → Ult(V, K) → V[K]`. -/
 theorem exists_limit_collapse : ∃ ρ : EndEmb G.Ult K.Ext, (∀ α : K.Ext, IsOrd α → ∃ d, ρ d = α) ∧
     ∀ d, d ∈ Rl G.Ult → ρ d = π (TowerUF.incl hG d) := by
   have hσ : ∀ x y, π (TowerUF.incl hG x) ∈ π (TowerUF.incl hG y) ↔ x ∈ y := fun x y =>

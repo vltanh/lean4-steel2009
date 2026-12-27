@@ -6,11 +6,12 @@ public import SetModel.OrdinalDefinability.HOD
 /-!
 # A failure of generic absoluteness for the theory of `L(ℝ)`
 
-Remark 6.6 of J. R. Steel, *The derived model theorem*, says about the generic absoluteness of the theory of `L(ℝ)`:
-"This much generic absoluteness fails in `M_ω`". Here `M_ω` is the minimal mouse with infinitely many Woodin cardinals.
+Remark 6.6 of J. R. Steel, *The derived model theorem*, says about the generic absoluteness of the
+theory of `L(ℝ)`: "This much generic absoluteness fails in `M_ω`". Here `M_ω` is the minimal mouse
+with infinitely many Woodin cardinals.
 
-* `exists_sentence_not_absolute`: if every real is ordinal definable in `L(ℝ)`, then the theory of `L(ℝ)` changes in
-  every extension by a homogeneous poset that has a new real.
+* `exists_sentence_not_absolute`: if every real is ordinal definable in `L(ℝ)`, then the theory of
+  `L(ℝ)` changes in every extension by a homogeneous poset that has a new real.
 * `remark6_6_fails`: the case of the posets `Col(ω, κ)`.
 
 The sentence that changes its truth value is "every real is ordinal definable".
@@ -24,8 +25,9 @@ namespace DerivedModel
 
 universe u
 
-/-- One sentence `φ` has the following property. If every real is ordinal definable in `L(ℝ)`, then `φ` is true in
-`L(ℝ)`, and it is false in the `L(ℝ)` of every extension by a homogeneous poset that has a new real. -/
+/-- One sentence `φ` has the following property. If every real is ordinal definable in `L(ℝ)`, then
+`φ` is true in `L(ℝ)`, and it is false in the `L(ℝ)` of every extension by a homogeneous poset that
+has a new real. -/
 theorem exists_sentence_not_absolute : ∃ φ : L.BoundedFormula Empty 0,
     ∀ {V : Type u} [L.Structure V] [IsZFC V] [Countable V],
       (∀ x : classSub (InL (Rl V)), x ∈ Rl (classSub (InL (Rl V))) → IsOD ∅ x) →
@@ -67,16 +69,17 @@ theorem exists_sentence_not_absolute : ∃ φ : L.BoundedFormula Empty 0,
       rwa [show y = x from congrArg Subtype.val h5] at h4
   exact hx' y hy
 
-/-- **Remark 6.6** (`rem:6.6-fails`): "This much generic absoluteness fails in `M_ω`". The theorem takes one property of
-`M_ω` as a hypothesis: every real is ordinal definable in `L(ℝ)`. This is a fact of inner model theory. The paper gives
-no reason for its remark and does not name this property, and the property is not proved here. For every countable model
-with it there is a sentence that is true in `L(ℝ)` and false in the `L(ℝ)` of the extensions by `Col(ω, κ)`, for all `κ`
-with at least two elements. One sentence serves for all models. For countable `κ` the extension is the one by a Cohen
-real.
+/-- **Remark 6.6** (`rem:6.6-fails`): "This much generic absoluteness fails in `M_ω`". The theorem
+takes one property of `M_ω` as a hypothesis: every real is ordinal definable in `L(ℝ)`. This is a
+fact of inner model theory. The paper gives no reason for its remark and does not name this
+property, and the property is not proved here. For every countable model with it there is a sentence
+that is true in `L(ℝ)` and false in the `L(ℝ)` of the extensions by `Col(ω, κ)`, for all `κ` with at
+least two elements. One sentence serves for all models. For countable `κ` the extension is the one
+by a Cohen real.
 
-The property `RealsSigHom l` of Remark 6.2 cannot replace the hypothesis. It does not exclude that there is a measurable
-cardinal above `l`: by Remark 6.5 it is expected for mice in general. With such a cardinal the theory of `L(ℝ)` is
-generically absolute (`remark6_6`). -/
+The property `RealsSigHom l` of Remark 6.2 cannot replace the hypothesis. It does not exclude that
+there is a measurable cardinal above `l`: by Remark 6.5 it is expected for mice in general. With
+such a cardinal the theory of `L(ℝ)` is generically absolute (`remark6_6`). -/
 theorem remark6_6_fails : ∃ φ : L.BoundedFormula Empty 0,
     ∀ {V : Type u} [L.Structure V] [IsZFC V] [Countable V],
       (∀ x : classSub (InL (Rl V)), x ∈ Rl (classSub (InL (Rl V))) → IsOD ∅ x) →

@@ -5,16 +5,17 @@ public import DerivedModel.Section7.Lemma7_6Hull
 /-!
 # The symmetric collapse over the hull of Lemma 7.6
 
-Let `M` be the hull of the proof of Lemma 7.6 of J. R. Steel, *The derived model theorem*, `N` its collapse,
-and `N[G_δ]` the extension of `N` by the generic filter of the hull at a successor Woodin cardinal `δ`
-of `M`. Lemma 7.5 is applied to the set `X` of the hereditarily countable sets of the models `N[G_δ]`.
+Let `M` be the hull of the proof of Lemma 7.6 of J. R. Steel, *The derived model theorem*, `N` its
+collapse, and `N[G_δ]` the extension of `N` by the generic filter of the hull at a successor Woodin
+cardinal `δ` of `M`. Lemma 7.5 is applied to the set `X` of the hereditarily countable sets of the
+models `N[G_δ]`.
 
 * `exists_goodWd`: the successor Woodin cardinals `δ < l` with `⋃b ∈ V_δ` are cofinal in `l`.
   `IsLimWoodin.isBeth`: every set in `V_l` has size less than `l`.
 * `TowerHull.hcs`: the set `X`. `TowerHull.mem_hcs_of_inExt`: the sets of `V_l` that belong to some
   `N[G_δ]` belong to `X`.
-* `TowerHull.exists_collapse`: there is an `N`-generic filter `H` on `Col(ω, <l)` such that the reals of the
-  models `N[H ↾ β]`, `β < l`, are the reals of the models `N[G_δ]`.
+* `TowerHull.exists_collapse`: there is an `N`-generic filter `H` on `Col(ω, <l)` such that the
+  reals of the models `N[H ↾ β]`, `β < l`, are the reals of the models `N[G_δ]`.
 -/
 
 @[expose] public section
@@ -29,7 +30,8 @@ section Cardinals
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {l b β : V}
 
-/-- The least Woodin cardinal above `β` and above the rank of `⋃b` is not a limit of Woodin cardinals. -/
+/-- The least Woodin cardinal above `β` and above the rank of `⋃b` is not a limit of Woodin
+cardinals. -/
 theorem exists_goodWd (hl : IsLimWoodin l) (hb : b ∈ Vs l) (hβ : β ∈ l) :
     ∃ δ, β ∈ δ ∧ GoodWd l b δ := by
   have hlO := hl.1.1
@@ -145,7 +147,8 @@ theorem ctbl_hcs : h.hcs ≼ᶜ omega := by
   exact ⟨opair δ t, opair_mem_prod.2 ⟨(h.mem_m _).2 δ.property, (h.mem_m _).2 t.property⟩, by
     rw [pfst_opair, psnd_opair]; rfl⟩
 
-/-- A set in `V_l` that belongs to some `N[G_δ]` is hereditarily countable in `N[G_δ']` for some `δ'`. -/
+/-- A set in `V_l` that belongs to some `N[G_δ]` is hereditarily countable in `N[G_δ']` for some
+`δ'`. -/
 theorem mem_hcs_of_inExt (hl : IsLimWoodin l) (hb : b ∈ condQ l) {δ : h.M} (hg : GoodWd l b (δ : W)) {y : W}
     (hy : InExt h.emb (h.img δ) y) (hyl : y ∈ Vs (h.emb h.lM)) : y ∈ h.hcs := by
   have hlM := (h.isLimWoodin_lM hl).isBeth
@@ -185,8 +188,8 @@ theorem mem_hcs_of_inExt (hl : IsLimWoodin l) (hb : b ∈ condQ l) {δ : h.M} (h
 
 variable [Countable W]
 
-/-- The hereditarily countable sets of `N[G_δ]` have rank less than `l`, because `l` is an uncountable limit
-cardinal of `N[G_δ]`. -/
+/-- The hereditarily countable sets of `N[G_δ]` have rank less than `l`, because `l` is an
+uncountable limit cardinal of `N[G_δ]`. -/
 theorem hcs_subset (hl : IsLimWoodin l) : h.hcs ⊆ Vs (h.emb h.lM) := fun y hy => by
   obtain ⟨δ, hg, h1⟩ := h.mem_hcs.1 hy
   have hlM := (h.isLimWoodin_lM hl).isBeth
@@ -222,8 +225,8 @@ theorem empty_mem_hcs (hl : IsLimWoodin l) (hb : b ∈ condQ l) : ∅ ∈ h.hcs 
     (ord_mem_Vs (h.emb.isLim_iff.2 hlM.1) (empty_mem_lim (h.emb.isLim_iff.2 hlM.1)))
 
 omit [Countable W] in
-/-- The first condition of Lemma 7.5 (2): the generic filter at `δ` belongs to `X`, and `X` contains the sets
-of `V_l` in the extension by it. -/
+/-- The first condition of Lemma 7.5 (2): the generic filter at `δ` belongs to `X`, and `X` contains
+the sets of `V_l` in the extension by it. -/
 theorem genClosed_hcs (hl : IsLimWoodin l) (hb : b ∈ condQ l) :
     GenClosed (repl h.m (col h.m)) (h.emb h.lM) h.hcs := fun y hy => by
   have hN : ∀ x, x ∈ repl h.m (col h.m) ↔ ∃ w, x = h.emb w := fun x => h.mem_range
@@ -273,8 +276,9 @@ theorem ctblClosed_hcs (hl : IsLimWoodin l) (hb : b ∈ condQ l) : CtblClosed h.
     obtain ⟨n, hn, rfl⟩ := h3 w hw
     exact ⟨hI.emb n, by rw [← hI.emb.map_omega]; exact hI.emb.mem_iff.2 hn, (hI.emb.map_app _ _).symm⟩
 
-/-- **The application of Lemma 7.5.** There is a filter `H` on `Col(ω, <l)`, generic over the collapse `N` of
-the hull, such that the reals of the models `N[H ↾ β]`, `β < l`, are the reals of the models `N[G_δ]`. -/
+/-- **The application of Lemma 7.5.** There is a filter `H` on `Col(ω, <l)`, generic over the
+collapse `N` of the hull, such that the reals of the models `N[H ↾ β]`, `β < l`, are the reals of
+the models `N[G_δ]`. -/
 theorem exists_collapse (hl : IsLimWoodin l) (hb : b ∈ condQ l) :
     ∃ (H : Generic (levyCol h.lM)) (S : W), IsImg h.emb H S ∧ ∀ x, x ∈ Rl W →
       ((∃ β, β ∈ h.lM ∧ InExt h.emb (S ∩ h.emb (colP β)) x) ↔

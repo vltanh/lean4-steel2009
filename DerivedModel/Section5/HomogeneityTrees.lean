@@ -5,21 +5,24 @@ public import DerivedModel.Section5.HomogeneityOrdinals
 /-!
 # Towers of measures and Martin-Solovay trees in `V[J]` and in `M`
 
-Let `J` be generic for a stationary tower of size less than `κ`, let `j : V → M ⊆ V[J]` be the generic
-embedding, and let `⟨μ_s : s ∈ ω^{<ω}⟩ ∈ V[J]` be a system of `κ`-additive measures of `V` on `Z^{<ω}`.
-The file compares the system `⟨μ_s*⟩`, in `V[J]`, with the system `⟨j(μ_s)⟩`, in `M`.
+Let `J` be generic for a stationary tower of size less than `κ`, let `j : V → M ⊆ V[J]` be the
+generic embedding, and let `⟨μ_s : s ∈ ω^{<ω}⟩ ∈ V[J]` be a system of `κ`-additive measures of `V`
+on `Z^{<ω}`. The file compares the system `⟨μ_s*⟩`, in `V[J]`, with the system `⟨j(μ_s)⟩`, in `M`.
 
-* `starM G Z μ`: the measure `μ*` on `Z^{<ω}`. `isDim_starM_iff`, `projects_starM_iff`: dimensions and
-  projections are the same for `μ` and `μ*`; `isDim_j_iff`, `projects_j_iff`: and for `j(μ)`.
-* `SmallColl J hℙ π κ`: the hypotheses on the tower and on the collapse `π` of its generic ultrapower.
-  `IsPlus.smallColl`: they hold for the countable tower at a Woodin cardinal `δ` and `κ = δ⁺`.
+* `starM G Z μ`: the measure `μ*` on `Z^{<ω}`. `isDim_starM_iff`, `projects_starM_iff`: dimensions
+  and projections are the same for `μ` and `μ*`; `isDim_j_iff`, `projects_j_iff`: and for `j(μ)`.
+* `SmallColl J hℙ π κ`: the hypotheses on the tower and on the collapse `π` of its generic
+  ultrapower. `IsPlus.smallColl`: they hold for the countable tower at a Woodin cardinal `δ` and
+  `κ = δ⁺`.
 * `SmallColl.uord_eq`: `[h]_{j(μ)} = [f]_{μ*}` if `f(u) = h(j(u))` almost everywhere.
   `SmallColl.piMap_iff`: the maps `π_{ν*,μ*}` and `π_{j(ν),j(μ)}` agree on the ordinals.
 * `SysMatch J hℙ π κ Z m d`: `m = ⟨μ_s⟩` and `d = ⟨j(μ_s)⟩`. `SmallColl.exists_sysMatch`: the system
   `⟨j(μ_s)⟩` belongs to `M`.
-* `SysMatch.msTree_eq`, `SysMatch.wmsTree_eq`: the Martin-Solovay trees of the two systems are equal.
-* `SmallColl.isMeasTower_iff`, `SmallColl.ctblComplete_iff`: `⟨μ_n*⟩` is a tower in `V[J]` if and only if
-  `⟨j(μ_n)⟩` is one in `M`, and then the one is countably complete if and only if the other is.
+* `SysMatch.msTree_eq`, `SysMatch.wmsTree_eq`: the Martin-Solovay trees of the two systems are
+  equal.
+* `SmallColl.isMeasTower_iff`, `SmallColl.ctblComplete_iff`: `⟨μ_n*⟩` is a tower in `V[J]` if and
+  only if `⟨j(μ_n)⟩` is one in `M`, and then the one is countably complete if and only if the other
+  is.
 * `SysMatch.homS_eq`, `SysMatch.whomS_eq`: the sets `S_{μ*}` and `S_{j(μ)}`, and `W_{μ*}` and
   `W_{j(μ)}`, are equal.
 -/
@@ -180,8 +183,8 @@ theorem uord_eq (hμ : IsMeasOn κ (FinSeq Z) μ) {β h : (J.uf hℙ).Ult} (hβ 
     (by rwa [j_FinSeq]) (by rwa [J.chkEmb.map_FinSeq]) hhf
   rwa [j_FinSeq, ← starM_eq, J.chkEmb.map_FinSeq] at h1
 
-/-- Each function of `V[J]` on `Z^{<ω}` with values in an ordinal is `u ↦ h(j(u))` almost everywhere, for
-a function `h ∈ M` with values in this ordinal. -/
+/-- Each function of `V[J]` on `Z^{<ω}` with values in an ordinal is `u ↦ h(j(u))` almost
+everywhere, for a function `h ∈ M` with values in this ordinal. -/
 theorem exists_rep (hμ : IsMeasOn κ (FinSeq Z) μ) {β : (J.uf hℙ).Ult} (hβ : IsOrd β) {f : J.Ext}
     (hf : IsFunc f (FinSeq (J.chkEmb Z)) (π β)) :
     ∃ h, IsFunc h (FinSeq ((J.uf hℙ).j Z)) β ∧
@@ -575,8 +578,8 @@ theorem isMeasTower_iff (hT : ∀ n, n ∈ (omega : (J.uf hℙ).Ult) → ∃ μ,
     · obtain ⟨k, hk₁, rfl⟩ := H.exists_omega' hk'
       exact (h1 n k hn hk₁).2 (h3.projects hn (e.subset_iff.1 hk) hk₁)
 
-/-- The tower `⟨μ_n*⟩` is countably complete in `V[J]` if and only if the tower `⟨j(μ_n)⟩` is countably
-complete in `M`. -/
+/-- The tower `⟨μ_n*⟩` is countably complete in `V[J]` if and only if the tower `⟨j(μ_n)⟩` is
+countably complete in `M`. -/
 theorem ctblComplete_iff (hT : ∀ n, n ∈ (omega : (J.uf hℙ).Ult) → ∃ μ, IsMeasOn κ (FinSeq Z) μ ∧
       app h (π n) = J.chkEmb μ ∧ app t (π n) = starM J Z μ ∧ app T n = (J.uf hℙ).j μ)
     (ht : IsMeasTower (J.chkEmb Z) omega t) : CtblComplete t ↔ CtblComplete T := by

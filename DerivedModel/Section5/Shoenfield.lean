@@ -11,8 +11,8 @@ length, `s` and `t` of natural numbers and `u` of elements of a countable set `Z
   `sig12 Z R = {x ∈ ω^ω : ∃ y ∈ ω^ω, ∀ z ∈ Z^ω, ∃ n, (x ↾ n, (y ↾ n, z ↾ n)) ∉ R}`.
 
 So `x` is in the set if for some `y` the tree `R_{x,y}` of the finite sequences `v` with
-`(x ↾ i, (y ↾ i, v ↾ i)) ∈ R` for all `i ≤ dom v` has no infinite branch. The set `R` can be a set of
-the ground model `V`; the `Σ¹₂` set that it defines in an extension `V[G]` is
+`(x ↾ i, (y ↾ i, v ↾ i)) ∈ R` for all `i ≤ dom v` has no infinite branch. The set `R` can be a set
+of the ground model `V`; the `Σ¹₂` set that it defines in an extension `V[G]` is
 `sig12 (G.chkEmb Z) (G.chkEmb R)`.
 
 * `shT c Z R κ`: the Shoenfield tree on `ω × (ω × κ)`, for an injection `c` of `Z^{<ω}` in `ω`. It
@@ -21,8 +21,8 @@ the ground model `V`; the `Σ¹₂` set that it defines in an extension `V[G]` i
 * `projM_shT`: the projection of `shT c Z R κ` is `sig12 Z R`, if the ordinal `κ` is uncountable.
 * `EndEmb.map_shT`: the tree is the same in all outer models.
 * `exists_shoenfieldTree`: for an uncountable cardinal `κ` there is a tree in `V` on `ω × (ω × κ)`
-  whose projection is the `Σ¹₂` set of `R`, in `V` and in every extension by a poset of size less than
-  `κ`.
+  whose projection is the `Σ¹₂` set of `R`, in `V` and in every extension by a poset of size less
+  than `κ`.
 -/
 
 @[expose] public section
@@ -259,9 +259,9 @@ section Generic
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {Z κ : V}
 
-/-- **Shoenfield trees.** Let `κ` be an uncountable cardinal and `Z` a countable set. For every set `R`
-of triples of finite sequences there is a tree `T` on `ω × (ω × κ)` whose projection is the `Σ¹₂` set
-of `R`, in `V` and in every generic extension of `V` by a poset of size less than `κ`. -/
+/-- **Shoenfield trees.** Let `κ` be an uncountable cardinal and `Z` a countable set. For every set
+`R` of triples of finite sequences there is a tree `T` on `ω × (ω × κ)` whose projection is the
+`Σ¹₂` set of `R`, in `V` and in every generic extension of `V` by a poset of size less than `κ`. -/
 theorem exists_shoenfieldTree (hκ : IsCard κ) (hω : omega ∈ κ) (hZ : Z ≼ᶜ omega) (R : V) :
     ∃ T, IsTr omega (prod omega κ) T ∧ projM T omega (prod omega κ) = sig12 Z R ∧
       ∀ ℙ : ForcingNotion V, SizeLt ℙ.P κ → ∀ G : Generic ℙ,

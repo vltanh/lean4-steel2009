@@ -5,18 +5,19 @@ public import DerivedModel.Section8.Remark8_4SLimitCollapse
 /-!
 # The towers below a limit of Woodin cardinals, inside a larger tower
 
-Let `κ < θ`, where `κ` is a limit of Woodin cardinals and `θ` is a Woodin cardinal. By Sublemma 7.7, the set of the
-countable `X ⊆ V_κ` that capture the maximal antichains `A ∈ X` of the towers `ℚ_{<δ}` at the successor Woodin cardinals
-`δ < κ` is a condition of the countable tower at `θ`. Let `K` be a generic filter on `ℚ_{<θ}` that contains it.
+Let `κ < θ`, where `κ` is a limit of Woodin cardinals and `θ` is a Woodin cardinal. By Sublemma 7.7,
+the set of the countable `X ⊆ V_κ` that capture the maximal antichains `A ∈ X` of the towers
+`ℚ_{<δ}` at the successor Woodin cardinals `δ < κ` is a condition of the countable tower at `θ`. Let
+`K` be a generic filter on `ℚ_{<θ}` that contains it.
 
 * `towerAt`: the filter `K ∩ ℚ_{<δ}` is generic for every successor Woodin cardinal `δ < κ`.
-* `limitUF`: the set `G = K ∩ ℚ_{<κ}` is an ultrafilter on the tower `ℚ_{<κ}`. It need not be generic. The ultrapower
-  `Ult(V, G)` is the direct limit of the ultrapowers `Ult(V, K ∩ ℚ_{<δ})`.
-* `exists_limitTower`: such a filter exists, and `V[K]` contains the collapse `ρ` of `Ult(V, G)`, which has the ordinals
-  of `V[K]` and is the identity on the reals.
+* `limitUF`: the set `G = K ∩ ℚ_{<κ}` is an ultrafilter on the tower `ℚ_{<κ}`. It need not be
+  generic. The ultrapower `Ult(V, G)` is the direct limit of the ultrapowers `Ult(V, K ∩ ℚ_{<δ})`.
+* `exists_limitTower`: such a filter exists, and `V[K]` contains the collapse `ρ` of `Ult(V, G)`,
+  which has the ordinals of `V[K]` and is the identity on the reals.
 
-The direct limit is well-founded because it embeds in the ultrapower by the tower at `θ`. This is the argument of Steel
-and Trang, who take a filter like `K` without a proof that it exists.
+The direct limit is well-founded because it embeds in the ultrapower by the tower at `θ`. This is
+the argument of Steel and Trang, who take a filter like `K` without a proof that it exists.
 
 ## References
 
@@ -34,7 +35,8 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {κ θ b η : V} {hθ : IsLim θ}
 
-/-- Two conditions of the filter `K` that belong to `V_η` have a common refinement in `K` that belongs to `V_η`. -/
+/-- Two conditions of the filter `K` that belong to `V_η` have a common refinement in `K` that
+belongs to `V_η`. -/
 theorem exists_refinement (K : Generic (towerQ θ hθ)) (hη : IsLim η) (hηθ : η ∈ θ) {a c : V} (ha : a ∈ K)
     (haη : a ∈ Vs η) (hc : c ∈ K) (hcη : c ∈ Vs η) : ∃ d, d ∈ K ∧ d ∈ Vs η ∧ Pr d a ∧ Pr d c := by
   let U : V := sUnion a ∪ sUnion c
@@ -60,10 +62,11 @@ theorem exists_refinement (K : Generic (towerQ θ hθ)) (hη : IsLim η) (hηθ 
     ⟨by rw [h4]; exact fun z hz => (mem_union.1 hz).elim (h1.1 z) (h2.1 z), fun x hx => by rw [h4]; exact h3 x hx⟩, h5,
     ⟨by rw [h4]; exact haU, fun x hx => ((hm x).1 hx).2.2.1⟩, by rw [h4]; exact hcU, fun x hx => ((hm x).1 hx).2.2.2⟩
 
-/-- **Genericity at the successor Woodin cardinals.** Let the filter `K` on `ℚ_{<θ}` contain the set of Sublemma 7.7 for
-`κ < θ`, and let `η < κ` be a successor Woodin cardinal. Then `K` contains an element of every dense subset of `ℚ_{<η}`:
-the elements of the set of Sublemma 7.7 that contain a maximal antichain `A` capture it, and by normality one element of
-`A` is captured by stationarily many of them. -/
+/-- **Genericity at the successor Woodin cardinals.** Let the filter `K` on `ℚ_{<θ}` contain the set
+of Sublemma 7.7 for `κ < θ`, and let `η < κ` be a successor Woodin cardinal. Then `K` contains an
+element of every dense subset of `ℚ_{<η}`: the elements of the set of Sublemma 7.7 that contain a
+maximal antichain `A` capture it, and by normality one element of `A` is captured by stationarily
+many of them. -/
 theorem exists_mem_dense (hκ : IsLimWoodin κ) (hκθ : κ ∈ θ) (hb : b ∈ condQ κ) {K : Generic (towerQ θ hθ)}
     (hK : goodHulls κ b ∈ K) (hg : GoodWd κ b η) {D : V}
     (hD : ∀ p, p ∈ condQ η → ∃ d, d ∈ D ∧ Le (condQ η) (towerRel (condQ η)) d p) :
@@ -106,7 +109,8 @@ theorem exists_mem_dense (hκ : IsLimWoodin κ) (hκθ : κ ∈ θ) (hb : b ∈ 
   rw [hU]
   exact isTrans_Vs hO _ (sUnion_mem_Vs hκ.1 haκ) z hz
 
-/-- **The towers at the successor Woodin cardinals below `κ`.** The filter `K ∩ ℚ_{<η}` is generic. -/
+/-- **The towers at the successor Woodin cardinals below `κ`.** The filter `K ∩ ℚ_{<η}` is
+generic. -/
 noncomputable def towerAt (hκ : IsLimWoodin κ) (hκθ : κ ∈ θ) (hb : b ∈ condQ κ) {K : Generic (towerQ θ hθ)}
     (hK : goodHulls κ b ∈ K) (hg : GoodWd κ b η) : Generic (towerQ η hg.isLim) where
   carrier := {a | a ∈ K ∧ a ∈ condQ η}
@@ -123,7 +127,8 @@ noncomputable def towerAt (hκ : IsLimWoodin κ) (hκθ : κ ∈ θ) (hb : b ∈
     exact ⟨d, ⟨h1, h5⟩, le_towerRel.2 ⟨h5, ha.2, h3⟩, le_towerRel.2 ⟨h5, hc.2, h4⟩⟩
   meets D hD := exists_mem_dense hκ hκθ hb hK hg hD
 
-/-- **The limit of the towers below `κ`.** The set `K ∩ ℚ_{<κ}` is an ultrafilter on the tower `ℚ_{<κ}`. -/
+/-- **The limit of the towers below `κ`.** The set `K ∩ ℚ_{<κ}` is an ultrafilter on the tower
+`ℚ_{<κ}`. -/
 noncomputable def limitUF (hκ : IsLimWoodin κ) (hκθ : κ ∈ θ) (hb : b ∈ condQ κ) {K : Generic (towerQ θ hθ)}
     (hK : goodHulls κ b ∈ K) : TowerUF V where
   J := {a | a ∈ condQ κ ∧ a ∈ K}
@@ -142,10 +147,11 @@ noncomputable def limitUF (hκ : IsLimWoodin κ) (hκθ : κ ∈ θ) (hb : b ∈
     obtain ⟨d, h2, h3, h4⟩ := ((towerAt hκ hκθ hb hK hg).uf (.countable hg.isLim)).ultra a ⟨ha.2, h1⟩ D
     exact ⟨d, ⟨condQ_sub hκ.1.1 hg.1 h2.2, h2.1⟩, h3, h4⟩
 
-/-- **The limit of the generic ultrapowers below `κ`.** Let `κ` be a limit of Woodin cardinals and let `θ > κ` be a
-Woodin cardinal. There are a generic filter `K` on `ℚ_{<θ}` and an ultrafilter `G = K ∩ ℚ_{<κ}` that is generic at
-cofinally many Woodin cardinals below `κ`, such that `V[K]` contains the collapse `ρ` of `Ult(V, G)`. The range of `ρ`
-has the ordinals of `V[K]`, and `ρ` is the identity on the reals. -/
+/-- **The limit of the generic ultrapowers below `κ`.** Let `κ` be a limit of Woodin cardinals and
+let `θ > κ` be a Woodin cardinal. There are a generic filter `K` on `ℚ_{<θ}` and an ultrafilter
+`G = K ∩ ℚ_{<κ}` that is generic at cofinally many Woodin cardinals below `κ`, such that `V[K]`
+contains the collapse `ρ` of `Ult(V, G)`. The range of `ρ` has the ordinals of `V[K]`, and `ρ` is
+the identity on the reals. -/
 theorem exists_limitTower [Countable V] (hκ : IsLimWoodin κ) (hθ : IsWoodin θ) (hκθ : κ ∈ θ) :
     ∃ (ℍ : ForcingNotion V) (K : Generic ℍ) (G : TowerUF V) (ρ : EndEmb G.Ult K.Ext) (g : K.Ext),
       TowerReals G κ K.chkEmb g (ρ (Rl G.Ult)) ∧ (∀ α : K.Ext, IsOrd α → ∃ d, ρ d = α) ∧

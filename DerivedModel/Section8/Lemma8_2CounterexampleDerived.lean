@@ -12,8 +12,8 @@ model, with the two sets of `DerivedModel/Section8/Lemma8_2Counterexample.lean`.
 `derivedM_scaleProperty`.
 
 * `derivedM_not_scaleProperty_coOD`: the set `ℝ \ HOD` of the derived model. G. Goldberg and
-  D. Hathaway show, under `ZF + AD⁺ + AD_ℝ + DC`, that conclusion (2) of Lemma 8.2 fails for this set
-  with the collection of its scales.
+  D. Hathaway show, under `ZF + AD⁺ + AD_ℝ + DC`, that conclusion (2) of Lemma 8.2 fails for this
+  set with the collection of its scales.
 * `derivedM_not_scaleProperty_countable`: a countable set without an element that is ordinal
   definable from it.
 
@@ -35,9 +35,9 @@ variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l : V}
 
 /-- **The example of Goldberg and Hathaway in derived models**
 (`text:8.2-counterexample-coOD-derived`). Every derived model satisfies all hypotheses of Lemma 8.2,
-which are `AD⁺` and the reflection hypothesis. The set `A` of the reals that are not ordinal definable
-in the derived model is in `Hom*`, so that it is Suslin and co-Suslin there. It is ordinal definable,
-its complement is countable, and both conclusions of the lemma for `Σ²₁(A)` fail.
+which are `AD⁺` and the reflection hypothesis. The set `A` of the reals that are not ordinal
+definable in the derived model is in `Hom*`, so that it is Suslin and co-Suslin there. It is ordinal
+definable, its complement is countable, and both conclusions of the lemma for `Σ²₁(A)` fail.
 
 G. Goldberg, D. Hathaway, *On (Σ²₁)^uB absoluteness between V and HOD* (arXiv 2505.01393v3, Remark
 6.2), show under `ZF + AD⁺ + AD_ℝ + DC` that conclusion (2) fails for this set, with the collection

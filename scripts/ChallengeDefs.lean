@@ -648,8 +648,9 @@ import all SetModel.UniversallyBaire.Trees
 /-!
 # The definitions behind the main results
 
-Run with `lake env lean scripts/ChallengeDefs.lean` after `lake build`. It writes to `.lake/challenge_defs.tsv` the definitions of the library
-that the statements of the main results use, directly or through other definitions, each with its module. `scripts/make_challenge.py` copies
+Run with `lake env lean scripts/ChallengeDefs.lean` after `lake build`. It writes to
+`.lake/challenge_defs.tsv` the definitions of the library that the statements of the main results
+use, directly or through other definitions, each with its module. `scripts/make_challenge.py` copies
 them into the Challenge.
 -/
 

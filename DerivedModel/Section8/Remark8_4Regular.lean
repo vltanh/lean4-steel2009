@@ -12,13 +12,14 @@ public import SetModel.Reflection.Setting
 
 Let `W` be a model of `AD⁺` with a set `E` of reals that is not Suslin.
 
-* `isODR_of_last`: in a model of AD and DC with a good tree `T` on `ω × κ` for the largest Suslin cardinal,
-  every set of reals is definable from `T`, `κ`, a real and ordinals. It belongs to `L(ult(κ), ult(T), ℝ)` for
-  the ultrapower of the tree by the cone measure.
-* `ADPlus.exists_isODR`: there is a set `g` such that every set of reals of `W` is definable from `g`, a real and
-  ordinals. A set `B` of reals belongs to an inner model `L(F, ℝ)` with such a tree. The norm relation of the
-  projection of the tree is Suslin, so it is Wadge reducible to `E` or to its complement, and `κ` is bounded below
-  `Θ` independently of `B`. So the tree is the value at a real of a fixed map `g` of the reals onto a power set.
+* `isODR_of_last`: in a model of AD and DC with a good tree `T` on `ω × κ` for the largest Suslin
+  cardinal, every set of reals is definable from `T`, `κ`, a real and ordinals. It belongs to
+  `L(ult(κ), ult(T), ℝ)` for the ultrapower of the tree by the cone measure.
+* `ADPlus.exists_isODR`: there is a set `g` such that every set of reals of `W` is definable from
+  `g`, a real and ordinals. A set `B` of reals belongs to an inner model `L(F, ℝ)` with such a tree.
+  The norm relation of the projection of the tree is Suslin, so it is Wadge reducible to `E` or to
+  its complement, and `κ` is bounded below `Θ` independently of `B`. So the tree is the value at a
+  real of a fixed map `g` of the reals onto a power set.
 * `ADPlus.bounded_of_not_isSuslin`: every function from the reals to `Θ` is bounded.
 
 ## References
@@ -94,8 +95,8 @@ theorem isODR_of_last_of_countable {V : Type u} [L.Structure V] [IsZF V] [Counta
     · exact .inr (.inr (.inr (.inr (.inr (Rl_subset_Vs_omega hy w hw)))))
     · exact .inr (.inr (.inr (.inr (.inr (isTrans_Vs isOrd_omega y hy w hw)))))
 
-/-- **Definability from the tree.** In a model of AD and DC with a good tree `T` on `ω × κ` for the largest
-Suslin cardinal, every set of reals is definable from `T`, `κ`, a real and ordinals. -/
+/-- **Definability from the tree.** In a model of AD and DC with a good tree `T` on `ω × κ` for the
+largest Suslin cardinal, every set of reals is definable from `T`, `κ`, a real and ordinals. -/
 theorem isODR_of_last {V : Type u} [L.Structure V] [IsZF V] (h : AD V) (hDC : DC V)
     {e : Fin 5 → ℕ} {κ T : V} (hT : IsGT e κ T (trS T κ)) (hL : Last κ T) {B : V} (hB : B ⊆ Rl V) :
     IsODR (opair κ T) B := by
@@ -121,7 +122,8 @@ section Bound
 
 variable {V : Type u} [L.Structure V] [IsZF V] {E : V}
 
-/-- The relation `≤*` of the first norm of a good tree is Wadge reducible to the projection of the tree. -/
+/-- The relation `≤*` of the first norm of a good tree is Wadge reducible to the projection of the
+tree. -/
 theorem _root_.SetModel.IsGTNorms.wLe_leSt {a b κ U φ : V} (ha : a ∈ (omega : V)) (h : IsGTNorms a b κ U φ) :
     WLe (leSt U (app φ ∅)) U := by
   have h0 := empty_mem_omega (V := V)
@@ -135,8 +137,8 @@ theorem _root_.SetModel.IsGTNorms.wLe_leSt {a b κ U φ : V} (ha : a ∈ (omega 
   conv_lhs => rw [← jn_evn_odd hw]
   exact jn_mem_leSt (evn_mem hw) (odd_mem hw)
 
-/-- **Definability of the sets of reals.** Under `AD⁺`, if some set of reals is not Suslin, then there is a set
-`g` such that every set of reals is definable from `g`, a real and ordinals. -/
+/-- **Definability of the sets of reals.** Under `AD⁺`, if some set of reals is not Suslin, then
+there is a set `g` such that every set of reals is definable from `g`, a real and ordinals. -/
 theorem ADPlus.exists_isODR (h : ADPlus V) (hE : E ⊆ Rl V) (hn : ¬ IsSuslin E) :
     ∃ g, ∀ B, B ⊆ Rl V → IsODR g B := by
   obtain ⟨θ, hθ⟩ := exists_isTheta (V := V)
@@ -198,8 +200,8 @@ theorem ADPlus.exists_isODR (h : ADPlus V) (hE : E ⊆ Rl V) (hn : ¬ IsSuslin E
     · exact h3 _ hrR
   exact ⟨x, hx, (((IsOD.ord hκ).opair (h4 0)).opair (h4 1)).trans h2⟩
 
-/-- **Regularity of `Θ` for functions on the reals.** Under `AD⁺`, if some set of reals is not Suslin, then
-every function from the reals to `Θ` is bounded. -/
+/-- **Regularity of `Θ` for functions on the reals.** Under `AD⁺`, if some set of reals is not
+Suslin, then every function from the reals to `Θ` is bounded. -/
 theorem ADPlus.bounded_of_not_isSuslin (h : ADPlus V) (hE : E ⊆ Rl V) (hn : ¬ IsSuslin E) {θ f : V}
     (hθ : IsTheta θ) (hf : IsFunc f (Rl V) θ) : ∃ β, β ∈ θ ∧ ∀ x, x ∈ Rl V → app f x ∈ β := by
   obtain ⟨g, hg⟩ := h.exists_isODR hE hn

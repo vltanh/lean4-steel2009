@@ -5,19 +5,21 @@ public import DerivedModel.Sharp.Local
 /-!
 # Sharps: values of terms at finitely many indiscernibles
 
-A term is a pair of a real and an increasing finite sequence of indices below an ordinal `α`. It gets a
-value when its indices are moved to indices of a sequence of indiscernibles, whose length can be smaller
-than `α`.
+A term is a pair of a real and an increasing finite sequence of indices below an ordinal `α`. It
+gets a value when its indices are moved to indices of a sequence of indiscernibles, whose length can
+be smaller than `α`.
 
 * `Sharp.Dt S α`: the terms with reals in `S` and indices below `α`.
-* `Sharp.ev X i g a`: the value of the term `a` for the sequence `i` and the function `g` that moves the
-  indices.
-* `Sharp.IsEnv₀ c B α β s i g`: the sequence `i` of the length `β` gives indiscernibles for the parameter
-  `(c, s)`, and `g` is an increasing function from a finite subset of `α` to `β`. `Sharp.Fits s g a` says
-  that the term `a` has a value there. `Sharp.IsEnv C B α β s i g` is the case of the parameter `(C ∩ s, s)`.
-* `Sharp.ev_iff`: the values of finitely many terms in two such environments have the same `Δ₁` properties.
-* `Sharp.exists_pickFormula`: a formula that chooses, for a given real, a witness that is ordinal definable
-  from the real in a level of `L(c, s)`.
+* `Sharp.ev X i g a`: the value of the term `a` for the sequence `i` and the function `g` that moves
+  the indices.
+* `Sharp.IsEnv₀ c B α β s i g`: the sequence `i` of the length `β` gives indiscernibles for the
+  parameter `(c, s)`, and `g` is an increasing function from a finite subset of `α` to `β`.
+  `Sharp.Fits s g a` says that the term `a` has a value there. `Sharp.IsEnv C B α β s i g` is the
+  case of the parameter `(C ∩ s, s)`.
+* `Sharp.ev_iff`: the values of finitely many terms in two such environments have the same `Δ₁`
+  properties.
+* `Sharp.exists_pickFormula`: a formula that chooses, for a given real, a witness that is ordinal
+  definable from the real in a level of `L(c, s)`.
 
 The arguments are those for the sharp of a real in A. Kanamori, *The Higher Infinite*, Section 9.
 -/
@@ -108,13 +110,13 @@ increasing sequence of a positive length. -/
 noncomputable def Dt (S α : V) : V :=
   sep (prod S (FinSeq α)) fun a => ∃ n, n ∈ (omega : V) ∧ IncS (psnd a) (succ n) α
 
-/-- The value of the term `a` at the sequence `i` of indiscernibles, when `g` moves the indices of `a` to
-the domain of `i`. -/
+/-- The value of the term `a` at the sequence `i` of indiscernibles, when `g` moves the indices of
+`a` to the domain of `i`. -/
 noncomputable def ev (X i g a : V) : V :=
   Fv X (cmp i (cmp g (psnd a))) (sUnion (dom (psnd a))) (pfst a)
 
-/-- The value of a term that is coded by one real `x`: the even half of `x` is the real of the term, and
-the odd half gives the length and the places in `W` of the indices. -/
+/-- The value of a term that is coded by one real `x`: the even half of `x` is the real of the term,
+and the odd half gives the length and the places in `W` of the indices. -/
 noncomputable def Zv (X x W : V) : V :=
   Fv X (cmp W (hfe (tg (odd (odd x))))) (tg (evn (odd x))) (evn x)
 
@@ -135,8 +137,8 @@ theorem ev_opair {u : V} (hn : n ∈ (omega : V)) (hu : IncS u (succ n) α) :
     ev X i g (opair t u) = Fv X (cmp i (cmp g u)) n t := by
   rw [ev, psnd_opair, pfst_opair, hu.1.dom_eq, sUnion_succ (isOrd_of_mem_omega hn).1]
 
-/-- The real `x` codes the term `a`, for the enumeration `w` of a finite set that contains the indices of
-`a`. -/
+/-- The real `x` codes the term `a`, for the enumeration `w` of a finite set that contains the
+indices of `a`. -/
 structure Rep (w m x a : V) : Prop where
   real : x ∈ Rl V
   len : tg (evn (odd x)) ∈ (omega : V)
@@ -282,9 +284,10 @@ theorem fv_mem {M : V} {δ : V} (hM : M = Lv X (app v n)) (h : IsZFs M) (ht : δ
 
 /-! ### Choice of definable witnesses -/
 
-/-- Let `R` be a `Δ₁` relation between `k` sets and one more set. There is a formula `ψ` that chooses in
-every level `M = L_δ(c, s)` that is a model of ZF, for a given real `y ∈ s`, one witness for `R`: the first
-one that is ordinal definable in `M` from `c` and `y`. Every witness gives a real `y` with this property. -/
+/-- Let `R` be a `Δ₁` relation between `k` sets and one more set. There is a formula `ψ` that
+chooses in every level `M = L_δ(c, s)` that is a model of ZF, for a given real `y ∈ s`, one witness
+for `R`: the first one that is ordinal definable in `M` from `c` and `y`. Every witness gives a real
+`y` with this property. -/
 theorem exists_pickFormula {k : ℕ} {R : ∀ A : ZModel.{u}, (Fin (k + 1) → A) → Prop} (hR : D1 R) :
     ∃ ψ : L.BoundedFormula Empty (k + 3), ∀ (A : ZModel.{u}) {c s δ : A}, IsOrd δ →
       IsZFs (Lv (opair c s) δ) → c ⊆ s → (∀ x, x ∈ Lv (opair c s) δ → (x ∈ Rl A ↔ x ∈ s)) →
@@ -389,8 +392,8 @@ theorem exists_pickFormula {k : ℕ} {R : ∀ A : ZModel.{u}, (Fin (k + 1) → A
 /-! ### Environments -/
 
 /-- A sequence `i` of indiscernibles of the length `β` for the parameter `(c, s)`, together with an
-increasing function `g` from a finite subset of `α` to `β`. The function moves the indices below `α` to
-indices below `β`. -/
+increasing function `g` from a finite subset of `α` to `β`. The function moves the indices below `α`
+to indices below `β`. -/
 structure IsEnv₀ (c B α β s i g : V) : Prop where
   loc : IsLoc c s B β i
   fin : dom g ∈ fins α
@@ -410,9 +413,9 @@ theorem IsEnv₀.incS_cmp (h : IsEnv₀ c B α β s i g) (hw : IncS w m α) (hm 
   · rw [hw.app_cmp hb, hw.app_cmp (hm.trans ha hb)]
     exact h.mono _ (hd b hb) _ (hd a (hm.trans ha hb)) (hw.mono ha hb)
 
-/-- **Types of values.** For every `Δ₁` relation `P` between `k` sets there is a formula whose number `K`
-decides whether `P` holds for the values of `k` terms at a sequence of indiscernibles. The answer depends
-only on the reals and on the places of the indices in the enumeration `w`. -/
+/-- **Types of values.** For every `Δ₁` relation `P` between `k` sets there is a formula whose
+number `K` decides whether `P` holds for the values of `k` terms at a sequence of indiscernibles.
+The answer depends only on the reals and on the places of the indices in the enumeration `w`. -/
 theorem exists_ev_typ {k : ℕ} {P : ∀ A : ZModel.{u}, (Fin k → A) → Prop} (hP : D1 P) : ∃ K : ℕ,
     ∀ (A : ZModel.{u}) {c B α β s i g m w : A} {x a : Fin k → A}, IsEnv₀ c B α β s i g →
       m ∈ (omega : A) → IncS w m α → (∀ k, k ∈ m → app w k ∈ dom g) → (∀ j, x j ∈ s) →
@@ -435,8 +438,8 @@ theorem exists_ev_typ {k : ℕ} {P : ∀ A : ZModel.{u}, (Fin k → A) → Prop}
   rw [IsFn.app_rst hv.isFn_cmp (fun z hz => mem_succ.2 (.inl hz)) hk, hv.app_cmp hk',
     app_snoc_of_mem hu.1 hl hk, hw.app_cmp hk]
 
-/-- **Values do not depend on the environment.** The values of terms in two environments have the same
-`Δ₁` properties. -/
+/-- **Values do not depend on the environment.** The values of terms in two environments have the
+same `Δ₁` properties. -/
 theorem ev_iff {k : ℕ} {P : ∀ A : ZModel.{u}, (Fin k → A) → Prop} (hP : D1 P)
     {S c' β' s' i' g' : V} {a : Fin k → V} (hα : IsOrd α) (hS : S ⊆ Rl V) (ha : ∀ j, a j ∈ Dt S α)
     (h : IsEnv₀ c B α β s i g) (h' : IsEnv₀ c' B α β' s' i' g') (hf : ∀ j, Fits s g (a j))

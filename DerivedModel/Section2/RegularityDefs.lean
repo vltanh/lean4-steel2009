@@ -10,9 +10,10 @@ regularity properties of universally Baire sets (`Regularity.lean`). The reals a
 `ω^ω`.
 
 The measure on `ω^ω` is the product measure `ν` in which each coordinate has the value `n` with
-probability `2^{-(n+1)}`. The basic open set of the reals that extend `s` has the measure `2^{-w(s)}`,
-where `w(s) = ∑_{i < dom s} (s(i) + 1)`. The definitions avoid real numbers: the sums that occur
-are sums of the numbers `2^{-w(s)}`, and `2^m` is the cardinality of the power set of `m`.
+probability `2^{-(n+1)}`. The basic open set of the reals that extend `s` has the measure
+`2^{-w(s)}`, where `w(s) = ∑_{i < dom s} (s(i) + 1)`. The definitions avoid real numbers: the sums
+that occur are sums of the numbers `2^{-w(s)}`, and `2^m` is the cardinality of the power set of
+`m`.
 
 * `wgt x n = ∑_{i < n} (x(i) + 1)`.
 * `MassLe S k`: `∑_{s ∈ S} 2^{-w(s)} ≤ 2^{-k}` for a set `S` of finite sequences. This is stated as
@@ -56,13 +57,13 @@ theorem opair_mem_massP {S m s t : V} : opair s t ∈ massP S m ↔
 /-- For the set `S` of finite sequences, `∑_{s ∈ S} 2^{-w(s)} ≤ 2^{-k}`. -/
 def MassLe (S k : V) : Prop := ∀ m, m ∈ (omega : V) → prod (massP S m) (power k) ≼ᶜ power m
 
-/-- The set `N` of reals has the measure `0`: for each `k` it is covered by basic open sets with a sum
-of measures that is at most `2^{-k}`. -/
+/-- The set `N` of reals has the measure `0`: for each `k` it is covered by basic open sets with a
+sum of measures that is at most `2^{-k}`. -/
 def IsNullR (N : V) : Prop := ∀ k, k ∈ (omega : V) → ∃ S, S ⊆ FinSeq omega ∧ MassLe S k ∧
   ∀ x, x ∈ N → ∃ n, n ∈ (omega : V) ∧ rst x n ∈ S
 
-/-- The set `B` of reals is Borel: it belongs to every set of sets of reals that contains the open sets
-and is closed under complements and countable unions. -/
+/-- The set `B` of reals is Borel: it belongs to every set of sets of reals that contains the open
+sets and is closed under complements and countable unions. -/
 def IsBorelR (B : V) : Prop := ∀ C : V, (∀ O, IsOpenR O → O ∈ C) → (∀ D, D ∈ C → Rl V \ D ∈ C) →
   (∀ F, IsFunc F omega C → bigU omega (app F) ∈ C) → B ∈ C
 

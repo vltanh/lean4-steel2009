@@ -13,8 +13,8 @@ Auxiliary facts for the results on arbitrary generic extensions.
 * `isoEmb e`: an isomorphism as an end embedding.
 * `endEmb_ext`: two end embeddings of a generic extension that agree on the ground model are equal.
 * `IsRestr.carrier_eq`: the filter `G ↾ α` as an external set.
-* `UP.adPlus`, `UP.scsReals`, `UP.adr`: one formula defines `AD⁺`, "`B` is a Suslin and co-Suslin set of
-  reals", and `AD_ℝ` in all models of ZF.
+* `UP.adPlus`, `UP.scsReals`, `UP.adr`: one formula defines `AD⁺`, "`B` is a Suslin and co-Suslin
+  set of reals", and `AD_ℝ` in all models of ZF.
 * `exists_inL_equiv`: an isomorphism between models restricts to an isomorphism between the models
   `L(X)` and `L(e(X))`.
 * `subset_Rl_of_coe`: a set of `L(X)` whose elements are reals is a set of reals in `L(X)`.

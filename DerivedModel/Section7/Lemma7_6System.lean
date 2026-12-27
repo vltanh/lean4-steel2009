@@ -7,20 +7,20 @@ public import DerivedModel.Section7.Lemma7_6Clauses
 # The clauses for the filters of Lemma 7.6
 
 Let `l` be a limit of Woodin cardinals, `α` an ordinal and `b ∈ ℚ_{<l}`. The proof of Lemma 7.6 of
-J. R. Steel, *The derived model theorem*, looks for a pair of filters: a filter `H` on `Col(ω, <l)` and a filter
-`G ∋ b` on the tower `ℚ_{<l}`, such that `α` is in the well-founded part of `Ult(V, G)` and the reals of
-`Ult(V, G)` are those of the models `V[H ↾ β]`, `β < l`. This file writes the conditions on `H` and `G` as a
-set of clauses (`cl76`).
+J. R. Steel, *The derived model theorem*, looks for a pair of filters: a filter `H` on `Col(ω, <l)`
+and a filter `G ∋ b` on the tower `ℚ_{<l}`, such that `α` is in the well-founded part of `Ult(V, G)`
+and the reals of `Ult(V, G)` are those of the models `V[H ↾ β]`, `β < l`. This file writes the
+conditions on `H` and `G` as a set of clauses (`cl76`).
 
 * `GoodWd l b δ`: the ordinal `δ < l` is a successor Woodin cardinal with `⋃b ∈ V_δ`.
 * `Fords l α`: the functions of `V` with domain in `ℚ_{<l}` and with ordinals `≤ α` as values.
-  `Freals l`: those with reals as values. `Nreals l`: names for sets of pairs of numbers, for the posets
-  `Col(ω, <β)`, `β < l`.
-* `IsPair l α b H G F E`: the properties of the filters `H` and `G`, of a relation `F` between the ordinals
-  `β ≤ α` and the functions that represent them in `Ult(V, G)`, and of the relation `E` between a function
-  that represents a real and a name for the same real.
-* `satX_cl76`: the clauses express these properties. `UT.cl76`: the set of the clauses is definable from
-  `l`, `α` and `b` by the same formula in all models.
+  `Freals l`: those with reals as values. `Nreals l`: names for sets of pairs of numbers, for the
+  posets `Col(ω, <β)`, `β < l`.
+* `IsPair l α b H G F E`: the properties of the filters `H` and `G`, of a relation `F` between the
+  ordinals `β ≤ α` and the functions that represent them in `Ult(V, G)`, and of the relation `E`
+  between a function that represents a real and a name for the same real.
+* `satX_cl76`: the clauses express these properties. `UT.cl76`: the set of the clauses is definable
+  from `l`, `α` and `b` by the same formula in all models.
 -/
 
 @[expose] public section
@@ -76,9 +76,9 @@ def KNot (c f f' : V) : Prop := Pr c (dom f) ∧ Pr c (dom f') ∧ ∀ x, x ∈ 
 /-- The value of the real `f(x)` at `n` is `m`, for all elements `x` of `c`. -/
 def KVal (c f n m : V) : Prop := Pr c (dom f) ∧ ∀ x, x ∈ c → app (kk x f) n = m
 
-/-- The properties of the filters `H` on `Col(ω, <l)` and `G` on `ℚ_{<l}`, of the relation `F` between
-ordinals `β ≤ α` and the functions that represent them, and of the relation `E` between functions and names
-that represent the same real. -/
+/-- The properties of the filters `H` on `Col(ω, <l)` and `G` on `ℚ_{<l}`, of the relation `F`
+between ordinals `β ≤ α` and the functions that represent them, and of the relation `E` between
+functions and names that represent the same real. -/
 structure IsPair (l α b : V) (H G : V → Prop) (F E : V → V → Prop) : Prop where
   hUp : ∀ p, p ∈ colP l → ∀ q, q ∈ colP l → Le (colP l) (colR l) p q → H p → H q
   hDir : ∀ p, p ∈ colP l → ∀ q, q ∈ colP l → H p → H q →
@@ -262,8 +262,8 @@ theorem condQ_sub {δ : V} (hl : IsOrd l) (hδ : δ ∈ l) {a : V} (ha : a ∈ c
 
 theorem dom_mem_of_fnS {P N f : V} (h : f ∈ fnS P N) : dom f ∈ P := (mem_fnS.1 h).1
 
-/-- **The clauses describe the filters.** A predicate for the atoms satisfies the clauses if and only if it
-gives a pair of filters with the properties of `IsPair`. -/
+/-- **The clauses describe the filters.** A predicate for the atoms satisfies the clauses if and
+only if it gives a pair of filters with the properties of `IsPair`. -/
 theorem satX_cl76 {𝓡 : V → Prop} (hl : IsOrd l) (hα : IsOrd α) (hb : b ∈ condQ l) :
     SatX (cl76 l α b) 𝓡 ↔ IsPair l α b (fun p => 𝓡 (aH p)) (fun a => 𝓡 (aG a))
       (fun β f => 𝓡 (aF β f)) (fun f t => 𝓡 (aE f t)) := by

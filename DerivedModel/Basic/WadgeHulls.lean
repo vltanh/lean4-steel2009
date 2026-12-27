@@ -6,19 +6,19 @@ public import SetModel.Determinacy.Theta
 /-!
 # Hulls whose sets of reals are an initial segment of the Wadge order
 
-Assume that every function from the reals to `Θ` is bounded below `Θ`. Let `N` be a set that contains
-the sets of reals, such that every element of `N` is definable from a set of reals and ordinals. Then
-there is a set `H ⊆ N` that satisfies the same formulas as `N` with parameters in `H`, is an image of
-the reals, and contains exactly the sets of reals of Wadge rank less than `β`, for some `β < Θ`
-(`exists_hull_of_bounded`).
+Assume that every function from the reals to `Θ` is bounded below `Θ`. Let `N` be a set that
+contains the sets of reals, such that every element of `N` is definable from a set of reals and
+ordinals. Then there is a set `H ⊆ N` that satisfies the same formulas as `N` with parameters in
+`H`, is an image of the reals, and contains exactly the sets of reals of Wadge rank less than `β`,
+for some `β < Θ` (`exists_hull_of_bounded`).
 
-The axiom of choice is not used. For a set `C` of reals, a code `c` of a formula and a finite sequence
-`s`, `rkWit N C c s` is the first `y` in the order of the sets that are definable from `C` and ordinals
-such that the formula fails in `N` at `s ⌢ y`. `rkHull N P α` is the closure of `P` and the sets of
-reals of rank less than `α` under these functions for the sets `C` of rank less than `α`. It is an
-image of the reals, so by the hypothesis the ranks that are needed for the formulas with parameters in
-`rkHull N P α` are bounded by some `α' < Θ`. The limit of an iteration of `α ↦ α'` of length `ω` is
-the rank `β`.
+The axiom of choice is not used. For a set `C` of reals, a code `c` of a formula and a finite
+sequence `s`, `rkWit N C c s` is the first `y` in the order of the sets that are definable from `C`
+and ordinals such that the formula fails in `N` at `s ⌢ y`. `rkHull N P α` is the closure of `P` and
+the sets of reals of rank less than `α` under these functions for the sets `C` of rank less than
+`α`. It is an image of the reals, so by the hypothesis the ranks that are needed for the formulas
+with parameters in `rkHull N P α` are bounded by some `α' < Θ`. The limit of an iteration of
+`α ↦ α'` of length `ω` is the rank `β`.
 
 ## References
 
@@ -37,9 +37,9 @@ variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
 /-! ### The closure of a set under witness functions -/
 
-/-- For a set `P ⊆ N` that is an image of the reals and a function `Wit` with values in `N`, there is
-an image `M ⊆ N` of the reals that contains `P` and is closed under the functions `s ↦ Wit c s r`, for
-`c ∈ V_ω` and reals `r`. -/
+/-- For a set `P ⊆ N` that is an image of the reals and a function `Wit` with values in `N`, there
+is an image `M ⊆ N` of the reals that contains `P` and is closed under the functions
+`s ↦ Wit c s r`, for `c ∈ V_ω` and reals `r`. -/
 theorem exists_closed_isImR {N P : V} {Wit : V → V → V → V} (hWN : ∀ c s r, Wit c s r ∈ N)
     (hP : IsImR P) (hPN : P ⊆ N)
     (hWd₀ : DT fun c : Fin 3 → V => Wit (c 0) (c 1) (c 2) := by prove_def) :
@@ -232,8 +232,8 @@ theorem isImR_rkHull (hI : IsImR P) (hP : P ⊆ N) (hR : power (Rl V) ⊆ N) (h0
     exact ⟨z, (rkClosed_rkHull hP hR h0).2.1 z hz⟩
 
 omit hW hθ in
-/-- If every function from the reals to `Θ` is bounded, then a definable function from an image of the
-reals to `Θ` is bounded. -/
+/-- If every function from the reals to `Θ` is bounded, then a definable function from an image of
+the reals to `Θ` is bounded. -/
 theorem _root_.SetModel.IsImR.bounded_theta
     (hb : ∀ h, IsFunc h (Rl V) θ → ∃ β, β ∈ θ ∧ ∀ x, x ∈ Rl V → app h x ∈ β) {S : V} (hS : IsImR S)
     {F : V → V} (hF : ∀ s, s ∈ S → F s ∈ θ) (hFd : DT fun c : Fin 1 → V => F (c 0) := by prove_def) :
@@ -248,8 +248,8 @@ theorem _root_.SetModel.IsImR.bounded_theta
   have h1 := h x hx
   rwa [app_lam hx] at h1
 
-/-- The ranks of the sets of reals in the closure, and of the sets from which witnesses for the formulas
-with parameters in the closure are definable, are bounded. -/
+/-- The ranks of the sets of reals in the closure, and of the sets from which witnesses for the
+formulas with parameters in the closure are definable, are bounded. -/
 theorem exists_rank_bound
     (hb : ∀ h, IsFunc h (Rl V) θ → ∃ β, β ∈ θ ∧ ∀ x, x ∈ Rl V → app h x ∈ β)
     (hN : ∀ x, x ∈ N → ∃ C, C ⊆ Rl V ∧ IsOD C x) {S : V} (hS : IsImR S) :
@@ -300,11 +300,11 @@ theorem exists_rank_bound
   obtain ⟨C, hC, h8, h9⟩ := h2 c s hy
   exact ⟨C, hC, mem_union.2 (.inr (h8 ▸ h6 _ (opair_mem_prod.2 ⟨hc, hs⟩))), h9⟩
 
-/-- **Hulls at an initial segment of the Wadge order.** Assume that every function from the reals to `Θ`
-is bounded, and that every element of `N` is definable from a set of reals and ordinals. Then each
-image `P ⊆ N` of the reals is contained in a set `H ⊆ N` that satisfies the same formulas as `N` with
-parameters in `H`, is an image of the reals, and contains exactly the sets of reals of rank less than
-`β`, for some `β < Θ`. -/
+/-- **Hulls at an initial segment of the Wadge order.** Assume that every function from the reals to
+`Θ` is bounded, and that every element of `N` is definable from a set of reals and ordinals. Then
+each image `P ⊆ N` of the reals is contained in a set `H ⊆ N` that satisfies the same formulas as
+`N` with parameters in `H`, is an image of the reals, and contains exactly the sets of reals of rank
+less than `β`, for some `β < Θ`. -/
 theorem exists_hull_of_bounded
     (hb : ∀ h, IsFunc h (Rl V) θ → ∃ β, β ∈ θ ∧ ∀ x, x ∈ Rl V → app h x ∈ β)
     (hN : ∀ x, x ∈ N → ∃ C, C ⊆ Rl V ∧ IsOD C x) (hI : IsImR P) (hP : P ⊆ N)

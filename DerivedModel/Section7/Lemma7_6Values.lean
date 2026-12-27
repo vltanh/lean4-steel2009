@@ -5,14 +5,14 @@ public import DerivedModel.Section7.Lemma7_6System
 /-!
 # Representatives of the reals of a generic ultrapower
 
-Let `J` be a directed family of sets of `V` that decides the subsets of its members, such as a generic filter
-on a stationary tower. The class of a function `f` in the ultrapower `Ult(V, J)` is given by the values
-`f(x ∩ ⋃dom f) = kk x f`.
+Let `J` be a directed family of sets of `V` that decides the subsets of its members, such as a
+generic filter on a stationary tower. The class of a function `f` in the ultrapower `Ult(V, J)` is
+given by the values `f(x ∩ ⋃dom f) = kk x f`.
 
 * `TowerUF.cls_mem_j`: the class of `f` is in `j(N)` if `f` has values in `N` on some member of `J`.
   `TowerUF.exists_cls_eq`: then the class has a representative all of whose values are in `N`.
-* `TowerUF.app_cls_iff`: `[f](n) = m` in the ultrapower if `f(x)(n) = m` for all elements `x` of some
-  member of `J`.
+* `TowerUF.app_cls_iff`: `[f](n) = m` in the ultrapower if `f(x)(n) = m` for all elements `x` of
+  some member of `J`.
 -/
 
 @[expose] public section

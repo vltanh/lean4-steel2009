@@ -5,13 +5,13 @@ public import DerivedModel.Section8.Theorem8_5Witness
 /-!
 # The homogeneity measures are measures
 
-Claims 1 and 2 in the proof of Theorem 1.1 of D. A. Martin and J. R. Steel, *The tree of a Moschovakis scale is
-homogeneous*, for Theorem 8.5 of J. R. Steel, *The derived model theorem*.
+Claims 1 and 2 in the proof of Theorem 1.1 of D. A. Martin and J. R. Steel, *The tree of a
+Moschovakis scale is homogeneous*, for Theorem 8.5 of J. R. Steel, *The derived model theorem*.
 
-* `mix₂ N h h' σ ψ`: the amalgamation of the codes `σ` and `ψ`, with embeddings that have disjoint ranges.
-  `wtn_mix₂_cases`, `gle_mix₂_left`, `gle_mix₂_right`, `mix₂_mem_stA`.
-* `GmHyp.gmM_dich`: Claim 1. `GmHyp.gmM_iInter`: Claim 2. `GmHyp.isMeasOn₁_gmM`: the set `μ_ρ` is a countably complete
-  measure.
+* `mix₂ N h h' σ ψ`: the amalgamation of the codes `σ` and `ψ`, with embeddings that have disjoint
+  ranges. `wtn_mix₂_cases`, `gle_mix₂_left`, `gle_mix₂_right`, `mix₂_mem_stA`.
+* `GmHyp.gmM_dich`: Claim 1. `GmHyp.gmM_iInter`: Claim 2. `GmHyp.isMeasOn₁_gmM`: the set `μ_ρ` is a
+  countably complete measure.
 * `GmHyp.sect_mem_gmM`: the measure `μ_ρ` concentrates on the section of the tree at `ρ`.
 -/
 
@@ -46,8 +46,8 @@ theorem Tle.trans (hκ : IsOrd κ) (hN : N ∈ (omega : V)) (hP : IsFunc P omega
     refine h' j hjω ?_ (h1 ▸ h3)
     rwa [← encn_congr' hjω (fsq_congr hP hQ hjω h1)]
 
-/-- If `P` and `Q` agree up to the exit `e` of `P`, and the first component of `P` is smaller at `e`, then `P`
-is below `Q` up to the exit. -/
+/-- If `P` and `Q` agree up to the exit `e` of `P`, and the first component of `P` is smaller at
+`e`, then `P` is below `Q` up to the exit. -/
 theorem tle_of_exit (hN : N ∈ (omega : V)) (hP : IsFunc P omega (prod omega κ))
     (hQ : IsFunc Q omega (prod omega κ)) (he : IsEx N (fsq P) e) (h : rst P e = rst Q e)
     (h' : app (fsq P) e ∈ app (fsq Q) e) : Tle κ N P Q := fun i hi hd hPQ => by
@@ -61,8 +61,8 @@ theorem tle_of_exit (hN : N ∈ (omega : V)) (hP : IsFunc P omega (prod omega κ
     rw [h1, h2]
     exact .inr (opair_mem_lexR.2 ⟨⟨⟨ha, hb⟩, ha', hb'⟩, .inl (opair_mem_memR.2 ⟨ha, ha', h'⟩)⟩)
 
-/-- The amalgamation of the codes `σ` and `ψ` over a finite code of length `N`. The code `σ` gives the default
-values, and it is embedded by `embR N h`. The code `ψ` is embedded by `embR N h'`. -/
+/-- The amalgamation of the codes `σ` and `ψ` over a finite code of length `N`. The code `σ` gives
+the default values, and it is embedded by `embR N h`. The code `ψ` is embedded by `embR N h'`. -/
 noncomputable def mix₂ (N h h' σ ψ : V) : V := mix N h' (mix N h σ σ) ψ
 
 @[defn] protected theorem DT.mix₂ {f₁ f₂ f₃ f₄ f₅ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃)
@@ -90,8 +90,8 @@ theorem app_mix₂_congr (hσ : σ ∈ Rl V) (hσ' : σ' ∈ Rl V) (hψ : ψ ∈
 variable (hσ : σ ∈ Rl V) (hψ : ψ ∈ Rl V) (hσψ : ∀ i, i ∈ N → app σ i = app ψ i)
 include hσ hψ hσψ
 
-/-- A witness for the amalgamation comes from a witness for `σ` or from a witness for `ψ` that is smaller at
-the exit. -/
+/-- A witness for the amalgamation comes from a witness for `σ` or from a witness for `ψ` that is
+smaller at the exit. -/
 theorem wtn_mix₂_cases (hP : Wtn S κ (mix₂ N h h' σ ψ) P) :
     (∃ Q, Wtn S κ σ Q ∧ Tle κ N Q P) ∨
     ∃ Q e, Wtn S κ ψ Q ∧ IsEx N (fsq Q) e ∧ rst Q e = rst P e ∧ app (fsq Q) e ∈ app (fsq P) e := by
@@ -201,8 +201,8 @@ theorem jn_mem_gmP (hσ : σ ∈ Rl V) (hτ : τ ∈ Rl V) : jn σ τ ∈ gmP A 
     (rst τ (dom ρ) = ρ → ¬ Win A Θ S κ (dom ρ) X σ τ) := by
   rw [gmP, mem_sep, and_iff_right (jn_mem hσ hτ), evn_jn hσ hτ, odd_jn hσ hτ]
 
-/-- **Claim 1.** If the first player wins `G_ρ(X)` with the strategy `C`, then the second player wins the game
-for the complement. The answer `τ` to `σ` amalgamates `σ` and `C(τ)`. -/
+/-- **Claim 1.** If the first player wins `G_ρ(X)` with the strategy `C`, then the second player
+wins the game for the complement. The answer `τ` to `σ` amalgamates `σ` and `C(τ)`. -/
 theorem GmHyp.gmM_dich (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega : V)) (hX : X ⊆ FinSeq l) :
     X ∈ gmM A Θ l S κ ρ ∨ FinSeq l \ X ∈ gmM A Θ l S κ ρ := by
   have hN := mem_omega_dom hρ
@@ -257,9 +257,10 @@ theorem GmHyp.gmM_dich (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega : 
     rw [jn_mem_gmP hσ (hf.1.app_mem hσ), and_iff_right hσρ] at h2
     exact by_contra fun h3 => h2 fun h4 h5 => h3 ⟨h4, h5⟩
 
-/-- **Claim 2.** The measure `μ_ρ` is closed under countable intersections. Let `f_i` be winning strategies for the
-sets `X_i`. The answer `τ` to `σ` amalgamates the answers `f_i(ϕ)`, where `ϕ` amalgamates `σ` and `τ`. The strategies
-are coded by reals and chosen by countable choice for reals, which follows from `AD`. -/
+/-- **Claim 2.** The measure `μ_ρ` is closed under countable intersections. Let `f_i` be winning
+strategies for the sets `X_i`. The answer `τ` to `σ` amalgamates the answers `f_i(ϕ)`, where `ϕ`
+amalgamates `σ` and `τ`. The strategies are coded by reals and chosen by countable choice for reals,
+which follows from `AD`. -/
 theorem GmHyp.gmM_iInter (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega : V))
     (hX : ∀ i, i ∈ (omega : V) → app X i ∈ gmM A Θ l S κ ρ) :
     sep (FinSeq l) (fun u => ∀ i, i ∈ (omega : V) → u ∈ app X i) ∈ gmM A Θ l S κ ρ := by

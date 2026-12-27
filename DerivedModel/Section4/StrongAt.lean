@@ -9,8 +9,8 @@ Let `i : W → V` be an end embedding of a model `W` in `V`.
 
 * `StrongAt κ l i J`: the elementary embedding `J : V → W` has the critical point `κ`, the ordinal
   `l` is below `J(κ)`, the set `V_l` is contained in `W`, and the restriction of `J` to each set of
-  `V` belongs to `V`. The definition refers to an arbitrary model `W`, so that it applies to the lift
-  `V[G] → W[G]` without the definability of the ground model `V` in `V[G]`.
+  `V` belongs to `V`. The definition refers to an arbitrary model `W`, so that it applies to the
+  lift `V[G] → W[G]` without the definability of the ground model `V` in `V[G]`.
 * `StrongAt.exists_strongEmb`: the restriction of `J` to a set `V_μ` is a strong embedding of sets.
   It follows that `κ` is inaccessible (`StrongAt.isInacc`), that `J` is the identity on `V_κ`
   (`StrongAt.app_eq_self`), and that the elements `t` of `J(V_κ)` generate `κ`-complete ultrafilters

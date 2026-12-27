@@ -5,12 +5,14 @@ public import DerivedModel.Section8.Remark8_4SLimit
 /-!
 # The sets of reals in `L(Hom_{<l})`
 
-Let `N` be a countable model of ZFC, let `l` be a limit of limits of Woodin cardinals, and let `Hom_{<l}` be sealed.
+Let `N` be a countable model of ZFC, let `l` be a limit of limits of Woodin cardinals, and let
+`Hom_{<l}` be sealed.
 
-* `InNew P C r u`: the real `u` belongs to the first set of reals outside `P` that is ordinal definable from `P`, `C`
-  and `r`. `NewL T Y r l u`: this statement in `L(Hom_{<l})`, for the parameters `p[T]` and `r`.
-* `SealedLt.newL_iff`, `SealedTow.newL_iff`: the two hypotheses of the tree production lemma (Theorem 5.2) for this
-  definition.
+* `InNew P C r u`: the real `u` belongs to the first set of reals outside `P` that is ordinal
+  definable from `P`, `C` and `r`. `NewL T Y r l u`: this statement in `L(Hom_{<l})`, for the
+  parameters `p[T]` and `r`.
+* `SealedLt.newL_iff`, `SealedTow.newL_iff`: the two hypotheses of the tree production lemma
+  (Theorem 5.2) for this definition.
 * `SealedLt.mem_homLt_of_inL`: every set of reals in `L(Hom_{<l})` belongs to `Hom_{<l}`.
 
 ## References
@@ -32,15 +34,17 @@ section New
 
 variable {V : Type u} [L.Structure V] [IsZF V] {P E : V}
 
-/-- The real `u` belongs to the first set of reals outside `P` that is ordinal definable from `P`, `C` and `r`. -/
+/-- The real `u` belongs to the first set of reals outside `P` that is ordinal definable from `P`,
+`C` and `r`. -/
 def InNew (P C r u : V) : Prop :=
   u ∈ pick (opair (opair (Rl V) P) (opair C r)) fun B => B ⊆ Rl V ∧ B ∉ P
 
 theorem up_inNew : UP.{u} fun A (c : Fin 3 → A) => InNew (c 0) (c 1) (evn (c 2)) (odd (c 2)) := by
   unfold InNew; prove_up
 
-/-- If every set is in `L(P)`, for a family `P` of sets of reals with joins, and `P` does not contain all sets of reals,
-then a set of reals outside `P` has a definition from `P`, an element of `P` and a real. -/
+/-- If every set is in `L(P)`, for a family `P` of sets of reals with joins, and `P` does not
+contain all sets of reals, then a set of reals outside `P` has a definition from `P`, an element of
+`P` and a real. -/
 theorem exists_inNew (hL : ∀ z : V, InL P z) (hP : ∀ C, C ∈ P → C ⊆ Rl V) (h0 : ∃ C, C ∈ P)
     (hj : ∀ C, C ∈ P → ∀ D, D ∈ P → ∃ F, F ∈ P ∧ IsOD F C ∧ IsOD F D) (hE : E ⊆ Rl V) (hEP : E ∉ P) :
     ∃ C, C ∈ P ∧ ∃ r, r ∈ Rl V ∧ ∃ B, B ⊆ Rl V ∧ B ∉ P ∧ ∀ u, InNew P C r u ↔ u ∈ B := by
@@ -49,7 +53,8 @@ theorem exists_inNew (hL : ∀ z : V, InL P z) (hP : ∀ C, C ∈ P → C ⊆ Rl
     ⟨E, h1, hE, hEP⟩
   exact ⟨C, hC, r, hr, _, h2, h3, fun u => Iff.rfl⟩
 
-/-- The real `u` belongs to the first new set of reals of `L(Hom_{<l})`, for the parameters `p[T]` and `r`. -/
+/-- The real `u` belongs to the first new set of reals of `L(Hom_{<l})`, for the parameters `p[T]`
+and `r`. -/
 def NewL (T Y r l u : V) : Prop :=
   relP (InL (HomLt l omega)) (fun _ (c : Fin 3 → _) => InNew (c 0) (c 1) (evn (c 2)) (odd (c 2)))
     ![HomLt l omega, proj T Y, jn r u]
@@ -85,9 +90,9 @@ theorem SealedLt.newL_iff (hl : IsLimLimWoodin l) (hs : SealedLt l) {Y T r u : N
   rwa [he, he, he, he, he] at h3
 
 omit [Countable N] in
-/-- **Hypothesis (2) of Theorem 5.2** for the definition of the new set of reals. The generic ultrapower has the
-ordinals of the extension `N[J]`, and the embedding sends `Hom_{<l}` to `Hom_{<l}` of `N[J]`, so both have the same
-class `L(Hom_{<l})`. -/
+/-- **Hypothesis (2) of Theorem 5.2** for the definition of the new set of reals. The generic
+ultrapower has the ordinals of the extension `N[J]`, and the embedding sends `Hom_{<l}` to
+`Hom_{<l}` of `N[J]`, so both have the same class `L(Hom_{<l})`. -/
 theorem SealedTow.newL_iff (h : SealedTow l) {δ : N} (hδ : IsWoodin δ) (hδl : δ ∈ l) {hlim : IsLim δ}
     {J : Generic (towerQ δ hlim)} {π : (J.uf (.countable hlim)).Ult → J.Ext} (hπ : J.IsCollapse (.countable hlim) π)
     {Y T r : N} (hT : IsAbsCompl l omega Y T) (hr : r ∈ Rl N) (d : (J.uf (.countable hlim)).Ult) :
@@ -119,18 +124,21 @@ theorem SealedTow.newL_iff (h : SealedTow l) {δ : N} (hδ : IsWoodin δ) (hδl 
   rw [h5, h1] at h4
   exact h4
 
-/-- **The sets of reals in `L(Hom_{<l})`** (Steel, Trang, Lemma 32). Let `l` be a limit of limits of Woodin cardinals,
-and let `Hom_{<l}` be sealed. Then every set of reals in `L(Hom_{<l})` belongs to `Hom_{<l}`.
+/-- **The sets of reals in `L(Hom_{<l})`** (Steel, Trang, Lemma 32). Let `l` be a limit of limits of
+Woodin cardinals, and let `Hom_{<l}` be sealed. Then every set of reals in `L(Hom_{<l})` belongs to
+`Hom_{<l}`.
 
-Suppose that there is another set of reals in `L(Hom_{<l})`. The first one that is ordinal definable there from
-`Hom_{<l}`, a certain `C ∈ Hom_{<l}` and a real `r` has a definition from `Hom_{<l}`, `C` and `r` (`InNew`), and `C` is
-the projection of an `l`-absolutely complemented tree. This definition satisfies the hypotheses of the tree production
-lemma (Theorem 5.2) at every Woodin cardinal below `l`: generic absoluteness by `SealedLt.relP_iff` for the small
-extensions of `N` (`SealedLt.newL_iff`), and stationary tower correctness because `Hom_{<l}` is sealed
+Suppose that there is another set of reals in `L(Hom_{<l})`. The first one that is ordinal definable
+there from `Hom_{<l}`, a certain `C ∈ Hom_{<l}` and a real `r` has a definition from `Hom_{<l}`, `C`
+and `r` (`InNew`), and `C` is the projection of an `l`-absolutely complemented tree. This definition
+satisfies the hypotheses of the tree production lemma (Theorem 5.2) at every Woodin cardinal below
+`l`: generic absoluteness by `SealedLt.relP_iff` for the small extensions of `N`
+(`SealedLt.newL_iff`), and stationary tower correctness because `Hom_{<l}` is sealed
 (`SealedTow.newL_iff`). So the new set is in `Hom_{<l}`.
 
-Steel and Trang take a new set in the least level of `L(Hom_{<l})` that contains one, with a definition from trees.
-Ordinal definability in `L(Hom_{<l})` serves the same purpose, and no level has to be named. -/
+Steel and Trang take a new set in the least level of `L(Hom_{<l})` that contains one, with a
+definition from trees. Ordinal definability in `L(Hom_{<l})` serves the same purpose, and no level
+has to be named. -/
 theorem SealedLt.mem_homLt_of_inL (hl : IsLimLimWoodin l) (hs : SealedLt l) {E : N} (hE : E ⊆ Rl N)
     (h : InL (HomLt l omega) E) : E ∈ HomLt l omega := by
   have hlw := hl.lim

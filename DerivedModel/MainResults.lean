@@ -10,16 +10,16 @@ public import SetModel.Forcing.GenericExtension
 # The main results
 
 The main results of J. R. Steel, *The derived model theorem*, for an arbitrary generic extension
-`W = V[J]`, given by its defining property `IsGenExt`. The sections of the library prove them for the
-constructed extensions.
+`W = V[J]`, given by its defining property `IsGenExt`. The sections of the library prove them for
+the constructed extensions.
 
-* `IsInterm J i α k e`: the model `U`, with the embedding `k` of `V`, is the extension `V[J ↾ α]`, where
-  `J ↾ α = J ∩ Col(ω, <α)`, and `e` is its inclusion in `W = V[J]`.
+* `IsInterm J i α k e`: the model `U`, with the embedding `k` of `V`, is the extension `V[J ↾ α]`,
+  where `J ↾ α = J ∩ Col(ω, <α)`, and `e` is its inclusion in `W = V[J]`.
 * `IsRStar l J i r`: the set `r` of `W` is `ℝ*`, the set of the reals that belong to `V[J ↾ α]` for
   some `α < l`.
 * `AbsComplE κ X Y Z T U`: the trees `T` on `X × Y` and `U` on `X × Z` are `κ`-absolute complements.
-* `IsHomStar l J i r h`: the set `h` of `W` is `Hom*`, the set of the sets `p[T] ∩ ℝ*`, for the trees `T`
-  of some `V[J ↾ α]`, `α < l`, that are `l`-absolutely complemented there.
+* `IsHomStar l J i r h`: the set `h` of `W` is `Hom*`, the set of the sets `p[T] ∩ ℝ*`, for the
+  trees `T` of some `V[J ↾ α]`, `α < l`, that are `l`-absolutely complemented there.
 * `DM r h` is the model `L(r, h)`.
 -/
 
@@ -51,15 +51,16 @@ def IsRStar {W : Type u} [L.Structure W] [IsZFC W] (l : V) (J : Set V) (i : V �
     (e : U → W), IsInterm J i α k e ∧ ∃ y, x = e y
 
 /-- The trees `T` on `X × Y` and `U` on `X × Z` are `κ`-absolute complements: `p[T] = X^ω \ p[U]`
-holds in every generic extension of `V` by a poset of size less than `κ`. The definition is meant for
-countable `V`, for which there are generic filters for every poset. -/
+holds in every generic extension of `V` by a poset of size less than `κ`. The definition is meant
+for countable `V`, for which there are generic filters for every poset. -/
 def AbsComplE (κ X Y Z T U : V) : Prop := IsTr X Y T ∧ IsTr X Z U ∧
   ∀ P R, IsPoset P R → SizeLt P κ → ∀ G, IsGen P R G →
     ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W), IsGenExt G W i →
       projM (i T) (i X) (i Y) = funcs omega (i X) \ projM (i U) (i X) (i Z)
 
-/-- The set `h` of `W = V[J]` is `Hom*`: its elements are the sets `p[T] ∩ ℝ*`, where `T` is a tree on
-some `ω × Y` that belongs to `V[J ↾ α]` for some `α < l` and is `l`-absolutely complemented there. -/
+/-- The set `h` of `W = V[J]` is `Hom*`: its elements are the sets `p[T] ∩ ℝ*`, where `T` is a tree
+on some `ω × Y` that belongs to `V[J ↾ α]` for some `α < l` and is `l`-absolutely complemented
+there. -/
 def IsHomStar {W : Type u} [L.Structure W] [IsZFC W] (l : V) (J : Set V) (i : V → W) (r h : W) :
     Prop :=
   ∀ A, A ∈ h ↔ ∃ α, α ∈ l ∧ ∃ (U : Type u) (_ : L.Structure U) (_ : IsZFC U) (k : V → U) (e : U → W),
@@ -78,7 +79,8 @@ section Transfer
 
 variable {V : Type u} [L.Structure V]
 
-/-- In a model of ZFC, the absolute complements for all extensions are those for the constructed ones. -/
+/-- In a model of ZFC, the absolute complements for all extensions are those for the constructed
+ones. -/
 theorem absComplE_iff [IsZFC V] {κ X Y Z T U : V} : AbsComplE κ X Y Z T U ↔ AbsCompl κ X Y Z T U := by
   constructor
   · rintro ⟨h1, h2, h3⟩
@@ -111,8 +113,8 @@ theorem isInterm_emb (e : G.Ext ≃[L] W) (he : ∀ x, e (G.chkEmb x) = i x) {α
   over x := (congrArg e (IsImg.emb_chk hK x)).trans (he x)
 
 omit [Countable V] in
-/-- Every intermediate model is isomorphic to the constructed extension `V[G ↾ α]`, and the isomorphism
-respects the inclusions in `W`. -/
+/-- Every intermediate model is isomorphic to the constructed extension `V[G ↾ α]`, and the
+isomorphism respects the inclusions in `W`. -/
 theorem IsInterm.exists_equiv (e : G.Ext ≃[L] W) (he : ∀ x, e (G.chkEmb x) = i x) {α : V}
     {K : Generic (levyCol α)} (hK : IsRestr G K) {U : Type u} [L.Structure U] [IsZFC U] {k : V → U}
     {e' : U → W} (h : IsInterm G.carrier i α k e') :
@@ -214,9 +216,9 @@ theorem main_exists_star (hl : IsLimWoodin l) (hJ : IsGen (colP l) (colR l) J) (
     (isHomStar_iff hl' e he).2 rfl, fun _ h => (isRStar_iff hl' e he).1 h,
     fun _ h => (isHomStar_iff hl' e he).1 h⟩
 
-/-- **Theorem 7.1** (Woodin, the derived model theorem) for an arbitrary generic extension. Let `l` be
-a limit of Woodin cardinals. A derived model `L(ℝ*, Hom*)` at `l` satisfies `AD⁺`, and `Hom*` is the set
-of its sets of reals that are Suslin and co-Suslin in it. -/
+/-- **Theorem 7.1** (Woodin, the derived model theorem) for an arbitrary generic extension. Let `l`
+be a limit of Woodin cardinals. A derived model `L(ℝ*, Hom*)` at `l` satisfies `AD⁺`, and `Hom*` is
+the set of its sets of reals that are Suslin and co-Suslin in it. -/
 theorem main_theorem7_1 (hl : IsLimWoodin l) (hJ : IsGen (colP l) (colR l) J) (hW : IsGenExt J W i)
     {r h : W} (hr : IsRStar l J i r) (hh : IsHomStar l J i r h) : ∃ _ : IsZF (DM r h),
       ADPlus (DM r h) ∧ ∀ A : W, A ∈ h ↔ ∃ B : DM r h, (B : W) = A ∧ B ⊆ Rl (DM r h) ∧ SCS B := by
@@ -237,9 +239,9 @@ theorem main_theorem7_1 (hl : IsLimWoodin l) (hJ : IsGen (colP l) (colR l) J) (h
     obtain ⟨B, rfl⟩ := t.surjective B
     exact ⟨B, e.injective ((ht B).symm.trans hBA), (h3 B).1 hB⟩
 
-/-- **Theorem 9.3** (Woodin) for an arbitrary generic extension. Let `l` be a limit of Woodin cardinals
-and of cardinals that are `<l`-strong. The sets of reals of a derived model at `l` are the sets in
-`Hom*`, and the derived model satisfies `AD_ℝ`. -/
+/-- **Theorem 9.3** (Woodin) for an arbitrary generic extension. Let `l` be a limit of Woodin
+cardinals and of cardinals that are `<l`-strong. The sets of reals of a derived model at `l` are the
+sets in `Hom*`, and the derived model satisfies `AD_ℝ`. -/
 theorem main_theorem9_3 (hl : IsLimWoodin l)
     (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ) (hJ : IsGen (colP l) (colR l) J)
     (hW : IsGenExt J W i) {r h : W} (hr : IsRStar l J i r) (hh : IsHomStar l J i r h) :

@@ -22,8 +22,8 @@ in `W`, and the reals of the extensions belong to `W`.
 
 * J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, the end of the proof of Lemma 25.
 
-There the trees `T`, `U` have the projections `B ∩ ℝ` and `ℝ \ B` in a small extension that belongs to
-`V`, and the conclusion is that `B` is in `Hom*`. The lemmas here are the argument for this step.
+There the trees `T`, `U` have the projections `B ∩ ℝ` and `ℝ \ B` in a small extension that belongs
+to `V`, and the conclusion is that `B` is in `Hom*`. The lemmas here are the argument for this step.
 -/
 
 @[expose] public section

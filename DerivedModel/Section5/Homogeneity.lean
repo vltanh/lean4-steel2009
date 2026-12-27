@@ -23,7 +23,8 @@ universe u
 variable {V : Type u} [L.Structure V] [IsZFC V] {δ δ' l κ I μ : V}
 
 /-- For a `κ`-complete ultrafilter `μ` on `I` and a `<κ`-generic extension `V[G]`, the set
-`μ* = {A ⊆ I : ∃ B ∈ μ, B ⊆ A}` is a `κ`-complete ultrafilter on `I` in `V[G]`. (`text:star-measure`) -/
+`μ* = {A ⊆ I : ∃ B ∈ μ, B ⊆ A}` is a `κ`-complete ultrafilter on `I` in `V[G]`.
+(`text:star-measure`) -/
 theorem isMeasOn_ustar (hκ : IsCard κ) (h : IsMeasOn κ I μ) {ℙ : ForcingNotion V}
     (hℙ : SizeLt ℙ.P κ) (G : Generic ℙ) :
     IsMeasOn (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) :=

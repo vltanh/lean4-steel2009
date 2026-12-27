@@ -5,18 +5,21 @@ public import DerivedModel.Section8.PartitionFlip
 /-!
 # The Martin-Solovay tree of a homogeneity system
 
-The direction from left to right of Theorem 8.5 of J. R. Steel, *The derived model theorem*: a homogeneous
-set of reals is Suslin and co-Suslin.
+The direction from left to right of Theorem 8.5 of J. R. Steel, *The derived model theorem*: a
+homogeneous set of reals is Suslin and co-Suslin.
 
-* `msolT κ l θ μ`: the Martin-Solovay tree of a homogeneity system `μ` over `ω` with support `κ`. The second
-  coordinates of a node over `s` are ordinals `α_0, …, α_n`, with `α_i` in the ultrapower of `l` by
-  `μ_{s ↾ i}`, and with `α_{i+1}` below the image of `α_i` in the ultrapower by `μ_{s ↾ (i+1)}`.
-* `proj_msolT`: the projection of this tree is the complement of the set `S_μ` of the system. `AD.proj_msolT`:
-  this holds under `AD` and dependent choice for the reals for every cardinal `l` with `κ < l < Θ`.
+* `msolT κ l θ μ`: the Martin-Solovay tree of a homogeneity system `μ` over `ω` with support `κ`.
+  The second coordinates of a node over `s` are ordinals `α_0, …, α_n`, with `α_i` in the ultrapower
+  of `l` by `μ_{s ↾ i}`, and with `α_{i+1}` below the image of `α_i` in the ultrapower by
+  `μ_{s ↾ (i+1)}`.
+* `proj_msolT`: the projection of this tree is the complement of the set `S_μ` of the system.
+  `AD.proj_msolT`: this holds under `AD` and dependent choice for the reals for every cardinal `l`
+  with `κ < l < Θ`.
 * `isTr_of_isTreeOn`: trees on `ω × κ` in the two senses.
-* `AD.isSuslin_compl_homS`: under `AD` and dependent choice for the reals, the complement of the set `S_μ`
-  of a homogeneity system `μ` over `ω` with support `κ < Θ` is Suslin.
-* `IsHomogFor.scs`: the projection of a homogeneous tree on `ω × κ`, `κ < Θ`, is Suslin and co-Suslin.
+* `AD.isSuslin_compl_homS`: under `AD` and dependent choice for the reals, the complement of the set
+  `S_μ` of a homogeneity system `μ` over `ω` with support `κ < Θ` is Suslin.
+* `IsHomogFor.scs`: the projection of a homogeneous tree on `ω × κ`, `κ < Θ`, is Suslin and
+  co-Suslin.
 -/
 
 @[expose] public section
@@ -85,9 +88,10 @@ theorem mem_proj_msolT : x ∈ proj (msolT κ l θ μ) θ ↔ IsFunc x omega ome
         rst_rst fun z hz => mem_succ.2 (.inl hz), rst_rst fun z hz => mem_succ.2 (.inl (mem_succ.2 (.inl hz)))]
       exact (h i hi').2
 
-/-- **The projection of the Martin-Solovay tree** is the complement of the set of the system. The hypotheses
-on the cardinal `l > κ` are that the functions from `κ^{<ω}` to `l` are prewellordered modulo every ultrafilter
-on `κ^{<ω}`, that the ordinals that they represent are in `θ`, and dependent choice for these functions. -/
+/-- **The projection of the Martin-Solovay tree** is the complement of the set of the system. The
+hypotheses on the cardinal `l > κ` are that the functions from `κ^{<ω}` to `l` are prewellordered
+modulo every ultrafilter on `κ^{<ω}`, that the ordinals that they represent are in `θ`, and
+dependent choice for these functions. -/
 theorem proj_msolT (hu : ∀ U, IsUltOn (FinSeq κ) U → IsUlp (FinSeq κ) l U)
     (hbd : ∀ U, IsUltOn (FinSeq κ) U → jO (FinSeq κ) l U ⊆ θ) (hdF : DCon (prod omega (funcs (FinSeq κ) l)))
     (hκ : IsOrd κ) (hl : IsCard l) (hκl : κ ∈ l) (hω : omega ⊆ κ) (hμ : IsHomog k omega κ μ) :
@@ -112,8 +116,8 @@ theorem proj_msolT (hu : ∀ U, IsUltOn (FinSeq κ) U → IsUlp (FinSeq κ) l U)
     have h2 := h1 i hi
     rwa [hat i hi, hat _ (succ_mem_omega hi)] at h2
 
-/-- **The projection of the Martin-Solovay tree** under `AD` and dependent choice for the reals, for a cardinal
-`l` with `κ < l < Θ`. -/
+/-- **The projection of the Martin-Solovay tree** under `AD` and dependent choice for the reals, for
+a cardinal `l` with `κ < l < Θ`. -/
 theorem AD.proj_msolT (hA : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hκ : κ ∈ θ) (hω : omega ⊆ κ)
     (hl : IsCard l) (hκl : κ ∈ l) (hlθ : l ∈ θ) (hμ : IsHomog k omega κ μ) :
     proj (msolT κ l θ μ) θ = Rl V \ homS omega μ := by
@@ -128,8 +132,8 @@ theorem homS_of_countable (hμ : IsHomog k omega κ μ) (hκ : κ ≼ᶜ omega) 
     rw [mem_homS, mem_Rl]
     exact and_iff_left_of_imp fun hx => (hμ.isMeasTower hx).ctblComplete_of_countable hκ
 
-/-- **The complement of a homogeneous set is Suslin.** It is the projection of the Martin-Solovay tree with
-ordinals in the ultrapowers of `κ⁺`, the cardinal of the ordinals that inject into `κ`. -/
+/-- **The complement of a homogeneous set is Suslin.** It is the projection of the Martin-Solovay
+tree with ordinals in the ultrapowers of `κ⁺`, the cardinal of the ordinals that inject into `κ`. -/
 theorem AD.isSuslin_compl_homS (hA : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hκ : κ ∈ θ)
     (hμ : IsHomog k omega κ μ) : IsSuslin (Rl V \ homS omega μ) := by
   have hκO := hθ.isOrd.mem hκ
@@ -148,8 +152,8 @@ theorem AD.isSuslin_compl_homS (hA : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ
     · rintro ⟨-, y, -, h2⟩
       exact (notMem_empty _ (h2 _ empty_mem_omega)).elim
 
-/-- **Theorem 8.5, from left to right.** Under `AD` and dependent choice for the reals, the projection of
-a homogeneous tree on `ω × κ` for `κ < Θ` is Suslin and co-Suslin. -/
+/-- **Theorem 8.5, from left to right.** Under `AD` and dependent choice for the reals, the
+projection of a homogeneous tree on `ω × κ` for `κ < Θ` is Suslin and co-Suslin. -/
 theorem IsHomogFor.scs (hμ : IsHomogFor k omega κ T μ) (h : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ)
     (hκ : κ ∈ θ) : SCS (proj T κ) := by
   refine ⟨⟨T, κ, hθ.isOrd.mem hκ, hμ.tree, rfl⟩, ?_⟩

@@ -5,11 +5,11 @@ public import DerivedModel.Sharp.Wadge
 /-!
 # Sharps: uniqueness
 
-* `Sharp.IsGam.eq_of_isGam`: the type of the indiscernibles and the length determine the sequence. The levels
-  that two sequences with the same type generate are isomorphic transitive sets.
+* `Sharp.IsGam.eq_of_isGam`: the type of the indiscernibles and the length determine the sequence.
+  The levels that two sequences with the same type generate are isomorphic transitive sets.
 * `Sharp.IsGam.restr`: the first `γ` indiscernibles, for a limit ordinal `γ`.
-* `IsSharp.unique`: there is at most one sharp. The sequences for two sharps of `C` define two increasing
-  continuous functions on the ordinals, which have common fixed points.
+* `IsSharp.unique`: there is at most one sharp. The sequences for two sharps of `C` define two
+  increasing continuous functions on the ordinals, which have common fixed points.
 
 The arguments are those for the sharp of a real in A. Kanamori, *The Higher Infinite*, Section 9.
 -/
@@ -240,7 +240,8 @@ theorem jF_eq_self (hζ : IsLim ζ) (hc : ∀ ξ, ξ ∈ ζ → jF C B ξ ∈ ζ
 
 end IsSharp
 
-/-- Above every ordinal there is a limit ordinal that is closed under a given operation on ordinals. -/
+/-- Above every ordinal there is a limit ordinal that is closed under a given operation on
+ordinals. -/
 theorem exists_isLim_closed {G : V → V} (hG : DT fun c : Fin 1 → V => G (c 0))
     (hGo : ∀ α, IsOrd α → IsOrd (G α)) (hα : IsOrd α) :
     ∃ ζ : V, IsLim ζ ∧ α ∈ ζ ∧ ∀ ξ, ξ ∈ ζ → G ξ ∈ ζ := by

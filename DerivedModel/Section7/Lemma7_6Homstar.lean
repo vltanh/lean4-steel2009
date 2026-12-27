@@ -8,22 +8,23 @@ public import DerivedModel.Section7.SymmetricExtensions
 /-!
 # `Hom*` and the image of `Hom_{<l}`
 
-The end of the proof of Lemma 7.6 of J. R. Steel, *The derived model theorem*. Let `G` be an ultrafilter on
-the tower `ℚ_{<l}` that is generic at cofinally many Woodin cardinals below `l`, such that the reals of
-`Ult(V, G)` are the elements of `ℝ*` for a generic filter `H` on `Col(ω, <l)`.
+The end of the proof of Lemma 7.6 of J. R. Steel, *The derived model theorem*. Let `G` be an
+ultrafilter on the tower `ℚ_{<l}` that is generic at cofinally many Woodin cardinals below `l`, such
+that the reals of `Ult(V, G)` are the elements of `ℝ*` for a generic filter `H` on `Col(ω, <l)`.
 
-* `TowerReals`: the hypotheses on `G`. `TowerReals.exists_common`: finitely many reals of `Ult(V, G)` belong to
-  `V[G ∩ ℚ_{<δ}]` for some `δ < l`.
-* `TowerReals.setOf_stage_of_subset`, `TowerReals.setOf_stage`: if `A = p[T]` in `V[G ∩ ℚ_{<γ}]`, then
-  `σ(A) = p[T] ∩ ℝ*`.
-* `TowerReals.exists_stage_gRestr`: every `H ↾ α`, `α < l`, belongs to some `V[G ∩ ℚ_{<δ}]`, `δ < l`.
-  `TowerReals.exists_gRestr_stage`: every `G ∩ ℚ_{<δ}` belongs to some `V[H ↾ α]`, `α < l`.
+* `TowerReals`: the hypotheses on `G`. `TowerReals.exists_common`: finitely many reals of
+  `Ult(V, G)` belong to `V[G ∩ ℚ_{<δ}]` for some `δ < l`.
+* `TowerReals.setOf_stage_of_subset`, `TowerReals.setOf_stage`: if `A = p[T]` in `V[G ∩ ℚ_{<γ}]`,
+  then `σ(A) = p[T] ∩ ℝ*`.
+* `TowerReals.exists_stage_gRestr`: every `H ↾ α`, `α < l`, belongs to some `V[G ∩ ℚ_{<δ}]`,
+  `δ < l`. `TowerReals.exists_gRestr_stage`: every `G ∩ ℚ_{<δ}` belongs to some `V[H ↾ α]`, `α < l`.
 * `TowerReals.exists_stage_tree`, `TowerReals.exists_restr_tree`: for `l ≤ l'`, the `l'`-absolutely
-  complemented trees of the models `V[G ∩ ℚ_{<δ}]`, `δ < l`, are those of the models `V[H ↾ α]`, `α < l`.
-* `TowerReals.exists_stage_homstar`, `TowerReals.exists_homstar_stage`: the sets in `Hom*` are the sets
-  `p[T] ∩ ℝ*` for the `l`-absolutely complemented trees `T` of the models `V[G ∩ ℚ_{<δ}]`.
-* `TowerReals.homstar_subset`: `Hom* ⊆ i_G(Hom_{<l})`. `TowerReals.homstar_initial`: it is an initial segment
-  in the Wadge order.
+  complemented trees of the models `V[G ∩ ℚ_{<δ}]`, `δ < l`, are those of the models `V[H ↾ α]`,
+  `α < l`.
+* `TowerReals.exists_stage_homstar`, `TowerReals.exists_homstar_stage`: the sets in `Hom*` are the
+  sets `p[T] ∩ ℝ*` for the `l`-absolutely complemented trees `T` of the models `V[G ∩ ℚ_{<δ}]`.
+* `TowerReals.homstar_subset`: `Hom* ⊆ i_G(Hom_{<l})`. `TowerReals.homstar_initial`: it is an
+  initial segment in the Wadge order.
 -/
 
 @[expose] public section
@@ -71,7 +72,8 @@ theorem map_projM_inter (e : EndEmb V U) {T Y : V} (hT : IsTr omega Y T) (R : V)
     rw [← e.map_omega, e.mem_projM_iff hT]
     exact ⟨(mem_inter.1 hw).1, w, (mem_inter.1 hw).2, rfl⟩
 
-/-- The image of the set `p[T] ∩ ℝ*` of `HomSym l H` in an outer model, for a tree `T` of `V[H ↾ β]`. -/
+/-- The image of the set `p[T] ∩ ℝ*` of `HomSym l H` in an outer model, for a tree `T` of
+`V[H ↾ β]`. -/
 theorem map_homSym {κ β l : V}
     {H : Generic (levyCol κ)} (e : EndEmb H.Ext U) {K : Generic (levyCol β)} (hK : IsRestr H K) {Y T : K.Ext}
     (hT : IsAbsCompl (K.chkEmb l) omega Y T) : e (proj (hK.emb T) (hK.emb Y) ∩ Rstar H) =
@@ -88,9 +90,9 @@ section Small
 
 variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {ℙ ℚ : ForcingNotion V} {l : V}
 
-/-- **Absolute complements in a larger extension.** Let `V[k] ⊆ V[k']` be extensions by posets of size less
-than `l`. A tree that is `l`-absolutely complemented in `V[k]` is `l`-absolutely complemented in
-`V[k']`. -/
+/-- **Absolute complements in a larger extension.** Let `V[k] ⊆ V[k']` be extensions by posets of
+size less than `l`. A tree that is `l`-absolutely complemented in `V[k]` is `l`-absolutely
+complemented in `V[k']`. -/
 theorem IsAbsCompl.push (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (hℚ : SizeLt ℚ.P l) {k : Generic ℙ}
     {k' : Generic ℚ} {s : k'.Ext} (hs : IsImg k'.chkEmb k s) {Y T : k.Ext}
     (hT : IsAbsCompl (k.chkEmb l) omega Y T) :
@@ -103,8 +105,8 @@ theorem IsAbsCompl.push (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (hℚ : Siz
   exact ⟨_, _, h3⟩
 
 omit [Countable V] in
-/-- For a set `a ∈ V_l` the model `V[K]` thinks that `a` is hereditarily countable, for every generic filter
-`K` on `Col(ω, <γ)` with `γ < l` large enough. -/
+/-- For a set `a ∈ V_l` the model `V[K]` thinks that `a` is hereditarily countable, for every
+generic filter `K` on `Col(ω, <γ)` with `γ < l` large enough. -/
 theorem exists_isHC_levy (hl : IsLimWoodin l) {a : V} (ha : a ∈ Vs l) :
     ∃ β, β ∈ l ∧ ∀ γ, IsOrd γ → β ∈ γ → ∀ K : Generic (levyCol γ), IsHC (K.chkEmb a) := by
   obtain ⟨η, hη, h1⟩ := (mem_Vs' (V := V)).1 ha
@@ -118,8 +120,9 @@ end Small
 
 /-! ### The reals of `Ult(V, G)` in the models `V[G ∩ ℚ_{<δ}]` -/
 
-/-- The hypotheses on the ultrafilter `G`, which is given by a set `g` of the outer model `U`: it is generic at
-cofinally many Woodin cardinals `δ < l`, and the set of the reals of `Ult(V, G)` is `R ∈ U`. -/
+/-- The hypotheses on the ultrafilter `G`, which is given by a set `g` of the outer model `U`: it is
+generic at cofinally many Woodin cardinals `δ < l`, and the set of the reals of `Ult(V, G)` is
+`R ∈ U`. -/
 structure TowerReals {V U : Type u} [L.Structure V] [L.Structure U] [IsZFC V] [IsZF U] (G : TowerUF V)
     (l : V) (i : EndEmb V U) (g R : U) : Prop where
   mem_iff : ∀ a, a ∈ G.J ↔ a ∈ condQ l ∧ i a ∈ g
@@ -134,8 +137,8 @@ variable {V U : Type u} [L.Structure V] [L.Structure U] [IsZFC V] [IsZF U] {G : 
 
 include h hl
 
-/-- Every element of `Ult(V, G)` belongs to the range of `σ : Ult(V, G ∩ ℚ_{<δ}) → Ult(V, G)`, for a `δ < l`
-above a given ordinal. -/
+/-- Every element of `Ult(V, G)` belongs to the range of `σ : Ult(V, G ∩ ℚ_{<δ}) → Ult(V, G)`, for a
+`δ < l` above a given ordinal. -/
 theorem exists_stage_incl (hγ : γ ∈ l) (d : G.Ult) :
     ∃ δ, δ ∈ l ∧ γ ⊆ δ ∧ ∃ (t : TowerStage G δ) (d' : t.M), d = t.incl d' := by
   obtain ⟨f, rfl⟩ := G.cls_surjective d
@@ -182,8 +185,9 @@ theorem exists_common (hγ : γ ∈ l) : ∀ {n : ℕ} (x : Fin n → U), (∀ j
       · simpa using h2
       · simpa [s.E_step t hl.1.1 hβ hδ h.mem_iff hβδ] using h1 j
 
-/-- **The image `σ(A)`.** Let `A = p[T]` in `V[G ∩ ℚ_{<γ}]`, for an `l'`-absolutely complemented tree `T` with
-`l ≤ l'`. The embedding `σ : Ult(V, G ∩ ℚ_{<γ}) → Ult(V, G)` maps `A` to the set `p[T] ∩ R`. -/
+/-- **The image `σ(A)`.** Let `A = p[T]` in `V[G ∩ ℚ_{<γ}]`, for an `l'`-absolutely complemented
+tree `T` with `l ≤ l'`. The embedding `σ : Ult(V, G ∩ ℚ_{<γ}) → Ult(V, G)` maps `A` to the set
+`p[T] ∩ R`. -/
 theorem setOf_stage_of_subset [Countable V] {l' : V} (hl' : IsLimWoodin l') (hll : l ⊆ l') (s : TowerStage G γ)
     (hγ : γ ∈ l) {D : s.M} {Y T : s.J.Ext} (hT : IsAbsCompl (s.J.chkEmb l') omega Y T) (hD : s.π D = projM T omega Y) :
     SetOf G i (s.incl D) (projM (s.E hl.1.1 hγ h.mem_iff T) omega (s.E hl.1.1 hγ h.mem_iff Y) ∩ R) := by
@@ -214,9 +218,9 @@ theorem setOf_stage [Countable V] (s : TowerStage G γ) (hγ : γ ∈ l) {D : s.
     SetOf G i (s.incl D) (projM (s.E hl.1.1 hγ h.mem_iff T) omega (s.E hl.1.1 hγ h.mem_iff Y) ∩ R) :=
   h.setOf_stage_of_subset hl hl (Subset.refl _) s hγ hT hD
 
-/-- A set of reals of `V[G ∩ ℚ_{<γ}]` that is the projection of an `l`-absolutely complemented tree `T` is
-the collapse of an element `D` of `i_γ(Hom_{<l})`, and `σ(D) = p[T] ∩ R` belongs to `i_G(Hom_{<l})`. This is
-Corollary 5.6(2) at `γ`. -/
+/-- A set of reals of `V[G ∩ ℚ_{<γ}]` that is the projection of an `l`-absolutely complemented tree
+`T` is the collapse of an element `D` of `i_γ(Hom_{<l})`, and `σ(D) = p[T] ∩ R` belongs to
+`i_G(Hom_{<l})`. This is Corollary 5.6(2) at `γ`. -/
 theorem exists_setOf_stage [Countable V] (s : TowerStage G γ) (hγ : γ ∈ l) {Y T : s.J.Ext}
     (hT : IsAbsCompl (s.J.chkEmb l) omega Y T) : ∃ D : s.M, s.π D = projM T omega Y ∧
       s.incl D ∈ G.j (HomLt l omega) ∧
@@ -241,9 +245,9 @@ variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {G : TowerUF V} {l
 include h hl
 
 omit [Countable V] in
-/-- **The filters `H ↾ α` in the models `V[G ∩ ℚ_{<δ}]`.** For every `α < l` the filter `H ↾ α` belongs to
-`V[G ∩ ℚ_{<δ}]`, for some `δ < l`: it is hereditarily countable in some `V[H ↾ β]`, where it has a code
-by reals of `ℝ*`, and these are reals of `Ult(V, G)`. -/
+/-- **The filters `H ↾ α` in the models `V[G ∩ ℚ_{<δ}]`.** For every `α < l` the filter `H ↾ α`
+belongs to `V[G ∩ ℚ_{<δ}]`, for some `δ < l`: it is hereditarily countable in some `V[H ↾ β]`, where
+it has a code by reals of `ℝ*`, and these are reals of `Ult(V, G)`. -/
 theorem exists_stage_gRestr (hα : α ∈ l) : ∃ δ, ∃ hδ : δ ∈ l, ∃ (t : TowerStage G δ) (y : t.J.Ext),
     t.E hl.1.1 hδ h.mem_iff y = f (gRestr H α) := by
   obtain ⟨β₀, hβ₀, h1⟩ := exists_isHC_levy hl (colP_mem_Vs hl.1 hl.omega_mem hα)
@@ -275,9 +279,9 @@ theorem exists_stage_gRestr (hα : α ∈ l) : ∃ δ, ∃ hδ : δ ∈ l, ∃ (
   exact ⟨δ, hδ, t, w, hw⟩
 
 omit [Countable V] in
-/-- **The filters `G ∩ ℚ_{<γ}` in the models `V[H ↾ α]`.** Every `G ∩ ℚ_{<γ}` belongs to `V[H ↾ α]`, for
-some `α < l`: it is hereditarily countable in `V[G ∩ ℚ_{<δ}]` for `δ > γ`, where it has a code by reals
-of `Ult(V, G)`, and these are elements of `ℝ*`. -/
+/-- **The filters `G ∩ ℚ_{<γ}` in the models `V[H ↾ α]`.** Every `G ∩ ℚ_{<γ}` belongs to `V[H ↾ α]`,
+for some `α < l`: it is hereditarily countable in `V[G ∩ ℚ_{<δ}]` for `δ > γ`, where it has a code
+by reals of `Ult(V, G)`, and these are elements of `ℝ*`. -/
 theorem exists_gRestr_stage (s : TowerStage G γ) (hγ : γ ∈ l) : ∃ α, α ∈ l ∧
     ∃ (K₁ : Generic (levyCol α)) (h₁ : IsRestr H K₁) (y : K₁.Ext),
       f (h₁.emb y) = g ∩ (f.comp H.chkEmb) (condQ γ) := by
@@ -318,8 +322,9 @@ theorem exists_gRestr_stage (s : TowerStage G γ) (hγ : γ ∈ l) : ∃ α, α 
   obtain ⟨w, hw, -⟩ := HCode.exists_eq (f.comp h₁.emb) h5
   exact ⟨α, hα, K₁, h₁, w, hw⟩
 
-/-- **Trees of the models `V[H ↾ α]`.** Let `l ≤ l'`. Every tree that is `l'`-absolutely complemented in some
-`V[H ↾ α]`, `α < l`, is a tree that is `l'`-absolutely complemented in some `V[G ∩ ℚ_{<δ}]`, `δ < l`. -/
+/-- **Trees of the models `V[H ↾ α]`.** Let `l ≤ l'`. Every tree that is `l'`-absolutely
+complemented in some `V[H ↾ α]`, `α < l`, is a tree that is `l'`-absolutely complemented in some
+`V[G ∩ ℚ_{<δ}]`, `δ < l`. -/
 theorem exists_stage_tree {l' : V} (hl' : IsLimWoodin l') (hll : l ⊆ l') (hα : α ∈ l) {K₁ : Generic (levyCol α)}
     (h₁ : IsRestr H K₁) {Y T : K₁.Ext} (hT : IsAbsCompl (K₁.chkEmb l') omega Y T) :
     ∃ δ, ∃ hδ : δ ∈ l, ∃ (t : TowerStage G δ) (Y' T' : t.J.Ext), IsAbsCompl (t.J.chkEmb l') omega Y' T' ∧
@@ -333,8 +338,9 @@ theorem exists_stage_tree {l' : V} (hl' : IsLimWoodin l') (hll : l ⊆ l') (hα 
     (emb_emb_isImg h1 (t.isImg hl.1.1 hδ h.mem_iff) h2 hy w).trans (emb_isImg_comp h₁ f w)
   exact ⟨δ, hδ, t, _, _, hT.push hl' (sizeLt_levyCol hl' (hll _ hα)) (t.sizeLt_P (hll _ hδ)) h2, h3 _, h3 _⟩
 
-/-- **Trees of the models `V[G ∩ ℚ_{<γ}]`.** Let `l ≤ l'`. Every tree that is `l'`-absolutely complemented in some
-`V[G ∩ ℚ_{<γ}]`, `γ < l`, is a tree that is `l'`-absolutely complemented in some `V[H ↾ α]`, `α < l`. -/
+/-- **Trees of the models `V[G ∩ ℚ_{<γ}]`.** Let `l ≤ l'`. Every tree that is `l'`-absolutely
+complemented in some `V[G ∩ ℚ_{<γ}]`, `γ < l`, is a tree that is `l'`-absolutely complemented in
+some `V[H ↾ α]`, `α < l`. -/
 theorem exists_restr_tree {l' : V} (hl' : IsLimWoodin l') (hll : l ⊆ l') (s : TowerStage G γ) (hγ : γ ∈ l)
     {Y T : s.J.Ext} (hT : IsAbsCompl (s.J.chkEmb l') omega Y T) :
     ∃ α, α ∈ l ∧ ∃ (K₁ : Generic (levyCol α)) (h₁ : IsRestr H K₁) (Y' T' : K₁.Ext),
@@ -373,7 +379,8 @@ theorem homstar_subset {A : H.Ext} (hA : A ∈ Homstar H) :
   exact ⟨_, h2, h1 ▸ h3⟩
 
 omit [Countable V] hl in
-/-- A set of reals of `Ult(V, G)` is determined by the set of the outer model that is equal to it. -/
+/-- A set of reals of `Ult(V, G)` is determined by the set of the outer model that is equal to
+it. -/
 theorem setOf_unique {D D' : G.Ult} {B : U} (hD : SetOf G (f.comp H.chkEmb) D B)
     (hD' : SetOf G (f.comp H.chkEmb) D' B) : D = D' := by
   refine SetModel.ext fun d => ⟨fun hd => ?_, fun hd => ?_⟩
@@ -382,10 +389,11 @@ theorem setOf_unique {D D' : G.Ult} {B : U} (hD : SetOf G (f.comp H.chkEmb) D B)
   · obtain ⟨x, hx⟩ := h.exists_realOf d (hD'.1 d hd)
     exact (hD.2.2 d x hx).2 ((hD'.2.2 d x hx).1 hd)
 
-/-- **`Hom*` is an initial segment of `i_G(Hom_{<l})`** in the Wadge order. Let `A ∈ Hom*` be the set `D` of
-reals of `Ult(V, G)`, and let `D' ∈ i_G(Hom_{<l})` be Wadge reducible to `D`. For some `δ < l` both sets belong
-to the range of `σ : Ult(V, G ∩ ℚ_{<δ}) → Ult(V, G)`. By Corollary 5.6(2) at `δ`, the preimage of `D'` is in
-`Hom_{<l}` of `V[G ∩ ℚ_{<δ}]`, and its image under `σ` is in `Hom*`. -/
+/-- **`Hom*` is an initial segment of `i_G(Hom_{<l})`** in the Wadge order. Let `A ∈ Hom*` be the
+set `D` of reals of `Ult(V, G)`, and let `D' ∈ i_G(Hom_{<l})` be Wadge reducible to `D`. For some
+`δ < l` both sets belong to the range of `σ : Ult(V, G ∩ ℚ_{<δ}) → Ult(V, G)`. By Corollary 5.6(2)
+at `δ`, the preimage of `D'` is in `Hom_{<l}` of `V[G ∩ ℚ_{<δ}]`, and its image under `σ` is in
+`Hom*`. -/
 theorem homstar_initial {A : H.Ext} {D D' : G.Ult} (hA : A ∈ Homstar H)
     (hD : SetOf G (f.comp H.chkEmb) D (f A)) (hD' : D' ∈ G.j (HomLt l omega))
     (hDD : WLe D' D) :

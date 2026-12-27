@@ -13,21 +13,21 @@ tree on `Y × Z` are pairs of two finite sequences of the same length.
   ultrafilter. `meas κ Z` is the set of the `κ`-additive measures on `Z^{<ω}`.
 * `IsDim Z μ n`: the measure `μ` on `Z^{<ω}` has dimension `n`. `Projects Z μ ν`: the measure `μ`
   projects to `ν`.
-* `IsMeasTower Z k μ`: `μ` is a tower of measures on `Z` of length `k`. `CtblComplete μ`: the sequence
-  `⟨μ_n⟩` is countably complete.
+* `IsMeasTower Z k μ`: `μ` is a tower of measures on `Z` of length `k`. `CtblComplete μ`: the
+  sequence `⟨μ_n⟩` is countably complete.
 * `IsHomog κ Y Z μ` (Definition 2.2): `μ` is a `κ`-complete homogeneity system over `Y` with support
   `Z`. `homS Y μ` (Definition 2.3) is the set `S_μ`. `HomK κ Y` (Definition 2.4) is the set of the
   `κ`-homogeneous subsets of `Y^ω`, `HomLt l Y` is `Hom^Y_{<λ}`, and `IsHomInf Y A` says that `A`
   belongs to `Hom^Y_∞`.
-* `IsTr Y Z T`, `sect Z T s`, `sectB Z T x`, `projM T Y Z`: the trees on `Y × Z`, the sections `T_s` and
-  `T_x`, and the projection `p[T]`.
+* `IsTr Y Z T`, `sect Z T s`, `sectB Z T x`, `projM T Y Z`: the trees on `Y × Z`, the sections `T_s`
+  and `T_x`, and the projection `p[T]`.
 * `IsWHomog κ Y Z μ` (Definition 2.8), `whomS Y Z μ` (Definition 2.9), `IsWHVia κ Y Z T μ`
   (Definition 2.11), `IsWHTree κ Y Z T`: weak homogeneity.
 * `AbsCompl κ X Y Z T U` (Definition 2.15), `IsUBk κ X A` (Definition 2.16): `κ`-absolute
   complements and `κ`-universally Baire sets.
-* `uord I μ β f` is the ordinal `[f]_μ`, `PiMap Z ν μ α α'` says that `π_{ν,μ}(α) = α'`, and `msTree` and
-  `wmsTree` (Definitions 2.17 and 2.18) are the Martin-Solovay trees of a homogeneity system and of a
-  weak homogeneity system. `ustar I μ` is the measure `μ*` of a generic extension.
+* `uord I μ β f` is the ordinal `[f]_μ`, `PiMap Z ν μ α α'` says that `π_{ν,μ}(α) = α'`, and
+  `msTree` and `wmsTree` (Definitions 2.17 and 2.18) are the Martin-Solovay trees of a homogeneity
+  system and of a weak homogeneity system. `ustar I μ` is the measure `μ*` of a generic extension.
 -/
 
 @[expose] public section
@@ -71,14 +71,14 @@ and `ν(A) = μ({u : u ↾ m ∈ A})` for all `A ⊆ Z^m`. -/
 def Projects (Z μ ν : V) : Prop := ∃ m n, m ⊆ n ∧ IsDim Z μ n ∧ IsDim Z ν m ∧
   ∀ A, A ⊆ pw Z m → (A ∈ ν ↔ sep (pw Z n) (fun u => rst u m ∈ A) ∈ μ)
 
-/-- `⟨μ_n : n < k⟩` is a tower of measures on `Z`, for `k ≤ ω`: `μ_n` is a countably additive measure
-on `Z^{<ω}` of dimension `n`, and it projects to `μ_m` for `m ≤ n`. -/
+/-- `⟨μ_n : n < k⟩` is a tower of measures on `Z`, for `k ≤ ω`: `μ_n` is a countably additive
+measure on `Z^{<ω}` of dimension `n`, and it projects to `μ_m` for `m ≤ n`. -/
 def IsMeasTower (Z k μ : V) : Prop := k ⊆ omega ∧ ∀ n, n ∈ k →
   IsMeasOn₁ (FinSeq Z) (app μ n) ∧ IsDim Z (app μ n) n ∧
     ∀ m, m ⊆ n → m ∈ (omega : V) → Projects Z (app μ n) (app μ m)
 
-/-- The sequence `⟨μ_n : n < ω⟩` is countably complete: whenever `μ_n(A_n) = 1` for all `n`, there is
-a function `f` on `ω` with `f ↾ n ∈ A_n` for all `n`. -/
+/-- The sequence `⟨μ_n : n < ω⟩` is countably complete: whenever `μ_n(A_n) = 1` for all `n`, there
+is a function `f` on `ω` with `f ↾ n ∈ A_n` for all `n`. -/
 def CtblComplete (μ : V) : Prop := ∀ A, (∀ n, n ∈ (omega : V) → app A n ∈ app μ n) →
   ∃ f, IsFn f omega ∧ ∀ n, n ∈ (omega : V) → rst f n ∈ app A n
 
@@ -192,8 +192,8 @@ def IsWHTree (κ Y Z T : V) : Prop := IsTr Y Z T ∧ ∃ μ, IsFunc μ (FinSeq Y
 /-! ### Absolute complements -/
 
 /-- **Definitions 2.14 and 2.15** (`def:2.15`). The trees `T` on `X × Y` and `U` on `X × Z` are
-`κ`-absolute complements: `p[T] = X^ω \ p[U]` holds in `V[G]` whenever `G` is `V`-generic for a poset
-of size less than `κ`. -/
+`κ`-absolute complements: `p[T] = X^ω \ p[U]` holds in `V[G]` whenever `G` is `V`-generic for a
+poset of size less than `κ`. -/
 structure AbsCompl (κ X Y Z T U : V) : Prop where
   left : IsTr X Y T
   right : IsTr X Z U
@@ -221,8 +221,8 @@ noncomputable def ltU (I μ β : V) : V := sep (prod (funcs I β) (funcs I β)) 
 transitive collapse of `Ult(V, μ)`: the rank of `f` in the relation `ltU I μ β`. -/
 noncomputable def uord (I μ β f : V) : V := app (wrk (ltU I μ β) (funcs I β)) f
 
-/-- `α' = π_{ν,μ}(α)` for ordinals: `α = [f]_ν` and `α' = [f*]_μ` for a function `f` from `Z^{<ω}` to
-an ordinal, where `f*(u) = f(u ↾ m)` for the dimension `m` of `ν`. -/
+/-- `α' = π_{ν,μ}(α)` for ordinals: `α = [f]_ν` and `α' = [f*]_μ` for a function `f` from `Z^{<ω}`
+to an ordinal, where `f*(u) = f(u ↾ m)` for the dimension `m` of `ν`. -/
 def PiMap (Z ν μ α α' : V) : Prop := ∃ m β f, IsDim Z ν m ∧ IsOrd β ∧ IsFunc f (FinSeq Z) β ∧
   α = uord (FinSeq Z) ν β f ∧ α' = uord (FinSeq Z) μ β (lam (FinSeq Z) fun u => app f (rst u m))
 

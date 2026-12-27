@@ -6,10 +6,10 @@ public import DerivedModel.Sharp.Types
 # Sharps: indiscernibles and their types
 
 * `Sharp.IncS`: rules for increasing sequences.
-* `Sharp.IsLoc c s B α i`: the sequence `i` gives indiscernibles for the levels of `L(c, s)`, where `s` is
-  a set of reals that contains all the reals in these levels. The set `s` can be countable.
-* `Sharp.exists_typ`: every `Δ₁` relation between `X`, a real and finitely many indiscernibles is decided
-  by the type `B`, through one formula for all sequences and all models.
+* `Sharp.IsLoc c s B α i`: the sequence `i` gives indiscernibles for the levels of `L(c, s)`, where
+  `s` is a set of reals that contains all the reals in these levels. The set `s` can be countable.
+* `Sharp.exists_typ`: every `Δ₁` relation between `X`, a real and finitely many indiscernibles is
+  decided by the type `B`, through one formula for all sequences and all models.
 * `Sharp.exists_term`: a set that a `Δ₁` relation defines from `X`, a real and finitely many
   indiscernibles is the value of a term, through one formula for all sequences and all models.
 
@@ -88,8 +88,8 @@ theorem incS : ∃ κ, IncS i α κ ∧ IsOrd κ := by
   · obtain ⟨ξ, hξ, rfl⟩ := (mem_repl).1 hz
     exact (h.isOrd ξ hξ).succ
 
-/-- A sequence of the first terms of an increasing sequence of indiscernibles is in the level that the
-last term gives. -/
+/-- A sequence of the first terms of an increasing sequence of indiscernibles is in the level that
+the last term gives. -/
 theorem seq_mem (hn : n ∈ (omega : V)) (hv : IncS v (succ n) α) :
     rst (cmp i v) n ∈ Lv (opair c s) (app i (app v n)) := by
   have hl : n ∈ succ n := mem_succ.2 (.inr rfl)
@@ -155,9 +155,10 @@ theorem cst_mem (hn : n ∈ (omega : V)) : SetModel.cstR n ∈ s := by
 
 end IsLoc
 
-/-- **The types of the indiscernibles.** For every `Δ₁` relation `P` there is a formula whose number `K`
-decides `P` in all local sequences of indiscernibles: `P` holds at `X`, the real `r` and the first `n`
-terms of a sequence of `n + 1` indiscernibles if and only if the real `mk n (mk K r)` is in the type. -/
+/-- **The types of the indiscernibles.** For every `Δ₁` relation `P` there is a formula whose number
+`K` decides `P` in all local sequences of indiscernibles: `P` holds at `X`, the real `r` and the
+first `n` terms of a sequence of `n + 1` indiscernibles if and only if the real `mk n (mk K r)` is
+in the type. -/
 theorem exists_typ {P : ∀ A : ZModel.{u}, (Fin 3 → A) → Prop} (hP : D1 P) : ∃ K : ℕ,
     ∀ (A : ZModel.{u}) {c s B α i : A}, IsLoc c s B α i → ∀ {n v r : A}, n ∈ (omega : A) →
       IncS v (succ n) α → r ∈ s →
@@ -179,8 +180,8 @@ theorem exists_typ {P : ∀ A : ZModel.{u}, (Fin 3 → A) → Prop} (hP : D1 P) 
     · exact h.seq_mem hn hv
   exact (sq_mem_Sat φ h2).trans (rIn_iff_of_d1 (h.isZFs _ (hv.app_mem hl)) hP hφ h2)
 
-/-- **Terms for the definable sets.** For every `Δ₁` relation `G` there is a formula whose number `K` gives
-terms for the sets that `G` defines: if `z` is the only element of the level with
+/-- **Terms for the definable sets.** For every `Δ₁` relation `G` there is a formula whose number
+`K` gives terms for the sets that `G` defines: if `z` is the only element of the level with
 `G(X, r, i(v ↾ n), z)`, then `z` is the value of the term `mk K r` at the indiscernibles. -/
 theorem exists_term {G : ∀ A : ZModel.{u}, (Fin 4 → A) → Prop} (hG : D1 G) : ∃ K : ℕ,
     ∀ (A : ZModel.{u}) {c s B α i : A}, IsLoc c s B α i → ∀ {n v r z : A}, n ∈ (omega : A) →

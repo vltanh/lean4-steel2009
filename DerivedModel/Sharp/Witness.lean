@@ -5,10 +5,11 @@ public import DerivedModel.Sharp.Env
 /-!
 # Sharps: terms for witnesses
 
-* `Sharp.IsCl S B`: the set `S` of reals is closed under pairs and constants, and it contains witnesses for
-  the facts of the type `B` that begin with a real quantifier.
-* `Sharp.witness`: if the values of terms with reals in `S` have a witness for a `Δ₁` relation in one
-  environment, then there is a term with a real in `S` whose value is a witness in all environments.
+* `Sharp.IsCl S B`: the set `S` of reals is closed under pairs and constants, and it contains
+  witnesses for the facts of the type `B` that begin with a real quantifier.
+* `Sharp.witness`: if the values of terms with reals in `S` have a witness for a `Δ₁` relation in
+  one environment, then there is a term with a real in `S` whose value is a witness in all
+  environments.
 
 In the models `L(C, ℝ)` there is no definable well-ordering of the universe, so that the witness is
 definable only from a further real. This is the reason for the condition on real quantifiers.
@@ -26,8 +27,8 @@ namespace Sharp
 
 variable {V : Type u} [L.Structure V] [IsZF V] {C S s B α β i g v w n m r t a d x X W : V}
 
-/-- The set `S` of reals is closed under pairs and constants, and it contains witnesses for the facts of
-the type `B` that begin with a real quantifier. -/
+/-- The set `S` of reals is closed under pairs and constants, and it contains witnesses for the
+facts of the type `B` that begin with a real quantifier. -/
 structure IsCl (S B : V) : Prop where
   sub : S ⊆ Rl V
   cst : ∀ n, n ∈ (omega : V) → cstR n ∈ S
@@ -40,8 +41,8 @@ structure IsCl (S B : V) : Prop where
 theorem isCl_Rl (B : V) : IsCl (Rl V) B :=
   ⟨Subset.refl _, fun _ => cstR_mem, fun _ _ => jn_mem, fun _ _ _ _ _ _ h => h⟩
 
-/-- The set `z` is the witness that the formula `ψ` chooses in the level given by the last term of `W`,
-for the real parameter `evn r` and the values of the terms that `odd r` codes. -/
+/-- The set `z` is the witness that the formula `ψ` chooses in the level given by the last term of
+`W`, for the real parameter `evn r` and the values of the terms that `odd r` codes. -/
 def PkAt {k : ℕ} (ψ : L.BoundedFormula Empty (k + 3)) (X r W z : V) : Prop :=
   z ∈ Lv X (app W (sUnion (dom W))) ∧ RIn (Lv X (app W (sUnion (dom W)))) ψ
     (Fin.append (fun j : Fin k => Zv X (dc j (odd r)) W) ![X, evn r, z])
@@ -116,9 +117,9 @@ theorem IsEnv.rl_iff (h : IsEnv C B α β s i g) {ξ : V} (hξ : ξ ∈ β) :
     ∀ x, x ∈ Lv (opair (C ∩ s) s) (app i ξ) → (x ∈ Rl V ↔ x ∈ s) :=
   fun x hx => ⟨h.loc.rl ξ hξ x hx, h.loc.sub x⟩
 
-/-- **Terms for witnesses.** Let `a` be terms with reals in the closed set `S`. If in some environment the
-values of `a` have a witness for the `Δ₁` relation `R` in some level, then there is a term `b` with a real in
-`S` whose value is a witness in all environments. -/
+/-- **Terms for witnesses.** Let `a` be terms with reals in the closed set `S`. If in some
+environment the values of `a` have a witness for the `Δ₁` relation `R` in some level, then there is
+a term `b` with a real in `S` whose value is a witness in all environments. -/
 theorem witness {k : ℕ} {R : ∀ A : ZModel.{u}, (Fin (k + 1) → A) → Prop} (hR : D1 R) (hα : IsLim α)
     (hS : IsCl S B) {a : Fin k → V} (ha : ∀ j, a j ∈ Dt S α) (h : IsEnv C B α β s i g)
     (hf : ∀ j, Fits s g (a j)) {η z : V} (hη : η ∈ β) (hz : z ∈ Lv (opair (C ∩ s) s) (app i η))

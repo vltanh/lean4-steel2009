@@ -8,12 +8,14 @@ public import DerivedModel.Section8.Theorem8_1Reflection
 /-!
 # Ordinal definability in the levels over initial segments of the Wadge order
 
-* `exists_lvDef_power`: if every set is in `L(P(ℝ))`, then an ordinal definable set is defined from ordinals in a
-  level `L_β(P(ℝ))`. This is a `Σ₁` statement about the set and `P(ℝ)` (`s1_exists_lvDef`).
-* `exists_odIn_of_lvDef`: under `AD` and dependent choice for the reals, let `P` be a set of sets of reals that is
-  closed under Wadge reducibility and is not all of `P(ℝ)`. A set that is defined from ordinals in a level
-  `L_β(P)` is ordinal definable in `L(B, ℝ)` for some set `B` of reals. The set `B` codes a set `C ∉ P` and the
-  reals `r` such that the preimage of `C` with the code `r` is in `P`.
+* `exists_lvDef_power`: if every set is in `L(P(ℝ))`, then an ordinal definable set is defined from
+  ordinals in a level `L_β(P(ℝ))`. This is a `Σ₁` statement about the set and `P(ℝ)`
+  (`s1_exists_lvDef`).
+* `exists_odIn_of_lvDef`: under `AD` and dependent choice for the reals, let `P` be a set of sets of
+  reals that is closed under Wadge reducibility and is not all of `P(ℝ)`. A set that is defined from
+  ordinals in a level `L_β(P)` is ordinal definable in `L(B, ℝ)` for some set `B` of reals. The set
+  `B` codes a set `C ∉ P` and the reals `r` such that the preimage of `C` with the code `r` is in
+  `P`.
 -/
 
 @[expose] public section

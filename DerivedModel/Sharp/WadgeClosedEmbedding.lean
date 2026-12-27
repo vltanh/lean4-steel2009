@@ -8,13 +8,15 @@ public import SetModel.Forcing.BoxExtension
 /-!
 # Ultrafilters that are complete over `L(P)`
 
-* `Sharp.IsCplUlt κ P u`: `u` is an ultrafilter on the ordinal `κ` for the subsets in `L(P)`, it contains no
-  singleton, it is complete for the functions in `L(P)` and families indexed by `P` or by an ordinal below `κ`, and
-  the ultrapower by the functions in `L(P)` is well-founded.
-* `Sharp.IsCplUlt.map`: a transitive class with all ordinals gives such an ultrafilter to the larger model.
-* `Sharp.IsCplUlt.false_of_definable`: let every set of `V` be in `L(P(ℝ))`, and let a larger model with the same
-  ordinals contain such an ultrafilter on `κ` for `P(ℝ)`. Then `κ` is not definable in `V` without parameters. The
-  ultrapower is isomorphic to `V`, so it gives an elementary embedding of `V` in `V` with critical point `κ`.
+* `Sharp.IsCplUlt κ P u`: `u` is an ultrafilter on the ordinal `κ` for the subsets in `L(P)`, it
+  contains no singleton, it is complete for the functions in `L(P)` and families indexed by `P` or
+  by an ordinal below `κ`, and the ultrapower by the functions in `L(P)` is well-founded.
+* `Sharp.IsCplUlt.map`: a transitive class with all ordinals gives such an ultrafilter to the larger
+  model.
+* `Sharp.IsCplUlt.false_of_definable`: let every set of `V` be in `L(P(ℝ))`, and let a larger model
+  with the same ordinals contain such an ultrafilter on `κ` for `P(ℝ)`. Then `κ` is not definable in
+  `V` without parameters. The ultrapower is isomorphic to `V`, so it gives an elementary embedding
+  of `V` in `V` with critical point `κ`.
 -/
 
 @[expose] public section
@@ -140,8 +142,8 @@ theorem j_mem {x y : V} : J.j x ∈ J.j y ↔ x ∈ y := by
 variable {π : EndEmb J.Ult M} (hπ : ∀ T : V, ∃ c : M, ∀ x, x ∈ T → app c (i x) = π (J.j x))
 
 include hπ in
-/-- If the functions with values in the transitive set `T` are constant, then the embedding fixes the elements of
-`T`. -/
+/-- If the functions with values in the transitive set `T` are constant, then the embedding fixes
+the elements of `T`. -/
 theorem Cst.eq {T t : V} (hT : IsTrans T) (h : J.Cst T) (ht : t ∈ T) : π (J.j t) = i t := by
   obtain ⟨c, hc⟩ := hπ T
   by_contra hcon
@@ -192,8 +194,8 @@ theorem exists_ord (hO : ∀ α : M, IsOrd α → ∃ β, i β = α) {α : M} (h
 end ChUlt
 
 open ChUlt in
-/-- An ultrafilter that is complete over `V = L(P(ℝ))` has choice functions, and the functions into `P(ℝ)` and into
-the ordinals below `κ` are constant. -/
+/-- An ultrafilter that is complete over `V = L(P(ℝ))` has choice functions, and the functions into
+`P(ℝ)` and into the ordinals below `κ` are constant. -/
 theorem IsCplUlt.exists_chUlt {i : EndEmb V M} (hO : ∀ α : M, IsOrd α → ∃ β, i β = α)
     (hL : ∀ x : V, InL (power (Rl V)) x) {v : M} (h : IsCplUlt (i κ) (i (power (Rl V))) v) :
     ∃ J : ChUlt κ, J.IsIn i v ∧ (∀ ξ, ξ ∈ κ → ¬ J.Al fun α => α = ξ) ∧ (∀ ρ, ρ ∈ κ → J.Cst ρ) ∧
@@ -281,9 +283,9 @@ theorem IsCplUlt.exists_chUlt {i : EndEmb V M} (hO : ∀ α : M, IsOrd α → �
     exact h12.symm
 
 open ChUlt in
-/-- **The least element of the argument of A. Suzuki.** Let every set of `V` be in `L(P(ℝ))`, and let a larger model
-with the same ordinals contain an ultrafilter on `κ` that is complete over `V`. Then `κ` is not definable in `V` by a
-formula without parameters. -/
+/-- **The least element of the argument of A. Suzuki.** Let every set of `V` be in `L(P(ℝ))`, and
+let a larger model with the same ordinals contain an ultrafilter on `κ` that is complete over `V`.
+Then `κ` is not definable in `V` by a formula without parameters. -/
 theorem IsCplUlt.false_of_definable {i : EndEmb V M} (hO : ∀ α : M, IsOrd α → ∃ β, i β = α)
     (hL : ∀ x : V, InL (power (Rl V)) x) {v : M} (h : IsCplUlt (i κ) (i (power (Rl V))) v)
     {Φ : ∀ A : ZModel.{u}, (Fin 1 → A) → Prop} (hΦ : UP Φ) (h1 : Φ ⟨V⟩ ![κ])

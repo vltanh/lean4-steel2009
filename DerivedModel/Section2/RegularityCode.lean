@@ -8,16 +8,16 @@ public import DerivedModel.Section2.RegularityMeasure
 # The Lebesgue measure on the reals and the measure on the Cantor space
 
 The real `x ∈ ω^ω` has the code `bi x = {w(x ↾ (i + 1)) - 1 : i ∈ ω}`, where
-`w(s) = ∑_{i < dom s} (s(i) + 1)`. As a binary sequence the code is `0^{x(0)} 1 0^{x(1)} 1 …`. The map
-`bi` is a homeomorphism of `ω^ω` with the space of the infinite subsets of `ω`, and it sends the basic
-open set of `s` to that of a node of length `w(s)`. So it carries the product measure on `ω^ω` to the
-measure on the Cantor space.
+`w(s) = ∑_{i < dom s} (s(i) + 1)`. As a binary sequence the code is `0^{x(0)} 1 0^{x(1)} 1 …`. The
+map `bi` is a homeomorphism of `ω^ω` with the space of the infinite subsets of `ω`, and it sends the
+basic open set of `s` to that of a node of length `w(s)`. So it carries the product measure on `ω^ω`
+to the measure on the Cantor space.
 
-* `rst_eq_of_bi`, `bi_eq_of_rst`: the first digits of `x` and the restrictions of `bi x` determine each
-  other.
+* `rst_eq_of_bi`, `bi_eq_of_rst`: the first digits of `x` and the restrictions of `bi x` determine
+  each other.
 * `exists_bi_eq`: each infinite set that is in the closure of the codes is a code.
-* `isNullR_of_nullC`, `nullC_of_isNullR`: a set of reals is null if and only if its codes form a null
-  set.
+* `isNullR_of_nullC`, `nullC_of_isNullR`: a set of reals is null if and only if its codes form a
+  null set.
 * `not_isNullR_Rl`: the set of all reals is not null.
 -/
 

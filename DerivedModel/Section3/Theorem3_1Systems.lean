@@ -46,8 +46,8 @@ end Seq
 
 /-! ### The predecessor -/
 
-/-- The index `i < dom s` for which `μ_{s ↾ i}` is the projection of `μ_s` whose dimension is smaller by
-one. -/
+/-- The index `i < dom s` for which `μ_{s ↾ i}` is the projection of `μ_s` whose dimension is
+smaller by one. -/
 noncomputable def prdI [IsZF V] (Z μ s : V) : V := sUnion (sep (dom s) fun i =>
   Projects Z (app μ s) (app μ (rst s i)) ∧
     ∃ k, IsDim Z (app μ (rst s i)) k ∧ IsDim Z (app μ s) (succ k))
@@ -82,8 +82,8 @@ theorem IsWHomog.eq_empty_of_dim (h : IsWHomog κ Y Z μ) (hs : s ∈ FinSeq Y)
   h.inj.2 _ _ hs (empty_mem_FinSeq Y)
     (((isDim_zero_iff (h.app_mem hs).ult).1 hd).trans h.app_empty.symm)
 
-/-- **The predecessor.** For `s ≠ ∅` the number `i = prdI Z μ s` is less than `dom s`, and `μ_s` projects
-to `μ_{s ↾ i}`, whose dimension is smaller by one. -/
+/-- **The predecessor.** For `s ≠ ∅` the number `i = prdI Z μ s` is less than `dom s`, and `μ_s`
+projects to `μ_{s ↾ i}`, whose dimension is smaller by one. -/
 theorem IsWHomog.prdI_spec (h : IsWHomog κ Y Z μ) (hs : s ∈ FinSeq Y) (hs0 : s ≠ ∅) :
     prdI Z μ s ∈ dom s ∧ Projects Z (app μ s) (app μ (rst s (prdI Z μ s))) ∧
       ∃ k, IsDim Z (app μ (rst s (prdI Z μ s))) k ∧ IsDim Z (app μ s) (succ k) := by
@@ -136,8 +136,8 @@ theorem IsWHomog.eq_prdI (h : IsWHomog κ Y Z μ) (hs : s ∈ FinSeq Y) (hi : i 
   exact h.rst_inj hs hi' h1' (hp.unique hU (h.app_mem (rst_mem_FinSeq hs hi').1).ult
     (h.app_mem (rst_mem_FinSeq hs h1').1).ult h2 hd h3)
 
-/-- If `T` is weakly homogeneous via `μ`, then `μ_s` concentrates on `T_{s ↾ n}` for the dimension `n`
-of `μ_s`. -/
+/-- If `T` is weakly homogeneous via `μ`, then `μ_s` concentrates on `T_{s ↾ n}` for the dimension
+`n` of `μ_s`. -/
 theorem IsWHVia.sect_mem (h : IsWHVia κ Y Z T μ) (hs : s ∈ FinSeq Y) (hn : IsDim Z (app μ s) m) :
     sect Z T (rst s m) ∈ app μ s := by
   have hU := (h.sys.app_mem hs).ult
@@ -159,7 +159,8 @@ noncomputable def sysN (S d μ : V) : V := lam (FinSeq S) fun t => app μ (cmp d
 /-- The predecessors `prdI Z μ (d ∘ t)`, for `t ∈ S^{<ω}`. -/
 noncomputable def sysL (S Z d μ : V) : V := lam (FinSeq S) fun t => prdI Z μ (cmp d t)
 
-/-- The triples `(t, (f, g))` such that `f ∈ T_{(d ∘ t) ↾ (k + 1)}` has length `k + 1` and `g = f ↾ k`. -/
+/-- The triples `(t, (f, g))` such that `f ∈ T_{(d ∘ t) ↾ (k + 1)}` has length `k + 1` and
+`g = f ↾ k`. -/
 noncomputable def sysΓ (S Z d T : V) : V :=
   sep (prod (FinSeq S) (prod (FinSeq Z) (FinSeq Z))) fun p => ∃ k, k ∈ (omega : V) ∧
     dom (pfst (psnd p)) = succ k ∧ psnd (psnd p) = rst (pfst (psnd p)) k ∧

@@ -6,27 +6,27 @@ public import DerivedModel.Section8.Theorem8_1Stage
 /-!
 # The reflection theorem for models `L(A, ℝ)`
 
-Let `W = L(A, ℝ)` be a model of AD and DC with a good tree for the largest Suslin cardinal. If a real sentence
-holds for a Suslin and co-Suslin set `B` and some set of reals, then it holds for `B` and some Suslin and
-co-Suslin set (`exists_scs_of_countable` for countable models, `exists_scs` for all models). In comparison with
-`SetModel.reflectsGood_SCS` there is a set `B` in place of a real parameter, and no inaccessible cardinals are
-needed outside `W`.
+Let `W = L(A, ℝ)` be a model of AD and DC with a good tree for the largest Suslin cardinal. If a
+real sentence holds for a Suslin and co-Suslin set `B` and some set of reals, then it holds for `B`
+and some Suslin and co-Suslin set (`exists_scs_of_countable` for countable models, `exists_scs` for
+all models). In comparison with `SetModel.reflectsGood_SCS` there is a set `B` in place of a real
+parameter, and no inaccessible cardinals are needed outside `W`.
 
 * `symCt_of_counterexample`: a counterexample gives `SymCt` in `W` for the reals of `W`.
-* `not_symCt_Rl`: `SymCt` does not hold for the reals of `W`. A model with Woodin cardinals below `ω₁` of `W`
-  (`SetModel.WoodinModel`) that contains the trees has a symmetric extension whose reals are the reals of `W`, and
-  this contradicts `not_symCt_symR`.
+* `not_symCt_Rl`: `SymCt` does not hold for the reals of `W`. A model with Woodin cardinals below
+  `ω₁` of `W` (`SetModel.WoodinModel`) that contains the trees has a symmetric extension whose reals
+  are the reals of `W`, and this contradicts `not_symCt_symR`.
 
-The argument is not the one of Steel and Trang, who refer to unpublished notes for the case of a largest Suslin
-cardinal. It is that of the reflection theorem of the library, with the comparison of Wilson's thesis, in which types
-over a tree take the place of the envelope.
+The argument is not the one of Steel and Trang, who refer to unpublished notes for the case of a
+largest Suslin cardinal. It is that of the reflection theorem of the library, with the comparison of
+Wilson's thesis, in which types over a tree take the place of the envelope.
 
 ## References
 
 * J. R. Steel, *The derived model theorem*, Sections 6 and 7.
 * J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Theorem 1.
-* T. M. Wilson, *Contributions to descriptive inner model theory*, PhD thesis, University of California,
-  Berkeley, 2012, Theorems 3.6.5 and 3.7.1.
+* T. M. Wilson, *Contributions to descriptive inner model theory*, PhD thesis, University of
+  California, Berkeley, 2012, Theorems 3.6.5 and 3.7.1.
 -/
 
 @[expose] public section
@@ -44,7 +44,8 @@ noncomputable def classTop {W : Type u} [L.Structure W] [IsZF W] {X : W} (h : �
     classSub (InL X) ≃[L] W :=
   equivOfMem ⟨fun x => x, fun x => ⟨x, h x⟩, fun _ => rfl, fun _ => rfl⟩ fun _ _ => SetModel.coe_mem_coe
 
-/-- Every Suslin set is the section of the projection of a good tree for the largest Suslin cardinal at a real. -/
+/-- Every Suslin set is the section of the projection of a good tree for the largest Suslin cardinal
+at a real. -/
 theorem exists_parA {W : Type u} [L.Structure W] [IsZF W] {e : Fin 5 → ℕ} {κ T Ξ : W} (hG : IsGT e κ T Ξ)
     (hL : Last κ T) {E : W} (hE : IsSuslin E) : ∃ y, y ∈ Rl W ∧ E = parA κ T y := by
   obtain ⟨i, w, hi, hw, h⟩ := hG.univ E (hL.1 E hE)
@@ -84,9 +85,9 @@ theorem symCt_of_counterexample {W : Type u} [L.Structure W] [IsZF W] [Countable
 
 /-! ### The model with Woodin cardinals -/
 
-/-- Let the reals and the levels below `l` of a model `W` be given by a submodel `A` of an extension of `W`. If the
-two halves of a real `x₀` code complementary sections of the projection of a tree in `W`, then `ParHyp` holds in
-`A` for the tree. -/
+/-- Let the reals and the levels below `l` of a model `W` be given by a submodel `A` of an extension
+of `W`. If the two halves of a real `x₀` code complementary sections of the projection of a tree in
+`W`, then `ParHyp` holds in `A` for the tree. -/
 theorem parHyp_of_realLevels {A W U : Type u} [L.Structure A] [L.Structure W] [L.Structure U] [IsZFC A]
     [IsZF W] [IsZF U] [Countable A] {f : EndEmb A U} {i : EndEmb W U} {l₀ : A}
     (hrl : RealLevels f i l₀) {κ T x₀ : W} (hκ : IsOrd κ) (hT : IsTreeOn T κ) (hx₀ : x₀ ∈ Rl W)
@@ -121,8 +122,8 @@ theorem parHyp_of_realLevels {A W U : Type u} [L.Structure A] [L.Structure W] [L
   · rw [hcode (evn_mem hy₀) (evn_mem hx₀) he z hz, hcode (odd_mem hy₀) (odd_mem hx₀) ho z hz, hc z hz]
     exact em _
 
-/-- **`SymCt` does not hold for the reals of a model of AD and DC**, if the trees are given by a good tree for
-which the complement of the projection is not Suslin. -/
+/-- **`SymCt` does not hold for the reals of a model of AD and DC**, if the trees are given by a
+good tree for which the complement of the projection is not Suslin. -/
 theorem not_symCt_Rl {W : Type u} [L.Structure W] [IsZF W] [Countable W] (hAD : AD W) (hDC : DC W)
     {e : Fin 5 → ℕ} {ψ : RF 0} {κ T Ξ κ' S x₀ : W} (hG : IsGT e κ T Ξ) (hns : ¬ IsSuslin (Rl W \ proj T κ))
     (hκ' : IsOrd κ') (hS : IsTreeOn S κ') (hx₀ : x₀ ∈ Rl W)
@@ -191,9 +192,10 @@ theorem not_symCt_Rl {W : Type u} [L.Structure W] [IsZF W] [Countable W] (hAD : 
 
 /-! ### The reflection theorem -/
 
-/-- **The reflection theorem with a parameter, for countable models.** Let `W = L(A, ℝ)` be a countable model of AD
-and DC with a good tree for the largest Suslin cardinal. If a real sentence holds for a Suslin and co-Suslin set
-`B` and some set of reals, then it holds for `B` and some Suslin and co-Suslin set. -/
+/-- **The reflection theorem with a parameter, for countable models.** Let `W = L(A, ℝ)` be a
+countable model of AD and DC with a good tree for the largest Suslin cardinal. If a real sentence
+holds for a Suslin and co-Suslin set `B` and some set of reals, then it holds for `B` and some
+Suslin and co-Suslin set. -/
 theorem exists_scs_of_countable {W : Type u} [L.Structure W] [IsZF W] [Countable W] (hAD : AD W) (hDC : DC W)
     {A : W} (hA : A ⊆ Rl W) (hgen : ∀ x, InL (opair A (Rl W)) x)
     (hT : ∃ (e : Fin 5 → ℕ) (κ T : W), IsGT e κ T (trS T κ) ∧ Last κ T) (ψ : RF 0) {B E : W} (hB : SCS B)
@@ -212,9 +214,9 @@ theorem exists_scs_of_countable {W : Type u} [L.Structure W] [IsZF W] [Countable
       (by rw [h1, ← hBy]; exact hcon))
   rw [h1, h2, ← hBy, ← hBz, mem_sdiff, and_iff_right hv]
 
-/-- **The reflection theorem with a parameter.** Let `W = L(A, ℝ)` be a model of AD and DC with a good tree for the
-largest Suslin cardinal. If a real sentence holds for a Suslin and co-Suslin set `B` and some set of reals, then it
-holds for `B` and some Suslin and co-Suslin set. -/
+/-- **The reflection theorem with a parameter.** Let `W = L(A, ℝ)` be a model of AD and DC with a
+good tree for the largest Suslin cardinal. If a real sentence holds for a Suslin and co-Suslin set
+`B` and some set of reals, then it holds for `B` and some Suslin and co-Suslin set. -/
 theorem exists_scs {W : Type u} [L.Structure W] [IsZF W] (hAD : AD W) (hDC : DC W) {A : W} (hA : A ⊆ Rl W)
     (hgen : ∀ x, InL (opair A (Rl W)) x)
     (hT : ∃ (e : Fin 5 → ℕ) (κ T : W), IsGT e κ T (trS T κ) ∧ Last κ T) (ψ : RF 0) {B E : W} (hB : SCS B)

@@ -6,33 +6,36 @@ public import DerivedModel.Section8.Remark8_4SLimitSymmetric
 /-!
 # Small forcing does not change `L(Hom_{<l})`
 
-Let `N` be a countable model of ZFC, let `l` be a limit of limits of Woodin cardinals, and let `Hom_{<l}` be sealed.
-`SealedLt.relP_iff`: a property of `Hom_{<l}`, of `p[T]` and of a real holds in `L(Hom_{<l})` of `N` if and only if it
-holds in `L(Hom_{<l})` of `N[G]`, where `G` is generic for a forcing notion in `V_l` and `T` is an `l`-absolutely
-complemented tree.
+Let `N` be a countable model of ZFC, let `l` be a limit of limits of Woodin cardinals, and let
+`Hom_{<l}` be sealed. `SealedLt.relP_iff`: a property of `Hom_{<l}`, of `p[T]` and of a real holds
+in `L(Hom_{<l})` of `N` if and only if it holds in `L(Hom_{<l})` of `N[G]`, where `G` is generic for
+a forcing notion in `V_l` and `T` is an `l`-absolutely complemented tree.
 
-The proof. Let `M` be `N` or `N[G]`, and let `κ < l` be a limit of Woodin cardinals above the forcing notion.
+The proof. Let `M` be `N` or `N[G]`, and let `κ < l` be a limit of Woodin cardinals above the
+forcing notion.
 
-1. Let `θ` be a Woodin cardinal between `κ` and `l`. By Sublemma 7.7 at `κ`, there is a generic filter `K` on the
-  countable tower at `θ` such that `K ∩ ℚ_{<δ}` is generic for every successor Woodin cardinal `δ < κ`
-  (`towerAt`).
-2. The direct limit of the ultrapowers by these filters embeds in the ultrapower by `K`. Hence it has a collapse in
-  `M[K]`, with the ordinals of `M[K]` (`exists_limitTower`).
-3. In an extension of `M[K]` there is a generic filter `H` on `Col(ω, <κ)` over `M` such that `ℝ*_H` is the set of the
-  reals of the limit. This follows from the levels of the limit (`LimitColl.realLevels`).
+1. Let `θ` be a Woodin cardinal between `κ` and `l`. By Sublemma 7.7 at `κ`, there is a generic
+  filter `K` on the countable tower at `θ` such that `K ∩ ℚ_{<δ}` is generic for every successor
+  Woodin cardinal `δ < κ` (`towerAt`).
+2. The direct limit of the ultrapowers by these filters embeds in the ultrapower by `K`. Hence it
+  has a collapse in `M[K]`, with the ordinals of `M[K]` (`exists_limitTower`).
+3. In an extension of `M[K]` there is a generic filter `H` on `Col(ω, <κ)` over `M` such that `ℝ*_H`
+  is the set of the reals of the limit. This follows from the levels of the limit
+  (`LimitColl.realLevels`).
 4. The limit map sends `p[T]` at a stage to `p[T] ∩ ℝ*_H`, by the correctness of the towers
-  (`LimitColl.map_stage`). By sealing at the stages, with `l` as the bound, it sends `Hom_{<l}` to the set
-  `HomSym l H` of the sets `p[T] ∩ ℝ*_H`, for the trees `T` that are `l`-absolutely complemented in some `M[H ↾ α]`,
-  `α < κ` (`LimitColl.map_homSym_eq`). So the truth in `L(Hom_{<l})` of `M` is the truth in `L(HomSym l H)` of `M[H]`
+  (`LimitColl.map_stage`). By sealing at the stages, with `l` as the bound, it sends `Hom_{<l}` to
+  the set `HomSym l H` of the sets `p[T] ∩ ℝ*_H`, for the trees `T` that are `l`-absolutely
+  complemented in some `M[H ↾ α]`, `α < κ` (`LimitColl.map_homSym_eq`). So the truth in
+  `L(Hom_{<l})` of `M` is the truth in `L(HomSym l H)` of `M[H]`
   (`SealedTow.exists_relP_homSym_iff`).
-5. The filters over `N` and over `N[G]` can be different, but the truth in `L(HomSym l H)` is the same for all filters
-  over `N` and over `N[G]` (`relP_homSym_ext`): each filter over `N[G]` can be replaced by one over `N` with the same
-  models `N[H ↾ α]`, and `Col(ω, <κ)` is homogeneous.
+5. The filters over `N` and over `N[G]` can be different, but the truth in `L(HomSym l H)` is the
+  same for all filters over `N` and over `N[G]` (`relP_homSym_ext`): each filter over `N[G]` can be
+  replaced by one over `N` with the same models `N[H ↾ α]`, and `Col(ω, <κ)` is homogeneous.
 
 ## References
 
-* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, statement (16.1) in the proof of Lemma 32. The
-  differences are listed at `SealedLt.relP_iff`.
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, statement (16.1) in the proof of
+  Lemma 32. The differences are listed at `SealedLt.relP_iff`.
 * J. R. Steel, *The derived model theorem*, Sublemma 7.7.
 -/
 
@@ -88,9 +91,10 @@ section Collapse
 
 variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {κ l : V}
 
-/-- **The image of `Hom_{<l}` in the symmetric collapse.** Let `H` be a generic filter on `Col(ω, <κ)` such that `ℝ*` is
-the set of the reals of the limit. If `Hom_{<l}` is sealed, then the limit map sends `Hom_{<l}` to `HomSym l H`: the
-models `V[H ↾ α]`, `α < κ`, and the stages of the limit have the same `l`-absolutely complemented trees. -/
+/-- **The image of `Hom_{<l}` in the symmetric collapse.** Let `H` be a generic filter on
+`Col(ω, <κ)` such that `ℝ*` is the set of the reals of the limit. If `Hom_{<l}` is sealed, then the
+limit map sends `Hom_{<l}` to `HomSym l H`: the models `V[H ↾ α]`, `α < κ`, and the stages of the
+limit have the same `l`-absolutely complemented trees. -/
 theorem LimitColl.map_homSym_eq {U : Type u} [L.Structure U] [IsZF U] {G : TowerUF V} {H : Generic (levyCol κ)}
     {f : EndEmb H.Ext U} {g : U} {ρ : EndEmb G.Ult U} (h : LimitColl G κ (f.comp H.chkEmb) g (f (Rstar H)) ρ)
     (hκ : IsLimWoodin κ) (hl : IsLimWoodin l) (hκl : κ ∈ l) (hs : SealedTow l) :
@@ -111,10 +115,11 @@ theorem LimitColl.map_homSym_eq {U : Type u} [L.Structure U] [IsZF U] {G : Tower
     rw [h2, h3]
     exact map_homSym f h₁ hT
 
-/-- **The truth in `L(Hom_{<l})` is the truth in `L(HomSym l H)`.** Let `κ < l` be limits of Woodin cardinals, and let
-`Hom_{<l}` be sealed. For some generic filter `H` on `Col(ω, <κ)`, a property of `Hom_{<l}`, of the projection of an
-`l`-absolutely complemented tree and of a real holds in `L(Hom_{<l})` if and only if it holds of `HomSym l H`,
-`p[T] ∩ ℝ*` and the real in `L(HomSym l H)` of `V[H]`. -/
+/-- **The truth in `L(Hom_{<l})` is the truth in `L(HomSym l H)`.** Let `κ < l` be limits of Woodin
+cardinals, and let `Hom_{<l}` be sealed. For some generic filter `H` on `Col(ω, <κ)`, a property of
+`Hom_{<l}`, of the projection of an `l`-absolutely complemented tree and of a real holds in
+`L(Hom_{<l})` if and only if it holds of `HomSym l H`, `p[T] ∩ ℝ*` and the real in `L(HomSym l H)`
+of `V[H]`. -/
 theorem SealedTow.exists_relP_homSym_iff (hκ : IsLimWoodin κ) (hl : IsLimWoodin l) (hκl : κ ∈ l) (hs : SealedTow l) :
     ∃ H : Generic (levyCol κ), ∀ {Φ : ∀ A : ZModel.{u}, (Fin 3 → A) → Prop}, UP Φ → ∀ {Y T r : V},
       IsAbsCompl l omega Y T → r ∈ Rl V → (relP (InL (HomLt l omega)) Φ ![HomLt l omega, proj T Y, r] ↔
@@ -180,31 +185,34 @@ end Collapse
 
 /-! ### The theorem -/
 
-/-- **Generic absoluteness of `L(Hom_{<l})`** (Steel, Trang, (16.1)). Let `l` be a limit of limits of Woodin cardinals,
-and let `Hom_{<l}` be sealed. Then a property of `Hom_{<l}`, the projection of an `l`-absolutely complemented tree and a
-real holds in `L(Hom_{<l})` of `N` if and only if it holds there for the extension by a forcing notion in `V_l`.
+/-- **Generic absoluteness of `L(Hom_{<l})`** (Steel, Trang, (16.1)). Let `l` be a limit of limits
+of Woodin cardinals, and let `Hom_{<l}` be sealed. Then a property of `Hom_{<l}`, the projection of
+an `l`-absolutely complemented tree and a real holds in `L(Hom_{<l})` of `N` if and only if it holds
+there for the extension by a forcing notion in `V_l`.
 
-Let `κ < l` be a limit of Woodin cardinals above the forcing notion. For `M = N` and for `M = N[G]`, the direct limit of
-the ultrapowers of `M` by countable towers at Woodin cardinals below `κ` embeds in the ultrapower by the tower at a
-Woodin cardinal between `κ` and `l`, so that it is well-founded, and its reals are the set `ℝ*_κ` of a symmetric
-collapse. The limit map sends the set `p[T]` of a stage to `p[T] ∩ ℝ*_κ`, by the correctness of the towers at the later
-stages. Every element of the image of `Hom_{<l}` comes from a stage, where it is in `Hom_{<l}` by sealing. So the image
-of `Hom_{<l}` is the set `HomSym l H` of the sets `p[T] ∩ ℝ*_κ`, where `T` is `l`-absolutely complemented in some
-`M[H ↾ α]`, `α < κ`. The truth in `L(HomSym l H)` does not depend on the filter `H`, and it is the same for `N` and
-`N[G]` (`relP_homSym_ext`).
+Let `κ < l` be a limit of Woodin cardinals above the forcing notion. For `M = N` and for `M = N[G]`,
+the direct limit of the ultrapowers of `M` by countable towers at Woodin cardinals below `κ` embeds
+in the ultrapower by the tower at a Woodin cardinal between `κ` and `l`, so that it is well-founded,
+and its reals are the set `ℝ*_κ` of a symmetric collapse. The limit map sends the set `p[T]` of a
+stage to `p[T] ∩ ℝ*_κ`, by the correctness of the towers at the later stages. Every element of the
+image of `Hom_{<l}` comes from a stage, where it is in `Hom_{<l}` by sealing. So the image of
+`Hom_{<l}` is the set `HomSym l H` of the sets `p[T] ∩ ℝ*_κ`, where `T` is `l`-absolutely
+complemented in some `M[H ↾ α]`, `α < κ`. The truth in `L(HomSym l H)` does not depend on the filter
+`H`, and it is the same for `N` and `N[G]` (`relP_homSym_ext`).
 
-Steel and Trang argue in this way, with one filter for the tower at a Woodin cardinal above `κ` whose restrictions to
-the towers at Woodin cardinals `δ_i` with supremum `κ` are generic. The proof here differs in the following points.
+Steel and Trang argue in this way, with one filter for the tower at a Woodin cardinal above `κ`
+whose restrictions to the towers at Woodin cardinals `δ_i` with supremum `κ` are generic. The proof
+here differs in the following points.
 
 * The filter is given by Sublemma 7.7 of Steel's paper, for the successor Woodin cardinals below `κ`
   (`exists_limitTower`). Steel and Trang do not discuss its existence.
-* They use one symmetric set of reals for `N` and for `N[G]`. Here the two filters are compared by homogeneity
-  (`relP_homSym_ext`).
-* They state that there is an elementary embedding of `L(Hom_{<l})` of `N` in `L(Hom_{<l})` of `N[G]` that sends
-  `Hom_{<l}` to `Hom_{<l}`. The statement here is an equivalence with the parameters `p[T]` and a real, since the
-  definition in the proof of Lemma 32 has such parameters.
-* They write `Hom_{<l}` for a set of the symmetric extension, which is a model without choice. Here this set is
-  `HomSym l H`. -/
+* They use one symmetric set of reals for `N` and for `N[G]`. Here the two filters are compared by
+  homogeneity (`relP_homSym_ext`).
+* They state that there is an elementary embedding of `L(Hom_{<l})` of `N` in `L(Hom_{<l})` of
+  `N[G]` that sends `Hom_{<l}` to `Hom_{<l}`. The statement here is an equivalence with the
+  parameters `p[T]` and a real, since the definition in the proof of Lemma 32 has such parameters.
+* They write `Hom_{<l}` for a set of the symmetric extension, which is a model without choice. Here
+  this set is `HomSym l H`. -/
 theorem SealedLt.relP_iff {N : Type u} [L.Structure N] [IsZFC N] [Countable N] {l : N} (hl : IsLimLimWoodin l)
     (hs : SealedLt l) {Φ : ∀ A : ZModel.{u}, (Fin 3 → A) → Prop} (hΦ : UP Φ) {Y T r : N}
     (hT : IsAbsCompl l omega Y T) (hr : r ∈ Rl N) {ℙ : ForcingNotion N} (hℙ : ℙ.P ∈ Vs l) (G : Generic ℙ) :

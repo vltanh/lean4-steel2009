@@ -5,12 +5,12 @@ public import DerivedModel.Section5.HomogeneityTower
 /-!
 # Ordinals represented in the ultrapowers by `μ`, `μ*` and `j(μ)`
 
-* `wrk_transfer`: the rank functions of two well-founded relations agree at points that correspond to
-  each other in a back-and-forth system, for a relation of a transitive class and a relation of the
-  universe.
+* `wrk_transfer`: the rank functions of two well-founded relations agree at points that correspond
+  to each other in a back-and-forth system, for a relation of a transitive class and a relation of
+  the universe.
 * `uord_transfer`: let `μ₁` be a measure on `I₁`, let `c : I₁ → I₀`, where `I₀` belongs to a
-  transitive class `W`, and let `μ₀ = {A ∈ W : c⁻¹(A) ∈ μ₁}`. If each function from `I₁` to an ordinal
-  is `h ∘ c` almost everywhere for a function `h ∈ W`, then `[h]_{μ₀}`, computed in `W`, is
+  transitive class `W`, and let `μ₀ = {A ∈ W : c⁻¹(A) ∈ μ₁}`. If each function from `I₁` to an
+  ordinal is `h ∘ c` almost everywhere for a function `h ∈ W`, then `[h]_{μ₀}`, computed in `W`, is
   `[h ∘ c]_{μ₁}`.
 * `chk_uord`: `[f]_μ`, computed in `V`, is `[f]_{μ*}`, computed in `V[G]`.
 * `j_uord`: `[h]_{j(μ)}`, computed in `M`, is the ordinal `[u ↦ h(j(u))]_{μ*}`, computed in `V[J]`.
@@ -161,9 +161,9 @@ theorem isMeasOn_image {K p : V} (hμ : IsMeasOn κ I μ) (hp : IsFunc p I K) :
     exact mem_pre.2 ⟨h2, (mem_sep).2 ⟨hp.app_mem h2, fun A hA =>
       (mem_pre.1 (h3 _ (mem_repl_of_mem hA))).2⟩⟩
 
-/-- **The ordinals `[f]_μ` and `[f]_{μ*}`.** Let `f` be a function of `V[G]` on `I` with values in an
-ordinal. If `f` agrees almost everywhere with the function `h ∈ V`, then `[f]_{μ*}` is the ordinal
-`[h]_μ` of `V`. -/
+/-- **The ordinals `[f]_μ` and `[f]_{μ*}`.** Let `f` be a function of `V[G]` on `I` with values in
+an ordinal. If `f` agrees almost everywhere with the function `h ∈ V`, then `[f]_{μ*}` is the
+ordinal `[h]_μ` of `V`. -/
 theorem chk_uord {ℙ : ForcingNotion V} (hκ : IsLim κ) (hω : omega ∈ κ) (hP : SizeLt ℙ.P κ)
     (hP' : ℙ.P ∈ Vs κ) (G : Generic ℙ) (hμ : IsMeasOn κ I μ) (hβ : IsOrd β) {h : V} {f : G.Ext}
     (hh : IsFunc h I β) (hf : IsFunc f (G.chkEmb I) (G.chkEmb β))

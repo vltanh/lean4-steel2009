@@ -5,8 +5,8 @@ public import DerivedModel.Sharp.Unique
 /-!
 # Sharps: the sequences of indiscernibles are remarkable
 
-* `Sharp.fv_iff_move`: the values of two terms have the same `Δ₁` relations when the indices are moved by an
-  increasing function to another sequence with the same type.
+* `Sharp.fv_iff_move`: the values of two terms have the same `Δ₁` relations when the indices are
+  moved by an increasing function to another sequence with the same type.
 * `Sharp.IsGam.isRem`: a sequence that generates the levels up to its limits is remarkable.
 
 The argument is that for the sharp of a real in A. Kanamori, *The Higher Infinite*, Section 9.
@@ -94,8 +94,8 @@ theorem exists_fv_lv : ∃ K : ℕ, ∀ (A : ZModel.{u}) {c s B α i u : A}, IsL
   · change y = Lv (opair c s) (app (rst (cmp i u) (succ ∅)) ∅) ↔ _
     rw [he]
 
-/-- A finite set of indices moves into a limit ordinal `β > ω` by an increasing function that maps `e` to
-`ω`. -/
+/-- A finite set of indices moves into a limit ordinal `β > ω` by an increasing function that maps
+`e` to `ω`. -/
 theorem exists_shift_omega (hα : IsOrd α) (hβ : IsLim β) (hω : (omega : V) ∈ β) (hD : D ∈ fins α)
     (he : IsOrd e) : ∃ h, IsFunc h D β ∧ (∀ y, y ∈ D → ∀ x, x ∈ D → x ∈ y → app h x ∈ app h y) ∧
       (∀ y, y ∈ D → y ∈ e → app h y ∈ (omega : V)) ∧ (∀ y, y ∈ D → y ∉ e → omega ⊆ app h y) ∧
@@ -216,9 +216,9 @@ theorem IsGam.exists_lt (h : IsGam c s B α i) (hγ : γ ∈ α) (hγl : IsLim �
   obtain ⟨ξ, hξ, h1⟩ := h.cont _ hγ hγl δ hδ
   exact ⟨ξ, hξ, Lv_mono ((h.isOrd _ (h.lim.1.trans hξ hγ)).1 _ h1) _ hx⟩
 
-/-- **The sequences of a sharp are remarkable.** Let a value of a term be in the level of the index `e`. The
-indices move so that `e` moves to the limit `ω`. Then the value is also the value of a term with indices
-below `ω`, so that it does not depend on the indices above `ω`. -/
+/-- **The sequences of a sharp are remarkable.** Let a value of a term be in the level of the index
+`e`. The indices move so that `e` moves to the limit `ω`. Then the value is also the value of a term
+with indices below `ω`, so that it does not depend on the indices above `ω`. -/
 theorem IsGam.isRem (h : IsGam c s B α i) (hl : IsLoc c s B α i) (hω : (omega : V) ∈ α) :
     IsRem c s α i := by
   intro e he n hn v hv v' hv' hk t ht hmem

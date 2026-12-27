@@ -8,8 +8,8 @@ public import DerivedModel.Sharp.Statements
 /-!
 # The sharp of the reals from a normal measure, and `Hom_{<l}`
 
-Let `κ` be a measurable cardinal above a limit `l` of Woodin cardinals. By `NrmBase.isSharp_shp` the set `shp κ B`, for
-the base `B` of a normal ultrafilter on `κ`, is the sharp of `ℝ`.
+Let `κ` be a measurable cardinal above a limit `l` of Woodin cardinals. By `NrmBase.isSharp_shp` the
+set `shp κ B`, for the base `B` of a normal ultrafilter on `κ`, is the sharp of `ℝ`.
 
 * `InShp y`: the real `y` belongs to the sharp of `ℝ`.
 * `mem_shp_iff_ext`: the set `shp κ B` has the same meaning in `V` and in its extensions by partial

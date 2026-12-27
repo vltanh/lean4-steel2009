@@ -27,15 +27,17 @@ carry over.
 
 ## References
 
-* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, the forcing notions of the two cases, and Lemmas 21 and 28.
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, the forcing notions of the two
+  cases, and Lemmas 21 and 28.
 * P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Definition 6.17 and Lemma 6.18.
 
 Lemmas 21 and 28 say that a condition can be strengthened without a change of the finite sequence so
-that it decides countably many statements, with a proof that does not use dependent choice. Steel and
-Trang divide the finite sequences into positive, negative and ambiguous ones. Here the sequences with a
-condition that forces the statement are closed under the operation `npkZ`, as in the proof of Lemma 6.18
-of Koellner and Woodin, where all `U_s` are the cone ultrafilter. The ultrafilters for which the forcing
-is used are compared with the measures of Steel and Trang in `Remark8_4SModel.lean`.
+that it decides countably many statements, with a proof that does not use dependent choice. Steel
+and Trang divide the finite sequences into positive, negative and ambiguous ones. Here the sequences
+with a condition that forces the statement are closed under the operation `npkZ`, as in the proof of
+Lemma 6.18 of Koellner and Woodin, where all `U_s` are the cone ultrafilter. The ultrafilters for
+which the forcing is used are compared with the measures of Steel and Trang in
+`Remark8_4SModel.lean`.
 -/
 
 @[expose] public section

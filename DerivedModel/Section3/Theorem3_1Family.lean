@@ -5,14 +5,14 @@ public import DerivedModel.Section3.Theorem3_1Push
 /-!
 # The homogeneity of the Martin-Solovay trees, for all systems of a tree at once
 
-* `exists_isHomogFor_wmsTree_family`: let `δ` be a Woodin cardinal, `|Y| < δ` and `T` a tree on `Y × Z`. For
-  all sufficiently large `θ`, for all `δ⁺`-complete systems `μ` such that `T` is weakly homogeneous
-  via `μ`, and for `κ < δ`, the tree `ms(μ, θ)` has a `κ`-complete homogeneity system whose measure
-  at `s` depends only on the values of `μ` at the restrictions of `s`.
+* `exists_isHomogFor_wmsTree_family`: let `δ` be a Woodin cardinal, `|Y| < δ` and `T` a tree on
+  `Y × Z`. For all sufficiently large `θ`, for all `δ⁺`-complete systems `μ` such that `T` is weakly
+  homogeneous via `μ`, and for `κ < δ`, the tree `ms(μ, θ)` has a `κ`-complete homogeneity system
+  whose measure at `s` depends only on the values of `μ` at the restrictions of `s`.
 
 The set `Y` is replaced by a bijective image `S ∈ V_δ`. The theorem of Martin and Steel for families
-(`exists_homSys_family`) is applied to all these systems `μ` at the same time, and the measures are moved
-to `ms(μ, θ)` by the maps of `Theorem3_1Push.lean`.
+(`exists_homSys_family`) is applied to all these systems `μ` at the same time, and the measures are
+moved to `ms(μ, θ)` by the maps of `Theorem3_1Push.lean`.
 -/
 
 @[expose] public section
@@ -41,8 +41,8 @@ theorem exists_bij_mem_Vs (hδ : IsInacc δ) (hY : SizeLt Y δ) : ∃ S e d, S �
   · obtain ⟨h1, h2⟩ := hd' _ (hS.2 ⟨y, hy, rfl⟩)
     exact hinj _ _ h1 hy h2.symm
 
-/-- **The homogeneity of the trees `ms(μ, θ)`, uniformly in `μ`.** The support `β` of the homogeneity
-systems can be any set that contains the ordinals of the trees. -/
+/-- **The homogeneity of the trees `ms(μ, θ)`, uniformly in `μ`.** The support `β` of the
+homogeneity systems can be any set that contains the ordinals of the trees. -/
 theorem exists_isHomogFor_wmsTree_family (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt Y δ)
     (Z T : V) : ∃ θ₀, IsOrd θ₀ ∧ ∀ θ, IsOrd θ → θ₀ ⊆ θ →
       ∀ κ, κ ∈ δ → ∀ β M : V, (∀ μ, μ ∈ M → IsWHVia δ' Y Z T μ ∧ msB Y Z μ θ ⊆ β) →

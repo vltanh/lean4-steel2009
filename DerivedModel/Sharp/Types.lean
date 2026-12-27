@@ -5,10 +5,10 @@ public import DerivedModel.Sharp.Defs
 /-!
 # Sharps: definability of the notions, and codes of formulas
 
-* `Sharp.S1T.hfe`, `Sharp.S1T.fv`, `Sharp.D1.tr`, `Sharp.D1.incS`, `Sharp.S1T.jn`, …: the operations of the
-  definition of the sharp have uniform `Σ₁` graphs, and its relations are uniformly `Δ₁`.
-* `Sharp.Nb x`: one natural number `K` gives the hereditarily finite set `x`, in the sense `hfe K = x`, in
-  all models of ZF. `Sharp.Nb.code`: this holds for the code of a formula.
+* `Sharp.S1T.hfe`, `Sharp.S1T.fv`, `Sharp.D1.tr`, `Sharp.D1.incS`, `Sharp.S1T.jn`, …: the operations
+  of the definition of the sharp have uniform `Σ₁` graphs, and its relations are uniformly `Δ₁`.
+* `Sharp.Nb x`: one natural number `K` gives the hereditarily finite set `x`, in the sense
+  `hfe K = x`, in all models of ZF. `Sharp.Nb.code`: this holds for the code of a formula.
 * `Sharp.rIn_iff_of_d1`: a transitive set that is a model of ZF evaluates `Δ₁` relations correctly.
 * `Sharp.mem_of_s1t`: such a set is closed under operations with a uniform `Σ₁` graph.
 -/

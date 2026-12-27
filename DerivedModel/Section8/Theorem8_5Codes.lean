@@ -7,34 +7,34 @@ public import SetModel.SetTheory.BrouwerKleene
 /-!
 # Codes of Lipschitz functions and safe amalgamations
 
-This file supports the direction from right to left of Theorem 8.5 of J. R. Steel, *The derived model
-theorem*, by the argument of D. A. Martin and J. R. Steel, *The tree of a Moschovakis scale is homogeneous*,
-Theorem 1.1. The number `encn x k` codes the finite sequence `x ↾ k`, and every number is such a code. A
-real `σ` codes a Lipschitz function `σ*`.
+This file supports the direction from right to left of Theorem 8.5 of J. R. Steel, *The derived
+model theorem*, by the argument of D. A. Martin and J. R. Steel, *The tree of a Moschovakis scale is
+homogeneous*, Theorem 1.1. The number `encn x k` codes the finite sequence `x ↾ k`, and every number
+is such a code. A real `σ` codes a Lipschitz function `σ*`.
 
 * `lpa σ x`: the value `σ*(x)`. Its digit `k` is `σ(encn x (k + 1))`.
-* `InDm N m`: the number `m` codes an element of the domain of `ρ*`, for a finite sequence `ρ` of length `N`.
-  The empty sequence, with the code `∅`, always belongs to it. `IsEx N x e`: the real `x` leaves this domain
-  at the digit `e`. `exists_isEx`, `IsEx.unique`.
-* `embR N h y`: the value at `y` of the embedding that is given by the function `h` on the numbers. It changes
-  only the digit at which `y` leaves the domain. `IsSh N h`: the function `h` is injective, with
-  `i < h(i)` and `N ≤ h(i)`, so the embedding is safe for both players. `exists_isSh_pair`: there are two
-  such functions with disjoint ranges.
-* `mix N h d b`: the amalgamation. The code `b` is embedded by `embR N h`, and outside the range of the
-  embedding the values are those of `d`. `lpa_mix_embR`, `lpa_mix_of_notMem`, `app_mix_low`,
-  `app_mix_congr`. `mixF N H d B`: the same for a sequence of codes `B_i`, which are embedded by the functions
-  `H_i` with pairwise disjoint ranges (`IsFam`, `exists_isFam`).
+* `InDm N m`: the number `m` codes an element of the domain of `ρ*`, for a finite sequence `ρ` of
+  length `N`. The empty sequence, with the code `∅`, always belongs to it. `IsEx N x e`: the real
+  `x` leaves this domain at the digit `e`. `exists_isEx`, `IsEx.unique`.
+* `embR N h y`: the value at `y` of the embedding that is given by the function `h` on the numbers.
+  It changes only the digit at which `y` leaves the domain. `IsSh N h`: the function `h` is
+  injective, with `i < h(i)` and `N ≤ h(i)`, so the embedding is safe for both players.
+  `exists_isSh_pair`: there are two such functions with disjoint ranges.
+* `mix N h d b`: the amalgamation. The code `b` is embedded by `embR N h`, and outside the range of
+  the embedding the values are those of `d`. `lpa_mix_embR`, `lpa_mix_of_notMem`, `app_mix_low`,
+  `app_mix_congr`. `mixF N H d B`: the same for a sequence of codes `B_i`, which are embedded by the
+  functions `H_i` with pairwise disjoint ranges (`IsFam`, `exists_isFam`).
 * `exists_isLip_fix`: a strategy of the second player from an equation for the answer.
 
-Departure from the source: on p. 5 of the preprint the ranges of the embeddings form a partition of the values
-at the digit at which a real leaves the domain of `ρ*`. Here the ranges are disjoint, and the values outside the
-ranges are those of a default code, as in Claim 3 of the source.
+Departure from the source: on p. 5 of the preprint the ranges of the embeddings form a partition of
+the values at the digit at which a real leaves the domain of `ρ*`. Here the ranges are disjoint, and
+the values outside the ranges are those of a default code, as in Claim 3 of the source.
 
 ## Reference
 
-* D. A. Martin and J. R. Steel, *The tree of a Moschovakis scale is homogeneous*, in *Games, scales and
-  Suslin cardinals: The Cabal Seminar, Volume I*. The page numbers in the files on Theorem 8.5 are those of the
-  authors' preprint of December 2, 2002.
+* D. A. Martin and J. R. Steel, *The tree of a Moschovakis scale is homogeneous*, in *Games, scales
+  and Suslin cardinals: The Cabal Seminar, Volume I*. The page numbers in the files on Theorem 8.5
+  are those of the authors' preprint of December 2, 2002.
 -/
 
 @[expose] public section
@@ -154,7 +154,8 @@ theorem lpa_eq_lip (hx : x ∈ Rl V) : lpa σ x = lip (sgc V) σ x :=
 
 /-! ### The domain of a finite code -/
 
-/-- The number `m` codes an element of the domain of `ρ*`, if the finite sequence `ρ` has length `N`. -/
+/-- The number `m` codes an element of the domain of `ρ*`, if the finite sequence `ρ` has length
+`N`. -/
 def InDm (N m : V) : Prop := m = ∅ ∨ m ∈ N
 
 @[defn] protected theorem DP.inDm {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
@@ -225,8 +226,8 @@ open Classical in
     (h₄ : DT f₄) : DT fun c => embD (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
   unfold DerivedModel.embD; exact .ite (by prove_def) (by prove_def) (by prove_def)
 
-/-- The value at `y` of the embedding over a finite code of length `N` that is given by `h`: the digit at
-which `y` leaves the domain is changed by `h`. -/
+/-- The value at `y` of the embedding over a finite code of length `N` that is given by `h`: the
+digit at which `y` leaves the domain is changed by `h`. -/
 noncomputable def embR (N h y : V) : V := lam omega (embD N h y)
 
 @[defn] protected theorem DT.embR {f₁ f₂ f₃ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃) :
@@ -378,8 +379,8 @@ open Classical in
     DT fun c => mxd (f₁ c) (f₂ c) (f₃ c) (f₄ c) (f₅ c) := by
   unfold DerivedModel.mxd; exact .ite (by prove_def) (by prove_def) (by prove_def)
 
-/-- **The amalgamation** over a finite code of length `N`. The code `b` is embedded by `embR N h`, and the
-values outside the range of the embedding are those of `d`. -/
+/-- **The amalgamation** over a finite code of length `N`. The code `b` is embedded by `embR N h`,
+and the values outside the range of the embedding are those of `d`. -/
 noncomputable def mix (N h d b : V) : V := lam omega (mxd N h d b)
 
 @[defn] protected theorem DT.mix {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃)
@@ -490,8 +491,8 @@ theorem lpa_mix_of_notMem (hx : x ∈ Rl V) (h1 : ∀ y, y ∈ Rl V → embR N h
       rw [app_emb_of_isEx h h9, h7, h5 i hek, app_emb_of_isEx h he]
     · rw [app_emb_of_ne h hN hzR h9 hi h10, h8 i hi h10]
 
-/-- **The digits of the amalgamation.** The digit `j` depends on the digit `j` of `d` and on the digits of
-the embedded code `b` before `j`. -/
+/-- **The digits of the amalgamation.** The digit `j` depends on the digit `j` of `d` and on the
+digits of the embedded code `b` before `j`. -/
 theorem app_mix_congr (hb : b ∈ Rl V) (hb' : b' ∈ Rl V) (hj : j ∈ (omega : V))
     (h1 : app d j = app d' j) (h2 : ∀ i, i ∈ j → app b i = app b' i) :
     app (mix N h d b) j = app (mix N h d' b') j := by
@@ -553,8 +554,8 @@ open Classical in
     DT fun c => mxF (f₁ c) (f₂ c) (f₃ c) (f₄ c) (f₅ c) := by
   unfold DerivedModel.mxF; exact .ite (by prove_def) (by prove_def) (by prove_def)
 
-/-- **The amalgamation of a sequence of codes.** The code `B_i` is embedded by `embR N H_i`, and the values
-outside the ranges of the embeddings are those of `d`. -/
+/-- **The amalgamation of a sequence of codes.** The code `B_i` is embedded by `embR N H_i`, and the
+values outside the ranges of the embeddings are those of `d`. -/
 noncomputable def mixF (N H d B : V) : V := lam omega (mxF N H d B)
 
 @[defn] protected theorem DT.mixF {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃)
@@ -673,7 +674,8 @@ theorem lpa_mixF_of_not (hx : x ∈ Rl V)
     app_cstR (encn_mem hy (succ_mem_omega hm))] at h5
   exact succ_ne_empty _ h5
 
-/-- The digit `j` depends on the digit `j` of `d` and on the digits of the embedded codes before `j`. -/
+/-- The digit `j` depends on the digit `j` of `d` and on the digits of the embedded codes before
+`j`. -/
 theorem app_mixF_congr (hB' : ∀ i, i ∈ (omega : V) → app B' i ∈ Rl V) (hj : j ∈ (omega : V))
     (h1 : app d j = app d' j)
     (h2 : ∀ i, i ∈ (omega : V) → ∀ m, m ∈ j → app (app B i) m = app (app B' i) m) :
@@ -698,9 +700,9 @@ end MixF
 
 /-! ### Strategies from equations -/
 
-/-- **A strategy of the second player from an equation.** Suppose that the digit `k` of `G(σ, τ)` depends on
-the digits of `σ` up to `k` and on the digits of `τ` before `k`. Then there is a Lipschitz function `f` with
-`f(σ) = G(σ, f(σ))`. -/
+/-- **A strategy of the second player from an equation.** Suppose that the digit `k` of `G(σ, τ)`
+depends on the digits of `σ` up to `k` and on the digits of `τ` before `k`. Then there is a
+Lipschitz function `f` with `f(σ) = G(σ, f(σ))`. -/
 theorem exists_isLip_fix {G : V → V → V} (h1 : ∀ σ τ, σ ∈ Rl V → τ ∈ Rl V → G σ τ ∈ Rl V)
     (h2 : ∀ σ σ' τ τ' k, σ ∈ Rl V → σ' ∈ Rl V → τ ∈ Rl V → τ' ∈ Rl V → k ∈ (omega : V) →
       (∀ i, i ∈ succ k → app σ i = app σ' i) → (∀ i, i ∈ k → app τ i = app τ' i) →

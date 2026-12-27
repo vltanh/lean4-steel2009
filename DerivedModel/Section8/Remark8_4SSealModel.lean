@@ -7,27 +7,30 @@ public import DerivedModel.Section8.Remark8_4SSealed
 /-!
 # Sealing in the model of a counterexample
 
-Let `V` be a counterexample to the reflection theorem, and let `N` be the model of a `HomModel` for `V`. Then
-`Hom_{<l}` is sealed in all extensions of `N` by forcing notions in `V_l`.
+Let `V` be a counterexample to the reflection theorem, and let `N` be the model of a `HomModel` for
+`V`. Then `Hom_{<l}` is sealed in all extensions of `N` by forcing notions in `V_l`.
 
-* `UnsealedAt g S f l`: the internal collapse of `V[J]` sends the function `f` to a set different from `Hom_{<l}`.
-  `unsealedAt_iff`: for the function with the constant value `Hom_{<l}` this says that the embedding by the tower does
-  not send `Hom_{<l}` to `Hom_{<l}` of `V[J]`.
-* `exists_condition_of_not_sealedTow`: if `SealedTow l` fails, then a condition of a tower forces the failure.
-* `exists_formula_sealedTow`: one formula defines the failure of `SealedTow` in all countable models of ZFC.
-* `HomModel.sealedTow_of_rflCtr`, `HomModel.sealedLt_of_rflCtr`: the theorem, for the towers of `N` and for the towers
-  of its small extensions.
+* `UnsealedAt g S f l`: the internal collapse of `V[J]` sends the function `f` to a set different
+  from `Hom_{<l}`. `unsealedAt_iff`: for the function with the constant value `Hom_{<l}` this says
+  that the embedding by the tower does not send `Hom_{<l}` to `Hom_{<l}` of `V[J]`.
+* `exists_condition_of_not_sealedTow`: if `SealedTow l` fails, then a condition of a tower forces
+  the failure.
+* `exists_formula_sealedTow`: one formula defines the failure of `SealedTow` in all countable models
+  of ZFC.
+* `HomModel.sealedTow_of_rflCtr`, `HomModel.sealedLt_of_rflCtr`: the theorem, for the towers of `N`
+  and for the towers of its small extensions.
 
 ## References
 
 * J. R. Steel, *The derived model theorem*, Claim 4 in the proof of Lemma 7.4.
 * J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Lemma 31.
 
-Lemma 31 is the alternative that `L(A, ℝ)` of `N[x]` satisfies the formula for some `A ∈ Hom_{<l}` and a real `x`, or
-`Hom_{<l}` is sealed. In a counterexample the first case is excluded. This is a part of `HomModel.leastFor_of_rflCtr`,
-for the levels over the sets below some `C ∈ Hom_{<l}` in place of `L(A, ℝ)`. The proof for one tower is that of Claim 4
-(`towJ_homLt_eq_of_leastFor`). Steel and Trang choose the embedding of `N[x]` for a filter that
-contains a given condition. Here `HomModel.exists_ext` gives such a filter for which `N[J]` is again a model for `V`.
+Lemma 31 is the alternative that `L(A, ℝ)` of `N[x]` satisfies the formula for some `A ∈ Hom_{<l}`
+and a real `x`, or `Hom_{<l}` is sealed. In a counterexample the first case is excluded. This is a
+part of `HomModel.leastFor_of_rflCtr`, for the levels over the sets below some `C ∈ Hom_{<l}` in
+place of `L(A, ℝ)`. The proof for one tower is that of Claim 4 (`towJ_homLt_eq_of_leastFor`). Steel
+and Trang choose the embedding of `N[x]` for a filter that contains a given condition. Here
+`HomModel.exists_ext` gives such a filter for which `N[J]` is again a model for `V`.
 -/
 
 @[expose] public section
@@ -42,8 +45,8 @@ universe u
 
 section Formula
 
-/-- Some internal collapse of the functions in `S` modulo `g` sends the function `f` to a set different from
-`Hom_{<l}`. -/
+/-- Some internal collapse of the functions in `S` modulo `g` sends the function `f` to a set
+different from `Hom_{<l}`. -/
 def UnsealedAt {V : Type u} [L.Structure V] [IsZF V] (g S f l : V) : Prop :=
   ∃ w, IsColl g S w ∧ app w f ≠ HomLt l omega
 
@@ -51,7 +54,8 @@ theorem up_unsealedAt : UP.{u} fun _ (c : Fin 4 → _) => UnsealedAt (c 0) (c 1)
   refine .ex (.and (UP.isColl.subst (t := ![fun _ c => c 0, fun _ c => c 1, fun _ c => c 4]) fun i => ?_) (by prove_up))
   fin_cases i <;> exact .var _
 
-/-- The functions on the conditions of the countable tower at `δ` with values in the transitive closure of `{x}`. -/
+/-- The functions on the conditions of the countable tower at `δ` with values in the transitive
+closure of `{x}`. -/
 noncomputable def towFns {V : Type u} [L.Structure V] [IsZF V] (δ x : V) : V := fnS (condQ δ) (tc (upair x x))
 
 @[defnu] protected theorem UT.towFns {n : ℕ} {f g : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f) (hg : UT g) :
@@ -60,7 +64,8 @@ noncomputable def towFns {V : Type u} [L.Structure V] [IsZF V] (δ x : V) : V :=
 
 variable {N : Type u} [L.Structure N] [IsZFC N] {l δ : N}
 
-/-- The failure of the equality for a generic filter `J` in terms of the internal collapse of `N[J]`. -/
+/-- The failure of the equality for a generic filter `J` in terms of the internal collapse of
+`N[J]`. -/
 theorem unsealedAt_iff {hδ : IsLim δ} {J : Generic (towerQ δ hδ)} {π : (J.uf (.countable hδ)).Ult → J.Ext}
     (hπ : J.IsCollapse (.countable hδ) π) {x l : N} :
     UnsealedAt J.gen (J.chkEmb (towFns δ x)) (J.chkEmb (SetModel.cstF x)) (J.chkEmb l) ↔
@@ -79,8 +84,9 @@ theorem unsealedAt_iff {hδ : IsLim δ} {J : Generic (towerQ δ hδ)} {π : (J.u
 
 variable [Countable N]
 
-/-- **A condition forces the failure.** If the embedding by a countable tower does not send `Hom_{<l}` to `Hom_{<l}` of
-the extension, for one generic filter, then this holds for all generic filters that contain a certain condition. -/
+/-- **A condition forces the failure.** If the embedding by a countable tower does not send
+`Hom_{<l}` to `Hom_{<l}` of the extension, for one generic filter, then this holds for all generic
+filters that contain a certain condition. -/
 theorem exists_condition_of_not_sealedTow (h : ¬ SealedTow l) : ∃ (δ : N) (hδ : IsLim δ), IsWoodin δ ∧ δ ∈ l ∧
     ∃ q, q ∈ (towerQ δ hδ).P ∧ ∀ J : Generic (towerQ δ hδ), q ∈ J →
       UnsealedAt J.gen (J.chkEmb (towFns δ (HomLt l omega))) (J.chkEmb (SetModel.cstF (HomLt l omega)))
@@ -93,8 +99,8 @@ theorem exists_condition_of_not_sealedTow (h : ¬ SealedTow l) : ∃ (δ : N) (h
     ((unsealedAt_iff hπ).2 hne)
   exact ⟨δ, hδ, hW, hδl, q, J.mem_P hq, h1⟩
 
-/-- **One formula for the failure of sealing**, in all countable models of ZFC: a condition of the countable tower at
-some Woodin cardinal below `l` forces `UnsealedAt`. -/
+/-- **One formula for the failure of sealing**, in all countable models of ZFC: a condition of the
+countable tower at some Woodin cardinal below `l` forces `UnsealedAt`. -/
 theorem exists_formula_sealedTow : ∃ χ : L.BoundedFormula Empty 1, ∀ {A : Type u} [L.Structure A] [IsZFC A]
     [Countable A] (l : A), χ.Realize Empty.elim ![l] ↔ ¬ SealedTow l := by
   obtain ⟨ψ, hψ⟩ := up_unsealedAt.{u}
@@ -136,13 +142,14 @@ namespace HomModel
 
 variable {V : Type u} [L.Structure V] [IsZF V] {φ : L.BoundedFormula Empty 2} [Countable V]
 
-/-- **Sealing for the towers of the model.** Suppose that a condition of the countable tower at `δ` forces the failure.
-By `exists_ext` it belongs to a filter `J` such that `N[J]` is the model of a `HomModel` for `V`. So `LeastFor` holds in
-`N` and in `N[J]` by `leastFor_of_rflCtr`, and the equality holds for `J` by `towJ_homLt_eq_of_leastFor`.
+/-- **Sealing for the towers of the model.** Suppose that a condition of the countable tower at `δ`
+forces the failure. By `exists_ext` it belongs to a filter `J` such that `N[J]` is the model of a
+`HomModel` for `V`. So `LeastFor` holds in `N` and in `N[J]` by `leastFor_of_rflCtr`, and the
+equality holds for `J` by `towJ_homLt_eq_of_leastFor`.
 
-Departure from Steel and Trang, Lemma 31: they derive the equality for `J` from an inclusion for which they give no
-argument and which is equivalent to the equality (see `Remark8_4SSeal.lean`). Here it follows from `LeastFor` in `N` and
-in `N[J]`, as in Claim 4 of the proof of Lemma 7.4. -/
+Departure from Steel and Trang, Lemma 31: they derive the equality for `J` from an inclusion for
+which they give no argument and which is equivalent to the equality (see `Remark8_4SSeal.lean`).
+Here it follows from `LeastFor` in `N` and in `N[J]`, as in Claim 4 of the proof of Lemma 7.4. -/
 theorem sealedTow_of_rflCtr (M : HomModel V) (hφ : IsSigma1 φ) (h : RflCtr φ V) {A : V}
     (h1 : φ.Realize Empty.elim ![A, power (Rl V)]) (h2 : ∀ θ, IsTheta θ → ¬ Rfl8 θ A φ) {Y T : M.N}
     (hT : M.Star Y T A) : SealedTow M.l := by
@@ -166,12 +173,14 @@ theorem sealedTow_of_rflCtr (M : HomModel V) (hφ : IsSigma1 φ) (h : RflCtr φ 
   exact (unsealedAt_iff hπ).1 (h3 J hqJ) (towJ_homLt_eq_of_leastFor M.lim hW hδl hδ J hπ hT.1
     (M.leastFor_of_rflCtr h.adPlus h.inL h.sus hφ hθ h1 (h2 θ hθ) hT) h5)
 
-/-- **Sealing in the model of a counterexample.** Let `V` be a counterexample for `φ`, and let `M` be a `HomModel` for
-`V` in which a tree gives the set of the counterexample. Then `Hom_{<l}` is sealed.
+/-- **Sealing in the model of a counterexample.** Let `V` be a counterexample for `φ`, and let `M`
+be a `HomModel` for `V` in which a tree gives the set of the counterexample. Then `Hom_{<l}` is
+sealed.
 
-The failure of `SealedTow` in an extension by a forcing notion in `V_l` is forced by a condition, because one formula
-defines it. By `exists_ext` the condition belongs to a filter `g` such that `N[g]` is the model of a `HomModel` for `V`,
-and there `SealedTow` holds by `sealedTow_of_rflCtr`. -/
+The failure of `SealedTow` in an extension by a forcing notion in `V_l` is forced by a condition,
+because one formula defines it. By `exists_ext` the condition belongs to a filter `g` such that
+`N[g]` is the model of a `HomModel` for `V`, and there `SealedTow` holds by
+`sealedTow_of_rflCtr`. -/
 theorem sealedLt_of_rflCtr (M : HomModel V) (hφ : IsSigma1 φ) (h : RflCtr φ V) {A : V}
     (h1 : φ.Realize Empty.elim ![A, power (Rl V)]) (h2 : ∀ θ, IsTheta θ → ¬ Rfl8 θ A φ) {Y T : M.N}
     (hT : M.Star Y T A) : SealedLt M.l := by

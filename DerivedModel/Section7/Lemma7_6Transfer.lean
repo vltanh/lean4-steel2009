@@ -10,17 +10,18 @@ public import DerivedModel.Section4.StrongCol
 
 The second half of the proof of Lemma 7.6 of J. R. Steel, *The derived model theorem*.
 
-* `EndEmb.exists_isImg`: if the subsets of a forcing notion of `N` are countably many in an outer model `W`,
-  then `W` contains `N`-generic filters.
+* `EndEmb.exists_isImg`: if the subsets of a forcing notion of `N` are countably many in an outer
+  model `W`, then `W` contains `N`-generic filters.
 * `SolForced C`: some condition of `Col(ω, C)` forces that the set of clauses `C` has a solution.
-  `solForced_of_satCl`: this is true in `N` if a model `W ⊇ N` in which `N` is countable has a solution.
-  This is the `Σ¹₁` absoluteness step of the paper.
+  `solForced_of_satCl`: this is true in `N` if a model `W ⊇ N` in which `N` is countable has a
+  solution. This is the `Σ¹₁` absoluteness step of the paper.
 * `solForced_cl76`: the clauses of Lemma 7.6 have a solution in an extension of `V` by `Col(ω, C)`.
-* `IsPair.real_iff`: the reals represented by the second filter `G` of a pair are the elements of `ℝ*` for
-  the first filter `H`.
-* `HasSol l α b H`: the filters exist in a generic extension of `V[H]`, for the set `ℝ*` given by `H`.
-  `exists_hasSol`: this is true for the first filter of a solution, because the extension by `Col(ω, C)` is a
-  generic extension of `V[H]`. `hasSol`: it is true for all `H`, by the homogeneity of `Col(ω, <l)`.
+* `IsPair.real_iff`: the reals represented by the second filter `G` of a pair are the elements of
+  `ℝ*` for the first filter `H`.
+* `HasSol l α b H`: the filters exist in a generic extension of `V[H]`, for the set `ℝ*` given by
+  `H`. `exists_hasSol`: this is true for the first filter of a solution, because the extension by
+  `Col(ω, C)` is a generic extension of `V[H]`. `hasSol`: it is true for all `H`, by the homogeneity
+  of `Col(ω, <l)`.
 * `exists_pair`: the two filters in a generic extension of `V[H]`.
 -/
 
@@ -38,8 +39,8 @@ section Outer
 
 variable {N W : Type u} [L.Structure N] [L.Structure W] [IsZF N] [IsZF W]
 
-/-- If the subsets of a forcing notion of `N` are countably many in `W`, then every condition belongs to an
-`N`-generic filter in `W`. -/
+/-- If the subsets of a forcing notion of `N` are countably many in `W`, then every condition
+belongs to an `N`-generic filter in `W`. -/
 theorem _root_.SetModel.EndEmb.exists_isImg (e : EndEmb N W) (ℚ : ForcingNotion N) (hP : e ℚ.P ≼ᶜ omega)
     (hD : e (power ℚ.P) ≼ᶜ omega) {q : N} (hq : q ∈ ℚ.P) :
     ∃ (K : Generic ℚ) (s : W), IsImg e K s ∧ q ∈ K := by
@@ -75,9 +76,9 @@ theorem solForced_iff {N W : Type u} [L.Structure N] [L.Structure W] [IsZF N] [I
   refine iff_of_eq (congrArg _ (funext fun i => ?_))
   fin_cases i; rfl
 
-/-- **The absoluteness step.** Let `N` be a model that is countable in the outer model `W`. If a set `C ∈ N` of
-clauses has a solution in `W`, then `N` has a condition of `Col(ω, C)` which forces that `C` has a
-solution. -/
+/-- **The absoluteness step.** Let `N` be a model that is countable in the outer model `W`. If a set
+`C ∈ N` of clauses has a solution in `W`, then `N` has a condition of `Col(ω, C)` which forces that
+`C` has a solution. -/
 theorem solForced_of_satCl {N W : Type u} [L.Structure N] [L.Structure W] [IsZFC N] [IsZFC W] [Countable N]
     (e : EndEmb N W) (hN : ∀ x, e x ≼ᶜ omega) {C A : N}
     (hA : ∀ u v, opair u v ∈ C → u ∈ fins A ∧ v ⊆ fins A) {R : W} (hR : SatCl (e C) R) : SolForced C := by
@@ -93,7 +94,8 @@ theorem solForced_of_satCl {N W : Type u} [L.Structure N] [L.Structure W] [IsZFC
   obtain ⟨q, hq, h2⟩ := up_exists_satCl.exists_forced K ![chk C] ⟨R', h1⟩
   exact ⟨q, K.mem_P hq, h2⟩
 
-/-- The clauses of Lemma 7.6 have a solution in an extension of `V` by a collapse of the set of clauses. -/
+/-- The clauses of Lemma 7.6 have a solution in an extension of `V` by a collapse of the set of
+clauses. -/
 theorem solForced_cl76 {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l α b : V}
     (hl : IsLimWoodin l) (hα : IsOrd α) (hb : b ∈ condQ l) : SolForced (cl76 l α b) := by
   obtain ⟨W, _, _, _, e, hl', ⟨h⟩⟩ := exists_towerHull (α := α) hl hb
@@ -204,9 +206,9 @@ theorem opair_mem_val_selN {ℙ : ForcingNotion V} (K : Generic ℙ) {z t : V} :
       have := K.chkEmb.mem_iff.2 h1
       rwa [K.chkEmb.map_opair] at this⟩
 
-/-- **The reals of the ultrapower are the reals of the symmetric collapse.** Let `i` be an embedding of
-`V[H]` in a model `U`, where `H` is the first filter of a pair. The reals `i(y)`, `y ∈ ℝ*`, are the reals of
-`U` that are represented by functions `f` with domain in the second filter. -/
+/-- **The reals of the ultrapower are the reals of the symmetric collapse.** Let `i` be an embedding
+of `V[H]` in a model `U`, where `H` is the first filter of a pair. The reals `i(y)`, `y ∈ ℝ*`, are
+the reals of `U` that are represented by functions `f` with domain in the second filter. -/
 theorem IsPair.real_iff {l α b : V} {H G : V → Prop} {F E : V → V → Prop} (h : IsPair l α b H G F E)
     (hl : IsLimWoodin l) (hb : b ∈ condQ l) {K : Generic (levyCol l)} (hK : K = h.colG)
     (i : EndEmb K.Ext U) {x : U} (hx : x ∈ Rl U) :
@@ -298,8 +300,8 @@ section Defs
 
 variable {A : Type u} [L.Structure A] [IsZF A]
 
-/-- The set of the tuples `⟨c, f, n, m⟩` such that the value of the real `f(x)` at `n` is `m` for all
-`x ∈ c`. -/
+/-- The set of the tuples `⟨c, f, n, m⟩` such that the value of the real `f(x)` at `n` is `m` for
+all `x ∈ c`. -/
 noncomputable def valS (l : A) : A :=
   sep (prod (condQ l) (prod (Freals l) (prod omega omega))) fun z =>
     KVal (pfst z) (pfst (psnd z)) (pfst (psnd (psnd z))) (psnd (psnd (psnd z)))
@@ -310,8 +312,8 @@ theorem mem_valS {l c f n m : A} : opair c (opair f (opair n m)) ∈ valS l ↔
   rw [mem_sep (by unfold KVal; prove_def)]
   simp only [opair_mem_prod, pfst_opair, psnd_opair]
 
-/-- The set `R` satisfies the clauses in `C`, and the elements of `ρ` are the reals represented by the functions
-in `D` with the values in `v`, for the filter given by `R`. -/
+/-- The set `R` satisfies the clauses in `C`, and the elements of `ρ` are the reals represented by
+the functions in `D` with the values in `v`, for the filter given by `R`. -/
 def SolR (C D v ρ R : A) : Prop := SatCl C R ∧ ∀ x, x ∈ Rl A → (x ∈ ρ ↔ ∃ f, f ∈ D ∧
   ∀ n m, n ∈ (omega : A) → m ∈ (omega : A) →
     (opair n m ∈ x ↔ ∃ c, aG c ∈ R ∧ opair c (opair f (opair n m)) ∈ v))
@@ -347,7 +349,8 @@ section Solutions
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {l α b : V}
 
-/-- The property `SolR` for the clauses of Lemma 7.6, in terms of the conditions and functions of `V`. -/
+/-- The property `SolR` for the clauses of Lemma 7.6, in terms of the conditions and functions of
+`V`. -/
 theorem solR_iff {U : Type u} [L.Structure U] [IsZF U] (i : EndEmb V U) {C : V} {ρ R : U} :
     SolR (i C) (i (Freals l)) (i (valS l)) ρ R ↔ SatX C (fun x => i x ∈ R) ∧
       ∀ x, x ∈ Rl U → (x ∈ ρ ↔ ∃ f, f ∈ Freals l ∧ ∀ n m, n ∈ (omega : V) → m ∈ (omega : V) →
@@ -384,8 +387,8 @@ theorem solR_iff {U : Type u} [L.Structure U] [IsZF U] (i : EndEmb V U) {C : V} 
 
 variable [Countable V]
 
-/-- In an extension of `V[H]` there is a solution of the clauses of Lemma 7.6 such that the reals of the
-ultrapower are the elements of `ℝ*`. -/
+/-- In an extension of `V[H]` there is a solution of the clauses of Lemma 7.6 such that the reals of
+the ultrapower are the elements of `ℝ*`. -/
 def HasSol (l α b : V) (H : Generic (levyCol l)) : Prop :=
   ∃ (ℍ : ForcingNotion H.Ext) (K : Generic ℍ) (R : K.Ext), SolR (K.chkEmb (H.chkEmb (cl76 l α b)))
     (K.chkEmb (H.chkEmb (Freals l))) (K.chkEmb (H.chkEmb (valS l))) (K.chkEmb (Rstar H)) R
@@ -466,8 +469,8 @@ theorem hasSol_of_equiv {H H' : Generic (levyCol l)} (E : H'.Ext ≃[L] H.Ext)
   funext i; fin_cases i
   exacts [(hE _).symm, (hE _).symm, (hE _).symm, hR.symm]
 
-/-- **The homogeneity argument.** The filters exist for every generic filter on `Col(ω, <l)`, because their
-existence is decided by conditions and `Col(ω, <l)` is homogeneous. -/
+/-- **The homogeneity argument.** The filters exist for every generic filter on `Col(ω, <l)`,
+because their existence is decided by conditions and `Col(ω, <l)` is homogeneous. -/
 theorem hasSol (hl : IsLimWoodin l) (hα : IsOrd α) (hb : b ∈ condQ l) (H : Generic (levyCol l)) :
     HasSol l α b H := by
   obtain ⟨S, hS⟩ := exists_decides_hasSol hl.1.1 α b
@@ -486,9 +489,9 @@ theorem hasSol (hl : IsLimWoodin l) (hα : IsOrd α) (hb : b ∈ condQ l) (H : G
   obtain ⟨E, hE, -, hR, -⟩ := exists_swG_equiv hl.1.1 (fun z hz => (notMem_empty z hz).elim) H hs
   exact hasSol_of_equiv E hE hR ((hS _).2 ⟨p, h6, h5⟩)
 
-/-- **The two filters over `V[H]`.** In a generic extension of `V[H]` there are filters with the properties of
-`IsPair` such that the elements of `ℝ*` are the reals represented by functions with domain in the second
-filter. -/
+/-- **The two filters over `V[H]`.** In a generic extension of `V[H]` there are filters with the
+properties of `IsPair` such that the elements of `ℝ*` are the reals represented by functions with
+domain in the second filter. -/
 theorem exists_pair (hl : IsLimWoodin l) (hα : IsOrd α) (hb : b ∈ condQ l) (H : Generic (levyCol l)) :
     ∃ (ℍ : ForcingNotion H.Ext) (K : Generic ℍ) (R : K.Ext),
       let i : EndEmb V K.Ext := K.chkEmb.comp H.chkEmb

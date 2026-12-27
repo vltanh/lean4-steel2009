@@ -19,12 +19,13 @@ The argument is that of Claim 4 in the proof of Lemma 7.4 (`claim7_4_4`), with a
 * J. R. Steel, *The derived model theorem*, Claim 4 in the proof of Lemma 7.4.
 * J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Lemma 31.
 
-Departure from the proof of Lemma 31: Steel and Trang factor the embedding of `N` in a model with the reals of `V` as
-`k ∘ j`, where `j` is the embedding by the tower, and they derive the equality from the inclusion of `P(ℝ)` of `V` in the
-image under `k` of `Hom_{<l}` of `N[J]`. They give no argument for this inclusion, which is equivalent to the equality:
-if `Hom_{<l}` of `N[J]` is the set of the sets below some `C ∈ j(Hom_{<l})`, then its image under `k` is the set of the
-sets below `k(C)`, and `k(C)` is in `P(ℝ)` of `V`. Here the least level with the property is compared in `N` and in
-`N[J]`, as Claim 4 compares the canonical witnesses.
+Departure from the proof of Lemma 31: Steel and Trang factor the embedding of `N` in a model with
+the reals of `V` as `k ∘ j`, where `j` is the embedding by the tower, and they derive the equality
+from the inclusion of `P(ℝ)` of `V` in the image under `k` of `Hom_{<l}` of `N[J]`. They give no
+argument for this inclusion, which is equivalent to the equality: if `Hom_{<l}` of `N[J]` is the set
+of the sets below some `C ∈ j(Hom_{<l})`, then its image under `k` is the set of the sets below
+`k(C)`, and `k(C)` is in `P(ℝ)` of `V`. Here the least level with the property is compared in `N`
+and in `N[J]`, as Claim 4 compares the canonical witnesses.
 -/
 
 @[expose] public section

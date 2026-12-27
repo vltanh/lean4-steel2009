@@ -9,17 +9,22 @@ public import DerivedModel.Section8.Remark8_4SSeal
 /-!
 # The ultrapower of Lemma 7.6 and the model `V`
 
-Let `N` be the model of a `HomModel` for `V`. Lemma 7.6 gives an elementary embedding `j` of `N` into an ultrapower
-whose reals are the reals of `V`. The ultrapower and `V` are not submodels of one model, and the ultrapower can be
-ill-founded. The structure `UltComp M γ` lists what they have in common.
+Let `N` be the model of a `HomModel` for `V`. Lemma 7.6 gives an elementary embedding `j` of `N`
+into an ultrapower whose reals are the reals of `V`. The ultrapower and `V` are not submodels of one
+model, and the ultrapower can be ill-founded. The structure `UltComp M γ` lists what they have in
+common.
 
 * `UltComp.R d x`: the real `d` of the ultrapower is the real `x` of `V`.
-* `UltComp.S D A`: the set `D` of the ultrapower and the set `A` of `V` have the same reals as elements.
-* `UltComp.star`, `UltComp.hom`, `UltComp.initial`: `j(p[T])` is the set given by the tree `T`. Each set of reals of `V`
-  belongs to `j(Hom_{<l})`, and these sets are an initial segment of `j(Hom_{<l})` in the Wadge order.
-* `UltComp.hcSatR_iff`: the ultrapower and `V` satisfy the same formulas over `(HC, ∈, A, B)` with real parameters.
+* `UltComp.S D A`: the set `D` of the ultrapower and the set `A` of `V` have the same reals as
+  elements.
+* `UltComp.star`, `UltComp.hom`, `UltComp.initial`: `j(p[T])` is the set given by the tree `T`. Each
+  set of reals of `V` belongs to `j(Hom_{<l})`, and these sets are an initial segment of
+  `j(Hom_{<l})` in the Wadge order.
+* `UltComp.hcSatR_iff`: the ultrapower and `V` satisfy the same formulas over `(HC, ∈, A, B)` with
+  real parameters.
 * `UltComp.level`: the ultrapower computes the level `L_γ(P(ℝ))` of `V`.
-* `UltComp.eq_or_segW`: the sets of reals of `V` are `j(Hom_{<l})` or the sets below one of its elements.
+* `UltComp.eq_or_segW`: the sets of reals of `V` are `j(Hom_{<l})` or the sets below one of its
+  elements.
 * `HomModel.exists_ultComp`: such an ultrapower exists for each ordinal `γ` of `V`.
 
 ## References
@@ -51,8 +56,8 @@ theorem hcSatR_iff_realV {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} (φ : (
   · exact h2
   · exact h3
 
-/-- The statement that two hereditarily countable sets are reals with a relation given by a real formula, for one of the
-predicates. -/
+/-- The statement that two hereditarily countable sets are reals with a relation given by a real
+formula, for one of the predicates. -/
 theorem HP.real₂ {k n : ℕ} (p : Fin k) (ψ : RF 2) (i j : Fin n) : HP fun A (E : Fin k → A) (c : Fin n → HC A) =>
     ((c i).1 ∈ Rl A ∧ (c j).1 ∈ Rl A) ∧ ψ.Real (E p) ![(c i).1, (c j).1] := by
   refine HP.congr (P := fun A E c => ∃ w : HC A, w.1 = omega ∧ (IsFunc (c i).1 w.1 w.1 ∧ IsFunc (c j).1 w.1 w.1) ∧
@@ -102,8 +107,8 @@ theorem exists_formula_rd : ∃ φ : (LP 2).BoundedFormula Empty 1, ∀ (A : ZMo
 variable {D U E : Type u} [L.Structure D] [L.Structure U] [L.Structure E] [IsZF U] [IsZF E] {e₁ : EndEmb D U}
   {e₂ : EndEmb D E} {o R A B : D}
 
-/-- **Real formulas about two sets of reals and real parameters** have the same truth value in two models whose common
-initial part contains the reals and the sets of reals of `U`. -/
+/-- **Real formulas about two sets of reals and real parameters** have the same truth value in two
+models whose common initial part contains the reals and the sets of reals of `U`. -/
 theorem realV_join_span_param {n : ℕ} (ψ : RF n) (t : Fin n → D) (ho : e₁ o = omega) (hR : e₁ R = Rl U)
     (hR' : e₂ R ⊆ Rl E) (hD : ∀ u, u ⊆ Rl U → ∃ d, e₁ d = u) :
     ψ.realV (e₁ R) omega (join2 (e₁ R) (e₁ A) (e₁ B)) (fun i => e₁ (t i)) ↔
@@ -127,8 +132,8 @@ end Span
 
 variable {V : Type u} [L.Structure V] [IsZF V] [Countable V]
 
-/-- An ultrapower of the model `N` of `M` as in Lemma 7.6, compared with `V`. The level `L_γ(P(ℝ))` of `V` is in the
-well-founded part of the ultrapower. -/
+/-- An ultrapower of the model `N` of `M` as in Lemma 7.6, compared with `V`. The level `L_γ(P(ℝ))`
+of `V` is in the well-founded part of the ultrapower. -/
 structure UltComp (M : HomModel V) (γ : V) where
   /-- The ultrafilter on the tower. -/
   G : TowerUF M.N
@@ -186,9 +191,10 @@ theorem map_power_of_equiv (hL : ∀ x : V, InL (power (Rl V)) x) : F (power (Rl
 
 end Construction
 
-/-- **The ultrapower of Lemma 7.6 and `V`.** The model `N[H]` of the symmetric collapse is a submodel of a model with
-the ultrapower, and `V` is isomorphic to the derived model `L(ℝ*, Hom*)` (`HomModel.exists_equiv_outer`). The ordinal `α` of
-Lemma 7.6 is above the rank of the level `L_γ(Hom*)` and above the Wadge ranks of the sets in `Hom*`. -/
+/-- **The ultrapower of Lemma 7.6 and `V`.** The model `N[H]` of the symmetric collapse is a
+submodel of a model with the ultrapower, and `V` is isomorphic to the derived model `L(ℝ*, Hom*)`
+(`HomModel.exists_equiv_outer`). The ordinal `α` of Lemma 7.6 is above the rank of the level
+`L_γ(Hom*)` and above the Wadge ranks of the sets in `Hom*`. -/
 theorem HomModel.exists_ultComp (M : HomModel V) (hL : ∀ x : V, InL (power (Rl V)) x) {γ : V} (hγ : IsOrd γ) :
     Nonempty (UltComp M γ) := by
   have hl := M.lim

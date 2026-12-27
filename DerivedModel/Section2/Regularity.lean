@@ -10,20 +10,21 @@ The remark after Definition 2.16 of J. R. Steel, *The derived model theorem* (p.
 `(2^ℵ₀)⁺`-universally Baire set of reals is Lebesgue measurable and has the property of Baire. The
 reals are the elements of `ω^ω`.
 
-Lebesgue measurability (`IsLebMeas`, in `RegularityDefs.lean`) refers to the product measure on `ω^ω`
-in which each coordinate has the value `n` with probability `2^{-(n+1)}`. The property of Baire is
-`HasBP (Rl V) (opR V)` of the library, for the topology `opR V` of `ω^ω`.
+Lebesgue measurability (`IsLebMeas`, in `RegularityDefs.lean`) refers to the product measure on
+`ω^ω` in which each coordinate has the value `n` with probability `2^{-(n+1)}`. The property of
+Baire is `HasBP (Rl V) (opR V)` of the library, for the topology `opR V` of `ω^ω`.
 
 ## The proof
 
-The paper refers to Feng, Magidor and Woodin for the proof. Let `T` and `U` be trees whose projections
-are complementary in the extensions by posets of size at most `2^ω`, with `A = p[T]`.
+The paper refers to Feng, Magidor and Woodin for the proof. Let `T` and `U` be trees whose
+projections are complementary in the extensions by posets of size at most `2^ω`, with `A = p[T]`.
 
 * `RegularityForcing.lean`: for a poset of sets of reals and a `σ`-ideal with a countable chain
   condition, the trees decide membership in `A` by the forcing relation, outside a set in the ideal.
 * `RegularityCategory.lean`: the poset of the basic open sets and the ideal of the meager sets.
-* `RegularityArith.lean`, `RegularityMeasure.lean`, `RegularityCode.lean`, `RegularityLebesgue.lean`:
-  the poset of the closed sets of positive measure and the ideal of the null sets.
+* `RegularityArith.lean`, `RegularityMeasure.lean`, `RegularityCode.lean`,
+  `RegularityLebesgue.lean`: the poset of the closed sets of positive measure and the ideal of the
+  null sets.
 -/
 
 @[expose] public section

@@ -16,12 +16,12 @@ that is complete for families indexed by elements of `V_κ`.
   `V_{δ⁺}`.
 * `mem_j_iff_subset`, `mem_j_iff_ae`: a set `A ⊆ j(I)` of `M` is in `j(μ)` if and only if `j(B) ⊆ A`
   for some `B ∈ μ`, or `j(u) ∈ A` for almost all `u`. `sep_mem_j_iff`: the same for a property.
-* `exists_eq_app_j`: each function `f : I → M` of `V[J]` is `u ↦ h(j(u))` almost everywhere, for some
-  `h ∈ M`. `exists_app_j`: conversely, `u ↦ h(j(u))` belongs to `V[J]`.
+* `exists_eq_app_j`: each function `f : I → M` of `V[J]` is `u ↦ h(j(u))` almost everywhere, for
+  some `h ∈ M`. `exists_app_j`: conversely, `u ↦ h(j(u))` belongs to `V[J]`.
 * `sep_mem_ustar_iff`: a property holds `μ*`-almost everywhere if and only if it holds at almost all
   `u ∈ I`.
-* `eqU_ustar_iff`, `memU_ustar_iff`: the functions `f` modulo `μ*` compare as the functions `h` modulo
-  `j(μ)`.
+* `eqU_ustar_iff`, `memU_ustar_iff`: the functions `f` modulo `μ*` compare as the functions `h`
+  modulo `j(μ)`.
 * `isUltOn_j`, `j_app`, `isFunc_j`, `j_mem_iff`: elementarity of `j`.
 -/
 
@@ -118,8 +118,8 @@ theorem mem_j_iff_ae (hP : ℙ.P ∈ Vs κ) (hκ : IsOrd κ) (hμ : IsCM κ I μ
     obtain ⟨hu1, hu2⟩ := mem_inter.1 hu
     exact (mem_sdiff.1 (h4 _ (hj.2 hu2))).2 (h1 u hu1)
 
-/-- A property holds `j(μ)`-almost everywhere in `M` if and only if it holds of `j(u)` for `μ`-almost
-all `u`. -/
+/-- A property holds `j(μ)`-almost everywhere in `M` if and only if it holds of `j(u)` for
+`μ`-almost all `u`. -/
 theorem sep_mem_j_iff (hP : ℙ.P ∈ Vs κ) (hκ : IsOrd κ) (hμ : IsCM κ I μ) (hμ' : IsUltOn I μ)
     {P : (J.uf hℙ).Ult → Prop}
     (hPd : DP fun c : Fin 1 → (J.uf hℙ).Ult => P (c 0) := by prove_def) :
@@ -249,9 +249,9 @@ theorem sep_mem_ustar_iff (G : Generic ℙ) (hμ : IsUltOn I μ) {P : G.Ext → 
     obtain ⟨u, hu, rfl⟩ := G.chkEmb.mem_map.1 hx
     exact (mem_sep).2 ⟨G.chkEmb.mem_iff.2 (hμ.sub B hB u hu), h u hu⟩
 
-/-- The functions `f` and `g` of `V[J]` are equal `μ*`-almost everywhere if and only if the functions
-`h` and `h'` of `M` with `f(u) = h(j(u))` and `g(u) = h'(j(u))` for almost all `u` are equal
-`j(μ)`-almost everywhere. -/
+/-- The functions `f` and `g` of `V[J]` are equal `μ*`-almost everywhere if and only if the
+functions `h` and `h'` of `M` with `f(u) = h(j(u))` and `g(u) = h'(j(u))` for almost all `u` are
+equal `j(μ)`-almost everywhere. -/
 theorem eqU_ustar_iff (hπ : J.IsCollapse hℙ π) (hP : ℙ.P ∈ Vs κ) (hκ : IsOrd κ) (hμ : IsCM κ I μ)
     (hμ' : IsUltOn I μ) {f g : J.Ext} {h h' : (J.uf hℙ).Ult}
     (hf : ∃ B, B ∈ μ ∧ ∀ u, u ∈ B → app f (J.chkEmb u) = π (app h ((J.uf hℙ).j u)))

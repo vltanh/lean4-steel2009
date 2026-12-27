@@ -5,27 +5,29 @@ public import DerivedModel.Section8.Theorem8_5Witness
 /-!
 # The homogeneity measures are compatible
 
-Claim 3 in the proof of Theorem 1.1 of D. A. Martin and J. R. Steel, *The tree of a Moschovakis scale is
-homogeneous*, for Theorem 8.5 of J. R. Steel, *The derived model theorem*: if `ρ ↾ k` is an initial segment of
-the finite code `ρ`, then `μ_ρ` projects to `μ_{ρ ↾ k}`.
+Claim 3 in the proof of Theorem 1.1 of D. A. Martin and J. R. Steel, *The tree of a Moschovakis
+scale is homogeneous*, for Theorem 8.5 of J. R. Steel, *The derived model theorem*: if `ρ ↾ k` is an
+initial segment of the finite code `ρ`, then `μ_ρ` projects to `μ_{ρ ↾ k}`.
 
-Let `f` be a winning strategy of the second player in the game for `ρ ↾ k`. In the game for `ρ` the second player
-answers `σ` by the amalgamation `mix k h σ (f σ)`, where `h` has its values above the length of `ρ`.
+Let `f` be a winning strategy of the second player in the game for `ρ ↾ k`. In the game for `ρ` the
+second player answers `σ` by the amalgamation `mix k h σ (f σ)`, where `h` has its values above the
+length of `ρ`.
 
-* `exists_wtn_lle_mix`: if each witness for the embedded code `b` is above a witness for the default code `d`, up to
-  the exit from the domain, then each witness for the amalgamation is above a witness for `d`.
-* `gle_of_mix`: the amalgamation is below `b` in the relations `Gle φ m` for the elements `m` of the domain of
-  `ρ ↾ k`, if `d` is below `b` in these relations.
-* `gle_mix_of_notInDm`: `d` is below the amalgamation in the relations `Gle φ m` for the numbers `m < dom ρ` that
-  are not in the domain of `ρ ↾ k`.
+* `exists_wtn_lle_mix`: if each witness for the embedded code `b` is above a witness for the default
+  code `d`, up to the exit from the domain, then each witness for the amalgamation is above a
+  witness for `d`.
+* `gle_of_mix`: the amalgamation is below `b` in the relations `Gle φ m` for the elements `m` of the
+  domain of `ρ ↾ k`, if `d` is below `b` in these relations.
+* `gle_mix_of_notInDm`: `d` is below the amalgamation in the relations `Gle φ m` for the numbers
+  `m < dom ρ` that are not in the domain of `ρ ↾ k`.
 * `GmHyp.gmM_coh`: Claim 3.
 
 Departure from the source: the authors' preprint of December 2, 2002 uses on p. 10 that
-`θ_u(σ) ≤ θ_u(τ)` implies that for every `i` there is `j` with `θ_{u⌢i}(σ) ≤ θ_{u⌢j}(τ)` (p. 3). This
-implication fails, because the game for `u⌢i` has a finer norm in its payoff. Here the strategy for the game
-at `u` is given directly (`gle_of_mix`): the second player copies the moves of the first player until the run
-leaves the domain of `ρ ↾ k`, and then uses the inverse of the embedding, or a winning strategy at the node at
-which the run leaves the domain.
+`θ_u(σ) ≤ θ_u(τ)` implies that for every `i` there is `j` with `θ_{u⌢i}(σ) ≤ θ_{u⌢j}(τ)` (p. 3).
+This implication fails, because the game for `u⌢i` has a finer norm in its payoff. Here the strategy
+for the game at `u` is given directly (`gle_of_mix`): the second player copies the moves of the
+first player until the run leaves the domain of `ρ ↾ k`, and then uses the inverse of the embedding,
+or a winning strategy at the node at which the run leaves the domain.
 -/
 
 @[expose] public section
@@ -70,8 +72,8 @@ theorem embR_injective (hy : y ∈ Rl V) (hy' : y' ∈ Rl V) (h1 : embR N h y = 
   · exact (embR_inj_on hN hh hy hy' he (succ_mem_omega he.1) (mem_succ.2 (.inr rfl)) fun j _ => by rw [h1]).2 i
       (mem_succ.2 (.inl (h2 i (mem_succ.2 (.inr rfl)))))
 
-/-- The digits up to `k` of a value of the embedding determine the digits up to `k` of the argument, if `k` is not
-before the exit. -/
+/-- The digits up to `k` of a value of the embedding determine the digits up to `k` of the argument,
+if `k` is not before the exit. -/
 theorem exists_embR_congr (hy : y ∈ Rl V) (he : IsEx N y e) (hx : x ∈ Rl V) (hk : k ∈ (omega : V)) (hek : e ⊆ k)
     (h1 : ∀ i, i ∈ succ k → app (embR N h y) i = app x i) :
     ∃ z, z ∈ Rl V ∧ embR N h z = x ∧ app z k = app y k := by
@@ -98,11 +100,11 @@ section Mix
 variable (hN : N ∈ (omega : V)) (hN' : N' ∈ (omega : V)) (hNN : N ⊆ N') (hh : IsSh N' h)
 include hN hN' hNN hh
 
-/-- **The amalgamation is below the embedded code.** Let the default code `d` be below the code `b` in the relations
-`Gle φ m` for all elements `m` of the domain. Then the amalgamation is below `b` in these relations. The second
-player copies the moves of the first player up to the exit `e` from the domain. If the run is in the range of the
-embedding, then the answer is its inverse image. If not, then the second player uses a winning strategy at the node
-`x ↾ e` for the codes `d` and `b`. -/
+/-- **The amalgamation is below the embedded code.** Let the default code `d` be below the code `b`
+in the relations `Gle φ m` for all elements `m` of the domain. Then the amalgamation is below `b` in
+these relations. The second player copies the moves of the first player up to the exit `e` from the
+domain. If the run is in the range of the embedding, then the answer is its inverse image. If not,
+then the second player uses a winning strategy at the node `x ↾ e` for the codes `d` and `b`. -/
 theorem gle_of_mix (hmono : ∀ m k u v, m ∈ (omega : V) → k ∈ (omega : V) → m ⊆ k → u ∈ A → v ∈ A →
       app (app φ k) u ⊆ app (app φ k) v → app (app φ m) u ⊆ app (app φ m) v)
     (hd : d ∈ stA A) (hb : b ∈ stA A) (hdb : ∀ i, i ∈ N → app d i = app b i)
@@ -208,9 +210,9 @@ theorem gle_of_mix (hmono : ∀ m k u v, m ∈ (omega : V) → k ∈ (omega : V)
         ((mem_stA.1 hd).2 x hx) ((mem_stA.1 hb).2 _ (hFR x hx)) h4
 
 omit hNN in
-/-- **The default code is below the amalgamation** in the relations `Gle φ m` for the numbers `m < N'` that are not in
-the domain. The second player copies the moves of the first player. The payoff for `ρ` asks for this inequality, and
-p. 10 of the preprint does not mention it. -/
+/-- **The default code is below the amalgamation** in the relations `Gle φ m` for the numbers
+`m < N'` that are not in the domain. The second player copies the moves of the first player. The
+payoff for `ρ` asks for this inequality, and p. 10 of the preprint does not mention it. -/
 theorem gle_mix_of_notInDm (hmN : ¬ InDm N m) (hm : m ∈ N') : Gle φ m d (mix N h d b) := by
   refine ⟨_, isLip_id, fun x k hx hk hxk => ?_⟩
   rw [app_lam hx]
@@ -226,8 +228,8 @@ theorem gle_mix_of_notInDm (hmN : ¬ InDm N m) (hm : m ∈ N') : Gle φ m d (mix
     rw [hxk, ← h1, app_emb_of_isEx h he] at h3
     exact mem_irrefl _ (hh.le _ ((mem_Rl.1 hy).app_mem he.1) _ ((isOrd_of_mem_omega hN').trans h3 hm))
 
-/-- **Witnesses for the amalgamation.** If each witness for `b` is above a witness for `d` up to the exit from the
-domain, then each witness for the amalgamation is above a witness for `d`. -/
+/-- **Witnesses for the amalgamation.** If each witness for `b` is above a witness for `d` up to the
+exit from the domain, then each witness for the amalgamation is above a witness for `d`. -/
 theorem exists_wtn_lle_mix (hκ : IsOrd κ) (hb : b ∈ Rl V) (hdb : ∀ i, i ∈ N → app d i = app b i)
     (h1 : ∀ P, Wtn S κ b P → ∃ Q, Wtn S κ d Q ∧ Tle κ N Q P) (hP : Wtn S κ (mix N h d b) P) :
     ∃ Q, Wtn S κ d Q ∧ Lle κ Q P := by

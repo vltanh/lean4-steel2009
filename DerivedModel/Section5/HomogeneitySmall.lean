@@ -7,12 +7,12 @@ public import DerivedModel.Section2.MartinSolovaySmall
 
 Let `V[G]` be an extension by a poset of size less than the cardinal `κ`.
 
-* `IsMeasOn.isCM_self`: a `κ`-additive measure is closed under the intersections of the families that
-  are indexed by elements of `V_κ`, for every ordinal `κ`.
+* `IsMeasOn.isCM_self`: a `κ`-additive measure is closed under the intersections of the families
+  that are indexed by elements of `V_κ`, for every ordinal `κ`.
 * `IsMeasOn.ustar_chk`: the filter `μ*` is a `κ`-additive measure in `V[G]`.
 * `not_chk_leC`: the cardinal `κ` does not inject into the poset in `V[G]`.
-* `IsMeasOn.exists_ground_subset`, `IsMeasOn.exists_ustar_eq`: every `κ`-additive measure of `V[G]` on a
-  set of `V` is `μ*` for a measure `μ ∈ V`.
+* `IsMeasOn.exists_ground_subset`, `IsMeasOn.exists_ustar_eq`: every `κ`-additive measure of `V[G]`
+  on a set of `V` is `μ*` for a measure `μ ∈ V`.
 -/
 
 @[expose] public section
@@ -126,8 +126,8 @@ theorem exists_disjoint_of_notMem_ustar (G : Generic ℙ) (hμ : IsUltOn I μ) (
     rw [app_lam (G.mem_P hp), ite_eq_right (h1 p hp)] at h4
     exact (mem_sdiff.1 h4).2 ((mem_sep).2 ⟨huI, h2⟩)
 
-/-- **The measure `μ*`**, from the conditions that decide the membership in a set, as in the proof of
-Proposition 5.4: if neither `A` nor `I \ A` is in `μ*`, then almost all `u` are in neither of the
+/-- **The measure `μ*`**, from the conditions that decide the membership in a set, as in the proof
+of Proposition 5.4: if neither `A` nor `I \ A` is in `μ*`, then almost all `u` are in neither of the
 two sets. (`isMeasOn_star_small` has the same statement, with the proof of Section 2, through the
 functions of the ground model.) -/
 theorem IsMeasOn.ustar_chk (h : IsMeasOn κ I μ) (hκ : IsOrd κ) (hP : SizeLt ℙ.P κ) (G : Generic ℙ) :

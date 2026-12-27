@@ -7,11 +7,12 @@ public import DerivedModel.Section7.Lemma7_6Stages
 # Homogeneity systems at two Woodin cardinals
 
 Let `γ ⊆ δ` be Woodin cardinals at which the ultrafilter `G` on `ℚ_{<l}` is generic, and let
-`A ∈ V[G ∩ ℚ_{<γ}]` be a set of reals in `Hom_{<l}`. In the proof of Lemma 7.6 of J. R. Steel, *The derived
-model theorem*, the image `i_{γ,δ}(A)` is the continuation of `A` in `V[G ∩ ℚ_{<δ}]`.
+`A ∈ V[G ∩ ℚ_{<γ}]` be a set of reals in `Hom_{<l}`. In the proof of Lemma 7.6 of J. R. Steel, *The
+derived model theorem*, the image `i_{γ,δ}(A)` is the continuation of `A` in `V[G ∩ ℚ_{<δ}]`.
 
 * `sysStar_sysStar`: `μ** = μ*`, for a system `μ` of measures of `V` and two generic extensions.
-* `homS_sysStar_ext`: if `A = S_{μ*}`, then `S_{μ**}` is the continuation of `A` in a small extension.
+* `homS_sysStar_ext`: if `A = S_{μ*}`, then `S_{μ**}` is the continuation of `A` in a small
+  extension.
 * `SmallColl.exists_sysMatch_of_isHomK`: a `κ`-homogeneous set of `V[J]` is `S_{μ*}` for a system of
   measures of `V`.
 * `TowerStage.sysMatch_incl₂`: the system `⟨i_γ(μ_s)⟩` is mapped to `⟨i_δ(μ_s)⟩` by `i_{γ,δ}`.
@@ -87,8 +88,8 @@ section Tower
 variable {V : Type u} [L.Structure V] [IsZFC V] {δ : V} {ℙ : ForcingNotion V} {hℙ : SetModel.IsTower δ ℙ}
   {J : Generic ℙ} {π : (J.uf hℙ).Ult → J.Ext} {κ : V}
 
-/-- A `κ`-homogeneous set of `V[J]` is `S_{μ*}`, for a system `μ` of `κ`-complete measures of `V`, and
-`S_{j(μ)}` in the ultrapower. -/
+/-- A `κ`-homogeneous set of `V[J]` is `S_{μ*}`, for a system `μ` of `κ`-complete measures of `V`,
+and `S_{j(μ)}` in the ultrapower. -/
 theorem SmallColl.exists_sysMatch_of_isHomK (H : SmallColl J hℙ π κ) (hκ : IsCard κ) {A : J.Ext}
     (hA : IsHomK (J.chkEmb κ) omega A) : ∃ Z m d, SysMatch J hℙ π κ Z m d ∧
       IsHomog (J.chkEmb κ) omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) ∧
@@ -123,8 +124,8 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {G : TowerUF V} {l γ δ κ : V}
 theorem sizeLt_P (s : TowerStage G γ) (h : γ ∈ κ) : SizeLt (towerQ γ s.lim).P κ :=
   ⟨γ, h, (leC_of_subset fun _ ha => (mem_condQ.1 ha).1).trans s.woodin.1.Vs_leC⟩
 
-/-- The hypotheses of Corollary 5.6 hold for the measures that are `κ`-complete for a Woodin cardinal
-`κ > δ`. -/
+/-- The hypotheses of Corollary 5.6 hold for the measures that are `κ`-complete for a Woodin
+cardinal `κ > δ`. -/
 theorem smallColl (s : TowerStage G γ) (hκ : IsWoodin κ) (hγ : γ ∈ κ) :
     SmallColl s.J (.countable s.lim) s.π κ :=
   ⟨s.col, hκ.1.1.1, hκ.1.2.1, s.sizeLt_P hγ, isTrans_mem_Vs hκ.1.1.1 (fun _ ha => (mem_condQ.1 ha).1)
@@ -168,21 +169,22 @@ theorem sysMatch_incl₂ (s : TowerStage G γ) (t : TowerStage G δ) (h : γ ⊆
       exact (TowerUF.up_incl_iff (P := fun _ c => app (c 0) (c 1) = c 2) (by prove_up) (uf_sub₂ h)
         ![d, s.uf.j y, s.uf.j μ]).2 h5
 
-/-- A set of the form `p[T]`, for an `l`-absolutely complemented tree `T` of `V[J]`, belongs to `Hom_{<l}` of
-`V[J]`. -/
+/-- A set of the form `p[T]`, for an `l`-absolutely complemented tree `T` of `V[J]`, belongs to
+`Hom_{<l}` of `V[J]`. -/
 theorem mem_HomLt_of_isAbsCompl [Countable V] (s : TowerStage G γ) (hl : IsLimWoodin l) (hγ : γ ∈ l)
     {Y T : s.J.Ext} (hT : IsAbsCompl (s.J.chkEmb l) omega Y T) :
     projM T omega Y ∈ HomLt (s.J.chkEmb l) omega := by
   rw [homLt_eq_uBk (hl.ext (s.sizeLt_P hγ) s.J)]
   exact mem_UBk.2 ⟨_, _, hT, rfl⟩
 
-/-- **The embedding `i_{γ,δ}` maps `A` to its continuation** (`lem:7.6`): the main step of the proof of
-Lemma 7.6(c), to which the proof of Lemma 7.4 refers. Let `A ∈ V[G ∩ ℚ_{<γ}]` be the projection of the
-`l`-absolutely complemented tree `T`. Then `i_{γ,δ}(A) = p[T]` in `V[G ∩ ℚ_{<δ}]`.
+/-- **The embedding `i_{γ,δ}` maps `A` to its continuation** (`lem:7.6`): the main step of the proof
+of Lemma 7.6(c), to which the proof of Lemma 7.4 refers. Let `A ∈ V[G ∩ ℚ_{<γ}]` be the projection
+of the `l`-absolutely complemented tree `T`. Then `i_{γ,δ}(A) = p[T]` in `V[G ∩ ℚ_{<δ}]`.
 
-As in the paper, `A = S_{μ*}` for a system of `κ`-complete measures of `V`, where `κ > δ` is a Woodin
-cardinal. In the ultrapower at `γ` this is `S_{i_γ(μ)}`, which `i_{γ,δ}` maps to `S_{i_δ(μ)}`. The
-continuation of `A` is `S_{μ**}`, and `μ** = μ*`, so that Corollary 5.6(1) at `δ` gives the equality. -/
+As in the paper, `A = S_{μ*}` for a system of `κ`-complete measures of `V`, where `κ > δ` is a
+Woodin cardinal. In the ultrapower at `γ` this is `S_{i_γ(μ)}`, which `i_{γ,δ}` maps to
+`S_{i_δ(μ)}`. The continuation of `A` is `S_{μ**}`, and `μ** = μ*`, so that Corollary 5.6(1) at `δ`
+gives the equality. -/
 theorem π_incl₂ [Countable V] (s : TowerStage G γ) (t : TowerStage G δ) (h : γ ⊆ δ) (hl : IsLimWoodin l)
     (hγ : γ ∈ l) (hδ : δ ∈ l) {D : s.M} {Y T : s.J.Ext} (hT : IsAbsCompl (s.J.chkEmb l) omega Y T)
     (hD : s.π D = projM T omega Y) : t.π (s.incl₂ t h D) = projM (s.step t h T) omega (s.step t h Y) := by

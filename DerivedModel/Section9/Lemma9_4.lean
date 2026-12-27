@@ -82,9 +82,10 @@ theorem isPi21_notOD (h : AD W) (hdc : DCon (Rl W)) (hA : A ⊆ Rl W) :
   · rintro ⟨D, hD, h3⟩
     exact ⟨D, hD, (hQ D z hD hz).1 (h1 ![A, D] rfl h3)⟩
 
-/-- `R` is total: by `AD.exists_not_isOD`, under `AD` some real is not ordinal definable from `(A, x)`.
-The model `L(B, ℝ)` is determined by the Wadge rank of `B`, so a real that is ordinal definable in it
-from `A` and `x` is ordinal definable from `A` and `x` in the universe (`ODIn.isOD`). -/
+/-- `R` is total: by `AD.exists_not_isOD`, under `AD` some real is not ordinal definable from
+`(A, x)`. The model `L(B, ℝ)` is determined by the Wadge rank of `B`, so a real that is ordinal
+definable in it from `A` and `x` is ordinal definable from `A` and `x` in the universe
+(`ODIn.isOD`). -/
 theorem exists_notOD (h : AD W) (hdc : DCon (Rl W)) (x : W) : ∃ y, NotOD A x y := by
   obtain ⟨y, hy, h1⟩ := AD.exists_not_isOD h (opair A x)
   exact ⟨y, hy, fun B hB h2 => h1 (h2.isOD h hdc hB)⟩
@@ -169,10 +170,10 @@ theorem _root_.SetModel.EndEmb.jn_mem_unS_scC {W' : Type u} [L.Structure W'] [Is
   refine and_congr_right fun hz => ?_
   rw [← e.map_jn hx hz, e.mem_iff]
 
-/-- **A scale gives a uniformization with the same kind of definition.** Suppose that the relation `R` is
-total and that the set of its pairs has a scale that is ordinal definable from `A` and a real in some
-`L(B, ℝ)`. The function that the relations of the scale give is ordinal definable from the scale in
-`L(B, ℝ)`, and it uniformizes `R`. -/
+/-- **A scale gives a uniformization with the same kind of definition.** Suppose that the relation
+`R` is total and that the set of its pairs has a scale that is ordinal definable from `A` and a real
+in some `L(B, ℝ)`. The function that the relations of the scale give is ordinal definable from the
+scale in `L(B, ℝ)`, and it uniformizes `R`. -/
 theorem exists_unif_of_scale (hdc : DCon (Rl W)) (ht : ∀ x, x ∈ Rl W → ∃ y, NotOD A x y) {ψ x₀ : W}
     (hψ : IsScale ψ (sep (Rl W) fun z => NotOD A (evn z) (odd z))) (h1 : ODIn B (opair A x₀) ψ) :
     ∃ f, IsFunc f (Rl W) (Rl W) ∧ ODIn B (opair A x₀) f ∧ ∀ x, x ∈ Rl W → NotOD A x (app f x) := by
@@ -243,8 +244,8 @@ theorem lemma9_4 (h : AD W) (hdc : DCon (Rl W)) {A : W} (hA : A ⊆ Rl W) :
   ⟨isPi21_notOD h hdc hA, fun x _ => exists_notOD h hdc x, not_exists_unif⟩
 
 /-- For every set `A` of reals there is a `Π²₁(A)` set with no scale that is ordinal definable from
-`A` and a real in some `L(B, ℝ)` (`text:no-od-scale`). The set of the pairs in the relation of Lemma 9.4
-is such a set, because a scale gives a uniformization. -/
+`A` and a real in some `L(B, ℝ)` (`text:no-od-scale`). The set of the pairs in the relation of Lemma
+9.4 is such a set, because a scale gives a uniformization. -/
 theorem exists_no_od_scale (h : AD W) (hdc : DCon (Rl W)) {A : W} (hA : A ⊆ Rl W) :
     ∃ U, IsPi21 A U ∧ U ⊆ Rl W ∧ ¬ ∃ ψ B x₀, IsScale ψ U ∧ B ⊆ Rl W ∧ x₀ ∈ Rl W ∧
       ODIn B (opair A x₀) ψ := by

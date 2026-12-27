@@ -22,13 +22,14 @@ extend `q`, so that one ultrafilter is enough and no induction on `n` is needed.
 
 ## References
 
-* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Lemma 19, the preservation of the subsets of `θ_σ`.
+* J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Lemma 19, the preservation of the
+  subsets of `θ_σ`.
 * P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Lemma 6.16.
 
-Both sources show that one further term adds no new subset of a countable ordinal: the least new subset
-is the same one for almost all terms, since the measure is countably complete, so it is definable
-without the further term. The theorem here is about all further terms of a sequence at once, for the
-ultrafilter `trf`. The argument with the operation `ovt` is not taken from a source.
+Both sources show that one further term adds no new subset of a countable ordinal: the least new
+subset is the same one for almost all terms, since the measure is countably complete, so it is
+definable without the further term. The theorem here is about all further terms of a sequence at
+once, for the ultrafilter `trf`. The argument with the operation `ovt` is not taken from a source.
 -/
 
 @[expose] public section

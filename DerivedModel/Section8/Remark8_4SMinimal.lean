@@ -68,9 +68,9 @@ theorem countable_omega1_inL {V : Type u} [L.Structure V] [IsZF V] (h : AD V) {P
     rwa [e.map_omega] at h6
   exact not_power_leC _ (h3.trans h5)
 
-/-- **A minimal counterexample.** If there is a countable counterexample, then there is one, `W`, such
-that for no hereditarily countable set `P` of `W` the class `L(P)` is a counterexample. One takes
-`W = V`, or `W = L(P)` for a `P` such that `ω₁` of `L(P)` is least. -/
+/-- **A minimal counterexample.** If there is a countable counterexample, then there is one, `W`,
+such that for no hereditarily countable set `P` of `W` the class `L(P)` is a counterexample. One
+takes `W = V`, or `W = L(P)` for a `P` such that `ω₁` of `L(P)` is least. -/
 theorem exists_minimal_rflCtr_of {φ : L.BoundedFormula Empty 2} {V : Type u} [L.Structure V] [IsZF V]
     [Countable V] (h : RflCtr φ V) : ∃ (W : Type u) (_ : L.Structure W) (_ : IsZF W) (_ : Countable W),
       RflCtr φ W ∧ ∀ P : W, IsHC P → ¬ RflCtr φ (classSub (InL P)) := by

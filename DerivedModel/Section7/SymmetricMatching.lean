@@ -92,8 +92,8 @@ theorem hcStar_two (hN : ∀ x, x ∈ N ↔ ∃ w, x = e w) (hl : IsBeth l) {H :
       obtain ⟨n, hn, rfl⟩ := h3 w hw
       exact ⟨hk.emb n, by rw [← hk.emb.map_omega]; exact hk.emb.mem_iff.2 hn, (hk.emb.map_app _ _).symm⟩
 
-/-- **From the closure conditions to the collapse** (`lem:7.5`): Lemma 7.5 from (2) to (1), for the range
-`N` of an end embedding of a countable model. -/
+/-- **From the closure conditions to the collapse** (`lem:7.5`): Lemma 7.5 from (2) to (1), for the
+range `N` of an end embedding of a countable model. -/
 theorem exists_hcStar (hN : ∀ x, x ∈ N ↔ ∃ w, x = e w) (hl : IsBeth l) (hNc : N ≼ᶜ omega)
     (hX : X ≼ᶜ omega) (hXl : X ⊆ Vs (e l)) (h0 : ∅ ∈ X) (hp : ∀ x y, x ∈ X → y ∈ X → upair x y ∈ X)
     (h1 : GenClosed N (e l) X) (h2 : CtblClosed X) :

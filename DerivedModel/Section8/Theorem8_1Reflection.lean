@@ -8,23 +8,24 @@ public import DerivedModel.Section8.Theorem8_1Setting
 # Reflection of `Σ²₁` facts to Suslin and co-Suslin sets
 
 * `exists_real_jn2`: a sentence about `(HC, ∈, A, B)` is a real sentence about the set `jn2 A B`.
-* `exists_scs_hcSat`: let `M` be a transitive submodel of `W` with the same reals, of the form `L(C, ℝ)`, that
-  satisfies AD and DC and has a good tree for its largest Suslin cardinal. A `Σ²₁` fact about a set that is Suslin
-  and co-Suslin in `M`, with a witness in `M`, has a Suslin and co-Suslin witness in `W`.
-* `exists_code_scs`: a Suslin and co-Suslin set and a witness belong to all submodels with the same reals that
-  contain a certain set of reals.
-* `scsReflection_of_submodels`: the reflection hypothesis of Lemma 8.2 holds if every set `D` of reals belongs to a
-  submodel as above, unless all sets of reals are Suslin.
+* `exists_scs_hcSat`: let `M` be a transitive submodel of `W` with the same reals, of the form
+  `L(C, ℝ)`, that satisfies AD and DC and has a good tree for its largest Suslin cardinal. A `Σ²₁`
+  fact about a set that is Suslin and co-Suslin in `M`, with a witness in `M`, has a Suslin and
+  co-Suslin witness in `W`.
+* `exists_code_scs`: a Suslin and co-Suslin set and a witness belong to all submodels with the same
+  reals that contain a certain set of reals.
+* `scsReflection_of_submodels`: the reflection hypothesis of Lemma 8.2 holds if every set `D` of
+  reals belongs to a submodel as above, unless all sets of reals are Suslin.
 
-The argument is not the one of Steel and Trang, who refer to unpublished notes for the case of a largest Suslin
-cardinal. It is that of the reflection theorem of the library, with the comparison of Wilson's thesis, in which types
-over a tree take the place of the envelope.
+The argument is not the one of Steel and Trang, who refer to unpublished notes for the case of a
+largest Suslin cardinal. It is that of the reflection theorem of the library, with the comparison of
+Wilson's thesis, in which types over a tree take the place of the envelope.
 
 ## References
 
 * J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Theorem 1.
-* T. M. Wilson, *Contributions to descriptive inner model theory*, PhD thesis, University of California,
-  Berkeley, 2012, Theorems 3.6.5 and 3.7.1.
+* T. M. Wilson, *Contributions to descriptive inner model theory*, PhD thesis, University of
+  California, Berkeley, 2012, Theorems 3.6.5 and 3.7.1.
 -/
 
 @[expose] public section
@@ -106,8 +107,8 @@ theorem exists_real_jn2 (φ : (LP 2).BoundedFormula Empty 0) : ∃ ψ : RF 0,
   · rintro ⟨c, -, h⟩
     rwa [show (![] : Fin 0 → HC V) = c from funext fun i => i.elim0]
 
-/-- A set of reals that is Suslin and co-Suslin in a transitive submodel with the same reals is Suslin and
-co-Suslin. -/
+/-- A set of reals that is Suslin and co-Suslin in a transitive submodel with the same reals is
+Suslin and co-Suslin. -/
 theorem scs_map {M W : Type u} [L.Structure M] [L.Structure W] [IsZF M] [IsZF W] (j : EndEmb M W)
     (hR : j (Rl M) = Rl W) {B : M} (hB : SCS B) : SCS (j B) := by
   have hsus : ∀ {B}, IsSuslin B → IsSuslin (j B) := fun {B} ⟨T, α, hα, hT, h⟩ =>
@@ -116,9 +117,10 @@ theorem scs_map {M W : Type u} [L.Structure M] [L.Structure W] [IsZF M] [IsZF W]
   have h2 := hsus hB.2
   rwa [j.map_sdiff, hR] at h2
 
-/-- **A set of reals that codes a Suslin and co-Suslin set and another set.** Let `A` be Suslin and co-Suslin and
-`B` a set of reals. There is a set `D` of reals such that every transitive submodel with the same reals that
-contains `D` contains `A` and `B`, and `A` is Suslin and co-Suslin in it. -/
+/-- **A set of reals that codes a Suslin and co-Suslin set and another set.** Let `A` be Suslin and
+co-Suslin and `B` a set of reals. There is a set `D` of reals such that every transitive submodel
+with the same reals that contains `D` contains `A` and `B`, and `A` is Suslin and co-Suslin in
+it. -/
 theorem exists_code_scs {W : Type u} [L.Structure W] [IsZF W] (hc : CCRl W) {A B : W} (hA : SCS A)
     (hB : B ⊆ Rl W) : ∃ D, D ⊆ Rl W ∧ ∀ (M : Type u) [L.Structure M] [IsZF M] (j : EndEmb M W),
       j (Rl M) = Rl W → CCRl M → (∃ D', j D' = D) → ∃ A' B', j A' = A ∧ j B' = B ∧ SCS A' ∧ B' ⊆ Rl M := by
@@ -159,9 +161,9 @@ theorem exists_scs_hcSat {M W : Type u} [L.Structure M] [L.Structure W] [IsZF M]
   obtain ⟨E, hE, h1⟩ := exists_scs hAD hDC hC hgen hT ψ hA hB ((key B hB).1 h)
   exact ⟨j E, hsub hE.subset, scs_map j hR hE, (key E hE.subset).2 h1⟩
 
-/-- **The reflection hypothesis of Lemma 8.2** holds in a model of AD if either all sets of reals are Suslin, or every
-set of reals belongs to a transitive submodel `L(C, ℝ)` with the same reals that satisfies AD and DC and has a good
-tree for its largest Suslin cardinal. -/
+/-- **The reflection hypothesis of Lemma 8.2** holds in a model of AD if either all sets of reals
+are Suslin, or every set of reals belongs to a transitive submodel `L(C, ℝ)` with the same reals
+that satisfies AD and DC and has a good tree for its largest Suslin cardinal. -/
 theorem scsReflection_of_submodels {W : Type u} [L.Structure W] [IsZF W] (hAD : AD W)
     (h : ∀ E, E ⊆ Rl W → ¬ IsSuslin E → ∀ D, D ⊆ Rl W →
       ∃ (M : Type u) (_ : L.Structure M) (_ : IsZF M) (j : EndEmb M W), j (Rl M) = Rl W ∧ AD M ∧ DC M ∧

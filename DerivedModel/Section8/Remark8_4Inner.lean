@@ -7,10 +7,11 @@ public import DerivedModel.Section8.Remark8_4Level
 /-!
 # The model `L(P(ℝ))` if all sets of reals are Suslin
 
-Let `V` be a model of `AD⁺` in which every set of reals is Suslin. The model `L(P(ℝ))` has the same sets of
-reals and the same `Θ`, it satisfies `AD⁺`, and every set of reals is Suslin in it.
+Let `V` be a model of `AD⁺` in which every set of reals is Suslin. The model `L(P(ℝ))` has the same
+sets of reals and the same `Θ`, it satisfies `AD⁺`, and every set of reals is Suslin in it.
 
-* `Rfl8 θ A φ`: the conclusion of the reflection theorem for the set `A` of reals and the formula `φ`.
+* `Rfl8 θ A φ`: the conclusion of the reflection theorem for the set `A` of reals and the formula
+  `φ`.
 * `exists_wr_of_wadgeClosed`: the sets `P` in this conclusion are the sets `P_β(ℝ)` with `β < Θ`.
 * `InL.map_Rl_power`, `InL.map_power_Rl`, `InL.exists_theta`: the reals, the sets of reals and `Θ`.
 * `isSuslin_inner`, `adPlus_inner`: Suslin sets and `AD⁺`.
@@ -27,15 +28,17 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- The conclusion of the reflection theorem: `φ` holds at `A` and `P` in `L_α(P)`, where `α < Θ` and `P` is a
-set of sets of reals that is closed under Wadge reducibility, contains `A` and is not all of `P(ℝ)`. -/
+/-- The conclusion of the reflection theorem: `φ` holds at `A` and `P` in `L_α(P)`, where `α < Θ`
+and `P` is a set of sets of reals that is closed under Wadge reducibility, contains `A` and is not
+all of `P(ℝ)`. -/
 def Rfl8 (θ A : V) (φ : L.BoundedFormula Empty 2) : Prop :=
   ∃ α P, α ∈ θ ∧ P ⊆ power (Rl V) ∧ P ≠ power (Rl V) ∧
     (∀ B C, C ∈ P → B ⊆ Rl V → WLe B C → B ∈ P) ∧ A ∈ P ∧ RIn (Lv P α) φ ![A, P]
 
-/-- **The sets `P_β(ℝ)`.** Under `AD⁺`, a set `P` of sets of reals that is closed under Wadge reducibility and is not
-all of `P(ℝ)` is the set of the sets of reals of Wadge rank less than `β`, for some `β < Θ`. The Wadge order is the
-one in which a set is also reducible to the sets that reduce its complement. -/
+/-- **The sets `P_β(ℝ)`.** Under `AD⁺`, a set `P` of sets of reals that is closed under Wadge
+reducibility and is not all of `P(ℝ)` is the set of the sets of reals of Wadge rank less than `β`,
+for some `β < Θ`. The Wadge order is the one in which a set is also reducible to the sets that
+reduce its complement. -/
 theorem exists_wr_of_wadgeClosed (hV : ADPlus V) {θ P : V} (hθ : IsTheta θ) (hP : P ⊆ power (Rl V))
     (hn : P ≠ power (Rl V)) (hc : ∀ B C, C ∈ P → B ⊆ Rl V → WLe B C → B ∈ P) :
     ∃ β, β ∈ θ ∧ ∀ B, B ∈ P ↔ B ⊆ Rl V ∧ wr B ∈ β := by

@@ -20,8 +20,8 @@ universe u
 
 variable {V : Type u} [L.Structure V]
 
-/-- The set `N` of reals is meager: it is covered by the elements of a countable set of nowhere dense
-sets. -/
+/-- The set `N` of reals is meager: it is covered by the elements of a countable set of nowhere
+dense sets. -/
 def IsMgR [IsZF V] (N : V) : Prop :=
   ∃ S, S ≼ᶜ omega ∧ (∀ A, A ∈ S → IsNwd (opR V) A) ∧ N ⊆ sUnion S
 
@@ -126,8 +126,8 @@ theorem isSmallIdeal_nbF : IsSmallIdeal (nbF V) IsMgR where
     · exact ⟨O, hO, ⟨x, hx⟩, Subset.refl _, fun z hz hz' =>
         hxU ⟨z, mem_inter.2 ⟨hz, (mem_sdiff.1 hz').1⟩⟩⟩
 
-/-- Trees with complementary projections in the extensions by the poset of the basic open sets project to
-sets with the property of Baire. -/
+/-- Trees with complementary projections in the extensions by the poset of the basic open sets
+project to sets with the property of Baire. -/
 theorem hasBP_of_trees [Countable V] {T₀ Y₀ T₁ Y₁ : V} (h₀ : IsTreeOn T₀ Y₀) (h₁ : IsTreeOn T₁ Y₁)
     (h : ∀ G : Generic (nbF V), proj (G.chkEmb T₀) (G.chkEmb Y₀) =
       Rl G.Ext \ proj (G.chkEmb T₁) (G.chkEmb Y₁)) : HasBP (Rl V) (opR V) (proj T₀ Y₀) := by

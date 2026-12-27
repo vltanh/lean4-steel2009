@@ -7,14 +7,15 @@ public import DerivedModel.Section7.Lemma7_6Ultrafilter
 # The ultrapowers at the Woodin cardinals below `l`
 
 Let `G` be an ultrafilter on the tower `ℚ_{<l}` whose restriction to `ℚ_{<δ}` is generic for certain
-Woodin cardinals `δ < l`. This module relates `Ult(V, G)` and the ultrapowers `Ult(V, G ∩ ℚ_{<δ})`, as in
-the proof of Lemma 7.6 of J. R. Steel, *The derived model theorem*.
+Woodin cardinals `δ < l`. This module relates `Ult(V, G)` and the ultrapowers `Ult(V, G ∩ ℚ_{<δ})`,
+as in the proof of Lemma 7.6 of J. R. Steel, *The derived model theorem*.
 
 * `TowerUF.incl`: the natural embedding `σ : Ult(V, J₁) → Ult(V, J₂)` for `J₁ ⊆ J₂`, with
   `σ([f]) = [f]`. It is elementary (`TowerUF.up_incl_iff`) and commutes with the embeddings of `V`
   (`TowerUF.incl_j`).
-* `TowerStage G δ`: a Woodin cardinal `δ` with a generic filter `J = G ∩ ℚ_{<δ}` and the collapse `π` of
-  `Ult(V, J)`. `TowerStage.incl` is the embedding `σ`, `TowerStage.incl₂` the embedding `i_{γ,δ}`.
+* `TowerStage G δ`: a Woodin cardinal `δ` with a generic filter `J = G ∩ ℚ_{<δ}` and the collapse
+  `π` of `Ult(V, J)`. `TowerStage.incl` is the embedding `σ`, `TowerStage.incl₂` the embedding
+  `i_{γ,δ}`.
 * `TowerStage.E`: the embedding of `V[J]` in an outer model that contains `G`.
   `TowerStage.step`: the embedding of `V[G ∩ ℚ_{<γ}]` in `V[G ∩ ℚ_{<δ}]`.
 * `TowerStage.realOf`: a real `d` of `Ult(V, J)` and its image `σ(d)` are the same real.
@@ -104,8 +105,8 @@ section Defs
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
-/-- A Woodin cardinal `δ` such that `J = G ∩ ℚ_{<δ}` is generic, with the collapse `π` of the generic
-ultrapower `Ult(V, J)`. -/
+/-- A Woodin cardinal `δ` such that `J = G ∩ ℚ_{<δ}` is generic, with the collapse `π` of the
+generic ultrapower `Ult(V, J)`. -/
 structure TowerStage (G : TowerUF V) (δ : V) where
   lim : IsLim δ
   woodin : IsWoodin δ
@@ -225,8 +226,8 @@ theorem exists_real_eq {x : s.J.Ext} (hx : x ∈ Rl s.J.Ext) : ∃ d, d ∈ Rl s
     exact ⟨s.uf.j m, (s.π_j_omega hm).trans h1.symm⟩
   exact ⟨d, s.col.emb.mem_Rl_iff.1 hx, rfl⟩
 
-/-- **The reals.** A real `d` of `Ult(V, J)` is mapped by `σ` to the real of `Ult(V, G)` that is equal to the
-image of `d` in the outer model. -/
+/-- **The reals.** A real `d` of `Ult(V, J)` is mapped by `σ` to the real of `Ult(V, G)` that is
+equal to the image of `d` in the outer model. -/
 theorem realOf {d : s.M} (hd : d ∈ Rl s.M) : RealOf G i (s.incl d) (s.E hl hγ hg (s.π d)) := by
   refine ⟨s.incl_mem_Rl.2 hd, (s.E hl hγ hg).mem_Rl_iff.2 (s.col.emb.mem_Rl_iff.2 hd), fun n m hn hm => ?_⟩
   rw [← s.E_chk hl hγ hg, ← s.E_chk hl hγ hg, ← (s.E hl hγ hg).map_app, (s.E hl hγ hg).eq_iff,

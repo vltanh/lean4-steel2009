@@ -15,11 +15,11 @@ A `Σ¹₂` formula (`Sigma12`) is given in Kleene's normal form
   `φ(x, a) : ∃ y ∈ ω^ω, ∀ z ∈ ω^ω, ∃ n ∈ ω, ρ(x ↾ n, a ↾ n, y ↾ n, z ↾ n)`,
 
 where `ρ` is a relation on finite sequences that a bounded formula of set theory defines with the
-parameter `V_ω`. So `ρ` is an arithmetical relation, and all recursive relations are of this form. The
-set of the reals with `φ(x, a)` is `φ.set a`. One syntactic object gives a set of reals in each model of
-set theory. The class of the sets does not change if the matrix of the formula is an arbitrary
-arithmetical formula, by the normal form theorem, and it is the class of the lightface `Σ¹₂` sets
-for formulas `ρ` that do not use `a`.
+parameter `V_ω`. So `ρ` is an arithmetical relation, and all recursive relations are of this form.
+The set of the reals with `φ(x, a)` is `φ.set a`. One syntactic object gives a set of reals in each
+model of set theory. The class of the sets does not change if the matrix of the formula is an
+arbitrary arithmetical formula, by the normal form theorem, and it is the class of the lightface
+`Σ¹₂` sets for formulas `ρ` that do not use `a`.
 
 The hypothesis "`φ` and `ψ` define complementary sets, provably in ZFC" is stated semantically: for
 all reals `x` and `a` of every model of ZFC exactly one of `φ(x, a)` and `ψ(x, a)` holds. By the

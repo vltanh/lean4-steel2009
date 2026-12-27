@@ -30,8 +30,8 @@ have the properties from which the model with Woodin cardinals is constructed.
 * J. Steel, N. Trang, *AD⁺, derived models, and Σ₁-reflection*, Lemmas 15, 19 and 27.
 * P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Theorem 5.43 and Lemma 6.16.
 
-The Woodin cardinals are the ordinals `Θ_d` for the degrees `d` of the entry, by Theorem 5.43 of Koellner
-and Woodin, where Steel and Trang have the ordinal `Θ` of the model `HOD_{σ ∪ {σ}}` (see
+The Woodin cardinals are the ordinals `Θ_d` for the degrees `d` of the entry, by Theorem 5.43 of
+Koellner and Woodin, where Steel and Trang have the ordinal `Θ` of the model `HOD_{σ ∪ {σ}}` (see
 `Remark8_4SModel.lean`).
 -/
 

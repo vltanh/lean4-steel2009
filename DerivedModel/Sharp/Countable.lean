@@ -5,21 +5,22 @@ public import DerivedModel.Sharp.Remarkable
 /-!
 # Sharps: reduction to countable sequences of indiscernibles
 
-Let `V` be a model of ZF and dependent choice for the reals. The sharp of a set `C` of reals is determined
-by countable sequences of indiscernibles for models `L(C ∩ s, s)`, `s ⊆ ℝ`.
+Let `V` be a model of ZF and dependent choice for the reals. The sharp of a set `C` of reals is
+determined by countable sequences of indiscernibles for models `L(C ∩ s, s)`, `s ⊆ ℝ`.
 
-* `Sharp.wf_of_countable`: the relation between the terms with indices below `α` is well-founded for all
-  limits `α`, if there are sequences of indiscernibles of all countable limit lengths.
-* `Sharp.exists_isCl`: a real belongs to a countable set of reals that is closed under the witnesses for the
-  type `B`.
-* `Sharp.isSharp_of_local`: a set `B` of reals is `C^#` if for each real `r` and each countable limit
-  `β > ω` there are a set `s` of reals with `r ∈ s` and a remarkable sequence of indiscernibles for
-  `L(C ∩ s, s)` of the length `β` and with the type `B`.
+* `Sharp.wf_of_countable`: the relation between the terms with indices below `α` is well-founded for
+  all limits `α`, if there are sequences of indiscernibles of all countable limit lengths.
+* `Sharp.exists_isCl`: a real belongs to a countable set of reals that is closed under the witnesses
+  for the type `B`.
+* `Sharp.isSharp_of_local`: a set `B` of reals is `C^#` if for each real `r` and each countable
+  limit `β > ω` there are a set `s` of reals with `r ∈ s` and a remarkable sequence of
+  indiscernibles for `L(C ∩ s, s)` of the length `β` and with the type `B`.
 * `IsSharp.exists_countable`: if `B` is `C^#`, then there are such sets `s` that are countable, with
   hereditarily countable sequences (`Sharp.IsGam.isHC`).
 
-The arguments are those for the sharp of a real in A. Kanamori, *The Higher Infinite*, Section 9 (the
-well-foundedness of the models of a remarkable character is a statement about countable ordinals).
+The arguments are those for the sharp of a real in A. Kanamori, *The Higher Infinite*, Section 9
+(the well-foundedness of the models of a remarkable character is a statement about countable
+ordinals).
 -/
 
 @[expose] public section
@@ -86,8 +87,8 @@ theorem IsLoc.sc_mem (h : IsLoc c s B α i) (hn : n ∈ (omega : V)) : ∀ z, z 
   · rw [sc_empty]; exact h.evn_mem hz
   · rw [sc_succ hn]; exact ih _ (h.odd_mem hz)
 
-/-- The comparison of two terms, in a sequence of indiscernibles and with an increasing function `G` that
-moves the indices. -/
+/-- The comparison of two terms, in a sequence of indiscernibles and with an increasing function `G`
+that moves the indices. -/
 theorem er_iff_move (hα : IsOrd α) (hS : S ⊆ Rl V) (hs : IsLoc (C ∩ s) s B β i)
     (hg : IsFunc g E β) (hgm : ∀ y, y ∈ E → ∀ x, x ∈ E → x ∈ y → app g x ∈ app g y)
     (ha : a ∈ Dt S α) (hb : b ∈ Dt S α) (has : pfst a ∈ s) (hbs : pfst b ∈ s) (haE : ran (psnd a) ⊆ E)
@@ -124,10 +125,10 @@ theorem er_iff_move (hα : IsOrd α) (hS : S ⊆ Rl V) (hs : IsLoc (C ∩ s) s B
     (Fin.forall_fin_two.2 ⟨ha, hb⟩) h' henv (Fin.forall_fin_two.2 ⟨hfa', hfb'⟩)
     (Fin.forall_fin_two.2 ⟨hfit, hfit'⟩)).1 h1
 
-/-- **Well-foundedness is a statement about countable ordinals.** Assume dependent choice for the reals. If
-there are sequences of indiscernibles of all countable limit lengths, with every real in one of the sets
-`s`, then the relation between the terms is well-founded for all lengths `α`: a descending sequence of
-terms has countably many indices and countably many reals. -/
+/-- **Well-foundedness is a statement about countable ordinals.** Assume dependent choice for the
+reals. If there are sequences of indiscernibles of all countable limit lengths, with every real in
+one of the sets `s`, then the relation between the terms is well-founded for all lengths `α`: a
+descending sequence of terms has countably many indices and countably many reals. -/
 theorem wf_of_countable (hdc : DCon (Rl V)) (hα : IsLim α) (hS : S ⊆ Rl V)
     (h : ∀ r, r ∈ Rl V → ∀ β, IsLim β → β ≼ᶜ omega → omega ∈ β → ∃ s i, r ∈ s ∧ IsLoc (C ∩ s) s B β i)
     (hQ : Q ⊆ Dt S α) (hQ0 : ∃ a, a ∈ Q) : ∃ a, a ∈ Q ∧ ∀ b, b ∈ Q → ¬ ER C B α b a := by
@@ -186,8 +187,8 @@ theorem wf_of_countable (hdc : DCon (Rl V)) (hα : IsLim α) (hS : S ⊆ Rl V)
 
 /-! ### Countable closed sets of reals -/
 
-/-- The real `y` lists a set of reals that contains the reals listed by `x`, the constant reals, the joins
-of two reals listed by `x`, and the witnesses for the reals listed by `x`. -/
+/-- The real `y` lists a set of reals that contains the reals listed by `x`, the constant reals, the
+joins of two reals listed by `x`, and the witnesses for the reals listed by `x`. -/
 def StpCl (B x y : V) : Prop :=
   ∀ m, m ∈ (omega : V) → (∃ l, l ∈ (omega : V) ∧ sc y l = sc x m) ∧
     (∃ l, l ∈ (omega : V) ∧ sc y l = cstR m) ∧
@@ -267,8 +268,8 @@ theorem exists_stpCl (hdc : DCon (Rl V)) (B : V) (hx : x ∈ Rl V) : ∃ y, y �
     obtain ⟨l', hl', h'⟩ := h8 hl h
     exact ⟨l', hl', by rw [h']; exact h3 _ hj m n k hm hn hk rfl hz⟩
 
-/-- **Countable closed sets of reals.** Every real is in a countable set of reals that is closed under the
-witnesses for `B`. -/
+/-- **Countable closed sets of reals.** Every real is in a countable set of reals that is closed
+under the witnesses for `B`. -/
 theorem exists_isCl (hdc : DCon (Rl V)) (B : V) (hr : r ∈ Rl V) : ∃ S, r ∈ S ∧ S ≼ᶜ omega ∧ IsCl S B := by
   obtain ⟨x₀, hx₀, h0⟩ := hdc.exists_real_seq (P := fun _ y => y = r) fun _ _ => ⟨r, hr, rfl⟩
   obtain ⟨f, hf, hf0, hf1⟩ := hdc.exists_seq (R := StpCl B) hx₀ (fun x hx => exists_stpCl hdc B hx)
@@ -365,9 +366,10 @@ theorem IsGam.isHC (h : IsGam c s B α i) (hs : s ≼ᶜ omega) (hα : α ≼ᶜ
 theorem inter_Rl (hC : C ⊆ Rl V) : C ∩ Rl V = C := SetModel.ext fun z => by
   rw [mem_inter]; exact ⟨fun h => h.1, fun h => ⟨h, hC z h⟩⟩
 
-/-- **A local condition for sharps.** Assume dependent choice for the reals. The set `B` of reals is `C^#` if
-for each real `r` and each countable limit `β > ω` there is a remarkable sequence of indiscernibles for
-`L(C ∩ s, s)` with the length `β` and the type `B`, where `s` is a set of reals that contains `r`. -/
+/-- **A local condition for sharps.** Assume dependent choice for the reals. The set `B` of reals is
+`C^#` if for each real `r` and each countable limit `β > ω` there is a remarkable sequence of
+indiscernibles for `L(C ∩ s, s)` with the length `β` and the type `B`, where `s` is a set of reals
+that contains `r`. -/
 theorem isSharp_of_local (hdc : DCon (Rl V)) (hC : C ⊆ Rl V) (hB : B ⊆ Rl V)
     (h : ∀ r, r ∈ Rl V → ∀ β, IsLim β → β ≼ᶜ omega → omega ∈ β →
       ∃ s i, r ∈ s ∧ IsLoc (C ∩ s) s B β i ∧ IsRem (C ∩ s) s β i) : IsSharp C B := by
@@ -383,9 +385,9 @@ theorem isSharp_of_local (hdc : DCon (Rl V)) (hC : C ⊆ Rl V) (hB : B ⊆ Rl V)
   rw [inter_Rl hC] at hj
   exact ⟨j, hj⟩
 
-/-- **Countable sequences for a sharp.** Let `B` be `C^#`. For each real `r` and each countable limit `β > ω`
-there is a remarkable sequence of indiscernibles for `L(C ∩ s, s)` with the length `β` and the type `B`, where
-`s` is a countable set of reals that contains `r`. -/
+/-- **Countable sequences for a sharp.** Let `B` be `C^#`. For each real `r` and each countable
+limit `β > ω` there is a remarkable sequence of indiscernibles for `L(C ∩ s, s)` with the length `β`
+and the type `B`, where `s` is a countable set of reals that contains `r`. -/
 theorem _root_.DerivedModel.IsSharp.exists_countable (hdc : DCon (Rl V)) (hC : C ⊆ Rl V) (h : IsSharp C B)
     (hr : r ∈ Rl V) (hβ : IsLim β) (hβω : β ≼ᶜ omega) (hωβ : omega ∈ β) :
     ∃ s i, r ∈ s ∧ s ≼ᶜ omega ∧ IsHC i ∧ IsLoc (C ∩ s) s B β i ∧ IsRem (C ∩ s) s β i := by
