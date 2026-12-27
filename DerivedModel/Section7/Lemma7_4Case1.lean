@@ -348,7 +348,7 @@ theorem IsRestr.exists_witness_down (hl : IsLimWoodin l) (hα : α ∈ l) (h : I
   obtain ⟨𝕋, h𝕋, J, e, he⟩ := h.exists_small hl hγ h' hαγ
   have hA : projM T omega Y ∈ HomLt (K.chkEmb l) omega := by
     rw [homLt_eq_uBk hlK, mem_UBk]; exact ⟨Y, T, hT, rfl⟩
-  refine (sigHom_iff_ext hlK hA h𝕋 J ⟨Y, T, hT, rfl, rfl⟩ φ).2 ?_
+  refine (theorem6_1 hlK hA h𝕋 J ⟨Y, T, hT, rfl, rfl⟩ φ).2 ?_
   obtain ⟨B, hB, h1⟩ := hB
   obtain ⟨B, rfl⟩ := e.surjective B
   have h2 : e (projM (J.chkEmb T) omega (J.chkEmb Y)) = projM (h.step h' hαγ T) omega (h.step h' hαγ Y) := by

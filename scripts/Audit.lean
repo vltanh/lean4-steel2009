@@ -802,9 +802,8 @@ meta def paperResults : List (String × Name) :=
    ("Corollary 5.6-1 (3)", ``DerivedModel.SysMatch.homS_eq),
    ("Corollary 5.6-weak", ``DerivedModel.corollary5_6_1_weak),
    ("Corollary 5.6-2", ``DerivedModel.corollary5_6_2),
-   ("Theorem 6.1", ``DerivedModel.sigHom_iff_ext),
+   ("Theorem 6.1", ``DerivedModel.theorem6_1),
    ("Theorem 6.1 (2)", ``DerivedModel.exists_UR_iff_ext),
-   ("Theorem 6.1 (3)", ``DerivedModel.theorem6_1),
    ("Remark 6.2", ``DerivedModel.remark6_2),
    ("Remark 6.2-homogeneous", ``DerivedModel.remark6_2_homogeneous),
    ("Remark 6.3", ``DerivedModel.remark6_3),
@@ -848,6 +847,8 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 8.2", ``DerivedModel.lemma8_2),
    ("Lemma 8.2-relative", ``DerivedModel.lemma8_2_relative),
    ("Lemma 8.2-coded", ``DerivedModel.lemma8_2_coded),
+   ("8.2 counterexample coOD", ``DerivedModel.not_scaleProperty_coOD),
+   ("8.2 counterexample coOD derived", ``DerivedModel.derivedM_not_scaleProperty_coOD),
    ("8.2 counterexample", ``DerivedModel.not_scaleProperty_countable),
    ("8.2 counterexample derived", ``DerivedModel.derivedM_not_scaleProperty_countable),
    ("8.2 real parameters", ``DerivedModel.not_scaleProperty_real_parameters),
@@ -879,9 +880,7 @@ meta def paperResults : List (String × Name) :=
    ("homstar initial (2)", ``DerivedModel.inL_of_not_scs),
    ("Corollary 9.5", ``DerivedModel.corollary9_5),
    ("Theorem 9.3", ``DerivedModel.theorem9_3),
-   ("consistency adr", ``DerivedModel.exists_model_adr),
-   ("8.2 counterexample coOD", ``DerivedModel.not_scaleProperty_coOD),
-   ("8.2 counterexample coOD derived", ``DerivedModel.derivedM_not_scaleProperty_coOD)]
+   ("consistency adr", ``DerivedModel.exists_model_adr)]
 
 /-- The TeX labels of the numbered results that the package `SetModel` proves. Its docstrings do not
 name the paper. -/

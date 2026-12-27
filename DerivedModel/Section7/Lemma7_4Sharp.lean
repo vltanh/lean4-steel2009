@@ -276,7 +276,7 @@ theorem exists_witness_of_homstar (hl : IsLimWoodin l) {C : V} {C' B' : DerivedM
   have h4 := (hcSat_isStar_pair hl hγ h' h3 hB₁ φ ![] ![] fun i => i.elim0).2 h1
   have hC₀ : projM T omega Y ∈ HomLt l omega := by
     rw [homLt_eq_uBk hl, mem_UBk]; exact ⟨Y, T, hT, rfl⟩
-  exact (sigHom_iff_ext hl hC₀ hs K ⟨Y, T, hT, rfl, rfl⟩ φ).2
+  exact (theorem6_1 hl hC₀ hs K ⟨Y, T, hT, rfl, rfl⟩ φ).2
     (h.exists_witness_down hl h0 hγ h' h0γ hT₀ ⟨B₀, hB₀, h4⟩)
 
 /-- **Claim 2** in the proof of Lemma 7.4: "for any `g ∈ HC*`, `Hom_{<λ}^{V[g]}` is closed under

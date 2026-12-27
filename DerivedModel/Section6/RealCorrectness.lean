@@ -71,7 +71,7 @@ theorem exists_UR_iff_ext (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Gene
   obtain ⟨A', hA'⟩ := exists_continues hl hAl G
   have hA'' : ∀ y, y ∈ A' ↔ y = G.chkEmb z := fun y => by
     rw [(IsExtn.of_continues hl hℙ hAl hA').unique (.singleton hl hℙ G hz) hl]; simp
-  have h1 := sigHom_iff_ext hl hAl hℙ G hA' Φ
+  have h1 := theorem6_1 hl hAl hℙ G hA' Φ
   refine Iff.trans ?_ (h1.trans ?_)
   · exact exists_congr fun E => and_congr_right fun _ => (key hz hA).symm
   · refine exists_congr fun E => and_congr_right fun _ => (key (G.chkEmb.mem_Rl_iff.2 hz) hA'').trans ?_
