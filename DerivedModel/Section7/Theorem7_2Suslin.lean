@@ -227,7 +227,7 @@ theorem exists_mem_Homstar_of_scs (hA : AD W) {B : W} (hB : B ∈ scsC W) :
       ⟨((M.norm_iff hS (M.mem_Rl hx₁) (M.mem_Rl hx) hc₁ hz hcx₁.symm hxz).2.2.2).trans (h5 z hz),
         ((M.norm_iff hS (M.mem_Rl hx₂) (M.mem_Rl hx) hc₂ hz hcx₂.symm hxz).2.2.2).trans (h6 z hz)⟩
   -- the codes belong to `N[H ↾ α]`
-  obtain ⟨α, hα, -, K, h, y, hy, hxy⟩ := exists_common_stage M.H M.lim.1.1 (empty_mem_lim M.lim.1) ![x₁, x₂]
+  obtain ⟨α, hα, -, K, h, y, hy, hxy⟩ := exists_common_isRestr M.H M.lim.1.1 (empty_mem_lim M.lim.1) ![x₁, x₂]
     fun j => by
       fin_cases j
       exacts [hx₁, hx₂]

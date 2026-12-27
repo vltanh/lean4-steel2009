@@ -28,7 +28,7 @@ variable {B : Type u} [L.Structure B] [IsZF B]
 /-- The locally constant property with the index `m` that belongs to an atomic formula, at the code
 `z` of the values of the variables: the formulas `x_a = ⟨x_b, x_c⟩` and `x_a = (x_b)_{x_c(0)}` fail
 at the digit `m`, and the other formulas hold. -/
-def atC : ∀ {n : ℕ}, RF n → B → B → Prop
+def atomC : ∀ {n : ℕ}, RF n → B → B → Prop
   | n, .jn a b c, m, z => ¬ (app (vals n z a) (dbl m) = app (vals n z b) m ∧
       app (vals n z a) (succ (dbl m)) = app (vals n z c) m)
   | n, .sec a b c, m, z => ¬ app (vals n z a) m = app (sc (vals n z b) (app (vals n z c) ∅)) m
@@ -36,12 +36,12 @@ def atC : ∀ {n : ℕ}, RF n → B → B → Prop
   | n, .suc a b, _, z => app (vals n z b) ∅ = succ (app (vals n z a) ∅)
   | _, _, _, _ => False
 
-theorem dp_atC {n : ℕ} (φ : RF n) {k : ℕ} {f g : (Fin k → B) → B} (hf : DT f) (hg : DT g) :
-    DP fun c => atC φ (f c) (g c) := by
-  cases φ <;> simp only [atC] <;> prove_def
+theorem dp_atomC {n : ℕ} (φ : RF n) {k : ℕ} {f g : (Fin k → B) → B} (hf : DT f) (hg : DT g) :
+    DP fun c => atomC φ (f c) (g c) := by
+  cases φ <;> simp only [atomC] <;> prove_def
 
-theorem lcp_atC {n : ℕ} (φ : RF n) {m : B} (hm : m ∈ (omega : B)) :
-    LCP fun w => atC φ m (evn (evn w)) := by
+theorem lcp_atomC {n : ℕ} (φ : RF n) {m : B} (hm : m ∈ (omega : B)) :
+    LCP fun w => atomC φ m (evn (evn w)) := by
   have hv : ∀ i : Fin n, LCR fun w : B => vals n (evn (evn w)) i := fun i => LCR.id.evn.evn.vals i
   have h0 : ∀ i : Fin n, LCN fun w : B => app (vals n (evn (evn w)) i) ∅ :=
     fun i => (hv i).app (.const empty_mem_omega)
@@ -57,28 +57,28 @@ theorem lcp_atC {n : ℕ} (φ : RF n) {m : B} (hm : m ∈ (omega : B)) :
   | imp _ _ => exact .const _
   | all _ => exact .const _
 
-theorem map_atC {A : Type u} [L.Structure A] [IsZF A] (E : EndEmb A B) {n : ℕ} (φ : RF n) {m z : A} :
-    atC φ (E m) (E z) ↔ atC φ m z := by
-  cases φ <;> simp only [atC, sc, ← map_vals, ← E.map_empty, ← E.map_app, ← E.map_dbl, ← E.map_succ,
+theorem map_atomC {A : Type u} [L.Structure A] [IsZF A] (E : EndEmb A B) {n : ℕ} (φ : RF n) {m z : A} :
+    atomC φ (E m) (E z) ↔ atomC φ m z := by
+  cases φ <;> simp only [atomC, sc, ← map_vals, ← E.map_empty, ← E.map_app, ← E.map_dbl, ← E.map_succ,
     ← E.map_row, E.eq_iff]
 
 end Defs
 
 /-- The locally constant properties of an atomic formula. -/
 def atP {n : ℕ} (φ : RF n) : LPred.{u} where
-  P _ m w := atC φ m (evn (evn w))
-  dp _ := dp_atC φ (by prove_def) (by prove_def)
-  map {_ _} E {_ _} _ _ := by rw [← E.map_evn, ← E.map_evn]; exact map_atC E φ
-  lc _ _ hm := lcp_atC φ hm
+  P _ m w := atomC φ m (evn (evn w))
+  dp _ := dp_atomC φ (by prove_def) (by prove_def)
+  map {_ _} E {_ _} _ _ := by rw [← E.map_evn, ← E.map_evn]; exact map_atomC E φ
+  lc _ _ hm := lcp_atomC φ hm
 
 variable {B : Type u} [L.Structure B] [IsZF B]
 
 theorem mem_sig_atP {n : ℕ} {φ : RF n} {z : B} : z ∈ (atP φ).sig.S ⟨B⟩ ↔
-    z ∈ Rl B ∧ ∃ m, m ∈ (omega : B) ∧ atC φ m z := by
+    z ∈ Rl B ∧ ∃ m, m ∈ (omega : B) ∧ atomC φ m z := by
   refine (atP φ).mem_sigS.trans (and_congr_right fun hz => ?_)
-  have h1 : ∀ y y', y ∈ Rl B → y' ∈ Rl B → ∀ m, (atP φ).At m (jn (jn z y) y') ↔ atC φ m z :=
+  have h1 : ∀ y y', y ∈ Rl B → y' ∈ Rl B → ∀ m, (atP φ).At m (jn (jn z y) y') ↔ atomC φ m z :=
     fun y y' hy hy' m => by
-      change atC φ m (evn (evn (jn (jn z y) y'))) ↔ _
+      change atomC φ m (evn (evn (jn (jn z y) y'))) ↔ _
       rw [evn_jn (jn_mem hz hy) hy', evn_jn hz hy]
   constructor
   · rintro ⟨y, hy, h⟩
@@ -149,7 +149,7 @@ theorem exists_prj : ∀ {n : ℕ} (φ : RF n), ∃ (N : ℕ) (D : RSet.{u}), Pr
     obtain ⟨N, D, hD, h⟩ := exists_prj φ
     refine ⟨N + 1, _, hD.compl.ex.compl, fun B _ _ => SetModel.ext fun z => ?_⟩
     refine mem_sdiff.trans ?_
-    rw [show D.compl.ex.S ⟨B⟩ = exR (Rl B \ D.S ⟨B⟩) from rfl, h, mem_rfS, exR, mem_sep]
+    rw [show D.compl.ex.S ⟨B⟩ = exRl (Rl B \ D.S ⟨B⟩) from rfl, h, mem_rfS, exRl, mem_sep]
     refine and_congr_right fun hz => ⟨fun h1 y hy => ?_, fun h1 ⟨_, y, hy, h2⟩ => ?_⟩
     · by_contra h2
       refine h1 ⟨hz, y, hy, mem_sdiff.2 ⟨jn_mem hz hy, fun h3 => h2 ?_⟩⟩

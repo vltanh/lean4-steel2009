@@ -20,7 +20,7 @@ Let `γ₀ < δ₀ < δ₁ < δ₂ < λ`, where `Hom_{γ₀} = Hom_{<λ}` and th
 
 * `mem_homLt_of_isUBk`: a `δ₁⁺`-universally Baire set of reals is in `Hom_{<λ}`, by Theorems 4.1
   and 3.1.
-* `towJ_ms`: for a system `μ` of `δ₂⁺`-complete measures and an ordinal `γ` with `j(γ) = γ`, the
+* `towJ_msTree`: for a system `μ` of `δ₂⁺`-complete measures and an ordinal `γ` with `j(γ) = γ`, the
   embedding of the countable tower at `δ₂` satisfies `j(ms(μ, γ)) = ms(μ, γ)`, by Corollary 5.6.
 * `isUBk_leftR`: the relation of the scale of the leftmost branches of `T = ms(μ, γ)` is
   `δ₂`-universally Baire, by the tree production lemma.
@@ -57,12 +57,12 @@ theorem Leftmost.exists_isOrd_not_leC (Z : V) {α β : V} (hα : IsOrd α) (hβ 
   exact mem_irrefl κ ((h κ).2 ⟨hκ.1, (leC_of_subset fun z hz => mem_union.2 (.inr hz)).trans h1⟩)
 
 /-- The Martin-Solovay tree is a tree. -/
-theorem Leftmost.isTr_ms (Y Z μ θ : V) : IsTr Y (msB Y Z μ θ) (ms Y Z μ θ) := by
+theorem Leftmost.isTr_msTree (Y Z μ θ : V) : IsTr Y (msB Y Z μ θ) (msTree Y Z μ θ) := by
   refine ⟨fun z hz => ?_, fun s a k h hk => ?_⟩
-  · obtain ⟨s, a, rfl, ⟨hs, ha⟩, hd, -⟩ := mem_ms.1 hz
+  · obtain ⟨s, a, rfl, ⟨hs, ha⟩, hd, -⟩ := mem_msTree.1 hz
     exact ⟨dom s, dom_mem_omega hs, s, a, isFunc_of_mem_FinSeq hs,
       hd ▸ isFunc_of_mem_FinSeq ha, rfl⟩
-  · obtain ⟨⟨hs, ha⟩, hd, h0, h1⟩ := opair_mem_ms.1 h
+  · obtain ⟨⟨hs, ha⟩, hd, h0, h1⟩ := opair_mem_msTree.1 h
     have hs' := isFunc_of_mem_FinSeq hs
     have ha' := isFunc_of_mem_FinSeq ha
     have hdr : ∀ {f x y : V}, IsFunc f x y → ∀ i, i ∈ dom (rst f k) ↔ i ∈ x ∧ i ∈ k :=
@@ -77,7 +77,8 @@ theorem Leftmost.isTr_ms (Y Z μ θ : V) : IsTr Y (msB Y Z μ θ) (ms Y Z μ θ)
       have h2 := isFunc_of_mem_FinSeq (rst_mem_FinSeq_of_mem_omega ha hk)
       exact ((h2.opair_mem_iff ((hdr ha' i).2 ⟨hd.symm ▸ hi, hik⟩)).1
         (opair_mem_rst.2 ⟨ha'.opair_app_mem (hd.symm ▸ hi), hik⟩)).symm
-    refine opair_mem_ms.2 ⟨⟨rst_mem_FinSeq_of_mem_omega hs hk, rst_mem_FinSeq_of_mem_omega ha hk⟩,
+    refine opair_mem_msTree.2 ⟨⟨rst_mem_FinSeq_of_mem_omega hs hk,
+      rst_mem_FinSeq_of_mem_omega ha hk⟩,
       SetModel.ext fun i => by rw [hdr ha', hdr hs', hd], fun h2 => ?_, fun n hn => ?_⟩
     · obtain ⟨h3, h4⟩ := (hdr hs' _).1 h2
       rw [hda _ h3 h4]; exact h0 h3
@@ -98,9 +99,9 @@ variable [Countable V] {hl : IsLim δ} {J : Generic (towerQ δ hl)}
 /-- **The Martin-Solovay tree is fixed by the generic embedding.** Let `δ` be a Woodin cardinal,
 `μ` a homogeneity system of `δ⁺`-complete measures and `γ` an ordinal with `j(γ) = γ`. Then
 `j(ms(μ, γ)) = ms(j(μ), γ)^M = ms(μ*, γ)^{V[J]} = ms(μ, γ)`. -/
-theorem towJ_ms (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
+theorem towJ_msTree (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
     (h : IsHomog δ' omega Z μ) (hγ : IsOrd γ) (hγj : towJ J π γ = J.chkEmb γ) :
-    towJ J π (ms omega Z μ γ) = J.chkEmb (ms omega Z μ γ) := by
+    towJ J π (msTree omega Z μ γ) = J.chkEmb (msTree omega Z μ γ) := by
   have hP : SizeLt (towerQ δ hl).P δ' :=
     ⟨δ, hδ'.2.1, (leC_of_subset fun z hz => (mem_condQ.1 hz).1).trans (TowerFix.Vs_leC_self hδ.1)⟩
   have hFS : J.chkEmb (FinSeq omega) = FinSeq omega := by
@@ -131,11 +132,12 @@ theorem towJ_ms (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ
     have h5 := congrArg hπ.emb h4
     rw [hπ.emb.map_app, show hπ.emb ((J.uf (.countable hl)).j t) = J.chkEmb t from hjs t ht] at h5
     exact (h2 _ (app μ t) hs' (J.chkEmb.map_app _ _).symm).trans h5
-  have h6 : (J.uf (.countable hl)).j (ms omega Z μ γ) = ms omega ((J.uf (.countable hl)).j Z)
+  have h6 : (J.uf (.countable hl)).j (msTree omega Z μ γ) = msTree omega
+    ((J.uf (.countable hl)).j Z)
       ((J.uf (.countable hl)).j μ) ((J.uf (.countable hl)).j γ) :=
-    (up_j_iff (P := fun _ c => c 0 = ms omega (c 1) (c 2) (c 3)) (by prove_up)
-      (J.uf (.countable hl)) ![ms omega Z μ γ, Z, μ, γ]).2 rfl
-  rw [ms_star J hδ'.1 hP h hγ, J.chkEmb.map_omega, h3 γ _ hγ hγj, hd, ← h6]
+    (up_j_iff (P := fun _ c => c 0 = msTree omega (c 1) (c 2) (c 3)) (by prove_up)
+      (J.uf (.countable hl)) ![msTree omega Z μ γ, Z, μ, γ]).2 rfl
+  rw [msTree_star J hδ'.1 hP h hγ, J.chkEmb.map_omega, h3 γ _ hγ hγj, hd, ← h6]
   rfl
 
 end Tower
@@ -152,12 +154,12 @@ that defines the relation from the parameter `T`: leftmost branches are absolute
 theorem isUBk_leftR (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (h : IsHomog δ' omega Z μ)
     (hγ : IsCard γ) (hs : ∀ α, α ∈ γ → SizeLt (power α) γ) (hδγ : δ ∈ γ)
     (hcof : ∀ s, s ⊆ γ → s ≼ᶜ δ → ∃ β, β ∈ γ ∧ s ⊆ β) :
-    IsUBk δ omega (leftR (ms omega Z μ γ)) := by
+    IsUBk δ omega (leftR (msTree omega Z μ γ)) := by
   have hδl := hδ.1.1.1
   have hω : omega ∈ δ' := hδ'.1.1.trans hδ.1.2.1 hδ'.2.1
   have hB : IsOrd (msB omega Z μ γ) :=
-    isOrd_msB hγ.1 fun s hs' => (h.isMeas hs').isMeas₁ hω
-  have hT := Leftmost.isTr_ms omega Z μ γ
+    isOrd_msB hγ.1 fun s hs' => (h.isMeasOn hs').isMeasOn₁ hω
+  have hT := Leftmost.isTr_msTree omega Z μ γ
   obtain ⟨φ, hφ⟩ := up_leftR.{u}
   -- the formula is absolute for end embeddings
   have key : ∀ {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] (e : EndEmb W U)
@@ -165,24 +167,26 @@ theorem isUBk_leftR (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (h : IsHomog δ' 
         (φ.Realize Empty.elim ![e x, e T] ↔ φ.Realize Empty.elim ![x, T]) :=
     fun {W U} _ _ _ _ e {T B x} hB hT =>
       ((hφ ⟨U⟩ ![e x, e T]).symm.trans (mem_leftR_emb e hB hT)).trans (hφ ⟨W⟩ ![x, T])
-  obtain ⟨Y, Z₁, T₁, U₁, h1⟩ := theorem5_2 (a := ms omega Z μ γ) hδ hδl φ
+  obtain ⟨Y, Z₁, T₁, U₁, h1⟩ := theorem5_2 (a := msTree omega Z μ γ) hδ hδl φ
     (fun ℙ _ G ℚ _ H x _ => (key H.chkEmb (G.chkEmb.isOrd_iff.2 hB) (G.chkEmb.isTreeOn hT)).symm)
     fun J π hπ d _ => by
-      have hj : π ((J.uf (.countable hδl)).j (ms omega Z μ γ)) = J.chkEmb (ms omega Z μ γ) :=
-        towJ_ms hδ hπ hδ' h hγ.1 (TowerFix.towJ_eq_chk hδ.1 hπ hγ hs hδγ fun s hs' ⟨α, hα, h2⟩ =>
+      have hj : π ((J.uf (.countable hδl)).j (msTree omega Z μ γ)) = J.chkEmb
+        (msTree omega Z μ γ) :=
+        towJ_msTree hδ hπ hδ' h hγ.1 (TowerFix.towJ_eq_chk hδ.1 hπ hγ hs hδγ fun s hs'
+          ⟨α, hα, h2⟩ =>
           hcof s hs' (h2.trans (leC_of_subset (hδl.1.1 _ hα))))
       rw [← hj]
       refine key hπ.emb (B := (J.uf (.countable hδl)).j (msB omega Z μ γ)) ?_ ?_
       · exact (up_j_iff (P := fun _ c => IsOrd (c 0)) (by prove_up)
           (J.uf (.countable hδl)) ![msB omega Z μ γ]).2 hB
       · exact (up_j_iff (P := fun _ c => IsTr omega (c 0) (c 1)) (by prove_up)
-          (J.uf (.countable hδl)) ![msB omega Z μ γ, ms omega Z μ γ]).2 hT
+          (J.uf (.countable hδl)) ![msB omega Z μ γ, msTree omega Z μ γ]).2 hT
   have h2 := h1.isUBk hδ.1.2.1
-  rwa [show (sep (Rl V) fun x => φ.Realize Empty.elim ![x, ms omega Z μ γ]) =
-    leftR (ms omega Z μ γ) from ?_] at h2
+  rwa [show (sep (Rl V) fun x => φ.Realize Empty.elim ![x, msTree omega Z μ γ]) =
+    leftR (msTree omega Z μ γ) from ?_] at h2
   refine SetModel.ext fun x => ?_
-  simp only [← hφ ⟨V⟩ (![_, ms omega Z μ γ])]
-  change x ∈ sep (Rl V) (fun x => x ∈ leftR (ms omega Z μ γ)) ↔ _
+  simp only [← hφ ⟨V⟩ (![_, msTree omega Z μ γ])]
+  change x ∈ sep (Rl V) (fun x => x ∈ leftR (msTree omega Z μ γ)) ↔ _
   rw [mem_sep (by unfold leftR; prove_def)]
   exact and_iff_right_of_imp fun hx => (Leftmost.mem_scaleRel.1 hx).1
 
@@ -190,7 +194,7 @@ theorem isUBk_leftR (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (h : IsHomog δ' 
 with Woodin cardinals `δ₀` and `δ₁`. A `δ₁⁺`-universally Baire set `S` of reals is in `Hom_{<l}`:
 Theorem 4.1 for the tree that projects to the complement of `S` shows that this complement is
 `δ₀⁺`-weakly homogeneous, so `S` is `γ₀`-homogeneous by Theorem 3.1. -/
-theorem mem_homLt_of_isUBk (hγ₀ : Hom γ₀ omega = HomLt l omega)
+theorem mem_homLt_of_isUBk (hγ₀ : HomK γ₀ omega = HomLt l omega)
     (hδ₀ : IsWoodin δ₀) (hγδ : γ₀ ∈ δ₀) (hδ₁ : IsWoodin δ₁) (hδδ : δ₀ ∈ δ₁) (hδ' : IsPlus δ₁ δ')
     (hS : IsUBk δ' omega S) : S ∈ HomLt l omega := by
   obtain ⟨Y, T, ⟨Z', U, h⟩, rfl⟩ := hS
@@ -200,7 +204,7 @@ theorem mem_homLt_of_isUBk (hγ₀ : Hom γ₀ omega = HomLt l omega)
   have h2 := h1.isHomK_compl hδ₀ hε ⟨omega, hδ₀.1.2.1, .refl _⟩ hγδ
   rw [← h.ground ⟨omega, hωδ, leC_of_subset fun z hz => by
     rw [mem_upair, or_self] at hz; exact hz ▸ empty_mem_omega⟩] at h2
-  rw [← hγ₀, mem_Hom]; exact h2
+  rw [← hγ₀, mem_HomK]; exact h2
 
 end Countable
 
@@ -233,16 +237,17 @@ theorem theorem5_3 [Countable V] (hl : IsLimWoodin l) {A : V} (hA : A ∈ HomLt 
   have hωγ : omega ⊆ γ := fun z hz => hγ.1.trans (hωδ z hz) hδγ
   -- the tree `T` projects to the set
   have hB : IsOrd (msB omega Z μ γ) := isOrd_msB hγ.1 fun s hs' =>
-    (hμ.isMeas hs').isMeas₁ (hδ₂'.1.1.trans hδ₂.1.2.1 hδ₂'.2.1)
-  have hp : projM (ms omega Z μ γ) omega (rk (ms omega Z μ γ)) = A := by
-    rw [Leftmost.projM_rk hB (Leftmost.isTr_ms omega Z μ γ), projM_ms hμ hγ.1 hγZ hωγ, ← hAμ]
+    (hμ.isMeasOn hs').isMeasOn₁ (hδ₂'.1.1.trans hδ₂.1.2.1 hδ₂'.2.1)
+  have hp : projM (msTree omega Z μ γ) omega (rk (msTree omega Z μ γ)) = A := by
+    rw [Leftmost.projM_rk hB (Leftmost.isTr_msTree omega Z μ γ),
+      projM_msTree hμ hγ.1 hγZ hωγ, ← hAμ]
     exact sdiff_sdiff_of_subset (mem_HomLt.1 hA).1
   have hU := isUBk_leftR hδ₂ hδ₂' hμ hγ hs hδγ hcof
-  have hU' : IsUBk δ₁' omega (leftR (ms omega Z μ γ)) := by
+  have hU' : IsUBk δ₁' omega (leftR (msTree omega Z μ γ)) := by
     obtain ⟨Y, T, ⟨Z', U, h⟩, h3⟩ := hU
     exact ⟨Y, T, ⟨Z', U, h.mono (hδ₂.1.1.1.1.1 _ (hδ₁₂' δ₂ hδ₂.1 hδ₁₂))⟩, h3⟩
-  refine ⟨leftN (ms omega Z μ γ) (rk (ms omega Z μ γ)), ?_, ?_⟩
-  · have h3 := (isScale_leftmost (T := ms omega Z μ γ) (isOrd_rk (ms omega Z μ γ))).1
+  refine ⟨leftN (msTree omega Z μ γ) (rk (msTree omega Z μ γ)), ?_, ?_⟩
+  · have h3 := (isScale_leftmost (T := msTree omega Z μ γ) (isOrd_rk (msTree omega Z μ γ))).1
     rwa [hp] at h3
   · have h3 := mem_homLt_of_isUBk hγ₀ hδ₀ hγδ₀ hδ₁ hδ₀₁ hδ₁' hU'
     rwa [leftR, hp] at h3

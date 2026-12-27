@@ -17,7 +17,7 @@ coordinate `u(j)` of a sequence `u` the initial segment of `s` of length `cod (t
 last of these initial segments is `s`, so the system is injective.
 
 * `IsWSch κ Y Z ρ D`: the conditions on the measures `ρ(s, t)`, for the pairs `(s, t) ∈ D`.
-* `brT ρ x y`: the tower along `x` and `y`. `IsWSch.isTower_brT`.
+* `brT ρ x y`: the tower along `x` and `y`. `IsWSch.isMeasTower_brT`.
 * `IsWSch.isWHomK`: the set of the accepted points is `κ`-weakly homogeneous.
 * `isWHomK_of_towers`: for a function `μ` from `Y^{<ω}` to the `κ`-additive measures, not
   necessarily injective, the set of the `x` for which some `⟨μ_{x ↾ i_k}⟩` is a countably complete
@@ -47,7 +47,7 @@ variable [IsZF V]
 `t`. -/
 structure IsWSch (κ Y Z ρ D : V) : Prop where
   meas : ∀ s t, s ∈ FinSeq Y → t ∈ FinSeq (omega : V) → dom s = cod t → opair s t ∈ D →
-    IsMeas κ (FinSeq Z) (app ρ (opair s t)) ∧ IsMeas₁ (FinSeq Z) (app ρ (opair s t)) ∧
+    IsMeasOn κ (FinSeq Z) (app ρ (opair s t)) ∧ IsMeasOn₁ (FinSeq Z) (app ρ (opair s t)) ∧
       IsDim Z (app ρ (opair s t)) (dom t)
   coh : ∀ s t k, s ∈ FinSeq Y → t ∈ FinSeq (omega : V) → dom s = cod t → opair s t ∈ D → k ∈ dom t →
     opair (rst s (cod (rst t k))) (rst t k) ∈ D ∧
@@ -236,12 +236,12 @@ variable [IsZFC V] {κ Y Z ρ D s t u w x y k n i : V} (h : IsWSch κ Y Z ρ D)
 include h
 
 /-- The sequence `⟨ρ(x ↾ cod (y ↾ n), y ↾ n)⟩` is a tower. -/
-theorem isTower_brT (hx : IsFunc x omega Y) (hy : IsFunc y omega omega)
+theorem isMeasTower_brT (hx : IsFunc x omega Y) (hy : IsFunc y omega omega)
     (hD : ∀ n, n ∈ (omega : V) → opair (rst x (cod (rst y n))) (rst y n) ∈ D) :
-    IsTower Z omega (brT ρ x y) := by
+    IsMeasTower Z omega (brT ρ x y) := by
   have hc : ∀ {n}, n ∈ (omega : V) → cod (rst y n) ∈ (omega : V) := fun hn =>
     cod_mem (hy.rst_mem_FinSeq hn)
-  refine isTower_of_succ fun n hn => ?_
+  refine isMeasTower_of_succ fun n hn => ?_
   have hs := succ_mem_omega hn
   have h1 := h.meas _ _ (hx.rst_mem_FinSeq (hc hn)) (hy.rst_mem_FinSeq hn)
     (dom_rst_branch hx (hc hn)) (hD n hn)
@@ -278,15 +278,15 @@ theorem padM_ae (hs : s ∈ FinSeq Y) (ht : t ∈ FinSeq (omega : V)) (hd : dom 
   rw [padM_eq ht hd hD]
   exact ae_img_iff (h.meas s t hs ht hd hD).2.1.ult (h.ae_pad_mem hs ht hd hD) hP
 
-theorem isMeas₁_padM (hs : s ∈ FinSeq Y) : IsMeas₁ (FinSeq (padZ Y Z)) (padM Y Z ρ D s) := by
+theorem isMeasOn₁_padM (hs : s ∈ FinSeq Y) : IsMeasOn₁ (FinSeq (padZ Y Z)) (padM Y Z ρ D s) := by
   by_cases h1 : IsNd D s
   · obtain ⟨t, ht, hd, hD⟩ := isNd_iff.1 h1
     rw [padM_eq ht hd hD]
     exact (h.meas s t hs ht hd hD).2.1.image (h.ae_pad_mem hs ht hd hD)
   · rw [padM, ite_eq_right h1]
     split
-    · exact isMeas₁_prin (empty_mem_FinSeq _)
-    · exact isMeas₁_prin (dumS_mem hs)
+    · exact isMeasOn₁_prin (empty_mem_FinSeq _)
+    · exact isMeasOn₁_prin (dumS_mem hs)
 
 /-- The dimension of the measure at a pair `(s, t)` of `D` is the length of `t`. -/
 theorem isDim_padM (hs : s ∈ FinSeq Y) (ht : t ∈ FinSeq (omega : V)) (hd : dom s = cod t)
@@ -302,7 +302,7 @@ theorem padM_empty : padM Y Z ρ D ∅ = prin (FinSeq (padZ Y Z)) ∅ := by
     have h2 : t = ∅ := cod_inj ht (empty_mem_FinSeq _) (by rw [← hd, dom_empty, cod_empty])
     have h3 := h.isDim_padM h0 ht hd hD
     rw [h2, dom_empty] at h3
-    exact (isDim_zero_iff (h.isMeas₁_padM h0).ult).1 h3
+    exact (isDim_zero_iff (h.isMeasOn₁_padM h0).ult).1 h3
   · rw [padM, ite_eq_right h1, ite_eq_left rfl]
 
 omit h in
@@ -356,7 +356,7 @@ theorem padM_inj (hs : s ∈ FinSeq Y) (ht : t ∈ FinSeq Y)
     · have h1 := h.padM_last hs hs0
       rw [he] at h1
       obtain ⟨w, -, ⟨j, h2, h3⟩, k, h4, h5⟩ :=
-        ae_exists (h.isMeas₁_padM ht).ult (ae_and (h.isMeas₁_padM ht).ult h1 (h.padM_last ht ht0))
+        ae_exists (h.isMeasOn₁_padM ht).ult (ae_and (h.isMeasOn₁_padM ht).ult h1 (h.padM_last ht ht0))
       obtain rfl := succ_inj (h2.symm.trans h4)
       exact h3.symm.trans h5
 
@@ -377,25 +377,25 @@ theorem projects_padM (hs : s ∈ FinSeq Y) (ht : t ∈ FinSeq (omega : V)) (hd 
   have h3 := h.isDim_padM hs' ht' hd' hD'
   have h4 := h2.2.2
   rw [dom_rst ht hkd] at h3 h4
-  refine ⟨h3, projects_of (h.isMeas₁_padM hs).ult (h.isMeas₁_padM hs').ult
+  refine ⟨h3, projects_of (h.isMeasOn₁_padM hs).ult (h.isMeasOn₁_padM hs').ult
     (h.isDim_padM hs ht hd hD) h3 hkd fun A hA => ?_⟩
   refine (h.padM_ae hs ht hd hD (P := fun w => rst w k ∈ A)).2 ?_
   have h5 := (h.padM_ae hs' ht' hd' hD' (P := fun w => w ∈ A)).1
-    ((mem_iff_ae ((h.isMeas₁_padM hs').ult.sub _ hA)).1 hA)
+    ((mem_iff_ae ((h.isMeasOn₁_padM hs').ult.sub _ hA)).1 hA)
   have h6 := (hp.ae_iff h1.2.1.ult h2.2.1.ult h4).1 h5
   refine ae_mono h1.2.1.ult (ae_and h1.2.1.ult h6 ((mem_iff_ae pw_subset).1 h1.2.2.2))
     fun u _ hu => ?_
   rw [rst_padU ht hu.2 hk]; exact hu.1
 
-theorem isMeas_padM (hs : s ∈ FinSeq Y) : IsMeas κ (FinSeq (padZ Y Z)) (padM Y Z ρ D s) := by
+theorem isMeasOn_padM (hs : s ∈ FinSeq Y) : IsMeasOn κ (FinSeq (padZ Y Z)) (padM Y Z ρ D s) := by
   by_cases h1 : IsNd D s
   · obtain ⟨t, ht, hd, hD⟩ := isNd_iff.1 h1
     rw [padM_eq ht hd hD]
     exact (h.meas s t hs ht hd hD).1.image (h.ae_pad_mem hs ht hd hD)
   · rw [padM, ite_eq_right h1]
     split
-    · exact isMeas_prin (empty_mem_FinSeq _) κ
-    · exact isMeas_prin (dumS_mem hs) κ
+    · exact isMeasOn_prin (empty_mem_FinSeq _) κ
+    · exact isMeasOn_prin (dumS_mem hs) κ
 
 omit h in
 theorem app_padS (hs : s ∈ FinSeq Y) : app (padS Y Z ρ D) s = padM Y Z ρ D s := app_lam hs
@@ -404,9 +404,9 @@ theorem app_padS (hs : s ∈ FinSeq Y) : app (padS Y Z ρ D) s = padM Y Z ρ D s
 theorem isWHomog_padS : IsWHomog κ Y (padZ Y Z) (padS Y Z ρ D) where
   inj := by
     refine ⟨(isFn_lam _).isFunc fun s hs => ?_, fun s t hs ht he => ?_⟩
-    · rw [app_lam hs]; exact mem_meas₁.2 (h.isMeas₁_padM hs)
+    · rw [app_lam hs]; exact mem_meas₁.2 (h.isMeasOn₁_padM hs)
     · rw [app_padS hs, app_padS ht] at he; exact h.padM_inj hs ht he
-  compl s hs := by rw [app_padS hs]; exact mem_meas.2 (h.isMeas_padM hs)
+  compl s hs := by rw [app_padS hs]; exact mem_meas.2 (h.isMeasOn_padM hs)
   dim s hs := by
     rw [app_padS hs]
     by_cases h1 : IsNd D s
@@ -415,7 +415,7 @@ theorem isWHomog_padS : IsWHomog κ Y (padZ Y Z) (padS Y Z ρ D) where
     · by_cases h0 : s = ∅
       · subst h0
         refine ⟨∅, fun _ hz => (notMem_empty _ hz).elim, ?_⟩
-        exact (isDim_zero_iff (h.isMeas₁_padM hs).ult).2 h.padM_empty
+        exact (isDim_zero_iff (h.isMeasOn₁_padM hs).ult).2 h.padM_empty
       · refine ⟨_, fun z hz => ?_, isDim_padM_dum hs h0 h1⟩
         rcases mem_succ.1 hz with hz | rfl
         · exact (notMem_empty _ hz).elim
@@ -423,7 +423,7 @@ theorem isWHomog_padS : IsWHomog κ Y (padZ Y Z) (padS Y Z ρ D) where
             fun h2 => h0 ((dom_eq_empty_iff hs).1 (eq_empty_iff.2 fun z hz =>
               notMem_empty z (h2 z hz)))
   proj s ν hs hν hp := by
-    have hU := (h.isMeas₁_padM hs).ult
+    have hU := (h.isMeasOn₁_padM hs).ult
     have hν' := (mem_meas₁.1 hν).ult
     rw [app_padS hs] at hp
     obtain ⟨m, n, hmn, hn, hm, -⟩ := id hp
@@ -444,7 +444,7 @@ theorem isWHomog_padS : IsWHomog κ Y (padZ Y Z) (padS Y Z ρ D) where
         have h4 := h.projects_padM hs ht hd hD h2
         refine ⟨cod (rst t m), cod_mem h3, ?_⟩
         rw [app_padS (rst_mem_FinSeq' hs h3)]
-        exact h4.2.unique hU (h.isMeas₁_padM (rst_mem_FinSeq' hs h3)).ult hν' hp h4.1 hm
+        exact h4.2.unique hU (h.isMeasOn₁_padM (rst_mem_FinSeq' hs h3)).ult hν' hp h4.1 hm
       · refine hzero ?_
         by_cases h0 : s = ∅
         · subst h0
@@ -480,15 +480,15 @@ theorem whomS_padS : whomS Y (padZ Y Z) (padS Y Z ρ D) = sep (funcs omega Y) fu
       intro n t hn ht hc hD
       have hs := succ_mem_omega hn
       have h1 := h.isDim_padM (hsF hs) ht ((hsd hs).trans hc) hD
-      have h2 : dom t = succ n := h1.unique (h.isMeas₁_padM (hsF hs)).ult (hdim hs)
+      have h2 : dom t = succ n := h1.unique (h.isMeasOn₁_padM (hsF hs)).ult (hdim hs)
       have hnt : n ∈ dom t := by rw [h2]; simp
       have h3 := h.projects_padM (hsF hs) ht ((hsd hs).trans hc) hD hnt
       have h4 := rst_mem_FinSeq_of_mem_omega ht hn
       have h5 := rst_mem_FinSeq' (hsF hs) h4
       have h6 := hT.projects hs (subset_succ n) hn
       rw [hT' hs, hT' hn] at h6
-      have h7 := h.padM_inj (hsF hn) h5 (h6.unique (h.isMeas₁_padM (hsF hs)).ult
-        (h.isMeas₁_padM (hsF hn)).ult (h.isMeas₁_padM h5).ult h3.2 (hdim hn) h3.1)
+      have h7 := h.padM_inj (hsF hn) h5 (h6.unique (h.isMeasOn₁_padM (hsF hs)).ult
+        (h.isMeasOn₁_padM (hsF hn)).ult (h.isMeasOn₁_padM h5).ult h3.2 (hdim hn) h3.1)
       have h8 := (h.coh _ _ _ (hsF hs) ht ((hsd hs).trans hc) hD hnt).1
       rw [← h7] at h8
       refine ⟨h2, ?_, h8⟩
@@ -498,11 +498,11 @@ theorem whomS_padS : whomS Y (padZ Y Z) (padS Y Z ρ D) = sep (funcs omega Y) fu
       have hs := succ_mem_omega (succ_mem_omega hn)
       by_contra h1
       have h0 : rst x (app i (succ (succ n))) ≠ ∅ := fun h0 => by
-        have h2 := (h.isMeas₁_padM (hsF hs)).ult
+        have h2 := (h.isMeasOn₁_padM (hsF hs)).ult
         have h3 := hdim hs
         rw [h0] at h2 h3
         exact succ_ne_empty _ (h3.unique h2 ((isDim_zero_iff h2).2 h.padM_empty))
-      exact succ_ne_empty n (succ_inj ((hdim hs).unique (h.isMeas₁_padM (hsF hs)).ult
+      exact succ_ne_empty n (succ_inj ((hdim hs).unique (h.isMeasOn₁_padM (hsF hs)).ult
         (isDim_padM_dum (hsF hs) h0 h1)))
     -- the sequences of numbers with the codes `i(n)`
     have hnd : ∀ {n}, n ∈ (omega : V) → ∃ t, t ∈ FinSeq (omega : V) ∧ app i n = cod t ∧
@@ -539,7 +539,7 @@ theorem whomS_padS : whomS Y (padZ Y Z) (padS Y Z ρ D) = sep (funcs omega Y) fu
       rw [hy' _ hn, hc hn]; exact ⟨(ho hn).2.1.symm, (ho hn).2.2⟩
     have hyD : ∀ n, n ∈ (omega : V) → opair (rst x (cod (rst y n))) (rst y n) ∈ D := fun n hn => by
       rw [(hy2 hn).1]; exact (hy2 hn).2
-    refine ⟨y, mem_Rl.2 hy, hyD, (h.isTower_brT hx hy hyD).ctblComplete_iff.2 fun A hA => ?_⟩
+    refine ⟨y, mem_Rl.2 hy, hyD, (h.isMeasTower_brT hx hy hyD).ctblComplete_iff.2 fun A hA => ?_⟩
     obtain ⟨f, hf, hfA⟩ := hT.ctblComplete_iff.1 hC
       (lam omega fun n => sep (FinSeq (padZ Y Z)) fun w => unpad w ∈ app A n) fun n hn => by
         have h1 := hA n hn
@@ -585,9 +585,9 @@ theorem whomS_padS : whomS Y (padZ Y Z) (padS Y Z ρ D) = sep (funcs omega Y) fu
     have hT' : ∀ {n}, n ∈ (omega : V) → app (subTwr (padS Y Z ρ D) x
         (lam omega fun n => cod (rst y n))) n = padM Y Z ρ D (rst x (cod (rst y n))) := fun hn => by
       rw [app_subTwr hn, hi hn, app_padS (hsF hn)]
-    have hT : IsTower (padZ Y Z) omega (subTwr (padS Y Z ρ D) x
+    have hT : IsMeasTower (padZ Y Z) omega (subTwr (padS Y Z ρ D) x
         (lam omega fun n => cod (rst y n))) := by
-      refine isTower_of_succ fun n hn => ?_
+      refine isMeasTower_of_succ fun n hn => ?_
       have hs := succ_mem_omega hn
       have h1 := h.isDim_padM (hsF hn) (hy.rst_mem_FinSeq hn) (hsd hn) (hD n hn)
       have h2 := (h.projects_padM (hsF hs) (hy.rst_mem_FinSeq hs) (hsd hs) (hD _ hs) (k := n)
@@ -598,10 +598,10 @@ theorem whomS_padS : whomS Y (padZ Y Z) (padS Y Z ρ D) = sep (funcs omega Y) fu
       rw [rst_rst (subset_succ n), rst_rst h3] at h2
       rw [dom_rst_branch hy hn] at h1
       rw [hT' hn, hT' hs]
-      exact ⟨h.isMeas₁_padM (hsF hn), h1, h2⟩
+      exact ⟨h.isMeasOn₁_padM (hsF hn), h1, h2⟩
     refine ⟨_, (isFn_lam _).isFunc fun n hn => by rw [hi hn]; exact hcm hn, hT,
       hT.ctblComplete_iff.2 fun A hA => ?_⟩
-    obtain ⟨f, hf, hfA⟩ := (h.isTower_brT hx hy hD).ctblComplete_iff.1 hC
+    obtain ⟨f, hf, hfA⟩ := (h.isMeasTower_brT hx hy hD).ctblComplete_iff.1 hC
       (lam omega fun n => sep (FinSeq Z) fun u => padU (rst x (cod (rst y n))) (rst y n) u ∈ app A n)
       fun n hn => by
         have h1 := hA n hn
@@ -609,7 +609,7 @@ theorem whomS_padS : whomS Y (padZ Y Z) (padS Y Z ρ D) = sep (funcs omega Y) fu
         rw [app_lam hn, app_brT hn]
         exact (h.padM_ae (hsF hn) (hy.rst_mem_FinSeq hn) (hsd hn) (hD n hn)
           (P := fun w => w ∈ app A n)).1
-            ((mem_iff_ae ((h.isMeas₁_padM (hsF hn)).ult.sub _ h1)).1 h1)
+            ((mem_iff_ae ((h.isMeasOn₁_padM (hsF hn)).ult.sub _ h1)).1 h1)
     refine ⟨lam omega fun j => opair (app f j) (rst x (cod (rst y (succ j)))),
       (isFn_lam _).isFunc fun j hj => ?_, fun n hn => ?_⟩
     · rw [app_lam hj]
@@ -713,14 +713,14 @@ theorem prr_app_subset (ht : t ∈ FinSeq (omega : V)) (hk : k ∈ dom t) :
   (subset_of_mem_omega (cod_mem ht) (app_mem_cod ht hk))
 
 /-- The measures at the last entries are a tree of measures. -/
-theorem isWSch_tow (hμ : ∀ s, s ∈ FinSeq Y → IsMeas κ (FinSeq Z) (app μ s) ∧
-    IsMeas₁ (FinSeq Z) (app μ s)) : IsWSch κ Y Z (towR Y Z μ) (towD Y Z μ E) where
+theorem isWSch_tow (hμ : ∀ s, s ∈ FinSeq Y → IsMeasOn κ (FinSeq Z) (app μ s) ∧
+    IsMeasOn₁ (FinSeq Z) (app μ s)) : IsWSch κ Y Z (towR Y Z μ) (towD Y Z μ E) where
   meas s t hs ht hd hD := by
     rcases omega_cases (dom_mem_omega ht) with h0 | ⟨k, hk, h0⟩
     · obtain rfl := (dom_eq_empty_iff ht).1 h0
       rw [app_towR_empty hs, dom_empty]
       have h1 := empty_mem_FinSeq Z
-      exact ⟨isMeas_prin h1 κ, isMeas₁_prin h1, (isDim_zero_iff (isUltOn_prin h1)).2 rfl⟩
+      exact ⟨isMeasOn_prin h1 κ, isMeasOn₁_prin h1, (isDim_zero_iff (isUltOn_prin h1)).2 rfl⟩
     · have h1 := ((opair_mem_towD.1 hD).2 k (by rw [h0]; simp)).2.1
       have h2 := hμ _ (rst_mem_FinSeq_of_mem_omega hs (prr_mem_omega (app t k)))
       rw [app_towR hs ht h0 hk, h0]
@@ -779,16 +779,16 @@ theorem isWSch_tow (hμ : ∀ s, s ∈ FinSeq Y → IsMeas κ (FinSeq Z) (app μ
 /-- **Functions that are not injective.** For a function `μ` from `Y^{<ω}` to the `κ`-additive
 measures, the set of the `x ∈ Y^ω` such that some `⟨μ_{x ↾ i_k} : k < ω⟩` is a countably complete
 tower with `(x ↾ k, x ↾ i_k) ∈ E` for all `k` is `κ`-weakly homogeneous. -/
-theorem isWHomK_of_towers (E : V) (hμ : ∀ s, s ∈ FinSeq Y → IsMeas κ (FinSeq Z) (app μ s) ∧
-    IsMeas₁ (FinSeq Z) (app μ s)) :
-    IsWHomK κ Y (sep (funcs omega Y) fun x => ∃ i, i ∈ Rl V ∧ IsTower Z omega (subTwr μ x i) ∧
+theorem isWHomK_of_towers (E : V) (hμ : ∀ s, s ∈ FinSeq Y → IsMeasOn κ (FinSeq Z) (app μ s) ∧
+    IsMeasOn₁ (FinSeq Z) (app μ s)) :
+    IsWHomK κ Y (sep (funcs omega Y) fun x => ∃ i, i ∈ Rl V ∧ IsMeasTower Z omega (subTwr μ x i) ∧
       CtblComplete (subTwr μ x i) ∧
         ∀ k, k ∈ (omega : V) → opair (rst x k) (rst x (app i k)) ∈ E) := by
   have h := isWSch_tow (E := E) hμ
   have key : (sep (funcs omega Y) fun x => ∃ y, y ∈ Rl V ∧ (∀ n, n ∈ (omega : V) →
       opair (rst x (cod (rst y n))) (rst y n) ∈ towD Y Z μ E) ∧
         CtblComplete (brT (towR Y Z μ) x y)) =
-      sep (funcs omega Y) fun x => ∃ i, i ∈ Rl V ∧ IsTower Z omega (subTwr μ x i) ∧
+      sep (funcs omega Y) fun x => ∃ i, i ∈ Rl V ∧ IsMeasTower Z omega (subTwr μ x i) ∧
         CtblComplete (subTwr μ x i) ∧
           ∀ k, k ∈ (omega : V) → opair (rst x k) (rst x (app i k)) ∈ E := by
     refine SetModel.ext fun x => ?_
@@ -810,7 +810,7 @@ theorem isWHomK_of_towers (E : V) (hμ : ∀ s, s ∈ FinSeq Y → IsMeas κ (Fi
     constructor
     · rintro ⟨y, hy, hD, hC⟩
       rw [mem_Rl] at hy
-      have hT := h.isTower_brT hx hy hD
+      have hT := h.isMeasTower_brT hx hy hD
       have h0 := (opair_mem_towD.1 (hD _ (succ_mem_omega empty_mem_omega))).2 ∅
         (by rw [dom_rst_branch hy (succ_mem_omega empty_mem_omega)]; simp)
       have h1 : ∀ {n}, n ∈ (omega : V) → opair (rst x (succ n)) (rst x (prr (app y n))) ∈ E := by

@@ -24,16 +24,16 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {δ δ' l κ I μ : V}
 
 /-- For a `κ`-complete ultrafilter `μ` on `I` and a `<κ`-generic extension `V[G]`, the set
 `μ* = {A ⊆ I : ∃ B ∈ μ, B ⊆ A}` is a `κ`-complete ultrafilter on `I` in `V[G]`. (`text:star-measure`) -/
-theorem isMeas_ustar (hκ : IsCard κ) (h : IsMeas κ I μ) {ℙ : ForcingNotion V}
+theorem isMeasOn_ustar (hκ : IsCard κ) (h : IsMeasOn κ I μ) {ℙ : ForcingNotion V}
     (hℙ : SizeLt ℙ.P κ) (G : Generic ℙ) :
-    IsMeas (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) :=
+    IsMeasOn (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) :=
   h.ustar_chk hκ.1 hℙ G
 
 /-- **Proposition 5.4** (`prop:5.4`). Every `κ`-complete ultrafilter on a set `I ∈ V` in a
 `<κ`-generic extension is `μ*` for some `μ ∈ V`. -/
 theorem proposition5_4 (hκ : IsCard κ) {ℙ : ForcingNotion V} (hℙ : SizeLt ℙ.P κ) (G : Generic ℙ)
-    {ν : G.Ext} (h : IsMeas (G.chkEmb κ) (G.chkEmb I) ν) :
-    ∃ μ, IsMeas κ I μ ∧ ν = ustar (G.chkEmb I) (G.chkEmb μ) :=
+    {ν : G.Ext} (h : IsMeasOn (G.chkEmb κ) (G.chkEmb I) ν) :
+    ∃ μ, IsMeasOn κ I μ ∧ ν = ustar (G.chkEmb I) (G.chkEmb μ) :=
   h.exists_ustar_eq hκ hℙ
 
 section Tower
@@ -49,7 +49,7 @@ variable [Countable V] {hl : IsLim δ} {J : Generic (towerQ δ hl)}
 cardinal, and `j : V → M ⊆ V[J]` the generic embedding. A set `A ⊆ j(I)` of `M` is in `j(μ)` if and
 only if `j(B) ⊆ A` for some `B ∈ μ`. -/
 theorem lemma5_5_1 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
-    (hμ : IsMeas δ' I μ) (d : (J.uf (.countable hl)).Ult) (hd : π d ⊆ towJ J π I) :
+    (hμ : IsMeasOn δ' I μ) (d : (J.uf (.countable hl)).Ult) (hd : π d ⊆ towJ J π I) :
     π d ∈ towJ J π μ ↔ ∃ B, B ∈ μ ∧ towJ J π B ⊆ π d := by
   refine (hπ.mem_iff _ _).trans ((mem_j_iff_subset (hδ'.towerQ_mem hl) hδ'.1.1
     (hμ.isCM_self hδ'.1.1) (hπ.emb.subset_iff.1 hd)).trans ?_)
@@ -58,7 +58,7 @@ theorem lemma5_5_1 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
 /-- The claim in the proof of Lemma 5.5: each function `f : I → M` of `V[J]` agrees on a set
 `B ∈ μ` with `u ↦ h(j(u))` for a function `h ∈ M`. (`lem:5.5-claim`) -/
 theorem lemma5_5_claim (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
-    (hμ : IsMeas δ' I μ) {f : J.Ext} (hf : IsFn f (J.chkEmb I))
+    (hμ : IsMeasOn δ' I μ) {f : J.Ext} (hf : IsFn f (J.chkEmb I))
     (hM : ∀ u, u ∈ I → ∃ d, π d = app f (J.chkEmb u)) :
     ∃ h B, B ∈ μ ∧ IsFn (π h) (towJ J π I) ∧
       ∀ u, u ∈ B → app f (J.chkEmb u) = app (π h) (towJ J π u) := by
@@ -83,7 +83,7 @@ ultrapower `Ult*(M, μ*)`. This is false: a constant function whose value is a r
 not in `V` agrees with no function of `V`. It is true for functions with values in `V`
 (`lemma5_5_2_ground`). -/
 theorem lemma5_5_2 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
-    (hμ : IsMeas δ' I μ) :
+    (hμ : IsMeasOn δ' I μ) :
     ∃ F : UltM π I μ ≃ MUlt ((J.uf (.countable hl)).j I) ((J.uf (.countable hl)).j μ),
       (∀ (f : FncM π I) (h : Fnc ((J.uf (.countable hl)).j I)),
         F (Quot.mk _ f) = .mk _ h ↔ ∃ B, B ∈ μ ∧ ∀ u, u ∈ B →
@@ -144,7 +144,7 @@ theorem lemma5_5_2 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
 /-- The functions of `V[J]` from `I` to `V` represent the same elements of an ultrapower by `μ*` as
 the functions of `V`. (`lem:5.5-2-ground`) This is the part that is true of the second description
 of `Ult*(M, μ*)` in Lemma 5.5(2), by functions in `V`. -/
-theorem lemma5_5_2_ground (hδ : IsCard δ) (hδ' : IsPlus δ δ') (hμ : IsMeas δ' I μ) {f : J.Ext}
+theorem lemma5_5_2_ground (hδ : IsCard δ) (hδ' : IsPlus δ δ') (hμ : IsMeasOn δ' I μ) {f : J.Ext}
     (hf : IsFn f (J.chkEmb I)) (hV : ∀ u, u ∈ I → ∃ v, app f (J.chkEmb u) = J.chkEmb v) :
     ∃ g B, IsFn g I ∧ B ∈ μ ∧ ∀ u, u ∈ B → app f (J.chkEmb u) = J.chkEmb (app g u) := by
   obtain ⟨B, g, hB, h1⟩ := J.exists_mem_agree_on (hδ'.isLim hl) (hδ'.towerQ_mem hl)
@@ -160,7 +160,7 @@ then `j(i)(ξ)`, computed in `M` from `j(ν)`, `j(μ)` and `j(p)`, is `i(ξ)`.
 The ordinal that `f` represents is the rank `uord` of `f` in the order of the functions modulo the
 measure. The equality of the maps on the ultrapowers is `lemma5_5_3_diagram`. -/
 theorem lemma5_5_3 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (hδ' : IsPlus δ δ')
-    (hμ : IsMeas δ' I μ) {K p : V} (hp : IsFunc p I K) {α f : V} (hα : IsOrd α)
+    (hμ : IsMeasOn δ' I μ) {K p : V} (hp : IsFunc p I K) {α f : V} (hα : IsOrd α)
     (hf : IsFunc f K α) (g : (J.uf (.countable hl)).Ult)
     (hg : IsFunc g ((J.uf (.countable hl)).j K) ((J.uf (.countable hl)).j α))
     (hr : π (uord ((J.uf (.countable hl)).j K) ((J.uf (.countable hl)).j
@@ -175,7 +175,7 @@ theorem lemma5_5_3 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
   have hω := hδ'.omega_mem hl
   have hP := hδ'.towerQ_sizeLt hl hδ.1
   have hP' := hδ'.towerQ_mem hl
-  have hν := isMeas_image hμ hp
+  have hν := isMeasOn_image hμ hp
   have hω' : omega ∈ i δ' := by rw [← i.map_omega]; exact i.mem_iff.2 hω
   have hα' : IsOrd (K'.j α) :=
     (up_j_iff (P := fun _ c => IsOrd (c 0)) (by prove_up) K' ![α]).2 hα
@@ -194,7 +194,7 @@ theorem lemma5_5_3 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
   have h2 := chk_uord hκ hω hP hP' J hν hα hf (i.isFunc_iff.2 hf)
     ⟨K, ult_univ_mem hν.ult, fun u _ => (i.map_app f u).symm⟩
   obtain ⟨B, hB, h3⟩ := (sep_mem_ustar_iff J hν.ult).1 ((uord_eq_iff
-    ((hν.ustar_chk hκ.1 hP J).isMeas₁ hω') (hπ.emb.isOrd_iff.2 hα') (i.isOrd_iff.2 hα) hF
+    ((hν.ustar_chk hκ.1 hP J).isMeasOn₁ hω') (hπ.emb.isOrd_iff.2 hα') (i.isOrd_iff.2 hα) hF
       (i.isFunc_iff.2 hf)).1 (h1.symm.trans (hr.trans h2)))
   -- the images in the ultrapower by `μ*`
   have hcg : IsFunc (cmp g (K'.j p)) (K'.j I) (K'.j α) :=
@@ -204,7 +204,7 @@ theorem lemma5_5_3 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
   have h4 := j_uord hπ hκ hω hP hP' hμ hα' hcg hF' ⟨I, ult_univ_mem hμ.ult, hFv'⟩
   have h5 := chk_uord hκ hω hP hP' J hμ hα hcf (i.isFunc_iff.2 hcf)
     ⟨I, ult_univ_mem hμ.ult, fun u _ => (i.map_app (cmp f p) u).symm⟩
-  refine h4.trans (((uord_eq_iff ((hμ.ustar_chk hκ.1 hP J).isMeas₁ hω') (hπ.emb.isOrd_iff.2 hα')
+  refine h4.trans (((uord_eq_iff ((hμ.ustar_chk hκ.1 hP J).isMeasOn₁ hω') (hπ.emb.isOrd_iff.2 hα')
     (i.isOrd_iff.2 hα) hF' (i.isFunc_iff.2 hcf)).2 ((sep_mem_ustar_iff J hμ.ult).2
       ⟨pre I p B, ((mem_sep).1 hB).2, fun u hu => ?_⟩)).trans h5.symm)
   obtain ⟨huI, hu⟩ := mem_pre.1 hu
@@ -217,7 +217,7 @@ theorem lemma5_5_3 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
 `f : K → M` to the class of `h`, then `F_μ` sends the class of `f ∘ p` to the class of `h ∘ j(p)`.
 (`lem:5.5-3-diagram`) -/
 theorem lemma5_5_3_diagram (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π)
-    (hδ' : IsPlus δ δ') (hμ : IsMeas δ' I μ) {K p ν : V} (hp : IsFunc p I K)
+    (hδ' : IsPlus δ δ') (hμ : IsMeasOn δ' I μ) {K p ν : V} (hp : IsFunc p I K)
     (hν : ν = sep (power K) fun A => pre I p A ∈ μ)
     {Fν : UltM π K ν ≃ MUlt ((J.uf (.countable hl)).j K) ((J.uf (.countable hl)).j ν)}
     (hFν : ∀ (f : FncM π K) (h : Fnc ((J.uf (.countable hl)).j K)),

@@ -106,8 +106,8 @@ theorem GmHyp.isDim_gmM (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega :
 
 /-- The measures of the game form a homogeneity system, by the Claims 1, 2 and 3. -/
 theorem GmHyp.isHomog_gmS (H : GmHyp A φ Θ l S κ) : IsHomog omega omega l (gmS A Θ l S κ) := by
-  have h1 : ∀ ρ, ρ ∈ FinSeq (omega : V) → IsMeas₁ (FinSeq l) (app (gmS A Θ l S κ) ρ) := fun ρ hρ => by
-    rw [app_gmS hρ]; exact H.isMeas₁_gmM hρ
+  have h1 : ∀ ρ, ρ ∈ FinSeq (omega : V) → IsMeasOn₁ (FinSeq l) (app (gmS A Θ l S κ) ρ) := fun ρ hρ => by
+    rw [app_gmS hρ]; exact H.isMeasOn₁_gmM hρ
   refine ⟨(isFn_lam _).isFunc fun ρ hρ => mem_meas₁.2 (h1 ρ hρ), fun ρ hρ =>
     meas₁_subset_meas (Subset.refl _) _ (mem_meas₁.2 (h1 ρ hρ)), fun ρ hρ => ?_, fun s t hs ht hst => ?_⟩
   · rw [app_gmS hρ]; exact H.isDim_gmM hρ

@@ -107,9 +107,9 @@ theorem mem_shp_iff_ext (hl : IsLimWoodin l) (hB : NrmBase κ B) (hlκ : l ∈ �
 omit [Countable V] in
 theorem IsNormalUlt.isInacc_chk {ν : V} (h : IsNormalUlt κ ν) (hκ : IsInacc κ) {ℙ : ForcingNotion V}
     (hℙ : SizeLt ℙ.P κ) (G : Generic ℙ) : IsInacc (G.chkEmb κ) := by
-  have h1 := isMeas_star_small G hκ.isLim.1 h.meas hℙ
+  have h1 := isMeasOn_star_small G hκ.isLim.1 h.meas hℙ
   have h2 := G.smallCard_chk hκ.smallCard hℙ
-  refine IsMeas.isInacc h1 h2.1.isCard h2.2.1 fun α h3 => ?_
+  refine IsMeasOn.isInacc h1 h2.1.isCard h2.2.1 fun α h3 => ?_
   have hα : α ∈ G.chkEmb κ := h1.ult.sub _ h3 _ (by simp)
   obtain ⟨α, hα', rfl⟩ := G.chkEmb.mem_map.1 hα
   rw [← G.chkEmb.map_upair, MS.chk_mem_ustar_iff G h.meas.ult] at h3

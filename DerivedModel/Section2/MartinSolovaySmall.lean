@@ -14,13 +14,13 @@ for the `κ`-additive measures if `|P| < κ`. The auxiliary lemmas are in the na
 ## One measure
 
 * `InterCl J I μ`: the ultrafilter `μ` on `I` is closed under the intersections of the families that
-  are indexed by `J`; `IsMeas.interCl`, `IsMeas₁.interCl`, `InterCl.sep_mem`.
+  are indexed by `J`; `IsMeasOn.interCl`, `IsMeasOn₁.interCl`, `InterCl.sep_mem`.
 * `MS.exists_agree_of_interCl`: a function of `V[G]` on `I` with values in `V` agrees with a
   function of `V` on a set of `μ`.
 * `MS.mem_ustar_chk`, `MS.chk_mem_ustar_iff`: membership in `μ*`; `MS.ustar_inj`: `μ*` determines
   `μ`.
-* `isMeas_star_small`: `μ*` is a `κ`-additive measure in `V[G]`; `MS.isMeas₁_ustar`: it is countably
-  additive if `μ` is.
+* `isMeasOn_star_small`: `μ*` is a `κ`-additive measure in `V[G]`; `MS.isMeasOn₁_ustar`: it is
+  countably additive if `μ` is.
 * `IsMeasFor P I μ`: `μ` is countably additive and `InterCl P I μ` holds. With this hypothesis:
   `IsMeasFor.ae_star_iff` (almost everywhere for `μ*` and for `μ`), `IsMeasFor.exists_ground`
   (functions to ordinals), `IsMeasFor.uord_star` (`[f]_{μ*} = [f]_μ` for `f ∈ V`).
@@ -33,8 +33,8 @@ for the `κ`-additive measures if `|P| < κ`. The auxiliary lemmas are in the na
   whose values satisfy `IsMeasFor P`; `IsHomog.isSysFor`, `IsWHomog.isSysFor`,
   `IsSysFor.app_sysS`: `(μ*)_s = (μ_s)*`.
 * `MS.isHomog_sysS`, `MS.isWHomog_sysS`: `μ*` is a (weak) homogeneity system if `μ` is one.
-* `IsSysFor.msB_star`, `IsSysFor.ms_star`, `IsSysFor.wms_star`: the Martin-Solovay trees of `μ` and
-  `μ*` are equal.
+* `IsSysFor.msB_star`, `IsSysFor.msTree_star`, `IsSysFor.wmsTree_star`: the Martin-Solovay trees of
+  `μ` and `μ*` are equal.
 
 ## Cardinalities
 
@@ -65,10 +65,10 @@ by `J`. -/
 def InterCl (J I μ : V) : Prop := ∀ F, (∀ j, j ∈ J → app F j ∈ μ) →
   sep I (fun u => ∀ j, j ∈ J → u ∈ app F j) ∈ μ
 
-theorem IsMeas.interCl {κ I μ J : V} (h : IsMeas κ I μ) (hκ : IsOrd κ) (hJ : SizeLt J κ) :
+theorem IsMeasOn.interCl {κ I μ J : V} (h : IsMeasOn κ I μ) (hκ : IsOrd κ) (hJ : SizeLt J κ) :
     InterCl J I μ := fun _ hF => h.iInter_mem hκ hJ hF
 
-theorem IsMeas₁.interCl {I μ : V} (h : IsMeas₁ I μ) : InterCl omega I μ :=
+theorem IsMeasOn₁.interCl {I μ : V} (h : IsMeasOn₁ I μ) : InterCl omega I μ :=
   fun _ hF => h.iInter_mem (LeC.refl _) hF
 
 variable {ℙ : ForcingNotion V} (G : Generic ℙ) {I μ J A B : V}
@@ -229,8 +229,8 @@ theorem InterCl.sep_mem {V : Type u} [L.Structure V] [IsZFC V] {I J μ F : V} (h
   rwa [(hH _ (he.app_mem hA)).2 A hA rfl] at h1
 
 /-- The filter `μ*` is countably additive. -/
-theorem MS.isMeas₁_ustar (h : IsMeas₁ I μ) (hP : InterCl ℙ.P I μ) :
-    IsMeas₁ (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) := by
+theorem MS.isMeasOn₁_ustar (h : IsMeasOn₁ I μ) (hP : InterCl ℙ.P I μ) :
+    IsMeasOn₁ (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) := by
   have h1 := isUltOn_ustar G h.ult hP
   have h2 := interCl_ustar G h.ult hP h.interCl
   rw [G.chkEmb.map_omega] at h2
@@ -238,8 +238,8 @@ theorem MS.isMeas₁_ustar (h : IsMeas₁ I μ) (hP : InterCl ℙ.P I μ) :
 
 /-- **The measure `μ*`.** If `μ` is a `κ`-additive measure on `I`, then `μ*` is one in a generic
 extension by a poset of size less than `κ`. -/
-theorem isMeas_star_small {κ : V} (hκ : IsOrd κ) (h : IsMeas κ I μ) (hℙ : SizeLt ℙ.P κ) :
-    IsMeas (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) := by
+theorem isMeasOn_star_small {κ : V} (hκ : IsOrd κ) (h : IsMeasOn κ I μ) (hℙ : SizeLt ℙ.P κ) :
+    IsMeasOn (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) := by
   have hP := h.interCl hκ hℙ
   have h1 := isUltOn_ustar G h.ult hP
   refine ⟨h1, fun F hF ⟨α, hα, hJ⟩ => ?_⟩
@@ -252,10 +252,10 @@ theorem isMeas_star_small {κ : V} (hκ : IsOrd κ) (h : IsMeas κ I μ) (hℙ :
 /-- The measure `μ` on `I` is countably additive and closed under the intersections of the families
 that are indexed by the set `P`. -/
 structure IsMeasFor (P I μ : V) : Prop where
-  meas : IsMeas₁ I μ
+  meas : IsMeasOn₁ I μ
   inter : InterCl P I μ
 
-theorem IsMeas₁.isMeasFor {κ P : V} (h : IsMeas₁ I μ) (h' : IsMeas κ I μ) (hκ : IsOrd κ)
+theorem IsMeasOn₁.isMeasFor {κ P : V} (h : IsMeasOn₁ I μ) (h' : IsMeasOn κ I μ) (hκ : IsOrd κ)
     (hP : SizeLt P κ) : IsMeasFor P I μ := ⟨h, h'.interCl hκ hP⟩
 
 section Star
@@ -264,8 +264,8 @@ variable (h : IsMeasFor ℙ.P I μ) {β : V}
 
 include h
 
-theorem IsMeasFor.isMeas₁_star : IsMeas₁ (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) :=
-  isMeas₁_ustar G h.meas h.inter
+theorem IsMeasFor.isMeasOn₁_star : IsMeasOn₁ (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) :=
+  isMeasOn₁_ustar G h.meas h.inter
 
 /-- A property of elements of `V` holds `μ*`-almost everywhere if and only if it holds `μ`-almost
 everywhere. -/
@@ -299,7 +299,7 @@ theorem IsMeasFor.exists_ground {f : G.Ext} (hf : IsFunc f (G.chkEmb I) (G.chkEm
 theorem IsMeasFor.uord_star (hβ : IsOrd β) {f : V} (hf : IsFunc f I β) :
     uord (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) (G.chkEmb β) (G.chkEmb f) =
       G.chkEmb (uord I μ β f) := by
-  have h' := h.isMeas₁_star G
+  have h' := h.isMeasOn₁_star G
   have hβ' : IsOrd (G.chkEmb β) := G.chkEmb.isOrd_iff.2 hβ
   have key := (h'.isWfOn hβ').induction (x := G.chkEmb f)
     (P := fun F => F ∈ G.chkEmb (funcs I β) →
@@ -376,8 +376,8 @@ theorem MS.exists_eq_of_isDim_star (hμ : IsUltOn (FinSeq Z) μ) {n : G.Ext}
 variable (h : IsMeasFor ℙ.P (FinSeq Z) μ) (h' : IsMeasFor ℙ.P (FinSeq Z) ν)
 
 include h in
-theorem IsMeasFor.isMeas₁_stm : IsMeas₁ (FinSeq (G.chkEmb Z)) (stm G Z μ) := by
-  rw [stm_eq, ← G.chkEmb.map_FinSeq]; exact h.isMeas₁_star G
+theorem IsMeasFor.isMeasOn₁_stm : IsMeasOn₁ (FinSeq (G.chkEmb Z)) (stm G Z μ) := by
+  rw [stm_eq, ← G.chkEmb.map_FinSeq]; exact h.isMeasOn₁_star G
 
 include h h'
 
@@ -394,13 +394,13 @@ theorem MS.projects_star_iff :
     obtain ⟨m, rfl, hm₀⟩ := exists_eq_of_isDim_star G h'.meas.ult hm
     obtain ⟨n, rfl, hn₀⟩ := exists_eq_of_isDim_star G h.meas.ult hn
     refine projects_of h.meas.ult h'.meas.ult hn₀ hm₀ (G.chkEmb.subset_iff.1 hmn) fun A hA => ?_
-    have h1 := (hp.mem_iff (h.isMeas₁_stm G).ult (h'.isMeas₁_stm G).ult hm (A := G.chkEmb A) (by
+    have h1 := (hp.mem_iff (h.isMeasOn₁_stm G).ult (h'.isMeasOn₁_stm G).ult hm (A := G.chkEmb A) (by
       rw [← G.chkEmb.map_FinSeq]; exact G.chkEmb.subset_iff.2 (h'.meas.ult.sub _ hA))).1
       (by rw [stm_eq]; exact (chk_mem_ustar_iff G h'.meas.ult).2 hA)
     rwa [← hs, stm_eq, chk_mem_ustar_iff G h.meas.ult] at h1
   · intro hp
     obtain ⟨m, n, hmn, hn, hm, -⟩ := id hp
-    refine projects_of (h.isMeas₁_stm G).ult (h'.isMeas₁_stm G).ult
+    refine projects_of (h.isMeasOn₁_stm G).ult (h'.isMeasOn₁_stm G).ult
       ((isDim_star_iff G h.meas.ult).2 hn) ((isDim_star_iff G h'.meas.ult).2 hm)
       (G.chkEmb.subset_iff.2 hmn) fun A hA => ?_
     rw [stm_eq] at hA
@@ -408,7 +408,7 @@ theorem MS.projects_star_iff :
     have h2 := (chk_mem_ustar_iff G h.meas.ult).2
       ((hp.mem_iff h.meas.ult h'.meas.ult hm (h'.meas.ult.sub _ hB)).1 hB)
     rw [← stm_eq, hs] at h2
-    exact ae_mono (h.isMeas₁_stm G).ult h2 fun u _ hu => h1 _ hu
+    exact ae_mono (h.isMeasOn₁_stm G).ult h2 fun u _ hu => h1 _ hu
 
 omit h' in
 theorem IsMeasFor.uord_stm (hβ : IsOrd β) {f : V} (hf : IsFunc f (FinSeq Z) β) :
@@ -446,9 +446,9 @@ theorem MS.piMap_star_iff (hp : Projects Z μ ν) {a b : G.Ext} :
       rw [← G.chkEmb.map_FinSeq]; exact G.chkEmb.isFunc_iff.2 hg
     have h2 : uord (FinSeq (G.chkEmb Z)) (stm G Z ν) (G.chkEmb β) f =
         G.chkEmb (uord (FinSeq Z) ν β g) := by
-      rw [← h'.uord_stm G hβ₀ hg]; exact (uord_eq_iff (h'.isMeas₁_stm G) hβ hβ hf hg').2 h1
+      rw [← h'.uord_stm G hβ₀ hg]; exact (uord_eq_iff (h'.isMeasOn₁_stm G) hβ hβ hf hg').2 h1
     refine ⟨_, _, h2, ?_, piMap_uord hm₀ hβ₀ hg⟩
-    exact (hab.eq_iff (h.isMeas₁_stm G) (h'.isMeas₁_stm G) ((projects_star_iff G h h').2 hp)
+    exact (hab.eq_iff (h.isMeasOn₁_stm G) (h'.isMeasOn₁_stm G) ((projects_star_iff G h h').2 hp)
       (hback m β g hm₀ hβ₀ hg)).2 h2
   · rintro ⟨α, α', rfl, rfl, m, β, f, hm, hβ, hf, rfl, rfl⟩
     exact hback m β f hm hβ hf
@@ -481,10 +481,10 @@ section Systems
 variable {κ Y Z T θ s x : V}
 
 theorem IsHomog.isSysFor {P : V} (h : IsHomog κ Y Z μ) (hκ : IsOrd κ) (hP : SizeLt P κ) :
-    IsSysFor P Y Z μ := ⟨h.func.isFn, fun _ hs => (h.app_mem hs).isMeasFor (h.isMeas hs) hκ hP⟩
+    IsSysFor P Y Z μ := ⟨h.func.isFn, fun _ hs => (h.app_mem hs).isMeasFor (h.isMeasOn hs) hκ hP⟩
 
 theorem IsWHomog.isSysFor {P : V} (h : IsWHomog κ Y Z μ) (hκ : IsOrd κ) (hP : SizeLt P κ) :
-    IsSysFor P Y Z μ := ⟨h.inj.1.isFn, fun _ hs => (h.app_mem hs).isMeasFor (h.isMeas hs) hκ hP⟩
+    IsSysFor P Y Z μ := ⟨h.inj.1.isFn, fun _ hs => (h.app_mem hs).isMeasFor (h.isMeasOn hs) hκ hP⟩
 
 /-- The system `μ*` of a generic extension. -/
 noncomputable abbrev MS.sysS (Z μ : V) : G.Ext := sysStar (G.chkEmb Z) (G.chkEmb μ)
@@ -501,11 +501,11 @@ theorem IsSysFor.app_sysS (hs : s ∈ FinSeq Y) :
   rw [sysS, app_sysStar (by
     rw [← G.chkEmb.map_dom, G.chkEmb.mem_iff, h.fn.dom_eq]; exact hs), ← G.chkEmb.map_app]
 
-theorem IsSysFor.isMeas₁_sysS {s : G.Ext} (hs : s ∈ FinSeq (G.chkEmb Y)) :
-    IsMeas₁ (FinSeq (G.chkEmb Z)) (app (sysS G Z μ) s) := by
+theorem IsSysFor.isMeasOn₁_sysS {s : G.Ext} (hs : s ∈ FinSeq (G.chkEmb Y)) :
+    IsMeasOn₁ (FinSeq (G.chkEmb Z)) (app (sysS G Z μ) s) := by
   rw [← G.chkEmb.map_FinSeq] at hs
   obtain ⟨s, hs', rfl⟩ := G.chkEmb.mem_map.1 hs
-  rw [h.app_sysS G hs']; exact (h.meas s hs').isMeas₁_stm G
+  rw [h.app_sysS G hs']; exact (h.meas s hs').isMeasOn₁_stm G
 
 theorem IsSysFor.app_sysS_rst (hs : s ∈ FinSeq Y) {n : V} (hn : n ∈ (omega : V)) :
     app (sysS G Z μ) (rst (G.chkEmb s) (G.chkEmb n)) = stm G Z (app μ (rst s n)) := by
@@ -533,10 +533,10 @@ theorem IsSysFor.cond_star_iff {a k l : V} (hs : s ∈ FinSeq Y) (hk : k ∈ (om
 
 /-- **The Martin-Solovay tree of `μ*` is that of `μ`**, for systems in which the measure at `s`
 projects to the measures at the initial segments of `s`. -/
-theorem IsSysFor.ms_star (hθ : IsOrd θ) (hp : ∀ s n, s ∈ FinSeq Y → succ n ∈ dom s →
+theorem IsSysFor.msTree_star (hθ : IsOrd θ) (hp : ∀ s n, s ∈ FinSeq Y → succ n ∈ dom s →
       Projects Z (app μ (rst s (succ n))) (app μ (rst s n))) :
-    G.chkEmb (ms Y Z μ θ) = ms (G.chkEmb Y) (G.chkEmb Z) (sysS G Z μ) (G.chkEmb θ) := by
-  rw [ms, ms, ← h.msB_star G hθ, ← G.chkEmb.map_FinSeq, ← G.chkEmb.map_FinSeq,
+    G.chkEmb (msTree Y Z μ θ) = msTree (G.chkEmb Y) (G.chkEmb Z) (sysS G Z μ) (G.chkEmb θ) := by
+  rw [msTree, msTree, ← h.msB_star G hθ, ← G.chkEmb.map_FinSeq, ← G.chkEmb.map_FinSeq,
     ← G.chkEmb.map_prod]
   refine G.chkEmb.map_sep fun p hp' => ?_
   obtain ⟨s, a, hs, -, rfl⟩ := mem_prod.1 hp'
@@ -564,9 +564,9 @@ theorem IsSysFor.ms_star (hθ : IsOrd θ) (hp : ∀ s n, s ∈ FinSeq Y → succ
       rwa [G.chkEmb.map_succ] at h3
 
 /-- The Martin-Solovay tree of `μ*` in the sense of Definition 2.18 is that of `μ`. -/
-theorem IsSysFor.wms_star (hθ : IsOrd θ) :
-    G.chkEmb (wms Y Z μ θ) = wms (G.chkEmb Y) (G.chkEmb Z) (sysS G Z μ) (G.chkEmb θ) := by
-  rw [wms, wms, ← h.msB_star G hθ, ← G.chkEmb.map_FinSeq, ← G.chkEmb.map_FinSeq,
+theorem IsSysFor.wmsTree_star (hθ : IsOrd θ) :
+    G.chkEmb (wmsTree Y Z μ θ) = wmsTree (G.chkEmb Y) (G.chkEmb Z) (sysS G Z μ) (G.chkEmb θ) := by
+  rw [wmsTree, wmsTree, ← h.msB_star G hθ, ← G.chkEmb.map_FinSeq, ← G.chkEmb.map_FinSeq,
     ← G.chkEmb.map_prod]
   refine G.chkEmb.map_sep fun p hp' => ?_
   obtain ⟨s, a, hs, -, rfl⟩ := mem_prod.1 hp'
@@ -604,27 +604,27 @@ section SystemsOfV
 
 variable {κ Y Z T θ s x : V}
 
-theorem IsSysFor.isMeas_sysS (hκ : IsOrd κ) (hℙ : SizeLt ℙ.P κ) (h : IsSysFor ℙ.P Y Z μ)
-    (h' : ∀ s, s ∈ FinSeq Y → IsMeas κ (FinSeq Z) (app μ s)) {s : G.Ext}
+theorem IsSysFor.isMeasOn_sysS (hκ : IsOrd κ) (hℙ : SizeLt ℙ.P κ) (h : IsSysFor ℙ.P Y Z μ)
+    (h' : ∀ s, s ∈ FinSeq Y → IsMeasOn κ (FinSeq Z) (app μ s)) {s : G.Ext}
     (hs : s ∈ FinSeq (G.chkEmb Y)) :
-    IsMeas (G.chkEmb κ) (FinSeq (G.chkEmb Z)) (app (sysS G Z μ) s) := by
+    IsMeasOn (G.chkEmb κ) (FinSeq (G.chkEmb Z)) (app (sysS G Z μ) s) := by
   rw [← G.chkEmb.map_FinSeq] at hs
   obtain ⟨s, hs', rfl⟩ := G.chkEmb.mem_map.1 hs
   rw [h.app_sysS G hs', stm_eq, ← G.chkEmb.map_FinSeq]
-  exact isMeas_star_small G hκ (h' s hs') hℙ
+  exact isMeasOn_star_small G hκ (h' s hs') hℙ
 
 theorem IsSysFor.isFunc_sysS (h : IsSysFor ℙ.P Y Z μ) :
     IsFunc (sysS G Z μ) (FinSeq (G.chkEmb Y)) (meas₁ (G.chkEmb Z)) := by
   have h1 := isFn_sysStar (G.chkEmb Z) (G.chkEmb μ)
   rw [← dom_sysStar (Z := G.chkEmb Z), h.dom_sysS G] at h1
-  exact h1.isFunc fun s hs => mem_meas₁.2 (h.isMeas₁_sysS G hs)
+  exact h1.isFunc fun s hs => mem_meas₁.2 (h.isMeasOn₁_sysS G hs)
 
 /-- The system `μ*` of a homogeneity system `μ` is a homogeneity system. -/
 theorem MS.isHomog_sysS (hκ : IsOrd κ) (hℙ : SizeLt ℙ.P κ) (h : IsHomog κ Y Z μ) :
     IsHomog (G.chkEmb κ) (G.chkEmb Y) (G.chkEmb Z) (sysS G Z μ) := by
   have h0 := h.isSysFor hκ hℙ
-  refine ⟨h0.isFunc_sysS G, fun s hs => mem_meas.2 (h0.isMeas_sysS G hκ hℙ
-    (fun _ => h.isMeas) hs), fun t ht => ?_, fun s t hs ht hst => ?_⟩
+  refine ⟨h0.isFunc_sysS G, fun s hs => mem_meas.2 (h0.isMeasOn_sysS G hκ hℙ
+    (fun _ => h.isMeasOn) hs), fun t ht => ?_, fun s t hs ht hst => ?_⟩
   · rw [← G.chkEmb.map_FinSeq] at ht
     obtain ⟨t, ht', rfl⟩ := G.chkEmb.mem_map.1 ht
     rw [h0.app_sysS G ht', ← G.chkEmb.map_dom]
@@ -640,8 +640,8 @@ theorem MS.isHomog_sysS (hκ : IsOrd κ) (hℙ : SizeLt ℙ.P κ) (h : IsHomog �
 theorem MS.isWHomog_sysS (hκ : IsOrd κ) (hℙ : SizeLt ℙ.P κ) (h : IsWHomog κ Y Z μ) :
     IsWHomog (G.chkEmb κ) (G.chkEmb Y) (G.chkEmb Z) (sysS G Z μ) := by
   have h0 := h.isSysFor hκ hℙ
-  refine ⟨⟨h0.isFunc_sysS G, fun s t hs ht hst => ?_⟩, fun s hs => mem_meas.2 (h0.isMeas_sysS G hκ
-    hℙ (fun _ => h.isMeas) hs), fun s hs => ?_, fun s ν hs hν hp => ?_⟩
+  refine ⟨⟨h0.isFunc_sysS G, fun s t hs ht hst => ?_⟩, fun s hs => mem_meas.2 (h0.isMeasOn_sysS G hκ
+    hℙ (fun _ => h.isMeasOn) hs), fun s hs => ?_, fun s ν hs hν hp => ?_⟩
   · rw [← G.chkEmb.map_FinSeq] at hs ht
     obtain ⟨s, hs', rfl⟩ := G.chkEmb.mem_map.1 hs
     obtain ⟨t, ht', rfl⟩ := G.chkEmb.mem_map.1 ht
@@ -657,7 +657,7 @@ theorem MS.isWHomog_sysS (hκ : IsOrd κ) (hℙ : SizeLt ℙ.P κ) (h : IsWHomog
     obtain ⟨s, hs', rfl⟩ := G.chkEmb.mem_map.1 hs
     rw [h0.app_sysS G hs'] at hp
     have hμs := h.app_mem hs'
-    have hS := (h0.meas s hs').isMeas₁_stm G
+    have hS := (h0.meas s hs').isMeasOn₁_stm G
     have hνU := (mem_meas₁.1 hν).ult
     obtain ⟨m, n, hmn, hn, hm, -⟩ := id hp
     obtain ⟨n, rfl, hn'⟩ := exists_eq_of_isDim_star G hμs.ult hn
@@ -669,7 +669,7 @@ theorem MS.isWHomog_sysS (hκ : IsOrd κ) (hℙ : SizeLt ℙ.P κ) (h : IsWHomog
     have hsi := h0.meas _ (rst_mem_FinSeq_of_mem_omega hs' hi)
     rw [h0.app_sysS_rst G hs' hi]
     refine ((projects_star_iff G (h0.meas s hs') hsi).2 ?_).unique hS.ult
-      (hsi.isMeas₁_stm G).ult hνU hp ((isDim_star_iff G hsi.meas.ult).2 ?_) hm
+      (hsi.isMeasOn₁_stm G).ult hνU hp ((isDim_star_iff G hsi.meas.ult).2 ?_) hm
     · rw [h1]; exact projects_mprj hμs.ult hn' hm' hmn
     · rw [h1]; exact isDim_mprj hμs.ult hn' hm' hmn
 

@@ -25,7 +25,7 @@ partition cardinal and `κ < l`. A measure `μ` on `κ^{<ω}` of dimension `n` i
 The hypotheses on `κ`, `l`, `θ` are collected in `FlipHyp κ l θ`, and `AD.flipHyp` proves them under `AD`
 and dependent choice for the reals. For a measure `μ` on `κ^{<ω}`:
 
-* `FlipHyp.isMeas₁_flM`, `FlipHyp.isDim_flM`: `F(μ)` is a countably complete measure of the dimension of
+* `FlipHyp.isMeasOn₁_flM`, `FlipHyp.isDim_flM`: `F(μ)` is a countably complete measure of the dimension of
   `μ`.
 * `FlipHyp.mprj_flM`, `FlipHyp.projects_flM`: `F` commutes with projections.
 * `FlipHyp.flD_mem`: `F(μ)` concentrates on the set `flD κ l θ μ` of the descending chains in the
@@ -33,7 +33,7 @@ and dependent choice for the reals. For a measure `μ` on `κ^{<ω}`:
   `α_k` under the map from the ultrapower by `μ_k` to the ultrapower by `μ_i`, for `k < i`.
 * `FlipHyp.finSeq_mem_flM`: `F(μ)` concentrates on `β^{<ω}` if `β` contains the ordinals `i_{μ_i}(l)`.
   `AD.exists_flM_bound`: one `β < Θ` serves for a set of measures of size less than `Θ`.
-* `FlipHyp.isTower_flM`, `FlipHyp.ctblComplete_iff`: `F` sends a tower to a tower, and exactly one of the
+* `FlipHyp.isMeasTower_flM`, `FlipHyp.ctblComplete_iff`: `F` sends a tower to a tower, and exactly one of the
   two is countably complete.
 -/
 
@@ -184,7 +184,7 @@ countably many sets of measure one, and take the intersection of the clubs. The 
 for the subsets of `l`, which follows from `AD` and dependent choice for the reals if `l < Θ`
 (`FlipHyp.dcP`). -/
 theorem footnote19 (hl : IsPC l) (hdc : DCon (prod omega (power l))) (hR : IsWellOn R S)
-    (hS : ran (wrk R S) ⊆ l) (hs : ran (wrk R S) = l → SetModel.Hom l l) : IsMeas₁ (funcs S l) (pm l R S) := by
+    (hS : ran (wrk R S) ⊆ l) (hs : ran (wrk R S) = l → SetModel.Hom l l) : IsMeasOn₁ (funcs S l) (pm l R S) := by
   have hsl := hl.smallCard
   have hhom : SetModel.Hom l (ran (wrk R S)) := by
     rcases (hR.isOrd_ran_wrk.subset_iff hsl.isOrd).1 hS with h | h
@@ -249,7 +249,7 @@ theorem mprj_self (hμ : IsUltOn (FinSeq Z) μ) (hn : IsDim Z μ n) : mprj Z n �
   ((Projects.refl hμ hn).eq_mprj hμ hμ hn).symm
 
 /-- The measures of a tower are the projections of the later ones. -/
-theorem IsTower.mprj_eq {T : V} (h : IsTower Z T t) (hn : n ∈ T) (hm : m ∈ T) (hmn : m ⊆ n) :
+theorem IsMeasTower.mprj_eq {T : V} (h : IsMeasTower Z T t) (hn : n ∈ T) (hm : m ∈ T) (hmn : m ⊆ n) :
     mprj Z m (app t n) = app t m :=
   ((h.projects hn hmn (h.1 m hm)).eq_mprj (h.isUltOn hn) (h.isUltOn hm) (h.isDim hm)).symm
 
@@ -324,8 +324,8 @@ theorem sizeLt_FinSeq : SizeLt (FinSeq κ) l := by
 theorem sizeLt_wnS : SizeLt (wnS κ n) l := .of_subset wnS_subset h.sizeLt_FinSeq
 
 /-- The measure on the functions from `W_n` to `l` is countably complete. -/
-theorem isMeas₁_pm (hn : n ∈ (omega : V)) :
-    IsMeas₁ (funcs (wnS κ n) l) (pm l (kbR (memR κ) κ) (wnS κ n)) :=
+theorem isMeasOn₁_pm (hn : n ∈ (omega : V)) :
+    IsMeasOn₁ (funcs (wnS κ n) l) (pm l (kbR (memR κ) κ) (wnS κ n)) :=
   have h1 := (isWellOn_wnS h.isOrd hn).ran_wrk_mem h.pc.2.2.1 h.sizeLt_wnS
   footnote19 h.pc h.dcP (isWellOn_wnS h.isOrd hn) (h.pc.smallCard.isOrd.1 _ h1) fun h2 =>
     (mem_irrefl l (h2 ▸ h1)).elim
@@ -343,10 +343,10 @@ theorem flS_mem (hμ : IsUltOn (FinSeq κ) μ) (hn : n ∈ (omega : V)) (hf : f 
     have h1 := isUltOn_mprj hμ (succ_mem_omega (mem_omega_of_mem hn hi))
     rw [app_lam hi]; exact h.bd _ h1 _ ((h.ulp _ h1).ur_mem_jO (h.padF_mem hf))⟩
 
-theorem isMeas₁_flM (hμ : IsMeas₁ (FinSeq κ) μ) : IsMeas₁ (FinSeq θ) (flM κ l θ μ) := by
+theorem isMeasOn₁_flM (hμ : IsMeasOn₁ (FinSeq κ) μ) : IsMeasOn₁ (FinSeq θ) (flM κ l θ μ) := by
   obtain ⟨n, hn⟩ := hμ.exists_isDim
   have hm : ∀ {A}, A ∈ flM κ l θ μ ↔ _ := mem_flM hμ.ult hn
-  have hp := h.isMeas₁_pm hn.1
+  have hp := h.isMeasOn₁_pm hn.1
   refine ⟨?_, fun F hF hF' => hm.2 ⟨fun _ hz => ((mem_sep).1 hz).1, ?_⟩⟩
   · rw [flM, dimM_eq hμ.ult hn]
     exact hp.ult.map (F := flS κ l μ n) (by prove_def) fun f hf => h.flS_mem hμ.ult hn.1 hf
@@ -355,13 +355,13 @@ theorem isMeas₁_flM (hμ : IsMeas₁ (FinSeq κ) μ) : IsMeas₁ (FinSeq θ) (
 
 /-- The dimension of `F(μ)` is the dimension of `μ`. -/
 theorem isDim_flM (hμ : IsUltOn (FinSeq κ) μ) (hn : IsDim κ μ n) : IsDim θ (flM κ l θ μ) n :=
-  ⟨hn.1, (mem_flM hμ hn).2 ⟨pw_subset, ae_of_forall (h.isMeas₁_pm hn.1).ult fun f hf =>
+  ⟨hn.1, (mem_flM hμ hn).2 ⟨pw_subset, ae_of_forall (h.isMeasOn₁_pm hn.1).ult fun f hf =>
     mem_pw.2 ⟨h.flS_mem hμ hn.1 hf, dom_flS⟩⟩⟩
 
-theorem isDim_flM_iff (hμ : IsMeas₁ (FinSeq κ) μ) : IsDim κ μ n ↔ IsDim θ (flM κ l θ μ) n := by
+theorem isDim_flM_iff (hμ : IsMeasOn₁ (FinSeq κ) μ) : IsDim κ μ n ↔ IsDim θ (flM κ l θ μ) n := by
   obtain ⟨m, hm⟩ := hμ.exists_isDim
   have h1 := h.isDim_flM hμ.ult hm
-  exact ⟨h.isDim_flM hμ.ult, fun h2 => h1.unique (h.isMeas₁_flM hμ).ult h2 ▸ hm⟩
+  exact ⟨h.isDim_flM hμ.ult, fun h2 => h1.unique (h.isMeasOn₁_flM hμ).ult h2 ▸ hm⟩
 
 /-- The sequence for the restriction of `f` to `W_m` and the projection of `μ` to `κ^m` is the restriction
 of the sequence for `f` and `μ`. -/
@@ -381,42 +381,42 @@ theorem flS_rst (hμ : IsUltOn (FinSeq κ) μ) (hn : IsDim κ μ n) (hm : m ∈ 
   exact padF_rst hf hmn hu (hd ▸ him)
 
 /-- **`F` commutes with projections.** -/
-theorem mprj_flM (hμ : IsMeas₁ (FinSeq κ) μ) (hn : IsDim κ μ n) (hm : m ∈ (omega : V)) (hmn : m ⊆ n) :
+theorem mprj_flM (hμ : IsMeasOn₁ (FinSeq κ) μ) (hn : IsDim κ μ n) (hm : m ∈ (omega : V)) (hmn : m ⊆ n) :
     mprj θ m (flM κ l θ μ) = flM κ l θ (mprj κ m μ) := by
   have hν := hμ.mprj hm
   have hd := isDim_mprj hμ.ult hn hm hmn
-  refine (ult_eq_of_subset (h.isMeas₁_flM hν).ult (isUltOn_mprj (h.isMeas₁_flM hμ).ult hm)
+  refine (ult_eq_of_subset (h.isMeasOn₁_flM hν).ult (isUltOn_mprj (h.isMeasOn₁_flM hμ).ult hm)
     fun A hA => ?_).symm
   obtain ⟨hA, h1⟩ := (mem_flM hν.ult hd).1 hA
   refine mem_mprj.2 ⟨hA, (mem_flM hμ.ult hn).2 ⟨fun _ hz => ((mem_sep).1 hz).1, ?_⟩⟩
-  refine ae_mono (h.isMeas₁_pm hn.1).ult
-    (ae_of_mem (h.isMeas₁_pm hn.1).ult (pm_restrict h.pc.smallCard (wnS_mono hmn) h1)
+  refine ae_mono (h.isMeasOn₁_pm hn.1).ult
+    (ae_of_mem (h.isMeasOn₁_pm hn.1).ult (pm_restrict h.pc.smallCard (wnS_mono hmn) h1)
       (Q := fun f => rst f (wnS κ m) ∈ sep (funcs (wnS κ m) l) fun f => flS κ l (mprj κ m μ) m f ∈ A)
       fun f hf => ((mem_sep).1 hf).2) fun f hf h2 => ?_
   refine (mem_sep).2 ⟨h.flS_mem hμ.ult hn.1 hf, ?_⟩
   rw [← h.flS_rst hμ.ult hn hm hmn hf]; exact ((mem_sep).1 h2).2
 
 /-- If `μ` projects to `ν`, then `F(μ)` projects to `F(ν)`. -/
-theorem projects_flM (hμ : IsMeas₁ (FinSeq κ) μ) (hν : IsMeas₁ (FinSeq κ) ν) (hp : Projects κ μ ν) :
+theorem projects_flM (hμ : IsMeasOn₁ (FinSeq κ) μ) (hν : IsMeasOn₁ (FinSeq κ) ν) (hp : Projects κ μ ν) :
     Projects θ (flM κ l θ μ) (flM κ l θ ν) := by
   obtain ⟨m, n, hmn, hn, hm, -⟩ := id hp
   rw [hp.eq_mprj hμ.ult hν.ult hm, ← h.mprj_flM hμ hn hm.1 hmn]
-  exact projects_mprj (h.isMeas₁_flM hμ).ult (h.isDim_flM hμ.ult hn) hm.1 hmn
+  exact projects_mprj (h.isMeasOn₁_flM hμ).ult (h.isDim_flM hμ.ult hn) hm.1 hmn
 
 /-- `F` sends a tower to a tower. -/
-theorem isTower_flM (ht : IsTower κ omega t) :
-    IsTower θ omega (lam omega fun n => flM κ l θ (app t n)) :=
-  isTower_of_succ fun n hn => by
+theorem isMeasTower_flM (ht : IsMeasTower κ omega t) :
+    IsMeasTower θ omega (lam omega fun n => flM κ l θ (app t n)) :=
+  isMeasTower_of_succ fun n hn => by
     have hs := succ_mem_omega hn
     rw [app_lam hn, app_lam hs]
-    exact ⟨h.isMeas₁_flM (ht.isMeas₁ hn), h.isDim_flM (ht.isUltOn hn) (ht.isDim hn),
-      h.projects_flM (ht.isMeas₁ hs) (ht.isMeas₁ hn) (ht.projects hs (subset_succ n) hn)⟩
+    exact ⟨h.isMeasOn₁_flM (ht.isMeasOn₁ hn), h.isDim_flM (ht.isUltOn hn) (ht.isDim hn),
+      h.projects_flM (ht.isMeasOn₁ hs) (ht.isMeasOn₁ hn) (ht.projects hs (subset_succ n) hn)⟩
 
 /-! ### Descending chains -/
 
 /-- **`F(μ)` concentrates on the descending chains in the ultrapowers.** An increasing function on `W_n` is
 smaller at a sequence than at its proper initial segments. -/
-theorem flD_mem (hμ : IsMeas₁ (FinSeq κ) μ) : flD κ l θ μ ∈ flM κ l θ μ := by
+theorem flD_mem (hμ : IsMeasOn₁ (FinSeq κ) μ) : flD κ l θ μ ∈ flM κ l θ μ := by
   obtain ⟨n, hn⟩ := hμ.exists_isDim
   have hl := h.pc.smallCard
   refine (mem_flM hμ.ult hn).2 ⟨fun a ha => ((mem_sep).1 ha).1,
@@ -450,11 +450,11 @@ theorem flD_mem (hμ : IsMeas₁ (FinSeq κ) μ) : flD κ l θ μ ∈ flM κ l �
 
 /-- `F(μ)` concentrates on `β^{<ω}` if `β` contains the ordinals of the ultrapowers of `l` by the
 projections of `μ`. -/
-theorem finSeq_mem_flM (hμ : IsMeas₁ (FinSeq κ) μ) (hβ : β ⊆ θ)
+theorem finSeq_mem_flM (hμ : IsMeasOn₁ (FinSeq κ) μ) (hβ : β ⊆ θ)
     (h1 : ∀ i, i ∈ (omega : V) → jO (FinSeq κ) l (mprj κ (succ i) μ) ⊆ β) :
     FinSeq β ∈ flM κ l θ μ := by
   obtain ⟨n, hn⟩ := hμ.exists_isDim
-  refine (mem_flM hμ.ult hn).2 ⟨fun s hs => ?_, ae_of_forall (h.isMeas₁_pm hn.1).ult fun f hf =>
+  refine (mem_flM hμ.ult hn).2 ⟨fun s hs => ?_, ae_of_forall (h.isMeasOn₁_pm hn.1).ult fun f hf =>
     mem_FinSeq.2 ⟨n, hn.1, (isFn_lam _).isFunc fun i hi => ?_⟩⟩
   · obtain ⟨m, hm, hs⟩ := mem_FinSeq.1 hs
     exact mem_FinSeq.2 ⟨m, hm, hs.isFn.isFunc fun a ha => hβ _ (hs.app_mem ha)⟩
@@ -466,12 +466,12 @@ theorem finSeq_mem_flM (hμ : IsMeas₁ (FinSeq κ) μ) (hβ : β ⊆ θ)
 
 /-- **A countably complete tower has an image that is not countably complete.** A thread through the sets of
 descending chains would give a descending sequence in the ultrapowers. -/
-theorem not_ctblComplete (ht : IsTower κ omega t) (hc : CtblComplete t) :
+theorem not_ctblComplete (ht : IsMeasTower κ omega t) (hc : CtblComplete t) :
     ¬ CtblComplete (lam omega fun n => flM κ l θ (app t n)) := fun hc' => by
   have hl := h.pc.smallCard
   have hU : ∀ m, m ∈ (omega : V) → IsUlp (FinSeq κ) l (app t m) := fun m hm => h.ulp _ (ht.isUltOn hm)
   obtain ⟨s, hsF, hs⟩ := hc' (lam omega fun n => flD κ l θ (app t n)) fun n hn => by
-    rw [app_lam hn, app_lam hn]; exact h.flD_mem (ht.isMeas₁ hn)
+    rw [app_lam hn, app_lam hn]; exact h.flD_mem (ht.isMeasOn₁ hn)
   -- the terms of the thread descend
   have key : ∀ n, n ∈ (omega : V) → ∀ i, i ∈ n → app s i ∈ jO (FinSeq κ) l (app t (succ i)) ∧
       ∀ k, k ∈ i → app s i ∈
@@ -515,7 +515,7 @@ theorem not_ctblComplete (ht : IsTower κ omega t) (hc : CtblComplete t) :
 `B_n` without a thread form a set `T` that the Brouwer-Kleene order well-orders. For clubs `C_n` that give
 the sets `A_n`, there are functions on the sets `W_n` with values in the intersection of the clubs that
 agree on `T`, and the ordinals that they represent form a thread. -/
-theorem ctblComplete_of_not (ht : IsTower κ omega t) (hc : ¬ CtblComplete t) :
+theorem ctblComplete_of_not (ht : IsMeasTower κ omega t) (hc : ¬ CtblComplete t) :
     CtblComplete (lam omega fun n => flM κ l θ (app t n)) := fun A hA => by
   have hκO := h.isOrd
   have hl := h.pc.smallCard
@@ -581,7 +581,7 @@ theorem ctblComplete_of_not (ht : IsTower κ omega t) (hc : ¬ CtblComplete t) :
   rw [h1]; exact hgA hn
 
 /-- **Clause (c) of Lemma 8.7**: a tower is countably complete if and only if its image is not. -/
-theorem ctblComplete_iff (ht : IsTower κ omega t) :
+theorem ctblComplete_iff (ht : IsMeasTower κ omega t) :
     CtblComplete t ↔ ¬ CtblComplete (lam omega fun n => flM κ l θ (app t n)) :=
   ⟨h.not_ctblComplete ht, fun h1 => by_contra fun h2 => h1 (h.ctblComplete_of_not ht h2)⟩
 

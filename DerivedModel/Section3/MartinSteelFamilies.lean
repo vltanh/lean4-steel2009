@@ -16,7 +16,7 @@ of Remark 3.2 in J. R. Steel, *The derived model theorem*.
 
 * `ItInv.congr`: the invariant of the construction for `s` depends only on the values of the system at
   the restrictions of `s`.
-* `cdS ν l s`: the sequence `s` with the values of the system at its restrictions.
+* `cdSys ν l s`: the sequence `s` with the values of the system at its restrictions.
 * `exists_nodes_family`: the construction for a family.
 * `homSys_of_nodes`: the homogeneity system `msM` of the tree `msT`, for given nodes.
 * `exists_homSys_family`: the theorem of Martin and Steel for a family of systems.
@@ -68,45 +68,45 @@ theorem ItInv.congr (h1 : ItInv A B D Γ Z c Y ν l s h) (hs : s ∈ FinSeq S)
 /-! ### Codes of the finite parts of a system -/
 
 /-- The sequence `s` together with the values of the system `(ν, l)` at `s ↾ (i + 1)`. -/
-noncomputable def cdS (ν l s : V) : V := lam (dom s) fun i =>
+noncomputable def cdSys (ν l s : V) : V := lam (dom s) fun i =>
   opair (app s i) (opair (app ν (rst s (succ i))) (app l (rst s (succ i))))
 
-@[defn] protected theorem DT.cdS {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
-    DT fun c => cdS (f c) (g c) (h c) := by unfold DerivedModel.cdS; prove_def
+@[defn] protected theorem DT.cdSys {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
+    DT fun c => cdSys (f c) (g c) (h c) := by unfold DerivedModel.cdSys; prove_def
 
-theorem app_cdS {i : V} (hi : i ∈ dom s) : app (cdS ν l s) i =
+theorem app_cdSys {i : V} (hi : i ∈ dom s) : app (cdSys ν l s) i =
     opair (app s i) (opair (app ν (rst s (succ i))) (app l (rst s (succ i)))) := by
-  rw [cdS, app_lam (F := fun i =>
+  rw [cdSys, app_lam (F := fun i =>
     opair (app s i) (opair (app ν (rst s (succ i))) (app l (rst s (succ i))))) hi]
 
-theorem dom_cdS : dom (cdS ν l s) = dom s := (isFn_lam _).dom_eq
+theorem dom_cdSys : dom (cdSys ν l s) = dom s := (isFn_lam _).dom_eq
 
 /-- The values that occur in the codes for a family of systems. -/
 noncomputable def cdV (S M N L : V) : V := prod S (repl (prod M (FinSeq S)) fun p =>
   opair (app (app N (pfst p)) (psnd p)) (app (app L (pfst p)) (psnd p)))
 
-theorem cdS_mem {m : V} (hm : m ∈ M) (hs : s ∈ FinSeq S) :
-    cdS (app N m) (app L m) s ∈ FinSeq (cdV S M N L) := by
+theorem cdSys_mem {m : V} (hm : m ∈ M) (hs : s ∈ FinSeq S) :
+    cdSys (app N m) (app L m) s ∈ FinSeq (cdV S M N L) := by
   obtain ⟨hd, hf⟩ := mem_FinSeq_dom hs
   refine mem_FinSeq.2 ⟨_, hd, (isFn_lam _).isFunc fun i hi => ?_⟩
-  change app (cdS (app N m) (app L m) s) i ∈ _
+  change app (cdSys (app N m) (app L m) s) i ∈ _
   have h1 : succ i ∈ succ (dom s) := succ_mem_succ_of_mem (isOrd_of_mem_omega hd) hi
-  rw [app_cdS hi]
+  rw [app_cdSys hi]
   exact opair_mem_prod.2 ⟨hf.app_mem hi, (mem_repl).2 ⟨opair m (rst s (succ i)),
     opair_mem_prod.2 ⟨hm, (rst_mem_FinSeq hs h1).1⟩, by simp only [pfst_opair, psnd_opair]⟩⟩
 
 /-- The code of `s` determines `s`. -/
-theorem eq_of_cdS_eq (hs : s ∈ FinSeq S) (ht : t ∈ FinSeq S) (h1 : cdS ν l s = cdS ν' l' t) :
+theorem eq_of_cdSys_eq (hs : s ∈ FinSeq S) (ht : t ∈ FinSeq S) (h1 : cdSys ν l s = cdSys ν' l' t) :
     s = t := by
-  have hd : dom s = dom t := by rw [← dom_cdS (ν := ν) (l := l), h1, dom_cdS]
+  have hd : dom s = dom t := by rw [← dom_cdSys (ν := ν) (l := l), h1, dom_cdSys]
   refine (mem_FinSeq_dom hs).2.isFn.ext (hd ▸ (mem_FinSeq_dom ht).2.isFn) fun i hi => ?_
   have h2 := congrArg (fun z => app z i) h1
-  simp only [app_cdS hi, app_cdS (hd ▸ hi)] at h2
+  simp only [app_cdSys hi, app_cdSys (hd ▸ hi)] at h2
   exact (opair_inj.1 h2).1
 
 /-- Two systems with the same code at `s` have the same values at the restrictions of `s` to positive
 numbers. -/
-theorem agree_of_cdS_eq (hs : s ∈ FinSeq S) (h1 : cdS ν l s = cdS ν' l' s) {i : V}
+theorem agree_of_cdSys_eq (hs : s ∈ FinSeq S) (h1 : cdSys ν l s = cdSys ν' l' s) {i : V}
     (hi : i ∈ succ (dom s)) (hi0 : i ≠ ∅) :
     app ν (rst s i) = app ν' (rst s i) ∧ app l (rst s i) = app l' (rst s i) := by
   have hd := (mem_FinSeq_dom hs).1
@@ -117,49 +117,49 @@ theorem agree_of_cdS_eq (hs : s ∈ FinSeq S) (h1 : cdS ν l s = cdS ν' l' s) {
     · exact (isOrd_of_mem_omega hd).1 _ h2 _ (mem_succ.2 (.inr rfl))
     · exact h2 ▸ mem_succ.2 (.inr rfl)
   have h2 := congrArg (fun z => app z j) h1
-  simp only [app_cdS hj'] at h2
+  simp only [app_cdSys hj'] at h2
   exact opair_inj.1 (opair_inj.1 h2).2
 
-theorem cdS_congr (hs : s ∈ FinSeq S) (h1 : ∀ i, i ∈ succ (dom s) →
+theorem cdSys_congr (hs : s ∈ FinSeq S) (h1 : ∀ i, i ∈ succ (dom s) →
     app ν (rst s i) = app ν' (rst s i) ∧ app l (rst s i) = app l' (rst s i)) :
-    cdS ν l s = cdS ν' l' s :=
+    cdSys ν l s = cdSys ν' l' s :=
   (isFn_lam _).ext (isFn_lam _) fun i hi => by
-    change app (cdS ν l s) i = app (cdS ν' l' s) i
+    change app (cdSys ν l s) i = app (cdSys ν' l' s) i
     have h2 := h1 (succ i) (succ_mem_succ_of_mem (isOrd_of_mem_omega (mem_FinSeq_dom hs).1) hi)
-    rw [app_cdS hi, app_cdS hi, h2.1, h2.2]
+    rw [app_cdSys hi, app_cdSys hi, h2.1, h2.2]
 
 /-- The code of a restriction is the restriction of the code. -/
-theorem rst_cdS (hs : s ∈ FinSeq S) {k : V} (hk : k ∈ succ (dom s)) :
-    cdS ν l (rst s k) = rst (cdS ν l s) k := by
+theorem rst_cdSys (hs : s ∈ FinSeq S) {k : V} (hk : k ∈ succ (dom s)) :
+    cdSys ν l (rst s k) = rst (cdSys ν l s) k := by
   obtain ⟨hd, hf⟩ := mem_FinSeq_dom hs
   obtain ⟨h1, h2⟩ := rst_mem_FinSeq hs hk
   have hks : k ⊆ dom s := by
     rcases mem_succ.1 hk with h3 | rfl
     exacts [(isOrd_of_mem_omega hd).1 _ h3, fun _ hz => hz]
-  have hc : IsFn (cdS ν l s) (dom s) := isFn_lam _
-  have hc' : IsFn (cdS ν l (rst s k)) k := by
-    have h3 : IsFn (cdS ν l (rst s k)) (dom (rst s k)) := isFn_lam _
+  have hc : IsFn (cdSys ν l s) (dom s) := isFn_lam _
+  have hc' : IsFn (cdSys ν l (rst s k)) k := by
+    have h3 : IsFn (cdSys ν l (rst s k)) (dom (rst s k)) := isFn_lam _
     rwa [h2] at h3
   have hkω : k ∈ (omega : V) := isOrd_omega.1 _ (succ_mem_omega hd) _ hk
   refine hc'.ext (hc.rst hks) fun i hi => ?_
-  rw [app_cdS (h2.symm ▸ hi), hc.app_rst hks hi, app_cdS (hks _ hi), hf.app_rst hks hi,
+  rw [app_cdSys (h2.symm ▸ hi), hc.app_rst hks hi, app_cdSys (hks _ hi), hf.app_rst hks hi,
     rst_rst (succ_subset_of_mem hkω hi)]
 
-theorem cdS_snoc (hs : s ∈ FinSeq S) (ha : a ∈ S) : cdS ν l (snoc s a) = snoc (cdS ν l s)
+theorem cdSys_snoc (hs : s ∈ FinSeq S) (ha : a ∈ S) : cdSys ν l (snoc s a) = snoc (cdSys ν l s)
     (opair a (opair (app ν (snoc s a)) (app l (snoc s a)))) := by
   have hs' := snoc_mem_FinSeq hs ha
   have hd := dom_snoc hs ha
   obtain ⟨hdω, hf⟩ := mem_FinSeq_dom hs
-  have h1 := rst_cdS (ν := ν) (l := l) hs' (k := dom s)
+  have h1 := rst_cdSys (ν := ν) (l := l) hs' (k := dom s)
     (hd ▸ mem_succ.2 (.inl (mem_succ.2 (.inr rfl))))
   rw [rst_snoc_of_subset hs ha (Subset.refl _), rst_dom_self hs] at h1
-  have hc : IsFn (cdS ν l (snoc s a)) (succ (dom s)) := hd ▸ isFn_lam _
-  have hc' : IsFn (cdS ν l s) (dom s) := isFn_lam _
+  have hc : IsFn (cdSys ν l (snoc s a)) (succ (dom s)) := hd ▸ isFn_lam _
+  have hc' : IsFn (cdSys ν l s) (dom s) := isFn_lam _
   obtain ⟨X, hX, hX'⟩ := hc'.exists_isFunc (opair a (opair (app ν (snoc s a)) (app l (snoc s a))))
   refine hc.ext (isFunc_snoc hX' hX).isFn fun i hi => ?_
   rcases mem_succ.1 hi with hi' | rfl
   · rw [app_snoc_of_mem hX' hX hi', h1, hc.app_rst (fun z hz => mem_succ.2 (.inl hz)) hi']
-  · rw [app_snoc_last hX' hX, app_cdS (hd ▸ hi), app_snoc_last hf ha,
+  · rw [app_snoc_last hX' hX, app_cdSys (hd ▸ hi), app_snoc_last hf ha,
       ← hd, rst_dom_self hs']
 
 end ZF
@@ -241,32 +241,32 @@ theorem exists_nodes_family (h0 : ∀ m, m ∈ M → app (app N m) ∅ = ν₀)
   obtain ⟨m₀, hm₀⟩ := hM
   -- agreement of the systems with the same code
   have hag : ∀ {m m' s h₁}, m ∈ M → m' ∈ M → s ∈ FinSeq S →
-      cdS (app N m) (app L m) s = cdS (app N m') (app L m') s →
+      cdSys (app N m) (app L m) s = cdSys (app N m') (app L m') s →
       ItInv A B D Γ Z c Y (app N m) (app L m) s h₁ →
       ItInv A B D Γ Z c Y (app N m') (app L m') s h₁ := fun {m m' s h₁} hm hm' hs e h1 => by
-    refine ItInv.congr h1 hs (fun i hi => ?_) fun i hi hi0 => (agree_of_cdS_eq hs e hi hi0).2
+    refine ItInv.congr h1 hs (fun i hi => ?_) fun i hi hi0 => (agree_of_cdSys_eq hs e hi hi0).2
     by_cases hi0 : i = ∅
     · rw [hi0, rst_empty, h0 m hm, h0 m' hm']
-    · exact (agree_of_cdS_eq hs e hi hi0).1
+    · exact (agree_of_cdSys_eq hs e hi hi0).1
   let P : V → V → Prop := fun t H => ∀ m, m ∈ M → ∀ s, s ∈ FinSeq S →
-    t = cdS (app N m) (app L m) s → ItInv A B D Γ Z c Y (app N m) (app L m) s H
+    t = cdSys (app N m) (app L m) s → ItInv A B D Γ Z c Y (app N m) (app L m) s H
   have hP : ∀ t H, P t H ↔ ∀ m, m ∈ M → ∀ s, s ∈ FinSeq S →
-    t = cdS (app N m) (app L m) s → ItInv A B D Γ Z c Y (app N m) (app L m) s H := fun _ _ => .rfl
+    t = cdSys (app N m) (app L m) s → ItInv A B D Γ Z c Y (app N m) (app L m) s H := fun _ _ => .rfl
   obtain ⟨H₀, hH₀⟩ := (h m₀ hm₀).exists_root
   have hE : ∀ {s : V}, s ∈ FinSeq S → dom s = ∅ → s = ∅ := fun {s} hs hd => by
     have := rst_dom_self hs; rw [hd, rst_empty] at this; exact this.symm
   have hroot : P ∅ H₀ := fun m hm s hs e => by
-    have hs0 : s = ∅ := hE hs (by rw [← dom_cdS (ν := app N m) (l := app L m), ← e, dom_empty])
+    have hs0 : s = ∅ := hE hs (by rw [← dom_cdSys (ν := app N m) (l := app L m), ← e, dom_empty])
     subst hs0
     refine hag hm₀ hm hs ?_ hH₀
     refine (isFn_lam _).ext (isFn_lam _) fun i hi => ?_
     rw [dom_empty] at hi; exact (notMem_empty _ hi).elim
   obtain ⟨F, -, -, hF⟩ := exists_seq_rec (S := cdV S M N L) (P := P) (by prove_def) hroot
     fun t ht H hH a ha => by
-      by_cases hex : ∃ m, m ∈ M ∧ ∃ s, s ∈ FinSeq S ∧ snoc t a = cdS (app N m) (app L m) s
+      by_cases hex : ∃ m, m ∈ M ∧ ∃ s, s ∈ FinSeq S ∧ snoc t a = cdSys (app N m) (app L m) s
       · obtain ⟨m, hm, s, hs, e⟩ := hex
         have hds : dom s = succ (dom t) := by
-          rw [← dom_cdS (ν := app N m) (l := app L m), ← e, dom_snoc ht ha]
+          rw [← dom_cdSys (ν := app N m) (l := app L m), ← e, dom_snoc ht ha]
         have hdt : dom t ∈ dom s := hds ▸ mem_succ.2 (.inr rfl)
         have hdt' : dom t ∈ succ (dom s) := mem_succ.2 (.inl hdt)
         obtain ⟨hs1, hs2⟩ := rst_mem_FinSeq hs hdt'
@@ -281,18 +281,18 @@ theorem exists_nodes_family (h0 : ∀ m, m ∈ M → app (app N m) ∅ = ν₀)
           · rw [app_snoc_last (hsf'.rst hsub) ha']
         have h1 : ItInv A B D Γ Z c Y (app N m) (app L m) (rst s (dom t)) H := by
           refine hH m hm _ hs1 ?_
-          rw [rst_cdS hs hdt', ← e, rst_snoc_of_subset ht ha (Subset.refl _), rst_dom_self ht]
+          rw [rst_cdSys hs hdt', ← e, rst_snoc_of_subset ht ha (Subset.refl _), rst_dom_self ht]
         obtain ⟨x, hx⟩ := (h m hm).exists_next hs1 h1 ha'
         rw [← es] at hx
         refine ⟨x, fun m' hm' s' hs' e' => ?_⟩
         have e1 := e.symm.trans e'
-        obtain rfl := eq_of_cdS_eq hs hs' e1
+        obtain rfl := eq_of_cdSys_eq hs hs' e1
         exact hag hm hm' hs e1 hx
       · exact ⟨∅, fun m hm s hs e => (hex ⟨m, hm, s, hs, e⟩).elim⟩
-  have hD : DT fun c : Fin 2 → V => app F (cdS (app N (c 0)) (app L (c 0)) (c 1)) := by prove_def
-  let F' : V → V := fun m => lam (FinSeq S) fun s => app F (cdS (app N m) (app L m) s)
-  have hF' : ∀ {m s}, s ∈ FinSeq S → app (F' m) s = app F (cdS (app N m) (app L m) s) :=
-    fun {m s} hs => app_lam (F := fun s => app F (cdS (app N m) (app L m) s)) hs
+  have hD : DT fun c : Fin 2 → V => app F (cdSys (app N (c 0)) (app L (c 0)) (c 1)) := by prove_def
+  let F' : V → V := fun m => lam (FinSeq S) fun s => app F (cdSys (app N m) (app L m) s)
+  have hF' : ∀ {m s}, s ∈ FinSeq S → app (F' m) s = app F (cdSys (app N m) (app L m) s) :=
+    fun {m s} hs => app_lam (F := fun s => app F (cdSys (app N m) (app L m) s)) hs
   let r : V := lam M fun m => lam (FinSeq S) fun s => app (app (F' m) s) (dom s)
   have hr : ∀ {m}, m ∈ M → app r m = lam (FinSeq S) fun s => app (app (F' m) s) (dom s) :=
     fun {m} hm => app_lam (F := fun m => lam (FinSeq S) fun s => app (app (F' m) s) (dom s)) hm
@@ -300,20 +300,20 @@ theorem exists_nodes_family (h0 : ∀ m, m ∈ M → app (app N m) ∅ = ν₀)
   · rw [hr hm]
     refine nodes_of_iterations (h m hm) fun s hs => ?_
     rw [hF' hs]
-    obtain ⟨h1, h2⟩ := hF _ (cdS_mem hm hs)
+    obtain ⟨h1, h2⟩ := hF _ (cdSys_mem hm hs)
     refine ⟨h1 m hm s hs rfl, fun a ha => ?_⟩
     have hs1 := snoc_mem_FinSeq hs ha
-    rw [hF' hs1, cdS_snoc hs ha]
+    rw [hF' hs1, cdSys_snoc hs ha]
     refine h2 _ ?_
-    have h3 := (mem_FinSeq_dom (cdS_mem (N := N) (L := L) hm hs1)).2
-    rw [dom_cdS, dom_snoc hs ha, cdS_snoc hs ha] at h3
+    have h3 := (mem_FinSeq_dom (cdSys_mem (N := N) (L := L) hm hs1)).2
+    rw [dom_cdSys, dom_snoc hs ha, cdSys_snoc hs ha] at h3
     have h4 := h3.app_mem (mem_succ.2 (.inr rfl))
-    have hc : IsFn (cdS (app N m) (app L m) s) (dom s) := isFn_lam _
+    have hc : IsFn (cdSys (app N m) (app L m) s) (dom s) := isFn_lam _
     obtain ⟨X, hX, hX'⟩ := hc.exists_isFunc
       (opair a (opair (app (app N m) (snoc s a)) (app (app L m) (snoc s a))))
     rwa [app_snoc_last hX' hX] at h4
   · rw [hr hm, hr hm', app_lam (F := fun s => app (app (F' m) s) (dom s)) hs,
-      app_lam (F := fun s => app (app (F' m') s) (dom s)) hs, hF' hs, hF' hs, cdS_congr hs hs']
+      app_lam (F := fun s => app (app (F' m') s) (dom s)) hs, hF' hs, hF' hs, cdSys_congr hs hs']
 
 end ZFC
 

@@ -18,8 +18,8 @@ derived model theorem*.
 * `HomLt.isDet`, `IsProj.mem_HomLt`: the sets in `Hom_{<λ}` are determined, and the projective sets
   are among them. `HomLt.exists_code`: a countable sequence of sets in `Hom_{<λ}` is coded by one of
   them.
-* `HomLt.sdiff`, `HomLt.pre`, `HomLt.exR`, `HomLt.inter`, `HomLt.union`, `HomLt.iInter`,
-  `HomLt.clS`, `IsClp.mem_HomLt`, `HomLt.singleton`: the closure properties of `Hom_{<λ}`.
+* `HomLt.sdiff`, `HomLt.pre`, `HomLt.exRl`, `HomLt.inter`, `HomLt.union`, `HomLt.iInter`,
+  `HomLt.closedRl`, `IsClopenR.mem_HomLt`, `HomLt.singleton`: the closure properties of `Hom_{<λ}`.
 -/
 
 @[expose] public section
@@ -81,17 +81,17 @@ theorem HomLt.pre (hA : A ∈ HomLt l omega) (hf : IsCts f) : pre (Rl V) f A ∈
     ((mem_HomLt.1 hA).2 κ hκ).preimage ⟨hf.1, fun _ _ hx hk => hf.exists_rst hx hk⟩⟩
 
 /-- Corollary 3.3 for `Hom_{<l}`. -/
-theorem HomLt.sdiff_exR (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) :
-    Rl V \ exR A ∈ HomLt l omega := mem_HomLt.2 ⟨fun _ h => (mem_sdiff.1 h).1, fun κ hκ => by
+theorem HomLt.sdiff_exRl (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) :
+    Rl V \ exRl A ∈ HomLt l omega := mem_HomLt.2 ⟨fun _ h => (mem_sdiff.1 h).1, fun κ hκ => by
   obtain ⟨δ, δ', h1, h2, h3, h4⟩ := hl.exists_isPlus hκ
-  exact mem_Hom.1 (corollary3_3 h2 h3 (mem_Hom.2 ((mem_HomLt.1 hA).2 δ' h4)) κ h1)⟩
+  exact mem_HomK.1 (corollary3_3 h2 h3 (mem_HomK.2 ((mem_HomLt.1 hA).2 δ' h4)) κ h1)⟩
 
 /-- `Hom_{<l}` is closed under complements: the second part of Corollary 3.4 (`cor:3.4`). -/
 theorem HomLt.sdiff (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) : Rl V \ A ∈ HomLt l omega := by
-  have h := HomLt.sdiff_exR hl (HomLt.pre hA isCts_evn)
-  rwa [show exR (SetModel.pre (Rl V) (lam (Rl V) fun x => evn x) A) = A from
+  have h := HomLt.sdiff_exRl hl (HomLt.pre hA isCts_evn)
+  rwa [show exRl (SetModel.pre (Rl V) (lam (Rl V) fun x => evn x) A) = A from
     SetModel.ext fun x => ?_] at h
-  rw [exR, mem_sep]
+  rw [exRl, mem_sep]
   constructor
   · rintro ⟨hx, y, hy, h1⟩
     rw [mem_pre, app_lam (jn_mem hx hy), evn_jn hx hy] at h1
@@ -101,18 +101,18 @@ theorem HomLt.sdiff (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) : Rl V \ A �
     exact ⟨h1, x, h1, by
       rw [mem_pre, app_lam (jn_mem h1 h1), evn_jn h1 h1]; exact ⟨jn_mem h1 h1, hx⟩⟩
 
-theorem exR_subset : exR A ⊆ Rl V := fun _ h => ((mem_sep).1 h).1
+theorem exRl_subset : exRl A ⊆ Rl V := fun _ h => ((mem_sep).1 h).1
 
 /-- `Hom_{<l}` is closed under `∃^ℝ`: the first part of Corollary 3.4 (`cor:3.4`). -/
-theorem HomLt.exR (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) : exR A ∈ HomLt l omega := by
-  have h := HomLt.sdiff hl (HomLt.sdiff_exR hl hA)
-  rwa [sdiff_sdiff_of_subset exR_subset] at h
+theorem HomLt.exRl (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) : exRl A ∈ HomLt l omega := by
+  have h := HomLt.sdiff hl (HomLt.sdiff_exRl hl hA)
+  rwa [sdiff_sdiff_of_subset exRl_subset] at h
 
 /-- `Hom_{<l}` contains the closed sets of reals. -/
-theorem HomLt.clS (hl : IsLimWoodin l) (S : V) : clS S ∈ HomLt l omega := by
+theorem HomLt.closedRl (hl : IsLimWoodin l) (S : V) : closedRl S ∈ HomLt l omega := by
   have h := HomLt.of_isWHomK hl (W := projM (opT S) omega omega) fun κ _ =>
     isWHomK_projM isTr_opT (.refl _)
-  rwa [projM_opT, sdiff_sdiff_of_subset fun x hx => (mem_clS.1 hx).1] at h
+  rwa [projM_opT, sdiff_sdiff_of_subset fun x hx => (mem_closedRl.1 hx).1] at h
 
 /-- `Hom_{<l}` is closed under countable intersections. -/
 theorem HomLt.iInter {F : V} (hF : IsFunc F omega (HomLt l omega)) :
@@ -159,13 +159,14 @@ theorem HomLt.union (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (hB : B ∈ 
   tauto
 
 /-- `Hom_{<l}` contains the clopen sets of reals. -/
-theorem IsClp.mem_HomLt (hA : IsClp A) (hl : IsLimWoodin l) : A ∈ HomLt l omega :=
-  clS_segs hA ▸ HomLt.clS hl _
+theorem IsClopenR.mem_HomLt (hA : IsClopenR A) (hl : IsLimWoodin l) : A ∈ HomLt l omega :=
+  closedRl_segs hA ▸ HomLt.closedRl hl _
 
 /-- The tree of the initial segments of `x` gives the closed set `{x}`. -/
-theorem clS_rst {W : Type u} [L.Structure W] [IsZF W] {x : W} (hx : x ∈ Rl W) :
-    DerivedModel.clS (repl (omega : W) fun n => rst x n) = upair x x := SetModel.ext fun y => by
-  rw [mem_clS, mem_upair, or_self]
+theorem closedRl_rst {W : Type u} [L.Structure W] [IsZF W] {x : W} (hx : x ∈ Rl W) :
+    DerivedModel.closedRl (repl (omega : W) fun n => rst x n) = upair x x :=
+      SetModel.ext fun y => by
+  rw [mem_closedRl, mem_upair, or_self]
   constructor
   · rintro ⟨hy, h⟩
     refine (mem_Rl.1 hy).ext (mem_Rl.1 hx) fun k hk => ?_
@@ -178,7 +179,7 @@ theorem clS_rst {W : Type u} [L.Structure W] [IsZF W] {x : W} (hx : x ∈ Rl W) 
 
 /-- `Hom_{<l}` contains the singletons (`text:singletons`). -/
 theorem HomLt.singleton (hl : IsLimWoodin l) (hx : x ∈ Rl V) : upair x x ∈ HomLt l omega :=
-  clS_rst hx ▸ HomLt.clS hl _
+  closedRl_rst hx ▸ HomLt.closedRl hl _
 
 /-- A countable sequence of sets in `Hom_{<l}` is coded by one set in `Hom_{<l}`
 (`text:sequences`). -/
@@ -187,7 +188,7 @@ theorem HomLt.exists_code (hl : IsLimWoodin l) {F : V} (hF : IsFunc F omega (Hom
       (x ∈ app F n ↔ jn (cstR n) x ∈ B) := by
   have hG : ∀ n, n ∈ (omega : V) →
       sep (Rl V) (fun w => app w ∅ = n → odd w ∈ app F n) ∈ HomLt l omega := fun n hn => by
-    have h1 : IsClp (sep (Rl V) fun w => app w ∅ ≠ n) := isClp_sep fun x hx =>
+    have h1 : IsClopenR (sep (Rl V) fun w => app w ∅ ≠ n) := isClopenR_sep fun x hx =>
       ⟨succ ∅, succ_mem_omega empty_mem_omega, fun y hy h => by
         rw [app_eq_of_rst hx hy empty_mem_omega h]⟩
     have h2 := HomLt.union hl (h1.mem_HomLt hl) (HomLt.pre (hF.app_mem hn) isCts_odd)
@@ -226,6 +227,6 @@ theorem HomLt.isDet (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) : IsDet omeg
 
 /-- The projective sets belong to `Hom_{<l}`. -/
 theorem IsProj.mem_HomLt (hA : IsProj A) (hl : IsLimWoodin l) : A ∈ HomLt l omega :=
-  hA _ (fun S => HomLt.clS hl S) (fun _ h => HomLt.sdiff hl h) fun _ h => HomLt.exR hl h
+  hA _ (fun S => HomLt.closedRl hl S) (fun _ h => HomLt.sdiff hl h) fun _ h => HomLt.exRl hl h
 
 end DerivedModel

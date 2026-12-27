@@ -21,7 +21,7 @@ tree that projects to a `Σ²₁(A)` set of the derived model in the extension b
 
 * `IsAbsCompl.of_forall_mem`: the amalgamation of the `η`-absolute complements `S_η` of `T`, `η <
   l`.
-* `exists_hom_eq_homLt_colOm`: one `γ < l` such that every condition of `Col(ω, η)` forces
+* `exists_homK_eq_homLt_colOm`: one `γ < l` such that every condition of `Col(ω, η)` forces
   `Hom_γ = Hom_{<l}`.
 * `exists_isImg_colOm_of_isWoodin`: a small extension is contained in an extension by `Col(ω, η)`.
 * `AbsCompl.of_endEmb`: absolute complements of an inner model that agrees with the universe up to
@@ -88,19 +88,19 @@ theorem IsLimWoodin.sizeLt_of_mem_Vs {l X : V} (hl : IsLimWoodin l) (hX : X ∈ 
 /-- **The choice of `γ` in the proof of Theorem 9.3.** Let `l` be a limit of Woodin cardinals and
 let `η < l`. There is a `γ < l` such that every condition of `Col(ω, η)` forces `Hom_γ = Hom_{<l}`.
 One extension has such a `γ` by Theorem 3.7, and `Col(ω, η)` is homogeneous. -/
-theorem exists_hom_eq_homLt_colOm (hl : IsLimWoodin l) (hη : η ∈ l) : ∃ γ, γ ∈ l ∧ ∀ H : Generic (colOm η),
-    Hom (H.chkEmb γ) omega = HomLt (H.chkEmb l) omega := by
+theorem exists_homK_eq_homLt_colOm (hl : IsLimWoodin l) (hη : η ∈ l) : ∃ γ, γ ∈ l ∧ ∀ H : Generic (colOm η),
+    HomK (H.chkEmb γ) omega = HomLt (H.chkEmb l) omega := by
   obtain ⟨H₀, -⟩ := exists_generic (colOm η) (colOm η).isPoset.1.choose_spec
   have hP : (colOm η).P ∈ Vs l := omP_mem_Vs hl.1 hl.omega_mem hη
   obtain ⟨γ, hγ, h0⟩ := theorem3_7 (hl.ext (hl.sizeLt_of_mem_Vs hP) H₀)
   obtain ⟨γ, hγl, rfl⟩ := H₀.chkEmb.mem_map.1 hγ
   refine ⟨γ, hγl, fun H => ?_⟩
   by_contra h1
-  have hU : UP.{u} fun _ (c : Fin 2 → _) => Hom (c 0) omega = HomLt (c 1) omega := by prove_up
+  have hU : UP.{u} fun _ (c : Fin 2 → _) => HomK (c 0) omega = HomLt (c 1) omega := by prove_up
   obtain ⟨p, hp, h2⟩ := hU.not.exists_forced H ![chk γ, chk l] h1
   obtain ⟨H', e, hp', he⟩ := isHomogP_colOm η H₀ p (H.mem_P hp)
   refine h2 H' hp' ((UP.iff_equiv hU e ![H'.chkEmb γ, H'.chkEmb l]).1 ?_)
-  change Hom (e (H'.chkEmb γ)) omega = HomLt (e (H'.chkEmb l)) omega
+  change HomK (e (H'.chkEmb γ)) omega = HomLt (e (H'.chkEmb l)) omega
   rw [he, he]; exact h0
 
 /-- **Small extensions are absorbed by a collapse.** Let `η` be a Woodin cardinal. Every generic
@@ -201,7 +201,7 @@ theorem StrongAt.exists_witness {W : Type u} [L.Structure W] [IsZFC W] {i : EndE
     {φ : (LP 2).BoundedFormula Empty 1} {l κ δ Y S γ T : V} (hs : StrongAt κ δ i J) (hl : IsLimWoodin l)
     (hδ : IsWoodin δ) (hκδ : κ ∈ δ) (hδl : δ ∈ l) (hS : IsAbsCompl l omega Y S) (hT : IsTreeOn T γ)
     (h : CollapseEq φ l Y S γ T) {ℙ : ForcingNotion V} (hP : ℙ.P ∈ Vs δ) (hR : ℙ.R ∈ Vs δ) (K : Generic ℙ)
-    {γ₀ δ₀ δ₁ : V} (hγ₀ : Hom (K.chkEmb γ₀) omega = HomLt (K.chkEmb l) omega) (hδ₀ : IsWoodin δ₀)
+    {γ₀ δ₀ δ₁ : V} (hγ₀ : HomK (K.chkEmb γ₀) omega = HomLt (K.chkEmb l) omega) (hδ₀ : IsWoodin δ₀)
     (hγδ : γ₀ ∈ δ₀) (hPδ : SizeLt ℙ.P δ₀) (hδ₁ : IsWoodin δ₁) (hδδ : δ₀ ∈ δ₁) (hδδ' : δ₁ ∈ δ) {x : K.Ext}
     (hx : x ∈ proj (K.chkEmb (i (J T))) (K.chkEmb (i (J γ)))) :
     ∃ B, B ∈ HomLt (K.chkEmb l) omega ∧ HCSatR ![proj (K.chkEmb S) (K.chkEmb Y), B] φ ![x] := by

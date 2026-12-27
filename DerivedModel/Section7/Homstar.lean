@@ -52,7 +52,7 @@ noncomputable def IsHomSym (l : V) (G : Generic (levyCol κ)) (A : G.Ext) : Prop
 
 /-- The set of the sets `p[T] ∩ ℝ*`, where `T` is `l`-absolutely complemented in some `V[G ↾ α]`, `α < κ`. -/
 noncomputable def HomSym (l : V) (G : Generic (levyCol κ)) : G.Ext :=
-  cut (power (Rstar G)) (IsHomSym l G)
+  extSep (power (Rstar G)) (IsHomSym l G)
 
 /-- The set `A` is in `HomSym l G` if and only if a condition in `G ↾ α`, for some `α < κ`, forces the tree given by a
 name `t` to be `l`-absolutely complemented, and `A` is its projection. -/
@@ -118,7 +118,7 @@ theorem exists_homSym (hκ : IsOrd κ) (l : V) (G : Generic (levyCol κ)) :
 
 theorem mem_homSym (hκ : IsOrd κ) (l : V) (G : Generic (levyCol κ)) {A : G.Ext} :
     A ∈ HomSym l G ↔ IsHomSym l G A := by
-  rw [HomSym, mem_cut (exists_homSym hκ l G), mem_power]
+  rw [HomSym, mem_extSep (exists_homSym hκ l G), mem_power]
   exact and_iff_right_of_imp fun ⟨_, _, _, _, _, _, _, h⟩ x hx =>
     (mem_inter.1 (h ▸ hx)).2
 

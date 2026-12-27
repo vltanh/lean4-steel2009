@@ -133,7 +133,7 @@ theorem IsWHomog.whomS_subset_projM (h : IsWHomog κ Y Z μ) (hT : IsTr Y Z T)
     obtain ⟨j, hj, -, h4⟩ := exists_rst_rst hxf (ht.app_mem hn) hk
     rw [h4] at h3
     have h5 := h1.isDim hn
-    have h6 := h1.isMeas₁ hn
+    have h6 := h1.isMeasOn₁ hn
     rw [app_subTwr hn] at h5 h6
     -- the dimension of the measure is the length of the section
     obtain ⟨u, hu⟩ := nonempty_iff.1 fun e => h6.ult.ne (e ▸ h6.ult.inter _ _ h3 h5.2)

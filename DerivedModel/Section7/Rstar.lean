@@ -88,6 +88,6 @@ theorem exists_Rstar (hl : IsOrd l) (G : Generic (levyCol l)) :
 
 omit [Countable V] in
 theorem mem_Rstar (hl : IsOrd l) (G : Generic (levyCol l)) {x : G.Ext} : x ∈ Rstar G ↔ x ∈ Rl G.Ext ∧
-    ∃ α, α ∈ l ∧ InExt G.chkEmb (gRestr G α) x := mem_cut (exists_Rstar hl G)
+    ∃ α, α ∈ l ∧ InExt G.chkEmb (gRestr G α) x := mem_extSep (exists_Rstar hl G)
 
 end DerivedModel

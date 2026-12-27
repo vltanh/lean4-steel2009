@@ -159,7 +159,7 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {Y Z T μ θ x i : V}
 
 /-- A countably complete tower `⟨μ_{x ↾ i_k}⟩` that concentrates on the sections `T_{x ↾ k}`
 excludes branches over `x`. -/
-theorem MS.notMem_projM_linkT (hi : IsFunc i omega omega) (ht : IsTower Z omega (subTwr μ x i))
+theorem MS.notMem_projM_linkT (hi : IsFunc i omega omega) (ht : IsMeasTower Z omega (subTwr μ x i))
     (hc : CtblComplete (subTwr μ x i))
     (hl : ∀ k, k ∈ (omega : V) → sect Z T (rst x k) ∈ app μ (rst x (app i k))) :
     x ∉ projM (linkT Y Z T μ θ) Y (msB Y Z μ θ) := fun h => by
@@ -177,11 +177,11 @@ theorem MS.notMem_projM_linkT (hi : IsFunc i omega omega) (ht : IsTower Z omega 
 /-- For `x ∉ p[T]` the rank function of `T_x` represents the ordinals of a branch over `x`, if `θ`
 does not inject into `T`. -/
 theorem MS.mem_projM_linkT_of_notMem (hT : IsTr Y Z T)
-    (hμ : ∀ s, s ∈ FinSeq Y → IsMeas₁ (FinSeq Z) (app μ s)) (hθ : IsOrd θ) (hS : ¬ θ ≼ᶜ T)
+    (hμ : ∀ s, s ∈ FinSeq Y → IsMeasOn₁ (FinSeq Z) (app μ s)) (hθ : IsOrd θ) (hS : ¬ θ ≼ᶜ T)
     (hx : IsFunc x omega Y) (hxT : x ∉ projM T Y Z) :
     x ∈ projM (linkT Y Z T μ θ) Y (msB Y Z μ θ) := by
   obtain ⟨c, hc, h1⟩ := exists_rank_sectB hT hx hxT hθ hS
-  have hμx : ∀ {k}, k ∈ (omega : V) → IsMeas₁ (FinSeq Z) (app μ (rst x k)) := fun hk =>
+  have hμx : ∀ {k}, k ∈ (omega : V) → IsMeasOn₁ (FinSeq Z) (app μ (rst x k)) := fun hk =>
     hμ _ (hx.rst_mem_FinSeq hk)
   refine mem_projM_linkT.2 ⟨hx, lam omega fun k => uord (FinSeq Z) (app μ (rst x k)) θ c,
     isFunc_lam fun k hk => ?_, fun e k he hk hl => ?_⟩

@@ -12,7 +12,7 @@ Proposition 2.5, Remark 2.6 and Theorem 2.7 of J. R. Steel, *The derived model t
   `|Y|⁺ ≤ κ` for a cardinal `κ > |Y|`.
 * `proposition2_5`, `proposition2_5_countable`: trees for homogeneity systems, from
   `IsHomog.exists_isHomogFor`. The measures are closed under the intersections of families indexed
-  by `Y^ω` (`IsMeas₁.ae_ball_funcs`), because the additivity of a nonprincipal measure is a
+  by `Y^ω` (`IsMeasOn₁.ae_ball_funcs`), because the additivity of a nonprincipal measure is a
   measurable cardinal.
 * `remark2_6`, `remark2_6_homogeneous`: the set of the countably complete towers.
 * `theorem2_7`: the determinacy of homogeneous sets, from `IsHomogFor.isDet`.
@@ -54,7 +54,7 @@ Departure from the paper: for `x ∉ S_μ` the pairs `(s, u) ∈ T` satisfy `u �
 restrictions. -/
 theorem proposition2_5 (hκ' : IsPlusOf Y κ') (h : IsHomog κ' Y Z μ) :
     ∃ T, IsHomogFor κ' Y Z T μ ∧ ∀ κ, IsHomog κ Y Z μ → IsHomogFor κ Y Z T μ := by
-  obtain ⟨T, hT⟩ := h.exists_isHomogFor hκ'.1.1 hκ'.sizeLt fun _ hs => h.isMeas hs
+  obtain ⟨T, hT⟩ := h.exists_isHomogFor hκ'.1.1 hκ'.sizeLt fun _ hs => h.isMeasOn hs
   exact ⟨T, hT κ' h, hT⟩
 
 /-- The completeness hypothesis of Proposition 2.5 is redundant if `Y` is countable.
@@ -63,7 +63,7 @@ theorem proposition2_5_countable (hY : Y ≼ᶜ omega) (h : IsHomog κ Y Z μ) :
     ∃ T, IsHomogFor κ Y Z T μ := by
   obtain ⟨κ₁, hκ₁⟩ := exists_omega1 (V := V)
   obtain ⟨T, hT⟩ := h.exists_isHomogFor hκ₁.1 (hκ₁.sizeLt_iff.2 hY) fun _ hs =>
-    (isMeas_omega1_iff hκ₁).2 (h.app_mem hs)
+    (isMeasOn_omega1_iff hκ₁).2 (h.app_mem hs)
   exact ⟨T, hT κ h⟩
 
 /-- **Remark 2.6** (`rem:2.6`). Let `Y ⊆ meas_κ(Z)` and `|Y| < κ`. There is a tree on `Y × Z` that
@@ -79,17 +79,17 @@ and not `m + 1`, and a sequence that is not a tower has no measures of the syste
 taken inside the closed set of the towers, as footnote 4 of the paper asks, and its homogeneity is
 `remark2_6_homogeneous`, which needs a measurable cardinal that is at least `κ`. -/
 theorem remark2_6 (hY : Y ⊆ meas κ Z) (hκ : IsCard κ) (h : SizeLt Y κ) :
-    ∃ T, IsTr Y Z T ∧ (∀ t, t ∈ funcs omega Y → IsTower Z omega t →
+    ∃ T, IsTr Y Z T ∧ (∀ t, t ∈ funcs omega Y → IsMeasTower Z omega t →
       (t ∈ projM T Y Z ↔ CtblComplete t)) ∧
-        ∀ s n, IsFunc s (succ n) Y → n ∈ (omega : V) → IsTower Z (succ n) s →
+        ∀ s n, IsFunc s (succ n) Y → n ∈ (omega : V) → IsMeasTower Z (succ n) s →
           sect Z T (rst s n) ∈ app s n := by
   obtain ⟨B, hB⟩ := exists_bad_sets (Z := Z) (S := sep (funcs omega Y) fun t =>
-    IsTower Z omega t ∧ ¬ CtblComplete t) (ν := fun t => t) fun x hx => ((mem_sep).1 hx).2
+    IsMeasTower Z omega t ∧ ¬ CtblComplete t) (ν := fun t => t) fun x hx => ((mem_sep).1 hx).2
   have hD : ∀ m, m ∈ (omega : V) → app (lam (omega : V) succ) m ∈ (omega : V) ∧
       m ⊆ app (lam (omega : V) succ) m := fun m hm => by
     rw [app_lam hm]; exact ⟨succ_mem_omega hm, subset_succ m⟩
-  have hl : ∀ s n, IsFunc s (succ n) Y → n ∈ (omega : V) → IsTower Z (succ n) s →
-      sect Z (cutT Y Z (sep (funcs omega Y) fun t => IsTower Z omega t ∧ ¬ CtblComplete t) B
+  have hl : ∀ s n, IsFunc s (succ n) Y → n ∈ (omega : V) → IsMeasTower Z (succ n) s →
+      sect Z (cutT Y Z (sep (funcs omega Y) fun t => IsMeasTower Z omega t ∧ ¬ CtblComplete t) B
         (lam omega succ)) (rst s n) ∈ app s n := fun s n hs hn hst => by
     have hns := mem_succ.2 (.inr rfl : n ∈ n ∨ n = n)
     obtain ⟨h1, h2, h3⟩ := hst.2 n hns
@@ -113,11 +113,11 @@ theorem remark2_6 (hY : Y ⊆ meas κ Z) (hκ : IsCard κ) (h : SizeLt Y κ) :
       (h10.ult.sub _ h9)).1 h9
   refine ⟨_, isTr_cutT hD, fun t ht ht' => ⟨fun h1 => ?_, fun h1 => ?_⟩, hl⟩
   · by_contra h2
-    have h3 := (mem_sep (P := fun t => IsTower Z omega t ∧ ¬ CtblComplete t)).2 ⟨ht, ht', h2⟩
+    have h3 := (mem_sep (P := fun t => IsMeasTower Z omega t ∧ ¬ CtblComplete t)).2 ⟨ht, ht', h2⟩
     exact notMem_projM_cutT hD h3 (hB t h3).2 h1
   · have hf := mem_funcs.1 ht
     obtain ⟨f, hf', h2⟩ := (ht'.ctblComplete_iff).1 h1 (lam omega fun n => sect Z
-      (cutT Y Z (sep (funcs omega Y) fun t => IsTower Z omega t ∧ ¬ CtblComplete t) B
+      (cutT Y Z (sep (funcs omega Y) fun t => IsMeasTower Z omega t ∧ ¬ CtblComplete t) B
         (lam omega succ)) (rst t n)) fun n hn => by
           have hsn := succ_mem_omega hn
           have hss := mem_omega_subset hsn
@@ -144,14 +144,14 @@ The set is the intersection of the closed set of the towers, which is homogeneou
 `isHomK_closed`, and of the set of `exists_isHomK_towers`. The tree is that of Proposition 2.5. -/
 theorem remark2_6_homogeneous (hY : Y ⊆ meas κ Z) (hY₁ : Y ⊆ meas₁ Z) (hκ : IsCard κ)
     (hm : ∃ κ₁, κ ⊆ κ₁ ∧ IsMeasurable κ₁) :
-    IsHomK κ Y (sep (funcs omega Y) fun t => IsTower Z omega t ∧ CtblComplete t) ∧
+    IsHomK κ Y (sep (funcs omega Y) fun t => IsMeasTower Z omega t ∧ CtblComplete t) ∧
       (SizeLt Y κ → ∃ Z' T, IsHomTree κ Y Z' T ∧
-        projM T Y Z' = sep (funcs omega Y) fun t => IsTower Z omega t ∧ CtblComplete t) := by
-  have key : IsHomK κ Y (sep (funcs omega Y) fun t => IsTower Z omega t ∧ CtblComplete t) := by
+        projM T Y Z' = sep (funcs omega Y) fun t => IsMeasTower Z omega t ∧ CtblComplete t) := by
+  have key : IsHomK κ Y (sep (funcs omega Y) fun t => IsMeasTower Z omega t ∧ CtblComplete t) := by
     obtain ⟨κ₁, h1, h2, h3, U, hU, hn⟩ := hm
     obtain ⟨A, hA, h4⟩ := exists_isHomK_towers hY
     have h5 := ((isHomK_closed h2 h3 hU hn Y
-      (sep (FinSeq Y) fun s => IsTower Z (dom s) s)).mono h1).inter hA
+      (sep (FinSeq Y) fun s => IsMeasTower Z (dom s) s)).mono h1).inter hA
     convert h5 using 1
     refine SetModel.ext fun x => ?_
     rw [mem_inter, mem_sep, mem_sep, mem_funcs]
@@ -160,10 +160,10 @@ theorem remark2_6_homogeneous (hY : Y ⊆ meas κ Z) (hY₁ : Y ⊆ meas₁ Z) (
       refine ⟨⟨hx, fun m hm => (mem_sep).2 ⟨hx.rst_mem_FinSeq hm, ?_⟩⟩, (h4 x hx h6).2 h7⟩
       rw [dom_rst_branch hx hm]
       have hms := mem_omega_subset hm
-      exact IsTower.congr_lt ⟨hms, fun k hk => h6.2 k (hms k hk)⟩ (isOrd_of_mem_omega hm)
+      exact IsMeasTower.congr_lt ⟨hms, fun k hk => h6.2 k (hms k hk)⟩ (isOrd_of_mem_omega hm)
         fun k hk => hx.isFn.app_rst hms hk
     · rintro ⟨⟨hx, h6⟩, h7⟩
-      have h8 : IsTower Z omega x := ⟨Subset.refl _, fun n hn => by
+      have h8 : IsMeasTower Z omega x := ⟨Subset.refl _, fun n hn => by
         have hn' := succ_mem_omega hn
         have h9 := ((mem_sep).1 (h6 _ hn')).2
         rw [dom_rst_branch hx hn'] at h9

@@ -16,7 +16,7 @@ determined, and the proof of Theorem 3.7 of J. R. Steel, *The derived model theo
   preimage of `A_0` is a flip set.
 * `false_of_flip_of_isDet`, `isCts_Zb`: a set is no flip set if one game with a payoff set that
   is continuously reducible to it is determined.
-* `exists_hom_eq_homLt`: Theorem 3.7.
+* `exists_homK_eq_homLt`: Theorem 3.7.
 -/
 
 @[expose] public section
@@ -324,7 +324,7 @@ theorem IsLimWoodin.exists_wadge (hl : IsLimWoodin l) : ∃ κ₀, κ₀ ∈ l �
 /-- The proof of Theorem 3.7 (`theorem3_7`): the sets `Hom_κ` for `κ < l` are eventually constant.
 Otherwise there is a sequence of sets `A_n` such that `A_n` is reducible neither to `A_{n+1}` nor to
 the complement of `A_{n+1}`, and `not_descending_of_games` excludes such a sequence. -/
-theorem exists_hom_eq_homLt (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ Hom κ omega = HomLt l omega := by
+theorem exists_homK_eq_homLt (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ HomK κ omega = HomLt l omega := by
   by_contra hne
   obtain ⟨κ₀, hκ₀, hw, hz⟩ := hl.exists_wadge
   have hstep : ∀ κ, κ ∈ l → ∃ κ', κ' ∈ l ∧ κ ⊆ κ' ∧ ∃ A, IsHomK κ omega A ∧
@@ -333,7 +333,7 @@ theorem exists_hom_eq_homLt (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ Hom κ o
     obtain ⟨A, hA, κ₁, hκ₁, hA'⟩ : ∃ A, IsHomK κ omega A ∧ ∃ κ₁, κ₁ ∈ l ∧ ¬ IsHomK κ₁ omega A := by
       by_contra h
       refine hne ⟨κ, hκ, SetModel.ext fun A => ?_⟩
-      rw [mem_Hom, mem_HomLt]
+      rw [mem_HomK, mem_HomLt]
       refine ⟨fun hA => ⟨hA.subset, fun κ₁ hκ₁ => ?_⟩, fun hA => hA.2 κ hκ⟩
       by_contra h1
       exact h ⟨A, hA, κ₁, hκ₁, h1⟩

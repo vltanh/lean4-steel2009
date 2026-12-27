@@ -12,7 +12,7 @@ that are stated in the text of Section 2 of J. R. Steel, *The derived model theo
 
 * `MUlt.mk_eq_iff`, `MUlt.mk_mem_iff`: equality and membership of the classes `[f]_μ`.
 * `MUlt.los`: Łoś's theorem for `Ult(V, μ)`.
-* `cstF I x`: the constant functions, which give the elements `[c_x]_μ` of the ultrapower.
+* `constFnc I x`: the constant functions, which give the elements `[c_x]_μ` of the ultrapower.
 -/
 
 @[expose] public section
@@ -157,7 +157,7 @@ end Los
 variable {V : Type u} [L.Structure V] [IsZFC V] {Z μ ν ρ α β γ : V}
 
 /-- The constant function on `I` with the value `x`. -/
-noncomputable def cstF (I x : V) : Fnc I := ⟨lam I fun _ => x, isFn_lam I⟩
+noncomputable def constFnc (I x : V) : Fnc I := ⟨lam I fun _ => x, isFn_lam I⟩
 
 /-- A measure `μ ∈ meas(Z)` has exactly one dimension: `μ(Z^n) = 1` for exactly one `n < ω`.
 (`text:dimension`) -/
@@ -217,8 +217,8 @@ theorem exists_equiv_ult_zero (h : μ ∈ meas₁ Z) (h0 : IsDim Z μ ∅) :
       (sep (FinSeq Z) P ∈ μ ↔ P ∅) := fun {P} hP => by
     rw [(isDim_zero_iff hU).1 h0, mem_prin, mem_sep hP, and_iff_right hE]
     exact and_iff_right fun _ hz => ((mem_sep hP).1 hz).1
-  have hc : ∀ x, app (cstF (FinSeq Z) x).1 ∅ = x := fun x => app_lam hE
-  let e : V ≃ MUlt (FinSeq Z) μ := Equiv.ofBijective (fun x => .mk μ (cstF (FinSeq Z) x))
+  have hc : ∀ x, app (constFnc (FinSeq Z) x).1 ∅ = x := fun x => app_lam hE
+  let e : V ≃ MUlt (FinSeq Z) μ := Equiv.ofBijective (fun x => .mk μ (constFnc (FinSeq Z) x))
     ⟨fun x y hxy => by
       have h1 := (hae (by prove_def)).1 ((MUlt.mk_eq_iff hU).1 hxy)
       rwa [hc, hc] at h1, fun y => by
@@ -227,7 +227,7 @@ theorem exists_equiv_ult_zero (h : μ ∈ meas₁ Z) (h0 : IsDim Z μ ∅) :
   refine ⟨equivOfMem e fun x y => ?_, fun x f hf => ?_⟩
   · refine (MUlt.mk_mem_iff hU).trans ((hae (by prove_def)).trans ?_)
     rw [hc, hc]
-  · change MUlt.mk μ (cstF (FinSeq Z) x) = _
+  · change MUlt.mk μ (constFnc (FinSeq Z) x) = _
     exact congrArg _ (Subtype.ext hf.symm)
 
 /-- **A tower of measures is countably complete if and only if its ultrapower is well-founded**
@@ -235,8 +235,8 @@ theorem exists_equiv_ult_zero (h : μ ∈ meas₁ Z) (h0 : IsDim Z μ ∅) :
 `μ_{l_i}(A_i) = 1` on which `f_{i+1}(u ↾ n_{i+1}) ∈ f_i(u ↾ n_i)`; the measure `μ_n` contains the
 intersection of the `A_i` with `l_i = n`, and a sequence `x` all of whose restrictions are in these
 intersections gives the descending sequence `⟨f_i(x ↾ n_i)⟩`. If the tower is not countably
-complete, the descending functions are given by `IsTower.exists_desc_fn`. -/
-theorem ctblComplete_iff_towerWF (h : IsTower Z omega μ) : CtblComplete μ ↔ TowerWF Z μ := by
+complete, the descending functions are given by `IsMeasTower.exists_desc_fn`. -/
+theorem ctblComplete_iff_towerWF (h : IsMeasTower Z omega μ) : CtblComplete μ ↔ TowerWF Z μ := by
   constructor
   · rintro hc ⟨k, f, hk, -, -, h1⟩
     obtain ⟨l, -, hl⟩ := exists_fn (R := fun i l => l ∈ (omega : V) ∧ app k (succ i) ⊆ l ∧
@@ -252,7 +252,7 @@ theorem ctblComplete_iff_towerWF (h : IsTower Z omega μ) : CtblComplete μ ↔ 
           app (app f i) (rst u (app k i)) := fun hn => app_lam hn
     obtain ⟨x, hx, h2⟩ := h.ctblComplete_iff.1 hc _ fun n hn => by
       rw [hB hn]
-      refine (h.isMeas₁ hn).ae_ball (LeC.refl _) (P := fun i u => app l i = n →
+      refine (h.isMeasOn₁ hn).ae_ball (LeC.refl _) (P := fun i u => app l i = n →
         app (app f (succ i)) (rst u (app k (succ i))) ∈ app (app f i) (rst u (app k i)))
         fun i hi => ?_
       by_cases h3 : app l i = n

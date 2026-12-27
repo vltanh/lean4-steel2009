@@ -12,19 +12,19 @@ inject into `Z`, then the projection of `ms(μ, θ)` is `Y^ω \ W_μ`.
 
 ## Main statements
 
-* `IsWHomog.projM_wms`: the projection of `ms(μ, θ)` is `Y^ω \ W_μ`.
-* `IsWHomog.projM_wms_of_large`: the same for an ordinal `θ` that does not inject into a set `S`
+* `IsWHomog.projM_wmsTree`: the projection of `ms(μ, θ)` is `Y^ω \ W_μ`.
+* `IsWHomog.projM_wmsTree_of_large`: the same for an ordinal `θ` that does not inject into a set `S`
   that has measure one for all measures of the system. The set `S = Z^{<ω}` gives Lemma 2.19 for
-  infinite `Z`, and the second coordinates of the elements of a tree `T` give `IsWHVia.projM_wms`,
-  which is the form for Theorem 2.20.
-* `IsWHomog.notMem_projM_wms`: one inclusion, for every `θ`.
-* `IsWHomog.mem_projM_wms_of_notMem`: the branch over a point outside of `W_μ`.
-* `MS.mem_projM_wms_of_fns`: functions `f_k` that descend along the projections between the measures
-  `μ_{x ↾ k}` give a branch of `ms(μ, θ)` over `x`.
+  infinite `Z`, and the second coordinates of the elements of a tree `T` give
+  `IsWHVia.projM_wmsTree`, which is the form for Theorem 2.20.
+* `IsWHomog.notMem_projM_wmsTree`: one inclusion, for every `θ`.
+* `IsWHomog.mem_projM_wmsTree_of_notMem`: the branch over a point outside of `W_μ`.
+* `MS.mem_projM_wmsTree_of_fns`: functions `f_k` that descend along the projections between the
+  measures `μ_{x ↾ k}` give a branch of `ms(μ, θ)` over `x`.
 * `IsWHomog.exists_thin`, `IsWHomog.exists_thread`: the sets `C_k` of measure one without a common
   thread, and the thread that a descending sequence of the relation of the proof gives.
 * `MS.exists_konig`, `IsWHomog.mem_whomS_of_fin`: König's lemma, and `W_μ = Y^ω` for finite `Z`.
-* `IsWHomog.rst_inj_branch`, `IsWHomog.isMeas₁_rst`, `IsWHomog.subset_of_projects`,
+* `IsWHomog.rst_inj_branch`, `IsWHomog.isMeasOn₁_rst`, `IsWHomog.subset_of_projects`,
   `IsWHomog.dim_mem_dim`, `IsWHomog.isDim_zero`, `IsWHomog.omega_leC_of_large`,
   `MS.exists_rst_rst`: the measures `μ_{x ↾ k}` along a point `x`.
 
@@ -63,8 +63,8 @@ theorem IsWHomog.rst_inj_branch (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y)
   rw [← dom_rst_branch hx hi, h.inj.2 _ _ (hx.rst_mem_FinSeq hi) (hx.rst_mem_FinSeq hj) he,
     dom_rst_branch hx hj]
 
-theorem IsWHomog.isMeas₁_rst (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y)
-    (hk : k ∈ (omega : V)) : IsMeas₁ (FinSeq Z) (app μ (rst x k)) :=
+theorem IsWHomog.isMeasOn₁_rst (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y)
+    (hk : k ∈ (omega : V)) : IsMeasOn₁ (FinSeq Z) (app μ (rst x k)) :=
   h.app_mem (hx.rst_mem_FinSeq hk)
 
 /-- If `μ_{x ↾ k}` projects to `μ_{x ↾ j}`, then `j ≤ k`. -/
@@ -72,7 +72,7 @@ theorem IsWHomog.subset_of_projects (h : IsWHomog κ Y Z μ) (hx : IsFunc x omeg
     (hk : k ∈ (omega : V)) (hj : j ∈ (omega : V))
     (hp : Projects Z (app μ (rst x k)) (app μ (rst x j))) : j ⊆ k := by
   obtain ⟨i, hi, h1⟩ := h.proj _ _ (hx.rst_mem_FinSeq hk)
-    (mem_meas₁.2 (h.isMeas₁_rst hx hj)) hp
+    (mem_meas₁.2 (h.isMeasOn₁_rst hx hj)) hp
   obtain ⟨l, hl, hlk, h2⟩ := exists_rst_rst hx hk hi
   rw [h2] at h1
   exact h.rst_inj_branch hx hl hj h1 ▸ hlk
@@ -82,8 +82,8 @@ theorem IsWHomog.dim_mem_dim (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y)
     (hk : k ∈ (omega : V)) (hjk : j ∈ k) (hp : Projects Z (app μ (rst x k)) (app μ (rst x j)))
     (hm : IsDim Z (app μ (rst x j)) m) (hn : IsDim Z (app μ (rst x k)) n) : m ∈ n := by
   have hj := mem_omega_of_mem hk hjk
-  have h1 := h.isMeas₁_rst hx hk
-  have h2 := h.isMeas₁_rst hx hj
+  have h1 := h.isMeasOn₁_rst hx hk
+  have h2 := h.isMeasOn₁_rst hx hj
   refine (isOrd_of_mem_omega hm.1).mem_of_subset (isOrd_of_mem_omega hn.1)
     (hp.dim_subset h1.ult h2.ult hn hm) fun e => ?_
   subst e
@@ -91,10 +91,10 @@ theorem IsWHomog.dim_mem_dim (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y)
 
 /-- The projection of the tree `ms(μ, θ)` of a weak homogeneity system is disjoint from `W_μ`, for
 every ordinal `θ`: a branch is a descending sequence of ordinals along each tower. -/
-theorem IsWHomog.notMem_projM_wms (h : IsWHomog κ Y Z μ) (hx : x ∈ whomS Y Z μ) :
-    x ∉ projM (wms Y Z μ θ) Y (msB Y Z μ θ) := fun h1 => by
+theorem IsWHomog.notMem_projM_wmsTree (h : IsWHomog κ Y Z μ) (hx : x ∈ whomS Y Z μ) :
+    x ∉ projM (wmsTree Y Z μ θ) Y (msB Y Z μ θ) := fun h1 => by
   obtain ⟨hxf, i, hi, ht, hc⟩ := mem_whomS.1 hx
-  obtain ⟨-, a, -, -, ha⟩ := mem_projM_wms.1 h1
+  obtain ⟨-, a, -, -, ha⟩ := mem_projM_wmsTree.1 h1
   refine ht.not_isDescT (a := lam omega fun n => app a (app i n)) hc ⟨isFn_lam _, fun n hn => ?_⟩
   have hn' := succ_mem_omega hn
   have hp := ht.projects hn' (subset_succ n) hn
@@ -107,7 +107,7 @@ theorem IsWHomog.notMem_projM_wms (h : IsWHomog κ Y Z μ) (hx : x ∈ whomS Y Z
   refine ha _ _ ((isOrd_of_mem_omega hin).mem_of_subset (isOrd_of_mem_omega hin')
     (h.subset_of_projects hxf hin' hin hp) fun e => ?_) hin' hp
   rw [e] at hd
-  have h2 := hd.unique (h.isMeas₁_rst hxf hin').ult hd'
+  have h2 := hd.unique (h.isMeasOn₁_rst hxf hin').ult hd'
   have h3 : n ∈ succ n := mem_succ.2 (.inr rfl)
   rw [← h2] at h3; exact mem_irrefl n h3
 
@@ -115,19 +115,19 @@ theorem IsWHomog.notMem_projM_wms (h : IsWHomog κ Y Z μ) (hx : x ∈ whomS Y Z
 `f_k(u) < f_m(u ↾ d)` for almost all `u` with respect to `μ_{x ↾ k}`, whenever `m < k` and
 `μ_{x ↾ k}` projects to `μ_{x ↾ m}`, of dimension `d`. Then the ordinals `[f_k]` form a branch of
 `ms(μ, θ)` over `x`. -/
-theorem MS.mem_projM_wms_of_fns (hμ : ∀ s, s ∈ FinSeq Y → IsMeas₁ (FinSeq Z) (app μ s))
+theorem MS.mem_projM_wmsTree_of_fns (hμ : ∀ s, s ∈ FinSeq Y → IsMeasOn₁ (FinSeq Z) (app μ s))
     (h0 : IsDim Z (app μ ∅) ∅) (hθ : IsOrd θ) (hx : IsFunc x omega Y) {f : V}
     (hf : ∀ k, k ∈ (omega : V) → IsFunc (app f k) (FinSeq Z) θ)
     (hd : ∀ m k d, m ∈ k → k ∈ (omega : V) → Projects Z (app μ (rst x k)) (app μ (rst x m)) →
       IsDim Z (app μ (rst x m)) d →
         sep (FinSeq Z) (fun u => app (app f k) u ∈ app (app f m) (rst u d)) ∈ app μ (rst x k)) :
-    x ∈ projM (wms Y Z μ θ) Y (msB Y Z μ θ) := by
-  have hμx : ∀ k, k ∈ (omega : V) → IsMeas₁ (FinSeq Z) (app μ (rst x k)) := fun k hk =>
+    x ∈ projM (wmsTree Y Z μ θ) Y (msB Y Z μ θ) := by
+  have hμx : ∀ k, k ∈ (omega : V) → IsMeasOn₁ (FinSeq Z) (app μ (rst x k)) := fun k hk =>
     hμ _ (hx.rst_mem_FinSeq hk)
   have ha : ∀ {k}, k ∈ (omega : V) →
       app (lam omega fun k => uord (FinSeq Z) (app μ (rst x k)) θ (app f k)) k =
         uord (FinSeq Z) (app μ (rst x k)) θ (app f k) := fun hk => app_lam hk
-  refine mem_projM_wms.2 ⟨hx, lam omega fun k => uord (FinSeq Z) (app μ (rst x k)) θ (app f k),
+  refine mem_projM_wmsTree.2 ⟨hx, lam omega fun k => uord (FinSeq Z) (app μ (rst x k)) θ (app f k),
     (isFn_lam _).isFunc fun k hk => ?_, ?_, fun m k hm hk hp => ?_⟩
   · rw [ha hk]
     refine mem_msB.2 (.inr ⟨_, hx.rst_mem_FinSeq hk, ?_⟩)
@@ -178,14 +178,14 @@ one for `μ_{x ↾ k}` such that no `y ∈ Z^ω` follows them along a tower: for
 `C_{t(n)}` for any `n ≥ m`. -/
 theorem IsWHomog.exists_thin (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y)
     (hxW : x ∉ whomS Y Z μ) : ∃ C, (∀ k, k ∈ (omega : V) → app C k ∈ app μ (rst x k)) ∧
-      ∀ t y, IsFunc t omega omega → IsTower Z omega (subTwr μ x t) → IsFunc y omega Z →
+      ∀ t y, IsFunc t omega omega → IsMeasTower Z omega (subTwr μ x t) → IsFunc y omega Z →
         ¬ ∀ m, m ∈ (omega : V) → ∃ n, n ∈ (omega : V) ∧ m ⊆ n ∧
           ∃ u, u ∈ app C (app t n) ∧ rst u m = rst y m := by
-  obtain ⟨A, -, hA⟩ := exists_fn (R := fun t B => IsTower Z omega (subTwr μ x t) →
+  obtain ⟨A, -, hA⟩ := exists_fn (R := fun t B => IsMeasTower Z omega (subTwr μ x t) →
       (∀ n, n ∈ (omega : V) → app B n ∈ app μ (rst x (app t n))) ∧
         ∀ f, IsFunc f omega Z → ¬ ∀ n, n ∈ (omega : V) → rst f n ∈ app B n)
       (funcs omega omega) fun t ht => by
-    by_cases h1 : IsTower Z omega (subTwr μ x t)
+    by_cases h1 : IsMeasTower Z omega (subTwr μ x t)
     · have h2 : ¬ CtblComplete (subTwr μ x t) := fun h2 =>
         hxW (mem_whomS.2 ⟨hx, t, mem_funcs.1 ht, h1, h2⟩)
       rw [h1.ctblComplete_iff] at h2
@@ -196,16 +196,16 @@ theorem IsWHomog.exists_thin (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y)
       · obtain ⟨n, hn, h5⟩ := h3 f hf; exact h5 (h4 n hn)
     · exact ⟨∅, fun h2 => (h1 h2).elim⟩
   obtain ⟨C, -, hC⟩ := exists_fam (I := omega) (J := FinSeq Z) (Q := fun k u =>
-    ∀ t, t ∈ Rl V → (IsTower Z omega (subTwr μ x t) → ∀ n, n ∈ (omega : V) →
+    ∀ t, t ∈ Rl V → (IsMeasTower Z omega (subTwr μ x t) → ∀ n, n ∈ (omega : V) →
       app t n = k → ∀ m, m ∈ succ n → rst u m ∈ app (app A t) m))
   refine ⟨C, fun k hk => ?_, fun t y ht h1 hy h2 => ?_⟩
   · rw [(hC k hk).1]
-    have hμk := h.isMeas₁_rst hx hk
-    refine hμk.ae_ball_Rl (P := fun t u => IsTower Z omega (subTwr μ x t) →
+    have hμk := h.isMeasOn₁_rst hx hk
+    refine hμk.ae_ball_Rl (P := fun t u => IsMeasTower Z omega (subTwr μ x t) →
       ∀ n, n ∈ (omega : V) → app t n = k → ∀ m, m ∈ succ n → rst u m ∈ app (app A t) m)
       fun t ht => ?_
     replace ht := mem_Rl.1 ht
-    by_cases h1 : IsTower Z omega (subTwr μ x t)
+    by_cases h1 : IsMeasTower Z omega (subTwr μ x t)
     swap
     · exact ae_of_forall hμk.ult fun u _ h2 => (h1 h2).elim
     have h2 := (hA t (mem_funcs.2 ht) h1).1
@@ -229,7 +229,7 @@ theorem IsWHomog.exists_thin (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y)
     have h5 := h1.isDim hm'
     rw [app_subTwr hn, app_subTwr hm', h3] at h4
     rw [app_subTwr hm'] at h5
-    have h6 := h.isMeas₁_rst hx (ht.app_mem hm')
+    have h6 := h.isMeasOn₁_rst hx (ht.app_mem hm')
     exact (h4.mem_iff hμk.ult h6.ult h5 (h6.ult.sub _ (h2 m hm'))).1 (h2 m hm')
   · refine (hA t (mem_funcs.2 ht) h1).2 y hy fun m hm => ?_
     obtain ⟨n, hn, hmn, u, hu, h3⟩ := h2 m hm
@@ -250,11 +250,11 @@ theorem IsWHomog.exists_thread (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y) 
     (hs : ∀ n, n ∈ (omega : V) → app K n ∈ app K (succ n) ∧
       Projects Z (app μ (rst x (app K (succ n)))) (app μ (rst x (app K n))) ∧
       app U n = rst (app U (succ n)) (dom (app U n))) :
-    ∃ t y, IsFunc t omega omega ∧ IsTower Z omega (subTwr μ x t) ∧ IsFunc y omega Z ∧
+    ∃ t y, IsFunc t omega omega ∧ IsMeasTower Z omega (subTwr μ x t) ∧ IsFunc y omega Z ∧
       ∀ m, m ∈ (omega : V) → ∃ n, n ∈ (omega : V) ∧ m ⊆ n ∧
         ∃ u, u ∈ app C (app t n) ∧ rst u m = rst y m := by
-  have hM : ∀ {n}, n ∈ (omega : V) → IsMeas₁ (FinSeq Z) (app μ (rst x (app K n))) := fun hn =>
-    h.isMeas₁_rst hx (hK _ hn)
+  have hM : ∀ {n}, n ∈ (omega : V) → IsMeasOn₁ (FinSeq Z) (app μ (rst x (app K n))) := fun hn =>
+    h.isMeasOn₁_rst hx (hK _ hn)
   -- the dimensions increase
   have hd : ∀ n, n ∈ (omega : V) → n ⊆ dom (app U n) := fun n hn =>
     omega_induction (P := fun n => n ⊆ dom (app U n)) (by prove_def) (fun z hz =>
@@ -328,9 +328,9 @@ theorem IsWHomog.exists_thread (h : IsWHomog κ Y Z μ) (hx : IsFunc x omega Y) 
         (isDim_mprj (hM hn).ult (hU n hn).2.2 hm hmn)).symm
   have hdt : ∀ {m}, m ∈ (omega : V) → IsDim Z (app μ (rst x (app t m))) m := fun {m} hm => by
     rw [(ht' m hm).2]; exact isDim_mprj (hM hm).ult (hU m hm).2.2 hm (hd m hm)
-  have hMtm : ∀ {m}, m ∈ (omega : V) → IsMeas₁ (FinSeq Z) (app μ (rst x (app t m))) := fun hm =>
-    h.isMeas₁_rst hx (htf.app_mem hm)
-  refine ⟨t, y, htf, isTower_of_succ fun n hn => ?_, hy, fun m hm => ?_⟩
+  have hMtm : ∀ {m}, m ∈ (omega : V) → IsMeasOn₁ (FinSeq Z) (app μ (rst x (app t m))) := fun hm =>
+    h.isMeasOn₁_rst hx (htf.app_mem hm)
+  refine ⟨t, y, htf, isMeasTower_of_succ fun n hn => ?_, hy, fun m hm => ?_⟩
   · have hn' := succ_mem_omega hn
     rw [app_subTwr hn, app_subTwr hn']
     have h1 : n ⊆ dom (app U (succ n)) := fun z hz => hd _ hn' z (subset_succ n z hz)
@@ -353,7 +353,7 @@ theorem IsWHomog.omega_leC_of_large (h : IsWHomog κ Y Z μ) (hx : IsFunc x omeg
   refine (leC_total omega S).elim id fun h1 => ?_
   obtain ⟨g, hg, h2⟩ := exists_fn (R := fun k a => a ∈ S ∧ app μ (rst x k) = prin (FinSeq Z) a)
     omega fun k hk => by
-      have hM := h.isMeas₁_rst hx hk
+      have hM := h.isMeasOn₁_rst hx hk
       obtain ⟨a, ha, h3⟩ := hM.ae_bex h1 (P := fun j i => i = j)
         (ae_of_mem hM.ult (hS k hk) fun i hi => ⟨i, hi, rfl⟩)
       refine ⟨a, ha, eq_prin_of_mem hM.ult (hM.ult.up _ _ h3 (fun i hi => ?_) fun i hi => ?_)⟩
@@ -370,25 +370,25 @@ restriction of `v`. The ranks `f_k(u)` of the pairs `(k, u)` represent the ordin
 
 Departure from the paper: the paper does not ask that `μ_{x ↾ l}` projects to `μ_{x ↾ k}`. Without
 this condition a descending sequence does not give a tower, and the relation can be ill-founded. -/
-theorem IsWHomog.mem_projM_wms_of_notMem (h : IsWHomog κ Y Z μ) (hθ : IsOrd θ)
+theorem IsWHomog.mem_projM_wmsTree_of_notMem (h : IsWHomog κ Y Z μ) (hθ : IsOrd θ)
     (hx : IsFunc x omega Y) {S : V} (hS : ∀ k, k ∈ (omega : V) → S ∈ app μ (rst x k))
     (hθS : ¬ θ ≼ᶜ S) (hxW : x ∉ whomS Y Z μ) :
-    x ∈ projM (wms Y Z μ θ) Y (msB Y Z μ θ) := by
+    x ∈ projM (wmsTree Y Z μ θ) Y (msB Y Z μ θ) := by
   have hSZ : S ⊆ FinSeq Z :=
-    (h.isMeas₁_rst hx empty_mem_omega).ult.sub _ (hS _ empty_mem_omega)
+    (h.isMeasOn₁_rst hx empty_mem_omega).ult.sub _ (hS _ empty_mem_omega)
   have hω := h.omega_leC_of_large hx hS
   have h0 : ∅ ∈ θ := (isOrd_empty.mem_or_subset hθ).resolve_right fun h1 =>
     hθS (leC_of_subset fun z hz => (notMem_empty z (h1 z hz)).elim)
   obtain ⟨C, hCS, hC, hthin⟩ : ∃ C, (∀ k, k ∈ (omega : V) → app C k ⊆ S) ∧
       (∀ k, k ∈ (omega : V) → app C k ∈ app μ (rst x k)) ∧
-      ∀ t y, IsFunc t omega omega → IsTower Z omega (subTwr μ x t) → IsFunc y omega Z →
+      ∀ t y, IsFunc t omega omega → IsMeasTower Z omega (subTwr μ x t) → IsFunc y omega Z →
         ¬ ∀ m, m ∈ (omega : V) → ∃ n, n ∈ (omega : V) ∧ m ⊆ n ∧
           ∃ u, u ∈ app C (app t n) ∧ rst u m = rst y m := by
     obtain ⟨C, hC, hthin⟩ := h.exists_thin hx hxW
     refine ⟨lam omega fun k => app C k ∩ S, fun k hk => ?_, fun k hk => ?_,
       fun t y ht h1 hy h2 => hthin t y ht h1 hy fun m hm => ?_⟩
     · rw [app_lam hk]; exact fun z hz => (mem_inter.1 hz).2
-    · rw [app_lam hk]; exact (h.isMeas₁_rst hx hk).ult.inter _ _ (hC k hk) (hS k hk)
+    · rw [app_lam hk]; exact (h.isMeasOn₁_rst hx hk).ult.inter _ _ (hC k hk) (hS k hk)
     · obtain ⟨n, hn, h3, u, hu, h4⟩ := h2 m hm
       rw [app_lam (ht.app_mem hn)] at hu
       exact ⟨n, hn, h3, u, (mem_inter.1 hu).1, h4⟩
@@ -424,7 +424,7 @@ theorem IsWHomog.mem_projM_wms_of_notMem (h : IsWHomog κ Y Z μ) (hθ : IsOrd �
     fun hk hu => opair_mem_prod.2 ⟨hk, hu⟩
   have hf : ∀ {k}, k ∈ (omega : V) → app (lam omega fun k => lam (FinSeq Z) fun u =>
       app c (opair k u)) k = lam (FinSeq Z) fun u => app c (opair k u) := fun hk => app_lam hk
-  refine mem_projM_wms_of_fns (fun s hs => h.app_mem hs) h.isDim_zero hθ hx
+  refine mem_projM_wmsTree_of_fns (fun s hs => h.app_mem hs) h.isDim_zero hθ hx
     (f := lam omega fun k => lam (FinSeq Z) fun u => app c (opair k u)) (fun k hk => ?_)
     fun m k d hm hk hp hd => ?_
   · rw [hf hk]
@@ -433,8 +433,8 @@ theorem IsWHomog.mem_projM_wms_of_notMem (h : IsWHomog κ Y Z μ) (hθ : IsOrd �
     · exact hc.app_mem (hmem hk hu)
     · rwa [app_eq_empty_of_notMem (by rw [hc.dom_eq]; exact fun h2 => hu (opair_mem_prod.1 h2).2)]
   · have hm' := mem_omega_of_mem hk hm
-    have hMk := h.isMeas₁_rst hx hk
-    have hMm := h.isMeas₁_rst hx hm'
+    have hMk := h.isMeasOn₁_rst hx hk
+    have hMm := h.isMeasOn₁_rst hx hm'
     obtain ⟨e, he⟩ := hMk.exists_isDim
     have hde := hp.dim_subset hMk.ult hMm.ult he hd
     have h2 := (hp.mem_iff hMk.ult hMm.ult hd (hMm.ult.sub _ (hC m hm'))).1 (hC m hm')
@@ -454,21 +454,21 @@ theorem IsWHomog.mem_projM_wms_of_notMem (h : IsWHomog κ Y Z μ) (hθ : IsOrd �
 
 /-- **The projection of `ms(μ, θ)`** is the complement of `W_μ`, if `θ` does not inject into a set
 `S` that has measure one for all measures of the system. -/
-theorem IsWHomog.projM_wms_of_large (h : IsWHomog κ Y Z μ) (hθ : IsOrd θ) {S : V}
+theorem IsWHomog.projM_wmsTree_of_large (h : IsWHomog κ Y Z μ) (hθ : IsOrd θ) {S : V}
     (hS : ∀ s, s ∈ FinSeq Y → S ∈ app μ s) (hθS : ¬ θ ≼ᶜ S) :
-    projM (wms Y Z μ θ) Y (msB Y Z μ θ) = funcs omega Y \ whomS Y Z μ := by
+    projM (wmsTree Y Z μ θ) Y (msB Y Z μ θ) = funcs omega Y \ whomS Y Z μ := by
   refine SetModel.ext fun x => ⟨fun hx => mem_sdiff.2 ⟨mem_funcs.2 (mem_projM.1 hx).1, fun h1 =>
-    h.notMem_projM_wms h1 hx⟩, fun hx => ?_⟩
+    h.notMem_projM_wmsTree h1 hx⟩, fun hx => ?_⟩
   obtain ⟨hx, hxW⟩ := mem_sdiff.1 hx
   have hx' := mem_funcs.1 hx
-  exact h.mem_projM_wms_of_notMem hθ hx' (fun k hk => hS _ (hx'.rst_mem_FinSeq hk)) hθS hxW
+  exact h.mem_projM_wmsTree_of_notMem hθ hx' (fun k hk => hS _ (hx'.rst_mem_FinSeq hk)) hθS hxW
 
 /-- **The projection of `ms(μ, θ)` for a tree `T` that is weakly homogeneous via `μ`**, and an
 ordinal `θ` that does not inject into `T`: the complement of `W_μ`. The second coordinates of the
 elements of `T` form a set of measure one for all measures of the system. -/
-theorem IsWHVia.projM_wms (h : IsWHVia κ Y Z T μ) (hθ : IsOrd θ) (hT : ¬ θ ≼ᶜ T) :
-    projM (wms Y Z μ θ) Y (msB Y Z μ θ) = funcs omega Y \ whomS Y Z μ := by
-  refine h.sys.projM_wms_of_large hθ (S := repl T psnd) (fun s hs => ?_)
+theorem IsWHVia.projM_wmsTree (h : IsWHVia κ Y Z T μ) (hθ : IsOrd θ) (hT : ¬ θ ≼ᶜ T) :
+    projM (wmsTree Y Z μ θ) Y (msB Y Z μ θ) = funcs omega Y \ whomS Y Z μ := by
+  refine h.sys.projM_wmsTree_of_large hθ (S := repl T psnd) (fun s hs => ?_)
     fun h1 => hT (h1.trans (repl_leC _))
   have hM := h.sys.app_mem hs
   obtain ⟨k, -, h1⟩ := h.large s hs
@@ -601,14 +601,14 @@ theorem IsWHomog.mem_whomS_of_fin (h : IsWHomog κ Y Z μ) (hZ : Z ∈ fins Z)
   have hZω : Z ≼ᶜ omega := (leC_total Z omega).resolve_right (not_omega_leC_of_mem_fins hZ)
   obtain ⟨u, hu, hu'⟩ := exists_fn (R := fun k v => v ∈ FinSeq Z ∧
     app μ (rst x k) = prin (FinSeq Z) v) omega fun k hk =>
-      (h.isMeas₁_rst hx hk).exists_eq_prin (FinSeq_leC hZω)
+      (h.isMeasOn₁_rst hx hk).exists_eq_prin (FinSeq_leC hZω)
   have huf : IsFunc u omega (FinSeq Z) := hu.isFunc fun k hk => (hu' k hk).1
   obtain ⟨y, hy, h1⟩ := exists_konig hZ huf fun i j hi hj e => h.rst_inj_branch hx hi hj (by
     rw [(hu' i hi).2, (hu' j hj).2, e])
   obtain ⟨t, ht, ht'⟩ := exists_fn (R := fun n i => i ∈ (omega : V) ∧
       app μ (rst x i) = prin (FinSeq Z) (rst y n)) omega fun n hn => by
     obtain ⟨k, hk, h2, h3⟩ := h1 n hn
-    have hMk := h.isMeas₁_rst hx hk
+    have hMk := h.isMeasOn₁_rst hx hk
     have hd : IsDim Z (app μ (rst x k)) (dom (app u k)) := by
       refine ⟨dom_mem_omega (huf.app_mem hk), ?_⟩
       rw [(hu' k hk).2, mem_prin]
@@ -621,26 +621,26 @@ theorem IsWHomog.mem_whomS_of_fin (h : IsWHomog κ Y Z μ) (hZ : Z ∈ fins Z)
   have hyn : ∀ {n}, n ∈ (omega : V) → rst y n ∈ FinSeq Z := fun hn => hy.rst_mem_FinSeq hn
   have hdim : ∀ {n}, n ∈ (omega : V) → IsDim Z (prin (FinSeq Z) (rst y n)) n := fun {n} hn =>
     ⟨hn, mem_prin.2 ⟨fun z hz => (mem_pw.1 hz).1, rst_branch_mem_pw hy hn⟩⟩
-  have htw : IsTower Z omega (subTwr μ x t) := isTower_of_succ fun n hn => by
+  have htw : IsMeasTower Z omega (subTwr μ x t) := isMeasTower_of_succ fun n hn => by
     have hn' := succ_mem_omega hn
     rw [app_subTwr hn, app_subTwr hn', (ht' n hn).2, (ht' _ hn').2]
-    refine ⟨isMeas₁_prin (hyn hn), hdim hn, ?_⟩
-    have h2 := projects_mprj (isMeas₁_prin (hyn hn')).ult (hdim hn') hn (subset_succ n)
+    refine ⟨isMeasOn₁_prin (hyn hn), hdim hn, ?_⟩
+    have h2 := projects_mprj (isMeasOn₁_prin (hyn hn')).ult (hdim hn') hn (subset_succ n)
     rwa [mprj_prin (hyn hn'), rst_rst (subset_succ n)] at h2
   exact mem_whomS.2 ⟨hx, t, htf, htw, htw.ctblComplete_of_prin fun n hn =>
     ⟨rst y n, hyn hn, by rw [app_subTwr hn, (ht' n hn).2]⟩⟩
 
 /-- **The projection of `ms(μ, θ)`** for a weak homogeneity system `μ` with support `Z` and an
 ordinal `θ` that does not inject into `Z`: the complement of `W_μ`. -/
-theorem IsWHomog.projM_wms (h : IsWHomog κ Y Z μ) (hθ : IsOrd θ) (hZ : ¬ θ ≼ᶜ Z) :
-    projM (wms Y Z μ θ) Y (msB Y Z μ θ) = funcs omega Y \ whomS Y Z μ := by
+theorem IsWHomog.projM_wmsTree (h : IsWHomog κ Y Z μ) (hθ : IsOrd θ) (hZ : ¬ θ ≼ᶜ Z) :
+    projM (wmsTree Y Z μ θ) Y (msB Y Z μ θ) = funcs omega Y \ whomS Y Z μ := by
   rcases mem_fins_or_omega_leC Z with h1 | h1
   · refine SetModel.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩
     · have hx' := (mem_projM.1 hx).1
-      exact (h.notMem_projM_wms (h.mem_whomS_of_fin h1 hx') hx).elim
+      exact (h.notMem_projM_wmsTree (h.mem_whomS_of_fin h1 hx') hx).elim
     · obtain ⟨hx, hxW⟩ := mem_sdiff.1 hx
       exact (hxW (h.mem_whomS_of_fin h1 (mem_funcs.1 hx))).elim
-  · refine h.projM_wms_of_large hθ (fun s hs => ?_) (not_leC_FinSeq hZ h1)
+  · refine h.projM_wmsTree_of_large hθ (fun s hs => ?_) (not_leC_FinSeq hZ h1)
     obtain ⟨n, hn⟩ := (h.app_mem hs).exists_isDim
     exact (h.app_mem hs).ult.up _ _ hn.2 (fun u hu => (mem_pw.1 hu).1) (Subset.refl _)
 

@@ -15,7 +15,7 @@ of measure one for the product tower is found by choosing threads through the to
 * `exists_seq_of_step`: dependent choices along finite sequences, in a model of ZFC.
 * `prdM X I l k`: the product of the measures `l_j` on `I_j`, `j < k`, on the finite sequences of
   elements of `X`. A set has measure one if it contains the sequences of length `k` of a tree that
-  splits (`Splits`); `mem_prdM`, `ae_prdM_iff`, `isUltOn_prdM`, `ae_prdM_dom`, `isMeas_prdM`.
+  splits (`Splits`); `mem_prdM`, `ae_prdM_iff`, `isUltOn_prdM`, `ae_prdM_dom`, `isMeasOn_prdM`.
 * `interSys Y Zf M`: the system of the products of the measures of the systems `M_j` with supports
   `Zf_j`; `ae_interSys_iff`, `isHomog_interSys`, `homS_interSys`. `isHomK_iInter`: closure under
   countable intersections.
@@ -186,9 +186,9 @@ section ZFC
 variable [IsZFC V]
 
 /-- A finite product of `κ`-additive measures is `κ`-additive. -/
-theorem isMeas_prdM (hl : ∀ j, j ∈ k → IsMeas κ (app I j) (app l j))
+theorem isMeasOn_prdM (hl : ∀ j, j ∈ k → IsMeasOn κ (app I j) (app l j))
     (hX : ∀ j, j ∈ k → app I j ⊆ X) (hk : k ∈ (omega : V)) :
-    IsMeas κ (FinSeq X) (prdM X I l k) := by
+    IsMeasOn κ (FinSeq X) (prdM X I l k) := by
   refine ⟨isUltOn_prdM (fun j hj => (hl j hj).ult) hX hk, fun F hF hs => ?_⟩
   obtain ⟨g, -, hg⟩ := exists_fn (R := fun A S => S ⊆ FinSeq X ∧ ∅ ∈ S ∧ Splits I l k S ∧
     ∀ w, w ∈ S → dom w = k → w ∈ A) F fun A hA => (mem_prdM.1 (hF A hA)).2
@@ -334,11 +334,11 @@ theorem interSys_data (h : ∀ j, j ∈ (omega : V) → IsHomog κ Y (app Zf j) 
     (hs : s ∈ FinSeq Y) {j : V} (hj : j ∈ dom s) :
     app (lam omega fun j => FinSeq (app Zf j)) j = FinSeq (app Zf j) ∧
       app (lam omega fun j => app (app M j) s) j = app (app M j) s ∧
-      IsMeas₁ (FinSeq (app Zf j)) (app (app M j) s) ∧
-      IsMeas κ (FinSeq (app Zf j)) (app (app M j) s) ∧
+      IsMeasOn₁ (FinSeq (app Zf j)) (app (app M j) s) ∧
+      IsMeasOn κ (FinSeq (app Zf j)) (app (app M j) s) ∧
       FinSeq (app Zf j) ⊆ FinSeq (bigU omega (app Zf)) := by
   have hj' := mem_omega_of_mem (dom_mem_omega hs) hj
-  exact ⟨app_lam hj', app_lam hj', (h j hj').app_mem hs, (h j hj').isMeas hs,
+  exact ⟨app_lam hj', app_lam hj', (h j hj').app_mem hs, (h j hj').isMeasOn hs,
     FinSeq_mono (app_subset_bigU hj')⟩
 
 /-- A set has measure one for `interSys` if and only if some tree splits and has the sequences
@@ -369,18 +369,18 @@ theorem ae_interSys_iff (h : ∀ j, j ∈ (omega : V) → IsHomog κ Y (app Zf j
   obtain ⟨h1, h2, -⟩ := hd _ hw
   rw [h1, h2]
 
-theorem isMeas_interSys {κ' : V} (h : ∀ j, j ∈ (omega : V) → IsHomog κ Y (app Zf j) (app M j))
-    (hs : s ∈ FinSeq Y) (h' : ∀ j, j ∈ dom s → IsMeas κ' (FinSeq (app Zf j)) (app (app M j) s)) :
-    IsMeas κ' (FinSeq (FinSeq (FinSeq (bigU omega (app Zf))))) (app (interSys Y Zf M) s) := by
+theorem isMeasOn_interSys {κ' : V} (h : ∀ j, j ∈ (omega : V) → IsHomog κ Y (app Zf j) (app M j))
+    (hs : s ∈ FinSeq Y) (h' : ∀ j, j ∈ dom s → IsMeasOn κ' (FinSeq (app Zf j)) (app (app M j) s)) :
+    IsMeasOn κ' (FinSeq (FinSeq (FinSeq (bigU omega (app Zf))))) (app (interSys Y Zf M) s) := by
   have hk := dom_mem_omega hs
   have hd := fun j hj => interSys_data h hs (j := j) hj
-  have hl : ∀ j, j ∈ dom s → IsMeas κ' (app (lam omega fun j => FinSeq (app Zf j)) j)
+  have hl : ∀ j, j ∈ dom s → IsMeasOn κ' (app (lam omega fun j => FinSeq (app Zf j)) j)
       (app (lam omega fun j => app (app M j) s) j) := fun j hj => by
     obtain ⟨h1, h2, -⟩ := hd j hj; rw [h1, h2]; exact h' j hj
   have hX : ∀ j, j ∈ dom s → app (lam omega fun j => FinSeq (app Zf j)) j ⊆
       FinSeq (bigU omega (app Zf)) := fun j hj => by
     obtain ⟨h1, -, -, -, h5⟩ := hd j hj; rwa [h1]
-  have hU := isMeas_prdM hl hX hk
+  have hU := isMeasOn_prdM hl hX hk
   rw [interSys, app_lam hs]
   exact hU.image (ae_mono hU.ult (ae_prdM_dom (fun j hj => (hl j hj).ult) hX) fun w hw h1 =>
     (mem_pw.1 (diag_mem_pw (mem_pw.2 ⟨hw, h1⟩))).1)
@@ -390,9 +390,9 @@ system. -/
 theorem isHomog_interSys (h : ∀ j, j ∈ (omega : V) → IsHomog κ Y (app Zf j) (app M j)) :
     IsHomog κ Y (FinSeq (FinSeq (bigU omega (app Zf)))) (interSys Y Zf M) := by
   obtain ⟨κ₁, hκ₁⟩ := exists_omega1 (V := V)
-  have h1 : ∀ s, s ∈ FinSeq Y → IsMeas₁ (FinSeq (FinSeq (FinSeq (bigU omega (app Zf)))))
-      (app (interSys Y Zf M) s) := fun s hs => (isMeas_omega1_iff hκ₁).1 <|
-    isMeas_interSys h hs fun j hj => (isMeas_omega1_iff hκ₁).2 (interSys_data h hs hj).2.2.1
+  have h1 : ∀ s, s ∈ FinSeq Y → IsMeasOn₁ (FinSeq (FinSeq (FinSeq (bigU omega (app Zf)))))
+      (app (interSys Y Zf M) s) := fun s hs => (isMeasOn_omega1_iff hκ₁).1 <|
+    isMeasOn_interSys h hs fun j hj => (isMeasOn_omega1_iff hκ₁).2 (interSys_data h hs hj).2.2.1
   have hdim : ∀ s, s ∈ FinSeq Y → IsDim (FinSeq (FinSeq (bigU omega (app Zf))))
       (app (interSys Y Zf M) s) (dom s) := fun s hs => ⟨dom_mem_omega hs, by
     rw [pw, ae_interSys_iff h hs]
@@ -401,7 +401,7 @@ theorem isHomog_interSys (h : ∀ j, j ∈ (omega : V) → IsHomog κ Y (app Zf 
     obtain ⟨-, -, h3, -, h5⟩ := interSys_data h hs hd
     exact ae_of_forall h3.ult fun u hu => snoc_mem_FinSeq hw (h5 u hu)⟩
   refine ⟨(isFn_lam _).isFunc fun s hs => mem_meas₁.2 (h1 s hs), fun s hs => mem_meas.2 <|
-    isMeas_interSys h hs fun j hj => (interSys_data h hs hj).2.2.2.1, hdim,
+    isMeasOn_interSys h hs fun j hj => (interSys_data h hs hj).2.2.2.1, hdim,
     fun s t hs ht hst => ?_⟩
   obtain ⟨hdst, hst'⟩ := (FinSeq_subset_iff hs ht).1 hst
   have hm := dom_mem_omega hs
@@ -452,7 +452,7 @@ theorem homS_interSys_subset (h : ∀ j, j ∈ (omega : V) → IsHomog κ Y (app
   let B' : V → V := fun n => sep (FinSeq (app Zf j)) fun u => dom u = n ∧
     ∀ m, m ∈ succ n → rst u m ∈ app B m
   have hB' : ∀ n, n ∈ (omega : V) → B' n ∈ app (app M j) (rst x n) := fun n hn => by
-    have h1 := (hH.isTower hxf).isCohSeq.sep_mem (B := B) (fun m hm => by
+    have h1 := (hH.isMeasTower hxf).isCohSeq.sep_mem (B := B) (fun m hm => by
       rw [app_twr hm]; exact hB m hm) hn
     rwa [app_twr hn] at h1
   -- the values at `n` are the sequences `diag n w` for which the entry `j` of `w` is in `B' n`

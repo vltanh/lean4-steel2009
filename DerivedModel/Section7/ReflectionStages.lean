@@ -14,7 +14,7 @@ earlier ones by a small poset.
 * `IsRestr.step`: the embedding of `V[G ↾ α]` in `V[G ↾ β]`, for `α ⊆ β`. It commutes with the
   embeddings in `V[G]` (`IsRestr.emb_step`).
 * `IsRestr.exists_small`: `V[G ↾ β]` is an extension of `V[G ↾ α]` by a poset of size less than `l`.
-* `exists_stage`, `exists_common_stage`: finitely many elements of `ℝ*` belong to one of the models.
+* `exists_stage`, `exists_common_isRestr`: finitely many elements of `ℝ*` belong to one of the models.
 * `IsAbsCompl.step`, `AbsCompl.step`: absolute complements remain absolute complements in the later
   models. `AbsCompl.star_eq`: their projections to `ℝ*` are complements in `ℝ*`.
 -/
@@ -135,7 +135,7 @@ theorem IsRestr.emb_mem_Rstar (hl : IsOrd l) (hα : α ∈ l) (h : IsRestr G K) 
 
 omit [Countable V] in
 /-- Finitely many elements of `ℝ*` belong to one of the models, with an index above a given one. -/
-theorem exists_common_stage (G : Generic (levyCol l)) (hl : IsOrd l) (hα : α ∈ l) :
+theorem exists_common_isRestr (G : Generic (levyCol l)) (hl : IsOrd l) (hα : α ∈ l) :
     ∀ {n : ℕ} (x : Fin n → G.Ext), (∀ i, x i ∈ Rstar G) → ∃ γ, γ ∈ l ∧ α ⊆ γ ∧
       ∃ (K : Generic (levyCol γ)) (h : IsRestr G K) (y : Fin n → K.Ext), (∀ i, y i ∈ Rl K.Ext) ∧
         ∀ i, x i = h.emb (y i)
@@ -143,7 +143,7 @@ theorem exists_common_stage (G : Generic (levyCol l)) (hl : IsOrd l) (hα : α �
       obtain ⟨K, h⟩ := exists_isRestr G (hl.mem hα) (hl.1 _ hα)
       exact ⟨α, hα, Subset.refl _, K, h, Fin.elim0, fun i => i.elim0, fun i => i.elim0⟩
   | n + 1, x, hx => by
-      obtain ⟨γ, hγ, hαγ, K, h, y, hy, h1⟩ := exists_common_stage G hl hα (fun i => x i.castSucc)
+      obtain ⟨γ, hγ, hαγ, K, h, y, hy, h1⟩ := exists_common_isRestr G hl hα (fun i => x i.castSucc)
         fun i => hx _
       obtain ⟨β, hβ, K₁, h₁, w, hw, h2⟩ := exists_stage hl (hx (Fin.last n))
       obtain ⟨δ, hδ, hγδ, hβδ, K', h'⟩ := exists_later G hl hγ hβ

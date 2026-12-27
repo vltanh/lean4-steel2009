@@ -13,7 +13,7 @@ derived model theorem*.
   larger than `Y`.
 * `cimg Y Z e μ`: the image on `Z^{<ω}` of the measure `μ` on `Y^{<ω}` under `u ↦ e ∘ u`, for a
   function `e` from `Y` to `Z`. It has the additivity and the dimension of `μ`, and it respects
-  projections: `IsMeas.cimg`, `IsMeas₁.cimg`, `isDim_cimg`, `projects_cimg`.
+  projections: `IsMeasOn.cimg`, `IsMeasOn₁.cimg`, `isDim_cimg`, `projects_cimg`.
 * `CTw Z T S x t`: `t` is a countably complete tower of measures from the set `S` that concentrates
   on `T_x`, that is, `t_n(T_{x ↾ n}) = 1` for all `n`. `CTw.mem_projM`: then `x ∈ p[T]`. `CTw.cimg`:
   images of such towers.
@@ -69,7 +69,7 @@ end Cmp
 /-- `t` is a countably complete tower of measures on `Z` that belong to `S`, and it concentrates on
 the tree `T_x`. -/
 def CTw {V : Type u} [L.Structure V] [IsZF V] (Z T S x t : V) : Prop :=
-  IsFunc t omega S ∧ IsTower Z omega t ∧ CtblComplete t ∧
+  IsFunc t omega S ∧ IsMeasTower Z omega t ∧ CtblComplete t ∧
     ∀ n, n ∈ (omega : V) → sect Z T (rst x n) ∈ app t n
 
 section Images
@@ -93,11 +93,11 @@ theorem cimg_ae (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsUltOn (FinSeq Y
 theorem isUltOn_cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsUltOn (FinSeq Y) μ) :
     IsUltOn (FinSeq Z) (cimg Y Z e μ) := isUltOn_img hμ (cimg_ae he hμ)
 
-theorem IsMeas.cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsMeas κ (FinSeq Y) μ) :
-    IsMeas κ (FinSeq Z) (cimg Y Z e μ) := hμ.image (cimg_ae he hμ.ult)
+theorem IsMeasOn.cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsMeasOn κ (FinSeq Y) μ) :
+    IsMeasOn κ (FinSeq Z) (cimg Y Z e μ) := hμ.image (cimg_ae he hμ.ult)
 
-theorem IsMeas₁.cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsMeas₁ (FinSeq Y) μ) :
-    IsMeas₁ (FinSeq Z) (cimg Y Z e μ) := hμ.image (cimg_ae he hμ.ult)
+theorem IsMeasOn₁.cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsMeasOn₁ (FinSeq Y) μ) :
+    IsMeasOn₁ (FinSeq Z) (cimg Y Z e μ) := hμ.image (cimg_ae he hμ.ult)
 
 theorem isDim_cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsUltOn (FinSeq Y) μ)
     (h : IsDim Y μ n) : IsDim Z (cimg Y Z e μ) n :=
@@ -115,15 +115,15 @@ theorem projects_cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (hμ : IsUltOn (Fi
     rwa [WT.rst_cmp_FinSeq hu hm.1]⟩
 
 /-- The images of the measures of a countably complete tower form a countably complete tower. -/
-theorem isTower_cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (h : IsTower Y omega t) :
-    IsTower Z omega (lam omega fun n => cimg Y Z e (app t n)) := by
+theorem isMeasTower_cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (h : IsMeasTower Y omega t) :
+    IsMeasTower Z omega (lam omega fun n => cimg Y Z e (app t n)) := by
   refine ⟨Subset.refl _, fun n hn => ?_⟩
   rw [app_lam hn]
-  refine ⟨(h.isMeas₁ hn).cimg he, isDim_cimg he (h.isUltOn hn) (h.isDim hn), fun m hm hm' => ?_⟩
+  refine ⟨(h.isMeasOn₁ hn).cimg he, isDim_cimg he (h.isUltOn hn) (h.isDim hn), fun m hm hm' => ?_⟩
   rw [app_lam hm']
   exact projects_cimg he (h.isUltOn hn) (h.isUltOn hm') (h.projects hn hm hm')
 
-theorem ctblComplete_cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (h : IsTower Y omega t)
+theorem ctblComplete_cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (h : IsMeasTower Y omega t)
     (hc : CtblComplete t) : CtblComplete (lam omega fun n => cimg Y Z e (app t n)) := by
   intro A hA
   obtain ⟨f, hf, h1⟩ := (h.ctblComplete_iff).1 hc
@@ -146,7 +146,7 @@ theorem CTw.mono {S' : V} (h : CTw Z T S x t) (hS : ∀ n, n ∈ (omega : V) →
     CTw Z T S' x t := ⟨h.1.isFn.isFunc hS, h.2⟩
 
 /-- If a countably complete tower concentrates on `T_x`, then `T_x` has a branch. -/
-theorem exists_branch_of_tower (h : IsTower Z omega t) (hc : CtblComplete t)
+theorem exists_branch_of_tower (h : IsMeasTower Z omega t) (hc : CtblComplete t)
     (h1 : ∀ n, n ∈ (omega : V) → sect Z T (rst x n) ∈ app t n) :
     ∃ f, IsFunc f omega Z ∧ ∀ n, n ∈ (omega : V) → rst f n ∈ sect Z T (rst x n) := by
   obtain ⟨f, hf, h2⟩ := h.ctblComplete_iff.1 hc (lam omega fun n => sect Z T (rst x n))
@@ -164,7 +164,7 @@ theorem CTw.cimg {T' S' x' : V} (he : ∀ y, y ∈ Y → app e y ∈ Z) (h : CTw
     (hS : ∀ n, n ∈ (omega : V) → DerivedModel.cimg Y Z e (app t n) ∈ S') :
     CTw Z T' S' x' (lam omega fun n => DerivedModel.cimg Y Z e (app t n)) := by
   refine ⟨(isFn_lam _).isFunc fun n hn => by rw [app_lam hn]; exact hS n hn,
-    isTower_cimg he h.2.1, ctblComplete_cimg he h.2.1 h.2.2.1, fun n hn => ?_⟩
+    isMeasTower_cimg he h.2.1, ctblComplete_cimg he h.2.1 h.2.2.1, fun n hn => ?_⟩
   rw [app_lam hn]
   refine mem_cimg.2 ⟨sect_subset, ae_of_mem (h.2.1.isUltOn hn) (h.2.2.2 n hn) fun u hu => ?_⟩
   obtain ⟨h1, h2⟩ := mem_sect.1 hu
@@ -176,8 +176,8 @@ theorem CTw.cimg {T' S' x' : V} (he : ∀ y, y ∈ Y → app e y ∈ Z) (h : CTw
 tree `T` is `κ`-weakly homogeneous if each `x ∈ p[T]` has a sequence `⟨i_k⟩` for which the measures
 `μ_{x ↾ i_k}` form a countably complete tower that concentrates on `T_x`. -/
 theorem isWHTree_of (hT : IsTr Y Z T) {M : V → V}
-    (hμ : ∀ s, s ∈ FinSeq Y → IsMeas κ (FinSeq Z) (M s) ∧ IsMeas₁ (FinSeq Z) (M s))
-    (h : ∀ x, x ∈ projM T Y Z → ∃ t, IsTower Z omega t ∧ CtblComplete t ∧
+    (hμ : ∀ s, s ∈ FinSeq Y → IsMeasOn κ (FinSeq Z) (M s) ∧ IsMeasOn₁ (FinSeq Z) (M s))
+    (h : ∀ x, x ∈ projM T Y Z → ∃ t, IsMeasTower Z omega t ∧ CtblComplete t ∧
       (∀ n, n ∈ (omega : V) → sect Z T (rst x n) ∈ app t n) ∧
       ∀ n, n ∈ (omega : V) → ∃ i, i ∈ (omega : V) ∧ app t n = M (rst x i))
     (hM : DT fun c : Fin 1 → V => M (c 0) := by prove_def) : IsWHTree κ Y Z T := by
@@ -205,7 +205,7 @@ theorem isWHTree_of (hT : IsTr Y Z T) {M : V → V}
 has, for each `x ∈ p[T]`, a countably complete tower of elements of `σ` that concentrates on `T_x`.
 This is the direction of Proposition 2.13 that is used in Section 4. -/
 theorem isWHTree_of_countable {σ : V} (hT : IsTr omega Z T)
-    (h1 : ∀ μ, μ ∈ σ → IsMeas κ (FinSeq Z) μ ∧ IsMeas₁ (FinSeq Z) μ) (h2 : σ ≼ᶜ omega)
+    (h1 : ∀ μ, μ ∈ σ → IsMeasOn κ (FinSeq Z) μ ∧ IsMeasOn₁ (FinSeq Z) μ) (h2 : σ ≼ᶜ omega)
     (h : ∀ x, x ∈ projM T omega Z → ∃ t, CTw Z T σ x t) : IsWHTree κ omega Z T :=
   (isWHTree_omega_iff hT).2 ⟨σ, fun μ hμ => mem_meas.2 (h1 μ hμ).1,
     fun μ hμ => mem_meas₁.2 (h1 μ hμ).2, h2, fun x hx =>
@@ -219,7 +219,7 @@ theorem IsWHTree.mono (h : IsWHTree κ Y Z T) (hκ : κ' ⊆ κ) : IsWHTree κ' 
 /-- A tree with an empty projection is weakly homogeneous. -/
 theorem isWHTree_of_empty (hT : IsTr Y Z T) (h : ∀ x, x ∉ projM T Y Z) : IsWHTree κ Y Z T :=
   isWHTree_of hT (M := fun _ => prin (FinSeq Z) ∅)
-    (fun _ _ => ⟨isMeas_prin (empty_mem_FinSeq _) κ, isMeas₁_prin (empty_mem_FinSeq _)⟩)
+    (fun _ _ => ⟨isMeasOn_prin (empty_mem_FinSeq _) κ, isMeasOn₁_prin (empty_mem_FinSeq _)⟩)
     fun x hx => (h x hx).elim
 
 end Images

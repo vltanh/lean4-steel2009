@@ -98,7 +98,7 @@ theorem proj_msolT (hu : ∀ U, IsUltOn (FinSeq κ) U → IsUlp (FinSeq κ) l U)
   rw [mem_proj_msolT, mem_sdiff, mem_Rl, mem_homS]
   refine and_congr_right fun hx => ?_
   rw [and_iff_right hx]
-  have ht := hμ.isTower hx
+  have ht := hμ.isMeasTower hx
   have hat : ∀ m, m ∈ (omega : V) → app (twr μ x) m = app μ (rst x m) := fun m hm => app_twr hm
   rw [ht.ctblComplete_iff_cc]
   have hU : ∀ m, m ∈ (omega : V) → IsUlp (FinSeq κ) l (app (twr μ x) m) := fun m hm =>
@@ -128,7 +128,7 @@ theorem AD.proj_msolT (hA : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (hκ : 
 theorem homS_of_countable (hμ : IsHomog k omega κ μ) (hκ : κ ≼ᶜ omega) : homS omega μ = Rl V :=
   SetModel.ext fun x => by
     rw [mem_homS, mem_Rl]
-    exact and_iff_left_of_imp fun hx => (hμ.isTower hx).ctblComplete_of_countable hκ
+    exact and_iff_left_of_imp fun hx => (hμ.isMeasTower hx).ctblComplete_of_countable hκ
 
 /-- **The complement of a homogeneous set is Suslin.** It is the projection of the Martin-Solovay tree with
 ordinals in the ultrapowers of `κ⁺`, the cardinal of the ordinals that inject into `κ`. -/

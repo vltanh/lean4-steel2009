@@ -5,7 +5,7 @@ public import DerivedModel.Section3.Theorem3_1Push
 /-!
 # The homogeneity of the Martin-Solovay trees, for all systems of a tree at once
 
-* `exists_isHomogFor_wms_family`: let `δ` be a Woodin cardinal, `|Y| < δ` and `T` a tree on `Y × Z`. For
+* `exists_isHomogFor_wmsTree_family`: let `δ` be a Woodin cardinal, `|Y| < δ` and `T` a tree on `Y × Z`. For
   all sufficiently large `θ`, for all `δ⁺`-complete systems `μ` such that `T` is weakly homogeneous
   via `μ`, and for `κ < δ`, the tree `ms(μ, θ)` has a `κ`-complete homogeneity system whose measure
   at `s` depends only on the values of `μ` at the restrictions of `s`.
@@ -43,10 +43,10 @@ theorem exists_bij_mem_Vs (hδ : IsInacc δ) (hY : SizeLt Y δ) : ∃ S e d, S �
 
 /-- **The homogeneity of the trees `ms(μ, θ)`, uniformly in `μ`.** The support `β` of the homogeneity
 systems can be any set that contains the ordinals of the trees. -/
-theorem exists_isHomogFor_wms_family (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt Y δ)
+theorem exists_isHomogFor_wmsTree_family (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt Y δ)
     (Z T : V) : ∃ θ₀, IsOrd θ₀ ∧ ∀ θ, IsOrd θ → θ₀ ⊆ θ →
       ∀ κ, κ ∈ δ → ∀ β M : V, (∀ μ, μ ∈ M → IsWHVia δ' Y Z T μ ∧ msB Y Z μ θ ⊆ β) →
-        ∃ Φ : V, ∀ μ, μ ∈ M → IsHomogFor κ Y β (wms Y Z μ θ) (app Φ μ) ∧
+        ∃ Φ : V, ∀ μ, μ ∈ M → IsHomogFor κ Y β (wmsTree Y Z μ θ) (app Φ μ) ∧
           ∀ μ', μ' ∈ M → ∀ s, s ∈ FinSeq Y →
             (∀ i, i ⊆ dom s → app μ (rst s i) = app μ' (rst s i)) →
               app (app Φ μ) s = app (app Φ μ') s := by
@@ -89,7 +89,7 @@ theorem exists_isHomogFor_wms_family (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') 
       refine hrank hμ (mem_projM.1 hx).1 ?_
       rw [h.proj_eq]
       exact fun hW =>
-        h.sys.notMem_projM_wms hW (cmp_mem_projM_wms h hd (isOrd_rk c) (Subset.refl _) hx))
+        h.sys.notMem_projM_wmsTree hW (cmp_mem_projM_wmsTree h hd (isOrd_rk c) (Subset.refl _) hx))
   refine ⟨rk c, isOrd_rk c, fun θ hθ hcθ κ hκ β M hM => ?_⟩
   -- a limit ordinal between `κ` and `δ`
   have hδO := hδi.1.1.1

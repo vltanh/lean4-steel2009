@@ -124,7 +124,7 @@ theorem footnote2 (h : IsWFun κ Y Z μ) : IsWHomK κ Y (whomS Y Z μ) := by
 sequences `⟨i_k⟩` that witness `x ∈ W_μ` start with `0` and are strictly increasing.
 (`fn:2-increasing`) -/
 theorem footnote2_increasing (h : IsWHomog κ Y Z μ) {x i : V} (hx : x ∈ funcs omega Y)
-    (hi : i ∈ Rl V) (ht : IsTower Z omega (subTwr μ x i)) :
+    (hi : i ∈ Rl V) (ht : IsMeasTower Z omega (subTwr μ x i)) :
     IsDim Z (app μ ∅) ∅ ∧ app i ∅ = ∅ ∧
       ∀ k l, l ∈ (omega : V) → k ∈ l → app i k ∈ app i l := by
   rw [mem_funcs] at hx
@@ -215,8 +215,8 @@ theorem IsWHomog.exists_homogeneous (h : IsWHomog κ Y Z μ) (hκ : IsCard κ)
         app_fstS (h3 a ha), hval (h2 a ha)]
   refine ⟨_, hS.preimage hcts, fun x => ?_⟩
   have hB : ∀ {z}, z ∈ pre (funcs omega (prod Y omega)) f (sep (funcs omega X) fun t =>
-      IsTower Z omega t ∧ CtblComplete t) ↔ IsFunc z omega (prod Y omega) ∧
-        IsTower Z omega (subTwr μ (fstS z) (sndS z)) ∧
+      IsMeasTower Z omega t ∧ CtblComplete t) ↔ IsFunc z omega (prod Y omega) ∧
+        IsMeasTower Z omega (subTwr μ (fstS z) (sndS z)) ∧
           CtblComplete (subTwr μ (fstS z) (sndS z)) := fun {z} => by
     rw [mem_pre, mem_sep, mem_funcs, mem_funcs]
     refine and_congr_right fun hz => ?_
@@ -252,7 +252,7 @@ theorem IsHomog.isWHomK_proj {ν : V} (hν : IsHomog κ (prod Y omega) Z ν) :
       have h3 := hν.dim _ h1
       rw [h2] at h3
       rw [hρ s t hs ht]
-      exact ⟨hν.isMeas h1, hν.app_mem h1, h3⟩
+      exact ⟨hν.isMeasOn h1, hν.app_mem h1, h3⟩
     · have hkω := mem_omega_of_mem (dom_mem_omega ht) hk
       have hkd := subset_of_mem_omega (dom_mem_omega ht) hk
       have ht' := rst_mem_FinSeq_of_mem_omega ht hkω
@@ -348,8 +348,8 @@ theorem isWHomK_projM (hT : IsTr Y Z T) (hZ : Z ≼ᶜ omega) :
     ⟨lam (FinSeq Y) _, isFn_lam _, fun s hs => app_lam hs⟩
   refine IsWHTree.isWHomK (κ := κ) ⟨hT, μ, hμF.isFunc fun s hs => ?_, fun s hs => ?_,
     fun x hx => ?_⟩
-  · rw [hμ s hs]; exact mem_meas₁.2 (isMeas₁_prin (he' (dom_mem_omega hs)))
-  · rw [hμ s hs]; exact mem_meas.2 (isMeas_prin (he' (dom_mem_omega hs)) κ)
+  · rw [hμ s hs]; exact mem_meas₁.2 (isMeasOn₁_prin (he' (dom_mem_omega hs)))
+  · rw [hμ s hs]; exact mem_meas.2 (isMeasOn_prin (he' (dom_mem_omega hs)) κ)
   have hs : ∀ {i n}, IsFunc i omega (omega : V) → n ∈ (omega : V) →
       app μ (rst x (app i n)) = prin (FinSeq Z) (app e (app i n)) := fun hi hn => by
     rw [hμ _ (hx.rst_mem_FinSeq (hi.app_mem hn)), dom_rst_branch hx (hi.app_mem hn)]
@@ -362,7 +362,7 @@ theorem isWHomK_projM (hT : IsTr Y Z T) (hZ : Z ≼ᶜ omega) :
     have hi' : IsFunc i omega (omega : V) := hiF.isFunc fun k hk => (hi k hk).1
     have hv : ∀ {n}, n ∈ (omega : V) → app μ (rst x (app i n)) = prin (FinSeq Z) (rst f n) :=
       fun hn => by rw [hs hi' hn, (hi _ hn).2]
-    refine ⟨i, mem_Rl.2 hi', isTower_of_succ fun n hn => ?_,
+    refine ⟨i, mem_Rl.2 hi', isMeasTower_of_succ fun n hn => ?_,
       fun A hA => ⟨f, hf.isFn, fun n hn => ?_⟩, fun k hk => ?_⟩
     · have hn' := succ_mem_omega hn
       have hm := hf.rst_mem_FinSeq hn'
@@ -372,7 +372,7 @@ theorem isWHomK_projM (hT : IsTr Y Z T) (hZ : Z ≼ᶜ omega) :
       have hd' := isDim_prin hm
       rw [dom_rst_branch hf hn] at hd
       rw [dom_rst_branch hf hn'] at hd'
-      refine ⟨isMeas₁_prin hm', hd, ?_⟩
+      refine ⟨isMeasOn₁_prin hm', hd, ?_⟩
       have h1 := projects_mprj (isUltOn_prin hm) hd' hn (subset_succ n)
       rwa [mprj_prin hm, rst_rst (subset_succ n)] at h1
     · have h1 := hA n hn
@@ -419,7 +419,7 @@ theorem isWHomK_iff_exists_tree (hκ : IsCard κ) (hY : SizeLt Y κ) :
 
 /-- If the sections `T_{x ↾ k}` have measure one for the measures of a countably complete tower,
 then `x ∈ p[T]`. -/
-theorem mem_projM_of_tower {x t : V} (hx : IsFunc x omega Y) (ht : IsTower Z omega t)
+theorem mem_projM_of_tower {x t : V} (hx : IsFunc x omega Y) (ht : IsMeasTower Z omega t)
     (hC : CtblComplete t) (h : ∀ k, k ∈ (omega : V) → sect Z T (rst x k) ∈ app t k) :
     x ∈ projM T Y Z := by
   obtain ⟨f, hf, h1⟩ := ht.ctblComplete_iff.1 hC (lam omega fun k => sect Z T (rst x k))
@@ -461,7 +461,7 @@ every enumeration of `σ` gives the function `μ`, and the enumeration need not 
 the projections first. The paper uses the condition of this proposition. -/
 theorem isWHTree_omega_iff (hT : IsTr omega Z T) :
     IsWHTree κ omega Z T ↔ ∃ σ, σ ⊆ meas κ Z ∧ σ ⊆ meas₁ Z ∧ σ ≼ᶜ omega ∧ ∀ x, x ∈ Rl V →
-      (x ∈ projM T omega Z ↔ ∃ t, IsFunc t omega σ ∧ IsTower Z omega t ∧ CtblComplete t ∧
+      (x ∈ projM T omega Z ↔ ∃ t, IsFunc t omega σ ∧ IsMeasTower Z omega t ∧ CtblComplete t ∧
         ∀ n, n ∈ (omega : V) → sect Z T (rst x n) ∈ app t n) := by
   constructor
   · rintro ⟨-, μ, hμ, hκ, h⟩
@@ -486,7 +486,7 @@ theorem isWHTree_omega_iff (hT : IsTr omega Z T) :
     have he3 : ∀ {n}, n ∈ (omega : V) → app e n ∈ meas κ Z ∧ app e n ∈ meas₁ Z := fun {n} hn => by
       rcases he1 n hn with h1 | h1
       · exact ⟨hσ _ h1, hσ₁ _ h1⟩
-      · rw [h1]; exact ⟨mem_meas.2 (isMeas_prin hp κ), mem_meas₁.2 (isMeas₁_prin hp)⟩
+      · rw [h1]; exact ⟨mem_meas.2 (isMeasOn_prin hp κ), mem_meas₁.2 (isMeasOn₁_prin hp)⟩
     obtain ⟨μ, hμF, hμ⟩ : ∃ μ, IsFn μ (FinSeq omega) ∧ ∀ s, s ∈ FinSeq (omega : V) →
         app μ s = app e (dom s) := ⟨lam (FinSeq omega) _, isFn_lam _, fun s hs => app_lam hs⟩
     refine ⟨hT, μ, hμF.isFunc fun s hs => ?_, fun s hs => ?_, fun x hx => ⟨fun hxT => ?_, ?_⟩⟩

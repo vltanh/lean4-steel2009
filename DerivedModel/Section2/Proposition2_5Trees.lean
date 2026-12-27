@@ -16,7 +16,7 @@ The constructions for Proposition 2.5 and Remark 2.6 of J. R. Steel, *The derive
 * `IsHomog.exists_isHomogFor`: a homogeneity system over `Y` with `κ₀`-additive measures for some
   `κ₀` with `|Y| < κ₀` is a homogeneity system for a tree.
 * `exists_isHomK_towers`: the countably complete towers `t ∈ Y^ω`, for `Y ⊆ meas_κ(Z)`, form a
-  `κ`-homogeneous set relative to the set of all towers in `Y^ω`. `IsTower.congr_lt`.
+  `κ`-homogeneous set relative to the set of all towers in `Y^ω`. `IsMeasTower.congr_lt`.
 * `dom_rst_inter`, `subset_of_mem_succ_omega`: restrictions and natural numbers.
 -/
 
@@ -100,7 +100,7 @@ variable [IsZFC V]
 
 /-- The sections of the tree have measure one. The measure `ν` has to be `κ₀`-additive for some `κ₀`
 with `|Y| < κ₀`. -/
-theorem sect_cutT_mem (hν : IsMeas₁ (FinSeq Z) ν) (hν' : IsMeas κ₀ (FinSeq Z) ν) (hκ : IsOrd κ₀)
+theorem sect_cutT_mem (hν : IsMeasOn₁ (FinSeq Z) ν) (hν' : IsMeasOn κ₀ (FinSeq Z) ν) (hκ : IsOrd κ₀)
     (hY : SizeLt Y κ₀) (hS : S ⊆ funcs omega Y) (hs : s ∈ FinSeq Y) (hd : pw Z (dom s) ∈ ν)
     (h : ∀ x, x ∈ S → ∀ m, m ∈ (omega : V) → app D m ⊆ dom s →
       rst x (app D m) = rst s (app D m) → sep (FinSeq Z) (fun u => rst u m ∈ app (app B x) m) ∈ ν) :
@@ -123,7 +123,8 @@ theorem sect_cutT_mem (hν : IsMeas₁ (FinSeq Z) ν) (hν' : IsMeas κ₀ (FinS
 
 /-- Let `ν_x` for `x ∈ S` be towers that are not countably complete. There are sets `B^x_m` with
 `ν_{x,m}(B^x_m) = 1`, such that no `f ∈ Z^ω` has `f ↾ m ∈ B^x_m` for all `m`. -/
-theorem exists_bad_sets {ν : V → V} (hS : ∀ x, x ∈ S → IsTower Z omega (ν x) ∧ ¬ CtblComplete (ν x))
+theorem exists_bad_sets {ν : V → V} (hS : ∀ x, x ∈ S → IsMeasTower Z omega (ν x) ∧
+    ¬ CtblComplete (ν x))
     (hν : DT fun c : Fin 1 → V => ν (c 0) := by prove_def) :
     ∃ B : V, ∀ x, x ∈ S → (∀ m, m ∈ (omega : V) → app (app B x) m ∈ app (ν x) m) ∧
       ¬ ∃ f, IsFunc f omega Z ∧ ∀ m, m ∈ (omega : V) → rst f m ∈ app (app B x) m := by
@@ -143,14 +144,14 @@ a tree `T`. For `x ∉ S_μ` choose sets `B^x_m` with `μ_{x ↾ m}(B^x_m) = 1`,
 with `f ↾ m ∈ B^x_m` for all `m`. The tree consists of the pairs `(s, u)` with `u ↾ m ∈ B^x_m` for
 all `m ≤ dom s` and all `x ∉ S_μ` with `s ↾ m ⊆ x`. -/
 theorem IsHomog.exists_isHomogFor (h : IsHomog κ Y Z μ) (hκ : IsOrd κ₀) (hY : SizeLt Y κ₀)
-    (h₀ : ∀ s, s ∈ FinSeq Y → IsMeas κ₀ (FinSeq Z) (app μ s)) :
+    (h₀ : ∀ s, s ∈ FinSeq Y → IsMeasOn κ₀ (FinSeq Z) (app μ s)) :
     ∃ T, ∀ κ, IsHomog κ Y Z μ → IsHomogFor κ Y Z T μ := by
   have hSm : ∀ {x}, x ∈ funcs omega Y \ homS Y μ → IsFunc x omega Y ∧ ¬ CtblComplete (twr μ x) :=
     fun hx => by
       obtain ⟨h1, h2⟩ := mem_sdiff.1 hx
       exact ⟨mem_funcs.1 h1, fun h3 => h2 (mem_homS.2 ⟨mem_funcs.1 h1, h3⟩)⟩
   obtain ⟨B, hB⟩ := exists_bad_sets (Z := Z) (S := funcs omega Y \ homS Y μ) (ν := twr μ)
-    fun x hx => ⟨h.isTower (hSm hx).1, (hSm hx).2⟩
+    fun x hx => ⟨h.isMeasTower (hSm hx).1, (hSm hx).2⟩
   have hD : ∀ m, m ∈ (omega : V) → app (lam (omega : V) fun m => m) m ∈ (omega : V) ∧
       m ⊆ app (lam (omega : V) fun m => m) m := fun m hm => by
     rw [app_lam hm]; exact ⟨hm, Subset.refl m⟩
@@ -181,8 +182,8 @@ theorem IsHomog.exists_isHomogFor (h : IsHomog κ Y Z μ) (hκ : IsOrd κ₀) (h
       rwa [app_lam hn] at h2⟩
 
 /-- The condition on towers of length `k` depends only on the values at the numbers below `k`. -/
-theorem IsTower.congr_lt {k μ' : V} (h : IsTower Z k μ) (hk : IsOrd k)
-    (he : ∀ n, n ∈ k → app μ' n = app μ n) : IsTower Z k μ' := by
+theorem IsMeasTower.congr_lt {k μ' : V} (h : IsMeasTower Z k μ) (hk : IsOrd k)
+    (he : ∀ n, n ∈ k → app μ' n = app μ n) : IsMeasTower Z k μ' := by
   refine ⟨h.1, fun n hn => ?_⟩
   obtain ⟨h1, h2, h3⟩ := h.2 n hn
   rw [he n hn]
@@ -198,10 +199,10 @@ if and only if it is countably complete. For `s ∈ Y^{<ω}` let `k` be the grea
 `s ↾ k` is a tower. The measure at `s` is the last measure `s(k - 1)` of this tower, transferred to
 the length `dom s`, or the principal measure at `∅` if `k = 0`. -/
 theorem exists_isHomK_towers (hY : Y ⊆ meas κ Z) : ∃ A, IsHomK κ Y A ∧
-    ∀ t, IsFunc t omega Y → IsTower Z omega t → (t ∈ A ↔ CtblComplete t) := by
-  obtain ⟨K, -, hK⟩ := exists_fn (R := fun s k => k ∈ (omega : V) ∧ k ⊆ dom s ∧ IsTower Z k s ∧
-    ∀ m, m ∈ (omega : V) → m ⊆ dom s → IsTower Z m s → m ⊆ k) (FinSeq Y) fun s hs =>
-      exists_greatest (P := fun k => IsTower Z k s) (dom_mem_omega hs)
+    ∀ t, IsFunc t omega Y → IsMeasTower Z omega t → (t ∈ A ↔ CtblComplete t) := by
+  obtain ⟨K, -, hK⟩ := exists_fn (R := fun s k => k ∈ (omega : V) ∧ k ⊆ dom s ∧ IsMeasTower Z k s ∧
+    ∀ m, m ∈ (omega : V) → m ⊆ dom s → IsMeasTower Z m s → m ⊆ k) (FinSeq Y) fun s hs =>
+      exists_greatest (P := fun k => IsMeasTower Z k s) (dom_mem_omega hs)
         ⟨fun z hz => absurd hz (notMem_empty z), fun z hz => absurd hz (notMem_empty z)⟩
   obtain ⟨P, -, hP⟩ := exists_fn (R := fun s p => (app K s = ∅ ∧ p = opair ∅ (prin (FinSeq Z) ∅)) ∨
     ∃ d, d ∈ (omega : V) ∧ app K s = succ d ∧ p = opair d (app s d)) (FinSeq Y) fun s hs => by
@@ -212,7 +213,7 @@ theorem exists_isHomK_towers (hY : Y ⊆ meas κ Z) : ∃ A, IsHomK κ Y A ∧
       psnd (app P s) := fun hs => app_lam hs
   have hD0 : ∀ {s}, s ∈ FinSeq Y → app (lam (FinSeq Y) fun s => pfst (app P s)) s =
       pfst (app P s) := fun hs => app_lam hs
-  have hp0 : IsMeas₁ (FinSeq Z) (prin (FinSeq Z) ∅) := isMeas₁_prin (empty_mem_FinSeq Z)
+  have hp0 : IsMeasOn₁ (FinSeq Z) (prin (FinSeq Z) ∅) := isMeasOn₁_prin (empty_mem_FinSeq Z)
   have hS : IsSlow κ Y Z (lam (FinSeq Y) fun s => psnd (app P s))
       (lam (FinSeq Y) fun s => pfst (app P s)) := by
     refine ⟨fun s hs => ?_, fun s hs => ?_, fun s hs => ?_, fun s m hs hm => ?_⟩
@@ -224,7 +225,7 @@ theorem exists_isHomK_towers (hY : Y ⊆ meas κ Z) : ∃ A, IsHomK κ Y A ∧
     · rw [hl0 hs]
       obtain ⟨-, h0, h1, -⟩ := hK s hs
       rcases hP s hs with ⟨-, h2⟩ | ⟨d, -, h2, h3⟩
-      · rw [h2, psnd_opair]; exact isMeas_prin (empty_mem_FinSeq Z) κ
+      · rw [h2, psnd_opair]; exact isMeasOn_prin (empty_mem_FinSeq Z) κ
       · rw [h3, psnd_opair]
         exact mem_meas.1 (hY _ ((isFunc_of_mem_FinSeq hs).app_mem
           (h0 d (h2 ▸ mem_succ.2 (.inr rfl)))))
@@ -266,7 +267,7 @@ theorem exists_isHomK_towers (hY : Y ⊆ meas κ Z) : ∃ A, IsHomK κ Y A ∧
     have hns := mem_omega_subset hn
     obtain ⟨-, h1, -, h2⟩ := hK _ (ht.rst_mem_FinSeq hn)
     rw [dom_rst_branch ht hn] at h1 h2
-    exact Subset.antisymm h1 (h2 n hn (Subset.refl n) (IsTower.congr_lt
+    exact Subset.antisymm h1 (h2 n hn (Subset.refl n) (IsMeasTower.congr_lt
       ⟨hns, fun k hk => ht'.2 k (hns k hk)⟩ (isOrd_of_mem_omega hn) fun k hk =>
         ht.isFn.app_rst hns hk))
   refine hS.mem_homS_iff ht ht' (fun n hn => ?_) fun m hm => ⟨succ m, succ_mem_omega hm, ?_⟩

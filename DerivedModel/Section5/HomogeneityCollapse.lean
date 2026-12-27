@@ -67,18 +67,19 @@ theorem up_iff [IsZF (MUlt I μ)] (h : IsUltOn I μ) {P : ∀ A : ZModel.{u}, (F
   exact congrArg _ (funext fun x => propext (hφ ⟨V⟩ _).symm)
 
 /-- The canonical embedding `j : V → Ult(V, μ)`. -/
-noncomputable def j (I μ x : V) : MUlt I μ := .mk μ (cstF I x)
+noncomputable def j (I μ x : V) : MUlt I μ := .mk μ (constFnc I x)
 
 /-- The canonical embedding is elementary. -/
 theorem up_j_iff [IsZF (MUlt I μ)] (h : IsUltOn I μ) {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop}
     (hP : UP.{u} P) (v : Fin n → V) : P ⟨MUlt I μ⟩ (fun i => j I μ (v i)) ↔ P ⟨V⟩ v := by
   obtain ⟨φ, hφ⟩ := hP
-  refine (hφ ⟨MUlt I μ⟩ _).trans ((MUlt.los h φ fun i => cstF I (v i)).trans ?_)
+  refine (hφ ⟨MUlt I μ⟩ _).trans ((MUlt.los h φ fun i => constFnc I (v i)).trans ?_)
   rw [hφ ⟨V⟩ v, ← ae_const_iff h (φ.Realize Empty.elim v)]
-  have h1 : ∀ x, x ∈ I → (fun i => app (cstF I (v i)).1 x) = v := fun x hx =>
+  have h1 : ∀ x, x ∈ I → (fun i => app (constFnc I (v i)).1 x) = v := fun x hx =>
     funext fun i => app_lam hx
   refine ae_congr (fun x hx => by rw [h1 x hx]) ?_ (.const _)
-  exact (DP.of_formula φ).subst (t := fun i d => app (cstF I (v i)).1 (d 0)) fun i => by prove_def
+  exact (DP.of_formula φ).subst (t := fun i d => app (constFnc I (v i)).1 (d 0))
+    fun i => by prove_def
 
 end MUlt
 
@@ -155,7 +156,7 @@ def CollOn (I μ N c : V) : Prop := ∀ f, f ∈ funcs I N → ∀ z, z ∈ app 
     (h₃ : DT f₃) (h₄ : DT f₄) : DP fun c => CollOn (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
   unfold CollOn; prove_def
 
-theorem exists_min_memU (h : IsMeas₁ I μ) {S B : V} (hB : B ⊆ S) (hne : ∃ x, x ∈ B) :
+theorem exists_min_memU (h : IsMeasOn₁ I μ) {S B : V} (hB : B ⊆ S) (hne : ∃ x, x ∈ B) :
     ∃ x, x ∈ B ∧ ∀ y, y ∈ B → ¬ MemU I μ y x := by
   refine exists_min_of_no_desc (R := MemU I μ) ?_ (by prove_def) hB hne
   rintro ⟨F, -, hF⟩
@@ -164,7 +165,7 @@ theorem exists_min_memU (h : IsMeas₁ I μ) {S B : V} (hB : B ⊆ S) (hne : ∃
   exact not_descending_from (F := fun n => app (app F n) i) (by prove_def) empty_mem_omega
     fun n hn _ => hi n hn
 
-theorem exists_collOn (h : IsMeas₁ I μ) (N : V) : ∃ c, CollOn I μ N c :=
+theorem exists_collOn (h : IsMeasOn₁ I μ) (N : V) : ∃ c, CollOn I μ N c :=
   exists_collapse (S := funcs I N) (R := MemU I μ) (by prove_def) fun _ hB hne =>
     exists_min_memU h hB hne
 
@@ -181,7 +182,7 @@ theorem CollOn.congr (h : IsUltOn I μ) (hc : CollOn I μ N c) (hf : f ∈ funcs
   rw [hc f hf, hc g hg]
   exact exists_congr fun k => and_congr_right fun _ => and_congr_left fun _ => h1.memU_iff_right h
 
-theorem CollOn.eq (h : IsMeas₁ I μ) (hN : IsTrans N) (h0 : (∅ : V) ∈ N) (hNN : N ⊆ N')
+theorem CollOn.eq (h : IsMeasOn₁ I μ) (hN : IsTrans N) (h0 : (∅ : V) ∈ N) (hNN : N ⊆ N')
     (hc : CollOn I μ N c) (hc' : CollOn I μ N' c') (hf : f ∈ funcs I N) : app c f = app c' f := by
   have hsub : ∀ {k}, k ∈ funcs I N → k ∈ funcs I N' := fun hk =>
     mem_funcs.2 ((mem_funcs.1 hk).isFn.isFunc fun i hi => hNN _ ((mem_funcs.1 hk).app_mem hi))
@@ -222,7 +223,7 @@ theorem exists_trans_funcs (hf : IsFn f I) (hg : IsFn g I) :
     mem_funcs.2 (hf.isFunc fun i _ => app_mem_Vs hl (h2 _ (mem_upair.2 (.inl rfl)))),
     mem_funcs.2 (hg.isFunc fun i _ => app_mem_Vs hl (h2 _ (mem_upair.2 (.inr rfl))))⟩
 
-theorem CollVal.eq (h : IsMeas₁ I μ) {z' : V} (h1 : CollVal I μ f z) (h2 : CollVal I μ f z') :
+theorem CollVal.eq (h : IsMeasOn₁ I μ) {z' : V} (h1 : CollVal I μ f z) (h2 : CollVal I μ f z') :
     z = z' := by
   obtain ⟨N, c, hN, h0, hf, hc, rfl⟩ := h1
   obtain ⟨N', c', hN', h0', hf', hc', rfl⟩ := h2
@@ -230,12 +231,12 @@ theorem CollVal.eq (h : IsMeas₁ I μ) {z' : V} (h1 : CollVal I μ f z) (h2 : C
   rw [hc.eq h hN h0 (fun x hx => mem_union.2 (.inl hx)) hd hf,
     hc'.eq h hN' h0' (fun x hx => mem_union.2 (.inr hx)) hd hf']
 
-theorem exists_collVal (h : IsMeas₁ I μ) (hf : IsFn f I) : ∃ z, CollVal I μ f z := by
+theorem exists_collVal (h : IsMeasOn₁ I μ) (hf : IsFn f I) : ∃ z, CollVal I μ f z := by
   obtain ⟨N, hN, h0, h1, -⟩ := exists_trans_funcs hf hf
   obtain ⟨c, hc⟩ := exists_collOn h N
   exact ⟨_, N, c, hN, h0, h1, hc, rfl⟩
 
-theorem CollVal.mem_iff (h : IsMeas₁ I μ) {w : V} (h1 : CollVal I μ f z) (hf : IsFn f I) :
+theorem CollVal.mem_iff (h : IsMeasOn₁ I μ) {w : V} (h1 : CollVal I μ f z) (hf : IsFn f I) :
     w ∈ z ↔ ∃ g, IsFn g I ∧ MemU I μ g f ∧ CollVal I μ g w := by
   constructor
   · obtain ⟨N, c, hN, h0, h2, hc, rfl⟩ := h1
@@ -249,14 +250,14 @@ theorem CollVal.mem_iff (h : IsMeas₁ I μ) {w : V} (h1 : CollVal I μ f z) (hf
     obtain rfl := h3.eq h ⟨N, c, hN, h0, h5, hc, rfl⟩
     exact (hc f h4 _).2 ⟨g, h5, h2, rfl⟩
 
-theorem CollVal.congr (h : IsMeas₁ I μ) {z' : V} (h1 : CollVal I μ f z) (h2 : CollVal I μ g z')
+theorem CollVal.congr (h : IsMeasOn₁ I μ) {z' : V} (h1 : CollVal I μ f z) (h2 : CollVal I μ g z')
     (hf : IsFn f I) (hg : IsFn g I) (h3 : EqU I μ f g) : z = z' := SetModel.ext fun w => by
   rw [h1.mem_iff h hf, h2.mem_iff h hg]
   exact exists_congr fun k => and_congr_right fun _ => and_congr_left fun _ =>
     h3.memU_iff_right h.ult
 
 /-- The collapse is injective on the ultrapower. -/
-theorem CollVal.eqU (h : IsMeas₁ I μ) (h1 : CollVal I μ f z) (h2 : CollVal I μ g z)
+theorem CollVal.eqU (h : IsMeasOn₁ I μ) (h1 : CollVal I μ f z) (h2 : CollVal I μ g z)
     (hf : IsFn f I) (hg : IsFn g I) : EqU I μ f g := by
   suffices hP : ∀ z : V, ∀ f g, CollVal I μ f z → CollVal I μ g z → IsFn f I → IsFn g I →
       EqU I μ f g from hP z f g h1 h2 hf hg
@@ -284,7 +285,7 @@ theorem CollVal.eqU (h : IsMeas₁ I μ) (h1 : CollVal I μ f z) (h2 : CollVal I
     fun hy => by_contra fun h4 => h3.2 ⟨y, hy, h4⟩⟩
 
 /-- **The ultrapower by a countably additive measure has a transitive collapse, and only one.** -/
-theorem existsUnique_isMCollapse (h : IsMeas₁ I μ) : ∃! π : MUlt I μ → V, IsMCollapse I μ π := by
+theorem existsUnique_isMCollapse (h : IsMeasOn₁ I μ) : ∃! π : MUlt I μ → V, IsMCollapse I μ π := by
   choose v hv using fun f : Fnc I => exists_collVal h f.2
   let π : MUlt I μ → V := Quot.lift v fun f g hfg => (hv f).congr h (hv g) f.2 g.2 hfg
   have hπ : ∀ f, π (.mk μ f) = v f := fun _ => rfl

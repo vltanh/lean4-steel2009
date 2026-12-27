@@ -7,13 +7,13 @@ public import DerivedModel.Section2.MeasureLemmas
 
 Let `V[G]` be an extension by a poset of size less than the cardinal `κ`.
 
-* `IsMeas.isCM_self`: a `κ`-additive measure is closed under the intersections of the families that
+* `IsMeasOn.isCM_self`: a `κ`-additive measure is closed under the intersections of the families that
   are indexed by elements of `V_κ`, for every ordinal `κ`.
-* `IsMeas.exists_agree`: a function of `V[G]` on `I` with values in `V` agrees with a function of `V`
+* `IsMeasOn.exists_agree`: a function of `V[G]` on `I` with values in `V` agrees with a function of `V`
   on a set of measure one.
-* `IsMeas.ustar_chk`: the filter `μ*` is a `κ`-additive measure in `V[G]`.
+* `IsMeasOn.ustar_chk`: the filter `μ*` is a `κ`-additive measure in `V[G]`.
 * `not_chk_leC`: the cardinal `κ` does not inject into the poset in `V[G]`.
-* `IsMeas.exists_ground_subset`, `IsMeas.exists_ustar_eq`: every `κ`-additive measure of `V[G]` on a
+* `IsMeasOn.exists_ground_subset`, `IsMeasOn.exists_ustar_eq`: every `κ`-additive measure of `V[G]` on a
   set of `V` is `μ*` for a measure `μ ∈ V`.
 -/
 
@@ -37,7 +37,7 @@ theorem ult_univ_mem (h : IsUltOn I μ) : I ∈ μ := by
 `V_α`, for `α < κ`. For a family that is indexed by the subsets of a set `X`, for which the
 statement holds, almost all `i` that are missed by some member of the family are missed by the same
 one, since `X` has only as many elements as the measure allows. -/
-theorem IsMeas.inter_Vs (h : IsMeas κ I μ) (hκ : IsOrd κ) (α : V) : α ∈ κ →
+theorem IsMeasOn.inter_Vs (h : IsMeasOn κ I μ) (hκ : IsOrd κ) (α : V) : α ∈ κ →
     ∀ F, (∀ x, x ∈ Vs α → app F x ∈ μ) → sep I (fun u => ∀ x, x ∈ Vs α → u ∈ app F x) ∈ μ := by
   refine mem_induction (P := fun α => α ∈ κ → ∀ F, (∀ x, x ∈ Vs α → app F x ∈ μ) →
     sep I (fun u => ∀ x, x ∈ Vs α → u ∈ app F x) ∈ μ) (by prove_def) (fun α ih hα F hF => ?_) α
@@ -82,7 +82,7 @@ theorem IsMeas.inter_Vs (h : IsMeas κ I μ) (hκ : IsOrd κ) (α : V) : α ∈ 
 
 /-- A `κ`-additive measure is closed under the intersections of the families that are indexed by
 elements of `V_κ`. -/
-theorem IsMeas.isCM_self (h : IsMeas κ I μ) (hκ : IsOrd κ) : IsCM κ I μ := by
+theorem IsMeasOn.isCM_self (h : IsMeasOn κ I μ) (hκ : IsOrd κ) : IsCM κ I μ := by
   have hinter : ∀ J F, J ∈ Vs κ → (∀ j, j ∈ J → app F j ∈ μ) →
       sep I (fun u => ∀ j, j ∈ J → u ∈ app F j) ∈ μ := fun J F hJ hF => by
     classical
@@ -110,7 +110,7 @@ variable {ℙ : ForcingNotion V}
 
 /-- A function of `V[G]` on `I` with values in `V` agrees with a function of `V` on a set of
 measure one, for a `κ`-additive measure and a poset of size less than `κ`. -/
-theorem IsMeas.exists_agree (h : IsMeas κ I μ) (hκ : IsOrd κ) (hP : SizeLt ℙ.P κ) (G : Generic ℙ)
+theorem IsMeasOn.exists_agree (h : IsMeasOn κ I μ) (hκ : IsOrd κ) (hP : SizeLt ℙ.P κ) (G : Generic ℙ)
     {f : G.Ext} (hf : ∀ u, u ∈ I → ∃ v, app f (G.chkEmb u) = G.chkEmb v) :
     ∃ Z f', Z ∈ μ ∧ ∀ u, u ∈ Z → app f (G.chkEmb u) = G.chkEmb (app f' u) := by
   obtain ⟨Q, hQ, hQ1, hQ2⟩ := G.exists_decides f
@@ -154,8 +154,8 @@ theorem chk_mem_ustar {G : Generic ℙ} (h : IsUltOn I μ) {A : V} :
 `V[G]`. A set `A` of `V[G]` is decided at almost all `i` by one condition, and a family of fewer than
 `κ` sets of `V[G]` with elements of `μ` below them has fewer than `κ` candidates for these elements
 in `V`. -/
-theorem IsMeas.ustar_chk (h : IsMeas κ I μ) (hκ : IsOrd κ) (hP : SizeLt ℙ.P κ) (G : Generic ℙ) :
-    IsMeas (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) := by
+theorem IsMeasOn.ustar_chk (h : IsMeasOn κ I μ) (hκ : IsOrd κ) (hP : SizeLt ℙ.P κ) (G : Generic ℙ) :
+    IsMeasOn (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) := by
   classical
   let i := G.chkEmb
   have hm : ∀ {A : G.Ext}, A ∈ ustar (i I) (i μ) ↔ A ⊆ i I ∧ ∃ B, B ∈ μ ∧ i B ⊆ A :=
@@ -287,7 +287,7 @@ variable {G : Generic ℙ} {ν : G.Ext}
 
 /-- Every set of `ν` contains a set of `ν` that belongs to `V`: the set `A` is the union, over the
 conditions `p ∈ G`, of the sets `{u : p ⊩ u ∈ A}`. -/
-theorem IsMeas.exists_ground_subset (h : IsMeas (G.chkEmb κ) (G.chkEmb I) ν) (hκ : IsOrd κ)
+theorem IsMeasOn.exists_ground_subset (h : IsMeasOn (G.chkEmb κ) (G.chkEmb I) ν) (hκ : IsOrd κ)
     (hP : SizeLt ℙ.P κ) {A : G.Ext} (hA : A ∈ ν) :
     ∃ B, B ⊆ I ∧ G.chkEmb B ∈ ν ∧ G.chkEmb B ⊆ A := by
   let i := G.chkEmb
@@ -325,9 +325,9 @@ The Boolean value of the statement `C ∈ ν` is represented by the set `bv C` o
 force some set `D ⊆ C` to be in `ν`, which increases with `C`. If no set `B ∈ ν ∩ V` is such that
 `bv C = bv B` for all `C ⊆ B` in `ν ∩ V`, there is in `V[G]` a sequence of length `κ` of sets in
 `ν ∩ V` for which these values strictly decrease, and `κ` injects into the poset. -/
-theorem IsMeas.exists_ustar_eq (h : IsMeas (G.chkEmb κ) (G.chkEmb I) ν) (hκ : IsCard κ)
+theorem IsMeasOn.exists_ustar_eq (h : IsMeasOn (G.chkEmb κ) (G.chkEmb I) ν) (hκ : IsCard κ)
     (hP : SizeLt ℙ.P κ) :
-    ∃ μ, IsMeas κ I μ ∧ ν = ustar (G.chkEmb I) (G.chkEmb μ) := by
+    ∃ μ, IsMeasOn κ I μ ∧ ν = ustar (G.chkEmb I) (G.chkEmb μ) := by
   let i := G.chkEmb
   have hκ' : IsOrd (i κ) := i.isOrd_iff.2 hκ.1
   obtain ⟨Q, hQ, hQ1⟩ := G.exists_decides_mem ν

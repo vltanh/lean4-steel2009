@@ -120,7 +120,7 @@ theorem corollary4_6 [Countable V] (hl : IsCardOf (Vs l) l) (hκ : κ ∈ l)
     ∃ Y Y' S R : G.Ext, AbsCompl (G.chkEmb l) omega Y Y' S R ∧
       ∀ (ℙ : ForcingNotion G.Ext) (H : Generic ℙ),
         projM (H.chkEmb S) omega (H.chkEmb Y) =
-          exR (projM (H.chkEmb (G.chkEmb T)) omega (H.chkEmb (G.chkEmb Z))) := by
+          exRl (projM (H.chkEmb (G.chkEmb T)) omega (H.chkEmb (G.chkEmb Z))) := by
   have : IsZFC (classSub M) := isZFC_of_emb hJ.emb
   have hJ' := hJ.strongAt
   have hω : omega ∈ l := hl.1.1.trans hJ'.isInacc.2.1 hκ
@@ -132,7 +132,7 @@ theorem corollary4_6 [Countable V] (hl : IsCardOf (Vs l) l) (hκ : κ ∈ l)
     (fun X hX => sizeLt_of_mem_Vs hl' hl.2.1 hX) (omP_mem_Vs hl' hω hμl) G
     ((G.chkEmb.leC hμ.2.1).trans (countable_of_colOm G)) h
   refine ⟨_, θ, _, R, hR, fun ℙ H => SetModel.ext fun x => ?_⟩
-  rw [projM_omega, projM_omega, exR, mem_sep]
+  rw [projM_omega, projM_omega, exRl, mem_sep]
   exact (H.chkEmb.comp G.chkEmb).mem_proj_exTree h.left
 
 end DerivedModel

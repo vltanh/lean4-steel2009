@@ -41,7 +41,7 @@ everywhere. -/
 structure IsNormalUlt (κ μ : V) : Prop where
   card : IsCard κ
   omega_mem : omega ∈ κ
-  meas : IsMeas κ κ μ
+  meas : IsMeasOn κ κ μ
   nonprincipal : ∀ α, α ∈ κ → upair α α ∉ μ
   normal : ∀ f, IsFn f κ → sep κ (fun α => app f α ∈ α) ∈ μ →
     ∃ β, sep κ (fun α => app f α = β) ∈ μ
@@ -136,7 +136,7 @@ theorem IsMCollapse.dt_j (hπ : IsMCollapse κ μ π) {n : ℕ} {t : (Fin n → 
   · have ht' := ht.comp_init
     prove_def
   · constructor
-    · intro h; exact ⟨cstF κ _, rfl, h.symm⟩
+    · intro h; exact ⟨constFnc κ _, rfl, h.symm⟩
     · rintro ⟨f, h1, h2⟩
       rw [← h2]; exact congrArg (fun f => π (.mk μ f)) (Subtype.ext h1)
 
@@ -165,7 +165,7 @@ theorem IsMCollapse.exists_funcs (hπ : IsMCollapse κ μ π) (hμ : IsUltOn κ 
   obtain ⟨f, rfl⟩ := MUlt.mk_surjective y
   have h1 : sep κ (fun i => app f.1 i ∈ x) ∈ μ :=
     ae_mono hμ ((MUlt.mk_mem_iff hμ).1 ((hπ.mem_iff _ _).1 hz)) fun i hi h2 => by
-      rw [show app (cstF κ x).1 i = x from app_lam hi] at h2; exact h2
+      rw [show app (constFnc κ x).1 i = x from app_lam hi] at h2; exact h2
   obtain ⟨i, hi, h2⟩ := ae_exists hμ h1
   obtain ⟨k, hk, h3⟩ := exists_funcs_of_ae hμ h2 h1
   exact ⟨⟨k, (mem_funcs.1 hk).isFn⟩, mem_funcs.1 hk, congrArg π ((MUlt.mk_eq_iff hμ).2 h3)⟩
@@ -174,13 +174,13 @@ omit [IsZFC (MUlt κ μ)] in
 theorem IsMCollapse.mk_mem_j (hπ : IsMCollapse κ μ π) (hμ : IsUltOn κ μ) {x : V} {f : Fnc κ}
     (h : ∀ i, i ∈ κ → app f.1 i ∈ x) : π (.mk μ f) ∈ π (MUlt.j κ μ x) :=
   (hπ.mem_iff _ _).2 ((MUlt.mk_mem_iff hμ).2 (ae_of_forall hμ fun i hi => by
-    rw [show app (cstF κ x).1 i = x from app_lam hi]; exact h i hi))
+    rw [show app (constFnc κ x).1 i = x from app_lam hi]; exact h i hi))
 
 omit [IsZFC (MUlt κ μ)] in
 theorem IsMCollapse.j_mem_mk (hπ : IsMCollapse κ μ π) (hμ : IsUltOn κ μ) {x : V} {f : Fnc κ}
     (h : ∀ i, i ∈ κ → x ∈ app f.1 i) : π (MUlt.j κ μ x) ∈ π (.mk μ f) :=
   (hπ.mem_iff _ _).2 ((MUlt.mk_mem_iff hμ).2 (ae_of_forall hμ fun i hi => by
-    rw [show app (cstF κ x).1 i = x from app_lam hi]; exact h i hi))
+    rw [show app (constFnc κ x).1 i = x from app_lam hi]; exact h i hi))
 
 namespace IsNormalUlt
 
@@ -270,17 +270,17 @@ theorem exists_rep {f : V} (hf : ∀ α, α ∈ l → app f α ∈ Set.range π)
   let H : Fnc κ := ⟨lam κ fun i => lam l fun α => app (app G α) i, isFn_lam κ⟩
   have hH : ∀ {i}, i ∈ κ → app H.1 i = lam l fun α => app (app G α) i := fun hi => app_lam hi
   have hfn : IsFn (MUlt.mk μ H) (MUlt.j κ μ l) := by
-    refine (MUlt.up_iff (P := fun _ c => IsFn (c 0) (c 1)) hμ (by prove_up) ![H, cstF κ l]).2
+    refine (MUlt.up_iff (P := fun _ c => IsFn (c 0) (c 1)) hμ (by prove_up) ![H, constFnc κ l]).2
       (ae_of_forall hμ fun i hi => ?_)
-    change IsFn (app H.1 i) (app (cstF κ l).1 i)
-    rw [show app (cstF κ l).1 i = l from app_lam hi, hH hi]; exact isFn_lam l
+    change IsFn (app H.1 i) (app (constFnc κ l).1 i)
+    rw [show app (constFnc κ l).1 i = l from app_lam hi, hH hi]; exact isFn_lam l
   refine ⟨⟨.mk μ H, hfn⟩, ae_mono hν.meas.ult (hν.ae_fixed hκl hπ hμ) fun α hα h1 => ?_⟩
   obtain ⟨g, h2, h3⟩ := hG α hα
   have h4 : (MUlt.mk μ g : MUlt κ μ) = app (.mk μ H) (MUlt.j κ μ α) := by
     refine (MUlt.up_iff (P := fun _ c => c 0 = app (c 1) (c 2)) hμ (by prove_up)
-      ![g, H, cstF κ α]).2 (ae_of_forall hμ fun i hi => ?_)
-    change app g.1 i = app (app H.1 i) (app (cstF κ α).1 i)
-    rw [show app (cstF κ α).1 i = α from app_lam hi, hH hi, app_lam hα, h2]
+      ![g, H, constFnc κ α]).2 (ae_of_forall hμ fun i hi => ?_)
+    change app g.1 i = app (app H.1 i) (app (constFnc κ α).1 i)
+    rw [show app (constFnc κ α).1 i = α from app_lam hi, hH hi, app_lam hα, h2]
   have h5 := hπ.emb.map_app (.mk μ H) (MUlt.j κ μ α)
   rw [hπ.emb_apply, hπ.emb_apply, hπ.emb_apply, h1, ← h4, h3] at h5
   exact h5

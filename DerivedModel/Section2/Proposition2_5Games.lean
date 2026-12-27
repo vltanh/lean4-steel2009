@@ -101,8 +101,8 @@ theorem IsHomogFor.isDet [IsZFC V] (h : IsHomogFor κ Y Z T μ) (hY : SizeLt Y �
     · exact ⟨y₀, hy₀, fun h1 h2 => (hp ⟨h1, h2⟩).elim⟩
   obtain ⟨σ, hσ, hσ'⟩ := exists_fn (R := fun s a => a ∈ Y ∧
       sep (FinSeq Z) (fun u => app g (opair s u) = a) ∈ app μ s) (FinSeq Y) fun s hs =>
-    (h.sys.isMeas hs).ae_bex' hY (P := fun a u => app g (opair s u) = a)
-      (ae_of_mem (h.sys.isMeas hs).ult (h.large s hs) fun u hu =>
+    (h.sys.isMeasOn hs).ae_bex' hY (P := fun a u => app g (opair s u) = a)
+      (ae_of_mem (h.sys.isMeasOn hs).ult (h.large s hs) fun u hu =>
         ⟨_, (hg _ (mem_sect.1 hu).2).1, rfl⟩)
   refine ⟨σ, hσ.isFunc fun s hs => (hσ' s hs).1, fun x hx hfol =>
     mem_sdiff.2 ⟨mem_funcs.2 hx, fun hxT => ?_⟩⟩

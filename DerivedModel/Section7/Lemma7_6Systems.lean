@@ -100,7 +100,7 @@ theorem SmallColl.exists_sysMatch_of_isHomK (H : SmallColl J hℙ π κ) (hκ : 
   obtain ⟨Z, rfl⟩ := J.exists_eq_chk_of_isOrd hα
   obtain ⟨m, hm, hmv⟩ := exists_fn (R := fun s x => x ∈ i (meas κ Z) ∧
       app μ' s = ustar (FinSeq (i Z)) x) (FinSeq (omega : J.Ext)) fun s hs => by
-    have h3 := h.isMeas hs
+    have h3 := h.isMeasOn hs
     rw [← i.map_FinSeq] at h3
     obtain ⟨μ, hμ, h4⟩ := h3.exists_ustar_eq hκ H.size
     exact ⟨i μ, i.mem_iff.2 (mem_meas.2 hμ), by rw [h4, i.map_FinSeq]⟩

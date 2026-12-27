@@ -34,7 +34,7 @@ variable {V : Type u} [L.Structure V] [IsZF V] {κ β θ l ρ ν ν' s u x y k Y
 /-! ### Systems of ultrafilters and homogeneity systems -/
 
 /-- Under `AD` every ultrafilter is countably additive. -/
-theorem AD.isMeas₁ (h : AD V) {I U : V} (hU : IsUltOn I U) : IsMeas₁ I U where
+theorem AD.isMeasOn₁ (h : AD V) {I U : V} (hU : IsUltOn I U) : IsMeasOn₁ I U where
   ult := hU
   add G hG hGc := by
     obtain ⟨f, -, h1, h2⟩ := exists_enum_omega I hGc
@@ -46,8 +46,8 @@ theorem AD.isMeas₁ (h : AD V) {I U : V} (hU : IsUltOn I U) : IsMeas₁ I U whe
 
 theorem isHomog_of_isSys (h : AD V) (hν : IsSys κ ν) (hd : dom ν = FinSeq omega) :
     IsHomog omega omega κ ν := by
-  have h1 : ∀ s, s ∈ FinSeq (omega : V) → IsMeas₁ (FinSeq κ) (app ν s) := fun s hs =>
-    AD.isMeas₁ h (hν.ult s (hd ▸ hs)).1
+  have h1 : ∀ s, s ∈ FinSeq (omega : V) → IsMeasOn₁ (FinSeq κ) (app ν s) := fun s hs =>
+    AD.isMeasOn₁ h (hν.ult s (hd ▸ hs)).1
   have h2 : ∀ s, s ∈ FinSeq (omega : V) → IsDim κ (app ν s) (dom s) := fun s hs =>
     ⟨dom_mem_omega hs, (hν.ult s (hd ▸ hs)).2⟩
   refine ⟨hd ▸ hν.isFn.isFunc fun s hs => mem_meas₁.2 (h1 s (hd ▸ hs)), fun s hs =>
@@ -84,7 +84,7 @@ theorem mem_SS_iff_homS (hν : IsHomog k omega κ ν) : x ∈ SS ν ↔ x ∈ ho
   rw [mem_SS, mem_homS, mem_Rl]
   refine and_congr_right fun hx => ?_
   rw [and_iff_right fun m hm => hd ▸ hx.rst_mem_FinSeq hm]
-  exact (hν.isTower hx).ctblComplete_iff_cc.symm
+  exact (hν.isMeasTower hx).ctblComplete_iff_cc.symm
 
 /-! ### Change of the nodes -/
 
@@ -267,7 +267,7 @@ structure IsFlip (κ θ F : V) : Prop where
   func : IsFunc F (meas₁ κ) (meas₁ θ)
   dim : ∀ μ n, μ ∈ meas₁ κ → (IsDim κ μ n ↔ IsDim θ (app F μ) n)
   proj : ∀ μ ν, μ ∈ meas₁ κ → ν ∈ meas₁ κ → Projects κ μ ν → Projects θ (app F μ) (app F ν)
-  flip : ∀ t, IsFunc t omega (meas₁ κ) → IsTower κ omega t →
+  flip : ∀ t, IsFunc t omega (meas₁ κ) → IsMeasTower κ omega t →
     (CtblComplete t ↔ ¬ CtblComplete (lam omega fun n => app F (app t n)))
 
 /-- The system `s ↦ F(ν_s)`, with the measures restricted to `β^{<ω}`. -/
@@ -344,7 +344,7 @@ theorem mem_SS_flipS (h : AD V) (hx : x ∈ Rl V) : x ∈ SS (flipS F β ν) ↔
   have hx' := mem_Rl.1 hx
   rw [mem_SS_iff_homS h1, mem_SS_iff_homS hν, mem_homS, mem_homS, and_iff_right hx',
     and_iff_right hx']
-  have h2 := hν.isTower hx'
+  have h2 := hν.isMeasTower hx'
   have hr : ∀ m, m ∈ (omega : V) → rst x m ∈ FinSeq (omega : V) := fun m hm => hx'.rst_mem_FinSeq hm
   rw [hF.flip _ ((isFn_twr _ _).isFunc fun m hm => by
     rw [app_twr hm]; exact hν.func.app_mem (hr m hm)) h2, not_not]

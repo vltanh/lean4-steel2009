@@ -16,7 +16,7 @@ them without proof.
 * `IsHomK.iInter`, `IsHomK.inter`: countable and binary intersections, by the product measures of
   `isHomK_iInter`.
 * `IsMeasurable`: measurable cardinals, with `IsMeasurable.isInacc` and `IsMeasurable.map` (upward
-  absoluteness for full end embeddings). `IsMeas₁.exists_eq_prin_of_no_measurable`,
+  absoluteness for full end embeddings). `IsMeasOn₁.exists_eq_prin_of_no_measurable`,
   `IsHomK.eq_funcs_of_no_measurable`: without measurable cardinals all countably additive measures
   are principal, and `Y^ω` is the only homogeneous subset of `Y^ω`.
 * `exists_not_closed_compl`: a model of ZFC without measurable cardinals is `V`, or `V_κ` for the
@@ -81,7 +81,7 @@ theorem IsHomK.preimage {f : V} (h : IsHomK κ Y A) (hf : IsCtsYX X Y f) :
         (lam (FinSeq X) fun s => dom (app t s)) := by
       refine ⟨fun s hs => ?_, fun s hs => ?_, fun s hs => ?_, fun s m hs hm => ?_⟩
       · rw [hl hs]; exact hμ.app_mem (ht s hs).1.1
-      · rw [hl hs]; exact hμ.isMeas (ht s hs).1.1
+      · rw [hl hs]; exact hμ.isMeasOn (ht s hs).1.1
       · rw [hl hs, hD hs]; exact hμ.dim _ (ht s hs).1.1
       · have hs' := rst_mem_FinSeq_of_mem_omega hs hm
         rw [hl hs, hl hs']
@@ -101,7 +101,7 @@ theorem IsHomK.preimage {f : V} (h : IsHomK κ Y A) (hf : IsCtsYX X Y f) :
       intro x hx
       have hfx := mem_funcs.1 (hf.app_mem (mem_funcs.2 hx))
       have h1 : ∀ {n}, n ∈ (omega : V) → rst x n ∈ FinSeq X := fun hn => hx.rst_mem_FinSeq hn
-      refine hs.mem_homS_iff hx (hμ.isTower hfx) (fun n hn => ?_) fun k hk => ?_
+      refine hs.mem_homS_iff hx (hμ.isMeasTower hfx) (fun n hn => ?_) fun k hk => ?_
       · obtain ⟨⟨h2, h3, h4⟩, -⟩ := ht _ (h1 hn)
         rw [hl (h1 hn), hD (h1 hn), app_twr (dom_mem_omega h2),
           h4 x (mem_funcs.2 hx) (by rw [dom_rst_branch hx hn])]
@@ -170,7 +170,7 @@ theorem IsHomK.inter {A B : V} (hA : IsHomK κ Y A) (hB : IsHomK κ Y B) : IsHom
 
 /-- The cardinal `κ` is measurable: it is uncountable and carries a nonprincipal `κ`-additive
 measure. -/
-def IsMeasurable (κ : V) : Prop := IsCard κ ∧ omega ∈ κ ∧ ∃ U, IsMeas κ κ U ∧ ∀ α, upair α α ∉ U
+def IsMeasurable (κ : V) : Prop := IsCard κ ∧ omega ∈ κ ∧ ∃ U, IsMeasOn κ κ U ∧ ∀ α, upair α α ∉ U
 
 @[defn] protected theorem DP.isMeasurable {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) :
     DP fun c => IsMeasurable (f c) := by unfold IsMeasurable; prove_def
@@ -180,8 +180,8 @@ theorem IsMeasurable.isInacc (h : IsMeasurable κ) : IsInacc κ := by
   exact hU.isInacc h1 h2 hn
 
 /-- If there are no measurable cardinals, then every countably additive measure is principal. -/
-theorem IsMeas₁.exists_eq_prin_of_no_measurable {I ν : V} (h0 : ∀ κ : V, ¬ IsMeasurable κ)
-    (h : IsMeas₁ I ν) : ∃ a, a ∈ I ∧ ν = prin I a := by
+theorem IsMeasOn₁.exists_eq_prin_of_no_measurable {I ν : V} (h0 : ∀ κ : V, ¬ IsMeasurable κ)
+    (h : IsMeasOn₁ I ν) : ∃ a, a ∈ I ∧ ν = prin I a := by
   by_contra hc
   push Not at hc
   obtain ⟨κ, h1, h2, -, -, U, hU, hn⟩ := h.exists_additivity hc
@@ -194,7 +194,7 @@ theorem IsHomK.eq_funcs_of_no_measurable (h0 : ∀ κ : V, ¬ IsMeasurable κ) (
   obtain ⟨Z, μ, hμ, rfl⟩ := h
   refine SetModel.ext fun x => ⟨fun hx => homS_subset x hx, fun hx => ?_⟩
   have hx' := mem_funcs.1 hx
-  refine mem_homS.2 ⟨hx', (hμ.isTower hx').ctblComplete_of_prin fun n hn => ?_⟩
+  refine mem_homS.2 ⟨hx', (hμ.isMeasTower hx').ctblComplete_of_prin fun n hn => ?_⟩
   rw [app_twr hn]
   exact (hμ.app_mem (hx'.rst_mem_FinSeq hn)).exists_eq_prin_of_no_measurable h0
 

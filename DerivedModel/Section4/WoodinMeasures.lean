@@ -77,7 +77,7 @@ variable {V : Type u} [L.Structure V] [IsZF V] {κ l Z T T' E S x f : V}
 theorem SigSys.cTw (h : SigSys κ l Z T' T E) (hf : IsFunc f omega l)
     (hT : ∀ n, n ∈ (omega : V) → opair (rst x n) (rst f n) ∈ T')
     (hS : ∀ u, u ∈ FinSeq l → app E u ∈ S) : CTw Z T S x (twr E f) := by
-  refine ⟨(isFn_twr E f).isFunc fun n hn => ?_, h.1.isTower hf, h.2.1 f hf, fun n hn => ?_⟩
+  refine ⟨(isFn_twr E f).isFunc fun n hn => ?_, h.1.isMeasTower hf, h.2.1 f hf, fun n hn => ?_⟩
   · rw [app_twr hn]; exact hS _ (hf.rst_mem_FinSeq hn)
   · rw [app_twr hn]; exact h.2.2 _ _ (hT n hn) (hf.rst_mem_FinSeq hn)
 
@@ -98,11 +98,11 @@ theorem SigSys.cimg {Z₂ T₂ e : V} (h : SigSys κ l Z T' T E) (he : ∀ y, y 
   refine ⟨⟨(isFn_lam _).isFunc fun u hu => ?_, fun u hu => ?_, fun u hu => ?_,
     fun s t hs ht hst => ?_⟩, fun f hf => ?_, fun s u hsu hu => ?_⟩
   · rw [hE u hu]; exact mem_meas₁.2 ((h1.app_mem hu).cimg he)
-  · rw [hE u hu]; exact mem_meas.2 ((h1.isMeas hu).cimg he)
+  · rw [hE u hu]; exact mem_meas.2 ((h1.isMeasOn hu).cimg he)
   · rw [hE u hu]; exact isDim_cimg he (h1.app_mem hu).ult (h1.dim u hu)
   · rw [hE s hs, hE t ht]
     exact projects_cimg he (h1.app_mem ht).ult (h1.app_mem hs).ult (h1.proj s t hs ht hst)
-  · refine (ctblComplete_cimg he (h1.isTower hf) (h2 f hf)).congr fun n hn => ?_
+  · refine (ctblComplete_cimg he (h1.isMeasTower hf) (h2 f hf)).congr fun n hn => ?_
     rw [app_lam hn, app_twr hn, app_twr hn, hE _ (hf.rst_mem_FinSeq hn)]
   · rw [hE u hu]
     refine mem_cimg.2 ⟨sect_subset, ae_of_mem (h1.app_mem hu).ult (h3 s u hsu hu) fun v hv => ?_⟩
@@ -152,9 +152,9 @@ theorem mem_app_FinSeq (hu : u ∈ app j (Vs κ)) (hn : n ∈ (omega : V))
     (mem_of_subset_FinSeq h (Subset.refl _))).2 pw_subset u (mem_app_pw h hu hn h1)
 
 /-- A point `u ∈ j(κ^{<ω})` generates a `κ`-additive measure on `κ^{<ω}`. -/
-theorem isMeas_der (hu : u ∈ app j (Vs κ)) (hu' : u ∈ app j (FinSeq κ)) :
-    IsMeas κ (FinSeq κ) (der j (FinSeq κ) u) := by
-  have h1 := isMeas_of_isCM (h.isCM_der hu) h.lim h.omega_mem
+theorem isMeasOn_der (hu : u ∈ app j (Vs κ)) (hu' : u ∈ app j (FinSeq κ)) :
+    IsMeasOn κ (FinSeq κ) (der j (FinSeq κ) u) := by
+  have h1 := isMeasOn_of_isCM (h.isCM_der hu) h.lim h.omega_mem
   have h2 : ∀ X, X ⊆ FinSeq κ → sep (Vs κ) (fun u => u ∈ X) = X := fun X hX =>
     SetModel.ext fun z => by
       rw [mem_sep, and_iff_right_of_imp fun hz => FinSeq_subset h z (hX z hz)]
@@ -177,7 +177,7 @@ theorem projects_der (hu : u ∈ app j (Vs κ)) (hv : v ∈ app j (Vs κ)) (hn :
     Projects κ (der j (FinSeq κ) u) (der j (FinSeq κ) v) := by
   have hu' := mem_app_FinSeq h hu hn h1
   have hv' := mem_app_FinSeq h hv hm h2
-  refine projects_of (isMeas_der h hu hu').ult (isMeas_der h hv hv').ult (isDim_der h hu hn h1)
+  refine projects_of (isMeasOn_der h hu hu').ult (isMeasOn_der h hv hv').ult (isDim_der h hu hn h1)
     (isDim_der h hv hm h2) hmn fun X hX => ?_
   obtain ⟨hX1, hX2⟩ := mem_der.1 hX
   let B : V := sep (FinSeq κ) fun w => rst w m ∈ X
@@ -260,11 +260,11 @@ theorem _root_.DerivedModel.sigSys_sig {T : V} (h : StrongEmb T κ l' μ N j) (h
       hj _ _ (isFunc_of_mem_FinSeq hu)⟩
   have h0' : ∀ u, u ∈ FinSeq l → u ∈ app j (FinSeq κ) := fun u hu =>
     mem_app_FinSeq h (h0 u hu).1 (h0 u hu).2.1 (h0 u hu).2.2
-  have hM : ∀ u, u ∈ FinSeq l → IsMeas κ (FinSeq κ) (der j (FinSeq κ) u) := fun u hu =>
-    isMeas_der h (h0 u hu).1 (h0' u hu)
+  have hM : ∀ u, u ∈ FinSeq l → IsMeasOn κ (FinSeq κ) (der j (FinSeq κ) u) := fun u hu =>
+    isMeasOn_der h (h0 u hu).1 (h0' u hu)
   refine ⟨⟨(isFn_lam _).isFunc fun u hu => ?_, fun u hu => ?_, fun u hu => ?_,
     fun s t hs ht hst => ?_⟩, fun f hf => ?_, fun s u hsu hu => ?_⟩
-  · rw [app_lam hu]; exact mem_meas₁.2 ((hM u hu).isMeas₁ h.omega_mem)
+  · rw [app_lam hu]; exact mem_meas₁.2 ((hM u hu).isMeasOn₁ h.omega_mem)
   · rw [app_sig hu]; exact mem_meas.2 (hM u hu)
   · rw [app_sig hu]; exact isDim_der h (h0 u hu).1 (h0 u hu).2.1 (h0 u hu).2.2
   · rw [app_sig hs, app_sig ht]

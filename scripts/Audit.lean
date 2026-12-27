@@ -4,7 +4,7 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all DerivedModel.Basic.Absorption
 import all DerivedModel.Basic.CollapseOmega
-import all DerivedModel.Basic.Cut
+import all DerivedModel.Basic.ExternalSeparation
 import all DerivedModel.Basic.FiniteSequences
 import all DerivedModel.Basic.ForcedSets
 import all DerivedModel.Basic.HCFormulas
@@ -695,8 +695,8 @@ meta def paperResults : List (String × Name) :=
    ("pi commute", ``DerivedModel.PiMap.comp),
    ("pi embedding", ``DerivedModel.exists_piEmb),
    ("ult zero", ``DerivedModel.exists_equiv_ult_zero),
-   ("complete iff wf", ``DerivedModel.IsTower.not_isDescT),
-   ("complete iff wf (2)", ``DerivedModel.IsTower.exists_isDescT),
+   ("complete iff wf", ``DerivedModel.IsMeasTower.not_isDescT),
+   ("complete iff wf (2)", ``DerivedModel.IsMeasTower.exists_isDescT),
    ("complete iff wf (3)", ``DerivedModel.ctblComplete_iff_towerWF),
    ("wadge", ``DerivedModel.IsHomK.preimage),
    ("intersections", ``DerivedModel.IsHomK.iInter),
@@ -724,11 +724,11 @@ meta def paperResults : List (String × Name) :=
    ("disjointness", ``DerivedModel.projM_disjoint_ext),
    ("disjointness (2)", ``DerivedModel.MS.exists_mem_projM_iff),
    ("disjointness (3)", ``DerivedModel.MS.exists_mem_proj_iff),
-   ("ms projection", ``DerivedModel.projM_ms),
+   ("ms projection", ``DerivedModel.projM_msTree),
    ("ground functions", ``DerivedModel.exists_ground_fn),
    ("ground functions (2)", ``DerivedModel.MS.exists_agree_of_interCl),
    ("homogeneity star", ``DerivedModel.IsHomog.star),
-   ("ms star", ``DerivedModel.ms_star),
+   ("ms star", ``DerivedModel.msTree_star),
    ("Footnote 3", ``DerivedModel.footnote3),
    ("homogeneous complement", ``DerivedModel.IsHomogFor.absCompl),
    ("Lemma 2.19", ``DerivedModel.lemma2_19),
@@ -745,7 +745,7 @@ meta def paperResults : List (String × Name) :=
    ("Corollary 3.4", ``DerivedModel.corollary3_4),
    ("Corollary 3.4 (2)", ``DerivedModel.HomLt.pre),
    ("Corollary 3.4 (3)", ``DerivedModel.HomLt.sdiff),
-   ("Corollary 3.4 (4)", ``DerivedModel.HomLt.exR),
+   ("Corollary 3.4 (4)", ``DerivedModel.HomLt.exRl),
    ("pd", ``DerivedModel.pd_of_isLimWoodin),
    ("pd extensions", ``DerivedModel.pd_ext),
    ("woodin limits", ``DerivedModel.IsLimWoodin.chkEmb),
@@ -781,9 +781,9 @@ meta def paperResults : List (String × Name) :=
    ("5.2 baire", ``DerivedModel.isUBk_of_genericAbs_of_towerCorrect),
    ("leftmost scale", ``DerivedModel.isScale_leftmost),
    ("Theorem 5.3", ``DerivedModel.theorem5_3),
-   ("star measure", ``DerivedModel.isMeas_ustar),
+   ("star measure", ``DerivedModel.isMeasOn_ustar),
    ("Proposition 5.4", ``DerivedModel.proposition5_4),
-   ("Proposition 5.4 (2)", ``DerivedModel.IsMeas.exists_ustar_eq),
+   ("Proposition 5.4 (2)", ``DerivedModel.IsMeasOn.exists_ustar_eq),
    ("normal ultrafilters", ``DerivedModel.normal_ultrafilters),
    ("Lemma 5.5-1", ``DerivedModel.lemma5_5_1),
    ("Lemma 5.5-1 (2)", ``DerivedModel.mem_j_iff_subset),
@@ -796,7 +796,7 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 5.5-3 (2)", ``DerivedModel.SmallColl.piMap_iff),
    ("Lemma 5.5-3-diagram", ``DerivedModel.lemma5_5_3_diagram),
    ("Corollary 5.6-1", ``DerivedModel.corollary5_6_1),
-   ("Corollary 5.6-1 (2)", ``DerivedModel.SysMatch.ms_eq),
+   ("Corollary 5.6-1 (2)", ``DerivedModel.SysMatch.msTree_eq),
    ("Corollary 5.6-1 (3)", ``DerivedModel.SysMatch.homS_eq),
    ("Corollary 5.6-weak", ``DerivedModel.corollary5_6_1_weak),
    ("Corollary 5.6-2", ``DerivedModel.corollary5_6_2),

@@ -294,7 +294,7 @@ theorem exists_gRestr_stage (s : TowerStage G γ) (hγ : γ ∈ l) : ∃ α, α 
   obtain ⟨z', hz, hz'⟩ := h7 _ h4.1.1
   obtain ⟨p', hp, hp'⟩ := h7 _ h4.1.2.1
   obtain ⟨q', hq, hq'⟩ := h7 _ h4.1.2.2
-  obtain ⟨α, hα, -, K₁, h₁, y, -, h8⟩ := exists_common_stage H hl.1.1 hγ ![z', p', q'] fun j => by
+  obtain ⟨α, hα, -, K₁, h₁, y, -, h8⟩ := exists_common_isRestr H hl.1.1 hγ ![z', p', q'] fun j => by
     fin_cases j
     exacts [hz, hp, hq]
   have h9 := h8 0

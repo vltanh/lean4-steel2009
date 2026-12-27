@@ -18,12 +18,12 @@ stated after Definition 2.4 of J. R. Steel, *The derived model theorem*, and for
   `u ↦ ⟨u ↾ D(s ↾ (i + 1)) : i < dom s⟩`. `IsSlow.isHomog`: this gives a homogeneity system.
   `IsSlow.mem_homS_iff`: if the measures `l_{x ↾ n}` run through a tower, `x` belongs to the set of
   the system if and only if the tower is countably complete.
-* `IsTower.ctblComplete_of_prin`: towers of principal measures are countably complete.
+* `IsMeasTower.ctblComplete_of_prin`: towers of principal measures are countably complete.
   `isHomK_funcs`: the set `Y^ω` is `κ`-homogeneous for every `κ`.
 * `descM K U n`: the measures `ν_n` on `K^n` with `ν_{n + 1}(A) = 1` if and only if for `U`-almost
-  all `α`, `w ⌢ α ∈ A` for `ν_n`-almost all `w`; `isMeas_descM`, `isDim_descM`, `isTower_descM`.
-  For a nonprincipal measure `U` on a measurable cardinal almost all `w` are descending
-  (`ae_descM`), and the tower is not countably complete (`not_ctblComplete_descM`).
+  all `α`, `w ⌢ α ∈ A` for `ν_n`-almost all `w`; `isMeasOn_descM`, `isDim_descM`,
+  `isMeasTower_descM`. For a nonprincipal measure `U` on a measurable cardinal almost all `w` are
+  descending (`ae_descM`), and the tower is not countably complete (`not_ctblComplete_descM`).
 * `closedSys`, `isHomK_closed`: if `κ` is a measurable cardinal, the closed subsets of `X^ω` are
   `κ`-homogeneous.
 -/
@@ -155,8 +155,8 @@ theorem slowS_mem_pw (hs : s ∈ FinSeq X) (hD : ∀ s, s ∈ FinSeq X → app D
 
 /-- The conditions on the measures `l_s` and their dimensions `D(s)`. -/
 structure IsSlow (κ X Z l D : V) : Prop where
-  meas₁ : ∀ s, s ∈ FinSeq X → IsMeas₁ (FinSeq Z) (app l s)
-  meas : ∀ s, s ∈ FinSeq X → IsMeas κ (FinSeq Z) (app l s)
+  meas₁ : ∀ s, s ∈ FinSeq X → IsMeasOn₁ (FinSeq Z) (app l s)
+  meas : ∀ s, s ∈ FinSeq X → IsMeasOn κ (FinSeq Z) (app l s)
   dim : ∀ s, s ∈ FinSeq X → IsDim Z (app l s) (app D s)
   proj : ∀ s m, s ∈ FinSeq X → m ∈ (omega : V) → Projects Z (app l s) (app l (rst s m))
 
@@ -195,7 +195,7 @@ theorem isHomog : IsHomog κ X (FinSeq Z) (slowSys X Z l D) := by
   have hF : ∀ s, s ∈ FinSeq X → sep (FinSeq Z) (fun u => slowS D s u ∈ FinSeq (FinSeq Z)) ∈
       app l s := fun s hs => ae_of_forall (h.meas₁ s hs).ult fun u hu =>
     (mem_pw.1 (slowS_mem_pw hs (fun _ => h.mem_omega) hu)).1
-  have h1 : ∀ s, s ∈ FinSeq X → IsMeas₁ (FinSeq (FinSeq Z)) (app (slowSys X Z l D) s) :=
+  have h1 : ∀ s, s ∈ FinSeq X → IsMeasOn₁ (FinSeq (FinSeq Z)) (app (slowSys X Z l D) s) :=
     fun s hs => by rw [slowSys, app_lam hs]; exact (h.meas₁ s hs).image (hF s hs)
   have hd : ∀ s, s ∈ FinSeq X → IsDim (FinSeq Z) (app (slowSys X Z l D) s) (dom s) := fun s hs =>
     ⟨dom_mem_omega hs, by
@@ -219,7 +219,7 @@ theorem isHomog : IsHomog κ X (FinSeq Z) (slowSys X Z l D) := by
 /-- Let `ν` be a tower on `Z`, let `x ∈ X^ω`, and let `l_{x ↾ n}` be the measure of `ν` with the
 index `D(x ↾ n)`. If these indices are unbounded, then `x` belongs to the set of the slow system if
 and only if `ν` is countably complete. -/
-theorem mem_homS_iff (hx : IsFunc x omega X) (hν : IsTower Z omega ν)
+theorem mem_homS_iff (hx : IsFunc x omega X) (hν : IsMeasTower Z omega ν)
     (he : ∀ n, n ∈ (omega : V) → app l (rst x n) = app ν (app D (rst x n)))
     (hu : ∀ m, m ∈ (omega : V) → ∃ n, n ∈ (omega : V) ∧ m ⊆ app D (rst x n)) :
     x ∈ homS X (slowSys X Z l D) ↔ CtblComplete ν := by
@@ -277,7 +277,7 @@ theorem mem_homS_iff (hx : IsFunc x omega X) (hν : IsTower Z omega ν)
     obtain ⟨g, hg, h1⟩ := hc (lam omega fun m => sep (FinSeq Z) fun u => ∀ n, n ∈ (omega : V) →
       app D (rst x n) = m → slowS D (rst x n) u ∈ app A n) fun m hm => by
         rw [app_lam hm]
-        refine (hν.isMeas₁ hm).ae_ball (LeC.refl _)
+        refine (hν.isMeasOn₁ hm).ae_ball (LeC.refl _)
           (P := fun n u => app D (rst x n) = m → slowS D (rst x n) u ∈ app A n) fun n hn => ?_
         by_cases h2 : app D (rst x n) = m
         · have h3 := (h.ae_iff (hs hn)).1 ((mem_iff_ae
@@ -311,7 +311,7 @@ section Principal
 variable {V : Type u} [L.Structure V] [IsZF V] {κ Y Z μ : V}
 
 /-- A tower of principal measures is countably complete. -/
-theorem IsTower.ctblComplete_of_prin (h : IsTower Z omega μ)
+theorem IsMeasTower.ctblComplete_of_prin (h : IsMeasTower Z omega μ)
     (hp : ∀ n, n ∈ (omega : V) → ∃ a, a ∈ FinSeq Z ∧ app μ n = prin (FinSeq Z) a) :
     CtblComplete μ := by
   have hinj : ∀ a b, a ∈ FinSeq Z → prin (FinSeq Z) a = prin (FinSeq Z) b → b = a :=
@@ -347,8 +347,8 @@ theorem isHomK_funcs (κ Y : V) : IsHomK κ Y (funcs omega Y) := by
       prin (FinSeq omega) (lam (dom s) fun _ => ∅)) := by
     refine ⟨(isFn_lam _).isFunc fun s hs => ?_, fun s hs => ?_, fun s hs => ?_,
       fun s t hs ht hst => ?_⟩
-    · rw [hap hs]; exact mem_meas₁.2 (isMeas₁_prin (mem_pw.1 (hz hs)).1)
-    · rw [hap hs]; exact mem_meas.2 (isMeas_prin (mem_pw.1 (hz hs)).1 κ)
+    · rw [hap hs]; exact mem_meas₁.2 (isMeasOn₁_prin (mem_pw.1 (hz hs)).1)
+    · rw [hap hs]; exact mem_meas.2 (isMeasOn_prin (mem_pw.1 (hz hs)).1 κ)
     · rw [hap hs]
       have h1 := isDim_prin (mem_pw.1 (hz hs)).1
       rwa [(mem_pw.1 (hz hs)).2] at h1
@@ -363,7 +363,7 @@ theorem isHomK_funcs (κ Y : V) : IsHomK κ Y (funcs omega Y) := by
             app_lam (dom_subset_of_subset hst i hi), app_lam hi] ] at h2
   refine ⟨omega, _, hsys, SetModel.ext fun x => ⟨fun hx => ?_, fun hx => homS_subset x hx⟩⟩
   have hx' := mem_funcs.1 hx
-  exact mem_homS.2 ⟨hx', (hsys.isTower hx').ctblComplete_of_countable (LeC.refl _)⟩
+  exact mem_homS.2 ⟨hx', (hsys.isMeasTower hx').ctblComplete_of_countable (LeC.refl _)⟩
 
 end Principal
 
@@ -435,39 +435,39 @@ section ZFC
 
 variable [IsZFC V]
 
-theorem isMeas_stepM (hU : IsMeas κ K U) (hν : IsMeas κ (FinSeq K) ν) :
-    IsMeas κ (FinSeq K) (stepM K U ν) := by
+theorem isMeasOn_stepM (hU : IsMeasOn κ K U) (hν : IsMeasOn κ (FinSeq K) ν) :
+    IsMeasOn κ (FinSeq K) (stepM K U ν) := by
   refine ⟨isUltOn_stepM hU.ult hν.ult, fun F hF hs => (ae_stepM_iff).2 ?_⟩
   refine ae_mono hU.ult (hU.ae_ball' hs
     (P := fun A α => sep (FinSeq K) (fun w => snoc w α ∈ A) ∈ ν)
     fun A hA => (mem_stepM.1 (hF A hA)).2) fun α _ h1 => ?_
   exact hν.ae_ball' hs (P := fun A w => snoc w α ∈ A) h1
 
-theorem isMeas_descM (hU : IsMeas κ K U) {m : V} (hm : m ∈ (omega : V)) :
-    IsMeas κ (FinSeq K) (descM K U m) := by
-  refine omega_induction (P := fun m => IsMeas κ (FinSeq K) (descM K U m)) (by prove_def) ?_
+theorem isMeasOn_descM (hU : IsMeasOn κ K U) {m : V} (hm : m ∈ (omega : V)) :
+    IsMeasOn κ (FinSeq K) (descM K U m) := by
+  refine omega_induction (P := fun m => IsMeasOn κ (FinSeq K) (descM K U m)) (by prove_def) ?_
     (fun m hm ih => ?_) hm
-  · rw [descM_empty]; exact isMeas_prin (empty_mem_FinSeq K) κ
-  · rw [descM_succ hm]; exact isMeas_stepM hU ih
+  · rw [descM_empty]; exact isMeasOn_prin (empty_mem_FinSeq K) κ
+  · rw [descM_succ hm]; exact isMeasOn_stepM hU ih
 
-theorem isDim_descM (hU : IsMeas κ K U) {m : V} (hm : m ∈ (omega : V)) :
+theorem isDim_descM (hU : IsMeasOn κ K U) {m : V} (hm : m ∈ (omega : V)) :
     IsDim K (descM K U m) m := by
   refine ⟨hm, ?_⟩
   refine omega_induction (P := fun m => pw K m ∈ descM K U m) (by prove_def) ?_
     (fun m hm ih => ?_) hm
   · rw [descM_empty, pw_zero]; exact singleton_mem_prin (empty_mem_FinSeq K)
   · rw [descM_succ hm, pw, ae_stepM_iff]
-    refine ae_of_forall hU.ult fun α hα => ae_mono (isMeas_descM hU hm).ult ih fun w hw h1 => ?_
+    refine ae_of_forall hU.ult fun α hα => ae_mono (isMeasOn_descM hU hm).ult ih fun w hw h1 => ?_
     rw [dom_snoc hw hα, h1]
 
 /-- The measures `ν_n` form a tower. -/
-theorem isTower_descM (hU : IsMeas κ K U) (hω : omega ∈ κ) :
-    IsTower K omega (lam omega (descM K U)) := isTower_of_succ fun m hm => by
+theorem isMeasTower_descM (hU : IsMeasOn κ K U) (hω : omega ∈ κ) :
+    IsMeasTower K omega (lam omega (descM K U)) := isMeasTower_of_succ fun m hm => by
   have hm1 := succ_mem_omega hm
-  have hM := isMeas_descM hU hm
-  have hM1 := isMeas_descM hU hm1
+  have hM := isMeasOn_descM hU hm
+  have hM1 := isMeasOn_descM hU hm1
   rw [app_lam hm, app_lam hm1]
-  refine ⟨hM.isMeas₁ hω, isDim_descM hU hm, projects_of hM1.ult hM.ult (isDim_descM hU hm1)
+  refine ⟨hM.isMeasOn₁ hω, isDim_descM hU hm, projects_of hM1.ult hM.ult (isDim_descM hU hm1)
     (isDim_descM hU hm) (subset_succ m) fun A hA => ?_⟩
   rw [descM_succ hm, ae_stepM_iff]
   refine ae_of_forall hU.ult fun α hα => ae_mono hM.ult (ae_and hM.ult
@@ -476,7 +476,7 @@ theorem isTower_descM (hU : IsMeas κ K U) (hω : omega ∈ κ) :
   exact h1.1
 
 /-- Almost all sequences are descending, for a nonprincipal measure on a measurable cardinal. -/
-theorem ae_descM (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsMeas κ κ U) (hn : ∀ α, upair α α ∉ U)
+theorem ae_descM (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsMeasOn κ κ U) (hn : ∀ α, upair α α ∉ U)
     {m : V} (hm : m ∈ (omega : V)) :
     sep (FinSeq κ) (fun w => dom w = m ∧ ∀ i j, j ∈ dom w → i ∈ j → app w j ∈ app w i) ∈
       descM κ U m := by
@@ -490,7 +490,7 @@ theorem ae_descM (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsMeas κ κ U) (h
       refine mem_prin.2 ⟨fun _ hz => ((mem_sep).1 hz).1, (mem_sep).2 ⟨empty_mem_FinSeq κ, ?_⟩⟩
       rw [dom_empty]
       exact ⟨fun i hi => (notMem_empty i hi).elim, fun _ j hj => (notMem_empty j hj).elim⟩
-    · have hM := (isMeas_descM hU hm).ult
+    · have hM := (isMeasOn_descM hU hm).ult
       rw [descM_succ hm, ae_stepM_iff]
       have h1 : sep κ (fun α => γ ∈ α) ∈ U := by
         have h2 := hU.notMem_of_sizeLt hn (A := succ γ) ⟨_, hI.1.1.2.2 γ hγ, .refl _⟩
@@ -512,13 +512,13 @@ theorem ae_descM (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsMeas κ κ U) (h
             (subset_of_mem_omega (dom_mem_omega hw) hj i hij)]
           exact h4 i j hj hij
         · rw [app_snoc_last hwf hα, app_snoc_of_mem hwf hα hij]; exact h3 i hij
-  exact ae_mono (isMeas_descM hU hm).ult (ae_and (isMeas_descM hU hm).ult
+  exact ae_mono (isMeasOn_descM hU hm).ult (ae_and (isMeasOn_descM hU hm).ult
     (key ∅ (hI.1.1.1.trans empty_mem_omega hω)) (isDim_descM hU hm).2) fun w _ h1 =>
       ⟨h1.2, h1.1.2⟩
 
 /-- **An ill-founded tower.** If `U` is a nonprincipal `κ`-additive measure on `κ > ω`, there is a
 tower of `κ`-additive measures that is not countably complete. -/
-theorem not_ctblComplete_descM (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsMeas κ κ U)
+theorem not_ctblComplete_descM (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsMeasOn κ κ U)
     (hn : ∀ α, upair α α ∉ U) : ¬ CtblComplete (lam omega (descM κ U)) := fun h => by
   obtain ⟨f, hf, h1⟩ := h (lam omega fun m => sep (FinSeq κ) fun w => dom w = m ∧
     ∀ i j, j ∈ dom w → i ∈ j → app w j ∈ app w i) fun m hm => by
@@ -567,12 +567,12 @@ theorem maskS_mem_pw (hκ : IsInacc κ) {s w : V} (hs : s ∈ FinSeq X) (hw : w 
     exact ((mem_pw_iff (dom_mem_omega hs)).1 hw).app_mem hi
 
 /-- If there is a measurable cardinal `κ`, the closed subsets of `X^ω` are `κ`-homogeneous. -/
-theorem isHomK_closed (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsMeas κ κ U)
+theorem isHomK_closed (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsMeasOn κ κ U)
     (hn : ∀ α, upair α α ∉ U) (X T : V) :
     IsHomK κ X (sep (funcs omega X) fun x => ∀ m, m ∈ (omega : V) → rst x m ∈ T) := by
   have hI := hU.isInacc hκ hω hn
-  have hM : ∀ {s}, s ∈ FinSeq X → IsMeas κ (FinSeq κ) (descM κ U (dom s)) := fun hs =>
-    isMeas_descM hU (dom_mem_omega hs)
+  have hM : ∀ {s}, s ∈ FinSeq X → IsMeasOn κ (FinSeq κ) (descM κ U (dom s)) := fun hs =>
+    isMeasOn_descM hU (dom_mem_omega hs)
   have hF : ∀ {s}, s ∈ FinSeq X → sep (FinSeq κ) (fun w => maskS T s w ∈ pw κ (dom s)) ∈
       descM κ U (dom s) := fun {s} hs => ae_of_mem (hM hs).ult
     (isDim_descM hU (dom_mem_omega hs)).2 fun w hw => maskS_mem_pw hI hs hw
@@ -580,14 +580,14 @@ theorem isHomK_closed (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsMeas κ κ 
       descM κ U (dom s) := fun hs => ae_mono (hM hs).ult (hF hs) fun _ _ h => (mem_pw.1 h).1
   have hap : ∀ {s}, s ∈ FinSeq X → app (closedSys X κ U T) s =
       img (FinSeq κ) (FinSeq κ) (maskS T s) (descM κ U (dom s)) := fun hs => app_lam hs
-  have hM' : ∀ {s}, s ∈ FinSeq X → IsMeas κ (FinSeq κ) (app (closedSys X κ U T) s) :=
+  have hM' : ∀ {s}, s ∈ FinSeq X → IsMeasOn κ (FinSeq κ) (app (closedSys X κ U T) s) :=
     fun hs => by rw [hap hs]; exact (hM hs).image (hF' hs)
   have hd : ∀ s, s ∈ FinSeq X → IsDim κ (app (closedSys X κ U T) s) (dom s) := fun s hs =>
     ⟨dom_mem_omega hs, by
       rw [hap hs, pw, ae_img_iff (hM hs).ult (hF' hs)]
       exact ae_mono (hM hs).ult (hF hs) fun _ _ h => (mem_pw.1 h).2⟩
   have hsys : IsHomog κ X κ (closedSys X κ U T) := by
-    refine ⟨(isFn_lam _).isFunc fun s hs => mem_meas₁.2 ((hM' hs).isMeas₁ hω),
+    refine ⟨(isFn_lam _).isFunc fun s hs => mem_meas₁.2 ((hM' hs).isMeasOn₁ hω),
       fun s hs => mem_meas.2 (hM' hs), hd, fun s t hs ht hst => ?_⟩
     obtain ⟨hdst, hst'⟩ := (FinSeq_subset_iff hs ht).1 hst
     have hm := dom_mem_omega hs
@@ -595,7 +595,7 @@ theorem isHomK_closed (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsMeas κ κ 
     refine projects_of (hM' ht).ult (hM' hs).ult (hd t ht) (hd s hs) hdst fun A hA => ?_
     rw [hap hs] at hA
     rw [hap ht, ae_img_iff (hM ht).ult (hF' ht)]
-    have hp := (isTower_descM hU hω).projects hk hdst hm
+    have hp := (isMeasTower_descM hU hω).projects hk hdst hm
     rw [app_lam hk, app_lam hm] at hp
     refine ae_mono (hM ht).ult ((hp.ae_iff (hM ht).ult (hM hs).ult (isDim_descM hU hm)).1
       ((mem_img).1 hA).2) fun w hw h1 => ?_
@@ -654,7 +654,8 @@ theorem isHomK_closed (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsMeas κ κ 
       fun m hm => by
         have hs := hxf.rst_mem_FinSeq hm
         rw [app_lam hm, hap hs, ae_img_iff (hM hs).ult (hF' hs), dom_rst_branch hxf hm]
-        exact ae_mono (isMeas_descM hU hm).ult (ae_descM hκ hω hU hn hm) fun w _ h1 => ⟨w, h1, rfl⟩
+        exact ae_mono (isMeasOn_descM hU hm).ult (ae_descM hκ hω hU hn hm) fun w _ h1 =>
+          ⟨w, h1, rfl⟩
     refine not_descending_from (F := app f) (by prove_def) hj fun m hm hjm => ?_
     have hm1 := succ_mem_omega hm
     have hm2 := succ_mem_omega hm1

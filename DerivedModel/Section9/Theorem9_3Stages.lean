@@ -207,14 +207,14 @@ theorem StrongAt.mem_proj_of_projEq (hl : IsLimWoodin l) (hα : α ∈ l) (h : I
     (hS : IsAbsCompl (K.chkEmb l) omega Y S) (hT : IsTreeOn T γ)
     (h0 : ProjEq φ (Rstar G) (Homstar G) (h.emb Y) (h.emb S) (h.emb γ) (h.emb T)) {ℙ : ForcingNotion K.Ext}
     (hP : ℙ.P ∈ Vs δ) (hR : ℙ.R ∈ Vs δ) (H : Generic ℙ) {γ₀ δ₀ δ₁ : K.Ext}
-    (hγ₀ : Hom (H.chkEmb γ₀) omega = HomLt (H.chkEmb (K.chkEmb l)) omega) (hδ₀ : IsWoodin δ₀) (hγδ : γ₀ ∈ δ₀)
+    (hγ₀ : HomK (H.chkEmb γ₀) omega = HomLt (H.chkEmb (K.chkEmb l)) omega) (hδ₀ : IsWoodin δ₀) (hγδ : γ₀ ∈ δ₀)
     (hPδ : SizeLt ℙ.P δ₀) (hδ₁ : IsWoodin δ₁) (hδδ : δ₀ ∈ δ₁) (hδδ' : δ₁ ∈ δ) {x : H.Ext}
     (hx : x ∈ proj (H.chkEmb (i (J T))) (H.chkEmb (i (J γ)))) : x ∈ proj (H.chkEmb T) (H.chkEmb γ) := by
   by_contra hx'
   have hlK := hl.ext (sizeLt_levyCol hl hα) K
   have hPl : ℙ.P ∈ Vs (K.chkEmb l) := Vs_mono hδ.1.1.1.1 hlK.1.1 (hlK.1.1.1 _ hδl) _ hP
   -- a condition forces that there is such a real
-  have hU : UP.{u} fun _ (c : Fin 6 → _) => Hom (c 0) omega = HomLt (c 1) omega ∧
+  have hU : UP.{u} fun _ (c : Fin 6 → _) => HomK (c 0) omega = HomLt (c 1) omega ∧
       ∃ x, x ∈ proj (c 2) (c 3) ∧ x ∉ proj (c 4) (c 5) := by prove_up
   obtain ⟨p, hp, h1⟩ := hU.exists_forced H
     ![chk γ₀, chk (K.chkEmb l), chk (i (J T)), chk (i (J γ)), chk T, chk γ] ⟨hγ₀, x, hx, hx'⟩
@@ -264,7 +264,7 @@ theorem IsRestr.isAbsCompl_of_projEq (hl : IsLimWoodin l) (hα : α ∈ l) (h : 
   -- the ordinal `γ₀` for the filters on `Col(ω, η)`, and the forcing notion of the two steps
   have hgl : (colOm μ).P ∈ Vs (K.chkEmb l) := Vs_mono hlimη.1 hlO (hlO.1 _ hηl) _ hgη
   have hlK' : IsLimWoodin (g.chkEmb (K.chkEmb l)) := hlK.ext (hlK.sizeLt_of_mem_Vs hgl) g
-  obtain ⟨γ₀, hγ₀, h2⟩ := exists_hom_eq_homLt_colOm hlK' (g.chkEmb.mem_iff.2 hηl)
+  obtain ⟨γ₀, hγ₀, h2⟩ := exists_homK_eq_homLt_colOm hlK' (g.chkEmb.mem_iff.2 hηl)
   obtain ⟨γ₀, hγ₀l, rfl⟩ := g.chkEmb.mem_map.1 hγ₀
   have hHl : (colOm (g.chkEmb η)).P ∈ Vs (g.chkEmb (K.chkEmb l)) :=
     omP_mem_Vs hlK'.1 hlK'.omega_mem (g.chkEmb.mem_iff.2 hηl)
@@ -317,10 +317,10 @@ theorem IsRestr.isAbsCompl_of_projEq (hl : IsLimWoodin l) (hα : α ∈ l) (h : 
   refine hs.mem_proj_of_projEq hl hα h hδ hκδ hδl hS hT h0 hP' hR' H ?_ hδ₀ hγδ₀
     (sizeLt_of_mem_Vs hδ₀.1.1.1 hδ₀.1.Vs_leC hPδ₀) hδ₁ hδ₀₁ hδ₁δ hx
   -- `Hom_γ₀ = Hom_{<l}` in the extension by `H`, which is the extension by `g` and `F₁`
-  have hh := (UP.iff_equiv (P := fun _ (c : Fin 2 → _) => Hom (c 0) omega = HomLt (c 1) omega) (by prove_up)
+  have hh := (UP.iff_equiv (P := fun _ (c : Fin 2 → _) => HomK (c 0) omega = HomLt (c 1) omega) (by prove_up)
     (equivOfMem (Equiv.ofBijective E ⟨E.inj, hEs⟩) fun _ _ => E.mem_iff)
       ![F₁.chkEmb (g.chkEmb γ₀), F₁.chkEmb (g.chkEmb (K.chkEmb l))]).2 (h2 F₁)
-  change Hom (E (F₁.chkEmb (g.chkEmb γ₀))) omega = HomLt (E (F₁.chkEmb (g.chkEmb (K.chkEmb l)))) omega at hh
+  change HomK (E (F₁.chkEmb (g.chkEmb γ₀))) omega = HomLt (E (F₁.chkEmb (g.chkEmb (K.chkEmb l)))) omega at hh
   rwa [hE, hE] at hh
 
 /-- **The main step of Theorem 9.3 in the derived model.** Let `l` be a limit of Woodin cardinals

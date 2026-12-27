@@ -80,10 +80,10 @@ noncomputable def cps (D : RSet.{u}) (a : DMap.{u}) : RSet.{u} where
 
 /-- The real quantifier. -/
 noncomputable def ex (D : RSet.{u}) : RSet.{u} where
-  S M := exR (D.S M)
+  S M := exRl (D.S M)
   sub _ _ h := ((mem_sep).1 h).1
   inv {A B} E hE := by
-    rw [exR, exR, E.map_sep (P' := fun x => ∃ y, y ∈ Rl (B : Type u) ∧ jn x y ∈ D.S B)
+    rw [exRl, exRl, E.map_sep (P' := fun x => ∃ y, y ∈ Rl (B : Type u) ∧ jn x y ∈ D.S B)
       fun x hx => ?_, map_Rl_of E hE]
     constructor
     · rintro ⟨y, hy, h⟩
@@ -294,10 +294,10 @@ theorem HasTr.iso {B : Type u} [L.Structure B] [IsZFC B] (h : HasTr V D) (E : En
 /-! ### Strong cardinals -/
 
 /-- The cardinal `κ` is `l`-strong for arbitrarily large limit ordinals `l`. -/
-def IsStr (κ : V) : Prop := ∀ α, IsOrd α → ∃ l, α ∈ l ∧ IsLim l ∧ ∃ (W : Type u)
+def IsStrongEmb (κ : V) : Prop := ∀ α, IsOrd α → ∃ l, α ∈ l ∧ IsLim l ∧ ∃ (W : Type u)
   (_ : L.Structure W) (_ : IsZFC W) (i : EndEmb W V) (J : V ↪ₑ[L] W), StrongAt κ l i J
 
-theorem IsStr.exists_strongAt {κ : V} (h : IsStr κ) (hκ : IsOrd κ) {α : V} (hα : IsOrd α) :
+theorem IsStrongEmb.exists_strongAt {κ : V} (h : IsStrongEmb κ) (hκ : IsOrd κ) {α : V} (hα : IsOrd α) :
     ∃ μ, α ∈ μ ∧ κ ∈ μ ∧ SmallCard μ ∧ ∃ (W : Type u) (_ : L.Structure W) (_ : IsZFC W)
       (i : EndEmb W V) (J : V ↪ₑ[L] W), StrongAt κ μ i J := by
   obtain ⟨μ, hμ, h1⟩ := exists_smallCard_mem (hα.union hκ)
@@ -307,13 +307,13 @@ theorem IsStr.exists_strongAt {κ : V} (h : IsStr κ) (hκ : IsOrd κ) {α : V} 
   exact ⟨μ, hlt hα fun z hz => mem_union.2 (.inl hz), hlt hκ fun z hz => mem_union.2 (.inr hz), hμ,
     W, hW, hW', i, J, hJ.mono hl.1 hμl⟩
 
-theorem IsStr.isInacc {κ : V} (h : IsStr κ) (hκ : IsOrd κ) : IsInacc κ := by
+theorem IsStrongEmb.isInacc {κ : V} (h : IsStrongEmb κ) (hκ : IsOrd κ) : IsInacc κ := by
   obtain ⟨μ, -, -, -, W, _, _, i, J, hJ⟩ := h.exists_strongAt hκ hκ
   exact hJ.isInacc
 
 /-- A strong cardinal is strong in the extensions by the forcing notions in `V_κ`. -/
-theorem IsStr.ext {κ : V} (h : IsStr κ) (hκ : IsOrd κ) {ℚ : ForcingNotion V} (hP : ℚ.P ∈ Vs κ)
-    (hR : ℚ.R ∈ Vs κ) (G : Generic ℚ) : IsStr (G.chkEmb κ) := fun α hα => by
+theorem IsStrongEmb.ext {κ : V} (h : IsStrongEmb κ) (hκ : IsOrd κ) {ℚ : ForcingNotion V} (hP : ℚ.P ∈ Vs κ)
+    (hR : ℚ.R ∈ Vs κ) (G : Generic ℚ) : IsStrongEmb (G.chkEmb κ) := fun α hα => by
   obtain ⟨α, rfl⟩ := G.exists_eq_chk_of_isOrd hα
   obtain ⟨μ, hαμ, hκμ, hμ, W, _, _, i, J, hJ⟩ := h.exists_strongAt hκ (G.chkEmb.isOrd_iff.1 hα)
   exact ⟨G.chkEmb μ, G.chkEmb.mem_iff.2 hαμ, G.chkEmb.isLim_iff.2 hμ.1.1,
@@ -321,7 +321,7 @@ theorem IsStr.ext {κ : V} (h : IsStr κ) (hκ : IsOrd κ) {ℚ : ForcingNotion 
 
 /-- **The step of Corollary 4.7.** If `κ` is strong and there are trees for `D` in `V`, then there
 are trees for `∃^ℝ D` in the extensions `V[G]` in which `P(P(κ))` is countable. -/
-theorem HasTr.ex [Countable V] (h : HasTr V D) {κ : V} (hκ : IsStr κ) (hκO : IsOrd κ)
+theorem HasTr.ex [Countable V] (h : HasTr V D) {κ : V} (hκ : IsStrongEmb κ) (hκO : IsOrd κ)
     {ℚ : ForcingNotion V} (G : Generic ℚ) (hc : G.chkEmb (power (power κ)) ≼ᶜ omega) :
     HasTr G.Ext D.ex := fun η hη => by
   obtain ⟨η, rfl⟩ := G.exists_eq_chk_of_isOrd hη
@@ -346,7 +346,7 @@ theorem HasTr.ex [Countable V] (h : HasTr V D) {κ : V} (hκ : IsStr κ) (hκO :
     refine ((H.chkEmb.comp G.chkEmb).mem_proj_exTree h1.left).trans ?_
     rw [show (H.chkEmb.comp G.chkEmb) T = H.chkEmb (G.chkEmb T) from rfl,
       show (H.chkEmb.comp G.chkEmb) Y = H.chkEmb (G.chkEmb Y) from rfl, (h2.gen 𝕊 h𝕊 H).1,
-      show D.ex.S ⟨H.Ext⟩ = exR (D.S ⟨H.Ext⟩) from rfl, exR, mem_sep]
+      show D.ex.S ⟨H.Ext⟩ = exRl (D.S ⟨H.Ext⟩) from rfl, exRl, mem_sep]
   have h5 := h3.symm.generic 𝕊 h𝕊 H
   rw [H.chkEmb.map_omega, projM_omega, projM_omega, h4, show funcs omega omega = Rl H.Ext from
     SetModel.ext fun x => by rw [mem_funcs, mem_Rl] ] at h5

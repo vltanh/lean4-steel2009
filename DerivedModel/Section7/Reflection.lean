@@ -113,7 +113,7 @@ theorem exists_hc_ext (hl : IsLimWoodin l) (y : HC (DerivedM G)) :
       (y.1 : G.Ext) = h.emb x.1 := by
   obtain ⟨z, p, q, hc⟩ := exists_hCode y.2
   have h1 := hc.map (InL.emb (opair (Rstar G) (Homstar G)))
-  obtain ⟨α, hα, -, K, h, r, -, hr⟩ := exists_common_stage G hl.1.1 (empty_mem_lim hl.1)
+  obtain ⟨α, hα, -, K, h, r, -, hr⟩ := exists_common_isRestr G hl.1.1 (empty_mem_lim hl.1)
     ![(z : G.Ext), (p : G.Ext), (q : G.Ext)] fun i => by
       fin_cases i
       · exact (mem_Rl_derivedM_iff hl.1 G z).1 hc.1.1

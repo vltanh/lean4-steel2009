@@ -14,7 +14,7 @@ model theorem*.
   function `vd n i` on `ω`.
 * `LCN f`, `LCR F`, `LCP P`: the function `f` from the reals to `ω` is locally constant, every digit
   of the function `F` from the reals to the reals is locally constant, and the property `P` of reals
-  is locally constant. `LCP.isClp`: such a property defines a clopen set.
+  is locally constant. `LCP.isClopenR`: such a property defines a clopen set.
 -/
 
 @[expose] public section
@@ -136,8 +136,9 @@ def LCR (F : V → V) : Prop := ∀ x, x ∈ Rl V → F x ∈ Rl V ∧ ∀ m, m 
 def LCP (P : V → Prop) : Prop := ∀ x, x ∈ Rl V → ∃ k, k ∈ (omega : V) ∧
   ∀ y, y ∈ Rl V → rst y k = rst x k → (P y ↔ P x)
 
-theorem LCP.isClp {P : V → Prop} (h : LCP P)
-    (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def) : IsClp (sep (Rl V) P) := isClp_sep h hP
+theorem LCP.isClopenR {P : V → Prop} (h : LCP P)
+    (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def) : IsClopenR (sep (Rl V) P) :=
+      isClopenR_sep h hP
 
 /-- Two moduli of local constancy have a common one. -/
 theorem exists_common {x k₁ k₂ : V} (h₁ : k₁ ∈ (omega : V)) (h₂ : k₂ ∈ (omega : V)) :

@@ -13,7 +13,7 @@ be a limit of Woodin cardinals and `G` a `<λ`-generic filter.
 * `IsExtn l G A B`: `A` belongs to `Hom_{<λ}` and `B` is `A^{V[G]}`. There is exactly one such `B`
   for `A ∈ Hom_{<λ}` (`IsExtn.unique`, `exists_isExtn`), and `B ∩ V = A` (`IsExtn.mem_iff`).
 * `IsExtn.of_trees`: a criterion for `B = A^{V[G]}` in terms of trees of `V`.
-* `IsExtn.sdiff`, `IsExtn.inter`, `IsExtn.cps`, `IsClp.isExtn`, `LCP.isExtn`: the operation
+* `IsExtn.sdiff`, `IsExtn.inter`, `IsExtn.cps`, `IsClopenR.isExtn`, `LCP.isExtn`: the operation
   `A ↦ A^{V[G]}` commutes with the Boolean operations, with preimages under `x ↦ x ∘ a`, and with
   clopen conditions. `IsExtn.singleton`: the extension of `{x}` is `{x}`.
 * `rfS φ A`: the set of the codes of the finite sequences at which the real formula `φ` holds for
@@ -274,16 +274,16 @@ theorem IsExtn.cps (h : IsExtn l G A B) {a : V} (ha : IsFunc a omega omega) :
     exact ⟨Z, T, h6, fun y hy hy' => h4 _ (h7 y hy).2.1 ((mem_sep).1 hy').2, h8⟩
 
 /-- Clopen sets that are given by the same condition. -/
-theorem IsClp.isExtn (hA : IsClp A) (hB : IsClp B)
+theorem IsClopenR.isExtn (hA : IsClopenR A) (hB : IsClopenR B)
     (h : ∀ z, z ∈ Rl V → (G.chkEmb z ∈ B ↔ z ∈ A)) : IsExtn l G A B := by
-  have key : ∀ {A : V} {B : G.Ext}, IsClp A → IsClp B →
+  have key : ∀ {A : V} {B : G.Ext}, IsClopenR A → IsClopenR B →
       (∀ z, z ∈ Rl V → (G.chkEmb z ∈ B ↔ z ∈ A)) → ∀ x, x ∈ B → ∃ Z T, IsTr omega Z T ∧
         (∀ y, y ∈ projM T omega Z → y ∈ A) ∧ x ∈ projM (G.chkEmb T) omega (G.chkEmb Z) :=
       fun {A B} hA hB h x hx => by
-    refine ⟨omega, clT (segs A), isTr_clT, fun y hy => ?_, ?_⟩
-    · rwa [projM_clT, clS_segs hA] at hy
-    · rwa [map_clT, G.chkEmb.map_omega, projM_clT, hB.clS_map G.chkEmb hA.1 h]
-  have hc : ∀ {W : Type u} [L.Structure W] [IsZF W] {A : W}, IsClp A → IsClp (Rl W \ A) :=
+    refine ⟨omega, closedTree (segs A), isTr_closedTree, fun y hy => ?_, ?_⟩
+    · rwa [projM_closedTree, closedRl_segs hA] at hy
+    · rwa [map_closedTree, G.chkEmb.map_omega, projM_closedTree, hB.closedRl_map G.chkEmb hA.1 h]
+  have hc : ∀ {W : Type u} [L.Structure W] [IsZF W] {A : W}, IsClopenR A → IsClopenR (Rl W \ A) :=
       fun {W} _ _ {A} hA => ⟨fun _ h => (mem_sdiff.1 h).1, fun x hx => by
     obtain ⟨k, hk, h1⟩ := hA.2 x hx
     exact ⟨k, hk, fun y hy h2 => by
@@ -307,13 +307,13 @@ theorem IsExtn.singleton (hl : IsLimWoodin l) (hℙ : SizeLt ℙ.P l) (G : Gener
     fun y hy hy' => ?_
   · obtain rfl : y = G.chkEmb x := by simpa using hy
     exact hxG
-  · refine ⟨omega, clT (repl omega fun n => rst x n), isTr_clT, fun z hz => ?_, ?_⟩
-    · rwa [projM_clT, clS_rst hx] at hz
-    · rwa [map_clT, G.chkEmb.map_omega, projM_clT, hS, clS_rst hxG]
+  · refine ⟨omega, closedTree (repl omega fun n => rst x n), isTr_closedTree, fun z hz => ?_, ?_⟩
+    · rwa [projM_closedTree, closedRl_rst hx] at hz
+    · rwa [map_closedTree, G.chkEmb.map_omega, projM_closedTree, hS, closedRl_rst hxG]
   · refine ⟨omega, opT (repl omega fun n => rst x n), isTr_opT, fun z hz => ?_, ?_⟩
-    · rw [projM_opT, clS_rst hx] at hz
+    · rw [projM_opT, closedRl_rst hx] at hz
       exact (mem_sdiff.1 hz).2
-    · rw [map_opT, G.chkEmb.map_omega, projM_opT, hS, clS_rst hxG]
+    · rw [map_opT, G.chkEmb.map_omega, projM_opT, hS, closedRl_rst hxG]
       exact mem_sdiff.2 ⟨hy, hy'⟩
 
 /-! ### Real formulas -/
@@ -340,7 +340,7 @@ theorem LCP.isExtn {P : V → Prop} {Q : G.Ext → Prop} (hP : LCP P) (hQ : LCP 
     (hP' : DP fun c : Fin 1 → V => P (c 0) := by prove_def)
     (hQ' : DP fun c : Fin 1 → G.Ext => Q (c 0) := by prove_def) :
     IsExtn l G (sep (Rl V) P) (sep (Rl G.Ext) Q) :=
-  (hP.isClp hP').isExtn hl hℙ (hQ.isClp hQ') fun z hz => by
+  (hP.isClopenR hP').isExtn hl hℙ (hQ.isClopenR hQ') fun z hz => by
     rw [mem_sep hP', mem_sep hQ', and_iff_right hz, and_iff_right (G.chkEmb.mem_Rl_iff.2 hz),
       h z hz]
 

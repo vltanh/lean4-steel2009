@@ -9,16 +9,16 @@ public import DerivedModel.Section3.Defs
 
 Lemmas for the proofs of Corollary 3.4 and Theorem 3.6 of J. R. Steel, *The derived model theorem*.
 The trees are defined by absolute formulas, so an end embedding maps each of them to the tree that
-the same operation gives from the images (`map_comb`, `map_clT`, `map_opT`, `map_exT`).
+the same operation gives from the images (`map_comb`, `map_closedTree`, `map_opT`, `map_exT`).
 
 * `cps x a`: the sequence `k ↦ x(a(k))`; `pr₁ t`, `pr₂ t`: the components of a sequence of pairs.
 * `comb a₁ Z₁ T₁ a₂ Z₂ T₂`: a tree that projects to the set of the reals `x` with `x ∘ a₁ ∈ p[T₁]`
   and `x ∘ a₂ ∈ p[T₂]` (`mem_projM_comb`).
-* `clS S`: the closed set of the reals whose finite restrictions belong to `S`. `clT S` and `opT S`:
-  trees that project to it and to its complement (`projM_clT`, `projM_opT`).
-* `IsClp A`: the set `A` of reals is clopen; then `A = clS (segs A)` (`clS_segs`), and in a larger
-  model `clS (e (segs A))` is the clopen set with the same condition on the digits
-  (`IsClp.clS_map`).
+* `closedRl S`: the closed set of the reals whose finite restrictions belong to `S`. `closedTree S`
+  and `opT S`: trees that project to it and to its complement (`projM_closedTree`, `projM_opT`).
+* `IsClopenR A`: the set `A` of reals is clopen; then `A = closedRl (segs A)` (`closedRl_segs`), and
+  in a larger model `closedRl (e (segs A))` is the clopen set with the same condition on the digits
+  (`IsClopenR.closedRl_map`).
 * `exT Z T`: a tree that projects to `∃^ℝ p[T]` (`projM_exT`).
 -/
 
@@ -199,7 +199,7 @@ theorem isTr_comb : IsTr omega (prod Z₁ Z₂) (comb a₁ Z₁ T₁ a₂ Z₂ T
       · rw [h2, h3]; exact h0
 
 /-- A function on a natural number with values in `ω` is bounded. -/
-theorem exists_bound (ha : IsFunc a omega omega) (hk : k ∈ (omega : V)) :
+theorem exists_app_bound (ha : IsFunc a omega omega) (hk : k ∈ (omega : V)) :
     ∃ m, m ∈ (omega : V) ∧ k ⊆ m ∧ ∀ j, j ∈ k → app a j ∈ m := by
   have h1 := mem_omega_subset hk
   obtain ⟨b, hb, h⟩ := isReg_omega.2 k hk (rst a k) (ha.rst h1)
@@ -224,7 +224,7 @@ theorem CombC.branch (ha : IsFunc a omega omega) {T Z x y : V} (hx : IsFunc x om
     rw [h1]
   constructor
   · intro h k hk
-    obtain ⟨m, hm, h1, h2⟩ := exists_bound ha hk
+    obtain ⟨m, hm, h1, h2⟩ := exists_app_bound ha hk
     have h3 : k ∈ succ m := ((isOrd_of_mem_omega hk).subset_iff (isOrd_of_mem_omega hm)).1 h1
       |>.elim (fun h => mem_succ.2 (.inl h)) fun h => mem_succ.2 (.inr h)
     exact (key m k hm h3 h2).1 (h m hm k h3 (by rwa [dom_rst_branch hx hm]))
@@ -301,7 +301,7 @@ section Closed
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
 /-- The tree of the pairs `(s, s)` such that all restrictions of `s` belong to `S`. -/
-noncomputable def clT (S : V) : V := sep (prod (FinSeq omega) (FinSeq omega)) fun p =>
+noncomputable def closedTree (S : V) : V := sep (prod (FinSeq omega) (FinSeq omega)) fun p =>
   pfst p = psnd p ∧ ∀ k, k ∈ (omega : V) → rst (pfst p) k ∈ S
 
 /-- The tree of the pairs `(s, t)` such that `s ↾ t(0) ∉ S` if `t(0)` is at most the length of
@@ -311,18 +311,20 @@ noncomputable def opT (S : V) : V := sep (prod (FinSeq omega) (FinSeq omega)) fu
     rst (pfst p) (app (psnd p) ∅) ∉ S)
 
 /-- The closed set of the reals whose finite restrictions belong to `S`. -/
-noncomputable def clS (S : V) : V := sep (Rl V) fun x => ∀ n, n ∈ (omega : V) → rst x n ∈ S
+noncomputable def closedRl (S : V) : V := sep (Rl V) fun x => ∀ n, n ∈ (omega : V) → rst x n ∈ S
 
-@[defn] protected theorem DT.clS {f : (Fin n → V) → V} (hf : DT f) : DT fun c => clS (f c) := by
-  unfold DerivedModel.clS; prove_def
+@[defn] protected theorem DT.closedRl {f : (Fin n → V) → V} (hf : DT f) : DT fun c =>
+    closedRl (f c) := by
+  unfold DerivedModel.closedRl; prove_def
 
 variable {S s t x y : V}
 
-theorem mem_clS : x ∈ clS S ↔ x ∈ Rl V ∧ ∀ n, n ∈ (omega : V) → rst x n ∈ S := mem_sep
+theorem mem_closedRl : x ∈ closedRl S ↔ x ∈ Rl V ∧ ∀ n, n ∈ (omega : V) → rst x n ∈ S := mem_sep
 
-theorem opair_mem_clT : opair s t ∈ clT S ↔ (s ∈ FinSeq (omega : V) ∧ t ∈ FinSeq (omega : V)) ∧
+theorem opair_mem_closedTree : opair s t ∈ closedTree S ↔
+    (s ∈ FinSeq (omega : V) ∧ t ∈ FinSeq (omega : V)) ∧
     s = t ∧ ∀ k, k ∈ (omega : V) → rst s k ∈ S := by
-  rw [clT, mem_sep, opair_mem_prod, pfst_opair, psnd_opair]
+  rw [closedTree, mem_sep, opair_mem_prod, pfst_opair, psnd_opair]
 
 theorem opair_mem_opT : opair s t ∈ opT S ↔ (s ∈ FinSeq (omega : V) ∧ t ∈ FinSeq (omega : V)) ∧
     dom s = dom t ∧ (∅ ∈ dom t → app t ∅ ⊆ dom s → rst s (app t ∅) ∉ S) := by
@@ -336,16 +338,16 @@ theorem rst_inter_mem_omega {m k : V} (hm : m ∈ (omega : V)) (hk : k ∈ (omeg
   · rwa [show m ∩ k = k from SetModel.ext fun i => by
       rw [mem_inter]; exact ⟨fun h => h.2, fun hi => ⟨h i hi, hi⟩⟩]
 
-theorem isTr_clT : IsTr omega omega (clT S) := by
+theorem isTr_closedTree : IsTr omega omega (closedTree S) := by
   constructor
   · intro z hz
     obtain ⟨s, t, -, -, rfl⟩ := mem_prod.1 ((mem_sep).1 hz).1
-    obtain ⟨⟨hs, ht⟩, rfl, -⟩ := opair_mem_clT.1 hz
+    obtain ⟨⟨hs, ht⟩, rfl, -⟩ := opair_mem_closedTree.1 hz
     exact ⟨dom s, dom_mem_omega hs, s, s, isFunc_of_mem_FinSeq hs, isFunc_of_mem_FinSeq hs, rfl⟩
   · intro s t m h hm
-    obtain ⟨⟨hs, ht⟩, rfl, h'⟩ := opair_mem_clT.1 h
+    obtain ⟨⟨hs, ht⟩, rfl, h'⟩ := opair_mem_closedTree.1 h
     have h1 := rst_mem_FinSeq_of_mem_omega hs hm
-    exact opair_mem_clT.2 ⟨⟨h1, h1⟩, rfl, fun k hk => by
+    exact opair_mem_closedTree.2 ⟨⟨h1, h1⟩, rfl, fun k hk => by
       rw [rst_rst_inter]; exact h' _ (rst_inter_mem_omega hm hk)⟩
 
 theorem isTr_opT : IsTr omega omega (opT S) := by
@@ -373,20 +375,21 @@ theorem isTr_opT : IsTr omega omega (opT S) := by
         rw [h2, h4, rst_dom_self ht]; exact h0
       · rw [h2, h3]; exact h0
 
-theorem projM_clT : projM (clT S) omega omega = clS S := SetModel.ext fun x => by
-  rw [mem_projM, mem_clS, mem_Rl]
+theorem projM_closedTree : projM (closedTree S) omega omega = closedRl S := SetModel.ext fun x => by
+  rw [mem_projM, mem_closedRl, mem_Rl]
   constructor
   · rintro ⟨hx, y, hy, h⟩
     refine ⟨hx, fun n hn => ?_⟩
-    have h1 := (opair_mem_clT.1 (h n hn)).2.2 n hn
+    have h1 := (opair_mem_closedTree.1 (h n hn)).2.2 n hn
     rwa [rst_rst fun _ h => h] at h1
   · rintro ⟨hx, h⟩
-    refine ⟨hx, x, hx, fun n hn => opair_mem_clT.2 ⟨⟨hx.rst_mem_FinSeq hn, hx.rst_mem_FinSeq hn⟩,
+    refine ⟨hx, x, hx, fun n hn => opair_mem_closedTree.2
+      ⟨⟨hx.rst_mem_FinSeq hn, hx.rst_mem_FinSeq hn⟩,
       rfl, fun k hk => ?_⟩⟩
     rw [rst_rst_inter]; exact h _ (rst_inter_mem_omega hn hk)
 
-theorem projM_opT : projM (opT S) omega omega = Rl V \ clS S := SetModel.ext fun x => by
-  rw [mem_projM, mem_sdiff, mem_clS, mem_Rl]
+theorem projM_opT : projM (opT S) omega omega = Rl V \ closedRl S := SetModel.ext fun x => by
+  rw [mem_projM, mem_sdiff, mem_closedRl, mem_Rl]
   constructor
   · rintro ⟨hx, y, hy, h⟩
     refine ⟨hx, fun h1 => ?_⟩
@@ -498,8 +501,8 @@ theorem mem_projM_exT : x ∈ projM (exT Z T) omega (prod omega Z) ↔
       rw [(isFunc_evn hw).app_rst h4 hi, ← rst_pr₁ h1 h4, pr₁_zp hw hy, hw.app_rst h4 hi', evn,
         app_lam (h4 i hi)]
 
-theorem mem_exR_iff (hA : A ⊆ Rl V) : x ∈ exR A ↔ ∃ w, w ∈ A ∧ evn w = x := by
-  rw [exR, mem_sep]
+theorem mem_exRl_iff (hA : A ⊆ Rl V) : x ∈ exRl A ↔ ∃ w, w ∈ A ∧ evn w = x := by
+  rw [exRl, mem_sep]
   constructor
   · rintro ⟨hx, y, hy, h⟩
     exact ⟨_, h, evn_jn hx hy⟩
@@ -509,8 +512,8 @@ theorem mem_exR_iff (hA : A ⊆ Rl V) : x ∈ exR A ↔ ∃ w, w ∈ A ∧ evn w
     exact ⟨mem_Rl.2 (isFunc_evn h2), odd w, mem_Rl.2 (isFunc_odd h2), by rwa [jn_evn_odd h1]⟩
 
 /-- The tree `exT Z T` projects to `∃^ℝ p[T]`. -/
-theorem projM_exT : projM (exT Z T) omega (prod omega Z) = exR (projM T omega Z) :=
-  SetModel.ext fun x => by rw [mem_projM_exT, mem_exR_iff projM_subset]
+theorem projM_exT : projM (exT Z T) omega (prod omega Z) = exRl (projM T omega Z) :=
+  SetModel.ext fun x => by rw [mem_projM_exT, mem_exRl_iff projM_subset]
 
 end ExT
 
@@ -519,8 +522,8 @@ section Emb₂
 variable {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U]
   (e : EndEmb W U)
 
-theorem map_clT (S : W) : e (clT S) = clT (e S) := by
-  rw [clT, clT, e.map_sep (P' := fun p => pfst p = psnd p ∧
+theorem map_closedTree (S : W) : e (closedTree S) = closedTree (e S) := by
+  rw [closedTree, closedTree, e.map_sep (P' := fun p => pfst p = psnd p ∧
     ∀ k, k ∈ (omega : U) → rst (pfst p) k ∈ e S) fun p _ => ?_]
   · simp only [e.map_prod, e.map_FinSeq, e.map_omega]
   · rw [← e.map_omega, e.forall_mem]
@@ -549,7 +552,7 @@ section Clopen
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
 /-- The set `A` of reals is clopen. -/
-def IsClp (A : V) : Prop := A ⊆ Rl V ∧ ∀ x, x ∈ Rl V → ∃ k, k ∈ (omega : V) ∧ ∀ y, y ∈ Rl V →
+def IsClopenR (A : V) : Prop := A ⊆ Rl V ∧ ∀ x, x ∈ Rl V → ∃ k, k ∈ (omega : V) ∧ ∀ y, y ∈ Rl V →
   rst y k = rst x k → (y ∈ A ↔ x ∈ A)
 
 /-- The set of the finite restrictions of the elements of the set `A` of reals. -/
@@ -564,8 +567,8 @@ theorem rst_mem_segs (hA : A ⊆ Rl V) (hx : x ∈ A) (hk : k ∈ (omega : V)) :
   have h := mem_Rl.1 (hA x hx)
   exact mem_segs.2 ⟨h.rst_mem_FinSeq hk, x, hx, by rw [dom_rst_branch h hk]⟩
 
-theorem clS_segs (hA : IsClp A) : clS (segs A) = A := SetModel.ext fun x => by
-  rw [mem_clS]
+theorem closedRl_segs (hA : IsClopenR A) : closedRl (segs A) = A := SetModel.ext fun x => by
+  rw [mem_closedRl]
   constructor
   · rintro ⟨hx, h⟩
     obtain ⟨k, hk, h1⟩ := hA.2 x hx
@@ -575,9 +578,9 @@ theorem clS_segs (hA : IsClp A) : clS (segs A) = A := SetModel.ext fun x => by
   · exact fun hx => ⟨hA.1 x hx, fun n hn => rst_mem_segs hA.1 hx hn⟩
 
 /-- A set of reals that is defined by a condition on finitely many digits is clopen. -/
-theorem isClp_sep {P : V → Prop} (h : ∀ x, x ∈ Rl V → ∃ k, k ∈ (omega : V) ∧ ∀ y, y ∈ Rl V →
+theorem isClopenR_sep {P : V → Prop} (h : ∀ x, x ∈ Rl V → ∃ k, k ∈ (omega : V) ∧ ∀ y, y ∈ Rl V →
     rst y k = rst x k → (P y ↔ P x)) (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def) :
-    IsClp (sep (Rl V) P) := ⟨fun _ h => ((mem_sep hP).1 h).1, fun x hx => by
+    IsClopenR (sep (Rl V) P) := ⟨fun _ h => ((mem_sep hP).1 h).1, fun x hx => by
   obtain ⟨k, hk, h1⟩ := h x hx
   exact ⟨k, hk, fun y hy h2 => by
     rw [mem_sep hP, mem_sep hP, and_iff_right hx, and_iff_right hy, h1 y hy h2]⟩⟩
@@ -586,11 +589,12 @@ end Clopen
 
 /-- A clopen set `B` of reals of the larger model is the projection of the image of the tree of the
 clopen set `A = B ∩ W`. -/
-theorem IsClp.clS_map {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U]
-    (e : EndEmb W U) {A : W} {B : U} (hB : IsClp B) (hA : A ⊆ Rl W)
-    (h : ∀ z, z ∈ Rl W → (e z ∈ B ↔ z ∈ A)) : clS (e (segs A)) = B := SetModel.ext fun x => by
+theorem IsClopenR.closedRl_map {W : Type u} {U : Type v} [L.Structure W] [L.Structure U]
+    [IsZF W] [IsZF U]
+    (e : EndEmb W U) {A : W} {B : U} (hB : IsClopenR B) (hA : A ⊆ Rl W)
+    (h : ∀ z, z ∈ Rl W → (e z ∈ B ↔ z ∈ A)) : closedRl (e (segs A)) = B := SetModel.ext fun x => by
   have hz : ∀ z, z ∈ Rl W → e z ∈ Rl U := fun z hz => mem_Rl.2 (e.isReal_iff.2 (mem_Rl.1 hz))
-  rw [mem_clS]
+  rw [mem_closedRl]
   constructor
   · rintro ⟨hx, h1⟩
     obtain ⟨k, hk, h2⟩ := hB.2 x hx

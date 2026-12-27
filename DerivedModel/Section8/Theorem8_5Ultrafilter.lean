@@ -10,7 +10,7 @@ homogeneous*, for Theorem 8.5 of J. R. Steel, *The derived model theorem*.
 
 * `mix₂ N h h' σ ψ`: the amalgamation of the codes `σ` and `ψ`, with embeddings that have disjoint ranges.
   `wtn_mix₂_cases`, `gle_mix₂_left`, `gle_mix₂_right`, `mix₂_mem_stA`.
-* `GmHyp.gmM_dich`: Claim 1. `GmHyp.gmM_iInter`: Claim 2. `GmHyp.isMeas₁_gmM`: the set `μ_ρ` is a countably complete
+* `GmHyp.gmM_dich`: Claim 1. `GmHyp.gmM_iInter`: Claim 2. `GmHyp.isMeasOn₁_gmM`: the set `μ_ρ` is a countably complete
   measure.
 * `GmHyp.sect_mem_gmM`: the measure `μ_ρ` concentrates on the section of the tree at `ρ`.
 -/
@@ -395,7 +395,7 @@ theorem GmHyp.isUltOn_gmM (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega
   ne := H.empty_notMem_gmM hρ
 
 /-- **The set `μ_ρ` is a countably complete measure.** -/
-theorem GmHyp.isMeas₁_gmM (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega : V)) :
-    IsMeas₁ (FinSeq l) (gmM A Θ l S κ ρ) := ⟨H.isUltOn_gmM hρ, fun _ hG hGc => H.gmM_ball hρ hG hGc⟩
+theorem GmHyp.isMeasOn₁_gmM (H : GmHyp A φ Θ l S κ) (hρ : ρ ∈ FinSeq (omega : V)) :
+    IsMeasOn₁ (FinSeq l) (gmM A Θ l S κ ρ) := ⟨H.isUltOn_gmM hρ, fun _ hG hGc => H.gmM_ball hρ hG hGc⟩
 
 end DerivedModel

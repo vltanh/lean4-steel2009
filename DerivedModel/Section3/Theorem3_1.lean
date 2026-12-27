@@ -11,7 +11,7 @@ and Corollary 3.3.
 * `theorem3_1_proj`: Theorem 3.1 together with `p[ms(μ, θ)] = Y^ω \ W_μ`.
 * `IsWHomK.isHomK_compl`: the complement of a `δ⁺`-weakly homogeneous set is `κ`-homogeneous for all
   `κ < δ`.
-* `IsHomK.isWHomK_exR`: `∃^ℝ A` is `κ`-weakly homogeneous for a `κ`-homogeneous set `A` of reals.
+* `IsHomK.isWHomK_exRl`: `∃^ℝ A` is `κ`-weakly homogeneous for a `κ`-homogeneous set `A` of reals.
 * `remark3_2_continuous`: the homogeneity systems of Theorem 3.1 depend continuously on `μ`.
 -/
 
@@ -46,11 +46,11 @@ many measures `μ_{s ↾ i}`, `i ≤ dom s`. The systems `Φ(μ)` have a common 
 the ordinals of all the trees. -/
 theorem remark3_2_continuous (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt Y δ) (Z T : V) :
     ∃ θ₀, IsOrd θ₀ ∧ ∀ θ, IsOrd θ → θ₀ ⊆ θ → ∀ κ, κ ∈ δ → ∃ β Φ : V,
-      (∀ μ, IsWHVia δ' Y Z T μ → msB Y Z μ θ ⊆ β ∧ IsHomogFor κ Y β (wms Y Z μ θ) (app Φ μ)) ∧
+      (∀ μ, IsWHVia δ' Y Z T μ → msB Y Z μ θ ⊆ β ∧ IsHomogFor κ Y β (wmsTree Y Z μ θ) (app Φ μ)) ∧
       ∀ μ μ' s, IsWHVia δ' Y Z T μ → IsWHVia δ' Y Z T μ' → s ∈ FinSeq Y →
         (∀ i, i ⊆ dom s → app μ (rst s i) = app μ' (rst s i)) →
           app (app Φ μ) s = app (app Φ μ') s := by
-  obtain ⟨θ₀, hθ₀, h1⟩ := exists_isHomogFor_wms_family hδ hδ' hY Z T
+  obtain ⟨θ₀, hθ₀, h1⟩ := exists_isHomogFor_wmsTree_family hδ hδ' hY Z T
   refine ⟨θ₀, hθ₀, fun θ hθ hθθ κ hκ => ?_⟩
   let M : V := sep (funcs (FinSeq Y) (meas₁ Z)) (IsWHVia δ' Y Z T)
   have hM : ∀ {μ}, μ ∈ M ↔ IsWHVia δ' Y Z T μ := fun {μ} =>
@@ -63,18 +63,18 @@ theorem remark3_2_continuous (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : Si
     fun μ μ' s hμ hμ' hs h2 => (hΦ μ (hM.2 hμ)).2 μ' (hM.2 hμ') s hs h2⟩
 
 /-- Theorem 3.1 (`thm:3.1`) together with the projection of the tree: for all sufficiently large
-`θ`, `p[ms(μ, θ)] = Y^ω \ W_μ` (`IsWHomog.projM_wms`), and `ms(μ, θ)` is `κ`-homogeneous for all
+`θ`, `p[ms(μ, θ)] = Y^ω \ W_μ` (`IsWHomog.projM_wmsTree`), and `ms(μ, θ)` is `κ`-homogeneous for all
 `κ < δ`. The construction is described at `theorem3_1`. -/
 theorem theorem3_1_proj (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt Y δ)
     (hμ : IsWHomog δ' Y Z μ) : ∃ θ₀, IsOrd θ₀ ∧ ∀ θ, IsOrd θ → θ₀ ⊆ θ →
-      projM (wms Y Z μ θ) Y (msB Y Z μ θ) = funcs omega Y \ whomS Y Z μ ∧
-        ∀ κ, κ ∈ δ → IsHomTree κ Y (msB Y Z μ θ) (wms Y Z μ θ) := by
+      projM (wmsTree Y Z μ θ) Y (msB Y Z μ θ) = funcs omega Y \ whomS Y Z μ ∧
+        ∀ κ, κ ∈ δ → IsHomTree κ Y (msB Y Z μ θ) (wmsTree Y Z μ θ) := by
   obtain ⟨κ', hκ'⟩ := exists_isPlusOf Y
   obtain ⟨T, -, hT⟩ := proposition2_12 hκ' (hμ.mono (hκ'.subset_isPlus hδ.1.1.isCard hδ' hY))
   have hT := hT δ' hμ
-  obtain ⟨θ₀, hθ₀, h1⟩ := exists_isHomogFor_wms_family hδ hδ' hY Z T
+  obtain ⟨θ₀, hθ₀, h1⟩ := exists_isHomogFor_wmsTree_family hδ hδ' hY Z T
   obtain ⟨θ₁, hθ₁, h01, -, hZ⟩ := MS.exists_ord_not_leC hθ₀ Z
-  refine ⟨θ₁, hθ₁, fun θ hθ hθθ => ⟨hμ.projM_wms hθ fun h2 => hZ ((leC_of_subset hθθ).trans h2),
+  refine ⟨θ₁, hθ₁, fun θ hθ hθθ => ⟨hμ.projM_wmsTree hθ fun h2 => hZ ((leC_of_subset hθθ).trans h2),
     fun κ hκ => ?_⟩⟩
   obtain ⟨Φ, hΦ⟩ := h1 θ hθ (Subset.trans h01 hθθ) κ hκ (msB Y Z μ θ) (upair μ μ) fun μ' hμ' => by
     obtain rfl : μ' = μ := by simpa using hμ'
@@ -94,7 +94,7 @@ functions `u_i` that descend almost everywhere along the measures `μ_{s ↾ i}`
 measures are homogeneity systems for it (Exercise 5.28 of Neeman's chapter). -/
 theorem theorem3_1 (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hY : SizeLt Y δ)
     (hμ : IsWHomog δ' Y Z μ) : ∃ θ₀, IsOrd θ₀ ∧ ∀ θ, IsOrd θ → θ₀ ⊆ θ →
-      ∀ κ, κ ∈ δ → IsHomTree κ Y (msB Y Z μ θ) (wms Y Z μ θ) := by
+      ∀ κ, κ ∈ δ → IsHomTree κ Y (msB Y Z μ θ) (wmsTree Y Z μ θ) := by
   obtain ⟨θ₀, hθ₀, h⟩ := theorem3_1_proj hδ hδ' hY hμ
   exact ⟨θ₀, hθ₀, fun θ hθ hθθ => (h θ hθ hθθ).2⟩
 
@@ -114,8 +114,8 @@ noncomputable def jnP (z : V) : V := jn (fstS z) (lam omega fun n => psnd (app z
 /-- For a `κ`-homogeneous set `A ⊆ ℝ²` the set `∃^ℝ A` is `κ`-weakly homogeneous. This is the
 direction from right to left of Proposition 2.10, for the set of the sequences of pairs that code
 elements of `A`. It does not need the measurable cardinal of `proposition2_10`. -/
-theorem IsHomK.isWHomK_exR (hA : IsHomK κ omega A) : IsWHomK κ omega (exR A) := by
-  have hex : ∀ {x}, x ∈ exR A ↔ x ∈ Rl V ∧ ∃ y, y ∈ Rl V ∧ jn x y ∈ A := mem_sep
+theorem IsHomK.isWHomK_exRl (hA : IsHomK κ omega A) : IsWHomK κ omega (exRl A) := by
+  have hex : ∀ {x}, x ∈ exRl A ↔ x ∈ Rl V ∧ ∃ y, y ∈ Rl V ∧ jn x y ∈ A := mem_sep
   -- the map from the sequences of pairs to the codes of pairs of reals
   have hfst : ∀ {z}, IsFunc z omega (prod omega omega) → fstS z ∈ Rl V := fun hz =>
     mem_Rl.2 (isFunc_lam fun n hn => by
@@ -179,10 +179,10 @@ theorem IsHomK.isWHomK_exR (hA : IsHomK κ omega A) : IsWHomK κ omega (exR A) :
 
 /-- **Corollary 3.3** (`cor:3.3`). If `A ⊆ ℝ²` is `δ⁺`-homogeneous, `δ` a Woodin cardinal, then
 `¬∃^ℝ A` is `κ`-homogeneous for all `κ < δ`. The quantifier `∃^ℝ` acts on the second real of the
-pair. By Proposition 2.10 the set `∃^ℝ A` is `δ⁺`-weakly homogeneous (`IsHomK.isWHomK_exR`), and
+pair. By Proposition 2.10 the set `∃^ℝ A` is `δ⁺`-weakly homogeneous (`IsHomK.isWHomK_exRl`), and
 Theorem 3.1 gives the homogeneity of its complement. -/
-theorem corollary3_3 (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hA : A ∈ Hom δ' omega) :
-    ∀ κ, κ ∈ δ → Rl V \ exR A ∈ Hom κ omega := fun _ hκ =>
-  mem_Hom.2 ((mem_Hom.1 hA).isWHomK_exR.isHomK_compl hδ hδ' ⟨omega, hδ.1.2.1, .refl _⟩ hκ)
+theorem corollary3_3 (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hA : A ∈ HomK δ' omega) :
+    ∀ κ, κ ∈ δ → Rl V \ exRl A ∈ HomK κ omega := fun _ hκ =>
+  mem_HomK.2 ((mem_HomK.1 hA).isWHomK_exRl.isHomK_compl hδ hδ' ⟨omega, hδ.1.2.1, .refl _⟩ hκ)
 
 end DerivedModel

@@ -11,8 +11,8 @@ limit of Woodin cardinals and `A ∈ Hom_{<λ}`.
 * `exists_homTree_compl_exT`: the step from the tree of `ψ` at `δ⁺` to the tree `ms(μ, θ)` of
   `¬∃w ψ` at `κ < δ`, for a Woodin cardinal `δ`, by Theorems 2.20 and 3.1.
 * `HasTrees l A D E`: for every `κ < λ` there is a `κ`-homogeneous tree that projects to `D` in `V`
-  and to the set `E G A^{V[G]}` in every `<κ`-generic extension `V[G]`. `HasTrees.compl_exR`,
-  `HasTrees.compl`, `HasTrees.inter`, `HasTrees.allR`, `HasTrees.cps`: the operations of formulas.
+  and to the set `E G A^{V[G]}` in every `<κ`-generic extension `V[G]`. `HasTrees.compl_exRl`,
+  `HasTrees.compl`, `HasTrees.inter`, `HasTrees.allRl`, `HasTrees.cps`: the operations of formulas.
   `HasTrees.of_isExtn`, `HasTrees.isExtn`: the relation to `IsExtn`.
 * `hasTrees_real`, `hasTrees_real₁`: the trees for the real formulas, and for those with one free
   variable. `isExtn_real`, `isExtn_real₁`: the operation `A ↦ A^{V[G]}` commutes with real formulas.
@@ -45,10 +45,10 @@ trees `S` and `S₁` have absolute complements and the same projection in `V`, h
 projection in the extension (Lemma 3.5). -/
 theorem exists_homTree_compl_exT (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') (hκ : κ ∈ δ)
     (h : IsHomogFor δ' omega Z T μ) : ∃ Z' T', IsHomTree κ omega Z' T' ∧
-      projM T' omega Z' = Rl V \ exR (projM T omega Z) ∧
+      projM T' omega Z' = Rl V \ exRl (projM T omega Z) ∧
         ∀ ℙ : ForcingNotion V, SizeLt ℙ.P κ → ∀ G : Generic ℙ,
           projM (G.chkEmb T') omega (G.chkEmb Z') =
-            Rl G.Ext \ exR (projM (G.chkEmb T) omega (G.chkEmb Z)) := by
+            Rl G.Ext \ exRl (projM (G.chkEmb T) omega (G.chkEmb Z)) := by
   have hκδ : κ ⊆ δ' := hδ'.1.1.1 _ (hδ'.subset _ hκ)
   have hS := isWHTree_exT hδ'.1.1 h
   obtain ⟨Z₁, μ₁, hμ₁, hW⟩ := hS.isWHomK
@@ -133,8 +133,8 @@ theorem of_isExtn (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega)
     ⟨α, h4.1.1 _ h3 _ hα, h7⟩ (h5.isAbsCompl h4) h6).symm
 
 /-- The formula `¬∃w ψ`: the trees `ms(μ, θ)` of `exists_homTree_compl_exT`. -/
-theorem compl_exR (hl : IsLimWoodin l) (h : HasTrees l A D E) :
-    HasTrees l A (Rl V \ exR D) fun G B => Rl G.Ext \ exR (E G B) := fun κ hκ => by
+theorem compl_exRl (hl : IsLimWoodin l) (h : HasTrees l A D E) :
+    HasTrees l A (Rl V \ exRl D) fun G B => Rl G.Ext \ exRl (E G B) := fun κ hκ => by
   obtain ⟨κ', h1, h2, h3⟩ := hl.2 κ hκ
   obtain ⟨δ, δ', h4, h5, h6, h7⟩ := hl.exists_isPlus h1
   obtain ⟨Z, T, ⟨μ, h8⟩, rfl, h9⟩ := h δ' h7
@@ -157,22 +157,22 @@ theorem compl (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (h : HasTrees l A 
       IsFunc (lam (omega : W) fun k => dbl k) omega omega := fun {W} _ _ =>
     (isFn_lam _).isFunc fun k hk => by rw [app_lam hk]; exact dbl_mem hk
   have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {D : W}, D ⊆ Rl W →
-      exR (sep (Rl W) fun x => DerivedModel.cps x (lam omega fun k => dbl k) ∈ D) = D :=
+      exRl (sep (Rl W) fun x => DerivedModel.cps x (lam omega fun k => dbl k) ∈ D) = D :=
       fun {W} _ _ {D} hD => SetModel.ext fun x => by
     simp only [cps_dbl]
-    rw [exR, mem_sep]
+    rw [exRl, mem_sep]
     refine ⟨fun ⟨hx, y, hy, h2⟩ => ?_, fun hx => ⟨hD x hx, x, hD x hx, (mem_sep).2
       ⟨jn_mem (hD x hx) (hD x hx), by rwa [evn_jn (hD x hx) (hD x hx)]⟩⟩⟩
     rw [mem_sep, evn_jn hx hy] at h2
     exact h2.2
   intro κ hκ
-  obtain ⟨Z, T, h1, h2, h3⟩ := (h.cps hl hA hd).compl_exR hl κ hκ
+  obtain ⟨Z, T, h1, h2, h3⟩ := (h.cps hl hA hd).compl_exRl hl κ hκ
   refine ⟨Z, T, h1, by rw [h2, key (h.subset hl)], fun ℙ hℙ G B hB => ?_⟩
   have h4 : SizeLt ℙ.P l := let ⟨α, hα, h5⟩ := hℙ; ⟨α, hl.isOrd.1 _ hκ _ hα, h5⟩
   have h5 : G.chkEmb (lam omega fun k => dbl k) = lam omega fun k => dbl k := by
     rw [G.chkEmb.map_lam (F' := fun k => dbl k) fun k _ => G.chkEmb.map_dbl k, G.chkEmb.map_omega]
   refine (h3 ℙ hℙ G B hB).trans ?_
-  change Rl G.Ext \ exR (sep (Rl G.Ext) fun x => DerivedModel.cps x (G.chkEmb _) ∈ E G B) = _
+  change Rl G.Ext \ exRl (sep (Rl G.Ext) fun x => DerivedModel.cps x (G.chkEmb _) ∈ E G B) = _
   rw [h5, key (h.isExtn hl h4 hB).subset]
 
 /-- Conjunctions. -/
@@ -181,18 +181,18 @@ theorem inter (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (h₁ : HasTrees l
   of_isExtn hl hA fun _ hℙ _ _ hB => (h₁.isExtn hl hℙ hB).inter hl hℙ (h₂.isExtn hl hℙ hB)
 
 /-- The formula `∀w ψ` is `¬∃w ¬ψ`. -/
-theorem allR (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (h : HasTrees l A D E) :
-    HasTrees l A (allR D) fun G B => DerivedModel.allR (E G B) := by
+theorem allRl (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) (h : HasTrees l A D E) :
+    HasTrees l A (allRl D) fun G B => DerivedModel.allRl (E G B) := by
   have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {A : W},
-      Rl W \ exR (Rl W \ A) = DerivedModel.allR A := fun {W} _ _ {A} =>
+      Rl W \ exRl (Rl W \ A) = DerivedModel.allRl A := fun {W} _ _ {A} =>
     SetModel.ext fun x => by
-      rw [mem_sdiff, exR, DerivedModel.allR, mem_sep, mem_sep]
+      rw [mem_sdiff, exRl, DerivedModel.allRl, mem_sep, mem_sep]
       refine and_congr_right fun hx => ⟨fun h1 y hy => ?_, fun h1 h2 => ?_⟩
       · by_contra h2
         exact h1 ⟨hx, y, hy, mem_sdiff.2 ⟨jn_mem hx hy, h2⟩⟩
       · obtain ⟨-, y, hy, h3⟩ := h2
         exact (mem_sdiff.1 h3).2 (h1 y hy)
-  have h1 := (h.compl hl hA).compl_exR hl
+  have h1 := (h.compl hl hA).compl_exRl hl
   simp only [key] at h1
   exact h1
 
@@ -215,11 +215,11 @@ theorem LCP.hasTrees_all (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) {P : V 
       fun G _ => sep (Rl G.Ext) fun z => ∀ y, y ∈ Rl G.Ext → Q G z y := by
   have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {P : W → W → Prop},
       (DP fun c : Fin 2 → W => P (c 0) (c 1)) →
-      allR (sep (Rl W) fun w => P (evn w) (odd w)) =
+      allRl (sep (Rl W) fun w => P (evn w) (odd w)) =
         sep (Rl W) fun z => ∀ y, y ∈ Rl W → P z y := fun {W} _ _ {P} hP => SetModel.ext fun x => by
     have hd : ∀ {n : ℕ} {f g : (Fin n → W) → W}, DT f → DT g → DP fun c => P (f c) (g c) :=
       fun hf hg => DP.comp₂ hP hf hg
-    rw [allR, mem_sep, mem_sep]
+    rw [allRl, mem_sep, mem_sep]
     refine and_congr_right fun hx => forall_congr' fun y => imp_congr_right fun hy => ?_
     rw [mem_sep, and_iff_right (jn_mem hx hy), evn_jn hx hy, odd_jn hx hy]
   have h1 : HasTrees l A (sep (Rl V) fun w => P (evn w) (odd w))
@@ -228,7 +228,7 @@ theorem LCP.hasTrees_all (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) {P : V 
       rw [← G.chkEmb.map_evn, ← G.chkEmb.map_odd]; exact h G _ _ (evn_mem hz) (odd_mem hz))
       (DP.comp₂ hP' (by prove_def) (by prove_def)) (DP.comp₂ (hQ' G) (by prove_def) (by prove_def))
   intro κ hκ
-  obtain ⟨Z, T, h2, h3, h4⟩ := h1.allR hl hA κ hκ
+  obtain ⟨Z, T, h2, h3, h4⟩ := h1.allRl hl hA κ hκ
   exact ⟨Z, T, h2, h3.trans (key hP'), fun ℙ hℙ G B hB =>
     (h4 ℙ hℙ G B hB).trans (key (hQ' G))⟩
 
@@ -348,11 +348,11 @@ theorem hasTrees_real (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) : ∀ {n :
       hl hA).congr key fun G B => key
   | n, .all φ => by
     have key : ∀ {W : Type u} [L.Structure W] [IsZF W] {A : W},
-        allR (rfS φ A) = rfS (.all φ) A := fun {W} _ _ {A} => SetModel.ext fun x => by
-      rw [mem_rfS, allR, mem_sep]
+        allRl (rfS φ A) = rfS (.all φ) A := fun {W} _ _ {A} => SetModel.ext fun x => by
+      rw [mem_rfS, allRl, mem_sep]
       refine and_congr_right fun hx => forall_congr' fun y => imp_congr_right fun hy => ?_
       rw [mem_rfS, and_iff_right (jn_mem hx hy), vals_jn hx hy]
-    exact ((hasTrees_real hl hA φ).allR hl hA).congr key fun G B => key
+    exact ((hasTrees_real hl hA φ).allRl hl hA).congr key fun G B => key
 
 variable {ℙ : ForcingNotion V} {G : Generic ℙ} {B : G.Ext}
 
@@ -454,9 +454,9 @@ theorem exists_real_of_trees (H : ∀ ψ : RF 1, ∃ Z T : V,
   have hyG := jn_mem hzG hy
   -- the first half of the code is `z`, and the code is on the tree of `φ`
   have h1 : DerivedModel.cps (jn (G.chkEmb z) y) (G.chkEmb (lam omega fun k => dbl k)) ∈
-      projM (G.chkEmb (clT (repl omega fun m => rst z m))) omega (G.chkEmb omega) := by
-    have h1 : z ∈ projM (clT (repl omega fun m => rst z m)) omega omega := by
-      rw [projM_clT, clS_rst hz]; simp
+      projM (G.chkEmb (closedTree (repl omega fun m => rst z m))) omega (G.chkEmb omega) := by
+    have h1 : z ∈ projM (closedTree (repl omega fun m => rst z m)) omega omega := by
+      rw [projM_closedTree, closedRl_rst hz]; simp
     have h2 := mem_projM_map G.chkEmb h1
     rw [G.chkEmb.map_omega] at h2
     rwa [G.chkEmb.map_lam (F' := fun k => dbl k) fun k _ => G.chkEmb.map_dbl k,
@@ -475,7 +475,7 @@ theorem exists_real_of_trees (H : ∀ ψ : RF 1, ∃ Z T : V,
     rw [G.chkEmb.map_omega] at h7
     exact h7 _ h5 h5
   obtain ⟨hwR, h6, h7⟩ := h4 w hw
-  rw [cps_dbl, projM_clT, clS_rst hz, mem_upair, or_self] at h6
+  rw [cps_dbl, projM_closedTree, closedRl_rst hz, mem_upair, or_self] at h6
   rw [cps_idω hwR] at h7
   have h8 := mem_projM_map G.chkEmb h7
   rw [G.chkEmb.map_omega, hT, vals, ← G.chkEmb.map_evn, ← G.chkEmb.map_odd, h6, hv] at h8

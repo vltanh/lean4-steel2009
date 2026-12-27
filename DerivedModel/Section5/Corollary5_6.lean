@@ -39,8 +39,8 @@ theorem corollary5_6_1 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) �
     ∃ d, IsFn (π d) (FinSeq omega) ∧
       (∀ s μ, s ∈ FinSeq (omega : J.Ext) → app m s = J.chkEmb μ → app (π d) s = towJ J π μ) ∧
       (∀ γ γ', IsOrd γ → π γ' = J.chkEmb γ →
-        ms omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) (J.chkEmb γ) =
-          π (ms omega ((J.uf (.countable hl)).j Z) d γ')) ∧
+        msTree omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) (J.chkEmb γ) =
+          π (msTree omega ((J.uf (.countable hl)).j Z) d γ')) ∧
       homS omega (sysStar (J.chkEmb Z) m) = π (homS omega d) := by
   have H := hδ'.smallColl hδ hπ
   obtain ⟨d, S⟩ := H.exists_sysMatch hm hm'
@@ -55,7 +55,8 @@ theorem corollary5_6_1 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) �
     rw [← H.map_FinSeq_omega]; exact hπ.emb.isFn_iff.2 S.isFn'
   have hord : ∀ {γ γ'}, IsOrd γ → π γ' = J.chkEmb γ → IsOrd γ' := fun hγ h1 =>
     hπ.emb.isOrd_iff.1 (show IsOrd (π _) from h1 ▸ J.chkEmb.isOrd_iff.2 hγ)
-  exact ⟨d, hdom, hval, fun γ γ' hγ h1 => by rw [← h1]; exact (S.ms_eq H hs.proj (hord hγ h1)).symm,
+  exact ⟨d, hdom, hval, fun γ γ' hγ h1 => by
+    rw [← h1]; exact (S.msTree_eq H hs.proj (hord hγ h1)).symm,
     S.homS_eq H hs⟩
 
 /-- Corollary 5.6(1) for weak homogeneity systems. (`cor:5.6-weak`) -/
@@ -66,8 +67,8 @@ theorem corollary5_6_1_weak (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable 
     ∃ d, IsFn (π d) (FinSeq omega) ∧
       (∀ s μ, s ∈ FinSeq (omega : J.Ext) → app m s = J.chkEmb μ → app (π d) s = towJ J π μ) ∧
       (∀ γ γ', IsOrd γ → π γ' = J.chkEmb γ →
-        wms omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) (J.chkEmb γ) =
-          π (wms omega ((J.uf (.countable hl)).j Z) d γ')) ∧
+        wmsTree omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) (J.chkEmb γ) =
+          π (wmsTree omega ((J.uf (.countable hl)).j Z) d γ')) ∧
       whomS omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) =
         π (whomS omega ((J.uf (.countable hl)).j Z) d) := by
   have H := hδ'.smallColl hδ hπ
@@ -83,7 +84,7 @@ theorem corollary5_6_1_weak (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable 
     rw [← H.map_FinSeq_omega]; exact hπ.emb.isFn_iff.2 S.isFn'
   have hord : ∀ {γ γ'}, IsOrd γ → π γ' = J.chkEmb γ → IsOrd γ' := fun hγ h1 =>
     hπ.emb.isOrd_iff.1 (show IsOrd (π _) from h1 ▸ J.chkEmb.isOrd_iff.2 hγ)
-  exact ⟨d, hdom, hval, fun γ γ' hγ h1 => by rw [← h1]; exact (S.wms_eq H (hord hγ h1)).symm,
+  exact ⟨d, hdom, hval, fun γ γ' hγ h1 => by rw [← h1]; exact (S.wmsTree_eq H (hord hγ h1)).symm,
     S.whomS_eq H⟩
 
 /-- A `κ`-homogeneous set of `V[J]` belongs to `M`, and it is `j(κ)`-homogeneous there: by
@@ -101,7 +102,7 @@ theorem SmallColl.exists_isHomK {ℙ : ForcingNotion V} {hℙ : SetModel.IsTower
   -- the measures of the system come from `V`
   obtain ⟨m, hm, hmv⟩ := exists_fn (R := fun s x => x ∈ i (meas κ Z) ∧
       app μ' s = ustar (FinSeq (i Z)) x) (FinSeq (omega : J.Ext)) fun s hs => by
-    have h3 := h.isMeas hs
+    have h3 := h.isMeasOn hs
     rw [← i.map_FinSeq] at h3
     obtain ⟨μ, hμ, h4⟩ := h3.exists_ustar_eq hκ H.size
     exact ⟨i μ, i.mem_iff.2 (mem_meas.2 hμ), by rw [h4, i.map_FinSeq]⟩
@@ -117,10 +118,10 @@ theorem SmallColl.exists_isHomK {ℙ : ForcingNotion V} {hℙ : SetModel.IsTower
   refine ⟨homS omega d, S.homS_eq H h, (J.uf hℙ).j Z, d, ⟨S.isFn'.isFunc fun s hs => ?_,
     fun s hs => ?_, fun s hs => ?_, fun s t hs ht hst => ?_⟩, rfl⟩
   · obtain ⟨μ, hμ, -, h3⟩ := S.val' H hs
-    rw [h3]; exact mem_meas₁.2 (H.isMeas₁_j hμ)
+    rw [h3]; exact mem_meas₁.2 (H.isMeasOn₁_j hμ)
   · obtain ⟨μ, hμ, -, h3⟩ := S.val' H hs
     rw [h3]
-    exact mem_meas.2 ((up_j_iff (P := fun _ c => IsMeas (c 0) (FinSeq (c 1)) (c 2)) (by prove_up)
+    exact mem_meas.2 ((up_j_iff (P := fun _ c => IsMeasOn (c 0) (FinSeq (c 1)) (c 2)) (by prove_up)
       (J.uf hℙ) ![κ, Z, μ]).2 hμ)
   · obtain ⟨μ, hμ, h3, h4⟩ := S.val' H hs
     have h5 := h.dim _ (hF hs)
@@ -164,12 +165,12 @@ theorem corollary5_6_2 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) �
         fun _ hx h => hπ.exists_eq_of_countable hl hδ.hasStrongEmb hx h⟩
     obtain ⟨a, rfl, ha⟩ := H.exists_isHomK hκ.1.1.isCard
       ((mem_HomLt.1 hA).2 _ (J.chkEmb.mem_iff.2 hκl))
-    have h1 : (J.uf (.countable hl)).j (Hom γ omega) = Hom ((J.uf (.countable hl)).j γ) omega :=
-      (up_j_iff (P := fun _ c => c 0 = Hom (c 1) omega) (by prove_up) (J.uf (.countable hl))
-        ![Hom γ omega, γ]).2 rfl
+    have h1 : (J.uf (.countable hl)).j (HomK γ omega) = HomK ((J.uf (.countable hl)).j γ) omega :=
+      (up_j_iff (P := fun _ c => c 0 = HomK (c 1) omega) (by prove_up) (J.uf (.countable hl))
+        ![HomK γ omega, γ]).2 rfl
     refine (hπ.mem_iff _ _).2 ?_
     rw [← hγl, h1]
-    exact mem_Hom.2 (ha.mono ((up_j_iff (P := fun _ c => c 0 ⊆ c 1) (by prove_up)
+    exact mem_HomK.2 (ha.mono ((up_j_iff (P := fun _ c => c 0 ⊆ c 1) (by prove_up)
       (J.uf (.countable hl)) ![γ, κ]).2 ((hlim.1.1.mem hκl).1 _ hγκ)))
   · intro A B hA _ hBA
     have hP : SizeLt (towerQ δ hl).P l :=

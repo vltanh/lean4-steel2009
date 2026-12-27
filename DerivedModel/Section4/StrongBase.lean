@@ -279,7 +279,7 @@ theorem proj_of_range {A B : Type u} [L.Structure A] [L.Structure B] [IsZFC A] [
 /-- **The base of Corollary 4.7.** If there is a strong cardinal, then for every ordinal `η` there
 is a pair of trees for a `Σ¹₂` set and the extensions by forcing notions of size less than `η`: the
 Shoenfield tree and the Martin-Solovay tree of the image of the strong cardinal. -/
-theorem HasTr.sig {V : Type u} [L.Structure V] [IsZFC V] {κ : V} (hκ : IsStr κ) (hκO : IsOrd κ)
+theorem HasTr.sig {V : Type u} [L.Structure V] [IsZFC V] {κ : V} (hκ : IsStrongEmb κ) (hκO : IsOrd κ)
     (Q : LPred.{u}) : HasTr V Q.sig := fun η hη => by
   obtain ⟨l, hl', hl, W, _, _, i, J, h⟩ := hκ (κ ∪ η) (hκO.union hη)
   have hlt : ∀ {γ}, IsOrd γ → γ ⊆ κ ∪ η → γ ∈ l := fun hγ h2 =>

@@ -8,8 +8,8 @@ public import DerivedModel.Section4.StrongStep
 
 * `LCR.jn`, `LCN.encn`, `LCP.ball`: joins, codes of initial segments and bounded quantifiers of
   locally constant functions and properties of reals are locally constant.
-* `evP`: the sequence of locally constant properties that says that a value of the function with a
-  given code is not `∅`. Its `Σ¹₂` set is the universal `Σ¹₂` set (`exists_evP_iff`).
+* `evCP`: the sequence of locally constant properties that says that a value of the function with a
+  given code is not `∅`. Its `Σ¹₂` set is the universal `Σ¹₂` set (`exists_evCP_iff`).
 * `DMap.evn`, `DMap.odd`, `DMap.jn`: operations on digit maps.
 * `sigR n`: the universal `Σ¹_{n+2}` set, in all models. It arises from the universal `Σ¹₂` set by
   `n` nested real quantifiers (`prj_sigR`).
@@ -112,7 +112,7 @@ theorem lcp_evC {j : V} : LCP (EvC j) := by
 end LC
 
 /-- The properties `EvC`, in all models. -/
-def evP : LPred.{u} where
+def evCP : LPred.{u} where
   P _ j x := EvC j x
   dp _ := by prove_def
   map {A B} E {j x} hj hx := by
@@ -134,14 +134,14 @@ def evP : LPred.{u} where
 variable {V : Type u} [L.Structure V] [IsZF V]
 
 /-- The properties say that a value of the function with the code `evn z` is not `∅`. -/
-theorem exists_evP_iff {z y y' : V} (hz : z ∈ Rl V) (hy : y ∈ Rl V) (hy' : y' ∈ Rl V) :
-    (∃ j, j ∈ (omega : V) ∧ evP.At j (jn (jn z y) y')) ↔
+theorem exists_evCP_iff {z y y' : V} (hz : z ∈ Rl V) (hy : y ∈ Rl V) (hy' : y' ∈ Rl V) :
+    (∃ j, j ∈ (omega : V) ∧ evCP.At j (jn (jn z y) y')) ↔
       ∃ k, k ∈ (omega : V) ∧ app (cf (evn z) (jn (jn (odd z) y) y')) k ≠ ∅ := by
   have h1 := jn_mem hz hy
   have hw : wd (jn (jn z y) y') = jn (jn (odd z) y) y' := by
     rw [wd, evn_jn h1 hy', odd_jn h1 hy', evn_jn hz hy, odd_jn hz hy]
   have hc : evn (evn (evn (jn (jn z y) y'))) = evn z := by rw [evn_jn h1 hy', evn_jn hz hy]
-  have h0 : ∀ j, evP.At j (jn (jn z y) y') ↔ EvC j (jn (jn z y) y') := fun _ => Iff.rfl
+  have h0 : ∀ j, evCP.At j (jn (jn z y) y') ↔ EvC j (jn (jn z y) y') := fun _ => Iff.rfl
   simp only [h0, EvC, hw, hc]
   have hU : sUnion (∅ : V) = ∅ := SetModel.ext fun z => by simp
   constructor
@@ -220,11 +220,11 @@ theorem cps_shD {z y : V} (hz : z ∈ Rl V) (hy : y ∈ Rl V) :
 
 /-- The universal `Σ¹_{n+2}` set, in all models. -/
 noncomputable def sigR : ℕ → RSet.{u}
-  | 0 => evP.sig
+  | 0 => evCP.sig
   | n + 1 => ((sigR n).compl.cps shD).ex
 
 /-- The class of sets that contains only the universal `Σ¹₂` set. -/
-def IsBs (D : RSet.{u}) : Prop := D = evP.sig
+def IsBs (D : RSet.{u}) : Prop := D = evCP.sig
 
 theorem prj_sigR : ∀ n, Prj IsBs n (sigR.{u} n)
   | 0 => .base rfl

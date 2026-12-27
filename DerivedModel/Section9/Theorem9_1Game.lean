@@ -45,7 +45,7 @@ section Pairs
 
 variable {I U l : V} {φ ψ : V → V → Prop}
 
-theorem isMeas₁_all (hU : IsMeas₁ I U) {φ : V → V → Prop}
+theorem isMeasOn₁_all (hU : IsMeasOn₁ I U) {φ : V → V → Prop}
     (h : ∀ k, k ∈ (omega : V) → sep I (φ k) ∈ U)
     (hd : DP fun c : Fin 2 → V => φ (c 0) (c 1) := by prove_def) :
     sep I (fun t => ∀ k, k ∈ (omega : V) → φ k t) ∈ U := by
@@ -59,7 +59,7 @@ theorem isMeas₁_all (hU : IsMeas₁ I U) {φ : V → V → Prop}
   · exact ((mem_sep).1 (((mem_sep).1 ht).2 _ (mem_repl_of_mem hk (by prove_def)))).2
 
 /-- An element of a countable set that is chosen almost everywhere is constant almost everywhere. -/
-theorem isMeas₁_const (hU : IsMeas₁ I U) {X : V} (hX : X ≼ᶜ omega) {φ : V → V → Prop}
+theorem isMeasOn₁_const (hU : IsMeasOn₁ I U) {X : V} (hX : X ≼ᶜ omega) {φ : V → V → Prop}
     (h : sep I (fun t => ∃ α, α ∈ X ∧ φ α t) ∈ U)
     (hd : DP fun c : Fin 2 → V => φ (c 0) (c 1) := by prove_def) :
     ∃ α, α ∈ X ∧ sep I (φ α) ∈ U := by
@@ -68,7 +68,7 @@ theorem isMeas₁_const (hU : IsMeas₁ I U) {X : V} (hX : X ≼ᶜ omega) {φ :
   by_contra hcon
   push Not at hcon
   obtain ⟨e, -, h1, h2⟩ := exists_enum_omega ∅ hX
-  have h3 := isMeas₁_all hU (φ := fun k t => app e k ∈ X → ¬ φ (app e k) t) fun k hk => by
+  have h3 := isMeasOn₁_all hU (φ := fun k t => app e k ∈ X → ¬ φ (app e k) t) fun k hk => by
     by_cases hk' : app e k ∈ X
     · exact ae_mono hU.ult ((ae_not_iff hU.ult (P := φ (app e k)) (by prove_def)).2 (hcon _ hk'))
         fun t _ h _ => h
@@ -77,14 +77,14 @@ theorem isMeas₁_const (hU : IsMeas₁ I U) {X : V} (hX : X ≼ᶜ omega) {φ :
   obtain ⟨k, hk, rfl⟩ := h2 α hα
   exact h5 k hk hα h4
 
-theorem AeL.mono (hU : IsMeas₁ I U) (h : AeL I U l φ)
+theorem AeL.mono (hU : IsMeasOn₁ I U) (h : AeL I U l φ)
     (h' : ∀ X t, X ∈ Pc l → t ∈ I → φ X t → ψ X t)
     (hd : DP fun c : Fin 2 → V => φ (c 0) (c 1) := by prove_def)
     (hd' : DP fun c : Fin 2 → V => ψ (c 0) (c 1) := by prove_def) : AeL I U l ψ :=
   Lg.mono h fun X hX h1 => ae_mono hU.ult h1 (fun t ht => h' X t hX ht) (hd.comp₂ (.const X) (.var 0))
     (hd'.comp₂ (.const X) (.var 0))
 
-theorem AeL.and (hl : LgHyp l) (hU : IsMeas₁ I U) (h : AeL I U l φ) (h' : AeL I U l ψ)
+theorem AeL.and (hl : LgHyp l) (hU : IsMeasOn₁ I U) (h : AeL I U l φ) (h' : AeL I U l ψ)
     (hd : DP fun c : Fin 2 → V => φ (c 0) (c 1) := by prove_def)
     (hd' : DP fun c : Fin 2 → V => ψ (c 0) (c 1) := by prove_def) :
     AeL I U l fun X t => φ X t ∧ ψ X t := by
@@ -94,16 +94,16 @@ theorem AeL.and (hl : LgHyp l) (hU : IsMeas₁ I U) (h : AeL I U l φ) (h' : AeL
     fun hf hg => DP.comp₂ hd' hf hg
   exact (Lg.and hl h h').mono fun X _ h3 => ae_and hU.ult h3.1 h3.2
 
-theorem AeL.all (hl : LgHyp l) (hU : IsMeas₁ I U) {φ : V → V → V → Prop}
+theorem AeL.all (hl : LgHyp l) (hU : IsMeasOn₁ I U) {φ : V → V → V → Prop}
     (h : ∀ k, k ∈ (omega : V) → AeL I U l (φ k))
     (hd : DP fun c : Fin 3 → V => φ (c 0) (c 1) (c 2) := by prove_def) :
     AeL I U l fun X t => ∀ k, k ∈ (omega : V) → φ k X t := by
   have h1 : ∀ {n : ℕ} {f g h : (Fin n → V) → V}, DT f → DT g → DT h →
       DP fun c => φ (f c) (g c) (h c) := fun hf hg hh => DP.comp₃ hd hf hg hh
   exact (Lg.all hl (P := fun k X => sep I (φ k X) ∈ U) h).mono fun X _ h2 =>
-    isMeas₁_all hU (φ := fun k t => φ k X t) h2
+    isMeasOn₁_all hU (φ := fun k t => φ k X t) h2
 
-theorem AeL.dich (hl : LgHyp l) (hU : IsMeas₁ I U)
+theorem AeL.dich (hl : LgHyp l) (hU : IsMeasOn₁ I U)
     (hd : DP fun c : Fin 2 → V => φ (c 0) (c 1) := by prove_def) :
     AeL I U l φ ∨ AeL I U l fun X t => ¬ φ X t := by
   have h1 : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => φ (f c) (g c) :=
@@ -111,26 +111,26 @@ theorem AeL.dich (hl : LgHyp l) (hU : IsMeas₁ I U)
   exact (Lg.dich hl (P := fun X => sep I (φ X) ∈ U)).imp_right fun h => h.mono fun X _ h2 =>
     (ae_not_iff hU.ult (P := φ X)).2 h2
 
-theorem AeL.exists (hl : LgHyp l) (hU : IsMeas₁ I U) (h : AeL I U l φ)
+theorem AeL.exists (hl : LgHyp l) (hU : IsMeasOn₁ I U) (h : AeL I U l φ)
     (hd : DP fun c : Fin 2 → V => φ (c 0) (c 1) := by prove_def) : ∃ X t, X ∈ Pc l ∧ t ∈ I ∧ φ X t := by
   obtain ⟨X, hX, h1⟩ := Lg.exists hl h
   obtain ⟨t, ht, h2⟩ := ae_exists hU.ult h1 (hd.comp₂ (.const X) (.var 0))
   exact ⟨X, t, hX, ht, h2⟩
 
 /-- **Normality for pairs.** -/
-theorem AeL.const (hl : LgHyp l) (hU : IsMeas₁ I U) {φ : V → V → V → Prop}
+theorem AeL.const (hl : LgHyp l) (hU : IsMeasOn₁ I U) {φ : V → V → V → Prop}
     (h : AeL I U l fun X t => ∃ α, α ∈ X ∧ φ α X t)
     (hd : DP fun c : Fin 3 → V => φ (c 0) (c 1) (c 2) := by prove_def) :
     ∃ α, α ∈ l ∧ AeL I U l (φ α) := by
   have h1 : ∀ {n : ℕ} {f g h : (Fin n → V) → V}, DT f → DT g → DT h →
       DP fun c => φ (f c) (g c) (h c) := fun hf hg hh => DP.comp₃ hd hf hg hh
   exact Lg.const hl (Q := fun X α => sep I (φ α X) ∈ U) (Lg.mono h fun X hX h2 =>
-    isMeas₁_const hU (mem_Pc.1 hX).2.1 (φ := fun α t => φ α X t) h2)
+    isMeasOn₁_const hU (mem_Pc.1 hX).2.1 (φ := fun α t => φ α X t) h2)
 
-theorem AeL.of_lg (hU : IsMeas₁ I U) {P : V → Prop} (h : Lg l P) : AeL I U l fun X _ => P X :=
+theorem AeL.of_lg (hU : IsMeasOn₁ I U) {P : V → Prop} (h : Lg l P) : AeL I U l fun X _ => P X :=
   h.mono fun _ _ h1 => (ae_const_iff hU.ult _).2 h1
 
-theorem AeL.of_mem (hl : LgHyp l) {A : V} (hU : IsMeas₁ I U) (h : A ∈ U) : AeL I U l fun _ t => t ∈ A :=
+theorem AeL.of_mem (hl : LgHyp l) {A : V} (hU : IsMeasOn₁ I U) (h : A ∈ U) : AeL I U l fun _ t => t ∈ A :=
   Lg.of_forall hl fun _ _ => (mem_iff_ae (hU.ult.sub A h)).1 h
 
 end Pairs
@@ -258,13 +258,13 @@ variable (h : PlHyp E T κ ν l P)
 
 include h
 
-theorem isMeas₁ (hs : s ∈ FinSeq (omega : V)) : IsMeas₁ (FinSeq κ) (app ν s) :=
+theorem isMeasOn₁ (hs : s ∈ FinSeq (omega : V)) : IsMeasOn₁ (FinSeq κ) (app ν s) :=
   mem_meas₁.1 (h.hom.sys.func.app_mem hs)
 
 /-- Almost all `X` and `t`: the conditions are closed, and `t` is in the section of the tree. -/
 theorem ae_base (hs : s ∈ FinSeq (omega : V)) : AeL (FinSeq κ) (app ν s) l fun X t =>
     IsCds (Qs P X) ∧ opair s t ∈ T ∧ dom t = dom s := by
-  have hU := h.isMeas₁ hs
+  have hU := h.isMeasOn₁ hs
   refine ((AeL.of_lg hU (Lg.isCds h.lg h.num)).and h.lg hU (AeL.of_mem h.lg hU (h.hom.large s hs))
     ).mono hU fun X t _ _ h1 => ⟨h1.1, (mem_sect.1 h1.2).2, ?_⟩
   exact (h.hom.tree.of_mem (mem_sect.1 h1.2).2).2.2
@@ -273,7 +273,7 @@ theorem ae_base (hs : s ∈ FinSeq (omega : V)) : AeL (FinSeq κ) (app ν s) l f
 theorem opponent (hp : p ∈ FinSeq (Rl V)) (hk : dom p ∉ E) (hg : GdP E T κ ν l P p) (hy : y ∈ Rl V) :
     ScP E T κ ν l P p y := by
   have hs := dgs_mem_pw (mem_pw_dom hp)
-  have hU := h.isMeas₁ (pw_subset _ hs)
+  have hU := h.isMeasOn₁ (pw_subset _ hs)
   refine (AeL.and h.lg hU hg (h.ae_base (pw_subset _ hs))).mono hU fun X t _ ht ⟨h1, h2, h3, h4⟩ α hα => ?_
   exact h1.opponent h2 hp (h4.trans (mem_pw.1 hs).2) hk h3 hy hα
 
@@ -285,8 +285,8 @@ theorem gdP_snoc (hp : p ∈ FinSeq (Rl V)) (hy : y ∈ Rl V) (hg : ScP E T κ �
   have hs' := dgs_mem_pw (mem_pw_dom hpy)
   have hsF := pw_subset _ hs
   have hsF' := pw_subset _ hs'
-  have hU := h.isMeas₁ hsF
-  have hU' := h.isMeas₁ hsF'
+  have hU := h.isMeasOn₁ hsF
+  have hU' := h.isMeasOn₁ hsF'
   have hd := dom_snoc hp hy
   have hsub : dgs p ⊆ dgs (snoc p y) := by
     have h1 := dgs_rst hpy (dom_mem_omega hp) (by rw [hd]; exact subset_succ _)
@@ -316,7 +316,7 @@ theorem exists_mem_MnP (hs : s ∈ FinSeq (omega : V)) (hp : p ∈ pw (Rl V) (do
     (hb : BdP E T κ ν l P p) : ∃ p₀, p₀ ∈ MnP E T κ ν l P s := by
   by_contra hcon
   push Not at hcon
-  have hU := h.isMeas₁ hs
+  have hU := h.isMeasOn₁ hs
   have hN : ∀ q, q ∈ sep (pw (Rl V) (dom s)) (fun q => dgs q = s ∧ BdP E T κ ν l P q) ↔
       q ∈ pw (Rl V) (dom s) ∧ dgs q = s ∧ BdP E T κ ν l P q := fun q => mem_sep
   have hD : DCon (sep (pw (Rl V) (dom s)) fun q => dgs q = s ∧ BdP E T κ ν l P q) :=
@@ -361,7 +361,7 @@ theorem exists_move (hp : p ∈ FinSeq (Rl V)) (hk : dom p ∈ E) (hg : GdP E T 
   have hsF := pw_subset _ hs'
   have hds : dom s = dom p := (mem_pw.1 hs').2
   have hkω : dom s ∈ (omega : V) := dom_mem_omega hsF
-  have hU := h.isMeas₁ hsF
+  have hU := h.isMeasOn₁ hsF
   have h0 := h.exists_mem_MnP hsF (hds.symm ▸ mem_pw_dom hp) hs.symm ⟨hg, hcon⟩
   have hM := h.MnP_mem hsF h0
   obtain ⟨p₀, hp₀⟩ := h0
@@ -414,7 +414,7 @@ theorem gdP_empty (hr : Lg l fun X => Ranked E T κ (Qs P X) (pw (Rl V) ∅) ∅
     have h1 := dgs_mem_pw (mem_pw_zero.2 (rfl : (∅ : V) = ∅) : ∅ ∈ pw (Rl V) ∅)
     exact mem_pw_zero.1 h1
   have hs : (∅ : V) ∈ FinSeq (omega : V) := empty_mem_FinSeq _
-  have hU := h.isMeas₁ hs
+  have hU := h.isMeasOn₁ hs
   rw [GdP, hd]
   refine AeL.mono hU (AeL.and h.lg hU (AeL.of_lg hU hr) (h.ae_base hs)) fun X t _ ht ⟨h1, h2, _, h4⟩ => ?_
   rw [dom_empty] at h4

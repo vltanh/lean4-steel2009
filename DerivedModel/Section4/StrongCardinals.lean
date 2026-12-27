@@ -73,14 +73,14 @@ theorem mem_sigU_succ {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {z : V} : 
 /-- The sets `sigR n` are the universal sets. -/
 theorem sigR_S {V : Type u} [L.Structure V] [IsZF V] : ∀ n, (sigR n).S ⟨V⟩ = sigU V (n + 1)
   | 0 => SetModel.ext fun z => by
-    refine evP.mem_sigS.trans ?_
+    refine evCP.mem_sigS.trans ?_
     rw [mem_sigU_succ]
     refine and_congr_right fun hz => exists_congr fun y => and_congr_right fun hy => ?_
     have h1 := jn_mem (evn_mem hz) (jn_mem (odd_mem hz) hy)
     rw [mem_sigU_zero, and_iff_right h1, evn_jn (evn_mem hz) (jn_mem (odd_mem hz) hy),
       odd_jn (evn_mem hz) (jn_mem (odd_mem hz) hy)]
     push Not
-    exact forall_congr' fun y' => imp_congr_right fun hy' => exists_evP_iff hz hy hy'
+    exact forall_congr' fun y' => imp_congr_right fun hy' => exists_evCP_iff hz hy hy'
   | n + 1 => SetModel.ext fun z => by rw [mem_sigR_succ, mem_sigU_succ, sigR_S n]
 
 /-! ### The trees -/
@@ -89,7 +89,7 @@ section Strongs
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
-theorem IsStrongCard.isStr {κ : V} (h : IsStrongCard κ) : IsStr κ := fun α hα => by
+theorem IsStrongCard.isStrongEmb {κ : V} (h : IsStrongCard κ) : IsStrongEmb κ := fun α hα => by
   obtain ⟨l, hl, hlV, M, J, hJ⟩ := h.2 (α ∪ omega) (hα.union isOrd_omega)
   have hlt : ∀ {γ}, IsOrd γ → γ ⊆ α ∪ omega → γ ∈ l := fun hγ h2 =>
     ((hγ.subset_iff (hα.union isOrd_omega)).1 h2).elim (fun h3 => hlV.1.1.trans h3 hl)
@@ -129,8 +129,8 @@ theorem hasTr_of_strongs [Countable V] {n : ℕ} (g : ℕ → V) (hg : ∀ i, i 
     HasTr G.Ext D :=
   HasTr.of_prj (fun D hD => by
     obtain ⟨Q, rfl⟩ := hB D hD
-    exact .sig (hg 0 n.succ_pos).isStr (hg 0 n.succ_pos).1.1 Q) g (n + 1)
-      (fun i hi => ⟨(hg i hi).isStr, (hg i hi).1.1⟩) hlt G hc D hD
+    exact .sig (hg 0 n.succ_pos).isStrongEmb (hg 0 n.succ_pos).1.1 Q) g (n + 1)
+      (fun i hi => ⟨(hg i hi).isStrongEmb, (hg i hi).1.1⟩) hlt G hc D hD
 
 /-- The tree for the real quantifier. -/
 theorem TrPair.proj_exTree {η Y Z T U : V} {D : RSet.{u}} (h : TrPair D η Y Z T U)
@@ -138,7 +138,7 @@ theorem TrPair.proj_exTree {η Y Z T U : V} {D : RSet.{u}} (h : TrPair D η Y Z 
     proj (G.chkEmb (exTree T Y)) (G.chkEmb (prod omega Y)) = D.ex.S ⟨G.Ext⟩ :=
   SetModel.ext fun x => by
     refine (G.chkEmb.mem_proj_exTree h.left).trans ?_
-    rw [(h.gen ℙ hℙ G).1, show D.ex.S ⟨G.Ext⟩ = exR (D.S ⟨G.Ext⟩) from rfl, exR, mem_sep]
+    rw [(h.gen ℙ hℙ G).1, show D.ex.S ⟨G.Ext⟩ = exRl (D.S ⟨G.Ext⟩) from rfl, exRl, mem_sep]
 
 /-- A pair of trees for the set `D` projects to `D` and to its complement in `V`. -/
 theorem TrPair.ground {η Y Z T U : V} {D : RSet.{u}} (h : TrPair D η Y Z T U)
@@ -178,7 +178,7 @@ theorem HasStrongs.hasTr {n : ℕ} (h : HasStrongs (n + 1) κ) (hμ : IsCardOf (
     (G : Generic (colOm μ)) : HasTr G.Ext (sigR (n + 1)) := by
   obtain ⟨f, hf, h1⟩ := h
   obtain ⟨g, hg, hlt⟩ := exists_sorted f hf fun i => (h1 i).1.1.1
-  refine hasTr_of_strongs g (fun i hi => ?_) hlt G (fun i hi => ?_) (fun D hD => ⟨evP, hD⟩)
+  refine hasTr_of_strongs g (fun i hi => ?_) hlt G (fun i hi => ?_) (fun D hD => ⟨evCP, hD⟩)
     (prj_sigR (n + 1))
   · obtain ⟨k, hk⟩ := hg i hi
     rw [hk]; exact (h1 k).1
@@ -369,7 +369,7 @@ theorem corollary4_8 (hl : IsCard l)
         (fun D hD => hD) hD.mono
     have hi' : i + 1 < N + 2 := Nat.succ_lt_succ hi
     obtain ⟨h2, h3⟩ := hg1 (i + 1) hi'
-    have hin := h2.isStr.isInacc h2.1.1
+    have hin := h2.isStrongEmb.isInacc h2.1.1
     have hl' := hin.isLim
     have h4 : power (power (g i)) ≼ᶜ l := ((leC_of_subset (isTrans_Vs hl'.1 _
       (power_mem_Vs hl' (power_mem_Vs hl' (ord_mem_Vs hl' (hlt i _ (Nat.lt_succ_self i) hi')))))).trans

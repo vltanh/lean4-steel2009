@@ -44,7 +44,7 @@ noncomputable def oddF (V : Type u) [L.Structure V] [IsZF V] : V := lam omega fu
 
 /-- A tree that projects to the set of the reals `z` with `(z ⊕ c) ∘ a ∈ p[T]`. -/
 noncomputable def pullT {V : Type u} [L.Structure V] [IsZF V] (a c Y T : V) : V :=
-  exT (prod Y omega) (comb a Y T (oddF V) omega (clT (rsts c)))
+  exT (prod Y omega) (comb a Y T (oddF V) omega (closedTree (rsts c)))
 
 section ZF
 
@@ -57,9 +57,9 @@ theorem cps_oddF (hx : x ∈ Rl V) : cps x (oddF V) = odd x :=
   (isFunc_cps (mem_Rl.1 hx) isFunc_oddF).ext (isFunc_odd (mem_Rl.1 hx)) fun k hk => by
     rw [app_cps hk, oddF, app_lam hk, odd, app_lam hk]
 
-theorem mem_clS_rsts (hc : c ∈ Rl V) : x ∈ clS (rsts c) ↔ x = c := by
+theorem mem_closedRl_rsts (hc : c ∈ Rl V) : x ∈ closedRl (rsts c) ↔ x = c := by
   have h1 : ∀ s, s ∈ rsts c ↔ s ∈ FinSeq (omega : V) ∧ rst c (dom s) = s := fun s => mem_sep
-  rw [mem_clS]
+  rw [mem_closedRl]
   constructor
   · rintro ⟨hx, h⟩
     have hx' := mem_Rl.1 hx
@@ -81,14 +81,14 @@ theorem mem_projM_pullT (ha : IsFunc a omega omega) (hc : c ∈ Rl V) :
   · rintro ⟨w, hw, rfl⟩
     obtain ⟨hw, h1, h2⟩ := (mem_projM_comb ha isFunc_oddF).1 hw
     have hw' := mem_Rl.2 hw
-    rw [projM_clT, cps_oddF hw', mem_clS_rsts hc] at h2
+    rw [projM_closedTree, cps_oddF hw', mem_closedRl_rsts hc] at h2
     rw [← h2, jn_evn_odd hw']
     exact ⟨evn_mem hw', h1⟩
   · rintro ⟨hz, h⟩
     have hw := jn_mem hz hc
     refine ⟨jn z c, (mem_projM_comb ha isFunc_oddF).2 ⟨mem_Rl.1 hw, h, ?_⟩, evn_jn hz hc⟩
-    rw [projM_clT, cps_oddF hw, odd_jn hz hc]
-    exact (mem_clS_rsts hc).2 rfl
+    rw [projM_closedTree, cps_oddF hw, odd_jn hz hc]
+    exact (mem_closedRl_rsts hc).2 rfl
 
 theorem isTr_pullT : IsTr omega (prod omega (prod Y omega)) (pullT a c Y T) := isTr_exT isTr_comb
 
@@ -102,7 +102,7 @@ theorem map_pullT {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZ
   have h2 : e (oddF W) = oddF U := by
     rw [oddF, oddF, e.map_lam (F' := fun k => succ (dbl k)) fun k _ => by rw [← e.map_dbl, ← e.map_succ],
       e.map_omega]
-  rw [pullT, pullT, map_exT, map_comb, map_clT, h1, h2, e.map_prod, e.map_omega]
+  rw [pullT, pullT, map_exT, map_comb, map_closedTree, h1, h2, e.map_prod, e.map_omega]
 
 /-- Preimages under the functions `z ↦ (z ⊕ c) ∘ a` of `δ`-universally Baire sets are
 `δ`-universally Baire. -/

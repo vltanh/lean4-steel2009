@@ -83,7 +83,7 @@ theorem isOmega1_derivedM (hl : IsLimWoodin l) (G : Generic (levyCol l)) :
       e.ordCode_iff.1 h6⟩⟩
   · -- a countable ordinal of the derived model
     obtain ⟨x, hx, h2⟩ := (leC_omega_iff_exists_ordCode hα).1 h1
-    obtain ⟨β, hβ, -, K, h, y, hy, hxy⟩ := exists_common_stage G hlO (empty_mem_lim hl.1) ![(x : G.Ext)]
+    obtain ⟨β, hβ, -, K, h, y, hy, hxy⟩ := exists_common_isRestr G hlO (empty_mem_lim hl.1) ![(x : G.Ext)]
       fun i => by fin_cases i; exact (mem_Rl_derivedM_iff hl.1 G x).1 hx
     have hxy : e x = h.emb (y 0) := hxy 0
     have h3 := e.ordCode h2

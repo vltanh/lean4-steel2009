@@ -9,16 +9,16 @@ General facts about ultrafilters and measures. The closure properties of the hom
 (`Section2/Closure.lean`) and Proposition 2.5 of J. R. Steel, *The derived model theorem*, rest on
 them.
 
-* `IsMeas.ae_ball'`, `IsMeas.ae_bex'`: fewer than `κ` properties that hold almost everywhere, in a
-  model of ZFC. The set `κ` need not be an ordinal.
+* `IsMeasOn.ae_ball'`, `IsMeasOn.ae_bex'`: fewer than `κ` properties that hold almost everywhere, in
+  a model of ZFC. The set `κ` need not be an ordinal.
 * `img I J F μ`: the image of the measure `μ` on `I` under the definable operation `F`, as a measure
-  on `J`, if `F i ∈ J` for almost all `i`; `mem_img`, `ae_img_iff`, `isUltOn_img`, `IsMeas.image`,
-  `IsMeas₁.image`.
-* `IsMeas₁.exists_additivity`: the additivity of a nonprincipal countably additive measure is a
-  measurable cardinal. `IsMeas.isInacc`: measurable cardinals are inaccessible.
-  `IsMeas₁.prin_or_inacc`: a countably additive measure is principal, or it is `κ`-additive for an
+  on `J`, if `F i ∈ J` for almost all `i`; `mem_img`, `ae_img_iff`, `isUltOn_img`, `IsMeasOn.image`,
+  `IsMeasOn₁.image`.
+* `IsMeasOn₁.exists_additivity`: the additivity of a nonprincipal countably additive measure is a
+  measurable cardinal. `IsMeasOn.isInacc`: measurable cardinals are inaccessible.
+  `IsMeasOn₁.prin_or_inacc`: a countably additive measure is principal, or it is `κ`-additive for an
   inaccessible cardinal `κ` that bounds its additivity.
-* `IsMeas₁.ae_ball_funcs`: a countably additive measure that is `κ`-additive for some `κ > |Y|` is
+* `IsMeasOn₁.ae_ball_funcs`: a countably additive measure that is `κ`-additive for some `κ > |Y|` is
   closed under the intersections of families that are indexed by `Y^ω`.
 -/
 
@@ -42,7 +42,7 @@ theorem SizeLt_repl {x : V} (hx : SizeLt x κ) {F : V → V}
 
 /-- Fewer than `κ` properties that hold almost everywhere hold almost everywhere together. The set
 `κ` need not be an ordinal. -/
-theorem IsMeas.ae_ball' (h : IsMeas κ I μ) (hJ : SizeLt J κ) (h1 : ∀ j, j ∈ J → sep I (P j) ∈ μ)
+theorem IsMeasOn.ae_ball' (h : IsMeasOn κ I μ) (hJ : SizeLt J κ) (h1 : ∀ j, j ∈ J → sep I (P j) ∈ μ)
     (hP : DP fun c : Fin 2 → V => P (c 0) (c 1) := by prove_def) :
     sep I (fun i => ∀ j, j ∈ J → P j i) ∈ μ := by
   have hP' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => P (f c) (g c) :=
@@ -55,7 +55,7 @@ theorem IsMeas.ae_ball' (h : IsMeas κ I μ) (hJ : SizeLt J κ) (h1 : ∀ j, j �
 
 /-- If almost every `i` has one of fewer than `κ` properties, one of them holds almost
 everywhere. -/
-theorem IsMeas.ae_bex' (h : IsMeas κ I μ) (hJ : SizeLt J κ)
+theorem IsMeasOn.ae_bex' (h : IsMeasOn κ I μ) (hJ : SizeLt J κ)
     (h1 : sep I (fun i => ∃ j, j ∈ J ∧ P j i) ∈ μ)
     (hP : DP fun c : Fin 2 → V => P (c 0) (c 1) := by prove_def) :
     ∃ j, j ∈ J ∧ sep I (P j) ∈ μ := by
@@ -134,18 +134,18 @@ section ImagesZFC
 variable {V : Type u} [L.Structure V] [IsZFC V] {κ I J μ : V} {F : V → V}
 
 /-- The image of a `κ`-additive measure is `κ`-additive. -/
-theorem IsMeas.image (h : IsMeas κ I μ) (hJ : sep I (fun i => F i ∈ J) ∈ μ)
-    (hF : DT fun c : Fin 1 → V => F (c 0) := by prove_def) : IsMeas κ J (img I J F μ) := by
+theorem IsMeasOn.image (h : IsMeasOn κ I μ) (hJ : sep I (fun i => F i ∈ J) ∈ μ)
+    (hF : DT fun c : Fin 1 → V => F (c 0) := by prove_def) : IsMeasOn κ J (img I J F μ) := by
   have hF' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => F (f c) := fun hf =>
     hF.subst (t := fun _ => _) fun _ => hf
   refine ⟨isUltOn_img h.ult hJ hF, fun B hB h1 => (ae_img_iff h.ult hJ (by prove_def) hF).2 ?_⟩
   exact h.ae_ball' h1 (P := fun A i => F i ∈ A) fun A hA => ((mem_img hF).1 (hB A hA)).2
 
 /-- The image of a countably additive measure is countably additive. -/
-theorem IsMeas₁.image (h : IsMeas₁ I μ) (hJ : sep I (fun i => F i ∈ J) ∈ μ)
-    (hF : DT fun c : Fin 1 → V => F (c 0) := by prove_def) : IsMeas₁ J (img I J F μ) := by
+theorem IsMeasOn₁.image (h : IsMeasOn₁ I μ) (hJ : sep I (fun i => F i ∈ J) ∈ μ)
+    (hF : DT fun c : Fin 1 → V => F (c 0) := by prove_def) : IsMeasOn₁ J (img I J F μ) := by
   obtain ⟨κ, hκ⟩ := exists_omega1 (V := V)
-  exact (isMeas_omega1_iff hκ).1 (((isMeas_omega1_iff hκ).2 h).image hJ hF)
+  exact (isMeasOn_omega1_iff hκ).1 (((isMeasOn_omega1_iff hκ).2 h).image hJ hF)
 
 end ImagesZFC
 
@@ -173,9 +173,9 @@ theorem inter_mem_of_leC (h : IsUltOn I μ) {F : V} (hF : F ⊆ μ) (hFJ : F ≼
 /-- **The additivity of a nonprincipal countably additive measure is a measurable cardinal.** For a
 nonprincipal `μ` on `I` there are a cardinal `κ > ω`, the largest one such that `μ` is
 `κ`-additive, and a nonprincipal `κ`-additive measure on `κ`, an image of `μ`. -/
-theorem IsMeas₁.exists_additivity (h : IsMeas₁ I μ) (hn : ∀ a, a ∈ I → μ ≠ prin I a) :
-    ∃ κ, IsCard κ ∧ omega ∈ κ ∧ IsMeas κ I μ ∧ (∀ κ', IsOrd κ' → IsMeas κ' I μ → κ' ⊆ κ) ∧
-      ∃ U, IsMeas κ κ U ∧ ∀ α, upair α α ∉ U := by
+theorem IsMeasOn₁.exists_additivity (h : IsMeasOn₁ I μ) (hn : ∀ a, a ∈ I → μ ≠ prin I a) :
+    ∃ κ, IsCard κ ∧ omega ∈ κ ∧ IsMeasOn κ I μ ∧ (∀ κ', IsOrd κ' → IsMeasOn κ' I μ → κ' ⊆ κ) ∧
+      ∃ U, IsMeasOn κ κ U ∧ ∀ α, upair α α ∉ U := by
   have hU := h.ult
   let Q : V → Prop := fun κ => ∃ F, (∀ ξ, ξ ∈ κ → app F ξ ∈ μ) ∧
     sep I (fun i => ∀ ξ, ξ ∈ κ → i ∈ app F ξ) ∉ μ
@@ -204,7 +204,7 @@ theorem IsMeas₁.exists_additivity (h : IsMeas₁ I μ) (hn : ∀ a, a ∈ I �
     hF' (ae_mono hU h1 fun i _ h2 ξ hξ => h2 _ (mem_repl_of_mem hξ))
   have hsub : repl κ (app F) ⊆ μ := fun B hB => by
     obtain ⟨ξ, hξ, rfl⟩ := (mem_repl).1 hB; exact hF ξ hξ
-  have hκμ : IsMeas κ I μ := ⟨hU, fun A hA ⟨β, hβ, h1⟩ => hgood β hβ A hA h1⟩
+  have hκμ : IsMeasOn κ I μ := ⟨hU, fun A hA ⟨β, hβ, h1⟩ => hgood β hβ A hA h1⟩
   have hκc : IsCard κ := ⟨hκ, fun β hβ h1 =>
     hbad (hgood β hβ _ hsub ((repl_leC κ).trans h1))⟩
   have hκω : omega ∈ κ := (isOrd_omega.mem_or_subset hκ).resolve_right fun h1 =>
@@ -228,7 +228,7 @@ theorem IsMeas₁.exists_additivity (h : IsMeas₁ I μ) (hn : ∀ a, a ∈ I �
 
 /-- A nonprincipal `κ`-additive measure on a cardinal `κ > ω` contains no set of size less than
 `κ`. -/
-theorem IsMeas.notMem_of_sizeLt (hU : IsMeas κ I U) (hn : ∀ α, upair α α ∉ U) {A : V}
+theorem IsMeasOn.notMem_of_sizeLt (hU : IsMeasOn κ I U) (hn : ∀ α, upair α α ∉ U) {A : V}
     (hA : SizeLt A κ) : A ∉ U := fun h1 => by
   obtain ⟨j, hj, h2⟩ := hU.ae_bex' hA (P := fun j i => i = j) (ae_of_mem hU.ult h1 fun i hi =>
     ⟨i, hi, rfl⟩)
@@ -236,7 +236,7 @@ theorem IsMeas.notMem_of_sizeLt (hU : IsMeas κ I U) (hn : ∀ α, upair α α �
     rw [mem_upair, or_self] at hi; exact hi ▸ hU.ult.sub _ h1 j hj)
 
 /-- **Measurable cardinals are inaccessible.** -/
-theorem IsMeas.isInacc (hU : IsMeas κ κ U) (hκ : IsCard κ) (hω : omega ∈ κ)
+theorem IsMeasOn.isInacc (hU : IsMeasOn κ κ U) (hκ : IsCard κ) (hω : omega ∈ κ)
     (hn : ∀ α, upair α α ∉ U) : IsInacc κ := by
   have hsmall : ∀ {A}, SizeLt A κ → A ∉ U := fun hA => hU.notMem_of_sizeLt hn hA
   have hself : ∀ {α}, α ∈ κ → SizeLt α κ := fun hα => ⟨_, hα, .refl _⟩
@@ -286,8 +286,8 @@ theorem IsMeas.isInacc (hU : IsMeas κ κ U) (hκ : IsCard κ) (hω : omega ∈ 
 
 /-- A countably additive measure is principal, or it is `κ`-additive for an inaccessible cardinal
 `κ` that bounds the ordinals `κ'` for which it is `κ'`-additive. -/
-theorem IsMeas₁.prin_or_inacc (h : IsMeas₁ I μ) : (∃ a, a ∈ I ∧ μ = prin I a) ∨
-    ∃ κ, IsInacc κ ∧ IsMeas κ I μ ∧ ∀ κ', IsOrd κ' → IsMeas κ' I μ → κ' ⊆ κ := by
+theorem IsMeasOn₁.prin_or_inacc (h : IsMeasOn₁ I μ) : (∃ a, a ∈ I ∧ μ = prin I a) ∨
+    ∃ κ, IsInacc κ ∧ IsMeasOn κ I μ ∧ ∀ κ', IsOrd κ' → IsMeasOn κ' I μ → κ' ⊆ κ := by
   by_cases hn : ∃ a, a ∈ I ∧ μ = prin I a
   · exact .inl hn
   push Not at hn
@@ -302,7 +302,7 @@ theorem _root_.SetModel.IsInacc.sizeLt_funcs (hκ : IsInacc κ) (hJ : SizeLt J �
 /-- **Measures are sufficiently additive.** A countably additive measure that is `κ`-additive for
 some `κ` with `|Y| < κ` is closed under the intersections of families that are indexed by `Y^ω`: its
 additivity is a measurable cardinal, unless it is principal, and `|Y^ω|` is smaller. -/
-theorem IsMeas₁.ae_ball_funcs (h₁ : IsMeas₁ I μ) (h : IsMeas κ I μ) (hκ : IsOrd κ)
+theorem IsMeasOn₁.ae_ball_funcs (h₁ : IsMeasOn₁ I μ) (h : IsMeasOn κ I μ) (hκ : IsOrd κ)
     (hY : SizeLt Y κ) {P : V → V → Prop} (h1 : ∀ x, x ∈ funcs omega Y → sep I (P x) ∈ μ)
     (hP : DP fun c : Fin 2 → V => P (c 0) (c 1) := by prove_def) :
     sep I (fun i => ∀ x, x ∈ funcs omega Y → P x i) ∈ μ := by

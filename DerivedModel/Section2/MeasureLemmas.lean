@@ -13,13 +13,13 @@ are proved in models of ZF.
 
 ## Definability
 
-* `DP.isMeas`, `DT.meas`, `DP.projects`, `DP.isHomog`, `DT.homS`, `DT.uord`, `DP.piMap`, `DT.ms`,
-  ... (attribute `defn`) and `UP.isMeas`, `UT.meas`, ... (attribute `defnu`): the predicates and
-  terms of `Section2/Defs.lean` are definable, uniformly in the model. The tactics `prove_def` and
-  `prove_up` use them.
+* `DP.isMeasOn`, `DT.meas`, `DP.projects`, `DP.isHomog`, `DT.homS`, `DT.uord`, `DP.piMap`,
+  `DT.msTree`, ... (attribute `defn`) and `UP.isMeasOn`, `UT.meas`, ... (attribute `defnu`): the
+  predicates and terms of `Section2/Defs.lean` are definable, uniformly in the model. The tactics
+  `prove_def` and `prove_up` use them.
 * `DP.absCompl`, `DP.isAbsCompl`, `DP.isUBk`, `DT.UBk`: the notions that quantify over generic
   extensions are definable in countable models. `mem_UBk`.
-* `isMeas_iff`, `isHomog_iff`, `isWHomog_iff`, ...: the structures as conjunctions.
+* `isMeasOn_iff`, `isHomog_iff`, `isWHomog_iff`, ...: the structures as conjunctions.
 
 ## Finite sequences
 
@@ -33,9 +33,10 @@ The facts that do not mention the notions of Section 2 are in `Basic/FiniteSeque
 
 ## Membership
 
-* `mem_meas`, `mem_meas₁`, `mem_homS`, `mem_Hom`, `mem_HomLt`, `mem_sect`, `mem_sectB`,
-  `mem_whomS`, `opair_mem_ltU`, `mem_msB`, `mem_ms`, `opair_mem_ms`, `mem_wms`, `opair_mem_wms`,
-  `mem_ustar`; and `app_twr`, `app_subTwr`, `app_sysStar`, `dom_sysStar`, `ustar_self`.
+* `mem_meas`, `mem_meas₁`, `mem_homS`, `mem_HomK`, `mem_HomLt`, `mem_sect`, `mem_sectB`,
+  `mem_whomS`, `opair_mem_ltU`, `mem_msB`, `mem_msTree`, `opair_mem_msTree`, `mem_wmsTree`,
+  `opair_mem_wmsTree`, `mem_ustar`; and `app_twr`, `app_subTwr`, `app_sysStar`, `dom_sysStar`,
+  `ustar_self`.
 * `IsTr.of_mem`, `IsTr.rst_mem`, `IsTr.sect_subset_pw`, `mem_projM_iff_sect`: trees and sections.
 
 ## Ultrafilters and measures
@@ -44,36 +45,36 @@ A property `P` holds almost everywhere if `sep I P ∈ μ`.
 
 * `ae_mono`, `ae_of_mem`, `ae_of_forall`, `ae_and`, `ae_not_iff`, `ae_exists`, `ae_const_iff`,
   `ae_congr`, `mem_iff_ae`, `ult_eq_of_subset`, `ult_fin_inter`: the calculus for one ultrafilter.
-* `prin I a`: the principal ultrafilter at `a`; `mem_prin`, `isMeas_prin`, `isMeas₁_prin`,
+* `prin I a`: the principal ultrafilter at `a`; `mem_prin`, `isMeasOn_prin`, `isMeasOn₁_prin`,
   `eq_prin_of_mem`.
-* `IsMeas.ae_ball`, `IsMeas₁.ae_ball`, `IsMeas.iInter_mem`, `IsMeas₁.iInter_mem`: intersections of
-  families that are indexed by a small set; `IsMeas.ae_bex`, `IsMeas₁.ae_bex`: one of few
-  properties holds almost everywhere; `IsMeas.exists_eq_prin`, `IsMeas₁.exists_eq_prin`: a measure
-  on a small set is principal.
-* `IsMeas.mono`, `meas_mono`; `IsMeas.isMeas₁`, `meas_subset_meas₁`: `meas κ Z ⊆ meas₁ Z` for
-  `ω ∈ κ`; `isMeas_iff_isUltOn`, `meas₁_subset_meas`: for `κ ⊆ ω` the `κ`-additive measures are
+* `IsMeasOn.ae_ball`, `IsMeasOn₁.ae_ball`, `IsMeasOn.iInter_mem`, `IsMeasOn₁.iInter_mem`:
+  intersections of families that are indexed by a small set; `IsMeasOn.ae_bex`, `IsMeasOn₁.ae_bex`:
+  one of few properties holds almost everywhere; `IsMeasOn.exists_eq_prin`,
+  `IsMeasOn₁.exists_eq_prin`: a measure on a small set is principal.
+* `IsMeasOn.mono`, `meas_mono`; `IsMeasOn.isMeasOn₁`, `meas_subset_meas₁`: `meas κ Z ⊆ meas₁ Z` for
+  `ω ∈ κ`; `isMeasOn_iff_isUltOn`, `meas₁_subset_meas`: for `κ ⊆ ω` the `κ`-additive measures are
   the ultrafilters.
-* `IsMeas.isCM`, `isMeas_of_isCM`, `isMeas_iff_isCM`, `meas_eq_cms`: the complete ultrafilters
+* `IsMeasOn.isCM`, `isMeasOn_of_isCM`, `isMeasOn_iff_isCM`, `meas_eq_cms`: the complete ultrafilters
   `IsCM` and `cms` of the library.
 
 ## Dimension and projections
 
-* `IsDim.unique`, `IsMeas₁.exists_isDim`, `isDim_zero_iff` (dimension `0` means principal at `∅`).
-* `mprj Z m μ`: the projection of `μ` to `Z^m`, with `mem_mprj`, `IsMeas.mprj`, `IsMeas₁.mprj`,
+* `IsDim.unique`, `IsMeasOn₁.exists_isDim`, `isDim_zero_iff` (dimension `0` means principal at `∅`).
+* `mprj Z m μ`: the projection of `μ` to `Z^m`, with `mem_mprj`, `IsMeasOn.mprj`, `IsMeasOn₁.mprj`,
   `isDim_mprj`, `projects_mprj`, `Projects.eq_mprj`, `Projects.unique`.
 * `Projects.mem_iff`, `Projects.ae_iff`: `P(u)` holds `ν`-almost everywhere if and only if
   `P(u ↾ m)` holds `μ`-almost everywhere; `projects_of`: one direction is enough.
 * `Projects.refl`, `Projects.trans`, `Projects.of_subset`, `Projects.dim_subset`,
-  `Projects.eq_of_dim_eq`, `Projects.isMeas`, `Projects.isMeas₁`.
+  `Projects.eq_of_dim_eq`, `Projects.isMeasOn`, `Projects.isMeasOn₁`.
 
 ## Towers and homogeneity systems
 
-* `IsTower.isMeas₁`, `IsTower.isDim`, `IsTower.projects`, `IsTower.zero`, `isTower_of_succ`,
-  `IsTower.isCohSeq`; `IsTower.ctblComplete_iff`: the threads are in `Z^ω`;
-  `IsTower.ctblComplete_iff_cc`: the condition `CC` of the library;
-  `IsTower.ctblComplete_of_countable`: towers on a countable set `Z` are countably complete.
-* `IsHomog.isMeas`, `IsHomog.app_mem`, `IsHomog.proj_rst`, `IsHomog.mono`, `IsHomog.isTower`,
-  `IsHomog.mem_homS_iff`, `IsHomK.mono`, `IsWHomog.isMeas`, `IsWHomog.mono`, `IsWHomK.mono`.
+* `IsMeasTower.isMeasOn₁`, `IsMeasTower.isDim`, `IsMeasTower.projects`, `IsMeasTower.zero`,
+  `isMeasTower_of_succ`, `IsMeasTower.isCohSeq`; `IsMeasTower.ctblComplete_iff`: the threads are in
+  `Z^ω`; `IsMeasTower.ctblComplete_iff_cc`: the condition `CC` of the library;
+  `IsMeasTower.ctblComplete_of_countable`: towers on a countable set `Z` are countably complete.
+* `IsHomog.isMeasOn`, `IsHomog.app_mem`, `IsHomog.proj_rst`, `IsHomog.mono`, `IsHomog.isMeasTower`,
+  `IsHomog.mem_homS_iff`, `IsHomK.mono`, `IsWHomog.isMeasOn`, `IsWHomog.mono`, `IsWHomK.mono`.
 * `IsHomogFor.isHomSys`, `IsHomogFor.isHomSys_of`, `isHomog_of_isHomSys`,
   `isHomogFor_of_isHomSys`: the homogeneity systems `IsHomSys` of the library.
 
@@ -81,11 +82,11 @@ A property `P` holds almost everywhere if `sep I P ∈ μ`.
 
 * `IsWfOn R S`: a transitive well-founded relation, with `IsWfOn.induction`, `IsWfOn.isOrd_wrk`,
   `IsWfOn.mem_wrk_iff`: the rank function `wrk` for relations that are not linear.
-* `IsMeas₁.isWfOn`: `ltU I μ β` is well-founded for a countably additive `μ`.
+* `IsMeasOn₁.isWfOn`: `ltU I μ β` is well-founded for a countably additive `μ`.
 * `isOrd_uord`, `mem_uord`, `exists_of_mem_uord`; `uord_mem_iff`, `uord_eq_iff`,
   `uord_subset_iff`: comparison of `[f]_μ` and `[g]_μ`, with two bounds; `uord_bound`:
   independence of the bound; `uord_mono`; `uord_const_mem_iff`, `subset_uord_const`,
-  `uord_const_eq`: constant functions; `uord_prin`: principal measures; `IsMeas₁.isUlp`,
+  `uord_const_eq`: constant functions; `uord_prin`: principal measures; `IsMeasOn₁.isUlp`,
   `uord_eq_ur`: the represented ordinals of the library.
 
 ## The maps `π_{ν,μ}`
@@ -97,9 +98,10 @@ A property `P` holds almost everywhere if `sep I P ∈ μ`.
   `PiMap.exists_of_mem` (the domain is closed downwards), `piMap_self`, `PiMap.trans` (the maps
   commute), `piMap_const`, `PiMap.mem_uord_const`, `isOrd_msB`.
 * `IsDescT Z μ a`: the sequence `a` of ordinals descends along the tower `μ`.
-  `IsTower.not_isDescT`: it does not exist if `μ` is countably complete. `IsTower.exists_desc_fn`,
-  `IsTower.exists_isDescT`: it exists below the images of `θ` if `μ` is not countably complete,
-  for an ordinal `θ` that does not inject into `Z`. `IsTower.ctblComplete_iff_no_desc`.
+  `IsMeasTower.not_isDescT`: it does not exist if `μ` is countably complete.
+  `IsMeasTower.exists_desc_fn`, `IsMeasTower.exists_isDescT`: it exists below the images of `θ` if
+  `μ` is not countably complete, for an ordinal `θ` that does not inject into `Z`.
+  `IsMeasTower.ctblComplete_iff_no_desc`.
 -/
 
 @[expose] public section
@@ -116,11 +118,11 @@ section Definability
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
-theorem isMeas_iff {κ I μ : V} : IsMeas κ I μ ↔ IsUltOn I μ ∧
+theorem isMeasOn_iff {κ I μ : V} : IsMeasOn κ I μ ↔ IsUltOn I μ ∧
     ∀ F, F ⊆ μ → SizeLt F κ → sep I (fun u => ∀ A, A ∈ F → u ∈ A) ∈ μ :=
   ⟨fun h => ⟨h.ult, h.add⟩, fun h => ⟨h.1, h.2⟩⟩
 
-theorem isMeas₁_iff {I μ : V} : IsMeas₁ I μ ↔ IsUltOn I μ ∧
+theorem isMeasOn₁_iff {I μ : V} : IsMeasOn₁ I μ ↔ IsUltOn I μ ∧
     ∀ F, F ⊆ μ → F ≼ᶜ omega → sep I (fun u => ∀ A, A ∈ F → u ∈ A) ∈ μ :=
   ⟨fun h => ⟨h.ult, h.add⟩, fun h => ⟨h.1, h.2⟩⟩
 
@@ -146,13 +148,13 @@ theorem isWHVia_iff {κ Y Z T μ : V} : IsWHVia κ Y Z T μ ↔ IsTr Y Z T ∧ I
     ∀ s, s ∈ FinSeq Y → ∃ k, k ∈ (omega : V) ∧ sect Z T (rst s k) ∈ app μ s :=
   ⟨fun h => ⟨h.tree, h.sys, h.proj_eq, h.large⟩, fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩⟩
 
-@[defn] protected theorem DP.isMeas {f₁ f₂ f₃ : (Fin n → V) → V}
+@[defn] protected theorem DP.isMeasOn {f₁ f₂ f₃ : (Fin n → V) → V}
     (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃) :
-    DP fun c => IsMeas (f₁ c) (f₂ c) (f₃ c) := by simp only [isMeas_iff]; prove_def
+    DP fun c => IsMeasOn (f₁ c) (f₂ c) (f₃ c) := by simp only [isMeasOn_iff]; prove_def
 
-@[defn] protected theorem DP.isMeas₁ {f₁ f₂ : (Fin n → V) → V}
+@[defn] protected theorem DP.isMeasOn₁ {f₁ f₂ : (Fin n → V) → V}
     (h₁ : DT f₁) (h₂ : DT f₂) :
-    DP fun c => IsMeas₁ (f₁ c) (f₂ c) := by simp only [isMeas₁_iff]; prove_def
+    DP fun c => IsMeasOn₁ (f₁ c) (f₂ c) := by simp only [isMeasOn₁_iff]; prove_def
 
 @[defn] protected theorem DT.meas {f₁ f₂ : (Fin n → V) → V}
     (h₁ : DT f₁) (h₂ : DT f₂) :
@@ -174,9 +176,9 @@ theorem isWHVia_iff {κ Y Z T μ : V} : IsWHVia κ Y Z T μ ↔ IsTr Y Z T ∧ I
     (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃) :
     DP fun c => Projects (f₁ c) (f₂ c) (f₃ c) := by unfold DerivedModel.Projects; prove_def
 
-@[defn] protected theorem DP.isTower {f₁ f₂ f₃ : (Fin n → V) → V}
+@[defn] protected theorem DP.isMeasTower {f₁ f₂ f₃ : (Fin n → V) → V}
     (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃) :
-    DP fun c => IsTower (f₁ c) (f₂ c) (f₃ c) := by unfold DerivedModel.IsTower; prove_def
+    DP fun c => IsMeasTower (f₁ c) (f₂ c) (f₃ c) := by unfold DerivedModel.IsMeasTower; prove_def
 
 @[defn] protected theorem DP.ctblComplete {f₁ : (Fin n → V) → V}
     (h₁ : DT f₁) :
@@ -198,9 +200,9 @@ theorem isWHVia_iff {κ Y Z T μ : V} : IsWHVia κ Y Z T μ ↔ IsTr Y Z T ∧ I
     (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃) :
     DP fun c => IsHomK (f₁ c) (f₂ c) (f₃ c) := by unfold DerivedModel.IsHomK; prove_def
 
-@[defn] protected theorem DT.Hom {f₁ f₂ : (Fin n → V) → V}
+@[defn] protected theorem DT.HomK {f₁ f₂ : (Fin n → V) → V}
     (h₁ : DT f₁) (h₂ : DT f₂) :
-    DT fun c => Hom (f₁ c) (f₂ c) := by unfold DerivedModel.Hom; prove_def
+    DT fun c => HomK (f₁ c) (f₂ c) := by unfold DerivedModel.HomK; prove_def
 
 @[defn] protected theorem DT.HomLt {f₁ f₂ : (Fin n → V) → V}
     (h₁ : DT f₁) (h₂ : DT f₂) :
@@ -271,13 +273,13 @@ theorem isWHVia_iff {κ Y Z T μ : V} : IsWHVia κ Y Z T μ ↔ IsTr Y Z T ∧ I
     (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃) (h₄ : DT f₄) :
     DT fun c => msB (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by unfold DerivedModel.msB; prove_def
 
-@[defn] protected theorem DT.ms {f₁ f₂ f₃ f₄ : (Fin n → V) → V}
+@[defn] protected theorem DT.msTree {f₁ f₂ f₃ f₄ : (Fin n → V) → V}
     (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃) (h₄ : DT f₄) :
-    DT fun c => ms (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by unfold DerivedModel.ms; prove_def
+    DT fun c => msTree (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by unfold DerivedModel.msTree; prove_def
 
-@[defn] protected theorem DT.wms {f₁ f₂ f₃ f₄ : (Fin n → V) → V}
+@[defn] protected theorem DT.wmsTree {f₁ f₂ f₃ f₄ : (Fin n → V) → V}
     (h₁ : DT f₁) (h₂ : DT f₂) (h₃ : DT f₃) (h₄ : DT f₄) :
-    DT fun c => wms (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by unfold DerivedModel.wms; prove_def
+    DT fun c => wmsTree (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by unfold DerivedModel.wmsTree; prove_def
 
 @[defn] protected theorem DT.ustar {f₁ f₂ : (Fin n → V) → V}
     (h₁ : DT f₁) (h₂ : DT f₂) :
@@ -293,13 +295,13 @@ section Uniform
 
 variable {n : ℕ}
 
-@[defnu] protected theorem UP.isMeas {f₁ f₂ f₃ : ∀ A : ZModel.{u}, (Fin n → A) → A}
+@[defnu] protected theorem UP.isMeasOn {f₁ f₂ f₃ : ∀ A : ZModel.{u}, (Fin n → A) → A}
     (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) :
-    UP fun A c => IsMeas (f₁ A c) (f₂ A c) (f₃ A c) := by simp only [isMeas_iff]; prove_up
+    UP fun A c => IsMeasOn (f₁ A c) (f₂ A c) (f₃ A c) := by simp only [isMeasOn_iff]; prove_up
 
-@[defnu] protected theorem UP.isMeas₁ {f₁ f₂ : ∀ A : ZModel.{u}, (Fin n → A) → A}
+@[defnu] protected theorem UP.isMeasOn₁ {f₁ f₂ : ∀ A : ZModel.{u}, (Fin n → A) → A}
     (h₁ : UT f₁) (h₂ : UT f₂) :
-    UP fun A c => IsMeas₁ (f₁ A c) (f₂ A c) := by simp only [isMeas₁_iff]; prove_up
+    UP fun A c => IsMeasOn₁ (f₁ A c) (f₂ A c) := by simp only [isMeasOn₁_iff]; prove_up
 
 @[defnu] protected theorem UT.meas {f₁ f₂ : ∀ A : ZModel.{u}, (Fin n → A) → A}
     (h₁ : UT f₁) (h₂ : UT f₂) :
@@ -321,9 +323,10 @@ variable {n : ℕ}
     (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) :
     UP fun A c => Projects (f₁ A c) (f₂ A c) (f₃ A c) := by unfold DerivedModel.Projects; prove_up
 
-@[defnu] protected theorem UP.isTower {f₁ f₂ f₃ : ∀ A : ZModel.{u}, (Fin n → A) → A}
+@[defnu] protected theorem UP.isMeasTower {f₁ f₂ f₃ : ∀ A : ZModel.{u}, (Fin n → A) → A}
     (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) :
-    UP fun A c => IsTower (f₁ A c) (f₂ A c) (f₃ A c) := by unfold DerivedModel.IsTower; prove_up
+    UP fun A c => IsMeasTower (f₁ A c) (f₂ A c) (f₃ A c) := by
+      unfold DerivedModel.IsMeasTower; prove_up
 
 @[defnu] protected theorem UP.ctblComplete {f₁ : ∀ A : ZModel.{u}, (Fin n → A) → A}
     (h₁ : UT f₁) :
@@ -346,9 +349,9 @@ variable {n : ℕ}
     (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) :
     UP fun A c => IsHomK (f₁ A c) (f₂ A c) (f₃ A c) := by unfold DerivedModel.IsHomK; prove_up
 
-@[defnu] protected theorem UT.Hom {f₁ f₂ : ∀ A : ZModel.{u}, (Fin n → A) → A}
+@[defnu] protected theorem UT.HomK {f₁ f₂ : ∀ A : ZModel.{u}, (Fin n → A) → A}
     (h₁ : UT f₁) (h₂ : UT f₂) :
-    UT fun A c => Hom (f₁ A c) (f₂ A c) := by unfold DerivedModel.Hom; prove_up
+    UT fun A c => HomK (f₁ A c) (f₂ A c) := by unfold DerivedModel.HomK; prove_up
 
 @[defnu] protected theorem UT.HomLt {f₁ f₂ : ∀ A : ZModel.{u}, (Fin n → A) → A}
     (h₁ : UT f₁) (h₂ : UT f₂) :
@@ -424,13 +427,15 @@ variable {n : ℕ}
     (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) (h₄ : UT f₄) :
     UT fun A c => msB (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) := by unfold DerivedModel.msB; prove_up
 
-@[defnu] protected theorem UT.ms {f₁ f₂ f₃ f₄ : ∀ A : ZModel.{u}, (Fin n → A) → A}
+@[defnu] protected theorem UT.msTree {f₁ f₂ f₃ f₄ : ∀ A : ZModel.{u}, (Fin n → A) → A}
     (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) (h₄ : UT f₄) :
-    UT fun A c => ms (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) := by unfold DerivedModel.ms; prove_up
+    UT fun A c => msTree (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) := by
+      unfold DerivedModel.msTree; prove_up
 
-@[defnu] protected theorem UT.wms {f₁ f₂ f₃ f₄ : ∀ A : ZModel.{u}, (Fin n → A) → A}
+@[defnu] protected theorem UT.wmsTree {f₁ f₂ f₃ f₄ : ∀ A : ZModel.{u}, (Fin n → A) → A}
     (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) (h₄ : UT f₄) :
-    UT fun A c => wms (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) := by unfold DerivedModel.wms; prove_up
+    UT fun A c => wmsTree (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) := by
+      unfold DerivedModel.wmsTree; prove_up
 
 @[defnu] protected theorem UT.ustar {f₁ f₂ : ∀ A : ZModel.{u}, (Fin n → A) → A}
     (h₁ : UT f₁) (h₂ : UT f₂) :
@@ -538,14 +543,14 @@ section Membership
 
 variable {V : Type u} [L.Structure V] [IsZF V] {κ l I Y Z T μ θ A B U x i s t k m n p a b f g β : V}
 
-theorem IsMeas.sub_power (h : IsUltOn I μ) : μ ∈ power (power I) :=
+theorem IsMeasOn.sub_power (h : IsUltOn I μ) : μ ∈ power (power I) :=
   mem_power.2 fun A hA => mem_power.2 (h.sub A hA)
 
-theorem mem_meas : μ ∈ meas κ Z ↔ IsMeas κ (FinSeq Z) μ := by
-  rw [meas, mem_sep]; exact and_iff_right_of_imp fun h => IsMeas.sub_power h.ult
+theorem mem_meas : μ ∈ meas κ Z ↔ IsMeasOn κ (FinSeq Z) μ := by
+  rw [meas, mem_sep]; exact and_iff_right_of_imp fun h => IsMeasOn.sub_power h.ult
 
-theorem mem_meas₁ : μ ∈ meas₁ Z ↔ IsMeas₁ (FinSeq Z) μ := by
-  rw [meas₁, mem_sep]; exact and_iff_right_of_imp fun h => IsMeas.sub_power h.ult
+theorem mem_meas₁ : μ ∈ meas₁ Z ↔ IsMeasOn₁ (FinSeq Z) μ := by
+  rw [meas₁, mem_sep]; exact and_iff_right_of_imp fun h => IsMeasOn.sub_power h.ult
 
 theorem isFn_twr (μ x : V) : IsFn (twr μ x) omega := isFn_lam _
 
@@ -556,8 +561,8 @@ theorem mem_homS : x ∈ homS Y μ ↔ IsFunc x omega Y ∧ CtblComplete (twr μ
 
 theorem homS_subset : homS Y μ ⊆ funcs omega Y := fun _ h => mem_funcs.2 (mem_homS.1 h).1
 
-theorem mem_Hom : A ∈ Hom κ Y ↔ IsHomK κ Y A := by
-  rw [Hom, mem_sep, mem_power]
+theorem mem_HomK : A ∈ HomK κ Y ↔ IsHomK κ Y A := by
+  rw [HomK, mem_sep, mem_power]
   exact and_iff_right_of_imp fun ⟨_, _, _, h⟩ => h ▸ homS_subset
 
 theorem mem_HomLt : A ∈ HomLt l Y ↔ A ⊆ funcs omega Y ∧ ∀ κ, κ ∈ l → IsHomK κ Y A := by
@@ -577,7 +582,7 @@ theorem app_subTwr (hk : k ∈ (omega : V)) : app (subTwr μ x i) k = app μ (rs
   app_lam hk
 
 theorem mem_whomS : x ∈ whomS Y Z μ ↔ IsFunc x omega Y ∧ ∃ i, IsFunc i omega omega ∧
-    IsTower Z omega (subTwr μ x i) ∧ CtblComplete (subTwr μ x i) := by
+    IsMeasTower Z omega (subTwr μ x i) ∧ CtblComplete (subTwr μ x i) := by
   rw [whomS, mem_sep, mem_funcs]; simp only [mem_Rl]
 
 theorem whomS_subset : whomS Y Z μ ⊆ funcs omega Y := fun _ h => mem_funcs.2 (mem_whomS.1 h).1
@@ -591,38 +596,39 @@ theorem mem_msB : a ∈ msB Y Z μ θ ↔ a ∈ θ ∨ ∃ s, s ∈ FinSeq Y ∧
   rw [msB, mem_union, mem_bigU]
 
 /-- The conditions on the elements of the tree `ms(μ, θ)`. -/
-theorem opair_mem_ms : opair s a ∈ ms Y Z μ θ ↔ (s ∈ FinSeq Y ∧ a ∈ FinSeq (msB Y Z μ θ)) ∧
+theorem opair_mem_msTree : opair s a ∈ msTree Y Z μ θ ↔ (s ∈ FinSeq Y ∧ a ∈ FinSeq (msB Y Z μ θ)) ∧
     dom a = dom s ∧ (∅ ∈ dom s → app a ∅ ∈ θ) ∧
     ∀ n, succ n ∈ dom s → ∃ α, app a (succ n) ∈ α ∧
       PiMap Z (app μ (rst s n)) (app μ (rst s (succ n))) (app a n) α := by
-  rw [ms, mem_sep, opair_mem_prod, pfst_opair, psnd_opair]
+  rw [msTree, mem_sep, opair_mem_prod, pfst_opair, psnd_opair]
 
-theorem mem_ms : p ∈ ms Y Z μ θ ↔ ∃ s a, p = opair s a ∧ (s ∈ FinSeq Y ∧
+theorem mem_msTree : p ∈ msTree Y Z μ θ ↔ ∃ s a, p = opair s a ∧ (s ∈ FinSeq Y ∧
     a ∈ FinSeq (msB Y Z μ θ)) ∧ dom a = dom s ∧ (∅ ∈ dom s → app a ∅ ∈ θ) ∧
     ∀ n, succ n ∈ dom s → ∃ α, app a (succ n) ∈ α ∧
       PiMap Z (app μ (rst s n)) (app μ (rst s (succ n))) (app a n) α := by
   constructor
   · intro h
     obtain ⟨s, a, -, -, rfl⟩ := mem_prod.1 ((mem_sep).1 (show p ∈ sep _ _ from h)).1
-    exact ⟨s, a, rfl, opair_mem_ms.1 h⟩
-  · rintro ⟨s, a, rfl, h⟩; exact opair_mem_ms.2 h
+    exact ⟨s, a, rfl, opair_mem_msTree.1 h⟩
+  · rintro ⟨s, a, rfl, h⟩; exact opair_mem_msTree.2 h
 
 /-- The conditions on the elements of the tree `ms(μ, θ)` of a weak homogeneity system. -/
-theorem opair_mem_wms : opair s a ∈ wms Y Z μ θ ↔ (s ∈ FinSeq Y ∧ a ∈ FinSeq (msB Y Z μ θ)) ∧
+theorem opair_mem_wmsTree : opair s a ∈ wmsTree Y Z μ θ ↔
+    (s ∈ FinSeq Y ∧ a ∈ FinSeq (msB Y Z μ θ)) ∧
     dom a = dom s ∧ (∅ ∈ dom s → app a ∅ ∈ θ) ∧
     ∀ m k, m ∈ k → k ∈ dom s → Projects Z (app μ (rst s k)) (app μ (rst s m)) →
       ∃ α, app a k ∈ α ∧ PiMap Z (app μ (rst s m)) (app μ (rst s k)) (app a m) α := by
-  rw [wms, mem_sep, opair_mem_prod, pfst_opair, psnd_opair]
+  rw [wmsTree, mem_sep, opair_mem_prod, pfst_opair, psnd_opair]
 
-theorem mem_wms : p ∈ wms Y Z μ θ ↔ ∃ s a, p = opair s a ∧ (s ∈ FinSeq Y ∧
+theorem mem_wmsTree : p ∈ wmsTree Y Z μ θ ↔ ∃ s a, p = opair s a ∧ (s ∈ FinSeq Y ∧
     a ∈ FinSeq (msB Y Z μ θ)) ∧ dom a = dom s ∧ (∅ ∈ dom s → app a ∅ ∈ θ) ∧
     ∀ m k, m ∈ k → k ∈ dom s → Projects Z (app μ (rst s k)) (app μ (rst s m)) →
       ∃ α, app a k ∈ α ∧ PiMap Z (app μ (rst s m)) (app μ (rst s k)) (app a m) α := by
   constructor
   · intro h
     obtain ⟨s, a, -, -, rfl⟩ := mem_prod.1 ((mem_sep).1 (show p ∈ sep _ _ from h)).1
-    exact ⟨s, a, rfl, opair_mem_wms.1 h⟩
-  · rintro ⟨s, a, rfl, h⟩; exact opair_mem_wms.2 h
+    exact ⟨s, a, rfl, opair_mem_wmsTree.1 h⟩
+  · rintro ⟨s, a, rfl, h⟩; exact opair_mem_wmsTree.2 h
 
 theorem mem_ustar : A ∈ ustar I μ ↔ A ⊆ I ∧ ∃ B, B ∈ μ ∧ B ⊆ A := by
   rw [ustar, mem_sep, mem_power]
@@ -780,47 +786,47 @@ section Measures
 variable {V : Type u} [L.Structure V] [IsZF V] {κ κ' ρ I J U μ ν F Z a A : V} {P : V → V → Prop}
 
 /-- A principal ultrafilter is closed under all intersections. -/
-theorem isMeas_prin (ha : a ∈ I) (κ : V) : IsMeas κ I (prin I a) where
+theorem isMeasOn_prin (ha : a ∈ I) (κ : V) : IsMeasOn κ I (prin I a) where
   ult := isUltOn_prin ha
   add _ hF _ := mem_prin.2 ⟨fun _ hi => ((mem_sep).1 hi).1,
     (mem_sep).2 ⟨ha, fun A hA => (mem_prin.1 (hF A hA)).2⟩⟩
 
-theorem isMeas₁_prin (ha : a ∈ I) : IsMeas₁ I (prin I a) where
+theorem isMeasOn₁_prin (ha : a ∈ I) : IsMeasOn₁ I (prin I a) where
   ult := isUltOn_prin ha
   add _ hF _ := mem_prin.2 ⟨fun _ hi => ((mem_sep).1 hi).1,
     (mem_sep).2 ⟨ha, fun A hA => (mem_prin.1 (hF A hA)).2⟩⟩
 
 /-- A `κ`-additive measure is `κ'`-additive for `κ' ≤ κ`. -/
-theorem IsMeas.mono (h : IsMeas κ I μ) (hκ : κ' ⊆ κ) : IsMeas κ' I μ :=
+theorem IsMeasOn.mono (h : IsMeasOn κ I μ) (hκ : κ' ⊆ κ) : IsMeasOn κ' I μ :=
   ⟨h.ult, fun F hF ⟨α, hα, h1⟩ => h.add F hF ⟨α, hκ α hα, h1⟩⟩
 
 theorem meas_mono (hκ : κ' ⊆ κ) : meas κ Z ⊆ meas κ' Z := fun _ h =>
   mem_meas.2 ((mem_meas.1 h).mono hκ)
 
 /-- For `κ > ω` a `κ`-additive measure is countably additive. -/
-theorem IsMeas.isMeas₁ (h : IsMeas κ I μ) (hω : omega ∈ κ) : IsMeas₁ I μ :=
+theorem IsMeasOn.isMeasOn₁ (h : IsMeasOn κ I μ) (hω : omega ∈ κ) : IsMeasOn₁ I μ :=
   ⟨h.ult, fun F hF h1 => h.add F hF ⟨_, hω, h1⟩⟩
 
 theorem meas_subset_meas₁ (hω : omega ∈ κ) : meas κ Z ⊆ meas₁ Z := fun _ h =>
-  mem_meas₁.2 ((mem_meas.1 h).isMeas₁ hω)
+  mem_meas₁.2 ((mem_meas.1 h).isMeasOn₁ hω)
 
 /-- For `κ ≤ ω` the `κ`-additive measures are the ultrafilters. -/
-theorem isMeas_iff_isUltOn (hκ : κ ⊆ omega) : IsMeas κ I μ ↔ IsUltOn I μ :=
+theorem isMeasOn_iff_isUltOn (hκ : κ ⊆ omega) : IsMeasOn κ I μ ↔ IsUltOn I μ :=
   ⟨fun h => h.ult, fun h => ⟨h, fun _ hF ⟨α, hα, h1⟩ => ult_fin_inter h hF (hκ α hα) h1⟩⟩
 
 /-- For `κ ≤ ω` every countably additive measure is `κ`-additive. -/
 theorem meas₁_subset_meas (hκ : κ ⊆ omega) : meas₁ Z ⊆ meas κ Z := fun _ h =>
-  mem_meas.2 ((isMeas_iff_isUltOn hκ).2 (mem_meas₁.1 h).ult)
+  mem_meas.2 ((isMeasOn_iff_isUltOn hκ).2 (mem_meas₁.1 h).ult)
 
 /-- The countably additive measures are the `ω₁`-additive ones. -/
-theorem isMeas_omega1_iff (hκ : IsOmega1 κ) : IsMeas κ I μ ↔ IsMeas₁ I μ := by
-  rw [isMeas_iff, isMeas₁_iff]; simp only [hκ.sizeLt_iff]
+theorem isMeasOn_omega1_iff (hκ : IsOmega1 κ) : IsMeasOn κ I μ ↔ IsMeasOn₁ I μ := by
+  rw [isMeasOn_iff, isMeasOn₁_iff]; simp only [hκ.sizeLt_iff]
 
 theorem meas_omega1 (hκ : IsOmega1 κ) : meas κ Z = meas₁ Z := SetModel.ext fun μ => by
-  rw [mem_meas, mem_meas₁, isMeas_omega1_iff hκ]
+  rw [mem_meas, mem_meas₁, isMeasOn_omega1_iff hκ]
 
 /-- Fewer than `κ` properties that hold almost everywhere hold almost everywhere together. -/
-theorem IsMeas.ae_ball (h : IsMeas κ I μ) (hκ : IsOrd κ) (hJ : SizeLt J κ)
+theorem IsMeasOn.ae_ball (h : IsMeasOn κ I μ) (hκ : IsOrd κ) (hJ : SizeLt J κ)
     (h1 : ∀ j, j ∈ J → sep I (P j) ∈ μ)
     (hP : DP fun c : Fin 2 → V => P (c 0) (c 1) := by prove_def) :
     sep I (fun i => ∀ j, j ∈ J → P j i) ∈ μ := by
@@ -833,15 +839,15 @@ theorem IsMeas.ae_ball (h : IsMeas κ I μ) (hκ : IsOrd κ) (hJ : SizeLt J κ)
   · exact ((mem_sep (hP' (.const j) (.var 0))).1 (h2 _ (mem_repl_of_mem hj hd))).2
 
 /-- Countably many properties that hold almost everywhere hold almost everywhere together. -/
-theorem IsMeas₁.ae_ball (h : IsMeas₁ I μ) (hJ : J ≼ᶜ omega) (h1 : ∀ j, j ∈ J → sep I (P j) ∈ μ)
+theorem IsMeasOn₁.ae_ball (h : IsMeasOn₁ I μ) (hJ : J ≼ᶜ omega) (h1 : ∀ j, j ∈ J → sep I (P j) ∈ μ)
     (hP : DP fun c : Fin 2 → V => P (c 0) (c 1) := by prove_def) :
     sep I (fun i => ∀ j, j ∈ J → P j i) ∈ μ := by
   obtain ⟨κ, hκ⟩ := exists_omega1 (V := V)
-  exact ((isMeas_omega1_iff hκ).2 h).ae_ball hκ.1 (hκ.sizeLt_iff.2 hJ) h1 hP
+  exact ((isMeasOn_omega1_iff hκ).2 h).ae_ball hκ.1 (hκ.sizeLt_iff.2 hJ) h1 hP
 
 /-- If almost every `i` has one of fewer than `κ` properties, one of them holds almost
 everywhere. -/
-theorem IsMeas.ae_bex (h : IsMeas κ I μ) (hκ : IsOrd κ) (hJ : SizeLt J κ)
+theorem IsMeasOn.ae_bex (h : IsMeasOn κ I μ) (hκ : IsOrd κ) (hJ : SizeLt J κ)
     (h1 : sep I (fun i => ∃ j, j ∈ J ∧ P j i) ∈ μ)
     (hP : DP fun c : Fin 2 → V => P (c 0) (c 1) := by prove_def) :
     ∃ j, j ∈ J ∧ sep I (P j) ∈ μ := by
@@ -853,26 +859,26 @@ theorem IsMeas.ae_bex (h : IsMeas κ I μ) (hκ : IsOrd κ) (hJ : SizeLt J κ)
     (h.ae_ball hκ hJ (P := fun j i => ¬ P j i) fun j hj => (ae_not_iff h.ult).2 (hcon j hj)))
   exact h3 j hj h2
 
-theorem IsMeas₁.ae_bex (h : IsMeas₁ I μ) (hJ : J ≼ᶜ omega)
+theorem IsMeasOn₁.ae_bex (h : IsMeasOn₁ I μ) (hJ : J ≼ᶜ omega)
     (h1 : sep I (fun i => ∃ j, j ∈ J ∧ P j i) ∈ μ)
     (hP : DP fun c : Fin 2 → V => P (c 0) (c 1) := by prove_def) :
     ∃ j, j ∈ J ∧ sep I (P j) ∈ μ := by
   obtain ⟨κ, hκ⟩ := exists_omega1 (V := V)
-  exact ((isMeas_omega1_iff hκ).2 h).ae_bex hκ.1 (hκ.sizeLt_iff.2 hJ) h1 hP
+  exact ((isMeasOn_omega1_iff hκ).2 h).ae_bex hκ.1 (hκ.sizeLt_iff.2 hJ) h1 hP
 
 /-- The intersection of the sets `F(j)`, `j ∈ J`, of measure one. -/
-theorem IsMeas.iInter_mem (h : IsMeas κ I μ) (hκ : IsOrd κ) (hJ : SizeLt J κ)
+theorem IsMeasOn.iInter_mem (h : IsMeasOn κ I μ) (hκ : IsOrd κ) (hJ : SizeLt J κ)
     (h1 : ∀ j, j ∈ J → app F j ∈ μ) : sep I (fun i => ∀ j, j ∈ J → i ∈ app F j) ∈ μ :=
   h.ae_ball hκ hJ (P := fun j i => i ∈ app F j) fun j hj =>
     (mem_iff_ae (h.ult.sub _ (h1 j hj))).1 (h1 j hj)
 
-theorem IsMeas₁.iInter_mem (h : IsMeas₁ I μ) (hJ : J ≼ᶜ omega) (h1 : ∀ j, j ∈ J → app F j ∈ μ) :
+theorem IsMeasOn₁.iInter_mem (h : IsMeasOn₁ I μ) (hJ : J ≼ᶜ omega) (h1 : ∀ j, j ∈ J → app F j ∈ μ) :
     sep I (fun i => ∀ j, j ∈ J → i ∈ app F j) ∈ μ :=
   h.ae_ball hJ (P := fun j i => i ∈ app F j) fun j hj =>
     (mem_iff_ae (h.ult.sub _ (h1 j hj))).1 (h1 j hj)
 
 /-- A `κ`-additive measure on a set of size less than `κ` is principal. -/
-theorem IsMeas.exists_eq_prin (h : IsMeas κ I μ) (hκ : IsOrd κ) (hI : SizeLt I κ) :
+theorem IsMeasOn.exists_eq_prin (h : IsMeasOn κ I μ) (hκ : IsOrd κ) (hI : SizeLt I κ) :
     ∃ a, a ∈ I ∧ μ = prin I a := by
   obtain ⟨a, ha, h1⟩ := h.ae_bex hκ hI (P := fun j i => i = j)
     (ae_of_forall h.ult fun i hi => ⟨i, hi, rfl⟩)
@@ -881,15 +887,16 @@ theorem IsMeas.exists_eq_prin (h : IsMeas κ I μ) (hκ : IsOrd κ) (hI : SizeLt
   · rw [mem_upair, or_self] at hi; exact hi ▸ ha
 
 /-- A countably additive measure on a countable set is principal. -/
-theorem IsMeas₁.exists_eq_prin (h : IsMeas₁ I μ) (hI : I ≼ᶜ omega) : ∃ a, a ∈ I ∧ μ = prin I a := by
+theorem IsMeasOn₁.exists_eq_prin (h : IsMeasOn₁ I μ) (hI : I ≼ᶜ omega) : ∃ a, a ∈ I ∧
+    μ = prin I a := by
   obtain ⟨κ, hκ⟩ := exists_omega1 (V := V)
-  exact ((isMeas_omega1_iff hκ).2 h).exists_eq_prin hκ.1 (hκ.sizeLt_iff.2 hI)
+  exact ((isMeasOn_omega1_iff hκ).2 h).exists_eq_prin hκ.1 (hκ.sizeLt_iff.2 hI)
 
 /-! ### The complete ultrafilters of the library -/
 
 /-- If the elements of `V_ρ` have size less than `κ`, a `κ`-additive measure is closed under the
 intersections of the families that are indexed by elements of `V_ρ`. -/
-theorem IsMeas.isCM (h : IsMeas κ I μ) (hκ : IsOrd κ) (hρ : ∀ x, x ∈ Vs ρ → SizeLt x κ) :
+theorem IsMeasOn.isCM (h : IsMeasOn κ I μ) (hκ : IsOrd κ) (hρ : ∀ x, x ∈ Vs ρ → SizeLt x κ) :
     IsCM ρ I μ where
   sub := h.ult.sub
   up := h.ult.up
@@ -900,8 +907,8 @@ theorem IsMeas.isCM (h : IsMeas κ I μ) (hκ : IsOrd κ) (hρ : ∀ x, x ∈ Vs
 
 /-- An ultrafilter that is closed under the intersections of the families that are indexed by
 elements of `V_κ` is `κ`-additive. -/
-theorem isMeas_of_isCM_of_ult (h : IsCM κ I μ) (hκ : IsOrd κ) (hU : IsUltOn I μ) :
-    IsMeas κ I μ := by
+theorem isMeasOn_of_isCM_of_ult (h : IsCM κ I μ) (hκ : IsOrd κ) (hU : IsUltOn I μ) :
+    IsMeasOn κ I μ := by
   refine ⟨hU, fun F hF ⟨α, hα, g, hg, hinj⟩ => ?_⟩
   have hJ : sep α (fun ξ => ∃ A, A ∈ F ∧ app g A = ξ) ∈ Vs κ := (mem_Vs hκ).2 <|
     (isOrd_rk _).mem_of_subset_of_mem hκ (rk_mono (y := α) fun ξ hξ => ((mem_sep).1 hξ).1)
@@ -929,17 +936,17 @@ section MeasuresZFC
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {κ I μ Z : V}
 
-theorem isMeas_of_isCM (h : IsCM κ I μ) (hκ : IsLim κ) (hω : omega ∈ κ) : IsMeas κ I μ :=
-  isMeas_of_isCM_of_ult h hκ.1 (h.isUltOn hκ hω)
+theorem isMeasOn_of_isCM (h : IsCM κ I μ) (hκ : IsLim κ) (hω : omega ∈ κ) : IsMeasOn κ I μ :=
+  isMeasOn_of_isCM_of_ult h hκ.1 (h.isUltOn hκ hω)
 
 /-- For an inaccessible cardinal `κ` the `κ`-additive measures are the complete ultrafilters of the
 library. -/
-theorem isMeas_iff_isCM (hκ : IsInacc κ) : IsMeas κ I μ ↔ IsCM κ I μ :=
+theorem isMeasOn_iff_isCM (hκ : IsInacc κ) : IsMeasOn κ I μ ↔ IsCM κ I μ :=
   ⟨fun h => h.isCM hκ.1.1.1 fun _ hx => hκ.sizeLt_of_mem hx,
-    fun h => isMeas_of_isCM h hκ.1.1 hκ.2.1⟩
+    fun h => isMeasOn_of_isCM h hκ.1.1 hκ.2.1⟩
 
 theorem meas_eq_cms (hκ : IsInacc κ) : meas κ Z = cms κ (FinSeq Z) := SetModel.ext fun μ => by
-  rw [mem_meas, mem_cms, isMeas_iff_isCM hκ]
+  rw [mem_meas, mem_cms, isMeasOn_iff_isCM hκ]
 
 end MeasuresZFC
 
@@ -958,7 +965,7 @@ theorem IsDim.unique (hμ : IsUltOn (FinSeq Z) μ) (h : IsDim Z μ m) (h' : IsDi
 
 /-- A countably additive measure on `Z^{<ω}` has a dimension: one of the countably many sets `Z^n`
 has measure one. -/
-theorem IsMeas₁.exists_isDim (h : IsMeas₁ (FinSeq Z) μ) : ∃ n, IsDim Z μ n := by
+theorem IsMeasOn₁.exists_isDim (h : IsMeasOn₁ (FinSeq Z) μ) : ∃ n, IsDim Z μ n := by
   obtain ⟨n, hn, h1⟩ := h.ae_bex (LeC.refl _) (P := fun n u => dom u = n)
     (ae_of_forall h.ult fun u hu => ⟨dom u, dom_mem_omega hu, rfl⟩)
   exact ⟨n, hn, h1⟩
@@ -1028,13 +1035,13 @@ theorem mprj_add {F : V} (hμ : IsUltOn (FinSeq Z) μ) (hm : m ∈ (omega : V))
     (mem_sep).2 ⟨rst_mem_FinSeq_of_mem_omega hu hm, h1⟩⟩
 
 /-- The projection of a `κ`-additive measure is `κ`-additive. -/
-theorem IsMeas.mprj (h : IsMeas κ (FinSeq Z) μ) (hκ : IsOrd κ) (hm : m ∈ (omega : V)) :
-    IsMeas κ (FinSeq Z) (mprj Z m μ) :=
+theorem IsMeasOn.mprj (h : IsMeasOn κ (FinSeq Z) μ) (hκ : IsOrd κ) (hm : m ∈ (omega : V)) :
+    IsMeasOn κ (FinSeq Z) (mprj Z m μ) :=
   ⟨isUltOn_mprj h.ult hm, fun F hF h1 => mprj_add h.ult hm <|
     h.ae_ball hκ h1 (P := fun A u => rst u m ∈ A) fun A hA => (mem_mprj.1 (hF A hA)).2⟩
 
-theorem IsMeas₁.mprj (h : IsMeas₁ (FinSeq Z) μ) (hm : m ∈ (omega : V)) :
-    IsMeas₁ (FinSeq Z) (mprj Z m μ) :=
+theorem IsMeasOn₁.mprj (h : IsMeasOn₁ (FinSeq Z) μ) (hm : m ∈ (omega : V)) :
+    IsMeasOn₁ (FinSeq Z) (mprj Z m μ) :=
   ⟨isUltOn_mprj h.ult hm, fun F hF h1 => mprj_add h.ult hm <|
     h.ae_ball h1 (P := fun A u => rst u m ∈ A) fun A hA => (mem_mprj.1 (hF A hA)).2⟩
 
@@ -1128,13 +1135,13 @@ theorem Projects.of_subset (hμ : IsUltOn (FinSeq Z) μ) (hν : IsUltOn (FinSeq 
   rwa [rst_rst hkm]
 
 /-- The projection of a `κ`-additive measure is `κ`-additive. -/
-theorem Projects.isMeas (h : IsMeas κ (FinSeq Z) μ) (hκ : IsOrd κ) (hν : IsUltOn (FinSeq Z) ν)
-    (hp : Projects Z μ ν) : IsMeas κ (FinSeq Z) ν := by
+theorem Projects.isMeasOn (h : IsMeasOn κ (FinSeq Z) μ) (hκ : IsOrd κ) (hν : IsUltOn (FinSeq Z) ν)
+    (hp : Projects Z μ ν) : IsMeasOn κ (FinSeq Z) ν := by
   obtain ⟨m, -, -, -, hm, -⟩ := id hp
   rw [hp.eq_mprj h.ult hν hm]; exact h.mprj hκ hm.1
 
-theorem Projects.isMeas₁ (h : IsMeas₁ (FinSeq Z) μ) (hν : IsUltOn (FinSeq Z) ν)
-    (hp : Projects Z μ ν) : IsMeas₁ (FinSeq Z) ν := by
+theorem Projects.isMeasOn₁ (h : IsMeasOn₁ (FinSeq Z) μ) (hν : IsUltOn (FinSeq Z) ν)
+    (hp : Projects Z μ ν) : IsMeasOn₁ (FinSeq Z) ν := by
   obtain ⟨m, -, -, -, hm, -⟩ := id hp
   rw [hp.eq_mprj h.ult hν hm]; exact h.mprj hm.1
 
@@ -1152,24 +1159,27 @@ section Towers
 
 variable {V : Type u} [L.Structure V] [IsZF V] {κ Y Z T μ ν x s t m n k i A : V}
 
-theorem IsTower.isMeas₁ (h : IsTower Z k μ) (hn : n ∈ k) : IsMeas₁ (FinSeq Z) (app μ n) :=
+theorem IsMeasTower.isMeasOn₁ (h : IsMeasTower Z k μ) (hn : n ∈ k) :
+    IsMeasOn₁ (FinSeq Z) (app μ n) :=
   (h.2 n hn).1
 
-theorem IsTower.isUltOn (h : IsTower Z k μ) (hn : n ∈ k) : IsUltOn (FinSeq Z) (app μ n) :=
+theorem IsMeasTower.isUltOn (h : IsMeasTower Z k μ) (hn : n ∈ k) : IsUltOn (FinSeq Z) (app μ n) :=
   (h.2 n hn).1.ult
 
-theorem IsTower.isDim (h : IsTower Z k μ) (hn : n ∈ k) : IsDim Z (app μ n) n := (h.2 n hn).2.1
+theorem IsMeasTower.isDim (h : IsMeasTower Z k μ) (hn : n ∈ k) : IsDim Z (app μ n) n :=
+    (h.2 n hn).2.1
 
-theorem IsTower.projects (h : IsTower Z k μ) (hn : n ∈ k) (hm : m ⊆ n) (hm' : m ∈ (omega : V)) :
+theorem IsMeasTower.projects (h : IsMeasTower Z k μ) (hn : n ∈ k) (hm : m ⊆ n)
+    (hm' : m ∈ (omega : V)) :
     Projects Z (app μ n) (app μ m) := (h.2 n hn).2.2 m hm hm'
 
 /-- The first measure of a tower is the principal measure at the empty sequence. -/
-theorem IsTower.zero (h : IsTower Z k μ) (h0 : ∅ ∈ k) : app μ ∅ = prin (FinSeq Z) ∅ :=
+theorem IsMeasTower.zero (h : IsMeasTower Z k μ) (h0 : ∅ ∈ k) : app μ ∅ = prin (FinSeq Z) ∅ :=
   (isDim_zero_iff (h.isUltOn h0)).1 (h.isDim h0)
 
 /-- It is enough that each measure of an infinite tower projects to the one before it. -/
-theorem isTower_of_succ (h : ∀ n, n ∈ (omega : V) → IsMeas₁ (FinSeq Z) (app μ n) ∧
-    IsDim Z (app μ n) n ∧ Projects Z (app μ (succ n)) (app μ n)) : IsTower Z omega μ := by
+theorem isMeasTower_of_succ (h : ∀ n, n ∈ (omega : V) → IsMeasOn₁ (FinSeq Z) (app μ n) ∧
+    IsDim Z (app μ n) n ∧ Projects Z (app μ (succ n)) (app μ n)) : IsMeasTower Z omega μ := by
   refine ⟨Subset.refl _, fun n hn => ⟨(h n hn).1, (h n hn).2.1, fun m hm hm' => ?_⟩⟩
   refine omega_induction (P := fun n => m ⊆ n → Projects Z (app μ n) (app μ m)) (by prove_def)
     (fun h1 => ?_) (fun n hn ih h1 => ?_) hn hm
@@ -1184,7 +1194,7 @@ theorem isTower_of_succ (h : ∀ n, n ∈ (omega : V) → IsMeas₁ (FinSeq Z) (
     · exact .refl (h _ (succ_mem_omega hn)).1.ult (h _ (succ_mem_omega hn)).2.1
 
 /-- A tower as a coherent sequence of the library. -/
-theorem IsTower.isCohSeq (h : IsTower Z omega μ) : IsCohSeq Z μ where
+theorem IsMeasTower.isCohSeq (h : IsMeasTower Z omega μ) : IsCohSeq Z μ where
   ult _ hn := ⟨h.isUltOn hn, (h.isDim hn).2⟩
   coh n hn m hm A hA := by
     have hm' := mem_omega_of_mem hn hm
@@ -1193,7 +1203,7 @@ theorem IsTower.isCohSeq (h : IsTower Z omega μ) : IsCohSeq Z μ where
 
 /-- A tower is countably complete if and only if for all sets `A_n` with `μ_n(A_n) = 1` there is
 `f ∈ Z^ω` with `f ↾ n ∈ A_n` for all `n`. -/
-theorem IsTower.ctblComplete_iff (h : IsTower Z omega μ) : CtblComplete μ ↔
+theorem IsMeasTower.ctblComplete_iff (h : IsMeasTower Z omega μ) : CtblComplete μ ↔
     ∀ A, (∀ n, n ∈ (omega : V) → app A n ∈ app μ n) →
       ∃ f, IsFunc f omega Z ∧ ∀ n, n ∈ (omega : V) → rst f n ∈ app A n := by
   refine forall_congr' fun A => imp_congr_right fun hA => exists_congr fun f => ?_
@@ -1201,23 +1211,25 @@ theorem IsTower.ctblComplete_iff (h : IsTower Z omega μ) : CtblComplete μ ↔
   exact (h.isUltOn hn).sub _ (hA n hn) _ (h1 n hn)
 
 /-- For towers the countable completeness is the condition `CC` of the library. -/
-theorem IsTower.ctblComplete_iff_cc (h : IsTower Z omega μ) : CtblComplete μ ↔ CC μ := by
+theorem IsMeasTower.ctblComplete_iff_cc (h : IsMeasTower Z omega μ) : CtblComplete μ ↔ CC μ := by
   rw [h.ctblComplete_iff, h.isCohSeq.cc_iff]
 
 /-- Countable completeness depends only on the values of the sequence. -/
 theorem CtblComplete.congr (h : CtblComplete μ) (h1 : ∀ n, n ∈ (omega : V) → app μ n = app ν n) :
     CtblComplete ν := fun A hA => h A fun n hn => h1 n hn ▸ hA n hn
 
-theorem IsTower.congr (h : IsTower Z k μ) (h1 : ∀ n, n ∈ (omega : V) → app μ n = app ν n) :
-    IsTower Z k ν := ⟨h.1, fun n hn => by
+theorem IsMeasTower.congr (h : IsMeasTower Z k μ) (h1 : ∀ n, n ∈ (omega : V) → app μ n = app ν n) :
+    IsMeasTower Z k ν := ⟨h.1, fun n hn => by
   obtain ⟨h2, h3, h4⟩ := h.2 n hn
   rw [← h1 n (h.1 n hn)]
   exact ⟨h2, h3, fun m hm hm' => h1 m hm' ▸ h4 m hm hm'⟩⟩
 
-theorem IsHomog.app_mem (h : IsHomog κ Y Z μ) (hs : s ∈ FinSeq Y) : IsMeas₁ (FinSeq Z) (app μ s) :=
+theorem IsHomog.app_mem (h : IsHomog κ Y Z μ) (hs : s ∈ FinSeq Y) :
+    IsMeasOn₁ (FinSeq Z) (app μ s) :=
   mem_meas₁.1 (h.func.app_mem hs)
 
-theorem IsHomog.isMeas (h : IsHomog κ Y Z μ) (hs : s ∈ FinSeq Y) : IsMeas κ (FinSeq Z) (app μ s) :=
+theorem IsHomog.isMeasOn (h : IsHomog κ Y Z μ) (hs : s ∈ FinSeq Y) :
+    IsMeasOn κ (FinSeq Z) (app μ s) :=
   mem_meas.1 (h.compl s hs)
 
 /-- The measure at `s` projects to the measure at `s ↾ m`. -/
@@ -1233,8 +1245,8 @@ theorem IsHomK.mono {κ' : V} (h : IsHomK κ Y A) (hκ : κ' ⊆ κ) : IsHomK κ
   let ⟨Z, μ, h1, h2⟩ := h; ⟨Z, μ, h1.mono hκ, h2⟩
 
 /-- For `x ∈ Y^ω` the sequence `μ_x` is a tower. -/
-theorem IsHomog.isTower (h : IsHomog κ Y Z μ) (hx : IsFunc x omega Y) :
-    IsTower Z omega (twr μ x) := by
+theorem IsHomog.isMeasTower (h : IsHomog κ Y Z μ) (hx : IsFunc x omega Y) :
+    IsMeasTower Z omega (twr μ x) := by
   refine ⟨Subset.refl _, fun n hn => ?_⟩
   have h1 := hx.rst_mem_FinSeq hn
   rw [app_twr hn]
@@ -1243,10 +1255,10 @@ theorem IsHomog.isTower (h : IsHomog κ Y Z μ) (hx : IsFunc x omega Y) :
   · rw [app_twr hm', ← rst_rst hm]; exact h.proj_rst h1 hm'
 
 theorem IsWHomog.app_mem (h : IsWHomog κ Y Z μ) (hs : s ∈ FinSeq Y) :
-    IsMeas₁ (FinSeq Z) (app μ s) := mem_meas₁.1 (h.inj.1.app_mem hs)
+    IsMeasOn₁ (FinSeq Z) (app μ s) := mem_meas₁.1 (h.inj.1.app_mem hs)
 
-theorem IsWHomog.isMeas (h : IsWHomog κ Y Z μ) (hs : s ∈ FinSeq Y) :
-    IsMeas κ (FinSeq Z) (app μ s) := mem_meas.1 (h.compl s hs)
+theorem IsWHomog.isMeasOn (h : IsWHomog κ Y Z μ) (hs : s ∈ FinSeq Y) :
+    IsMeasOn κ (FinSeq Z) (app μ s) := mem_meas.1 (h.compl s hs)
 
 theorem IsWHomog.mono {κ' : V} (h : IsWHomog κ Y Z μ) (hκ : κ' ⊆ κ) : IsWHomog κ' Y Z μ :=
   { h with compl := fun s hs => meas_mono hκ _ (h.compl s hs) }
@@ -1258,17 +1270,17 @@ theorem IsWHomK.mono {κ' : V} (h : IsWHomK κ Y A) (hκ : κ' ⊆ κ) : IsWHomK
 theorem IsHomog.mem_homS_iff (h : IsHomog κ Y Z μ) (hx : IsFunc x omega Y) : x ∈ homS Y μ ↔
     ∀ A, (∀ n, n ∈ (omega : V) → app A n ∈ app μ (rst x n)) →
       ∃ f, IsFunc f omega Z ∧ ∀ n, n ∈ (omega : V) → rst f n ∈ app A n := by
-  rw [mem_homS, and_iff_right hx, (h.isTower hx).ctblComplete_iff]
+  rw [mem_homS, and_iff_right hx, (h.isMeasTower hx).ctblComplete_iff]
   exact forall_congr' fun A => imp_congr_left (forall_congr' fun n =>
     imp_congr_right fun hn => by rw [app_twr hn])
 
 /-- A tower of measures on a countable set is countably complete: its measures are principal, at the
 initial segments of one sequence. -/
-theorem IsTower.ctblComplete_of_countable (h : IsTower Z omega μ) (hZ : Z ≼ᶜ omega) :
+theorem IsMeasTower.ctblComplete_of_countable (h : IsMeasTower Z omega μ) (hZ : Z ≼ᶜ omega) :
     CtblComplete μ := by
   have hF : FinSeq Z ≼ᶜ omega := FinSeq_leC_of_leC hZ isOrd_omega (Subset.refl _)
   obtain ⟨c, -, hc⟩ := exists_fn_of_unique (R := fun n a => a ∈ FinSeq Z ∧
-      app μ n = prin (FinSeq Z) a) omega (fun n hn => (h.isMeas₁ hn).exists_eq_prin hF)
+      app μ n = prin (FinSeq Z) a) omega (fun n hn => (h.isMeasOn₁ hn).exists_eq_prin hF)
     fun n hn a b ha hb => by
       have h1 := singleton_mem_prin ha.1
       rw [← ha.2, hb.2] at h1
@@ -1380,7 +1392,7 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {κ I μ α β γ δ f g a : V}
 almost everywhere, on the functions from `I` to an ordinal, is transitive and well-founded. By
 dependent choice a set without a minimal element gives a sequence `⟨f_n⟩`, and by countable
 additivity some `i` has `f_{n+1}(i) ∈ f_n(i)` for all `n`. -/
-theorem IsMeas₁.isWfOn (h : IsMeas₁ I μ) (hβ : IsOrd β) : IsWfOn (ltU I μ β) (funcs I β) := by
+theorem IsMeasOn₁.isWfOn (h : IsMeasOn₁ I μ) (hβ : IsOrd β) : IsWfOn (ltU I μ β) (funcs I β) := by
   refine ⟨fun f hf g hg k hk h1 h2 => ?_, fun B hB hne => ?_⟩
   · rw [opair_mem_ltU] at h1 h2 ⊢
     refine ⟨⟨h1.1.1, h2.1.2⟩, ae_mono h.ult (ae_and h.ult h1.2 h2.2) fun i hi h3 => ?_⟩
@@ -1393,12 +1405,12 @@ theorem IsMeas₁.isWfOn (h : IsMeas₁ I μ) (hβ : IsOrd β) : IsWfOn (ltU I �
     exact not_descending_from (F := fun n => app (app F n) i) (by prove_def) empty_mem_omega
       fun n hn _ => hi n hn
 
-theorem isOrd_uord (h : IsMeas₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β) : IsOrd (uord I μ β f) :=
+theorem isOrd_uord (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β) : IsOrd (uord I μ β f) :=
   (h.isWfOn hβ).isOrd_wrk (mem_funcs.2 hf)
 
 /-- The elements of `[f]_μ` are the ordinals `[g]_μ` for the functions `g` that are below `f` almost
 everywhere. -/
-theorem mem_uord (h : IsMeas₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β) : α ∈ uord I μ β f ↔
+theorem mem_uord (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β) : α ∈ uord I μ β f ↔
     ∃ g, IsFunc g I β ∧ sep I (fun i => app g i ∈ app f i) ∈ μ ∧ α = uord I μ β g := by
   rw [uord, (h.isWfOn hβ).mem_wrk_iff (mem_funcs.2 hf)]
   refine exists_congr fun g => ?_
@@ -1417,7 +1429,7 @@ theorem ae_trichotomy (h : IsUltOn I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf :
   rcases (isOrd_app_of_isFunc hβ hf hi).trichotomy (isOrd_app_of_isFunc hγ hg hi) with h7 | h7 | h7
   exacts [h4 h7, h5 h7, h6 h7]
 
-private theorem uord_congr₀ (h : IsMeas₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β)
+private theorem uord_congr₀ (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β)
     (hg : IsFunc g I β) (h1 : sep I (fun i => app f i = app g i) ∈ μ) :
     uord I μ β f = uord I μ β g := SetModel.ext fun α => by
   rw [mem_uord h hβ hf, mem_uord h hβ hg]
@@ -1427,7 +1439,7 @@ private theorem uord_congr₀ (h : IsMeas₁ I μ) (hβ : IsOrd β) (hf : IsFunc
   · rw [← h3.1]; exact h3.2
   · rw [h3.1]; exact h3.2
 
-private theorem uord_mem₀ (h : IsMeas₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β)
+private theorem uord_mem₀ (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β)
     (hg : IsFunc g I β) :
     uord I μ β f ∈ uord I μ β g ↔ sep I (fun i => app f i ∈ app g i) ∈ μ := by
   have h0 : ∀ {f g}, IsFunc f I β → IsFunc g I β → sep I (fun i => app f i ∈ app g i) ∈ μ →
@@ -1444,7 +1456,7 @@ private theorem isFunc_of_below (hβ : IsOrd β) (hf : IsFunc f I β) (hg : IsFn
 
 /-- The ordinals below `[f]_μ` are the `[g]_μ` for functions `g ≤ f` that are below `f` almost
 everywhere. -/
-theorem exists_of_mem_uord (h : IsMeas₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β)
+theorem exists_of_mem_uord (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β)
     (hα : α ∈ uord I μ β f) : ∃ g, IsFunc g I β ∧ (∀ i, i ∈ I → app g i ⊆ app f i) ∧
       sep I (fun i => app g i ∈ app f i) ∈ μ ∧ α = uord I μ β g := by
   obtain ⟨g, hg, h1, rfl⟩ := (mem_uord h hβ hf).1 hα
@@ -1461,7 +1473,7 @@ theorem exists_of_mem_uord (h : IsMeas₁ I μ) (hβ : IsOrd β) (hf : IsFunc f 
 
 /-- **Independence of the bound**: `[f]_μ` is the same ordinal for all ordinals `β` that contain the
 values of `f`. -/
-theorem uord_bound (h : IsMeas₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf : IsFunc f I β)
+theorem uord_bound (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf : IsFunc f I β)
     (hf' : IsFunc f I γ) : uord I μ β f = uord I μ γ f := by
   have key : ∀ α f, IsFunc f I β → IsFunc f I γ → uord I μ β f = α → uord I μ γ f = α := fun α => by
     refine mem_induction (P := fun α => ∀ f, IsFunc f I β → IsFunc f I γ → uord I μ β f = α →
@@ -1479,7 +1491,7 @@ theorem uord_bound (h : IsMeas₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf : 
 
 /-- `[f]_μ ∈ [g]_μ` if and only if `f(i) ∈ g(i)` for almost all `i`. The bounds of the two functions
 may be different. -/
-theorem uord_mem_iff (h : IsMeas₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf : IsFunc f I β)
+theorem uord_mem_iff (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf : IsFunc f I β)
     (hg : IsFunc g I γ) : uord I μ β f ∈ uord I μ γ g ↔ sep I (fun i => app f i ∈ app g i) ∈ μ := by
   have hO := isOrd_union hβ hγ
   have h1 := isFunc_mono hf (γ := β ∪ γ) fun z hz => mem_union.2 (.inl hz)
@@ -1487,7 +1499,7 @@ theorem uord_mem_iff (h : IsMeas₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf 
   rw [uord_bound h hβ hO hf h1, uord_bound h hγ hO hg h2, uord_mem₀ h hO h1 h2]
 
 /-- `[f]_μ = [g]_μ` if and only if `f(i) = g(i)` for almost all `i`. -/
-theorem uord_eq_iff (h : IsMeas₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf : IsFunc f I β)
+theorem uord_eq_iff (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf : IsFunc f I β)
     (hg : IsFunc g I γ) : uord I μ β f = uord I μ γ g ↔ sep I (fun i => app f i = app g i) ∈ μ := by
   refine ⟨fun h1 => ?_, fun h1 => ?_⟩
   · rcases ae_trichotomy h.ult hβ hγ hf hg with h2 | h2 | h2
@@ -1500,7 +1512,7 @@ theorem uord_eq_iff (h : IsMeas₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf :
     rw [uord_bound h hβ hO hf h2, uord_bound h hγ hO hg h3, uord_congr₀ h hO h2 h3 h1]
 
 /-- `[f]_μ ≤ [g]_μ` if and only if `f(i) ≤ g(i)` for almost all `i`. -/
-theorem uord_subset_iff (h : IsMeas₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf : IsFunc f I β)
+theorem uord_subset_iff (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf : IsFunc f I β)
     (hg : IsFunc g I γ) : uord I μ β f ⊆ uord I μ γ g ↔ sep I (fun i => app f i ⊆ app g i) ∈ μ := by
   rw [← (isOrd_uord h hγ hg).not_mem_iff (isOrd_uord h hβ hf), uord_mem_iff h hγ hβ hg hf,
     ← ae_not_iff h.ult]
@@ -1509,18 +1521,18 @@ theorem uord_subset_iff (h : IsMeas₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (
 
 /-- **Monotonicity.** A function below `g` everywhere represents an ordinal that is at most
 `[g]_μ`. -/
-theorem uord_mono (h : IsMeas₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf : IsFunc f I β)
+theorem uord_mono (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hf : IsFunc f I β)
     (hg : IsFunc g I γ) (h1 : ∀ i, i ∈ I → app f i ⊆ app g i) : uord I μ β f ⊆ uord I μ γ g :=
   (uord_subset_iff h hβ hγ hf hg).2 (ae_of_forall h.ult h1)
 
 /-- The canonical embedding `α ↦ [c_α]_μ` of the ordinals is strictly increasing. -/
-theorem uord_const_mem_iff (h : IsMeas₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hα : α ∈ β)
+theorem uord_const_mem_iff (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hγ : IsOrd γ) (hα : α ∈ β)
     (hδ : δ ∈ γ) : uord I μ β (lam I fun _ => α) ∈ uord I μ γ (lam I fun _ => δ) ↔ α ∈ δ := by
   rw [uord_mem_iff h hβ hγ (isFunc_const hα) (isFunc_const hδ), ← ae_const_iff h.ult (α ∈ δ)]
   exact ae_congr fun j hj => by rw [app_lam hj, app_lam hj]
 
 /-- `[f]_μ` is at least `α` if `f(i) ≥ α` for almost all `i`. In particular `α ≤ [c_α]_μ`. -/
-theorem subset_uord (h : IsMeas₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β) (hα : IsOrd α)
+theorem subset_uord (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β) (hα : IsOrd α)
     (h1 : sep I (fun i => α ⊆ app f i) ∈ μ) : α ⊆ uord I μ β f := by
   refine IsOrd.induction (P := fun α => ∀ f, IsFunc f I β → sep I (fun i => α ⊆ app f i) ∈ μ →
     α ⊆ uord I μ β f) (fun α _ ih f hf h1 ξ hξ => ?_) hα (by prove_def) f hf h1
@@ -1533,13 +1545,13 @@ theorem subset_uord (h : IsMeas₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β) (
       rw [app_lam hi]; exact h5 ξ hξ))
   exact hβ.mem (hβ.trans (h2 ξ hξ) (hf.app_mem hi₀))
 
-theorem subset_uord_const (h : IsMeas₁ I μ) (hβ : IsOrd β) (hα : α ∈ β) :
+theorem subset_uord_const (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hα : α ∈ β) :
     α ⊆ uord I μ β (lam I fun _ => α) :=
   subset_uord h hβ (isFunc_const hα) (hβ.mem hα) (ae_of_forall h.ult fun i hi => by
     rw [app_lam hi]; exact Subset.refl _)
 
 /-- A `κ`-additive measure does not move the ordinals below `κ`: `[c_α]_μ = α` for `α < κ`. -/
-theorem uord_const_eq (h : IsMeas₁ I μ) (hκμ : IsMeas κ I μ) (hκ : IsOrd κ) (hακ : α ∈ κ)
+theorem uord_const_eq (h : IsMeasOn₁ I μ) (hκμ : IsMeasOn κ I μ) (hκ : IsOrd κ) (hακ : α ∈ κ)
     (hβ : IsOrd β) (hα : α ∈ β) : uord I μ β (lam I fun _ => α) = α := by
   refine IsOrd.induction (P := fun α => α ∈ κ → α ∈ β → uord I μ β (lam I fun _ => α) = α)
     (fun α _ ih hακ hα => ?_) (hκ.mem hακ) (by prove_def) hακ hα
@@ -1555,16 +1567,16 @@ theorem uord_const_eq (h : IsMeas₁ I μ) (hκμ : IsMeas κ I μ) (hκ : IsOrd
 /-- Modulo the principal measure at `a` the function `f` represents `f(a)`. -/
 theorem uord_prin (ha : a ∈ I) (hβ : IsOrd β) (hf : IsFunc f I β) :
     uord I (prin I a) β f = app f a := by
-  have h := isMeas₁_prin ha
+  have h := isMeasOn₁_prin ha
   have h1 := hf.app_mem ha
   rw [(uord_eq_iff h hβ hβ hf (isFunc_const h1)).2]
-  · exact uord_const_eq h (isMeas_prin ha (succ (app f a))) (hβ.mem h1).succ
+  · exact uord_const_eq h (isMeasOn_prin ha (succ (app f a))) (hβ.mem h1).succ
       (mem_succ.2 (.inr rfl)) hβ h1
   · exact mem_prin.2 ⟨fun _ hi => ((mem_sep).1 hi).1, (mem_sep).2 ⟨ha, by rw [app_lam ha]⟩⟩
 
 /-- The functions from `I` to an ordinal are prewellordered modulo a countably additive measure,
 in the sense of the library. -/
-theorem IsMeas₁.isUlp (h : IsMeas₁ I μ) (hβ : IsOrd β) : IsUlp I β μ := by
+theorem IsMeasOn₁.isUlp (h : IsMeasOn₁ I μ) (hβ : IsOrd β) : IsUlp I β μ := by
   have hw := h.isWfOn hβ
   have hf : IsFn (wrk (ltU I μ β) (funcs I β)) (funcs I β) := hw.isRkOn_wrk.1
   have hm : ∀ {α}, α ∈ ran (wrk (ltU I μ β) (funcs I β)) ↔
@@ -1584,7 +1596,7 @@ theorem IsMeas₁.isUlp (h : IsMeas₁ I μ) (hβ : IsOrd β) : IsUlp I β μ :=
     exact (hw.isOrd_wrk h1).1
 
 /-- The ordinal `[f]_μ` is the ordinal `ur` of the library. -/
-theorem uord_eq_ur (h : IsMeas₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β) :
+theorem uord_eq_ur (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β) :
     uord I μ β f = ur I β μ f := by
   have hU := h.isUlp hβ
   have key : ∀ α f, f ∈ funcs I β → uord I μ β f = α → ur I β μ f = α := fun α => by
@@ -1633,15 +1645,15 @@ theorem piMap_uord (hm : IsDim Z ν m) (hβ : IsOrd β) (hf : IsFunc f (FinSeq Z
       (uord (FinSeq Z) μ β (lam (FinSeq Z) fun u => app f (rst u m))) :=
   ⟨m, β, f, hm, hβ, hf, rfl, rfl⟩
 
-theorem PiMap.isOrd_left (hν : IsMeas₁ (FinSeq Z) ν) (h : PiMap Z ν μ α α') : IsOrd α := by
+theorem PiMap.isOrd_left (hν : IsMeasOn₁ (FinSeq Z) ν) (h : PiMap Z ν μ α α') : IsOrd α := by
   obtain ⟨m, β, f, -, hβ, hf, rfl, -⟩ := h; exact isOrd_uord hν hβ hf
 
-theorem PiMap.isOrd_right (hμ : IsMeas₁ (FinSeq Z) μ) (h : PiMap Z ν μ α α') : IsOrd α' := by
+theorem PiMap.isOrd_right (hμ : IsMeasOn₁ (FinSeq Z) μ) (h : PiMap Z ν μ α α') : IsOrd α' := by
   obtain ⟨m, β, f, hm, hβ, hf, -, rfl⟩ := h; exact isOrd_uord hμ hβ (isFunc_restr hf hm.1)
 
 section Projections
 
-variable (hμ : IsMeas₁ (FinSeq Z) μ) (hν : IsMeas₁ (FinSeq Z) ν) (hp : Projects Z μ ν)
+variable (hμ : IsMeasOn₁ (FinSeq Z) μ) (hν : IsMeasOn₁ (FinSeq Z) ν) (hp : Projects Z μ ν)
 
 include hμ hν hp
 
@@ -1701,22 +1713,22 @@ theorem PiMap.subset (h : PiMap Z ν μ α α') : α ⊆ α' := by
 end Projections
 
 /-- `π_{ν,μ}` is defined on all ordinals below an ordinal of its domain. -/
-theorem PiMap.exists_of_mem (hν : IsMeas₁ (FinSeq Z) ν) (h : PiMap Z ν μ α α') (hβ : β ∈ α) :
+theorem PiMap.exists_of_mem (hν : IsMeasOn₁ (FinSeq Z) ν) (h : PiMap Z ν μ α α') (hβ : β ∈ α) :
     ∃ β', PiMap Z ν μ β β' := by
   obtain ⟨m, γ, f, hm, hγ, hf, rfl, -⟩ := h
   obtain ⟨g, hg, -, rfl⟩ := (mem_uord hν hγ hf).1 hβ
   exact ⟨_, piMap_uord hm hγ hg⟩
 
 /-- `π_{μ,μ}` is the identity. -/
-theorem piMap_self (hμ : IsMeas₁ (FinSeq Z) μ) (hn : IsDim Z μ n) (hβ : IsOrd β)
+theorem piMap_self (hμ : IsMeasOn₁ (FinSeq Z) μ) (hn : IsDim Z μ n) (hβ : IsOrd β)
     (hf : IsFunc f (FinSeq Z) β) : PiMap Z μ μ (uord (FinSeq Z) μ β f) (uord (FinSeq Z) μ β f) := by
   refine ⟨n, β, f, hn, hβ, hf, rfl, (uord_eq_iff hμ hβ hβ hf (isFunc_restr hf hn.1)).2 ?_⟩
   refine ae_mono hμ.ult hn.2 fun u hu h1 => ?_
   rw [app_lam hu, rst_mem_pw_self (mem_pw.2 ⟨hu, h1⟩)]
 
 /-- **The maps `π` commute**: `π_{ν,μ} ∘ π_{ρ,ν} = π_{ρ,μ}`. -/
-theorem PiMap.trans (hμ : IsMeas₁ (FinSeq Z) μ) (hν : IsMeas₁ (FinSeq Z) ν)
-    (hρ : IsMeas₁ (FinSeq Z) ρ) (h1 : Projects Z μ ν) (h2 : Projects Z ν ρ)
+theorem PiMap.trans (hμ : IsMeasOn₁ (FinSeq Z) μ) (hν : IsMeasOn₁ (FinSeq Z) ν)
+    (hρ : IsMeasOn₁ (FinSeq Z) ρ) (h1 : Projects Z μ ν) (h2 : Projects Z ν ρ)
     (h : PiMap Z ρ ν α β) (h' : PiMap Z ν μ β γ) : PiMap Z ρ μ α γ := by
   obtain ⟨k, δ, f, hk, hδ, hf, rfl, rfl⟩ := h
   obtain ⟨m, -, -, -, hm, -⟩ := id h1
@@ -1739,7 +1751,7 @@ theorem piMap_const (hm : IsDim Z ν m) (hβ : IsOrd β) (hα : α ∈ β) :
   rwa [h2] at h1
 
 /-- The image of an ordinal below `[c_θ]_ν` is below `[c_θ]_μ`. -/
-theorem PiMap.mem_uord_const (hμ : IsMeas₁ (FinSeq Z) μ) (hν : IsMeas₁ (FinSeq Z) ν)
+theorem PiMap.mem_uord_const (hμ : IsMeasOn₁ (FinSeq Z) μ) (hν : IsMeasOn₁ (FinSeq Z) ν)
     (hp : Projects Z μ ν) (hθ : IsOrd θ) (h : PiMap Z ν μ α α')
     (hα : α ∈ uord (FinSeq Z) ν (succ θ) (lam (FinSeq Z) fun _ => θ)) :
     α' ∈ uord (FinSeq Z) μ (succ θ) (lam (FinSeq Z) fun _ => θ) := by
@@ -1747,7 +1759,7 @@ theorem PiMap.mem_uord_const (hμ : IsMeas₁ (FinSeq Z) μ) (hν : IsMeas₁ (F
   exact (h.mem_iff hμ hν hp (piMap_const hm hθ.succ (mem_succ.2 (.inr rfl)))).2 hα
 
 /-- The ordinals of the Martin-Solovay tree form an ordinal. -/
-theorem isOrd_msB {Y : V} (hθ : IsOrd θ) (hμ : ∀ s, s ∈ FinSeq Y → IsMeas₁ (FinSeq Z) (app μ s)) :
+theorem isOrd_msB {Y : V} (hθ : IsOrd θ) (hμ : ∀ s, s ∈ FinSeq Y → IsMeasOn₁ (FinSeq Z) (app μ s)) :
     IsOrd (msB Y Z μ θ) := by
   refine isOrd_union hθ (isOrd_sUnion fun α hα => ?_)
   obtain ⟨s, hs, rfl⟩ := (mem_repl).1 hα
@@ -1759,7 +1771,8 @@ theorem isOrd_msB {Y : V} (hθ : IsOrd θ) (hμ : ∀ s, s ∈ FinSeq Y → IsMe
 to right of (`text:complete-iff-wf`), for ordinals in place of the ultrapower. If `f_n` represents
 `α_n`, there is by countable completeness `t ∈ Z^ω` with `f_{n+1}(t ↾ (n+1)) ∈ f_n(t ↾ n)` for all
 `n`. -/
-theorem IsTower.not_isDescT (h : IsTower Z omega μ) (hc : CtblComplete μ) : ¬ IsDescT Z μ a := by
+theorem IsMeasTower.not_isDescT (h : IsMeasTower Z omega μ) (hc : CtblComplete μ) :
+    ¬ IsDescT Z μ a := by
   rintro ⟨-, ha⟩
   obtain ⟨F, -, hF⟩ := exists_fn (R := fun n p => IsOrd (pfst p) ∧
       IsFunc (psnd p) (FinSeq Z) (pfst p) ∧ app a n = uord (FinSeq Z) (app μ n) (pfst p) (psnd p))
@@ -1777,7 +1790,7 @@ theorem IsTower.not_isDescT (h : IsTower Z omega μ) (hc : CtblComplete μ) : ¬
     · obtain ⟨h1, h2, h3⟩ := hF k hk
       obtain ⟨h4, h5, h6⟩ := hF _ hn
       have h7 := ha k hk
-      rw [h3, h6, uord_mem_piMap_iff (h.isMeas₁ hn) (h.isMeas₁ hk)
+      rw [h3, h6, uord_mem_piMap_iff (h.isMeasOn₁ hn) (h.isMeasOn₁ hk)
         (h.projects hn (subset_succ k) hk) (h.isDim hk) h1 h4 h2 h5] at h7
       exact ae_mono (h.isUltOn hn) h7 fun u _ h8 k' hk' => by rwa [← succ_inj hk']
   refine not_descending_from (F := fun n => app (psnd (app F n)) (rst t n)) (by prove_def)
@@ -1792,7 +1805,8 @@ below `θ`**, for every ordinal `θ` that does not inject into `Z`: one function
 in the tree of the finite sequences whose initial segments are in sets `A_n` that witness the
 incompleteness. The set `Z` is uncountable, since towers on a countable set are countably
 complete, so that this tree is no larger than `Z`. -/
-theorem IsTower.exists_desc_fn (h : IsTower Z omega μ) (hc : ¬ CtblComplete μ) (hθ : IsOrd θ)
+theorem IsMeasTower.exists_desc_fn (h : IsMeasTower Z omega μ) (hc : ¬ CtblComplete μ)
+    (hθ : IsOrd θ)
     (hZ : ¬ θ ≼ᶜ Z) : ∃ f, IsFunc f (FinSeq Z) θ ∧ ∀ n, n ∈ (omega : V) →
       sep (FinSeq Z) (fun u => app f u ∈ app f (rst u n)) ∈ app μ (succ n) := by
   have hωZ : omega ≼ᶜ Z := (leC_total omega Z).resolve_right fun h1 =>
@@ -1842,7 +1856,8 @@ theorem IsTower.exists_desc_fn (h : IsTower Z omega μ) (hc : ¬ CtblComplete μ
 of `θ`**: the direction from right to left of (`text:complete-iff-wf`), for ordinals in place of the
 ultrapower, for every ordinal `θ` that does not inject into `Z`: `α_0 < θ`, and `α_n` is below
 the image `[c_θ]` of `θ` in the ultrapower by `μ_n`. -/
-theorem IsTower.exists_isDescT (h : IsTower Z omega μ) (hc : ¬ CtblComplete μ) (hθ : IsOrd θ)
+theorem IsMeasTower.exists_isDescT (h : IsMeasTower Z omega μ) (hc : ¬ CtblComplete μ)
+    (hθ : IsOrd θ)
     (hZ : ¬ θ ≼ᶜ Z) : ∃ a, IsDescT Z μ a ∧ app a ∅ ∈ θ ∧ ∀ n, n ∈ (omega : V) →
       app a n ∈ uord (FinSeq Z) (app μ n) (succ θ) (lam (FinSeq Z) fun _ => θ) := by
   obtain ⟨f, hf, h1⟩ := h.exists_desc_fn hc hθ hZ
@@ -1851,16 +1866,16 @@ theorem IsTower.exists_isDescT (h : IsTower Z omega μ) (hc : ¬ CtblComplete μ
   refine ⟨lam omega fun n => uord (FinSeq Z) (app μ n) θ f, ⟨isFn_lam _, fun n hn => ?_⟩, ?_,
     fun n hn => ?_⟩
   · have hs := succ_mem_omega hn
-    rw [ha hn, ha hs, uord_mem_piMap_iff (h.isMeas₁ hs) (h.isMeas₁ hn)
+    rw [ha hn, ha hs, uord_mem_piMap_iff (h.isMeasOn₁ hs) (h.isMeasOn₁ hn)
       (h.projects hs (subset_succ n) hn) (h.isDim hn) hθ hθ hf hf]
     exact h1 n hn
   · rw [ha empty_mem_omega, h.zero empty_mem_omega, uord_prin (empty_mem_FinSeq Z) hθ hf]
     exact hf.app_mem (empty_mem_FinSeq Z)
-  · rw [ha hn, uord_mem_iff (h.isMeas₁ hn) hθ hθ.succ hf (isFunc_const (mem_succ.2 (.inr rfl)))]
+  · rw [ha hn, uord_mem_iff (h.isMeasOn₁ hn) hθ hθ.succ hf (isFunc_const (mem_succ.2 (.inr rfl)))]
     exact ae_of_forall (h.isUltOn hn) fun u hu => by rw [app_lam hu]; exact hf.app_mem hu
 
 /-- **A tower is countably complete if and only if no sequence of ordinals descends along it.** -/
-theorem IsTower.ctblComplete_iff_no_desc (h : IsTower Z omega μ) :
+theorem IsMeasTower.ctblComplete_iff_no_desc (h : IsMeasTower Z omega μ) :
     CtblComplete μ ↔ ¬ ∃ a, IsDescT Z μ a := by
   refine ⟨fun hc ⟨a, ha⟩ => h.not_isDescT hc ha, fun h1 => by_contra fun hc => h1 ?_⟩
   obtain ⟨θ, hθ, h2⟩ := exists_hartogs Z
@@ -1883,18 +1898,18 @@ theorem IsHomogFor.isHomSys_of (h : IsHomogFor κ Y Z T μ) (hκ : IsOrd κ)
     obtain ⟨h1, h2, h3⟩ := h.tree.of_mem hsu
     exact ⟨dom s, dom_mem_omega h1, isFunc_of_mem_FinSeq h1, h3 ▸ isFunc_of_mem_FinSeq h2⟩
   restr s u k hsu hk := h.tree.rst_mem hsu hk
-  cm s hs := (h.sys.isMeas hs).isCM hκ hρ
+  cm s hs := (h.sys.isMeasOn hs).isCM hκ hρ
   large s hs := h.large s hs
   coh s hs k hk X hX := by
     have hk' := mem_omega_of_mem (dom_mem_omega hs) hk
     have hs' := rst_mem_FinSeq_of_mem_omega hs hk'
     have h1 := h.sys.dim _ hs'
     rw [dom_rst hs (subset_of_mem_omega (dom_mem_omega hs) hk)] at h1
-    have hU := (h.sys.isMeas hs').ult
-    exact ((h.sys.proj_rst hs hk').mem_iff (h.sys.isMeas hs).ult hU h1 (hU.sub X hX)).1 hX
+    have hU := (h.sys.isMeasOn hs').ult
+    exact ((h.sys.proj_rst hs hk').mem_iff (h.sys.isMeasOn hs).ult hU h1 (hU.sub X hX)).1 hX
   cc x hx hy := by
     have h1 : x ∈ homS Y μ := h.proj_eq ▸ mem_projM.2 ⟨hx, hy⟩
-    exact (h.sys.isTower hx).ctblComplete_iff_cc.1 (mem_homS.1 h1).2
+    exact (h.sys.isMeasTower hx).ctblComplete_iff_cc.1 (mem_homS.1 h1).2
 
 /-- For an inaccessible cardinal `κ` a `κ`-complete homogeneity system for a tree is one in the
 sense of the library. -/
@@ -1906,13 +1921,13 @@ theorem IsHomogFor.isHomSys (h : IsHomogFor κ Y Z T μ) (hκ : IsInacc κ) :
 homogeneity system. The values of `μ` outside `Y^{<ω}` are removed. -/
 theorem isHomog_of_isHomSys (h : IsHomSys κ (FinSeq Z) Y Z T μ) (hκ : IsLim κ) (hω : omega ∈ κ) :
     IsHomog κ Y Z (lam (FinSeq Y) (app μ)) := by
-  have hM : ∀ {s}, s ∈ FinSeq Y → IsMeas κ (FinSeq Z) (app μ s) := fun hs =>
-    isMeas_of_isCM (h.cm _ hs) hκ hω
+  have hM : ∀ {s}, s ∈ FinSeq Y → IsMeasOn κ (FinSeq Z) (app μ s) := fun hs =>
+    isMeasOn_of_isCM (h.cm _ hs) hκ hω
   have hD : ∀ {s}, s ∈ FinSeq Y → IsDim Z (app μ s) (dom s) := fun {s} hs => by
     refine ⟨dom_mem_omega hs, ae_mono (hM hs).ult (h.large s hs) fun u _ h1 => ?_⟩
     obtain ⟨k, -, h2, h3⟩ := h.tree s u h1
     rw [h2.dom_eq, h3.dom_eq]
-  refine ⟨isFunc_lam fun s hs => mem_meas₁.2 ((hM hs).isMeas₁ hω), fun s hs => ?_, fun s hs => ?_,
+  refine ⟨isFunc_lam fun s hs => mem_meas₁.2 ((hM hs).isMeasOn₁ hω), fun s hs => ?_, fun s hs => ?_,
     fun s t hs ht hst => ?_⟩
   · rw [app_lam hs]; exact mem_meas.2 (hM hs)
   · rw [app_lam hs]; exact hD hs
@@ -1942,7 +1957,7 @@ theorem isHomogFor_of_isHomSys (h : IsHomSys κ (FinSeq Z) Y Z T μ) (hκ : IsLi
     exact ⟨k, hk, s, t, h1, h2, rfl⟩
   · refine ⟨fun hx => ?_, fun hx => ?_⟩
     · obtain ⟨hx, hy⟩ := mem_projM.1 hx
-      refine mem_homS.2 ⟨hx, (hS.isTower hx).ctblComplete_iff_cc.2 ?_⟩
+      refine mem_homS.2 ⟨hx, (hS.isMeasTower hx).ctblComplete_iff_cc.2 ?_⟩
       have h1 := h.cc x hx hy
       rwa [lam_congr (F' := fun k => app (lam (FinSeq Y) (app μ)) (rst x k)) fun k hk =>
         (app_lam (hx.rst_mem_FinSeq hk)).symm] at h1

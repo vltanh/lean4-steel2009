@@ -41,7 +41,8 @@ form countably complete towers. So neither the intersection with the set of all 
 nor a measurable cardinal is needed. -/
 theorem remark3_2 (hδ : IsWoodin δ) (hγ : IsCard γ) (h : δ ∈ γ) (hY : Y ⊆ meas γ Z)
     (hY' : SizeLt Y δ) : ∀ κ, κ ∈ δ →
-      IsHomK κ Y (sep (funcs omega Y) fun t => IsTower Z omega t ∧ ¬ CtblComplete t) := fun _ hκ =>
+      IsHomK κ Y (sep (funcs omega Y) fun t => IsMeasTower Z omega t ∧
+        ¬ CtblComplete t) := fun _ hκ =>
   isHomK_illfounded hδ hγ h hY hY' hκ
 
 /-- **Corollary 3.4** (`cor:3.4`). If `l` is a limit of Woodin cardinals, then `Hom_{<l}` is closed
@@ -50,9 +51,9 @@ under `∃^ℝ`, negation and continuous reducibility.
 Corollary 3.3 gives closure under negation, because `¬A` is `¬∃^ℝ {(x, y) : x ∈ A}`. The set `∃^ℝ A`
 is the complement of the set in Corollary 3.3. Each `Hom_κ` is closed under continuous preimages. -/
 theorem corollary3_4 (hl : IsLimWoodin l) (hA : A ∈ HomLt l omega) :
-    exR A ∈ HomLt l omega ∧ Rl V \ A ∈ HomLt l omega ∧
+    exRl A ∈ HomLt l omega ∧ Rl V \ A ∈ HomLt l omega ∧
       ∀ f, IsCts f → pre (Rl V) f A ∈ HomLt l omega :=
-  ⟨HomLt.exR hl hA, HomLt.sdiff hl hA, fun _ hf => HomLt.pre hA hf⟩
+  ⟨HomLt.exRl hl hA, HomLt.sdiff hl hA, fun _ hf => HomLt.pre hA hf⟩
 
 /-- If there is a limit of Woodin cardinals, then projective determinacy holds. (`text:pd`) -/
 theorem pd_of_isLimWoodin (hl : IsLimWoodin l) : PD V :=
@@ -158,7 +159,7 @@ may be finitely many. Here `κ_0` is chosen large enough for the games of the ar
 (`IsLimWoodin.exists_wadge`). A set `Hom_κ` need not be closed under complements, so each set `A_n`
 of the sequence is compared with `A_{n+1}` and with the complement of `A_{n+1}`, and it is reducible
 to neither. -/
-theorem theorem3_7 (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ Hom κ omega = HomLt l omega :=
-  exists_hom_eq_homLt hl
+theorem theorem3_7 (hl : IsLimWoodin l) : ∃ κ, κ ∈ l ∧ HomK κ omega = HomLt l omega :=
+  exists_homK_eq_homLt hl
 
 end DerivedModel

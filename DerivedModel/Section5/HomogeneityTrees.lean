@@ -17,8 +17,8 @@ The file compares the system `⟨μ_s*⟩`, in `V[J]`, with the system `⟨j(μ_
   `SmallColl.piMap_iff`: the maps `π_{ν*,μ*}` and `π_{j(ν),j(μ)}` agree on the ordinals.
 * `SysMatch J hℙ π κ Z m d`: `m = ⟨μ_s⟩` and `d = ⟨j(μ_s)⟩`. `SmallColl.exists_sysMatch`: the system
   `⟨j(μ_s)⟩` belongs to `M`.
-* `SysMatch.ms_eq`, `SysMatch.wms_eq`: the Martin-Solovay trees of the two systems are equal.
-* `SmallColl.isTower_iff`, `SmallColl.ctblComplete_iff`: `⟨μ_n*⟩` is a tower in `V[J]` if and only if
+* `SysMatch.msTree_eq`, `SysMatch.wmsTree_eq`: the Martin-Solovay trees of the two systems are equal.
+* `SmallColl.isMeasTower_iff`, `SmallColl.ctblComplete_iff`: `⟨μ_n*⟩` is a tower in `V[J]` if and only if
   `⟨j(μ_n)⟩` is one in `M`, and then the one is countably complete if and only if the other is.
 * `SysMatch.homS_eq`, `SysMatch.whomS_eq`: the sets `S_{μ*}` and `S_{j(μ)}`, and `W_{μ*}` and
   `W_{j(μ)}`, are equal.
@@ -51,8 +51,8 @@ theorem starM_eq (G : Generic ℙ) (Z μ : V) :
     starM G Z μ = ustar (G.chkEmb (FinSeq Z)) (G.chkEmb μ) := by
   rw [G.chkEmb.map_FinSeq]; rfl
 
-theorem IsMeas.starM {κ : V} (h : IsMeas κ (FinSeq Z) μ) (hκ : IsOrd κ) (hP : SizeLt ℙ.P κ)
-    (G : Generic ℙ) : IsMeas (G.chkEmb κ) (FinSeq (G.chkEmb Z)) (starM G Z μ) := by
+theorem IsMeasOn.starM {κ : V} (h : IsMeasOn κ (FinSeq Z) μ) (hκ : IsOrd κ) (hP : SizeLt ℙ.P κ)
+    (G : Generic ℙ) : IsMeasOn (G.chkEmb κ) (FinSeq (G.chkEmb Z)) (starM G Z μ) := by
   have := h.ustar_chk hκ hP G
   rwa [← starM_eq, G.chkEmb.map_FinSeq] at this
 
@@ -144,9 +144,9 @@ theorem projects_j_iff (J : Generic ℙ) (hℙ : SetModel.IsTower δ ℙ) :
     Projects ((J.uf hℙ).j Z) ((J.uf hℙ).j μ) ((J.uf hℙ).j ν) ↔ Projects Z μ ν :=
   up_j_iff (P := fun _ c => Projects (c 0) (c 1) (c 2)) (by prove_up) (J.uf hℙ) ![Z, μ, ν]
 
-theorem isMeas₁_j_iff (J : Generic ℙ) (hℙ : SetModel.IsTower δ ℙ) :
-    IsMeas₁ (FinSeq ((J.uf hℙ).j Z)) ((J.uf hℙ).j μ) ↔ IsMeas₁ (FinSeq Z) μ :=
-  up_j_iff (P := fun _ c => IsMeas₁ (FinSeq (c 0)) (c 1)) (by prove_up) (J.uf hℙ) ![Z, μ]
+theorem isMeasOn₁_j_iff (J : Generic ℙ) (hℙ : SetModel.IsTower δ ℙ) :
+    IsMeasOn₁ (FinSeq ((J.uf hℙ).j Z)) ((J.uf hℙ).j μ) ↔ IsMeasOn₁ (FinSeq Z) μ :=
+  up_j_iff (P := fun _ c => IsMeasOn₁ (FinSeq (c 0)) (c 1)) (by prove_up) (J.uf hℙ) ![Z, μ]
 
 namespace SmallColl
 
@@ -154,15 +154,15 @@ variable (H : SmallColl J hℙ π κ)
 
 include H
 
-theorem isMeas₁ (hμ : IsMeas κ (FinSeq Z) μ) : IsMeas₁ (FinSeq Z) μ := hμ.isMeas₁ H.omega_mem
+theorem isMeasOn₁ (hμ : IsMeasOn κ (FinSeq Z) μ) : IsMeasOn₁ (FinSeq Z) μ := hμ.isMeasOn₁ H.omega_mem
 
-theorem isMeas₁_star (hμ : IsMeas κ (FinSeq Z) μ) :
-    IsMeas₁ (FinSeq (J.chkEmb Z)) (starM J Z μ) :=
-  (hμ.starM H.lim.1 H.size J).isMeas₁ (by
+theorem isMeasOn₁_star (hμ : IsMeasOn κ (FinSeq Z) μ) :
+    IsMeasOn₁ (FinSeq (J.chkEmb Z)) (starM J Z μ) :=
+  (hμ.starM H.lim.1 H.size J).isMeasOn₁ (by
     rw [← J.chkEmb.map_omega]; exact J.chkEmb.mem_iff.2 H.omega_mem)
 
-theorem isMeas₁_j (hμ : IsMeas κ (FinSeq Z) μ) :
-    IsMeas₁ (FinSeq ((J.uf hℙ).j Z)) ((J.uf hℙ).j μ) := (isMeas₁_j_iff J hℙ).2 (H.isMeas₁ hμ)
+theorem isMeasOn₁_j (hμ : IsMeasOn κ (FinSeq Z) μ) :
+    IsMeasOn₁ (FinSeq ((J.uf hℙ).j Z)) ((J.uf hℙ).j μ) := (isMeasOn₁_j_iff J hℙ).2 (H.isMeasOn₁ hμ)
 
 /-- The natural numbers of `M` are the images of the natural numbers of `V`. -/
 theorem exists_omega {n : (J.uf hℙ).Ult} (hn : n ∈ (omega : (J.uf hℙ).Ult)) :
@@ -176,7 +176,7 @@ theorem map_FinSeq_omega : π (FinSeq omega) = FinSeq omega :=
 
 /-- Lemma 5.5(2) on the ordinals (`j_uord`) for measures on `Z^{<ω}`: if `f(u) = h(j(u))` for almost
 all `u`, then `[h]_{j(μ)}` is `[f]_{μ*}`. -/
-theorem uord_eq (hμ : IsMeas κ (FinSeq Z) μ) {β h : (J.uf hℙ).Ult} (hβ : IsOrd β) {f : J.Ext}
+theorem uord_eq (hμ : IsMeasOn κ (FinSeq Z) μ) {β h : (J.uf hℙ).Ult} (hβ : IsOrd β) {f : J.Ext}
     (hh : IsFunc h (FinSeq ((J.uf hℙ).j Z)) β) (hf : IsFunc f (FinSeq (J.chkEmb Z)) (π β))
     (hhf : ∃ B, B ∈ μ ∧ ∀ u, u ∈ B → app f (J.chkEmb u) = π (app h ((J.uf hℙ).j u))) :
     π (uord (FinSeq ((J.uf hℙ).j Z)) ((J.uf hℙ).j μ) β h) =
@@ -187,7 +187,7 @@ theorem uord_eq (hμ : IsMeas κ (FinSeq Z) μ) {β h : (J.uf hℙ).Ult} (hβ : 
 
 /-- Each function of `V[J]` on `Z^{<ω}` with values in an ordinal is `u ↦ h(j(u))` almost everywhere, for
 a function `h ∈ M` with values in this ordinal. -/
-theorem exists_rep (hμ : IsMeas κ (FinSeq Z) μ) {β : (J.uf hℙ).Ult} (hβ : IsOrd β) {f : J.Ext}
+theorem exists_rep (hμ : IsMeasOn κ (FinSeq Z) μ) {β : (J.uf hℙ).Ult} (hβ : IsOrd β) {f : J.Ext}
     (hf : IsFunc f (FinSeq (J.chkEmb Z)) (π β)) :
     ∃ h, IsFunc h (FinSeq ((J.uf hℙ).j Z)) β ∧
       ∃ B, B ∈ μ ∧ ∀ u, u ∈ B → app f (J.chkEmb u) = π (app h ((J.uf hℙ).j u)) := by
@@ -222,7 +222,7 @@ theorem exists_rep (hμ : IsMeas κ (FinSeq Z) μ) {β : (J.uf hℙ).Ult} (hβ :
 /-- **The maps `π_{ν,μ}` of `V[J]` and of `M` agree**: Lemma 5.5(3) (`lem:5.5-3`) for the map
 `u ↦ u ↾ m`. If `μ` projects to `ν`, then the map between the ultrapowers by `ν*` and `μ*` agrees
 with the map between the ultrapowers of `M` by `j(ν)` and `j(μ)` on the ordinals. -/
-theorem piMap_iff (hμ : IsMeas κ (FinSeq Z) μ) (hν : IsMeas κ (FinSeq Z) ν) (hp : Projects Z μ ν)
+theorem piMap_iff (hμ : IsMeasOn κ (FinSeq Z) μ) (hν : IsMeasOn κ (FinSeq Z) ν) (hp : Projects Z μ ν)
     {α α' : J.Ext} : PiMap (J.chkEmb Z) (starM J Z ν) (starM J Z μ) α α' ↔
       ∃ b b', α = π b ∧ α' = π b' ∧
         PiMap ((J.uf hℙ).j Z) ((J.uf hℙ).j ν) ((J.uf hℙ).j μ) b b' := by
@@ -281,7 +281,7 @@ structure SysMatch (J : Generic ℙ) (hℙ : SetModel.IsTower δ ℙ) (π : (J.u
     (κ Z : V) (m : J.Ext) (d : (J.uf hℙ).Ult) : Prop where
   isFn : IsFn m (FinSeq omega)
   isFn' : IsFn d (FinSeq omega)
-  val : ∀ s, s ∈ FinSeq (omega : (J.uf hℙ).Ult) → ∃ μ, IsMeas κ (FinSeq Z) μ ∧
+  val : ∀ s, s ∈ FinSeq (omega : (J.uf hℙ).Ult) → ∃ μ, IsMeasOn κ (FinSeq Z) μ ∧
     app m (π s) = J.chkEmb μ ∧ app d s = (J.uf hℙ).j μ
 
 theorem SmallColl.exists_sysMatch (H : SmallColl J hℙ π κ) {m : J.Ext}
@@ -319,7 +319,7 @@ include S H
 
 /-- The values of the systems `⟨μ_s⟩`, `⟨μ_s*⟩` and `⟨j(μ_s)⟩`. -/
 theorem vals {s : (J.uf hℙ).Ult} (hs : s ∈ FinSeq (omega : (J.uf hℙ).Ult)) :
-    ∃ μ, IsMeas κ (FinSeq Z) μ ∧ app m (π s) = J.chkEmb μ ∧
+    ∃ μ, IsMeasOn κ (FinSeq Z) μ ∧ app m (π s) = J.chkEmb μ ∧
       app (sysStar (J.chkEmb Z) m) (π s) = starM J Z μ ∧ app d s = (J.uf hℙ).j μ := by
   obtain ⟨μ, hμ, h1, h2⟩ := S.val s hs
   refine ⟨μ, hμ, h1, ?_, h2⟩
@@ -327,7 +327,7 @@ theorem vals {s : (J.uf hℙ).Ult} (hs : s ∈ FinSeq (omega : (J.uf hℙ).Ult))
   rw [S.isFn.dom_eq, ← H.map_FinSeq_omega, H.col.mem_iff]; exact hs
 
 theorem val' {s : (J.uf hℙ).Ult} (hs : s ∈ FinSeq (omega : (J.uf hℙ).Ult)) :
-    ∃ μ, IsMeas κ (FinSeq Z) μ ∧ app (sysStar (J.chkEmb Z) m) (π s) = starM J Z μ ∧
+    ∃ μ, IsMeasOn κ (FinSeq Z) μ ∧ app (sysStar (J.chkEmb Z) m) (π s) = starM J Z μ ∧
       app d s = (J.uf hℙ).j μ :=
   let ⟨μ, hμ, _, h1, h2⟩ := S.vals H hs; ⟨μ, hμ, h1, h2⟩
 
@@ -371,8 +371,8 @@ theorem projects_iff {s t : (J.uf hℙ).Ult} (hs : s ∈ FinSeq (omega : (J.uf h
       Projects ((J.uf hℙ).j Z) (app d t) (app d s) := by
   obtain ⟨μ, hμ, h1, h2⟩ := S.val' H hs
   obtain ⟨ν, hν, h3, h4⟩ := S.val' H ht
-  rw [h1, h2, h3, h4, projects_starM_iff J hν.ult hμ.ult (H.isMeas₁_star hν).ult
-    (H.isMeas₁_star hμ).ult, projects_j_iff]
+  rw [h1, h2, h3, h4, projects_starM_iff J hν.ult hμ.ult (H.isMeasOn₁_star hν).ult
+    (H.isMeasOn₁_star hμ).ult, projects_j_iff]
 
 /-- One step in a branch of a Martin-Solovay tree. -/
 theorem step_iff {s t a x : (J.uf hℙ).Ult} (hs : s ∈ FinSeq (omega : (J.uf hℙ).Ult))
@@ -421,16 +421,16 @@ theorem exists_pair {θ : (J.uf hℙ).Ult} (hθ : IsOrd θ) {s a : J.Ext} (hs : 
 
 /-- **The Martin-Solovay trees of the systems `⟨μ_s*⟩`, in `V[J]`, and `⟨j(μ_s)⟩`, in `M`, are
 equal**: the first clause of Corollary 5.6(1) (`cor:5.6-1`). -/
-theorem ms_eq (hp : ∀ s t, s ∈ FinSeq (omega : J.Ext) → t ∈ FinSeq (omega : J.Ext) → s ⊆ t →
+theorem msTree_eq (hp : ∀ s t, s ∈ FinSeq (omega : J.Ext) → t ∈ FinSeq (omega : J.Ext) → s ⊆ t →
       Projects (J.chkEmb Z) (app (sysStar (J.chkEmb Z) m) t) (app (sysStar (J.chkEmb Z) m) s))
     {θ : (J.uf hℙ).Ult} (hθ : IsOrd θ) :
-    π (ms omega ((J.uf hℙ).j Z) d θ) = ms omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) (π θ) := by
+    π (msTree omega ((J.uf hℙ).j Z) d θ) = msTree omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) (π θ) := by
   let e := H.col.emb
   have hmF : ∀ {s}, s ∈ FinSeq (omega : (J.uf hℙ).Ult) → π s ∈ FinSeq (omega : J.Ext) :=
     fun hs => by rw [← H.map_FinSeq_omega, H.col.mem_iff]; exact hs
-  have key : ∀ s a, opair (π s) (π a) ∈ ms omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) (π θ) ↔
-      opair s a ∈ ms omega ((J.uf hℙ).j Z) d θ := fun s a => by
-    rw [opair_mem_ms, opair_mem_ms, ← and_assoc, ← and_assoc, ← and_assoc, ← and_assoc,
+  have key : ∀ s a, opair (π s) (π a) ∈ msTree omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) (π θ) ↔
+      opair s a ∈ msTree omega ((J.uf hℙ).j Z) d θ := fun s a => by
+    rw [opair_mem_msTree, opair_mem_msTree, ← and_assoc, ← and_assoc, ← and_assoc, ← and_assoc,
       and_assoc (b := dom (π a) = _), and_assoc (b := dom a = _), S.base_iff H hθ]
     refine and_congr_right fun ⟨⟨hs, _⟩, _, _⟩ => ?_
     have hdω : dom s ∈ omega := dom_mem_omega hs
@@ -468,23 +468,23 @@ theorem ms_eq (hp : ∀ s t, s ∈ FinSeq (omega : J.Ext) → t ∈ FinSeq (omeg
   constructor
   · intro hw
     obtain ⟨w, hw₁, rfl⟩ := e.mem_map.1 (show p ∈ e _ from hw)
-    obtain ⟨s, a, rfl, -⟩ := mem_ms.1 hw₁
+    obtain ⟨s, a, rfl, -⟩ := mem_msTree.1 hw₁
     rw [e.map_opair]; exact (key s a).2 hw₁
   · intro hw
-    obtain ⟨s', a', rfl, ⟨hs, ha⟩, -⟩ := mem_ms.1 hw
+    obtain ⟨s', a', rfl, ⟨hs, ha⟩, -⟩ := mem_msTree.1 hw
     obtain ⟨s, a, rfl, rfl⟩ := S.exists_pair H hθ hs ha
     rw [← show π (opair s a) = opair (π s) (π a) from e.map_opair _ _, H.col.mem_iff]
     exact (key s a).1 hw
 
 /-- The trees of the weak homogeneity systems are equal. -/
-theorem wms_eq {θ : (J.uf hℙ).Ult} (hθ : IsOrd θ) :
-    π (wms omega ((J.uf hℙ).j Z) d θ) = wms omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) (π θ) := by
+theorem wmsTree_eq {θ : (J.uf hℙ).Ult} (hθ : IsOrd θ) :
+    π (wmsTree omega ((J.uf hℙ).j Z) d θ) = wmsTree omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) (π θ) := by
   let e := H.col.emb
   have hmF : ∀ {s}, s ∈ FinSeq (omega : (J.uf hℙ).Ult) → π s ∈ FinSeq (omega : J.Ext) :=
     fun hs => by rw [← H.map_FinSeq_omega, H.col.mem_iff]; exact hs
-  have key : ∀ s a, opair (π s) (π a) ∈ wms omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) (π θ) ↔
-      opair s a ∈ wms omega ((J.uf hℙ).j Z) d θ := fun s a => by
-    rw [opair_mem_wms, opair_mem_wms, ← and_assoc, ← and_assoc, ← and_assoc, ← and_assoc,
+  have key : ∀ s a, opair (π s) (π a) ∈ wmsTree omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) (π θ) ↔
+      opair s a ∈ wmsTree omega ((J.uf hℙ).j Z) d θ := fun s a => by
+    rw [opair_mem_wmsTree, opair_mem_wmsTree, ← and_assoc, ← and_assoc, ← and_assoc, ← and_assoc,
       and_assoc (b := dom (π a) = _), and_assoc (b := dom a = _), S.base_iff H hθ]
     refine and_congr_right fun ⟨⟨hs, _⟩, _, _⟩ => ?_
     have hdω : dom s ∈ omega := dom_mem_omega hs
@@ -518,10 +518,10 @@ theorem wms_eq {θ : (J.uf hℙ).Ult} (hθ : IsOrd θ) :
   constructor
   · intro hw
     obtain ⟨w, hw₁, rfl⟩ := e.mem_map.1 (show p ∈ e _ from hw)
-    obtain ⟨s, a, rfl, -⟩ := mem_wms.1 hw₁
+    obtain ⟨s, a, rfl, -⟩ := mem_wmsTree.1 hw₁
     rw [e.map_opair]; exact (key s a).2 hw₁
   · intro hw
-    obtain ⟨s', a', rfl, ⟨hs, ha⟩, -⟩ := mem_wms.1 hw
+    obtain ⟨s', a', rfl, ⟨hs, ha⟩, -⟩ := mem_wmsTree.1 hw
     obtain ⟨s, a, rfl, rfl⟩ := S.exists_pair H hθ hs ha
     rw [← show π (opair s a) = opair (π s) (π a) from e.map_opair _ _, H.col.mem_iff]
     exact (key s a).1 hw
@@ -548,9 +548,9 @@ theorem exists_real {x : J.Ext} (hx : IsFunc x omega omega) :
   exact ⟨x₀, H.col.emb.isReal_iff.1 hx, rfl⟩
 
 /-- The sequence `⟨μ_n*⟩` is a tower in `V[J]` if and only if `⟨j(μ_n)⟩` is a tower in `M`. -/
-theorem isTower_iff (hT : ∀ n, n ∈ (omega : (J.uf hℙ).Ult) → ∃ μ, IsMeas κ (FinSeq Z) μ ∧
+theorem isMeasTower_iff (hT : ∀ n, n ∈ (omega : (J.uf hℙ).Ult) → ∃ μ, IsMeasOn κ (FinSeq Z) μ ∧
       app h (π n) = J.chkEmb μ ∧ app t (π n) = starM J Z μ ∧ app T n = (J.uf hℙ).j μ) :
-    IsTower (J.chkEmb Z) omega t ↔ IsTower ((J.uf hℙ).j Z) omega T := by
+    IsMeasTower (J.chkEmb Z) omega t ↔ IsMeasTower ((J.uf hℙ).j Z) omega T := by
   let e := H.col.emb
   have hω : ∀ {n}, n ∈ (omega : (J.uf hℙ).Ult) → π n ∈ (omega : J.Ext) := e.mem_omega_iff.2
   have h1 : ∀ n k, n ∈ (omega : (J.uf hℙ).Ult) → k ∈ (omega : (J.uf hℙ).Ult) →
@@ -558,8 +558,8 @@ theorem isTower_iff (hT : ∀ n, n ∈ (omega : (J.uf hℙ).Ult) → ∃ μ, IsM
         Projects ((J.uf hℙ).j Z) (app T n) (app T k)) := fun n k hn hk => by
     obtain ⟨μ, hμ, -, h1, h2⟩ := hT n hn
     obtain ⟨ν, hν, -, h3, h4⟩ := hT k hk
-    rw [h1, h2, h3, h4, projects_starM_iff J hμ.ult hν.ult (H.isMeas₁_star hμ).ult
-      (H.isMeas₁_star hν).ult, projects_j_iff]
+    rw [h1, h2, h3, h4, projects_starM_iff J hμ.ult hν.ult (H.isMeasOn₁_star hμ).ult
+      (H.isMeasOn₁_star hν).ult, projects_j_iff]
   have h2 : ∀ n, n ∈ (omega : (J.uf hℙ).Ult) →
       (IsDim (J.chkEmb Z) (app t (π n)) (π n) ↔ IsDim ((J.uf hℙ).j Z) (app T n) n) := fun n hn => by
     obtain ⟨μ, hμ, -, h1, h2⟩ := hT n hn
@@ -570,21 +570,21 @@ theorem isTower_iff (hT : ∀ n, n ∈ (omega : (J.uf hℙ).Ult) → ∃ μ, IsM
     refine ⟨Subset.refl _, fun n hn => ⟨?_, (h2 n hn).1 (h3.isDim (hω hn)), fun k hk hk' =>
       (h1 n k hn hk').1 (h3.projects (hω hn) (e.subset_iff.2 hk) (hω hk'))⟩⟩
     obtain ⟨μ, hμ, -, -, h4⟩ := hT n hn
-    rw [h4]; exact H.isMeas₁_j hμ
+    rw [h4]; exact H.isMeasOn₁_j hμ
   · intro h3
     refine ⟨Subset.refl _, fun n' hn' => ?_⟩
     obtain ⟨n, hn, rfl⟩ := H.exists_omega' hn'
     refine ⟨?_, (h2 n hn).2 (h3.isDim hn), fun k' hk hk' => ?_⟩
     · obtain ⟨μ, hμ, -, h4, -⟩ := hT n hn
-      rw [h4]; exact H.isMeas₁_star hμ
+      rw [h4]; exact H.isMeasOn₁_star hμ
     · obtain ⟨k, hk₁, rfl⟩ := H.exists_omega' hk'
       exact (h1 n k hn hk₁).2 (h3.projects hn (e.subset_iff.1 hk) hk₁)
 
 /-- The tower `⟨μ_n*⟩` is countably complete in `V[J]` if and only if the tower `⟨j(μ_n)⟩` is countably
 complete in `M`. -/
-theorem ctblComplete_iff (hT : ∀ n, n ∈ (omega : (J.uf hℙ).Ult) → ∃ μ, IsMeas κ (FinSeq Z) μ ∧
+theorem ctblComplete_iff (hT : ∀ n, n ∈ (omega : (J.uf hℙ).Ult) → ∃ μ, IsMeasOn κ (FinSeq Z) μ ∧
       app h (π n) = J.chkEmb μ ∧ app t (π n) = starM J Z μ ∧ app T n = (J.uf hℙ).j μ)
-    (ht : IsTower (J.chkEmb Z) omega t) : CtblComplete t ↔ CtblComplete T := by
+    (ht : IsMeasTower (J.chkEmb Z) omega t) : CtblComplete t ↔ CtblComplete T := by
   let e := H.col.emb
   have hcongr : ∀ {g g' : J.Ext}, (∀ n, n ∈ (omega : J.Ext) → app g n = app g' n) →
       (CC g ↔ CC g') := fun {g g'} h1 =>
@@ -622,7 +622,7 @@ theorem ctblComplete_iff (hT : ∀ n, n ∈ (omega : (J.uf hℙ).Ult) → ∃ μ
     obtain ⟨μ, hμ, h3, -, h4⟩ := hT n hn
     rw [app_lam hn', h3, hc μ (mem_cms.2 (hμ.isCM_self H.lim.1)), ← h4]
     exact e.map_app _ _
-  rw [ht.ctblComplete_iff_cc, ((H.isTower_iff hT).1 ht).ctblComplete_iff_cc, h1, h3]
+  rw [ht.ctblComplete_iff_cc, ((H.isMeasTower_iff hT).1 ht).ctblComplete_iff_cc, h1, h3]
   exact e.cc_iff H.closed
 
 end SmallColl
@@ -635,7 +635,7 @@ include S H
 
 /-- The measures of the tower at `x ∈ ω^ω`. -/
 theorem twr_val {x : (J.uf hℙ).Ult} (hx : IsFunc x omega omega) :
-    ∀ n, n ∈ (omega : (J.uf hℙ).Ult) → ∃ μ, IsMeas κ (FinSeq Z) μ ∧
+    ∀ n, n ∈ (omega : (J.uf hℙ).Ult) → ∃ μ, IsMeasOn κ (FinSeq Z) μ ∧
       app (lam omega fun n => app m (rst (π x) n)) (π n) = J.chkEmb μ ∧
       app (twr (sysStar (J.chkEmb Z) m) (π x)) (π n) = starM J Z μ ∧
         app (twr d x) n = (J.uf hℙ).j μ := fun n hn => by
@@ -646,7 +646,7 @@ theorem twr_val {x : (J.uf hℙ).Ult} (hx : IsFunc x omega omega) :
 
 /-- The measures of the sequence `⟨μ_{x ↾ i_n} : n < ω⟩`. -/
 theorem subTwr_val {x i : (J.uf hℙ).Ult} (hx : IsFunc x omega omega) (hi : IsFunc i omega omega) :
-    ∀ n, n ∈ (omega : (J.uf hℙ).Ult) → ∃ μ, IsMeas κ (FinSeq Z) μ ∧
+    ∀ n, n ∈ (omega : (J.uf hℙ).Ult) → ∃ μ, IsMeasOn κ (FinSeq Z) μ ∧
       app (lam omega fun n => app m (rst (π x) (app (π i) n))) (π n) = J.chkEmb μ ∧
       app (subTwr (sysStar (J.chkEmb Z) m) (π x) (π i)) (π n) = starM J Z μ ∧
         app (subTwr d x i) n = (J.uf hℙ).j μ := fun n hn => by
@@ -664,7 +664,7 @@ theorem homS_eq {κ' : J.Ext} (hs : IsHomog κ' omega (J.chkEmb Z) (sysStar (J.c
       (π x ∈ homS omega (sysStar (J.chkEmb Z) m) ↔ x ∈ homS omega d) := fun x hx => by
     have hx' : IsFunc (π x) omega omega := H.col.emb.isReal_iff.2 hx
     rw [mem_homS, mem_homS, and_iff_right hx, and_iff_right hx']
-    exact H.ctblComplete_iff (S.twr_val H hx) (hs.isTower hx')
+    exact H.ctblComplete_iff (S.twr_val H hx) (hs.isMeasTower hx')
   refine SetModel.ext fun x' => ⟨fun hx => ?_, fun hx => ?_⟩
   · obtain ⟨x, hx₀, rfl⟩ := H.exists_real (mem_homS.1 hx).1
     exact (H.col.mem_iff _ _).2 ((key x hx₀).1 hx)
@@ -679,12 +679,12 @@ theorem whomS_eq : whomS omega (J.chkEmb Z) (sysStar (J.chkEmb Z) m) =
       x ∈ whomS omega ((J.uf hℙ).j Z) d) := fun x hx => by
     have hx' : IsFunc (π x) omega omega := H.col.emb.isReal_iff.2 hx
     have h1 : ∀ i, IsFunc i omega omega →
-        ((IsTower (J.chkEmb Z) omega (subTwr (sysStar (J.chkEmb Z) m) (π x) (π i)) ∧
+        ((IsMeasTower (J.chkEmb Z) omega (subTwr (sysStar (J.chkEmb Z) m) (π x) (π i)) ∧
           CtblComplete (subTwr (sysStar (J.chkEmb Z) m) (π x) (π i))) ↔
-        (IsTower ((J.uf hℙ).j Z) omega (subTwr d x i) ∧ CtblComplete (subTwr d x i))) := fun i hi =>
-      ⟨fun ⟨h2, h3⟩ => ⟨(H.isTower_iff (S.subTwr_val H hx hi)).1 h2,
+        (IsMeasTower ((J.uf hℙ).j Z) omega (subTwr d x i) ∧ CtblComplete (subTwr d x i))) := fun i hi =>
+      ⟨fun ⟨h2, h3⟩ => ⟨(H.isMeasTower_iff (S.subTwr_val H hx hi)).1 h2,
         (H.ctblComplete_iff (S.subTwr_val H hx hi) h2).1 h3⟩, fun ⟨h2, h3⟩ =>
-          have h4 := (H.isTower_iff (S.subTwr_val H hx hi)).2 h2
+          have h4 := (H.isMeasTower_iff (S.subTwr_val H hx hi)).2 h2
           ⟨h4, (H.ctblComplete_iff (S.subTwr_val H hx hi) h4).2 h3⟩⟩
     rw [mem_whomS, mem_whomS, and_iff_right hx, and_iff_right hx']
     constructor

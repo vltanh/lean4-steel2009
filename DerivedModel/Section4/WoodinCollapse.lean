@@ -12,7 +12,7 @@ cardinal `δ` every tree on `ω × Z` is `α`-weakly homogeneous for all `α < �
 one cardinal less than `δ`.
 
 * `avgS κ Z E μ`: the average, with respect to a measure `μ` on `κ^{<ω}`, of the measures `E_u` on
-  `Z^{<ω}`, for `u ∈ κ^{<ω}`. It has the additivity of the measures `E_u` (`IsMeas.avgS`), it
+  `Z^{<ω}`, for `u ∈ κ^{<ω}`. It has the additivity of the measures `E_u` (`IsMeasOn.avgS`), it
   respects dimensions and projections (`pw_mem_avgS`, `rst_mem_avgS`), averages along a countably
   complete tower are countably complete (`exists_of_avgS`), and it concentrates on the sections of
   the tree (`sect_mem_avgS`).
@@ -58,9 +58,9 @@ theorem mem_avgS : X ∈ avgS κ Z E μ ↔
     X ⊆ FinSeq Z ∧ sep (FinSeq κ) (fun u => X ∈ app E u) ∈ μ := by
   rw [avgS, mem_sep, mem_power]
 
-theorem IsMeas.avgS (hκ : IsOrd κ) (hξκ : ξ ⊆ κ)
-    (hE : ∀ u, u ∈ FinSeq κ → IsMeas ξ (FinSeq Z) (app E u)) (hμ : IsMeas κ (FinSeq κ) μ) :
-    IsMeas ξ (FinSeq Z) (avgS κ Z E μ) := by
+theorem IsMeasOn.avgS (hκ : IsOrd κ) (hξκ : ξ ⊆ κ)
+    (hE : ∀ u, u ∈ FinSeq κ → IsMeasOn ξ (FinSeq Z) (app E u)) (hμ : IsMeasOn κ (FinSeq κ) μ) :
+    IsMeasOn ξ (FinSeq Z) (avgS κ Z E μ) := by
   have hu := hμ.ult
   refine ⟨⟨fun X hX => (mem_avgS.1 hX).1, fun X Y hX hXY hY => ?_, fun X Y hX hY => ?_,
     fun X hX => ?_, fun h => ?_⟩, fun F hF hFξ => ?_⟩
@@ -109,7 +109,7 @@ theorem rst_mem_avgS (hE : IsHomog ξ κ Z E) (hμ : IsUltOn (FinSeq κ) μ)
 /-- The averages of the measures of a countably complete tower have the property of countable
 completeness. -/
 theorem exists_of_avgS (hE : ∀ f, IsFunc f omega κ → CtblComplete (twr E f))
-    (ht : IsTower κ omega t) (hc : CtblComplete t) {B : V}
+    (ht : IsMeasTower κ omega t) (hc : CtblComplete t) {B : V}
     (hB : ∀ n, n ∈ (omega : V) → app B n ∈ avgS κ Z E (app t n)) :
     ∃ g, IsFn g omega ∧ ∀ n, n ∈ (omega : V) → rst g n ∈ app B n := by
   obtain ⟨f, hf, h1⟩ := ht.ctblComplete_iff.1 hc
@@ -168,7 +168,7 @@ theorem D0.avgIn : D0 fun A (v : Fin 7 → A) => ∀ ξ, ξ ∈ v 0 → ∃ p, p
 
 /-- The set of the countably complete towers of elements of `meas_κ(κ)`. -/
 noncomputable def ccTow {V : Type u} [L.Structure V] [IsZF V] (κ : V) : V :=
-  sep (funcs omega (meas κ κ)) fun t => IsTower κ omega t ∧ CtblComplete t
+  sep (funcs omega (meas κ κ)) fun t => IsMeasTower κ omega t ∧ CtblComplete t
 
 section AvgIn
 
@@ -189,7 +189,7 @@ theorem avgIn_of (hκ : IsLim κ) (hω : omega ∈ κ) (hξ : ξ ∈ κ)
   have hu : ∀ {μ}, μ ∈ meas κ κ → IsUltOn (FinSeq κ) μ := fun hμ => (mem_meas.1 hμ).ult
   refine ⟨mem_funcs.2 ((isFn_lam _).isFunc fun μ hμ => by rw [hp μ hμ]; exact hav μ),
     ⟨FinSeq ξ, hF, fun z _ => mem_FinSeq, fun μ hμ => ⟨_, hav μ, (hp μ hμ).symm,
-      ((mem_meas.1 hμ).avgS hκ.1 hξκ fun u hu => hE.1.isMeas hu).measIn⟩⟩,
+      ((mem_meas.1 hμ).avgS hκ.1 hξκ fun u hu => hE.1.isMeasOn hu).measIn⟩⟩,
     fun μ hμ n hn ⟨a, ha, h1⟩ => ?_, fun μ hμ ν hν m _ h1 a _ ha => ?_,
     fun t ht B _ _ hB => ?_, fun μ hμ s _ ⟨a, ha, h1⟩ => ?_⟩
   · refine ⟨pw ξ n, hsub pw_subset, ?_, fun u hu => ((mem_pw_iff hn).1 hu).isFn⟩
@@ -285,9 +285,9 @@ theorem exists_sigSys_avgS (h : StrongEmb T κ l' μ₀ N j) (hl' : IsLim l') (h
   have hjM : ∀ {u}, u ∈ FinSeq l → app j (app E u) ∈ app j (meas κ κ) := fun hu =>
     (h.emb.mem_iff (hEV hu) hM).2 (hEM hu)
   -- the values are `ξ`-additive measures
-  have hν : ∀ {u}, u ∈ FinSeq l → IsMeas ξ (FinSeq ξ) (app p (app j (app E u))) := fun hu => by
+  have hν : ∀ {u}, u ∈ FinSeq l → IsMeasOn ξ (FinSeq ξ) (app p (app j (app E u))) := fun hu => by
     obtain ⟨ν, -, rfl, h3⟩ := hm _ (hjM hu)
-    exact h3.isMeas hωξ (fun a ha => hlW _ (hsub ha))
+    exact h3.isMeasOn hωξ (fun a ha => hlW _ (hsub ha))
       (fun G hG => hlW _ (isTrans_mem_Vs hl' hG hPV)) fun G α g hG hα hg =>
         hlW _ (isTrans_mem_Vs hl' hg (prod_mem_Vs hl' (isTrans_mem_Vs hl' hG hPV)
           (ord_mem_Vs hl' (hl'.1.1 _ hξl _ hα))))
@@ -305,7 +305,7 @@ theorem exists_sigSys_avgS (h : StrongEmb T κ l' μ₀ N j) (hl' : IsLim l') (h
       app p (app j (app E u)) := fun u hu => app_lam hu
   refine ⟨p, ⟨(isFn_lam _).isFunc fun u hu => ?_, fun u hu => ?_, fun u hu => ?_,
     fun s t hs ht hst => ?_⟩, fun f hf B hB => ?_, fun s u hsu hu => ?_⟩
-  · rw [hap u hu]; exact mem_meas₁.2 ((hν hu).isMeas₁ hωξ)
+  · rw [hap u hu]; exact mem_meas₁.2 ((hν hu).isMeasOn₁ hωξ)
   · rw [hap u hu]; exact mem_meas.2 (hν hu)
   · rw [hap u hu]; exact hνd hu
   · -- projections
@@ -339,7 +339,7 @@ theorem exists_sigSys_avgS (h : StrongEmb T κ l' μ₀ N j) (hl' : IsLim l') (h
     have ht : t ∈ ccTow κ := by
       unfold ccTow
       exact (mem_sep).2 ⟨mem_funcs.2 ((isFn_twr E f).isFunc fun n hn => by
-        rw [app_twr hn]; exact hEM (hr hn)), hE.1.isTower hf, hE.2.1 f hf⟩
+        rw [app_twr hn]; exact hEM (hr hn)), hE.1.isMeasTower hf, hE.2.1 f hf⟩
     have htV := h.isTrans_Vs _ hK _ ht
     have hB' : ∀ {n}, n ∈ (omega : V) → app B n ∈ app p (app j (app E (rst f n))) := fun hn => by
       have := hB _ hn; rwa [app_twr hn, hap _ (hr hn)] at this
@@ -449,11 +449,11 @@ theorem SigSys.isWHTree_chk (G : Generic ℙ) (hξ : IsOrd ξ) (hℙ : SizeLt �
     obtain ⟨θ, hθ, hθZ⟩ : ∃ θ, IsOrd θ ∧ ¬ θ ≼ᶜ Z := by
       obtain ⟨θ, hθ, h1⟩ := exists_hartogs Z
       exact ⟨θ, hθ.1, fun h2 => mem_irrefl θ ((h1 θ).2 ⟨hθ.1, h2⟩)⟩
-    have h1 : f ∈ projM (i (ms l Z E θ)) (i l) (i (msB l Z E θ)) := by
-      rw [h.1.projM_ms_chk G hξ hℙ hθ hθZ]
+    have h1 : f ∈ projM (i (msTree l Z E θ)) (i l) (i (msB l Z E θ)) := by
+      rw [h.1.projM_msTree_chk G hξ hℙ hθ hθZ]
       exact mem_sdiff.2 ⟨mem_funcs.2 hf, fun h2 => hc (mem_homS.1 h2).2⟩
-    obtain ⟨g, h2, -⟩ := (MS.exists_mem_projM_iff i isTr_ms isTr_ms).1 ⟨f, h1, h1⟩
-    exact h.1.notMem_projM_ms (mem_homS.2 ⟨(mem_projM.1 h2).1, h.2.1 _ (mem_projM.1 h2).1⟩) h2
+    obtain ⟨g, h2, -⟩ := (MS.exists_mem_projM_iff i isTr_msTree isTr_msTree).1 ⟨f, h1, h1⟩
+    exact h.1.notMem_projM_msTree (mem_homS.2 ⟨(mem_projM.1 h2).1, h.2.1 _ (mem_projM.1 h2).1⟩) h2
   have happ : ∀ {u}, u ∈ FinSeq l →
       app (MS.sysS G Z E) (i u) = ustar (FinSeq (i Z)) (i (app E u)) := fun hu => by
     rw [hsf.app_sysS G hu, MS.stm_eq, i.map_FinSeq]
@@ -465,12 +465,13 @@ theorem SigSys.isWHTree_chk (G : Generic ℙ) (hξ : IsOrd ξ) (hℙ : SizeLt �
   · obtain ⟨ν, hν, rfl⟩ := (mem_repl).1 hμ
     obtain ⟨ν, hν, rfl⟩ := i.mem_map.1 hν
     have hν' : ν ∈ 𝓝 := i.mem_iff.1 hν
-    have h1 := isMeas_star_small G hξ (mem_meas.1 (mem_inter.1 hν').2) hℙ
+    have h1 := isMeasOn_star_small G hξ (mem_meas.1 (mem_inter.1 hν').2) hℙ
     rw [i.map_FinSeq] at h1
-    exact ⟨h1, h1.isMeas₁ (by rw [← i.map_omega]; exact i.mem_iff.2 hωξ)⟩
+    exact ⟨h1, h1.isMeasOn₁ (by rw [← i.map_omega]; exact i.mem_iff.2 hωξ)⟩
   · obtain ⟨f, hf, h1⟩ := hbr x hx
     have hxf := (mem_projM.1 hx).1
-    refine ⟨twr (MS.sysS G Z E) f, (isFn_twr _ f).isFunc fun n hn => ?_, hs.isTower hf, hcc f hf,
+    refine ⟨twr (MS.sysS G Z E) f, (isFn_twr _ f).isFunc fun n hn => ?_,
+      hs.isMeasTower hf, hcc f hf,
       fun n hn => ?_⟩ <;> rw [app_twr hn]
     all_goals
       have hu : rst f n ∈ i (FinSeq l) := by rw [i.map_FinSeq]; exact hf.rst_mem_FinSeq hn

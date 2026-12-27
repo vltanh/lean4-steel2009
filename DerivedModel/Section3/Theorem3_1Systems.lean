@@ -289,7 +289,7 @@ theorem sysN_cpl (h : IsWHVia δ' Y Z T μ) (hd : IsFunc d S Y) (hδ : IsInacc �
     (ht : t ∈ FinSeq S) (hX : X ∈ app (sysN S d μ) t) {F : V} (hF : IsFunc F X (Vs δ)) :
     ∃ a, a ∈ Vs δ ∧ ∃ X', X' ∈ app (sysN S d μ) t ∧ ∀ f, f ∈ X' → f ∈ X ∧ a = app F f := by
   rw [app_sysN ht] at hX ⊢
-  have hM := h.sys.isMeas (cmpS_mem ht hd)
+  have hM := h.sys.isMeasOn (cmpS_mem ht hd)
   have hJ : SizeLt (Vs δ) δ' := ⟨δ, hδ'.2.1, hδ.Vs_leC⟩
   obtain ⟨a, ha, h1⟩ := hM.ae_bex' hJ (P := fun a f => f ∈ X ∧ a = app F f)
     (ae_of_mem hM.ult hX fun f hf => ⟨_, hF.app_mem hf, hf, rfl⟩)

@@ -49,20 +49,20 @@ theorem IsHomog.exists_support (h : IsHomog κ Y Z μ) (he : ∀ y, y ∈ Z → 
   have hμ' : IsHomog κ Y Z' μ' := by
     refine ⟨isFunc_lam fun s hs => mem_meas₁.2 ((h.app_mem hs).cimg he), fun s hs => ?_,
       fun s hs => ?_, fun s t hs ht hst => ?_⟩
-    · rw [hv hs]; exact mem_meas.2 ((h.isMeas hs).cimg he)
+    · rw [hv hs]; exact mem_meas.2 ((h.isMeasOn hs).cimg he)
     · rw [hv hs]; exact isDim_cimg he (hu hs) (h.dim s hs)
     · rw [hv hs, hv ht]; exact projects_cimg he (hu ht) (hu hs) (h.proj s t hs ht hst)
   refine ⟨μ', hμ', SetModel.ext fun x => ?_⟩
   rw [mem_homS, mem_homS]
   refine and_congr_right fun hx => ?_
-  have hT := h.isTower hx
+  have hT := h.isMeasTower hx
   have h1 : ∀ n, n ∈ (omega : V) →
       app (lam omega fun n => cimg Z Z' e (app (twr μ x) n)) n = app (twr μ' x) n := fun n hn => by
     rw [show app (lam omega fun n => cimg Z Z' e (app (twr μ x) n)) n = _ from app_lam hn,
       app_twr hn, app_twr hn, hv (hx.rst_mem_FinSeq hn)]
   constructor
   · intro hc
-    refine (ctblComplete_cimg he' (hμ'.isTower hx) hc).congr fun n hn => ?_
+    refine (ctblComplete_cimg he' (hμ'.isMeasTower hx) hc).congr fun n hn => ?_
     rw [show app (lam omega fun n => cimg Z' Z e' (app (twr μ' x) n)) n = _ from app_lam hn,
       ← h1 n hn, show app (lam omega fun n => cimg Z Z' e (app (twr μ x) n)) n = _ from app_lam hn,
       cimg_cimg he he' hinv (hT.isUltOn hn)]

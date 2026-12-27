@@ -87,7 +87,7 @@ theorem leC_omega_of_map {A : Type u} [L.Structure A] [IsZF A] {B : Type u} [L.S
 
 /-- **One real quantifier for each strong cardinal.** -/
 theorem HasTr.of_prj [Countable V] (hB : ∀ D, B D → HasTr V D) (f : ℕ → V) : ∀ (n : ℕ),
-    (∀ i, i < n → IsStr (f i) ∧ IsOrd (f i)) → (∀ i j, i < j → j < n → f i ∈ f j) →
+    (∀ i, i < n → IsStrongEmb (f i) ∧ IsOrd (f i)) → (∀ i j, i < j → j < n → f i ∈ f j) →
     ∀ {ℚ : ForcingNotion V} (G : Generic ℚ), (∀ i, i < n → G.chkEmb (power (power (f i))) ≼ᶜ omega) →
       ∀ D, Prj B n D → HasTr G.Ext D := by
   intro n

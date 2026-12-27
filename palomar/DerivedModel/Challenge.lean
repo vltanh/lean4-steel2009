@@ -660,17 +660,17 @@ variable [IsZF V]
 
 /-- `μ` is a `κ`-additive measure on `I`: an ultrafilter on `I` that contains the intersection of
 every family of fewer than `κ` of its members. -/
-structure IsMeas (κ I μ : V) : Prop where
+structure IsMeasOn (κ I μ : V) : Prop where
   ult : IsUltOn I μ
   add : ∀ F, F ⊆ μ → SizeLt F κ → sep I (fun u => ∀ A, A ∈ F → u ∈ A) ∈ μ
 
 /-- `μ` is a countably additive measure on `I`. -/
-structure IsMeas₁ (I μ : V) : Prop where
+structure IsMeasOn₁ (I μ : V) : Prop where
   ult : IsUltOn I μ
   add : ∀ F, F ⊆ μ → F ≼ᶜ omega → sep I (fun u => ∀ A, A ∈ F → u ∈ A) ∈ μ
 
 /-- The set `meas_κ(Z)` of the `κ`-additive measures on `Z^{<ω}`. -/
-noncomputable def meas (κ Z : V) : V := sep (power (power (FinSeq Z))) (IsMeas κ (FinSeq Z))
+noncomputable def meas (κ Z : V) : V := sep (power (power (FinSeq Z))) (IsMeasOn κ (FinSeq Z))
 
 /-- `Z^n`, as the set of the elements of `Z^{<ω}` with domain `n`. -/
 noncomputable def pw (Z n : V) : V := sep (FinSeq Z) fun u => dom u = n
@@ -689,7 +689,7 @@ def CtblComplete (μ : V) : Prop := ∀ A, (∀ n, n ∈ (omega : V) → app A n
   ∃ f, IsFn f omega ∧ ∀ n, n ∈ (omega : V) → rst f n ∈ app A n
 
 /-- The set `meas(Z)` of the countably additive measures on `Z^{<ω}`. -/
-noncomputable def meas₁ (Z : V) : V := sep (power (power (FinSeq Z))) (IsMeas₁ (FinSeq Z))
+noncomputable def meas₁ (Z : V) : V := sep (power (power (FinSeq Z))) (IsMeasOn₁ (FinSeq Z))
 
 /-- **Definition 2.2** (`def:2.2`). `μ` is a `κ`-complete homogeneity system over `Y` with support
 `Z`: a function from `Y^{<ω}` to `meas(Z)` with values in `meas_κ(Z)`, such that `μ_t` has dimension

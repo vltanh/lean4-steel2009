@@ -85,7 +85,7 @@ theorem exists_isFunc_ae [IsZF W] [IsZF U] (e : EndEmb W U) {I₀ β h : W} {I�
 
 /-- The ordinals that are represented by a function of `W` and by its composition with `c` agree. -/
 theorem uord_transfer [IsZFC W] [IsZFC U] (e : EndEmb W U) {I₀ μ₀ β : W} {I₁ μ₁ c : U}
-    (hμ₀ : IsMeas₁ I₀ μ₀) (hμ₁ : IsMeas₁ I₁ μ₁) (hβ : IsOrd β)
+    (hμ₀ : IsMeasOn₁ I₀ μ₀) (hμ₁ : IsMeasOn₁ I₁ μ₁) (hβ : IsOrd β)
     (hc : ∀ x, x ∈ I₁ → app c x ∈ e I₀)
     (hM : ∀ d, d ⊆ I₀ → (d ∈ μ₀ ↔ sep I₁ (fun x => app c x ∈ e d) ∈ μ₁))
     (hF : ∀ f, IsFunc f I₁ (e β) →
@@ -134,8 +134,8 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {κ I μ β : V}
 
 /-- The image `{A ⊆ K : p⁻¹(A) ∈ μ}` of a `κ`-additive measure under a function is a `κ`-additive
 measure. -/
-theorem isMeas_image {K p : V} (hμ : IsMeas κ I μ) (hp : IsFunc p I K) :
-    IsMeas κ K (sep (power K) fun A => pre I p A ∈ μ) := by
+theorem isMeasOn_image {K p : V} (hμ : IsMeasOn κ I μ) (hp : IsFunc p I K) :
+    IsMeasOn κ K (sep (power K) fun A => pre I p A ∈ μ) := by
   have hu := hμ.ult
   have hm : ∀ {A}, A ∈ sep (power K) (fun A => pre I p A ∈ μ) ↔ A ⊆ K ∧ pre I p A ∈ μ :=
     fun {A} => by rw [mem_sep, mem_power]
@@ -165,7 +165,7 @@ theorem isMeas_image {K p : V} (hμ : IsMeas κ I μ) (hp : IsFunc p I K) :
 ordinal. If `f` agrees almost everywhere with the function `h ∈ V`, then `[f]_{μ*}` is the ordinal
 `[h]_μ` of `V`. -/
 theorem chk_uord {ℙ : ForcingNotion V} (hκ : IsLim κ) (hω : omega ∈ κ) (hP : SizeLt ℙ.P κ)
-    (hP' : ℙ.P ∈ Vs κ) (G : Generic ℙ) (hμ : IsMeas κ I μ) (hβ : IsOrd β) {h : V} {f : G.Ext}
+    (hP' : ℙ.P ∈ Vs κ) (G : Generic ℙ) (hμ : IsMeasOn κ I μ) (hβ : IsOrd β) {h : V} {f : G.Ext}
     (hh : IsFunc h I β) (hf : IsFunc f (G.chkEmb I) (G.chkEmb β))
     (hhf : ∃ B, B ∈ μ ∧ ∀ u, u ∈ B → app f (G.chkEmb u) = G.chkEmb (app h u)) :
     G.chkEmb (uord I μ β h) =
@@ -180,8 +180,8 @@ theorem chk_uord {ℙ : ForcingNotion V} (hκ : IsLim κ) (hω : omega ∈ κ) (
     refine (sep_mem_ustar_iff G hu).2 ⟨B, hB, fun u hu' => ?_⟩
     rw [hid _ (i.mem_iff.2 (hu.sub B hB u hu')), ← i.map_app]
     exact h1 u hu'
-  refine uord_transfer i (c := lam (i I) fun x => x) (hμ.isMeas₁ hω)
-    ((hμ.ustar_chk hκ.1 hP G).isMeas₁ (by rw [← i.map_omega]; exact i.mem_iff.2 hω)) hβ
+  refine uord_transfer i (c := lam (i I) fun x => x) (hμ.isMeasOn₁ hω)
+    ((hμ.ustar_chk hκ.1 hP G).isMeasOn₁ (by rw [← i.map_omega]; exact i.mem_iff.2 hω)) hβ
     (fun x hx => by rwa [hid x hx]) (fun d hd => ?_) (fun f hf => ?_) hh hf (key f h hhf)
   · rw [sep_mem_ustar_iff G hu, mem_iff_ae hd]
     constructor
@@ -210,7 +210,7 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {δ : V} {ℙ : ForcingNotion V}
 `f(u) = h(j(u))` for almost all `u`, then the ordinal `[h]_{j(μ)}`, computed in `M`, is the ordinal
 `[f]_{μ*}`, computed in `V[J]`. -/
 theorem j_uord (hπ : J.IsCollapse hℙ π) (hκ : IsLim κ) (hω : omega ∈ κ) (hP : SizeLt ℙ.P κ)
-    (hP' : ℙ.P ∈ Vs κ) (hμ : IsMeas κ I μ) {β h : (J.uf hℙ).Ult} (hβ : IsOrd β) {f : J.Ext}
+    (hP' : ℙ.P ∈ Vs κ) (hμ : IsMeasOn κ I μ) {β h : (J.uf hℙ).Ult} (hβ : IsOrd β) {f : J.Ext}
     (hh : IsFunc h ((J.uf hℙ).j I) β) (hf : IsFunc f (J.chkEmb I) (π β))
     (hhf : ∃ B, B ∈ μ ∧ ∀ u, u ∈ B → app f (J.chkEmb u) = π (app h ((J.uf hℙ).j u))) :
     π (uord ((J.uf hℙ).j I) ((J.uf hℙ).j μ) β h) =
@@ -229,8 +229,8 @@ theorem j_uord (hπ : J.IsCollapse hℙ π) (hκ : IsLim κ) (hω : omega ∈ κ
     rw [hc u (hu.sub B hB u hu')]
     exact (h1 u hu').trans (e.map_app _ _)
   refine uord_transfer e (c := c) (I₀ := K.j I) (μ₀ := K.j μ)
-    ((up_j_iff (P := fun _ c => IsMeas₁ (c 0) (c 1)) (by prove_up) K ![I, μ]).2 (hμ.isMeas₁ hω))
-    ((hμ.ustar_chk hκ.1 hP J).isMeas₁ (by rw [← i.map_omega]; exact i.mem_iff.2 hω)) hβ
+    ((up_j_iff (P := fun _ c => IsMeasOn₁ (c 0) (c 1)) (by prove_up) K ![I, μ]).2 (hμ.isMeasOn₁ hω))
+    ((hμ.ustar_chk hκ.1 hP J).isMeasOn₁ (by rw [← i.map_omega]; exact i.mem_iff.2 hω)) hβ
     (fun x hx => ?_) (fun d hd => ?_) (fun f hf => ?_) hh hf (key f h hhf)
   · obtain ⟨u, hu', rfl⟩ := i.mem_map.1 hx
     rw [hc u hu']; exact hπ.mem_j.2 hu'

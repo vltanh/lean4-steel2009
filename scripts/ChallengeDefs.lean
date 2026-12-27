@@ -3,7 +3,7 @@ module
 public meta import Lean.Elab.Command
 import all DerivedModel.Basic.Absorption
 import all DerivedModel.Basic.CollapseOmega
-import all DerivedModel.Basic.Cut
+import all DerivedModel.Basic.ExternalSeparation
 import all DerivedModel.Basic.FiniteSequences
 import all DerivedModel.Basic.ForcedSets
 import all DerivedModel.Basic.HCFormulas

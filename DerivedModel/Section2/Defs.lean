@@ -9,14 +9,14 @@ The definitions of Section 2 of J. R. Steel, *The derived model theorem*, inside
 `Y^ω` is `funcs omega Y`, `Y^{<ω}` is `FinSeq Y`, and `x ↾ n` is `rst x n`. The pairs `(s, t)` of a
 tree on `Y × Z` are pairs of two finite sequences of the same length.
 
-* `IsMeas κ I μ`: `μ` is a `κ`-additive measure on the set `I`, that is, a `κ`-complete
+* `IsMeasOn κ I μ`: `μ` is a `κ`-additive measure on the set `I`, that is, a `κ`-complete
   ultrafilter. `meas κ Z` is the set of the `κ`-additive measures on `Z^{<ω}`.
 * `IsDim Z μ n`: the measure `μ` on `Z^{<ω}` has dimension `n`. `Projects Z μ ν`: the measure `μ`
   projects to `ν`.
-* `IsTower Z k μ`: `μ` is a tower of measures on `Z` of length `k`. `CtblComplete μ`: the sequence
+* `IsMeasTower Z k μ`: `μ` is a tower of measures on `Z` of length `k`. `CtblComplete μ`: the sequence
   `⟨μ_n⟩` is countably complete.
 * `IsHomog κ Y Z μ` (Definition 2.2): `μ` is a `κ`-complete homogeneity system over `Y` with support
-  `Z`. `homS Y μ` (Definition 2.3) is the set `S_μ`. `Hom κ Y` (Definition 2.4) is the set of the
+  `Z`. `homS Y μ` (Definition 2.3) is the set `S_μ`. `HomK κ Y` (Definition 2.4) is the set of the
   `κ`-homogeneous subsets of `Y^ω`, `HomLt l Y` is `Hom^Y_{<λ}`, and `IsHomInf Y A` says that `A`
   belongs to `Hom^Y_∞`.
 * `IsTr Y Z T`, `sect Z T s`, `sectB Z T x`, `projM T Y Z`: the trees on `Y × Z`, the sections `T_s` and
@@ -25,8 +25,8 @@ tree on `Y × Z` are pairs of two finite sequences of the same length.
   (Definition 2.11), `IsWHTree κ Y Z T`: weak homogeneity.
 * `AbsCompl κ X Y Z T U` (Definition 2.15), `IsUBk κ X A` (Definition 2.16): `κ`-absolute
   complements and `κ`-universally Baire sets.
-* `uord I μ β f` is the ordinal `[f]_μ`, `PiMap Z ν μ α α'` says that `π_{ν,μ}(α) = α'`, and `ms` and
-  `wms` (Definitions 2.17 and 2.18) are the Martin-Solovay trees of a homogeneity system and of a
+* `uord I μ β f` is the ordinal `[f]_μ`, `PiMap Z ν μ α α'` says that `π_{ν,μ}(α) = α'`, and `msTree` and
+  `wmsTree` (Definitions 2.17 and 2.18) are the Martin-Solovay trees of a homogeneity system and of a
   weak homogeneity system. `ustar I μ` is the measure `μ*` of a generic extension.
 -/
 
@@ -48,17 +48,17 @@ variable [IsZF V]
 
 /-- `μ` is a `κ`-additive measure on `I`: an ultrafilter on `I` that contains the intersection of
 every family of fewer than `κ` of its members. -/
-structure IsMeas (κ I μ : V) : Prop where
+structure IsMeasOn (κ I μ : V) : Prop where
   ult : IsUltOn I μ
   add : ∀ F, F ⊆ μ → SizeLt F κ → sep I (fun u => ∀ A, A ∈ F → u ∈ A) ∈ μ
 
 /-- `μ` is a countably additive measure on `I`. -/
-structure IsMeas₁ (I μ : V) : Prop where
+structure IsMeasOn₁ (I μ : V) : Prop where
   ult : IsUltOn I μ
   add : ∀ F, F ⊆ μ → F ≼ᶜ omega → sep I (fun u => ∀ A, A ∈ F → u ∈ A) ∈ μ
 
 /-- The set `meas_κ(Z)` of the `κ`-additive measures on `Z^{<ω}`. -/
-noncomputable def meas (κ Z : V) : V := sep (power (power (FinSeq Z))) (IsMeas κ (FinSeq Z))
+noncomputable def meas (κ Z : V) : V := sep (power (power (FinSeq Z))) (IsMeasOn κ (FinSeq Z))
 
 /-- `Z^n`, as the set of the elements of `Z^{<ω}` with domain `n`. -/
 noncomputable def pw (Z n : V) : V := sep (FinSeq Z) fun u => dom u = n
@@ -73,8 +73,8 @@ def Projects (Z μ ν : V) : Prop := ∃ m n, m ⊆ n ∧ IsDim Z μ n ∧ IsDim
 
 /-- `⟨μ_n : n < k⟩` is a tower of measures on `Z`, for `k ≤ ω`: `μ_n` is a countably additive measure
 on `Z^{<ω}` of dimension `n`, and it projects to `μ_m` for `m ≤ n`. -/
-def IsTower (Z k μ : V) : Prop := k ⊆ omega ∧ ∀ n, n ∈ k →
-  IsMeas₁ (FinSeq Z) (app μ n) ∧ IsDim Z (app μ n) n ∧
+def IsMeasTower (Z k μ : V) : Prop := k ⊆ omega ∧ ∀ n, n ∈ k →
+  IsMeasOn₁ (FinSeq Z) (app μ n) ∧ IsDim Z (app μ n) n ∧
     ∀ m, m ⊆ n → m ∈ (omega : V) → Projects Z (app μ n) (app μ m)
 
 /-- The sequence `⟨μ_n : n < ω⟩` is countably complete: whenever `μ_n(A_n) = 1` for all `n`, there is
@@ -85,7 +85,7 @@ def CtblComplete (μ : V) : Prop := ∀ A, (∀ n, n ∈ (omega : V) → app A n
 /-! ### Homogeneity systems -/
 
 /-- The set `meas(Z)` of the countably additive measures on `Z^{<ω}`. -/
-noncomputable def meas₁ (Z : V) : V := sep (power (power (FinSeq Z))) (IsMeas₁ (FinSeq Z))
+noncomputable def meas₁ (Z : V) : V := sep (power (power (FinSeq Z))) (IsMeasOn₁ (FinSeq Z))
 
 /-- **Definition 2.2** (`def:2.2`). `μ` is a `κ`-complete homogeneity system over `Y` with support
 `Z`: a function from `Y^{<ω}` to `meas(Z)` with values in `meas_κ(Z)`, such that `μ_t` has dimension
@@ -108,7 +108,7 @@ noncomputable def homS (Y μ : V) : V := sep (funcs omega Y) fun x => CtblComple
 def IsHomK (κ Y A : V) : Prop := ∃ Z μ, IsHomog κ Y Z μ ∧ A = homS Y μ
 
 /-- The set `Hom^Y_κ` of the `κ`-homogeneous subsets of `Y^ω`. -/
-noncomputable def Hom (κ Y : V) : V := sep (power (funcs omega Y)) (IsHomK κ Y)
+noncomputable def HomK (κ Y : V) : V := sep (power (funcs omega Y)) (IsHomK κ Y)
 
 /-- The set `Hom^Y_{<λ}`, the intersection of the `Hom^Y_κ` for the ordinals `κ < λ`. For a
 limit cardinal `λ` the cardinals `κ < λ` give the same set. -/
@@ -162,7 +162,7 @@ noncomputable def subTwr (μ x i : V) : V := lam omega fun k => app μ (rst x (a
 /-- **Definition 2.9** (`def:2.9`). The set `W_μ` of the `x ∈ Y^ω` for which `⟨μ_{x ↾ i_k} : k < ω⟩`
 is a countably complete tower for some sequence `⟨i_k⟩` of natural numbers. -/
 noncomputable def whomS (Y Z μ : V) : V := sep (funcs omega Y) fun x =>
-  ∃ i, i ∈ Rl V ∧ IsTower Z omega (subTwr μ x i) ∧ CtblComplete (subTwr μ x i)
+  ∃ i, i ∈ Rl V ∧ IsMeasTower Z omega (subTwr μ x i) ∧ CtblComplete (subTwr μ x i)
 
 /-- The set `A ⊆ Y^ω` is `κ`-weakly homogeneous: `A = W_μ` for a `κ`-complete weak homogeneity
 system `μ` over `Y`. -/
@@ -186,7 +186,7 @@ Definition 2.11 (`IsWHVia.isWHTree`). The converse fails, because a tree with sm
 too few measures for an injective system. -/
 def IsWHTree (κ Y Z T : V) : Prop := IsTr Y Z T ∧ ∃ μ, IsFunc μ (FinSeq Y) (meas₁ Z) ∧
   (∀ s, s ∈ FinSeq Y → app μ s ∈ meas κ Z) ∧ ∀ x, IsFunc x omega Y → (x ∈ projM T Y Z ↔
-    ∃ i, i ∈ Rl V ∧ IsTower Z omega (subTwr μ x i) ∧ CtblComplete (subTwr μ x i) ∧
+    ∃ i, i ∈ Rl V ∧ IsMeasTower Z omega (subTwr μ x i) ∧ CtblComplete (subTwr μ x i) ∧
       ∀ k, k ∈ (omega : V) → sect Z T (rst x k) ∈ app μ (rst x (app i k)))
 
 /-! ### Absolute complements -/
@@ -234,7 +234,7 @@ noncomputable def msB (Y Z μ θ : V) : V := θ ∪ bigU (FinSeq Y) fun s =>
 `μ` over `Y` with support `Z`: the pairs `(s, ⟨α_n : n < e⟩)` with `s ∈ Y^e`, `α_0 < θ`, and
 `π(α_n) > α_{n+1}` for `n + 1 < e`, where `π` is the embedding from the ultrapower by `μ_{s ↾ n}` to
 the one by `μ_{s ↾ (n+1)}`. The ordinals `α_n` are elements of `msB Y Z μ θ`. -/
-noncomputable def ms (Y Z μ θ : V) : V := sep (prod (FinSeq Y) (FinSeq (msB Y Z μ θ))) fun p =>
+noncomputable def msTree (Y Z μ θ : V) : V := sep (prod (FinSeq Y) (FinSeq (msB Y Z μ θ))) fun p =>
   dom (psnd p) = dom (pfst p) ∧ (∅ ∈ dom (pfst p) → app (psnd p) ∅ ∈ θ) ∧
     ∀ n, succ n ∈ dom (pfst p) → ∃ α, app (psnd p) (succ n) ∈ α ∧
       PiMap Z (app μ (rst (pfst p) n)) (app μ (rst (pfst p) (succ n))) (app (psnd p) n) α
@@ -243,7 +243,7 @@ noncomputable def ms (Y Z μ θ : V) : V := sep (prod (FinSeq Y) (FinSeq (msB Y 
 system `μ` over `Y` with support `Z`: the pairs `(s, ⟨α_e : e < n⟩)` with `s ∈ Y^n`, `α_0 < θ`, and
 `π(α_e) > α_k` for all `e < k < n` for which `μ_{s ↾ k}` projects to `μ_{s ↾ e}`, where `π` is the
 embedding between the ultrapowers by these measures. -/
-noncomputable def wms (Y Z μ θ : V) : V := sep (prod (FinSeq Y) (FinSeq (msB Y Z μ θ))) fun p =>
+noncomputable def wmsTree (Y Z μ θ : V) : V := sep (prod (FinSeq Y) (FinSeq (msB Y Z μ θ))) fun p =>
   dom (psnd p) = dom (pfst p) ∧ (∅ ∈ dom (pfst p) → app (psnd p) ∅ ∈ θ) ∧
     ∀ e k, e ∈ k → k ∈ dom (pfst p) →
       Projects Z (app μ (rst (pfst p) k)) (app μ (rst (pfst p) e)) →

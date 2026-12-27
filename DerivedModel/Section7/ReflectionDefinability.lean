@@ -7,8 +7,8 @@ public import DerivedModel.Section7.ReflectionHomogeneity
 
 Let `G` be a generic filter on `Col(ω, <l)`, `l` a limit ordinal, and `X = (ℝ*, Hom*)`.
 
-* `IsStg G z`: the set `z` is ordinal definable in `V[G]` from `X` and an element of some
-  `V[G ↾ α]`, `α < l`. Every element of `L(ℝ*, Hom*)` has this property (`isStg_of_inL`).
+* `IsODStage G z`: the set `z` is ordinal definable in `V[G]` from `X` and an element of some
+  `V[G ↾ α]`, `α < l`. Every element of `L(ℝ*, Hom*)` has this property (`isODStage_of_inL`).
 * `exists_inter_stage`: for every `z ∈ L(ℝ*, Hom*)` there is `α < l` such that `z ∩ b ∈ V[G ↾ β]`
   for all `b ∈ V[G ↾ β]` and `α ≤ β < l`, by the homogeneity of the collapse.
 * `mem_Rstar_iff_inL`, `mem_Rl_derivedM_iff`: the reals of `L(ℝ*, Hom*)` are the elements of `ℝ*`.
@@ -26,13 +26,13 @@ variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V] {l α β : V}
 
 /-- The set `z` is ordinal definable in `V[G]` from `(ℝ*, Hom*)` and an element of some `V[G ↾ α]`,
 `α < l`. -/
-def IsStg (G : Generic (levyCol l)) (z : G.Ext) : Prop :=
+def IsODStage (G : Generic (levyCol l)) (z : G.Ext) : Prop :=
   ∃ α, α ∈ l ∧ ∃ y, InExt G.chkEmb (gRestr G α) y ∧
     IsOD (opair (opair (Rstar G) (Homstar G)) y) z
 
-/-- The elements of a set of `V[G]` that satisfy `IsStg G` form a set of `V[G]`. -/
-theorem exists_sep_isStg (hl : IsOrd l) (G : Generic (levyCol l)) (b : G.Ext) :
-    ∃ d : G.Ext, ∀ x, x ∈ d ↔ x ∈ b ∧ IsStg G x := by
+/-- The elements of a set of `V[G]` that satisfy `IsODStage G` form a set of `V[G]`. -/
+theorem exists_sep_isODStage (hl : IsOrd l) (G : Generic (levyCol l)) (b : G.Ext) :
+    ∃ d : G.Ext, ∀ x, x ∈ d ↔ x ∈ b ∧ IsODStage G x := by
   have hU : UP.{u} fun _ (c : Fin 6 → _) =>
       IsOD (opair (opair (c 0) (c 1)) (ev (c 2 ∩ c 3) (c 4))) (c 5) := by prove_up
   have h1 : Decided (levyCol l) fun G (c : Fin 1 → V) => ∃ α, α ∈ l ∧ ∃ a ρ η, G.val ρ = Rstar G ∧
@@ -61,17 +61,17 @@ theorem exists_sep_isStg (hl : IsOrd l) (G : Generic (levyCol l)) (b : G.Ext) :
     rw [hρ, hη] at h
     exact ⟨α, hα, _, ⟨a, rfl⟩, h⟩
 
-namespace IsStg
+namespace IsODStage
 
 variable {G : Generic (levyCol l)} {x y z : G.Ext}
 
 omit [Countable V] in
-theorem of_isOD (hl : IsLim l) (h : IsOD (opair (Rstar G) (Homstar G)) z) : IsStg G z :=
+theorem of_isOD (hl : IsLim l) (h : IsOD (opair (Rstar G) (Homstar G)) z) : IsODStage G z :=
   ⟨∅, empty_mem_lim hl, G.chkEmb ∅, ⟨chk ∅, by rw [G.chkEmb.map_chk, ev_chk]⟩, .of_opair_left h⟩
 
 omit [Countable V] in
 /-- Two sets are definable from one element of one model `V[G ↾ γ]`. -/
-theorem exists_common (hl : IsLim l) (hx : IsStg G x) (hy : IsStg G y) : ∃ α, α ∈ l ∧ ∃ w,
+theorem exists_common (hl : IsLim l) (hx : IsODStage G x) (hy : IsODStage G y) : ∃ α, α ∈ l ∧ ∃ w,
     InExt G.chkEmb (gRestr G α) w ∧ IsOD (opair (opair (Rstar G) (Homstar G)) w) x ∧
       IsOD (opair (opair (Rstar G) (Homstar G)) w) y := by
   obtain ⟨α, hα, a, ha, h1⟩ := hx
@@ -99,8 +99,8 @@ theorem exists_common (hl : IsLim l) (hx : IsStg G x) (hy : IsStg G y) : ∃ α,
 
 omit [Countable V] in
 /-- One element of one model serves for finitely many sets. -/
-theorem exists_common_fin (hl : IsLim l) : ∀ {k : ℕ} {c : Fin k → G.Ext}, (∀ i, IsStg G (c i)) →
-    ∃ w : G.Ext, IsStg G w ∧ ∀ i, IsOD (opair (opair (Rstar G) (Homstar G)) w) (c i)
+theorem exists_common_fin (hl : IsLim l) : ∀ {k : ℕ} {c : Fin k → G.Ext}, (∀ i, IsODStage G (c i)) →
+    ∃ w : G.Ext, IsODStage G w ∧ ∀ i, IsOD (opair (opair (Rstar G) (Homstar G)) w) (c i)
   | 0, _, _ => ⟨∅, of_isOD hl .empty, fun i => i.elim0⟩
   | k + 1, c, h => by
       obtain ⟨w, hw, h1⟩ := exists_common_fin hl (c := Fin.init c) fun i => h i.castSucc
@@ -111,25 +111,25 @@ theorem exists_common_fin (hl : IsLim l) : ∀ {k : ℕ} {c : Fin k → G.Ext}, 
 omit [Countable V] in
 /-- **Closure under uniformly definable functions.** -/
 theorem of_UT (hl : IsLim l) {k : ℕ} {f : ∀ A : ZModel.{u}, (Fin k → A) → A} (hf : UT f)
-    {c : Fin k → G.Ext} (hc : ∀ i, IsStg G (c i)) : IsStg G (f ⟨G.Ext⟩ c) := by
+    {c : Fin k → G.Ext} (hc : ∀ i, IsODStage G (c i)) : IsODStage G (f ⟨G.Ext⟩ c) := by
   obtain ⟨w, ⟨α, hα, y, hy, h1⟩, h2⟩ := exists_common_fin hl hc
   exact ⟨α, hα, y, hy, ((IsOD.of_opair_left (.self _)).opair h1).trans (.of_UT hf h2)⟩
 
 omit [Countable V] in
 theorem op₂ (hl : IsLim l) {F : ∀ A : ZModel.{u}, A → A → A}
-    (hF : UT fun A (c : Fin 2 → A) => F A (c 0) (c 1)) (hx : IsStg G x) (hy : IsStg G y) :
-    IsStg G (F ⟨G.Ext⟩ x y) :=
+    (hF : UT fun A (c : Fin 2 → A) => F A (c 0) (c 1)) (hx : IsODStage G x) (hy : IsODStage G y) :
+    IsODStage G (F ⟨G.Ext⟩ x y) :=
   of_UT hl hF (c := ![x, y]) fun i => by fin_cases i <;> [exact hx; exact hy]
 
 omit [Countable V] in
 /-- The elements of the models `V[G ↾ α]`. -/
-theorem of_stage (hα : α ∈ l) (h : InExt G.chkEmb (gRestr G α) z) : IsStg G z :=
+theorem of_stage (hα : α ∈ l) (h : InExt G.chkEmb (gRestr G α) z) : IsODStage G z :=
   ⟨α, hα, z, h, .of_opair_right (.self z)⟩
 
 /-- Finite sequences of sets with the property. -/
-theorem of_mem_FinSeq (hl : IsLim l) {M s : G.Ext} (hM : ∀ x, x ∈ M → IsStg G x) (hs : s ∈ FinSeq M) :
-    IsStg G s := by
-  obtain ⟨d, hd⟩ := exists_sep_isStg hl.1 G (FinSeq M)
+theorem of_mem_FinSeq (hl : IsLim l) {M s : G.Ext} (hM : ∀ x, x ∈ M → IsODStage G x) (hs : s ∈ FinSeq M) :
+    IsODStage G s := by
+  obtain ⟨d, hd⟩ := exists_sep_isODStage hl.1 G (FinSeq M)
   refine ((hd s).1 ?_).2
   refine (FinSeq_induction (M := M) (Q := fun s => s ∈ FinSeq M ∧ s ∈ d) ?_ (fun s x hx ih => ?_) hs).2
   · exact ⟨empty_mem_FinSeq M, (hd _).2 ⟨empty_mem_FinSeq M, of_isOD hl .empty⟩⟩
@@ -137,32 +137,32 @@ theorem of_mem_FinSeq (hl : IsLim l) {M s : G.Ext} (hM : ∀ x, x ∈ M → IsSt
     exact ⟨h1, (hd _).2 ⟨h1, op₂ hl (F := fun _ s x => snoc s x) (by prove_up) ((hd s).1 ih.2).2
       (hM x hx)⟩⟩
 
-end IsStg
+end IsODStage
 
 /-- **Every element of `L(ℝ*, Hom*)`** is ordinal definable in `V[G]` from `(ℝ*, Hom*)` and an
 element of some `V[G ↾ α]`, `α < l`. -/
-theorem isStg_of_inL (hl : IsLim l) (G : Generic (levyCol l)) {z : G.Ext}
-    (h : InL (opair (Rstar G) (Homstar G)) z) : IsStg G z := by
+theorem isODStage_of_inL (hl : IsLim l) (G : Generic (levyCol l)) {z : G.Ext}
+    (h : InL (opair (Rstar G) (Homstar G)) z) : IsODStage G z := by
   let R : G.Ext := Rstar G
   let H : G.Ext := Homstar G
   let X : G.Ext := opair R H
-  have hX : IsStg G X := .of_isOD hl (.self _)
-  have hR : IsStg G R := .of_isOD hl (.of_opair_left (.self _))
-  have hH : IsStg G H := .of_isOD hl (.of_opair_right (.self _))
-  have hreal : ∀ x, x ∈ R → IsStg G x := fun x hx => by
+  have hX : IsODStage G X := .of_isOD hl (.self _)
+  have hR : IsODStage G R := .of_isOD hl (.of_opair_left (.self _))
+  have hH : IsODStage G H := .of_isOD hl (.of_opair_right (.self _))
+  have hreal : ∀ x, x ∈ R → IsODStage G x := fun x hx => by
     obtain ⟨-, α, hα, h1⟩ := (mem_Rstar hl.1 G).1 hx
     exact .of_stage hα h1
-  have hhom : ∀ A, A ∈ H → IsStg G A ∧ A ⊆ R := fun A hA => by
+  have hhom : ∀ A, A ∈ H → IsODStage G A ∧ A ⊆ R := fun A hA => by
     obtain ⟨α, hα, K, h, Y, T, -, rfl⟩ := (mem_Homstar hl.1 G).1 hA
     refine ⟨?_, fun x hx => (mem_inter.1 hx).2⟩
-    refine IsStg.of_UT hl (f := fun _ c => proj (c 0) (c 1) ∩ c 2) (by prove_up)
+    refine IsODStage.of_UT hl (f := fun _ c => proj (c 0) (c 1) ∩ c 2) (by prove_up)
       (c := ![h.emb T, h.emb Y, Rstar G]) fun i => ?_
     fin_cases i
     · exact .of_stage hα ((IsImg.inExt_iff h).2 ⟨T, rfl⟩)
     · exact .of_stage hα ((IsImg.inExt_iff h).2 ⟨Y, rfl⟩)
     · exact hR
   -- the transitive closure of the pair
-  have hbase : ∀ z, z ∈ tc (upair X X) → IsStg G z := fun z hz => by
+  have hbase : ∀ z, z ∈ tc (upair X X) → IsODStage G z := fun z hz => by
     let T : G.Ext := upair X X ∪ (X ∪ (upair R H ∪ (H ∪ (R ∪ Vs omega))))
     have hT : ∀ z, z ∈ T ↔ z = X ∨ (z = upair R R ∨ z = upair R H) ∨
         (z = R ∨ z = H) ∨ z ∈ H ∨ z ∈ R ∨ z ∈ Vs (omega : G.Ext) := fun z => by
@@ -192,7 +192,7 @@ theorem isStg_of_inL (hl : IsLim l) (G : Generic (levyCol l)) {z : G.Ext}
           (ord_mem_Vs isLim_omega hb))))))
       · exact .inr (.inr (.inr (.inr (.inr (isTrans_Vs isOrd_omega y hy w hw)))))
   obtain ⟨α, hα, hz⟩ := h
-  obtain ⟨d, hd⟩ := exists_sep_isStg hl.1 G (Lv X α)
+  obtain ⟨d, hd⟩ := exists_sep_isODStage hl.1 G (Lv X α)
   have key : α ⊆ α → ∀ z, z ∈ Lv X α → z ∈ d := by
     refine IsOrd.induction (P := fun β => β ⊆ α → ∀ z, z ∈ Lv X β → z ∈ d)
       (fun β hβ ih hβα z hz => (hd z).2 ⟨Lv_mono hβα z hz, ?_⟩) hα (by prove_def)
@@ -203,7 +203,7 @@ theorem isStg_of_inL (hl : IsLim l) (G : Generic (levyCol l)) {z : G.Ext}
         rw [mem_sep]
         exact ⟨fun hx => ⟨hzM x hx, (h1 x (hzM x hx)).1 hx⟩, fun hx => (h1 x hx.1).2 hx.2⟩
       rw [h2]
-      refine IsStg.of_UT hl (f := fun _ d =>
+      refine IsODStage.of_UT hl (f := fun _ d =>
         sep (Lv (d 0) (d 1)) fun x => snoc (d 2) x ∈ Sat (Lv (d 0) (d 1)) (d 3)) (by prove_up)
         (c := ![X, γ, s, c]) fun i => ?_
       fin_cases i
@@ -220,7 +220,7 @@ theorem exists_inter_stage (hl : IsLim l) (G : Generic (levyCol l)) {z : G.Ext}
     (hz : InL (opair (Rstar G) (Homstar G)) z) : ∃ α, α ∈ l ∧ ∀ β, β ∈ l → α ⊆ β →
       ∀ (K : Generic (levyCol β)) (h : IsRestr G K) (b : K.Ext),
         ∃ d : K.Ext, h.emb d = z ∩ h.emb b := by
-  obtain ⟨α, hα, y, hy, h1⟩ := isStg_of_inL hl G hz
+  obtain ⟨α, hα, y, hy, h1⟩ := isODStage_of_inL hl G hz
   obtain ⟨ζ, ξ, n, hζ, hξ, hn, h2⟩ := h1.exists_odc
   obtain ⟨ζ, rfl⟩ := G.exists_eq_chk_of_isOrd hζ
   obtain ⟨ξ, rfl⟩ := G.exists_eq_chk_of_isOrd hξ

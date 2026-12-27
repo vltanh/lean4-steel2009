@@ -85,7 +85,7 @@ image of the reals, and for `κ ≥ 2` the functions from the degrees to `κ` do
 `f` is computed among the functions whose prewellorder has the same Wadge rank, and the Wadge rank comes
 first in the order (`FLt`, `AD.isWellOn_ultR`). -/
 theorem theorem8_6 (h : AD W) (hdc : DCon (Rl W)) {θ μ : W} (hθ : IsTheta θ) (hκ : κ ∈ θ)
-    (hμ : IsMeas₁ κ μ) : IsOD ∅ μ :=
+    (hμ : IsMeasOn₁ κ μ) : IsOD ∅ μ :=
   AD.isOD_ultrafilter h hdc (hθ.isOrd.mem hκ) (hθ.isImR_of_isUltOn hκ hμ.ult) hμ.ult ∅
 
 /-- **Lemma 8.7, the function of the paper** (`lem:8.7-bounded`) (Steel, after Martin). Assume `AD` and
@@ -103,7 +103,7 @@ theorem lemma8_7_bounded (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta 
       (∀ Y, Y ⊆ meas₁ κ → SizeLt Y θ → ∃ β, β ∈ θ ∧ ∀ μ, μ ∈ Y → FinSeq β ∈ app F μ) ∧
       (∀ μ n, μ ∈ meas₁ κ → (IsDim κ μ n ↔ IsDim θ (app F μ) n)) ∧
       (∀ μ ν, μ ∈ meas₁ κ → ν ∈ meas₁ κ → Projects κ μ ν → Projects θ (app F μ) (app F ν)) ∧
-      ∀ t, IsFunc t omega (meas₁ κ) → IsTower κ omega t →
+      ∀ t, IsFunc t omega (meas₁ κ) → IsMeasTower κ omega t →
         (CtblComplete t ↔ ¬ CtblComplete (lam omega fun n => app F (app t n))) := by
   obtain ⟨l, hl, hκl, hpc, -⟩ := h.exists_isPC hθ hκ
   have hF := AD.flipHyp h hdc hθ hκ hl hpc hκl
@@ -111,7 +111,7 @@ theorem lemma8_7_bounded (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta 
     (.ord (hθ.isOrd.mem hl)) (.ord hθ.isOrd), (isFn_lam _).isFunc fun μ hμ => ?_, fun Y hY hYs => ?_,
     fun μ n hμ => ?_, fun μ ν hμ hν hp => ?_, fun t ht ht' => ?_⟩
   · change app (flF κ l θ) μ ∈ meas₁ θ
-    rw [app_flF hμ]; exact mem_meas₁.2 (hF.isMeas₁_flM (mem_meas₁.1 hμ))
+    rw [app_flF hμ]; exact mem_meas₁.2 (hF.isMeasOn₁_flM (mem_meas₁.1 hμ))
   · obtain ⟨β, hβ, h1⟩ := AD.exists_flM_bound h hdc hθ hκ hl hpc hκl hY hYs
     exact ⟨β, hβ, fun μ hμ => by rw [app_flF (hY μ hμ)]; exact h1 μ hμ⟩
   · rw [app_flF hμ]; exact hF.isDim_flM_iff (mem_meas₁.1 hμ)
@@ -136,7 +136,7 @@ theorem lemma8_7 (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ) (hκ
       (∀ μ n, μ ∈ meas₁ κ → (IsDim κ μ n ↔ IsDim θ (app F μ) n)) ∧
       (∀ μ ν, μ ∈ meas₁ κ → ν ∈ meas₁ κ →
         (Projects κ μ ν ↔ Projects θ (app F μ) (app F ν))) ∧
-      ∀ t, IsFunc t omega (meas₁ κ) → IsTower κ omega t →
+      ∀ t, IsFunc t omega (meas₁ κ) → IsMeasTower κ omega t →
         (CtblComplete t ↔ ¬ CtblComplete (lam omega fun n => app F (app t n))) := by
   obtain ⟨l, hl, hκl, hpc, -⟩ := h.exists_isPC hθ hκ
   have hF := AD.flipHyp h hdc hθ hκ hl hpc hκl
@@ -144,7 +144,7 @@ theorem lemma8_7 (h : AD W) (hdc : DCon (Rl W)) {θ : W} (hθ : IsTheta θ) (hκ
     (.ord (hθ.isOrd.mem hl)) (.ord hθ.isOrd), (isFn_lam _).isFunc fun μ hμ => ?_, fun μ hμ => ?_,
     fun μ n hμ => ?_, fun μ ν hμ hν => ?_, fun t ht ht' => ?_⟩
   · change app (ixF κ l θ) μ ∈ meas₁ θ
-    rw [app_ixF hμ]; exact mem_meas₁.2 (AD.isMeas₁_ixM h hdc hθ hκ hF (mem_meas₁.1 hμ))
+    rw [app_ixF hμ]; exact mem_meas₁.2 (AD.isMeasOn₁_ixM h hdc hθ hκ hF (mem_meas₁.1 hμ))
   · obtain ⟨β, hβ, h1⟩ := AD.exists_flM_bound h hdc hθ hκ hl hpc hκl (Y := upair μ μ)
       (fun ν hν => by rw [mem_upair, or_self] at hν; exact hν ▸ hμ)
       (sizeLt_singleton hθ.isOrd hθ.omega_mem μ)

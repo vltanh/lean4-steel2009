@@ -76,7 +76,7 @@ theorem theorem4_1 [Countable V] (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') {Z' 
     ((leC_of_subset fun _ hz => (mem_inter.1 hz).1).trans haω)
   refine isWHTree_of_countable h.left (fun μ hμ => ?_) hσ fun x hx => ?_
   · obtain ⟨ν, hν, rfl⟩ := (mem_repl).1 hμ
-    exact hW.isMeas_cimg (mem_inter.1 hν).2
+    exact hW.isMeasOn_cimg (mem_inter.1 hν).2
   · have hxf := (mem_projM.1 hx).1
     have hcx : cmp (lam omega fun n => n) x = x := (isFn_cmpS hxf).ext hxf.isFn fun n hn => by
       rw [app_cmpS hxf hn, hid _ (hxf.app_mem hn)]
@@ -109,7 +109,7 @@ theorem remark4_2 [Countable V] (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') {Z' :
     (hX : IsElemSub X θ) (hXω : X ≼ᶜ omega) (hκX : κ ∈ X) (hδX : δ ∈ X) (hTX : T ∈ X) :
     let σ := sep X fun μ => μ ∈ meas κ κ ∧ ∃ s, s ∈ FinSeq (omega : V) ∧ sect κ T s ∈ μ
     σ ≼ᶜ omega ∧ ∀ x, IsFunc x omega omega → (x ∈ projM T omega δ ↔
-      ∃ t, IsFunc t omega σ ∧ IsTower κ omega t ∧ CtblComplete t ∧
+      ∃ t, IsFunc t omega σ ∧ IsMeasTower κ omega t ∧ CtblComplete t ∧
         ∀ n, n ∈ (omega : V) → sect κ T (rst x n) ∈ app t n) := by
   intro σ
   have hW := woodinData_id hδ hδ' h hκ hr

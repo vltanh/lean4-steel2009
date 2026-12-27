@@ -191,11 +191,11 @@ section
 
 include hA hdc hθ hκ
 
-theorem AD.measIx_mprj_mem (hμ : IsMeas₁ (FinSeq κ) μ) (hm : m ∈ (omega : V)) :
+theorem AD.measIx_mprj_mem (hμ : IsMeasOn₁ (FinSeq κ) μ) (hm : m ∈ (omega : V)) :
     measIx κ (mprj κ m μ) ∈ θ :=
   AD.measIx_mem_theta hA hdc hθ hκ (mem_meas₁.2 (hμ.mprj hm))
 
-theorem AD.ixS_mem (hμ : IsMeas₁ (FinSeq κ) μ) (hs : s ∈ FinSeq θ) : ixS κ θ μ s ∈ FinSeq θ := by
+theorem AD.ixS_mem (hμ : IsMeasOn₁ (FinSeq κ) μ) (hs : s ∈ FinSeq θ) : ixS κ θ μ s ∈ FinSeq θ := by
   have hd := dom_mem_omega hs
   exact mem_FinSeq.2 ⟨dom s, hd, (isFn_lam _).isFunc fun i hi => by
     rw [app_lam hi]
@@ -204,7 +204,7 @@ theorem AD.ixS_mem (hμ : IsMeas₁ (FinSeq κ) μ) (hs : s ∈ FinSeq θ) : ixS
 
 /-- A property holds almost everywhere for the measure with indices if it holds at the sequence of the codes
 for almost all sequences. -/
-theorem AD.ae_ixM_iff (hμ : IsMeas₁ (FinSeq κ) μ) {P : V → Prop}
+theorem AD.ae_ixM_iff (hμ : IsMeasOn₁ (FinSeq κ) μ) {P : V → Prop}
     (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def) :
     sep (FinSeq θ) P ∈ ixM κ l θ μ ↔ sep (FinSeq θ) (fun s => P (ixS κ θ μ s)) ∈ flM κ l θ μ := by
   have hP' : DP fun c : Fin 1 → V => P (ixS κ θ μ (c 0)) := DP.comp₁ hP (by prove_def)
@@ -219,45 +219,45 @@ variable (hF : FlipHyp κ l θ)
 
 include hA hdc hθ hκ hF
 
-theorem AD.isMeas₁_ixM (hμ : IsMeas₁ (FinSeq κ) μ) : IsMeas₁ (FinSeq θ) (ixM κ l θ μ) := by
-  have h1 := hF.isMeas₁_flM hμ
+theorem AD.isMeasOn₁_ixM (hμ : IsMeasOn₁ (FinSeq κ) μ) : IsMeasOn₁ (FinSeq θ) (ixM κ l θ μ) := by
+  have h1 := hF.isMeasOn₁_flM hμ
   refine ⟨h1.ult.map (F := ixS κ θ μ) (by prove_def) fun s hs => AD.ixS_mem hA hdc hθ hκ hμ hs,
     fun F hF' hFc => (AD.ae_ixM_iff hA hdc hθ hκ hμ).2 ?_⟩
   exact h1.ae_ball hFc (P := fun A s => ixS κ θ μ s ∈ A) fun A hA => (mem_ixM.1 (hF' A hA)).2
 
-theorem AD.isDim_ixM (hμ : IsMeas₁ (FinSeq κ) μ) (hn : IsDim κ μ n) : IsDim θ (ixM κ l θ μ) n :=
-  ⟨hn.1, (AD.ae_ixM_iff hA hdc hθ hκ hμ).2 (ae_mono (hF.isMeas₁_flM hμ).ult
+theorem AD.isDim_ixM (hμ : IsMeasOn₁ (FinSeq κ) μ) (hn : IsDim κ μ n) : IsDim θ (ixM κ l θ μ) n :=
+  ⟨hn.1, (AD.ae_ixM_iff hA hdc hθ hκ hμ).2 (ae_mono (hF.isMeasOn₁_flM hμ).ult
     (hF.isDim_flM hμ.ult hn).ae_dom fun _ _ h1 => dom_ixS.trans h1)⟩
 
-theorem AD.isDim_ixM_iff (hμ : IsMeas₁ (FinSeq κ) μ) : IsDim κ μ n ↔ IsDim θ (ixM κ l θ μ) n := by
+theorem AD.isDim_ixM_iff (hμ : IsMeasOn₁ (FinSeq κ) μ) : IsDim κ μ n ↔ IsDim θ (ixM κ l θ μ) n := by
   obtain ⟨m, hm⟩ := hμ.exists_isDim
   have h1 := AD.isDim_ixM hA hdc hθ hκ hF hμ hm
   exact ⟨AD.isDim_ixM hA hdc hθ hκ hF hμ, fun h2 =>
-    h1.unique (AD.isMeas₁_ixM hA hdc hθ hκ hF hμ).ult h2 ▸ hm⟩
+    h1.unique (AD.isMeasOn₁_ixM hA hdc hθ hκ hF hμ).ult h2 ▸ hm⟩
 
 /-- The function with indices commutes with projections. -/
-theorem AD.mprj_ixM (hμ : IsMeas₁ (FinSeq κ) μ) (hn : IsDim κ μ n) (hm : m ∈ (omega : V))
+theorem AD.mprj_ixM (hμ : IsMeasOn₁ (FinSeq κ) μ) (hn : IsDim κ μ n) (hm : m ∈ (omega : V))
     (hmn : m ⊆ n) : mprj θ m (ixM κ l θ μ) = ixM κ l θ (mprj κ m μ) := by
   have hν := hμ.mprj hm
-  refine (ult_eq_of_subset (AD.isMeas₁_ixM hA hdc hθ hκ hF hν).ult
-    (isUltOn_mprj (AD.isMeas₁_ixM hA hdc hθ hκ hF hμ).ult hm) fun A hA' => ?_).symm
+  refine (ult_eq_of_subset (AD.isMeasOn₁_ixM hA hdc hθ hκ hF hν).ult
+    (isUltOn_mprj (AD.isMeasOn₁_ixM hA hdc hθ hκ hF hμ).ult hm) fun A hA' => ?_).symm
   obtain ⟨hAs, h1⟩ := mem_ixM.1 hA'
   rw [← hF.mprj_flM hμ hn hm hmn] at h1
   refine mem_mprj.2 ⟨hAs, (AD.ae_ixM_iff hA hdc hθ hκ hμ).2 ?_⟩
-  have hU := (hF.isMeas₁_flM hμ).ult
+  have hU := (hF.isMeasOn₁_flM hμ).ult
   refine ae_mono hU (ae_and hU (mem_mprj.1 h1).2 (hF.isDim_flM hμ.ult hn).ae_dom) fun s hs h2 => ?_
   rw [← ixS_rst hs hm (by rw [h2.2]; exact hmn)]; exact ((mem_sep).1 h2.1).2
 
 /-- The last coordinate of almost all sequences of codes contains the index of the measure. -/
-theorem AD.ae_ixM_last {j : V} (hμ : IsMeas₁ (FinSeq κ) μ) (hj : IsDim κ μ (succ j)) :
+theorem AD.ae_ixM_last {j : V} (hμ : IsMeasOn₁ (FinSeq κ) μ) (hj : IsDim κ μ (succ j)) :
     sep (FinSeq θ) (fun s => ∃ a, a ∈ θ ∧ app s j = cdp θ a (measIx κ μ)) ∈ ixM κ l θ μ := by
-  refine (AD.ae_ixM_iff hA hdc hθ hκ hμ).2 (ae_mono (hF.isMeas₁_flM hμ).ult
+  refine (AD.ae_ixM_iff hA hdc hθ hκ hμ).2 (ae_mono (hF.isMeasOn₁_flM hμ).ult
     (hF.isDim_flM hμ.ult hj).ae_dom fun s hs h1 => ?_)
   have hjs : j ∈ dom s := h1 ▸ mem_succ.2 (.inr rfl)
   exact ⟨app s j, (isFunc_of_mem_FinSeq hs).app_mem hjs, by rw [app_ixS hjs, mprj_self hμ.ult hj]⟩
 
 /-- **The function with indices is injective.** -/
-theorem AD.ixM_inj (hμ : IsMeas₁ (FinSeq κ) μ) (hν : IsMeas₁ (FinSeq κ) ν)
+theorem AD.ixM_inj (hμ : IsMeasOn₁ (FinSeq κ) μ) (hν : IsMeasOn₁ (FinSeq κ) ν)
     (h : ixM κ l θ μ = ixM κ l θ ν) : μ = ν := by
   obtain ⟨n, hn⟩ := hμ.exists_isDim
   have hn' : IsDim κ ν n :=
@@ -267,7 +267,7 @@ theorem AD.ixM_inj (hμ : IsMeas₁ (FinSeq κ) μ) (hν : IsMeas₁ (FinSeq κ)
   · have h1 := AD.ae_ixM_last hA hdc hθ hκ hF hμ hn
     have h2 := AD.ae_ixM_last hA hdc hθ hκ hF hν hn'
     rw [← h] at h2
-    have hU := (AD.isMeas₁_ixM hA hdc hθ hκ hF hμ).ult
+    have hU := (AD.isMeasOn₁_ixM hA hdc hθ hκ hF hμ).ult
     obtain ⟨s, -, ⟨a, ha, h3⟩, b, hb, h4⟩ := ae_exists hU (ae_and hU h1 h2)
     have hμ' := mem_meas₁.2 hμ
     have hν' := mem_meas₁.2 hν
@@ -277,12 +277,12 @@ theorem AD.ixM_inj (hμ : IsMeas₁ (FinSeq κ) μ) (hν : IsMeas₁ (FinSeq κ)
 
 /-- **Clause (b) of Lemma 8.7**: `μ` projects to `ν` if and only if the image of `μ` projects to the image
 of `ν`. -/
-theorem AD.projects_ixM_iff (hμ : IsMeas₁ (FinSeq κ) μ) (hν : IsMeas₁ (FinSeq κ) ν) :
+theorem AD.projects_ixM_iff (hμ : IsMeasOn₁ (FinSeq κ) μ) (hν : IsMeasOn₁ (FinSeq κ) ν) :
     Projects κ μ ν ↔ Projects θ (ixM κ l θ μ) (ixM κ l θ ν) := by
   obtain ⟨n, hn⟩ := hμ.exists_isDim
   obtain ⟨m, hm⟩ := hν.exists_isDim
-  have hμ' := (AD.isMeas₁_ixM hA hdc hθ hκ hF hμ).ult
-  have hν' := (AD.isMeas₁_ixM hA hdc hθ hκ hF hν).ult
+  have hμ' := (AD.isMeasOn₁_ixM hA hdc hθ hκ hF hμ).ult
+  have hν' := (AD.isMeasOn₁_ixM hA hdc hθ hκ hF hν).ult
   have hn' := AD.isDim_ixM hA hdc hθ hκ hF hμ hn
   have hm' := AD.isDim_ixM hA hdc hθ hκ hF hν hm
   constructor
@@ -300,7 +300,7 @@ theorem AD.projects_ixM_iff (hμ : IsMeas₁ (FinSeq κ) μ) (hν : IsMeas₁ (F
 /-- For each measure `μ` there is `β < Θ` such that the measure with indices concentrates on `β^{<ω}`. The
 bound depends on the index of `μ`. A common bound for a small set of measures is stated for `flM` only
 (`AD.exists_flM_bound`). -/
-theorem AD.exists_ixM_bound {β₀ : V} (hμ : IsMeas₁ (FinSeq κ) μ) (hβ₀ : β₀ ∈ θ)
+theorem AD.exists_ixM_bound {β₀ : V} (hμ : IsMeasOn₁ (FinSeq κ) μ) (hβ₀ : β₀ ∈ θ)
     (h1 : FinSeq β₀ ∈ flM κ l θ μ) : ∃ β, β ∈ θ ∧ FinSeq β ∈ ixM κ l θ μ := by
   have hO := hθ.isOrd
   obtain ⟨n, hn⟩ := hμ.exists_isDim
@@ -319,7 +319,7 @@ theorem AD.exists_ixM_bound {β₀ : V} (hμ : IsMeas₁ (FinSeq κ) μ) (hβ₀
   refine ⟨_, hβ, mem_ixM.2 ⟨fun s hs => ?_, ?_⟩⟩
   · obtain ⟨m, hm, hs⟩ := mem_FinSeq.1 hs
     exact mem_FinSeq.2 ⟨m, hm, hs.isFn.isFunc fun a ha => hO.1 _ hβ _ (hs.app_mem ha)⟩
-  · have hU := (hF.isMeas₁_flM hμ).ult
+  · have hU := (hF.isMeasOn₁_flM hμ).ult
     refine ae_of_mem hU (hU.inter _ _ h1 (hF.isDim_flM hμ.ult hn).2) fun s hs => ?_
     obtain ⟨hs, hs'⟩ := mem_inter.1 hs
     have hd := (mem_pw.1 hs').2
@@ -329,12 +329,12 @@ theorem AD.exists_ixM_bound {β₀ : V} (hμ : IsMeas₁ (FinSeq κ) μ) (hβ₀
       (mem_union.2 (.inr (h2 i (hd ▸ hi))))
 
 /-- **For a tower the indices do not change the countable completeness** of the image. -/
-theorem AD.ctblComplete_ixM_iff (ht : IsTower κ omega t) :
+theorem AD.ctblComplete_ixM_iff (ht : IsMeasTower κ omega t) :
     CtblComplete (lam omega fun n => ixM κ l θ (app t n)) ↔
       CtblComplete (lam omega fun n => flM κ l θ (app t n)) := by
   have hO := hθ.isOrd
   have hix : ∀ {i}, i ∈ (omega : V) → measIx κ (app t (succ i)) ∈ θ := fun hi =>
-    AD.measIx_mem_theta hA hdc hθ hκ (mem_meas₁.2 (ht.isMeas₁ (succ_mem_omega hi)))
+    AD.measIx_mem_theta hA hdc hθ hκ (mem_meas₁.2 (ht.isMeasOn₁ (succ_mem_omega hi)))
   -- the sequence of codes for the measures of the tower
   have hcd : ∀ {n s i}, n ∈ (omega : V) → dom s = n → i ∈ n →
       app (ixS κ θ (app t n) s) i = cdp θ (app s i) (measIx κ (app t (succ i))) :=
@@ -349,10 +349,10 @@ theorem AD.ctblComplete_ixM_iff (ht : IsTower κ omega t) :
         ∃ s, s ∈ FinSeq θ ∧ dom s = n ∧ s ∈ app A n ∧ u = ixS κ θ (app t n) s, fun n hn => app_lam hn⟩
     obtain ⟨y, hy, h1⟩ := hc B fun n hn => by
       have h2 := hA' n hn
-      have hU := (hF.isMeas₁_flM (ht.isMeas₁ hn)).ult
+      have hU := (hF.isMeasOn₁_flM (ht.isMeasOn₁ hn)).ult
       rw [app_lam hn] at h2 ⊢
       rw [hB n hn]
-      refine (AD.ae_ixM_iff hA hdc hθ hκ (ht.isMeas₁ hn)).2 (ae_of_mem hU
+      refine (AD.ae_ixM_iff hA hdc hθ hκ (ht.isMeasOn₁ hn)).2 (ae_of_mem hU
         (hU.inter _ _ h2 (hF.isDim_flM (ht.isUltOn hn) (ht.isDim hn)).2) fun s hs => ?_)
       obtain ⟨hs, hs'⟩ := mem_inter.1 hs
       exact ⟨s, (mem_pw.1 hs').1, (mem_pw.1 hs').2, hs, rfl⟩
@@ -386,7 +386,7 @@ theorem AD.ctblComplete_ixM_iff (ht : IsTower κ omega t) :
         fun n hn => app_lam hn⟩
     obtain ⟨x, hx, h1⟩ := hc B fun n hn => by
       have h2 := hA' n hn
-      have hU := (hF.isMeas₁_flM (ht.isMeas₁ hn)).ult
+      have hU := (hF.isMeasOn₁_flM (ht.isMeasOn₁ hn)).ult
       rw [app_lam hn] at h2 ⊢
       rw [hB n hn]
       exact ae_and hU (hF.isDim_flM (ht.isUltOn hn) (ht.isDim hn)).ae_dom (mem_ixM.1 h2).2

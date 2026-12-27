@@ -14,9 +14,9 @@ ultrapowers by the measures `μ_{s ↾ i}`, `s = d ∘ t`, form an element of `m
 * `ordM Z μ b s u`: the sequence of the ordinals `[rk ∘ u_i]`. `rst_ordM`: it commutes with
   restriction. `ordM_congr`: it depends only on the measures at the restrictions of `s`.
 * `ae_desc`: the ranks descend along all projections, not only along the predecessors.
-* `ordM_mem_wms`: `(s, ordM Z μ (rk c) s u) ∈ ms(μ, θ)`.
-* `cmp_mem_projM_wms`: the map on branches.
-* `isTr_wms_of_subset`: `ms(μ, θ)` is a tree on `Y × β` for each `β` that contains its ordinals.
+* `ordM_mem_wmsTree`: `(s, ordM Z μ (rk c) s u) ∈ ms(μ, θ)`.
+* `cmp_mem_projM_wmsTree`: the map on branches.
+* `isTr_wmsTree_of_subset`: `ms(μ, θ)` is a tree on `Y × β` for each `β` that contains its ordinals.
 * `pshO Y Z F β μ b e m`: the images of the measures `m_{e ∘ s}` under the maps `ordM`.
   `isHomogFor_pshO`: for the measures `m` of Martin and Steel they are a homogeneity system for
   `ms(μ, θ)`.
@@ -172,11 +172,11 @@ theorem ae_desc (h : IsWHVia κ Y Z T μ) (hd : IsFunc d S Y)
   exact (isOrd_rk _).1 _ h3 _ hf.1
 
 /-- **The map to the Martin-Solovay tree.** -/
-theorem ordM_mem_wms (h : IsWHVia κ Y Z T μ) (hd : IsFunc d S Y) (hθ : IsOrd θ)
+theorem ordM_mem_wmsTree (h : IsWHVia κ Y Z T μ) (hd : IsFunc d S Y) (hθ : IsOrd θ)
     (hc : rk c ⊆ θ)
     (htu : opair t u ∈
       msT (sysΓ S Z d T) (sysN S d μ) (sysL S Z d μ) S (funcs (FinSeq Z) c)) :
-    opair (cmp d t) (ordM Z μ (rk c) (cmp d t) u) ∈ wms Y Z μ θ := by
+    opair (cmp d t) (ordM Z μ (rk c) (cmp d t) u) ∈ wmsTree Y Z μ θ := by
   obtain ⟨D, hD, htf, huf, -⟩ := mem_msT.1 htu
   obtain rfl : dom t = D := htf.dom_eq
   have ht : t ∈ FinSeq S := mem_FinSeq.2 ⟨_, hD, htf⟩
@@ -190,7 +190,7 @@ theorem ordM_mem_wms (h : IsWHVia κ Y Z T μ) (hd : IsFunc d S Y) (hθ : IsOrd 
   have ha := fun {i} (hi : i ∈ dom t) =>
     app_ordM (Z := Z) (μ := μ) (b := rk c) (u := u) hsf hi
   have hO := isOrd_of_mem_omega hD
-  refine opair_mem_wms.2 ⟨⟨hs, mem_FinSeq.2 ⟨_, hD, (isFn_ordM hsf).isFunc fun i hi => ?_⟩⟩,
+  refine opair_mem_wmsTree.2 ⟨⟨hs, mem_FinSeq.2 ⟨_, hD, (isFn_ordM hsf).isFunc fun i hi => ?_⟩⟩,
     ?_, fun h0 => ?_, fun m k hm hk hp => ?_⟩
   · rw [ha hi]
     refine mem_msB.2 (.inr ⟨_, hsS hi, ?_⟩)
@@ -214,29 +214,29 @@ theorem ordM_mem_wms (h : IsWHVia κ Y Z T μ) (hd : IsFunc d S Y) (hθ : IsOrd 
     rw [app_rkF hf, app_rkF h1.2]; exact h1.1
 
 /-- The map to the Martin-Solovay tree on branches. -/
-theorem cmp_mem_projM_wms (h : IsWHVia κ Y Z T μ) (hd : IsFunc d S Y) (hθ : IsOrd θ)
+theorem cmp_mem_projM_wmsTree (h : IsWHVia κ Y Z T μ) (hd : IsFunc d S Y) (hθ : IsOrd θ)
     (hc : rk c ⊆ θ)
     (hx : x ∈ projM (msT (sysΓ S Z d T) (sysN S d μ) (sysL S Z d μ) S (funcs (FinSeq Z) c)) S
-      (funcs (FinSeq Z) c)) : cmp d x ∈ projM (wms Y Z μ θ) Y (msB Y Z μ θ) := by
+      (funcs (FinSeq Z) c)) : cmp d x ∈ projM (wmsTree Y Z μ θ) Y (msB Y Z μ θ) := by
   obtain ⟨hx, y, hy, h1⟩ := mem_projM.1 hx
   have hx' := isFunc_cmpS hx hd
   have h2 : ∀ n, n ∈ (omega : V) →
-      opair (rst (cmp d x) n) (rst (ordM Z μ (rk c) (cmp d x) y) n) ∈ wms Y Z μ θ := fun n hn => by
+      opair (rst (cmp d x) n) (rst (ordM Z μ (rk c) (cmp d x) y) n) ∈ wmsTree Y Z μ θ := fun n hn => by
     have hnω := mem_omega_subset hn
     rw [rst_ordM hx' hy hn hnω, rst_cmpS hx hnω]
-    exact ordM_mem_wms h hd hθ hc (h1 n hn)
+    exact ordM_mem_wmsTree h hd hθ hc (h1 n hn)
   exact mem_projM.2 ⟨hx', _, isFunc_of_rst (isFn_ordM hx') fun n hn =>
-    (opair_mem_wms.1 (h2 n hn)).1.2, h2⟩
+    (opair_mem_wmsTree.1 (h2 n hn)).1.2, h2⟩
 
 /-- `ms(μ, θ)` is a tree on `Y × β` for each set `β` that contains the ordinals of the tree. -/
-theorem isTr_wms_of_subset {β : V} (hβ : msB Y Z μ θ ⊆ β) : IsTr Y β (wms Y Z μ θ) := by
+theorem isTr_wmsTree_of_subset {β : V} (hβ : msB Y Z μ θ ⊆ β) : IsTr Y β (wmsTree Y Z μ θ) := by
   refine ⟨fun z hz => ?_, fun s a k h1 hk => ?_⟩
-  · obtain ⟨s, a, rfl, ⟨hs, ha⟩, hd, -⟩ := mem_wms.1 hz
+  · obtain ⟨s, a, rfl, ⟨hs, ha⟩, hd, -⟩ := mem_wmsTree.1 hz
     have h1 := isFunc_of_mem_FinSeq ha
     rw [hd] at h1
     exact ⟨_, dom_mem_omega hs, s, a, isFunc_of_mem_FinSeq hs,
       h1.isFn.isFunc fun i hi => hβ _ (h1.app_mem hi), rfl⟩
-  · obtain ⟨⟨hs, ha⟩, hd, h0, h2⟩ := opair_mem_wms.1 h1
+  · obtain ⟨⟨hs, ha⟩, hd, h0, h2⟩ := opair_mem_wmsTree.1 h1
     rcases (isOrd_of_mem_omega hk).mem_or_subset (isOrd_of_mem_omega (dom_mem_omega hs))
       with h3 | h3
     swap
@@ -246,7 +246,7 @@ theorem isTr_wms_of_subset {β : V} (hβ : msB Y Z μ θ ⊆ β) : IsTr Y β (wm
     obtain ⟨h6, h7⟩ := rst_mem_FinSeq ha (mem_succ.2 (.inl (hd.symm ▸ h3)))
     have haf := isFunc_of_mem_FinSeq ha
     rw [hd] at haf
-    refine opair_mem_wms.2 ⟨⟨h4, h6⟩, h7.trans h5.symm, fun h8 => ?_, fun m j hm hj hp => ?_⟩
+    refine opair_mem_wmsTree.2 ⟨⟨h4, h6⟩, h7.trans h5.symm, fun h8 => ?_, fun m j hm hj hp => ?_⟩
     · rw [h5] at h8
       rw [haf.app_rst hks h8]; exact h0 (hks _ h8)
     · rw [h5] at hj
@@ -281,20 +281,20 @@ theorem isHomogFor_pshO {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d
     (hr : ∀ x, IsFunc x omega S → cmp d x ∉ projM T Y Z → x ∈
       projM (msT (sysΓ S Z d T) (sysN S d μ) (sysL S Z d μ) S (funcs (FinSeq Z) c)) S
         (funcs (FinSeq Z) c)) :
-    IsHomogFor κ Y β (wms Y Z μ θ) (pshO Y Z (funcs (FinSeq Z) c) β μ (rk c) e m) := by
-  have hT := isTr_wms_of_subset (Y := Y) (Z := Z) (μ := μ) (θ := θ) hβ
+    IsHomogFor κ Y β (wmsTree Y Z μ θ) (pshO Y Z (funcs (FinSeq Z) c) β μ (rk c) e m) := by
+  have hT := isTr_wmsTree_of_subset (Y := Y) (Z := Z) (μ := μ) (θ := θ) hβ
   generalize hF : funcs (FinSeq Z) c = F at hm hr ⊢
   have hes : ∀ {s}, s ∈ FinSeq Y → cmp e s ∈ FinSeq S := fun hs => cmpS_mem hs he
   have hdes : ∀ {s}, s ∈ FinSeq Y → cmp d (cmp e s) = s := fun hs =>
     cmpS_cmpS (isFunc_of_mem_FinSeq hs) he hde
-  have hM : ∀ {s}, s ∈ FinSeq Y → IsMeas κ (FinSeq F) (app m (cmp e s)) := fun hs =>
-    isMeas_of_isCM (hm.cm _ (hes hs)) hκ hω
+  have hM : ∀ {s}, s ∈ FinSeq Y → IsMeasOn κ (FinSeq F) (app m (cmp e s)) := fun hs =>
+    isMeasOn_of_isCM (hm.cm _ (hes hs)) hκ hω
   -- almost all `u` have a value in the tree
   have hae : ∀ {s}, s ∈ FinSeq Y → sep (FinSeq F) (fun u => IsFunc u (dom s) F ∧
-      opair s (ordM Z μ (rk c) s u) ∈ wms Y Z μ θ) ∈ app m (cmp e s) := fun {s} hs => by
+      opair s (ordM Z μ (rk c) s u) ∈ wmsTree Y Z μ θ) ∈ app m (cmp e s) := fun {s} hs => by
     refine ae_mono (hM hs).ult (hm.large _ (hes hs)) fun u _ h1 => ?_
     subst hF
-    have h2 := ordM_mem_wms h hd hθ hc h1
+    have h2 := ordM_mem_wmsTree h hd hθ hc h1
     rw [hdes hs] at h2
     obtain ⟨D, -, h3, h4, -⟩ := mem_msT.1 h1
     obtain rfl : dom s = D := (dom_cmpS (f := e) s).symm.trans h3.dom_eq
@@ -302,7 +302,7 @@ theorem isHomogFor_pshO {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d
   have hJ : ∀ {s}, s ∈ FinSeq Y → sep (FinSeq F) (fun u => ordM Z μ (rk c) s u ∈ FinSeq β) ∈
       app m (cmp e s) := fun hs =>
     ae_mono (hM hs).ult (hae hs) fun u _ h1 => (hT.of_mem h1.2).2.1
-  have hΨ : ∀ {s}, s ∈ FinSeq Y → IsMeas κ (FinSeq β)
+  have hΨ : ∀ {s}, s ∈ FinSeq Y → IsMeasOn κ (FinSeq β)
       (app (pshO Y Z F β μ (rk c) e m) s) := fun hs => by
     rw [app_pshO hs]; exact (hM hs).image (hJ hs)
   have hiff : ∀ {s}, s ∈ FinSeq Y → ∀ {P : V → Prop}, (DP fun c : Fin 1 → V => P (c 0)) →
@@ -315,7 +315,7 @@ theorem isHomogFor_pshO {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d
   have hsys : IsHomog κ Y β (pshO Y Z F β μ (rk c) e m) := by
     have hfn : IsFn (pshO Y Z F β μ (rk c) e m) (FinSeq Y) :=
       isFn_lam _ (by unfold img; prove_def)
-    refine ⟨hfn.isFunc fun s hs => mem_meas₁.2 ((hΨ hs).isMeas₁ hω),
+    refine ⟨hfn.isFunc fun s hs => mem_meas₁.2 ((hΨ hs).isMeasOn₁ hω),
       fun s hs => mem_meas.2 (hΨ hs), fun s hs => hdim hs, fun s t hs ht hst => ?_⟩
     obtain ⟨h1, h2⟩ := (FinSeq_subset_iff hs ht).1 hst
     rcases (isOrd_of_mem_omega (dom_mem_omega hs)).mem_or_subset
@@ -334,19 +334,19 @@ theorem isHomogFor_pshO {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d
       fun u _ h7 => ?_)
     rw [rst_ordM (isFunc_of_mem_FinSeq ht) h7.2.1 (dom_mem_omega hs) h1, ← h2]
     exact ((mem_sep).1 h7.1).2
-  have hlarge : ∀ s, s ∈ FinSeq Y → sect β (wms Y Z μ θ) s ∈
+  have hlarge : ∀ s, s ∈ FinSeq Y → sect β (wmsTree Y Z μ θ) s ∈
       app (pshO Y Z F β μ (rk c) e m) s := fun s hs =>
     (hiff hs (by prove_def)).2 (ae_mono (hM hs).ult (hae hs) fun u _ h1 => h1.2)
   refine ⟨hT, hsys, SetModel.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩, hlarge⟩
   · obtain ⟨hx, y, hy, h1⟩ := mem_projM.1 hx
-    have hx1 : x ∈ projM (wms Y Z μ θ) Y (msB Y Z μ θ) :=
-      mem_projM.2 ⟨hx, y, isFunc_of_rst hy.isFn fun k hk => (opair_mem_wms.1 (h1 k hk)).1.2, h1⟩
-    have hx2 := fun hW => h.sys.notMem_projM_wms hW hx1
+    have hx1 : x ∈ projM (wmsTree Y Z μ θ) Y (msB Y Z μ θ) :=
+      mem_projM.2 ⟨hx, y, isFunc_of_rst hy.isFn fun k hk => (opair_mem_wmsTree.1 (h1 k hk)).1.2, h1⟩
+    have hx2 := fun hW => h.sys.notMem_projM_wmsTree hW hx1
     rw [← h.proj_eq] at hx2
     have hxe := isFunc_cmpS hx he
     have hx3 : cmp d (cmp e x) = x := cmpS_cmpS hx he hde
     have hcc := hm.cc _ hxe (mem_projM.1 (hr _ hxe (by rwa [hx3]))).2
-    refine mem_homS.2 ⟨hx, (hsys.isTower hx).ctblComplete_iff_cc.2 fun A hA => ?_⟩
+    refine mem_homS.2 ⟨hx, (hsys.isMeasTower hx).ctblComplete_iff_cc.2 fun A hA => ?_⟩
     have hB : ∀ {k}, k ∈ (omega : V) → app (lam omega fun k => sep (FinSeq F) fun u =>
         ordM Z μ (rk c) (rst x k) u ∈ app A k) k = sep (FinSeq F) fun u =>
           ordM Z μ (rk c) (rst x k) u ∈ app A k := fun hk =>
@@ -366,12 +366,12 @@ theorem isHomogFor_pshO {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d
     exact ((mem_sep).1 h3).2
   · have hx' := (mem_homS.1 hx).1
     obtain ⟨f, hf, h1⟩ := (hsys.mem_homS_iff hx').1 hx
-      (lam omega fun k => sect β (wms Y Z μ θ) (rst x k)) fun k hk => by
-        rw [app_lam (F := fun k => sect β (wms Y Z μ θ) (rst x k)) hk]
+      (lam omega fun k => sect β (wmsTree Y Z μ θ) (rst x k)) fun k hk => by
+        rw [app_lam (F := fun k => sect β (wmsTree Y Z μ θ) (rst x k)) hk]
         exact hlarge _ (Nodes.mem_seq hx' hk).1
     refine mem_projM_iff_sect.2 ⟨hx', f, hf, fun k hk => ?_⟩
     have h2 := h1 k hk
-    rwa [app_lam (F := fun k => sect β (wms Y Z μ θ) (rst x k)) hk] at h2
+    rwa [app_lam (F := fun k => sect β (wmsTree Y Z μ θ) (rst x k)) hk] at h2
 
 end ZFC
 

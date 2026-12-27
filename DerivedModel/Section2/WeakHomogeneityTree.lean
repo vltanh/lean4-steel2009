@@ -13,9 +13,9 @@ homogeneity system over `Y` with support `Z` whose measures are closed under int
 consists of the pairs `(r, u)` such that `u` belongs to the set for some `s ⊇ r` for which `μ_s` has
 dimension `dom u = dom r`.
 
-* `IsMeas₁.ae_ball_FinSeq`, `IsMeas₁.ae_ball_Rl`: a countably additive measure that is `κ`-additive
-  for some `κ > |Y|` is closed under the intersections of families that are indexed by `Y^{<ω}` or
-  by the reals.
+* `IsMeasOn₁.ae_ball_FinSeq`, `IsMeasOn₁.ae_ball_Rl`: a countably additive measure that is
+  `κ`-additive for some `κ > |Y|` is closed under the intersections of families that are indexed by
+  `Y^{<ω}` or by the reals.
 * `IsWHomog.exists_disjoint`: pairwise disjoint sets of measure one for the measures of a system.
 * `IsWHomog.exists_witness`: sets `B_s` such that no `f` has `f ↾ n ∈ B_{x ↾ i_n}` for all `n`, if
   `⟨μ_{x ↾ i_n}⟩` is a tower and `x ∉ W_μ`.
@@ -38,7 +38,7 @@ section Families
 
 variable [IsZFC V] {κ I U Y : V} {P : V → V → Prop}
 
-theorem IsMeas₁.ae_ball_FinSeq (h₁ : IsMeas₁ I U) (h : IsMeas κ I U) (hY : SizeLt Y κ)
+theorem IsMeasOn₁.ae_ball_FinSeq (h₁ : IsMeasOn₁ I U) (h : IsMeasOn κ I U) (hY : SizeLt Y κ)
     (h1 : ∀ s, s ∈ FinSeq Y → sep I (P s) ∈ U)
     (hP : DP fun c : Fin 2 → V => P (c 0) (c 1) := by prove_def) :
     sep I (fun i => ∀ s, s ∈ FinSeq Y → P s i) ∈ U := by
@@ -46,11 +46,11 @@ theorem IsMeas₁.ae_ball_FinSeq (h₁ : IsMeas₁ I U) (h : IsMeas κ I U) (hY 
   · exact h₁.ae_ball (FinSeq_countable h2) h1 hP
   · exact h.ae_ball' (.mono (FinSeq_leC_self h2) hY) h1 hP
 
-theorem IsMeas₁.ae_ball_Rl (h₁ : IsMeas₁ I U) (h1 : ∀ x, x ∈ Rl V → sep I (P x) ∈ U)
+theorem IsMeasOn₁.ae_ball_Rl (h₁ : IsMeasOn₁ I U) (h1 : ∀ x, x ∈ Rl V → sep I (P x) ∈ U)
     (hP : DP fun c : Fin 2 → V => P (c 0) (c 1) := by prove_def) :
     sep I (fun i => ∀ x, x ∈ Rl V → P x i) ∈ U := by
   obtain ⟨κ, hκ⟩ := exists_omega1 (V := V)
-  exact h₁.ae_ball_funcs ((isMeas_omega1_iff hκ).2 h₁) hκ.1 (hκ.sizeLt_iff.2 (LeC.refl _)) h1 hP
+  exact h₁.ae_ball_funcs ((isMeasOn_omega1_iff hκ).2 h₁) hκ.1 (hκ.sizeLt_iff.2 (LeC.refl _)) h1 hP
 
 end Families
 
@@ -86,7 +86,7 @@ theorem IsWHomog.exists_disjoint (h : IsWHomog κ Y Z μ) (hY : SizeLt Y κ) :
       u ∈ app d (opair s t) ∧ u ∉ app d (opair t s)) := fun hs => by rw [hC _ hs, mem_sep]
   refine ⟨C, fun s hs => ?_, fun s t u hs ht h1 h2 => ?_⟩
   · rw [hC s hs]
-    refine (h.app_mem hs).ae_ball_FinSeq (h.isMeas hs) hY (P := fun t u => t ≠ s →
+    refine (h.app_mem hs).ae_ball_FinSeq (h.isMeasOn hs) hY (P := fun t u => t ≠ s →
       u ∈ app d (opair s t) ∧ u ∉ app d (opair t s)) fun t ht => ?_
     by_cases hts : t = s
     · exact ae_of_forall (hU s hs) fun u _ h1 => (h1 hts).elim
@@ -104,7 +104,7 @@ theorem IsWHomog.exists_disjoint (h : IsWHomog κ Y Z μ) (hY : SizeLt Y κ) :
 an intersection over all `x` and `i`. -/
 theorem IsWHomog.exists_witness (h : IsWHomog κ Y Z μ) (hκ : IsOrd κ) (hY : SizeLt Y κ) :
     ∃ B, (∀ s, s ∈ FinSeq Y → app B s ∈ app μ s) ∧ ∀ x i, IsFunc x omega Y →
-      x ∉ whomS Y Z μ → IsFunc i omega omega → IsTower Z omega (subTwr μ x i) →
+      x ∉ whomS Y Z μ → IsFunc i omega omega → IsMeasTower Z omega (subTwr μ x i) →
         ¬ ∃ f, IsFn f omega ∧ ∀ n, n ∈ (omega : V) → rst f n ∈ app B (rst x (app i n)) := by
   obtain ⟨w, -, hw⟩ := exists_fn (R := fun p A => ¬ CtblComplete (subTwr μ (pfst p) (psnd p)) →
       (∀ n, n ∈ (omega : V) → app A n ∈ app (subTwr μ (pfst p) (psnd p)) n) ∧
@@ -129,7 +129,7 @@ theorem IsWHomog.exists_witness (h : IsWHomog κ Y Z μ) (hκ : IsOrd κ) (hY : 
   · have hMs := h.app_mem hs
     have hUs := hMs.ult
     rw [hB s hs]
-    refine hMs.ae_ball_funcs (h.isMeas hs) hκ hY (P := fun x u => ∀ i, i ∈ Rl V → ∀ n,
+    refine hMs.ae_ball_funcs (h.isMeasOn hs) hκ hY (P := fun x u => ∀ i, i ∈ Rl V → ∀ n,
       n ∈ (omega : V) → ¬ CtblComplete (subTwr μ x i) → rst x (app i n) = s →
         u ∈ app (app w (opair x i)) n) fun x hx => ?_
     refine hMs.ae_ball_Rl (P := fun i u => ∀ n, n ∈ (omega : V) →
@@ -169,7 +169,7 @@ theorem IsWHomog.exists_tree (h : IsWHomog κ Y Z μ) (hκ : IsOrd κ) (hY : Siz
         rst u m ∈ app C r ∧ rst u m ∈ app B r, fun s hs => ?_, fun s u hs => by
           rw [app_lam hs, mem_sep]⟩
     rw [app_lam hs]
-    refine (h.app_mem hs).ae_ball_FinSeq (h.isMeas hs) hY (P := fun r u => r ⊆ s → ∀ m,
+    refine (h.app_mem hs).ae_ball_FinSeq (h.isMeasOn hs) hY (P := fun r u => r ⊆ s → ∀ m,
       m ∈ (omega : V) → Projects Z (app μ s) (app μ r) → IsDim Z (app μ r) m →
         rst u m ∈ app C r ∧ rst u m ∈ app B r) fun r hr => ?_
     by_cases h1 : Projects Z (app μ s) (app μ r)
@@ -282,7 +282,7 @@ theorem IsWHomog.exists_tree (h : IsWHomog κ Y Z μ) (hκ : IsOrd κ) (hY : Siz
       have hsub : ∀ {n}, n ∈ (omega : V) →
           app (subTwr μ x (lam omega fun n => dom (app c n))) n = app μ (app c n) := fun hn => by
         rw [app_subTwr hn, hi hn, ← hcx hn]
-      refine hBw x _ hx hxW hi' (isTower_of_succ fun n hn => ?_) ⟨f, hf.isFn, fun n hn => ?_⟩
+      refine hBw x _ hx hxW hi' (isMeasTower_of_succ fun n hn => ?_) ⟨f, hf.isFn, fun n hn => ?_⟩
       · have hs := succ_mem_omega hn
         rw [hsub hn, hsub hs]
         exact ⟨h.app_mem (hc' n hn).1, (hc' n hn).2.2.1, (hst hn hs (subset_succ n)).2⟩

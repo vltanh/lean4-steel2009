@@ -16,7 +16,7 @@ countable and contains the parameters, then the measures in `X` are witnesses fo
   sets `ω`, `V_δ` and `meas_κ(κ)` belong to `X`. `IsElemSub.subset_of_countable`: the elements of a
   countable element of `X` belong to `X`.
 * `MeasIn`, `TowIn`, `WitIn`: the conditions for measures, for towers and for witnesses, as formulas
-  with quantifiers that are bounded by a set `W`; `MeasIn.isMeas`, `IsMeas.measIn`, and, for
+  with quantifiers that are bounded by a set `W`; `MeasIn.isMeasOn`, `IsMeasOn.measIn`, and, for
   `W = V_δ`, `measIn_iff`, `towIn_iff`, `witIn_of`, `WitIn.exists_cTw`.
 * `IsElemSub.exists_witness`: if there is a countable set of witnesses in `meas_κ(κ)`, then `X` has
   such a set as an element and as a subset.
@@ -53,9 +53,9 @@ theorem D0.measIn : D0 fun A (v : Fin 6 → A) =>
 
 /-- The conditions `MeasIn` give a `κ`-additive measure if `W` contains the subsets of `F`, the
 families of subsets of `F`, and the functions from such families to elements of `κ`. -/
-theorem MeasIn.isMeas {F W μ : V} (h : MeasIn κ F W μ) (hω : omega ∈ κ)
+theorem MeasIn.isMeasOn {F W μ : V} (h : MeasIn κ F W μ) (hω : omega ∈ κ)
     (hsub : ∀ a, a ⊆ F → a ∈ W) (hfam : ∀ G, G ⊆ power F → G ∈ W)
-    (hfun : ∀ G α g, G ⊆ power F → α ∈ κ → g ⊆ prod G α → g ∈ W) : IsMeas κ F μ := by
+    (hfun : ∀ G α g, G ⊆ power F → α ∈ κ → g ⊆ prod G α → g ∈ W) : IsMeasOn κ F μ := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   have hμ : μ ⊆ power F := fun a ha => mem_power.2 (h1 a ha)
   have hadd : ∀ G, G ⊆ μ → SizeLt G κ → sep F (fun u => ∀ A, A ∈ G → u ∈ A) ∈ μ :=
@@ -81,7 +81,7 @@ theorem MeasIn.isMeas {F W μ : V} (h : MeasIn κ F W μ) (hω : omega ∈ κ)
   · obtain ⟨u, hu, -⟩ := h2 _ h6; exact notMem_empty u hu
 
 /-- A `κ`-additive measure satisfies the conditions `MeasIn`, for every `W`. -/
-theorem IsMeas.measIn {F W μ : V} (h : IsMeas κ F μ) : MeasIn κ F W μ := by
+theorem IsMeasOn.measIn {F W μ : V} (h : IsMeasOn κ F μ) : MeasIn κ F W μ := by
   refine ⟨h.ult.sub, fun a ha => ?_, fun a ha b _ hab hb => h.ult.up a b ha hab hb,
     fun a _ ha => (h.ult.dich a ha).imp id fun h1 => ⟨_, h1, fun u hu => (mem_sdiff.1 hu).2⟩,
     fun G _ hG ⟨α, hα, g, _, hg, hinj⟩ => ⟨_, h.add G hG ⟨α, hα, g, hg, fun a b ha hb h1 =>
@@ -91,12 +91,12 @@ theorem IsMeas.measIn {F W μ : V} (h : IsMeas κ F μ) : MeasIn κ F W μ := by
 
 /-- The conditions `MeasIn` characterize the `κ`-additive measures if `W = V_δ`. -/
 theorem measIn_iff {F μ : V} (hδ : IsLim δ) (hκ : κ ∈ δ) (hω : omega ∈ κ) (hF : F ∈ Vs δ) :
-    MeasIn κ F (Vs δ) μ ↔ IsMeas κ F μ := by
+    MeasIn κ F (Vs δ) μ ↔ IsMeasOn κ F μ := by
   have hP := power_mem_Vs hδ hF
-  exact ⟨fun h => h.isMeas hω (fun a ha => isTrans_mem_Vs hδ ha hF)
+  exact ⟨fun h => h.isMeasOn hω (fun a ha => isTrans_mem_Vs hδ ha hF)
     (fun G hG => isTrans_mem_Vs hδ hG hP) fun G α g hG hα hg => isTrans_mem_Vs hδ hg
       (prod_mem_Vs hδ (isTrans_mem_Vs hδ hG hP) (ord_mem_Vs hδ (hδ.1.1 _ hκ _ hα))),
-    IsMeas.measIn⟩
+    IsMeasOn.measIn⟩
 
 end MeasIn
 
@@ -320,7 +320,7 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {δ κ T x t σ : V}
 
 theorem towIn_iff (hδ : IsLim δ) (hκ : κ ∈ δ) (hω : omega ∈ κ)
     (hx : IsFunc x omega omega) (ht : IsFunc t omega (meas κ κ)) :
-    TowIn (Vs δ) T omega x t ↔ IsTower κ omega t ∧ CtblComplete t ∧
+    TowIn (Vs δ) T omega x t ↔ IsMeasTower κ omega t ∧ CtblComplete t ∧
       ∀ n, n ∈ (omega : V) → sect κ T (rst x n) ∈ app t n := by
   have hωδ := hδ.1.1 _ hκ _ hω
   have hωV := ord_mem_Vs hδ hωδ
@@ -328,7 +328,7 @@ theorem towIn_iff (hδ : IsLim δ) (hκ : κ ∈ δ) (hω : omega ∈ κ)
   have hF : FinSeq κ ∈ Vs δ := FinSeq_mem_Vs hδ hωδ hκV
   have hxV : x ∈ Vs δ := isTrans_mem_Vs hδ hx.1 (prod_mem_Vs hδ hωV hωV)
   have hsub : ∀ {a}, a ⊆ FinSeq κ → a ∈ Vs δ := fun ha => isTrans_mem_Vs hδ ha hF
-  have hM : ∀ {n}, n ∈ (omega : V) → IsMeas κ (FinSeq κ) (app t n) := fun hn =>
+  have hM : ∀ {n}, n ∈ (omega : V) → IsMeasOn κ (FinSeq κ) (app t n) := fun hn =>
     mem_meas.1 (ht.app_mem hn)
   have hdom : ∀ {v m u}, IsFn v m → u ∈ FinSeq κ → (∀ p, p ∈ v → p ∈ u) → v = rst u m :=
       fun {v m u} hv hu h => by
@@ -341,8 +341,8 @@ theorem towIn_iff (hδ : IsLim δ) (hκ : κ ∈ δ) (hω : omega ∈ κ)
       obtain ⟨a, -, ha, h5⟩ := h1 n hn
       exact ⟨hn, (hM hn).ult.up a _ ha (fun u hu =>
         mem_pw.2 ⟨(hM hn).ult.sub a ha u hu, (h5 u hu).dom_eq⟩) pw_subset⟩
-    have htow : IsTower κ omega t := ⟨Subset.refl _, fun n hn =>
-      ⟨(hM hn).isMeas₁ hω, hdim hn, fun m hmn hm => projects_of (hM hn).ult (hM hm).ult (hdim hn)
+    have htow : IsMeasTower κ omega t := ⟨Subset.refl _, fun n hn =>
+      ⟨(hM hn).isMeasOn₁ hω, hdim hn, fun m hmn hm => projects_of (hM hn).ult (hM hm).ult (hdim hn)
         (hdim hm) hmn fun A hA => by
           obtain ⟨b, -, hb, h5⟩ := h2 n hn m hm hmn A (hsub ((hM hm).ult.sub A hA)) hA
           refine ae_of_mem (hM hn).ult hb fun u hu => ?_

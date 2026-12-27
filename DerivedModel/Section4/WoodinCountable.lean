@@ -395,10 +395,10 @@ theorem cTw_image {S S' w t : V} (hw : IsFunc w omega α) (ht : CTw κ (preT α 
     rw [rst_cmpS hw (mem_omega_subset hn)]
     exact (opair_mem_preT.1 hsu).2.2) hS
 
-theorem isMeas_cimg {μ : V} (hμ : μ ∈ meas κ κ) :
-    IsMeas κ (FinSeq Z) (cimg κ Z e μ) ∧ IsMeas₁ (FinSeq Z) (cimg κ Z e μ) := by
+theorem isMeasOn_cimg {μ : V} (hμ : μ ∈ meas κ κ) :
+    IsMeasOn κ (FinSeq Z) (cimg κ Z e μ) ∧ IsMeasOn₁ (FinSeq Z) (cimg κ Z e μ) := by
   have he : ∀ ξ, ξ ∈ κ → app e ξ ∈ Z := fun ξ hξ => h.func_e ξ (h.isLim.1.1 _ h.κ_mem _ hξ)
-  exact ⟨(mem_meas.1 hμ).cimg he, ((mem_meas.1 hμ).isMeas₁ h.lim_κ.2).cimg he⟩
+  exact ⟨(mem_meas.1 hμ).cimg he, ((mem_meas.1 hμ).isMeasOn₁ h.lim_κ.2).cimg he⟩
 
 /-- **Weak homogeneity from the closure function.** For `s ∈ Y^{<ω}` let `μ_s` be the element with
 number `k` of the closure of `s ↾ m`, where `dom s` is a code of `(m, k)`. If `x ∈ p[T]`, then the
@@ -418,14 +418,15 @@ theorem isWHTree [Countable V] {b₀ : V} (hb₀ : IsFunc b₀ Y α)
   -- the finite set and the measure for `s`
   let r : V → V := fun s => ran (cmp b₀ (rst s (pfst (app q (dom s)))))
   let v : V → V := fun s => app (app G (r s)) (psnd (app q (dom s)))
-  obtain ⟨M, -, hM⟩ := exists_fn (R := fun s μ => (IsMeas κ (FinSeq Z) μ ∧ IsMeas₁ (FinSeq Z) μ) ∧
+  obtain ⟨M, -, hM⟩ := exists_fn (R := fun s μ => (IsMeasOn κ (FinSeq Z) μ ∧
+    IsMeasOn₁ (FinSeq Z) μ) ∧
       (app (app G (ran (cmp b₀ (rst s (pfst (app q (dom s))))))) (psnd (app q (dom s))) ∈ S →
         μ = cimg κ Z e (app (app G (ran (cmp b₀ (rst s (pfst (app q (dom s)))))))
           (psnd (app q (dom s)))))) (FinSeq Y) fun s _ => by
     by_cases h1 : v s ∈ S
-    · exact ⟨_, h.isMeas_cimg h1, fun _ => rfl⟩
-    · exact ⟨prin (FinSeq Z) ∅, ⟨isMeas_prin (empty_mem_FinSeq _) κ,
-        isMeas₁_prin (empty_mem_FinSeq _)⟩, fun h2 => (h1 h2).elim⟩
+    · exact ⟨_, h.isMeasOn_cimg h1, fun _ => rfl⟩
+    · exact ⟨prin (FinSeq Z) ∅, ⟨isMeasOn_prin (empty_mem_FinSeq _) κ,
+        isMeasOn₁_prin (empty_mem_FinSeq _)⟩, fun h2 => (h1 h2).elim⟩
   refine isWHTree_of h.tree (M := app M) (fun s hs => (hM s hs).1) fun x hx => ?_
   have hxf := (mem_projM.1 hx).1
   let w : V := cmp b₀ x

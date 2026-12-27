@@ -1,6 +1,6 @@
 module
 
-public import DerivedModel.Basic.Cut
+public import DerivedModel.Basic.ExternalSeparation
 public import DerivedModel.Section2.Defs
 
 /-!
@@ -74,7 +74,7 @@ noncomputable def IsRestr.emb {G : Generic (levyCol l)} {α : V} {K : Generic (l
 /-- The set `ℝ*` of the reals of the symmetric collapse: those that belong to `V[G ↾ α]` for some
 `α < l`. -/
 noncomputable def Rstar (G : Generic (levyCol l)) : G.Ext :=
-  cut (Rl G.Ext) fun x => ∃ α, α ∈ l ∧ InExt G.chkEmb (gRestr G α) x
+  extSep (Rl G.Ext) fun x => ∃ α, α ∈ l ∧ InExt G.chkEmb (gRestr G α) x
 
 /-- The set `A` of `V[G]` is `p[T] ∩ ℝ*` for a tree `T` on some `ω × Y` that belongs to `V[G ↾ α]` for
 some `α < l` and is `l`-absolutely complemented there. -/
@@ -84,7 +84,7 @@ noncomputable def IsHomstar (G : Generic (levyCol l)) (A : G.Ext) : Prop :=
 
 /-- The set `Hom*`. -/
 noncomputable def Homstar (G : Generic (levyCol l)) : G.Ext :=
-  cut (power (Rstar G)) (IsHomstar G)
+  extSep (power (Rstar G)) (IsHomstar G)
 
 /-- The derived model `L(ℝ*, Hom*)`. -/
 noncomputable abbrev DerivedM (G : Generic (levyCol l)) : L.Substructure G.Ext :=

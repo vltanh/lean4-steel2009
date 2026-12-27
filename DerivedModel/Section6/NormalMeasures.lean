@@ -50,7 +50,7 @@ theorem IsMeasurable.exists_isNormalUlt (h : IsMeasurable κ) :
   obtain ⟨hκ, hω, μ, hμ, hnp⟩ := h
   have hlim := isLim_of_isCard hκ hω
   have hκo := hκ.1
-  have hμ₁ : IsMeas₁ κ μ := ⟨hμ.ult, fun F hF hFω => hμ.add F hF ⟨omega, hω, hFω⟩⟩
+  have hμ₁ : IsMeasOn₁ κ μ := ⟨hμ.ult, fun F hF hFω => hμ.add F hF ⟨omega, hω, hFω⟩⟩
   -- every bounded function is constant almost everywhere
   have hbd : ∀ {G : V → V}, (DT fun c : Fin 1 → V => G (c 0)) → ∀ γ, γ ∈ κ →
       sep κ (fun α => G α ∈ γ) ∈ μ → ∃ β, β ∈ γ ∧ sep κ (fun α => G α = β) ∈ μ :=
@@ -171,9 +171,9 @@ theorem IsNormalUlt.star (h : IsNormalUlt κ ν) (hκ : IsInacc κ) (hℙ : Size
     IsNormalUlt (G.chkEmb κ) (ustar (G.chkEmb κ) (G.chkEmb ν)) := by
   classical
   have hκo := hκ.isLim.1
-  have hν₁ : IsMeas₁ κ ν := ⟨h.meas.ult, fun F hF hFω => h.meas.add F hF ⟨omega, hκ.2.1, hFω⟩⟩
+  have hν₁ : IsMeasOn₁ κ ν := ⟨h.meas.ult, fun F hF hFω => h.meas.add F hF ⟨omega, hκ.2.1, hFω⟩⟩
   have hF := hν₁.isMeasFor h.meas hκo hℙ
-  have h1 := isMeas_star_small G hκo h.meas hℙ
+  have h1 := isMeasOn_star_small G hκo h.meas hℙ
   refine ⟨hκG.1.isCard, by rw [← G.chkEmb.map_omega, G.chkEmb.mem_iff]; exact hκ.2.1, h1,
     fun α hα h2 => ?_, fun f hf h2 => ?_⟩
   · obtain ⟨α, hα', rfl⟩ := G.chkEmb.mem_map.1 hα
