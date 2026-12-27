@@ -133,33 +133,10 @@ theorem MS.ustar_inj {ν : V} (hμ : IsUltOn I μ) (hν : IsUltOn I ν)
   SetModel.ext fun A => by
     rw [← chk_mem_ustar_iff G hμ, h, chk_mem_ustar_iff G hν]
 
-/-- If a set `A ⊆ I` of `V[G]` is not in `μ*`, then almost all `u` are outside `A`: for `p ∈ G` the
-set `{u : p ⊩ u ∈ A}` is not in `μ`, since it is a subset of `A`, and `A` is the union of these
-sets. -/
-theorem MS.exists_disjoint_of_notMem_ustar (hμ : IsUltOn I μ) (hP : InterCl ℙ.P I μ) {A : G.Ext}
-    (hA : A ⊆ G.chkEmb I) (h : A ∉ ustar (G.chkEmb I) (G.chkEmb μ)) :
-    ∃ B, B ∈ μ ∧ ∀ u, u ∈ B → G.chkEmb u ∉ A := by
-  classical
-  obtain ⟨Q, hQ, hQ1⟩ := G.exists_decides_mem A
-  have hQd : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => Q (f c) (g c) :=
-    fun hf hg => DP.comp₂ hQ hf hg
-  have h1 : ∀ p, p ∈ G → sep I (fun u => Q p u) ∉ μ := fun p hp h2 =>
-    h ((mem_ustar_chk G).2 ⟨hA, _, h2, G.chkEmb.forall_mem.2 fun u hu =>
-      (hQ1 u).1 ⟨p, hp, ((mem_sep).1 hu).2⟩⟩)
-  refine ⟨_, hP (lam ℙ.P fun p => if sep I (fun u => Q p u) ∈ μ then I else
-    I \ sep I fun u => Q p u) fun p hp => ?_, fun u hu hu' => ?_⟩
-  · rw [app_lam hp]; split_ifs with h2
-    · exact hμ.top_mem
-    · exact (hμ.dich _ fun u hu => ((mem_sep).1 hu).1).resolve_left h2
-  · obtain ⟨p, hp, h2⟩ := (hQ1 u).2 hu'
-    obtain ⟨huI, h3⟩ := (mem_sep).1 hu
-    have h4 := h3 p (G.mem_P hp)
-    rw [app_lam (G.mem_P hp), ite_eq_right (h1 p hp)] at h4
-    exact (mem_sdiff.1 h4).2 ((mem_sep).2 ⟨huI, h2⟩)
-
-/-- The filter `μ*` is an ultrafilter: if neither `A` nor `I \ A` is in `μ*`, then almost all `u`
-are in neither of the two sets. -/
-theorem MS.isUltOn_ustar (hμ : IsUltOn I μ) (hP : InterCl ℙ.P I μ) :
+/-- The filter `μ*` is an ultrafilter if it contains `A` or `I \ A` for every set `A ⊆ I` of
+`V[G]`. -/
+theorem MS.isUltOn_ustar_of_dich (hμ : IsUltOn I μ) (hd : ∀ A : G.Ext, A ⊆ G.chkEmb I →
+    A ∈ ustar (G.chkEmb I) (G.chkEmb μ) ∨ G.chkEmb I \ A ∈ ustar (G.chkEmb I) (G.chkEmb μ)) :
     IsUltOn (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) where
   sub _ hA := ((mem_ustar_chk G).1 hA).1
   up A A' hA h1 h2 := by
@@ -171,19 +148,39 @@ theorem MS.isUltOn_ustar (hμ : IsUltOn I μ) (hP : InterCl ℙ.P I μ) :
     refine (mem_ustar_chk G).2 ⟨fun u hu => h1 u (mem_inter.1 hu).1, _, hμ.inter _ _ hB hB', ?_⟩
     rw [G.chkEmb.map_inter]
     exact fun u hu => mem_inter.2 ⟨h2 u (mem_inter.1 hu).1, h3 u (mem_inter.1 hu).2⟩
-  dich A hA := by
-    by_contra hcon
-    push Not at hcon
-    obtain ⟨B, hB, h1⟩ := exists_disjoint_of_notMem_ustar G hμ hP hA hcon.1
-    obtain ⟨B', hB', h2⟩ := exists_disjoint_of_notMem_ustar G hμ hP
-      (fun u hu => (mem_sdiff.1 hu).1) hcon.2
-    obtain ⟨u, hu⟩ := nonempty_iff.1 fun h3 : B ∩ B' = ∅ => hμ.ne (h3 ▸ hμ.inter _ _ hB hB')
-    obtain ⟨hu, hu'⟩ := mem_inter.1 hu
-    exact h2 u hu' (mem_sdiff.2 ⟨G.chkEmb.mem_iff.2 (hμ.sub _ hB u hu), h1 u hu⟩)
+  dich := hd
   ne h := by
     obtain ⟨-, B, hB, h1⟩ := (mem_ustar_chk G).1 h
     obtain ⟨u, hu⟩ := nonempty_iff.1 fun h2 : B = ∅ => hμ.ne (h2 ▸ hB)
     exact notMem_empty _ (h1 _ (G.chkEmb.mem_iff.2 hu))
+
+/-- The filter `μ*` is an ultrafilter: a set `A ⊆ I` of `V[G]` has a characteristic function, which
+agrees with a function of `V` on a set of `μ`. -/
+theorem MS.isUltOn_ustar (hμ : IsUltOn I μ) (hP : InterCl ℙ.P I μ) :
+    IsUltOn (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) :=
+  isUltOn_ustar_of_dich G hμ fun A hA => by
+    classical
+    obtain ⟨g, B, -, hB, h1⟩ := exists_agree_of_interCl G hμ hP
+      (f := lam (G.chkEmb I) fun u => if u ∈ A then G.chkEmb ∅ else G.chkEmb (succ ∅))
+      fun u hu => by
+        rw [app_lam (G.chkEmb.mem_iff.2 hu)]; split_ifs <;> exact ⟨_, rfl⟩
+    have h2 : ∀ u, u ∈ B → (G.chkEmb u ∈ A ↔ app g u = ∅) := fun u hu => by
+      have h3 := h1 u hu
+      rw [app_lam (G.chkEmb.mem_iff.2 (hμ.sub _ hB u hu))] at h3
+      split_ifs at h3 with h4
+      · exact iff_of_true h4 (G.chkEmb.eq_iff.1 h3).symm
+      · refine iff_of_false h4 fun h5 => ?_
+        rw [h5, G.chkEmb.eq_iff] at h3; exact succ_ne_empty _ h3
+    rcases hμ.dich (sep I fun u => app g u = ∅) fun u hu => ((mem_sep).1 hu).1 with h3 | h3
+    · refine .inl ((mem_ustar_chk G).2 ⟨hA, _, hμ.inter _ _ hB h3, fun u hu => ?_⟩)
+      obtain ⟨u, hu', rfl⟩ := G.chkEmb.mem_map.1 hu
+      exact (h2 u (mem_inter.1 hu').1).2 ((mem_sep).1 (mem_inter.1 hu').2).2
+    · refine .inr ((mem_ustar_chk G).2 ⟨fun u hu => (mem_sdiff.1 hu).1, _, hμ.inter _ _ hB h3,
+        fun u hu => ?_⟩)
+      obtain ⟨u, hu', rfl⟩ := G.chkEmb.mem_map.1 hu
+      obtain ⟨h4, h5⟩ := mem_inter.1 hu'
+      obtain ⟨h5, h6⟩ := mem_sdiff.1 h5
+      exact mem_sdiff.2 ⟨G.chkEmb.mem_iff.2 h5, fun h7 => h6 ((mem_sep).2 ⟨h5, (h2 u h4).1 h7⟩)⟩
 
 /-- The filter `μ*` is closed under the intersections of the families of `V[G]` that are indexed by
 `J ∈ V`, if `μ` is closed under those of `V` that are indexed by `J` and by the poset. -/
@@ -246,16 +243,20 @@ theorem MS.isMeasOn₁_ustar (h : IsMeasOn₁ I μ) (hP : InterCl ℙ.P I μ) :
   rw [G.chkEmb.map_omega] at h2
   exact ⟨h1, fun F hF hJ => h2.sep_mem h1 hF hJ⟩
 
+/-- If `μ` is a `κ`-additive measure on `I` and `μ*` is an ultrafilter in a generic extension by a
+poset of size less than `κ`, then `μ*` is `κ`-additive. -/
+theorem MS.isMeasOn_ustar_of_isUltOn {κ : V} (hκ : IsOrd κ) (h : IsMeasOn κ I μ)
+    (hℙ : SizeLt ℙ.P κ) (h1 : IsUltOn (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ))) :
+    IsMeasOn (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) := by
+  refine ⟨h1, fun F hF ⟨α, hα, hJ⟩ => ?_⟩
+  obtain ⟨α, hα', rfl⟩ := G.chkEmb.mem_map.1 hα
+  exact (interCl_ustar G h.ult (h.interCl hκ hℙ) (h.interCl hκ ⟨α, hα', .refl α⟩)).sep_mem h1 hF hJ
+
 /-- **The measure `μ*`.** If `μ` is a `κ`-additive measure on `I`, then `μ*` is one in a generic
 extension by a poset of size less than `κ`. -/
 theorem isMeasOn_star_small {κ : V} (hκ : IsOrd κ) (h : IsMeasOn κ I μ) (hℙ : SizeLt ℙ.P κ) :
-    IsMeasOn (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) := by
-  have hP := h.interCl hκ hℙ
-  have h1 := isUltOn_ustar G h.ult hP
-  refine ⟨h1, fun F hF ⟨α, hα, hJ⟩ => ?_⟩
-  obtain ⟨α, hα', rfl⟩ := G.chkEmb.mem_map.1 hα
-  exact (interCl_ustar G h.ult hP (h.interCl hκ ⟨α, hα', .refl α⟩)).sep_mem h1 hF hJ
-
+    IsMeasOn (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) :=
+  isMeasOn_ustar_of_isUltOn G hκ h hℙ (isUltOn_ustar G h.ult (h.interCl hκ hℙ))
 
 /-! ### The ordinals of the ultrapower by `μ*` -/
 

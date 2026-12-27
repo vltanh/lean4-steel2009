@@ -27,7 +27,7 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {δ δ' l κ I μ : V}
 theorem isMeasOn_ustar (hκ : IsCard κ) (h : IsMeasOn κ I μ) {ℙ : ForcingNotion V}
     (hℙ : SizeLt ℙ.P κ) (G : Generic ℙ) :
     IsMeasOn (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) :=
-  isMeasOn_star_small G hκ.1 h hℙ
+  h.ustar_chk hκ.1 hℙ G
 
 /-- **Proposition 5.4** (`prop:5.4`). Every `κ`-complete ultrafilter on a set `I ∈ V` in a
 `<κ`-generic extension is `μ*` for some `μ ∈ V`. -/
@@ -194,7 +194,7 @@ theorem lemma5_5_3 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
   have h2 := chk_uord hκ hω hP hP' J hν hα hf (i.isFunc_iff.2 hf)
     ⟨K, IsUltOn.top_mem hν.ult, fun u _ => (i.map_app f u).symm⟩
   obtain ⟨B, hB, h3⟩ := (sep_mem_ustar_iff J hν.ult).1 ((uord_eq_iff
-    ((isMeasOn_star_small J hκ.1 hν hP).isMeasOn₁ hω') (hπ.emb.isOrd_iff.2 hα')
+    ((hν.ustar_chk hκ.1 hP J).isMeasOn₁ hω') (hπ.emb.isOrd_iff.2 hα')
       (i.isOrd_iff.2 hα) hF
       (i.isFunc_iff.2 hf)).1 (h1.symm.trans (hr.trans h2)))
   -- the images in the ultrapower by `μ*`
@@ -205,7 +205,7 @@ theorem lemma5_5_3 (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable hl) π) (
   have h4 := j_uord hπ hκ hω hP hP' hμ hα' hcg hF' ⟨I, IsUltOn.top_mem hμ.ult, hFv'⟩
   have h5 := chk_uord hκ hω hP hP' J hμ hα hcf (i.isFunc_iff.2 hcf)
     ⟨I, IsUltOn.top_mem hμ.ult, fun u _ => (i.map_app (cmp f p) u).symm⟩
-  refine h4.trans (((uord_eq_iff ((isMeasOn_star_small J hκ.1 hμ hP).isMeasOn₁ hω')
+  refine h4.trans (((uord_eq_iff ((hμ.ustar_chk hκ.1 hP J).isMeasOn₁ hω')
     (hπ.emb.isOrd_iff.2 hα') (i.isOrd_iff.2 hα) hF' (i.isFunc_iff.2 hcf)).2 ((sep_mem_ustar_iff J hμ.ult).2
       ⟨pre I p B, ((mem_sep).1 hB).2, fun u hu => ?_⟩)).trans h5.symm)
   obtain ⟨huI, hu⟩ := mem_pre.1 hu

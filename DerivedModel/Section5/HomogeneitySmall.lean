@@ -9,6 +9,7 @@ Let `V[G]` be an extension by a poset of size less than the cardinal `κ`.
 
 * `IsMeasOn.isCM_self`: a `κ`-additive measure is closed under the intersections of the families that
   are indexed by elements of `V_κ`, for every ordinal `κ`.
+* `IsMeasOn.ustar_chk`: the filter `μ*` is a `κ`-additive measure in `V[G]`.
 * `not_chk_leC`: the cardinal `κ` does not inject into the poset in `V[G]`.
 * `IsMeasOn.exists_ground_subset`, `IsMeasOn.exists_ustar_eq`: every `κ`-additive measure of `V[G]` on a
   set of `V` is `μ*` for a measure `μ ∈ V`.
@@ -97,9 +98,52 @@ theorem IsMeasOn.isCM_self (h : IsMeasOn κ I μ) (hκ : IsOrd κ) : IsCM κ I �
   rw [app_lam hj] at h5
   exact (mem_sdiff.1 h5).2 h3
 
-/-! ### Cardinals above the size of the poset -/
+/-! ### The measures `μ*` -/
 
 variable {ℙ : ForcingNotion V}
+
+/-- If a set `A ⊆ I` of `V[G]` is not in `μ*`, then almost all `u` are outside `A`: for `p ∈ G` the
+set `{u : p ⊩ u ∈ A}` is not in `μ`, since it is a subset of `A`, and `A` is the union of these
+sets. -/
+theorem exists_disjoint_of_notMem_ustar (G : Generic ℙ) (hμ : IsUltOn I μ) (hP : InterCl ℙ.P I μ)
+    {A : G.Ext} (hA : A ⊆ G.chkEmb I) (h : A ∉ ustar (G.chkEmb I) (G.chkEmb μ)) :
+    ∃ B, B ∈ μ ∧ ∀ u, u ∈ B → G.chkEmb u ∉ A := by
+  classical
+  obtain ⟨Q, hQ, hQ1⟩ := G.exists_decides_mem A
+  have hQd : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => Q (f c) (g c) :=
+    fun hf hg => DP.comp₂ hQ hf hg
+  have h1 : ∀ p, p ∈ G → sep I (fun u => Q p u) ∉ μ := fun p hp h2 =>
+    h ((MS.mem_ustar_chk G).2 ⟨hA, _, h2, G.chkEmb.forall_mem.2 fun u hu =>
+      (hQ1 u).1 ⟨p, hp, ((mem_sep).1 hu).2⟩⟩)
+  refine ⟨_, hP (lam ℙ.P fun p => if sep I (fun u => Q p u) ∈ μ then I else
+    I \ sep I fun u => Q p u) fun p hp => ?_, fun u hu hu' => ?_⟩
+  · rw [app_lam hp]; split_ifs with h2
+    · exact hμ.top_mem
+    · exact (hμ.dich _ fun u hu => ((mem_sep).1 hu).1).resolve_left h2
+  · obtain ⟨p, hp, h2⟩ := (hQ1 u).2 hu'
+    obtain ⟨huI, h3⟩ := (mem_sep).1 hu
+    have h4 := h3 p (G.mem_P hp)
+    rw [app_lam (G.mem_P hp), ite_eq_right (h1 p hp)] at h4
+    exact (mem_sdiff.1 h4).2 ((mem_sep).2 ⟨huI, h2⟩)
+
+/-- **The measure `μ*`**, from the conditions that decide the membership in a set, as in the proof of
+Proposition 5.4: if neither `A` nor `I \ A` is in `μ*`, then almost all `u` are in neither of the
+two sets. (`isMeasOn_star_small` has the same statement, with the proof of Section 2, through the
+functions of the ground model.) -/
+theorem IsMeasOn.ustar_chk (h : IsMeasOn κ I μ) (hκ : IsOrd κ) (hP : SizeLt ℙ.P κ) (G : Generic ℙ) :
+    IsMeasOn (G.chkEmb κ) (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) := by
+  have hc := h.interCl hκ hP
+  refine MS.isMeasOn_ustar_of_isUltOn G hκ h hP (MS.isUltOn_ustar_of_dich G h.ult fun A hA => ?_)
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨B, hB, h1⟩ := exists_disjoint_of_notMem_ustar G h.ult hc hA hcon.1
+  obtain ⟨B', hB', h2⟩ := exists_disjoint_of_notMem_ustar G h.ult hc
+    (fun u hu => (mem_sdiff.1 hu).1) hcon.2
+  obtain ⟨u, hu, hu'⟩ := ae_exists h.ult (P := fun u => u ∈ B ∧ u ∈ B') <|
+    ae_and h.ult (ae_of_mem h.ult hB fun _ hu => hu) (ae_of_mem h.ult hB' fun _ hu => hu)
+  exact h2 u hu'.2 (mem_sdiff.2 ⟨G.chkEmb.mem_iff.2 hu, h1 u hu'.1⟩)
+
+/-! ### Cardinals above the size of the poset -/
 
 /-- A cardinal larger than the size of the poset does not inject into the poset in `V[G]`. -/
 theorem not_chk_leC (hκ : IsCard κ) (hP : SizeLt ℙ.P κ) (G : Generic ℙ) :

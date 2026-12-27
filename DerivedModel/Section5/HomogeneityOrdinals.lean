@@ -181,7 +181,7 @@ theorem chk_uord {ℙ : ForcingNotion V} (hκ : IsLim κ) (hω : omega ∈ κ) (
     rw [hid _ (i.mem_iff.2 (hu.sub B hB u hu')), ← i.map_app]
     exact h1 u hu'
   refine uord_transfer i (c := lam (i I) fun x => x) (hμ.isMeasOn₁ hω)
-    ((isMeasOn_star_small G hκ.1 hμ hP).isMeasOn₁ (by rw [← i.map_omega]; exact i.mem_iff.2 hω)) hβ
+    ((hμ.ustar_chk hκ.1 hP G).isMeasOn₁ (by rw [← i.map_omega]; exact i.mem_iff.2 hω)) hβ
     (fun x hx => by rwa [hid x hx]) (fun d hd => ?_) (fun f hf => ?_) hh hf (key f h hhf)
   · rw [sep_mem_ustar_iff G hu, mem_iff_ae hd]
     constructor
@@ -230,7 +230,7 @@ theorem j_uord (hπ : J.IsCollapse hℙ π) (hκ : IsLim κ) (hω : omega ∈ κ
     exact (h1 u hu').trans (e.map_app _ _)
   refine uord_transfer e (c := c) (I₀ := K.j I) (μ₀ := K.j μ)
     ((up_j_iff (P := fun _ c => IsMeasOn₁ (c 0) (c 1)) (by prove_up) K ![I, μ]).2 (hμ.isMeasOn₁ hω))
-    ((isMeasOn_star_small J hκ.1 hμ hP).isMeasOn₁ (by rw [← i.map_omega]; exact i.mem_iff.2 hω)) hβ
+    ((hμ.ustar_chk hκ.1 hP J).isMeasOn₁ (by rw [← i.map_omega]; exact i.mem_iff.2 hω)) hβ
     (fun x hx => ?_) (fun d hd => ?_) (fun f hf => ?_) hh hf (key f h hhf)
   · obtain ⟨u, hu', rfl⟩ := i.mem_map.1 hx
     rw [hc u hu']; exact hπ.mem_j.2 hu'

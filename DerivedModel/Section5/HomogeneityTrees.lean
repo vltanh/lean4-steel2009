@@ -48,7 +48,7 @@ theorem starM_eq (G : Generic ℙ) (Z μ : V) :
 
 theorem IsMeasOn.starM {κ : V} (h : IsMeasOn κ (FinSeq Z) μ) (hκ : IsOrd κ) (hP : SizeLt ℙ.P κ)
     (G : Generic ℙ) : IsMeasOn (G.chkEmb κ) (FinSeq (G.chkEmb Z)) (starM G Z μ) := by
-  have := isMeasOn_star_small G hκ h hP
+  have := h.ustar_chk hκ hP G
   rwa [← starM_eq, G.chkEmb.map_FinSeq] at this
 
 /-- A property holds `μ*`-almost everywhere if and only if it holds at almost all `u ∈ Z^{<ω}`. -/
