@@ -21,10 +21,10 @@ which is the one of Theorem 8.1(2) and of the proof, the general statement is fa
 `lemma8_2_relative` is the form for `Σ²₁(A)` that the argument gives: definability from ordinals and
 a homogeneity system for `A`, in place of definability from ordinals and `A`.
 
-G. Goldberg and D. Hathaway refute conclusion (2) for a general `A` under `ZF + AD⁺ + AD_ℝ + DC`,
-with `A = ℝ \ HOD` and the collection of its scales. The counterexample in the file above is a
-countable set, needs only `AD` and dependent choice for the reals, and refutes conclusion (1) as
-well.
+G. Goldberg and D. Hathaway show, under `ZF + AD⁺ + AD_ℝ + DC`, that conclusion (2) fails for
+`A = ℝ \ HOD` with the collection of its scales. The same set refutes conclusion (1), and `AD` and
+dependent choice for the reals are enough (`not_scaleProperty_coOD`). The file above has a second
+example, with a countable set (`not_scaleProperty_countable`).
 
 ## References
 
@@ -125,12 +125,13 @@ theorem lemma8_2_coded (h : ADPlus W) (hr : SCSReflection W) {A B : W} (hA : SCS
 member.
 
 The paper states this for `Σ²₁(A)` and every Suslin and co-Suslin set `A` of reals. In the lightface
-reading that is false (`not_scaleProperty_countable`): under `AD` and dependent choice for the reals
-there is a countable set `A` of reals without an element that is ordinal definable from `A`, and
-both conclusions fail for it. Conclusion (2) is also refuted in G. Goldberg, D. Hathaway, *On
-(Σ²₁)^uB absoluteness between V and HOD* (arXiv 2505.01393v3, Remark 6.2), under
-`ZF + AD⁺ + AD_ℝ + DC`, with `ℝ \ HOD` in place of the countable set. For a set `A` that is given by
-a homogeneity system, `lemma8_2_relative` holds.
+reading that is false. G. Goldberg, D. Hathaway, *On (Σ²₁)^uB absoluteness between V and HOD* (arXiv
+2505.01393v3, Remark 6.2), show under `ZF + AD⁺ + AD_ℝ + DC` that conclusion (2) fails for
+`A = ℝ \ HOD` with the collection of its scales. The same set refutes conclusion (1), and `AD` and
+dependent choice for the reals are enough (`not_scaleProperty_coOD`). Both conclusions also fail for
+some countable set `A` without an element that is ordinal definable from `A`
+(`not_scaleProperty_countable`). For a set `A` that is given by a homogeneity system,
+`lemma8_2_relative` holds.
 
 The proof is the one of the paper. For a Suslin and co-Suslin witness with a homogeneity system `ν`
 in some `L(G, ℝ)`, Lemma 8.8 gives a tree that searches for a real, a homogeneity system and a
@@ -162,11 +163,11 @@ collection of sets of reals has a member that is ordinal definable from `ν`.
 The trees for the elements of the set are those of `lemma8_2`, with `ν` as a parameter, and their
 amalgamation is the tree for the set (`exists_isOD_tree_of_local`).
 
-With `A` alone as the parameter both conclusions of Lemma 8.2 fail for some countable `A`, under
-`AD` and dependent choice for the reals (`not_scaleProperty_countable`). G. Goldberg, D. Hathaway,
-*On (Σ²₁)^uB absoluteness between V and HOD* (arXiv 2505.01393v3), refute conclusion (2) for the set
-`ℝ \ HOD` under `ZF + AD⁺ + AD_ℝ + DC` (Remark 6.2), and state it under `ZF + AD⁺` with scales on
-the set and on its complement as the parameters (Fact 6.1). -/
+With `A` alone as the parameter both conclusions of Lemma 8.2 fail for `A = ℝ \ HOD`, under `AD` and
+dependent choice for the reals (`not_scaleProperty_coOD`). G. Goldberg, D. Hathaway, *On (Σ²₁)^uB
+absoluteness between V and HOD* (arXiv 2505.01393v3), show under `ZF + AD⁺ + AD_ℝ + DC` that
+conclusion (2) fails for this set (Remark 6.2), and state conclusion (2) under `ZF + AD⁺` with scales
+on the set and on its complement as the parameters (Fact 6.1). -/
 theorem lemma8_2_relative (h : ADPlus W) (hr : SCSReflection W) {θ κ ν : W} (hθ : IsTheta θ)
     (hκ : κ ∈ θ) (hν : IsHomog omega omega κ ν) :
     (∀ U, IsSigma21 (homS omega ν) U →
@@ -209,7 +210,8 @@ theorem scsReflection_derivedM (hl : IsLimWoodin l) (G : Generic (levyCol l)) :
 /-- The conclusions (1) and (2) of Theorem 8.1 hold in every derived model. (`text:derived-scale`)
 
 The paper states this for `Σ²₁(A)` and every `A ∈ Hom*`. In every derived model that is false for
-some countable `A ∈ Hom*`, by `derivedM_not_scaleProperty_countable`. -/
+the set `ℝ \ HOD` of the model (`derivedM_not_scaleProperty_coOD`) and for some countable
+`A ∈ Hom*` (`derivedM_not_scaleProperty_countable`). -/
 theorem derivedM_scaleProperty (hl : IsLimWoodin l) (G : Generic (levyCol l)) :
     ScaleProperty (∅ : DerivedM G) ∧
       ∀ S : DerivedM G → Prop, Sigma21Coll ∅ S → (∃ B, S B) → ∃ B, S B ∧ IsDelta21 ∅ B :=

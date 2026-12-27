@@ -879,7 +879,9 @@ meta def paperResults : List (String × Name) :=
    ("homstar initial (2)", ``DerivedModel.inL_of_not_scs),
    ("Corollary 9.5", ``DerivedModel.corollary9_5),
    ("Theorem 9.3", ``DerivedModel.theorem9_3),
-   ("consistency adr", ``DerivedModel.exists_model_adr)]
+   ("consistency adr", ``DerivedModel.exists_model_adr),
+   ("8.2 counterexample coOD", ``DerivedModel.not_scaleProperty_coOD),
+   ("8.2 counterexample coOD derived", ``DerivedModel.derivedM_not_scaleProperty_coOD)]
 
 /-- The TeX labels of the numbered results that the package `SetModel` proves. Its docstrings do not
 name the paper. -/

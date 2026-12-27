@@ -135,10 +135,10 @@ of Woodin cardinals and of `<l`-strong cardinals.
 For `A = ∅` this is `mem_Homstar_of_isSigma21_empty`.
 
 Departure from the paper for `A ≠ ∅`: the paper takes the tree for the set from Lemma 8.2 for `A`,
-and this lemma is false for general `A ∈ Hom*` (`derivedM_not_scaleProperty_countable`). The proof
-needs only that the set is Suslin in the derived model. This is true: it follows from
-`lemma8_2_relative`, for a homogeneity system `ν` with `A = S_ν` in the derived model, which exists
-by Theorem 8.5. -/
+and this lemma is false for general `A ∈ Hom*` (`derivedM_not_scaleProperty_coOD`,
+`derivedM_not_scaleProperty_countable`). The proof needs only that the set is Suslin in the derived
+model. This is true: it follows from `lemma8_2_relative`, for a homogeneity system `ν` with
+`A = S_ν` in the derived model, which exists by Theorem 8.5. -/
 theorem mem_Homstar_of_isSigma21 (hl : IsLimWoodin l) (hs : ∀ α, α ∈ l → ∃ κ, α ∈ κ ∧ IsLtStrong l κ)
     (G : Generic (levyCol l)) {A U : DerivedM G} (hA : (A : G.Ext) ∈ Homstar G) (hU : IsSigma21 A U) :
     (U : G.Ext) ∈ Homstar G := by

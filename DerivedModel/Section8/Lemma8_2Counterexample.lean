@@ -4,15 +4,16 @@ public import DerivedModel.Basic.HCFormulas
 public import DerivedModel.Section8.Defs
 
 /-!
-# The scale property fails for `Σ²₁(A)` for some countable `A`
+# The scale property fails for `Σ²₁(A)` for some sets `A`
 
 J. R. Steel, *The derived model theorem*, states Lemma 8.2 for `Σ²₁(A)`, for every Suslin and
 co-Suslin set `A` of reals. This file refutes the general statement.
 
-G. Goldberg and D. Hathaway refute conclusion (2) of the lemma under `ZF + AD⁺ + AD_ℝ + DC`, with
-the set `ℝ \ HOD` and the collection of its scales. Conclusion (1) fails for this set too, since a
-scale with `Σ²₁(A)` relations is ordinal definable from `A`. The set in this file is countable, and
-the only hypotheses are `AD` and dependent choice for the reals.
+G. Goldberg and D. Hathaway show, under `ZF + AD⁺ + AD_ℝ + DC`, that conclusion (2) of the lemma fails
+for the set `ℝ \ HOD` with the collection of its scales. The same set refutes conclusion (1), since a
+scale with `Σ²₁(A)` relations is ordinal definable from `A`, and `AD` and dependent choice for the
+reals are enough for both (`not_scaleProperty_coOD`). A second example is a countable set without an
+element that is ordinal definable from it (`not_scaleProperty_countable`).
 
 * `IsSigma21.isOD`: a `Σ²₁(A)` set is ordinal definable from `A`.
 * `exists_degree_not_isOD`: under AD there is a real `z` such that no real of the same degree as `z`
@@ -22,10 +23,15 @@ the only hypotheses are `AD` and dependent choice for the reals.
 * `scs_of_enum`: a set of reals that is enumerated by the natural numbers is Suslin and co-Suslin.
 * `IsScale.exists_isOD`: a nonempty set of reals with a scale has an element that is ordinal
   definable from the relation `≤*` of the scale.
+* `not_scaleProperty_of_not_isOD`: for a nonempty set `A` of reals without an element that is ordinal
+  definable from `A`, the pointclass `Σ²₁(A)` does not have the scale property, and a nonempty
+  `Σ²₁(A)` collection of sets of reals has no `Δ²₁(A)` member.
+* `coOD W`: the set of the reals that are not ordinal definable, which is `ℝ \ HOD`;
+  `not_scaleProperty_coOD`: under AD and dependent choice for the reals it is ordinal definable, its
+  complement is countable, it is Suslin and co-Suslin, and both conclusions fail for it.
 * `not_scaleProperty_countable`: under AD and dependent choice for the reals there is a countable
-  Suslin and co-Suslin set `A` of reals without an element that is ordinal definable from `A`, such
-  that `Σ²₁(A)` does not have the scale property, and a nonempty `Σ²₁(A)` collection of sets of
-  reals has no `Δ²₁(A)` member.
+  Suslin and co-Suslin set `A` of reals without an element that is ordinal definable from `A`, so
+  that both conclusions fail for it.
 
 ## References
 
@@ -320,7 +326,7 @@ theorem IsScale.exists_isOD (hdc : DCon (Rl V)) (h : IsScale ψ A) (hA : ∃ x, 
 
 end Leftmost
 
-/-! ### The counterexample -/
+/-! ### The counterexamples -/
 
 section Counterexample
 
@@ -366,42 +372,102 @@ theorem sigma21Coll_singletons (hA : A ⊆ Rl W) : Sigma21Coll A fun B => ∃ x,
     exact ⟨fun hy => congrArg Subtype.val ((h ⟨y, isHC_real (hB y hy)⟩).1 hy),
       fun hy => hy ▸ (h x).2 rfl⟩
 
-/-- **The scale property fails for `Σ²₁(A)` for some countable set `A`**
-(`text:8.2-counterexample`). Under `AD` and dependent choice for the reals there is a countable set
-`A` of reals, hence a Suslin and co-Suslin one, without an element that is ordinal definable from
-`A`, such that `Σ²₁(A)` does not have the scale property, and some nonempty `Σ²₁(A)` collection of
-sets of reals has no `Δ²₁(A)` member. The collection consists of the sets `{x}` for `x ∈ A`.
+/-- **Both conclusions of Lemma 8.2 fail for a set `A` without an element that is ordinal definable
+from `A`.** Let `A` be a nonempty set of reals none of whose elements is ordinal definable from `A`.
+A scale on `A` with `Σ²₁(A)` relations is ordinal definable from `A`, and so is the element of `A`
+that it chooses, so `Σ²₁(A)` does not have the scale property. The collection of the sets `{x}` for
+`x ∈ A` is `Σ²₁(A)` and nonempty, and it has no `Δ²₁(A)` member. -/
+theorem not_scaleProperty_of_not_isOD (hdc : DCon (Rl W)) (hA : A ⊆ Rl W) (hne : ∃ x, x ∈ A)
+    (h : ∀ x, x ∈ A → ¬ IsOD A x) : ¬ ScaleProperty A ∧
+      ∃ S : W → Prop, Sigma21Coll A S ∧ (∃ B, S B) ∧ ∀ B, S B → ¬ IsDelta21 A B := by
+  refine ⟨fun hs => ?_, _, sigma21Coll_singletons hA, hne.imp' (fun x => upair x x)
+    fun x hx => ⟨x, hx, rfl⟩, ?_⟩
+  · obtain ⟨ψ, hψ, h1, -⟩ := hs _ (isSigma21_self hA)
+    obtain ⟨x, hx, h2⟩ := hψ.exists_isOD hdc hne
+    exact h x hx (h1.isOD.trans h2)
+  · rintro _ ⟨x, hx, rfl⟩ h1
+    refine h x hx ?_
+    have h2 := h1.1.isOD.sUnion
+    rwa [show sUnion (upair x x) = x from SetModel.ext fun u => by
+      simp [mem_sUnion, mem_upair] ] at h2
+
+/-! #### The reals that are not ordinal definable -/
+
+/-- The set of the reals that are not ordinal definable. This is `ℝ \ HOD`, since the
+elements of the transitive closure of a real are ordinal definable. -/
+noncomputable def coOD (W : Type u) [L.Structure W] [IsZF W] : W :=
+  sep (Rl W) fun x => ¬ IsOD (∅ : W) x
+
+theorem mem_coOD : x ∈ coOD W ↔ x ∈ Rl W ∧ ¬ IsOD (∅ : W) x := (mem_sep)
+
+theorem isOD_coOD : IsOD (∅ : W) (coOD W) :=
+  IsOD.of_UT (f := fun A (_ : Fin 0 → A) => sep (Rl A) fun x => ¬ IsOD (∅ : A) x)
+    (by prove_up) (c := Fin.elim0) fun i => i.elim0
+
+/-- Under `AD` only countably many reals are ordinal definable: a set of ordinal definable reals is
+well ordered, and under `AD` every well ordered set of reals is countable. -/
+theorem sdiff_coOD_leC_omega (h : AD W) : Rl W \ coOD W ≼ᶜ omega := by
+  obtain ⟨α, hα, h1⟩ := exists_leC_ord_of_isOD (S := Rl W \ coOD W) (P := ∅) fun x hx =>
+    by_contra fun h1 => (mem_sdiff.1 hx).2 (mem_coOD.2 ⟨(mem_sdiff.1 hx).1, h1⟩)
+  exact h.leC_omega_of_leC_ord hα h1 (leC_of_subset fun x hx => (mem_sdiff.1 hx).1)
+
+/-- **The example of Goldberg and Hathaway** (`text:8.2-counterexample-coOD`). Under `AD` and
+dependent choice for the reals the set `A` of the reals that are not ordinal definable is ordinal
+definable, its complement is countable, and it is Suslin and co-Suslin. `Σ²₁(A)` does not have the
+scale property, and some nonempty `Σ²₁(A)` collection of sets of reals has no `Δ²₁(A)` member. The
+collection consists of the sets `{x}` for `x ∈ A`.
 
 This refutes both conclusions of Lemma 8.2 for Suslin and co-Suslin sets `A`. The paper does not
 define `Σ²₁(A)`. Here it is the lightface pointclass, as in Theorem 8.1(2) and in the proof of the
-lemma: `A` is a predicate and there are no real parameters. With real parameters a countable set
-does not refute the statement, because a real that enumerates `A` is allowed as a parameter. That
-form fails for another set in the models in which all sets of reals are Suslin
-(`not_scaleProperty_real_parameters`).
+lemma: `A` is a predicate and there are no real parameters.
 
-Conclusion (2) is refuted in G. Goldberg, D. Hathaway, *On (Σ²₁)^uB absoluteness between V and HOD*
-(arXiv 2505.01393v3, Remark 6.2), under `ZF + AD⁺ + AD_ℝ + DC`, with the set `ℝ \ HOD` and the
-collection of its scales. The theorem here has a countable set and assumes only `AD` and dependent
-choice for the reals. -/
+G. Goldberg, D. Hathaway, *On (Σ²₁)^uB absoluteness between V and HOD* (arXiv 2505.01393v3, Remark
+6.2), show under `ZF + AD⁺ + AD_ℝ + DC` that conclusion (2) fails for this set, with the collection
+of its scales. -/
+theorem not_scaleProperty_coOD (h : AD W) (hdc : DCon (Rl W)) :
+    IsOD (∅ : W) (coOD W) ∧ (Rl W \ coOD W) ≼ᶜ omega ∧ SCS (coOD W) ∧ ¬ ScaleProperty (coOD W) ∧
+      ∃ S : W → Prop, Sigma21Coll (coOD W) S ∧ (∃ B, S B) ∧
+        ∀ B, S B → ¬ IsDelta21 (coOD W) B := by
+  have hA : coOD W ⊆ Rl W := fun x hx => (mem_coOD.1 hx).1
+  have hω := sdiff_coOD_leC_omega h
+  have hz : cstR ∅ ∈ Rl W \ coOD W := mem_sdiff.2 ⟨cstR_mem empty_mem_omega, fun h1 =>
+    (mem_coOD.1 h1).2 (IsOD.of_UT (f := fun A (_ : Fin 0 → A) => cstR ∅) (by prove_up)
+      (c := Fin.elim0) fun i => i.elim0)⟩
+  obtain ⟨f, hf, hf1⟩ : ∃ f, IsFunc f omega (Rl W) ∧ Rl W \ coOD W = repl omega (app f) := by
+    obtain ⟨f, hf, h1, h2⟩ := exists_enum_omega (cstR ∅) hω
+    have h3 : ∀ k, k ∈ (omega : W) → app f k ∈ Rl W \ coOD W := fun k hk =>
+      (h1 k hk).elim id fun h4 => h4 ▸ hz
+    refine ⟨f, hf.isFunc fun k hk => (mem_sdiff.1 (h3 k hk)).1, SetModel.ext fun y => ?_⟩
+    rw [mem_repl]
+    exact ⟨fun hy => (h2 y hy).imp fun k hk => ⟨hk.1, hk.2.symm⟩, fun ⟨k, hk, hy⟩ => hy ▸ h3 k hk⟩
+  have hs := scs_of_enum hf
+  rw [← hf1] at hs
+  obtain ⟨y, hy, h1⟩ := h.exists_not_isOD (∅ : W)
+  exact ⟨isOD_coOD, hω, ⟨sdiff_sdiff_Rl hA ▸ hs.2, hs.1⟩, not_scaleProperty_of_not_isOD hdc hA
+    ⟨y, mem_coOD.2 ⟨hy, h1⟩⟩ fun x hx h2 => (mem_coOD.1 hx).2 (isOD_coOD.trans h2)⟩
+
+/-! #### A countable set -/
+
+/-- **A countable set for which both conclusions fail** (`text:8.2-counterexample`). Under `AD` and
+dependent choice for the reals there is a countable set `A` of reals, hence a Suslin and co-Suslin
+one, without an element that is ordinal definable from `A`. `Σ²₁(A)` does not have the scale property,
+and some nonempty `Σ²₁(A)` collection of sets of reals has no `Δ²₁(A)` member. The collection
+consists of the sets `{x}` for `x ∈ A`.
+
+As in `not_scaleProperty_coOD`, which has the set of G. Goldberg and D. Hathaway, this refutes both
+conclusions of Lemma 8.2 in the lightface reading. With real parameters neither of the two sets
+refutes the statement, because a real that enumerates the countable set, or the countable complement,
+is allowed as a parameter. That form fails for another set in the models in which all sets of reals
+are Suslin (`not_scaleProperty_real_parameters`). -/
 theorem not_scaleProperty_countable (h : AD W) (hdc : DCon (Rl W)) :
     ∃ A : W, A ⊆ Rl W ∧ A ≼ᶜ omega ∧ SCS A ∧ (∀ x, x ∈ A → ¬ IsOD A x) ∧ ¬ ScaleProperty A ∧
       ∃ S : W → Prop, Sigma21Coll A S ∧ (∃ B, S B) ∧ ∀ B, S B → ¬ IsDelta21 A B := by
   obtain ⟨z, hz, h1⟩ := exists_degree_not_isOD h
   obtain ⟨f, hf, h2⟩ := exists_enum_dgS hz
-  have hzz : z ∈ dgS z := mem_dgS.2 ⟨hz, .refl z, .refl z⟩
   have hA : dgS z ⊆ Rl W := fun x hx => (mem_dgS.1 hx).1
-  refine ⟨dgS z, hA, ?_, h2 ▸ scs_of_enum hf, h1, fun hs => ?_, _, sigma21Coll_singletons hA,
-    ⟨_, z, hzz, rfl⟩, ?_⟩
-  · exact LeC.trans (leC_of_subset fun x hx => (mem_sep).2 ⟨hA x hx, (mem_dgS.1 hx).2.1⟩)
-      (Dg.countable z)
-  · obtain ⟨ψ, hψ, h3, -⟩ := hs _ (isSigma21_self hA)
-    obtain ⟨x, hx, h4⟩ := hψ.exists_isOD hdc ⟨z, hzz⟩
-    exact h1 x hx (h3.isOD.trans h4)
-  · rintro _ ⟨x, hx, rfl⟩ h3
-    refine h1 x hx ?_
-    have h4 := h3.1.isOD.sUnion
-    rwa [show sUnion (upair x x) = x from SetModel.ext fun u => by
-      simp [mem_sUnion, mem_upair] ] at h4
+  exact ⟨dgS z, hA, LeC.trans (leC_of_subset fun x hx => (mem_sep).2 ⟨hA x hx, (mem_dgS.1 hx).2.1⟩)
+      (Dg.countable z), h2 ▸ scs_of_enum hf, h1, not_scaleProperty_of_not_isOD hdc hA
+    ⟨z, mem_dgS.2 ⟨hz, .refl z, .refl z⟩⟩ h1⟩
 
 end Counterexample
 
