@@ -297,7 +297,7 @@ Then `j(ν) = ν ∩ M`, and `Ult(M, j(ν))`, formed with the functions of `M`, 
 isomorphism. The collapse exists and is unique by `existsUnique_isMCollapse`. -/
 theorem normal_ultrafilters (hμ : IsNormalUlt κ μ) (hν : IsNormalUlt l ν) (hκl : κ ∈ l)
     {π : MUlt κ μ → V} (hπ : IsMCollapse κ μ π) :
-    haveI := MUlt.isZFC hμ.meas.ult
+    have := MUlt.isZFC hμ.meas.ult
     (∀ A, A ∈ π (MUlt.j κ μ ν) ↔ A ∈ ν ∧ A ∈ Set.range π) ∧ π (MUlt.j κ μ l) = l ∧
       ∃ F : MUlt (MUlt.j κ μ l) (MUlt.j κ μ ν) ≃[L] UltStar (Set.range π) l ν,
         ∀ f : Fnc (MUlt.j κ μ l), ∃ f' : FncTo (Set.range π) l,
