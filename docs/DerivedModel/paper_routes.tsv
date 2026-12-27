@@ -141,9 +141,11 @@ thm:8.1	theorem	0
 # Theorem 9.3 needs.
 lem:8.2	lemma	1	lem:8.3-bounded,thm:8.5,thm:8.6,lem:8.8,fn:24
 lem:8.2-relative	lemma	1	thm:8.5,thm:8.6,lem:8.8
-# lem:8.2-coded is a true form of part (1) for other sets A. The next three are the counterexamples to the
-# printed lemma. None of these four is in the paper.
+# lem:8.2-coded is a true form of part (1) for other sets A. The rows text:8.2-counterexample... are the
+# counterexamples to the printed lemma. None of these results is in the paper.
 lem:8.2-coded	lemma	0	thm:8.5,thm:8.6,lem:8.8,lem:8.3-bounded
+text:8.2-counterexample-coOD	text	0	
+text:8.2-counterexample-coOD-derived	text	0	text:8.2-counterexample-coOD,thm:7.1,cor:7.8
 text:8.2-counterexample	text	0	
 text:8.2-counterexample-derived	text	0	text:8.2-counterexample,thm:7.1,cor:7.8
 text:8.2-real-parameters	text	0	
