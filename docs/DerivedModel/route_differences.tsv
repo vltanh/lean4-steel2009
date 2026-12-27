@@ -28,7 +28,7 @@ thm:3.7	-cor:3.4	departure: the sets of the descending sequence are homogeneous 
 thm:3.7	+text:intersections	departure: the payoff sets of the games are intersections of preimages of the sets of the sequence and of their complements; the paper gets their determinacy from projective determinacy relative to the first set, which its hypotheses do not give
 # Section 4
 # Section 5
-thm:5.3	+text:homogeneity-star	Corollary 5.6(1) has the hypothesis that the measures in V[G] form a homogeneity system there; the paper does not mention it
+thm:5.3	+text:homogeneity-star	Corollary 5.6(1) has the hypothesis that the measures in V[G] form a homogeneity system there; the proof of Theorem 5.3 applies the corollary without a word on this hypothesis
 lem:5.5-3-diagram	-lem:5.5-2	the statement is about the isomorphisms of Lemma 5.5(2), which are given in its hypotheses by the property that characterizes them
 lem:5.5-3-diagram	-lem:5.5-claim	the paper uses the functions h_f of the claim through the isomorphisms of Lemma 5.5(2); their property is in the hypotheses of the statement
 cor:5.6-2	+thm:3.7	the paper says that the corollary follows at once from Lemma 5.5; the embedding j may be discontinuous at l, and Theorem 3.7 gives one cardinal below l at which homogeneity suffices
