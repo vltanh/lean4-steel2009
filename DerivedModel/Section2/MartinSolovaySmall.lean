@@ -18,7 +18,7 @@ for the `κ`-additive measures if `|P| < κ`. The auxiliary lemmas are in the na
 * `MS.exists_agree_of_interCl`: a function of `V[G]` on `I` with values in `V` agrees with a
   function of `V` on a set of `μ`.
 * `MS.mem_ustar_chk`, `MS.chk_mem_ustar_iff`: membership in `μ*`; `MS.ustar_inj`: `μ*` determines
-  `μ`.
+  `μ`; `MS.isUltOn_ustar`: `μ*` is an ultrafilter.
 * `isMeasOn_star_small`: `μ*` is a `κ`-additive measure in `V[G]`; `MS.isMeasOn₁_ustar`: it is
   countably additive if `μ` is.
 * `IsMeasFor P I μ`: `μ` is countably additive and `InterCl P I μ` holds. With this hypothesis:
@@ -133,8 +133,32 @@ theorem MS.ustar_inj {ν : V} (hμ : IsUltOn I μ) (hν : IsUltOn I ν)
   SetModel.ext fun A => by
     rw [← chk_mem_ustar_iff G hμ, h, chk_mem_ustar_iff G hν]
 
-/-- The filter `μ*` is an ultrafilter: a set `A ⊆ I` of `V[G]` has a characteristic function, which
-agrees with a function of `V` on a set of `μ`. -/
+/-- If a set `A ⊆ I` of `V[G]` is not in `μ*`, then almost all `u` are outside `A`: for `p ∈ G` the
+set `{u : p ⊩ u ∈ A}` is not in `μ`, since it is a subset of `A`, and `A` is the union of these
+sets. -/
+theorem MS.exists_disjoint_of_notMem_ustar (hμ : IsUltOn I μ) (hP : InterCl ℙ.P I μ) {A : G.Ext}
+    (hA : A ⊆ G.chkEmb I) (h : A ∉ ustar (G.chkEmb I) (G.chkEmb μ)) :
+    ∃ B, B ∈ μ ∧ ∀ u, u ∈ B → G.chkEmb u ∉ A := by
+  classical
+  obtain ⟨Q, hQ, hQ1⟩ := G.exists_decides_mem A
+  have hQd : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => Q (f c) (g c) :=
+    fun hf hg => DP.comp₂ hQ hf hg
+  have h1 : ∀ p, p ∈ G → sep I (fun u => Q p u) ∉ μ := fun p hp h2 =>
+    h ((mem_ustar_chk G).2 ⟨hA, _, h2, G.chkEmb.forall_mem.2 fun u hu =>
+      (hQ1 u).1 ⟨p, hp, ((mem_sep).1 hu).2⟩⟩)
+  refine ⟨_, hP (lam ℙ.P fun p => if sep I (fun u => Q p u) ∈ μ then I else
+    I \ sep I fun u => Q p u) fun p hp => ?_, fun u hu hu' => ?_⟩
+  · rw [app_lam hp]; split_ifs with h2
+    · exact hμ.top_mem
+    · exact (hμ.dich _ fun u hu => ((mem_sep).1 hu).1).resolve_left h2
+  · obtain ⟨p, hp, h2⟩ := (hQ1 u).2 hu'
+    obtain ⟨huI, h3⟩ := (mem_sep).1 hu
+    have h4 := h3 p (G.mem_P hp)
+    rw [app_lam (G.mem_P hp), ite_eq_right (h1 p hp)] at h4
+    exact (mem_sdiff.1 h4).2 ((mem_sep).2 ⟨huI, h2⟩)
+
+/-- The filter `μ*` is an ultrafilter: if neither `A` nor `I \ A` is in `μ*`, then almost all `u`
+are in neither of the two sets. -/
 theorem MS.isUltOn_ustar (hμ : IsUltOn I μ) (hP : InterCl ℙ.P I μ) :
     IsUltOn (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) where
   sub _ hA := ((mem_ustar_chk G).1 hA).1
@@ -148,28 +172,14 @@ theorem MS.isUltOn_ustar (hμ : IsUltOn I μ) (hP : InterCl ℙ.P I μ) :
     rw [G.chkEmb.map_inter]
     exact fun u hu => mem_inter.2 ⟨h2 u (mem_inter.1 hu).1, h3 u (mem_inter.1 hu).2⟩
   dich A hA := by
-    classical
-    obtain ⟨g, B, -, hB, h1⟩ := exists_agree_of_interCl G hμ hP
-      (f := lam (G.chkEmb I) fun u => if u ∈ A then G.chkEmb ∅ else G.chkEmb (succ ∅))
-      fun u hu => by
-        rw [app_lam (G.chkEmb.mem_iff.2 hu)]; split_ifs <;> exact ⟨_, rfl⟩
-    have h2 : ∀ u, u ∈ B → (G.chkEmb u ∈ A ↔ app g u = ∅) := fun u hu => by
-      have h3 := h1 u hu
-      rw [app_lam (G.chkEmb.mem_iff.2 (hμ.sub _ hB u hu))] at h3
-      split_ifs at h3 with h4
-      · exact iff_of_true h4 (G.chkEmb.eq_iff.1 h3).symm
-      · refine iff_of_false h4 fun h5 => ?_
-        rw [h5, G.chkEmb.eq_iff] at h3; exact succ_ne_empty _ h3
-    rcases hμ.dich (sep I fun u => app g u = ∅) fun u hu => ((mem_sep).1 hu).1 with h3 | h3
-    · refine .inl ((mem_ustar_chk G).2 ⟨hA, _, hμ.inter _ _ hB h3, fun u hu => ?_⟩)
-      obtain ⟨u, hu', rfl⟩ := G.chkEmb.mem_map.1 hu
-      exact (h2 u (mem_inter.1 hu').1).2 ((mem_sep).1 (mem_inter.1 hu').2).2
-    · refine .inr ((mem_ustar_chk G).2 ⟨fun u hu => (mem_sdiff.1 hu).1, _, hμ.inter _ _ hB h3,
-        fun u hu => ?_⟩)
-      obtain ⟨u, hu', rfl⟩ := G.chkEmb.mem_map.1 hu
-      obtain ⟨h4, h5⟩ := mem_inter.1 hu'
-      obtain ⟨h5, h6⟩ := mem_sdiff.1 h5
-      exact mem_sdiff.2 ⟨G.chkEmb.mem_iff.2 h5, fun h7 => h6 ((mem_sep).2 ⟨h5, (h2 u h4).1 h7⟩)⟩
+    by_contra hcon
+    push Not at hcon
+    obtain ⟨B, hB, h1⟩ := exists_disjoint_of_notMem_ustar G hμ hP hA hcon.1
+    obtain ⟨B', hB', h2⟩ := exists_disjoint_of_notMem_ustar G hμ hP
+      (fun u hu => (mem_sdiff.1 hu).1) hcon.2
+    obtain ⟨u, hu⟩ := nonempty_iff.1 fun h3 : B ∩ B' = ∅ => hμ.ne (h3 ▸ hμ.inter _ _ hB hB')
+    obtain ⟨hu, hu'⟩ := mem_inter.1 hu
+    exact h2 u hu' (mem_sdiff.2 ⟨G.chkEmb.mem_iff.2 (hμ.sub _ hB u hu), h1 u hu⟩)
   ne h := by
     obtain ⟨-, B, hB, h1⟩ := (mem_ustar_chk G).1 h
     obtain ⟨u, hu⟩ := nonempty_iff.1 fun h2 : B = ∅ => hμ.ne (h2 ▸ hB)
