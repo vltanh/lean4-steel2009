@@ -115,13 +115,13 @@ theorem exists_isHomogFor_wmsTree_family (hδ : IsWoodin δ) (hδ' : IsPlus δ �
     exact ⟨h5.tree, h5.sys.mono hκκ₁, h5.proj_eq, h5.large⟩
   · intro μ' hμ' s hs hag
     have hμ₀' := hM₀.2 (hM μ' hμ').1
-    have hes := cmpS_mem hs he
+    have hes := cmp_mem_FinSeq hs he
     have hds : dom (cmp e s) = dom s := dom_cmp _ s
     have hag' : ∀ i, i ∈ succ (dom s) → app μ (rst s i) = app μ' (rst s i) := fun i hi =>
       hag i (subset_of_mem_succ_dom hs hi)
     have hdes : ∀ {i}, i ∈ succ (dom (cmp e s)) → cmp d (rst (cmp e s) i) = rst s i :=
       fun {i} hi => by
-        rw [cmp_rst_sys hes hi, cmpS_cmpS (isFunc_of_mem_FinSeq hs) he hde]
+        rw [cmp_rst_sys hes hi, cmp_cmp_cancel (isFunc_of_mem_FinSeq hs) he hde]
     rw [app_lam hμ' hD, app_pshO hs, app_pshO hs, h4 μ' hμ₀' _ hes fun i hi => ?_]
     · exact congrArg (fun F => img (FinSeq (funcs (FinSeq Z) c)) (FinSeq β) F
         (app (app Q μ') (cmp e s))) (funext fun u => ordM_congr fun i hi =>

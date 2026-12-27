@@ -11,8 +11,9 @@ public import SetModel
 * `S1.endEmb`, `D1.endEmb_iff`, `S1T.map`: end embeddings preserve `Σ₁` relations, are absolute for
   `Δ₁` relations, and commute with `Σ₁` functions.
 * `S1T.comp`: substitution of `Σ₁` functions for all variables of a `Σ₁` function.
-* `S1T.ite`, `S1T.dbl`, `S1T.evn`, `S1T.odd`, `S1T.pr`, `S1T.prod`: definitions by cases, the
-  operations on numbers and reals of the library, and the product of two sets.
+* `S1T.ite`, `S1T.dbl`, `S1T.evn`, `S1T.odd`, `S1T.pr`, `S1T.cmp`, `S1T.prod`:
+  definitions by cases, the operations on numbers and reals of the library, the composition with a
+  finite sequence, and the product of two sets.
 -/
 
 @[expose] public section
@@ -99,6 +100,12 @@ theorem _root_.SetModel.S1T.pr (hf : S1T f) (hg : S1T g) : S1T fun A c => pr (f 
   unfold SetModel.pr SetModel.natRec
   have h2 := hg.comp_init.comp_init
   refine .recV (.ite ?_ ?_ ?_) hf <;> prove_s1
+
+theorem _root_.SetModel.S1T.cmp (hf : S1T f) (hg : S1T g) :
+    S1T fun A c => cmp (f A c) (g A c) := by
+  have hf' := hf.comp_init
+  have hg' := hg.comp_init
+  unfold SetModel.cmp; prove_s1
 
 theorem _root_.SetModel.S1T.prod (hf : S1T f) (hg : S1T g) :
     S1T fun A c => prod (f A c) (g A c) := by

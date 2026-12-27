@@ -32,7 +32,7 @@ variable {W : Type u} {U : Type v} [L.Structure W] [L.Structure U]
 
 /-- The ranks of corresponding points agree. -/
 theorem wrk_transfer [IsZF W] [IsZF U] (e : EndEmb W U) {R₀ S₀ : W} {R S : U}
-    (h₀ : IsWfOn R₀ S₀) (h : IsWfOn R S) {C : U → U → Prop}
+    (h₀ : IsWfT R₀ S₀) (h : IsWfT R S) {C : U → U → Prop}
     (hC : DP fun c : Fin 2 → U => C (c 0) (c 1))
     (forth : ∀ y f f', y ∈ S₀ → f ∈ S → f' ∈ S → C (e y) f → opair f' f ∈ R →
       ∃ y', y' ∈ S₀ ∧ opair y' y ∈ R₀ ∧ C (e y') f')
@@ -47,15 +47,15 @@ theorem wrk_transfer [IsZF W] [IsZF U] (e : EndEmb W U) {R₀ S₀ : W} {R S : U
   · rw [e.map_app]; exact key _ (e.mem_iff.2 hy) hyf
   · obtain ⟨y, hy, rfl⟩ := e.mem_map.1 hy'
     refine SetModel.ext fun z => ?_
-    rw [h.mem_wrk_iff hf, ← e.map_app, e.mem_map]
+    rw [h.mem_wrk hf, ← e.map_app, e.mem_map]
     constructor
     · rintro ⟨w, hw, rfl⟩
-      obtain ⟨y₁, hy₁, h1, rfl⟩ := (h₀.mem_wrk_iff hy).1 hw
+      obtain ⟨y₁, hy₁, h1, rfl⟩ := (h₀.mem_wrk hy).1 hw
       obtain ⟨f₁, hf₁, h2, h3⟩ := back y f y₁ hy hf hy₁ hyf h1
       exact ⟨f₁, hf₁, h2, by rw [e.map_app]; exact ih f₁ hf₁ h2 _ (e.mem_iff.2 hy₁) h3⟩
     · rintro ⟨f₁, hf₁, h1, rfl⟩
       obtain ⟨y₁, hy₁, h2, h3⟩ := forth y f f₁ hy hf hf₁ hyf h1
-      exact ⟨_, (h₀.mem_wrk_iff hy).2 ⟨y₁, hy₁, h2, rfl⟩, by
+      exact ⟨_, (h₀.mem_wrk hy).2 ⟨y₁, hy₁, h2, rfl⟩, by
         rw [e.map_app]; exact (ih f₁ hf₁ h1 _ (e.mem_iff.2 hy₁) h3).symm⟩
 
 /-- A function `h ∈ W` with `f = h ∘ c` almost everywhere can be chosen with values in the ordinal
@@ -105,7 +105,7 @@ theorem uord_transfer [IsZFC W] [IsZFC U] (e : EndEmb W U) {I₀ μ₀ β : W} {
     obtain ⟨w, hw, h1⟩ := e.mem_map.1 (hc x hx)
     rw [h1, e.mem_iff, mem_sep, ← e.map_app, ← e.map_app, e.mem_iff]
     exact and_iff_right hw
-  refine wrk_transfer e (hμ₀.isWfOn hβ) (hμ₁.isWfOn (e.isOrd_iff.2 hβ))
+  refine wrk_transfer e (hμ₀.isWfT hβ) (hμ₁.isWfT (e.isOrd_iff.2 hβ))
     (C := fun y f => sep I₁ (fun x => app f x = app y (app c x)) ∈ μ₁) (by prove_def)
     (fun y f f' hy hf hf' hyf h1 => ?_) (fun y f y' hy hf hy' hyf h1 => ?_) (mem_funcs.2 hh)
     (mem_funcs.2 hf) hhf

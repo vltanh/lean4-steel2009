@@ -1,5 +1,6 @@
 module
 
+public import DerivedModel.Section2.Ultrapowers
 public import DerivedModel.Sharp.WadgeClosedLos
 public import SetModel.UniversallyBaire.Trees
 
@@ -25,22 +26,8 @@ namespace Sharp
 
 variable {V M : Type u} [L.Structure V] [L.Structure M] [IsZF V] [IsZF M] {κ : V}
 
-/-- The relation `{α < κ : f(α) ∈ g(α)} ∈ u`. -/
-def URel (κ u f g : V) : Prop := sep κ (fun α => app f α ∈ app g α) ∈ u
-
-@[defn] protected theorem _root_.SetModel.DP.sharpURel {n : ℕ} {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁)
-    (h₂ : DT f₂) (h₃ : DT f₃) (h₄ : DT f₄) : DP fun c => URel (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
-  unfold URel; prove_def
-
-/-- The relation `{α < κ : f(α) = g(α)} ∈ u`. -/
-def UEq (κ u f g : V) : Prop := sep κ (fun α => app f α = app g α) ∈ u
-
-@[defn] protected theorem _root_.SetModel.DP.sharpUEq {n : ℕ} {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁)
-    (h₂ : DT f₂) (h₃ : DT f₃) (h₄ : DT f₄) : DP fun c => UEq (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
-  unfold UEq; prove_def
-
-theorem map_uRel (i : EndEmb V M) {u : V} {f g : V} : URel (i κ) (i u) (i f) (i g) ↔ URel κ u f g := by
-  rw [URel, URel, ← i.mem_iff, i.map_sep (P := fun α => app f α ∈ app g α)
+theorem map_memU (i : EndEmb V M) {u : V} {f g : V} : MemU (i κ) (i u) (i f) (i g) ↔ MemU κ u f g := by
+  rw [MemU, MemU, ← i.mem_iff, i.map_sep (P := fun α => app f α ∈ app g α)
     (P' := fun α => app (i f) α ∈ app (i g) α) fun w _ => by rw [← i.map_app, ← i.map_app, i.mem_iff] ]
 
 namespace ChUlt
@@ -50,17 +37,17 @@ variable (J : ChUlt κ) (i : EndEmb V M) {u : M} {F F' f f' g : V} {c c' : M}
 /-- The ultrafilter is the trace of the set `u` of the larger model, and the ultrapower is well-founded there. -/
 structure IsIn (u : M) : Prop where
   mem_iff : ∀ X, X ⊆ κ → (X ∈ J.U ↔ i X ∈ u)
-  rank : ∀ F : V, ∃ r : M, ∀ f g, f ∈ F → g ∈ F → URel (i κ) u (i f) (i g) → app r (i f) ∈ app r (i g)
+  rank : ∀ F : V, ∃ r : M, ∀ f g, f ∈ F → g ∈ F → MemU (i κ) u (i f) (i g) → app r (i f) ∈ app r (i g)
 
 variable {J i}
 
-theorem IsIn.uRel_iff (h : J.IsIn i u) : URel (i κ) u (i f) (i g) ↔ J.Al fun α => app f α ∈ app g α := by
-  rw [J.al_iff_sep, h.mem_iff _ fun α hα => ((mem_sep).1 hα).1, URel,
+theorem IsIn.memU_iff (h : J.IsIn i u) : MemU (i κ) u (i f) (i g) ↔ J.Al fun α => app f α ∈ app g α := by
+  rw [J.al_iff_sep, h.mem_iff _ fun α hα => ((mem_sep).1 hα).1, MemU,
     i.map_sep (P := fun α => app f α ∈ app g α) (P' := fun α => app (i f) α ∈ app (i g) α) fun w _ => by
       rw [← i.map_app, ← i.map_app, i.mem_iff] ]
 
-theorem IsIn.uEq_iff (h : J.IsIn i u) : UEq (i κ) u (i f) (i g) ↔ J.Al fun α => app f α = app g α := by
-  rw [J.al_iff_sep, h.mem_iff _ fun α hα => ((mem_sep).1 hα).1, UEq,
+theorem IsIn.eqU_iff (h : J.IsIn i u) : EqU (i κ) u (i f) (i g) ↔ J.Al fun α => app f α = app g α := by
+  rw [J.al_iff_sep, h.mem_iff _ fun α hα => ((mem_sep).1 hα).1, EqU,
     i.map_sep (P := fun α => app f α = app g α) (P' := fun α => app (i f) α = app (i g) α) fun w _ => by
       rw [← i.map_app, ← i.map_app, i.eq_iff] ]
 
@@ -74,7 +61,7 @@ theorem IsIn.exists_min (h : J.IsIn i u) {Q : M → Prop} (hf : f ∈ F) (hQ : Q
     (P := fun y => ∃ x, x ∈ i F ∧ Q x ∧ y = app r x) ⟨app r (i f), mem_repl_of_mem (i.mem_iff.2 hf), _,
       i.mem_iff.2 hf, hQ, rfl⟩
   obtain ⟨g, hg, rfl⟩ := i.mem_map.1 hx
-  exact ⟨g, hg, h1, fun k hk hkg hQk => h2 _ (hr k g hk hg (h.uRel_iff.2 hkg))
+  exact ⟨g, hg, h1, fun k hk hkg hQk => h2 _ (hr k g hk hg (h.memU_iff.2 hkg))
     (mem_repl_of_mem (i.mem_iff.2 hk)) ⟨_, i.mem_iff.2 hk, hQk, rfl⟩⟩
 
 variable (J) in
@@ -89,34 +76,34 @@ def IsCo (F : V) (c : M) : Prop := ∀ f, f ∈ F → ∀ z, z ∈ app c (i f) �
   ∃ g, g ∈ F ∧ (J.Al fun α => app g α ∈ app f α) ∧ z = app c (i g)
 
 theorem IsIn.exists_isCo (h : J.IsIn i u) (F : V) : ∃ c, J.IsCo i F c := by
-  obtain ⟨c, hc⟩ := exists_collapse (S := i F) (R := fun y x => URel (i κ) u y x) (by prove_def)
+  obtain ⟨c, hc⟩ := exists_collapse (S := i F) (R := fun y x => MemU (i κ) u y x) (by prove_def)
     fun B hB ⟨x, hx⟩ => by
       obtain ⟨f, hf, rfl⟩ := i.mem_map.1 (hB x hx)
       obtain ⟨g, hg, h1, h2⟩ := h.exists_min (Q := fun x => x ∈ B) hf hx
       refine ⟨_, h1, fun y hy hyg => ?_⟩
       obtain ⟨k, hk, rfl⟩ := i.mem_map.1 (hB y hy)
-      exact h2 k hk (h.uRel_iff.1 hyg) hy
+      exact h2 k hk (h.memU_iff.1 hyg) hy
   refine ⟨c, fun f hf z => ?_⟩
   rw [hc _ (i.mem_iff.2 hf)]
   constructor
   · rintro ⟨y, hy, h1, rfl⟩
     obtain ⟨g, hg, rfl⟩ := i.mem_map.1 hy
-    exact ⟨g, hg, h.uRel_iff.1 h1, rfl⟩
+    exact ⟨g, hg, h.memU_iff.1 h1, rfl⟩
   · rintro ⟨g, hg, h1, rfl⟩
-    exact ⟨_, i.mem_iff.2 hg, h.uRel_iff.2 h1, rfl⟩
+    exact ⟨_, i.mem_iff.2 hg, h.memU_iff.2 h1, rfl⟩
 
 /-- Two collapses agree at functions that are equal almost everywhere. -/
 theorem IsIn.co_eq (h : J.IsIn i u) (hF : J.Cl F) (hF' : J.Cl F') (hc : J.IsCo i F c) (hc' : J.IsCo i F' c')
     (hf : f ∈ F) (hf' : f' ∈ F') (he : J.Al fun α => app f α = app f' α) : app c (i f) = app c' (i f') := by
   by_contra hcon
   obtain ⟨g, hg, ⟨y, hy, h1, h2⟩, h3⟩ := h.exists_min
-    (Q := fun x => ∃ y, y ∈ i F' ∧ UEq (i κ) u x y ∧ app c x ≠ app c' y) hf
-    ⟨_, i.mem_iff.2 hf', h.uEq_iff.2 he, hcon⟩
+    (Q := fun x => ∃ y, y ∈ i F' ∧ EqU (i κ) u x y ∧ app c x ≠ app c' y) hf
+    ⟨_, i.mem_iff.2 hf', h.eqU_iff.2 he, hcon⟩
   obtain ⟨g', hg', rfl⟩ := i.mem_map.1 hy
-  rw [h.uEq_iff] at h1
+  rw [h.eqU_iff] at h1
   have key : ∀ k k', k ∈ F → k' ∈ F' → (J.Al fun α => app k α ∈ app g α) →
       (J.Al fun α => app k α = app k' α) → app c (i k) = app c' (i k') := fun k k' hk hk' h4 h5 =>
-    by_contra fun h6 => h3 k hk h4 ⟨_, i.mem_iff.2 hk', h.uEq_iff.2 h5, h6⟩
+    by_contra fun h6 => h3 k hk h4 ⟨_, i.mem_iff.2 hk', h.eqU_iff.2 h5, h6⟩
   refine h2 (SetModel.ext fun z => ?_)
   rw [hc g hg, hc' g' hg']
   constructor
@@ -135,13 +122,13 @@ theorem IsIn.eq_of_co (h : J.IsIn i u) (hF : J.Cl F) (hF' : J.Cl F') (hc : J.IsC
     (hf : f ∈ F) (hf' : f' ∈ F') (he : app c (i f) = app c' (i f')) : J.Al fun α => app f α = app f' α := by
   by_contra hcon
   obtain ⟨g, hg, ⟨y, hy, h1, h2⟩, h3⟩ := h.exists_min
-    (Q := fun x => ∃ y, y ∈ i F' ∧ app c x = app c' y ∧ ¬ UEq (i κ) u x y) hf
-    ⟨_, i.mem_iff.2 hf', he, fun h1 => hcon (h.uEq_iff.1 h1)⟩
+    (Q := fun x => ∃ y, y ∈ i F' ∧ app c x = app c' y ∧ ¬ EqU (i κ) u x y) hf
+    ⟨_, i.mem_iff.2 hf', he, fun h1 => hcon (h.eqU_iff.1 h1)⟩
   obtain ⟨g', hg', rfl⟩ := i.mem_map.1 hy
-  rw [h.uEq_iff] at h2
+  rw [h.eqU_iff] at h2
   have key : ∀ k k', k ∈ F → k' ∈ F' → (J.Al fun α => app k α ∈ app g α) →
       app c (i k) = app c' (i k') → J.Al fun α => app k α = app k' α := fun k k' hk hk' h4 h5 =>
-    by_contra fun h6 => h3 k hk h4 ⟨_, i.mem_iff.2 hk', h5, fun h7 => h6 (h.uEq_iff.1 h7)⟩
+    by_contra fun h6 => h3 k hk h4 ⟨_, i.mem_iff.2 hk', h5, fun h7 => h6 (h.eqU_iff.1 h7)⟩
   have h4 := (J.al_or (P := fun α => app g α = app g' α)).resolve_left h2
   have h5 : (J.Al fun α => ∃ z, z ∈ app g α ∧ z ∉ app g' α) ∨ J.Al fun α => ∃ z, z ∈ app g' α ∧ z ∉ app g α := by
     refine J.al_or.imp_right fun h5 => (h4.and h5).mono fun α _ h6 => ?_

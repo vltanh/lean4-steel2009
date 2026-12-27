@@ -41,19 +41,12 @@ variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 noncomputable def sig12 (Z R : V) : V := sep (Rl V) fun x => ∃ y, y ∈ Rl V ∧
   ∀ z, IsFunc z omega Z → ∃ n, n ∈ (omega : V) ∧ opair (rst x n) (opair (rst y n) (rst z n)) ∉ R
 
-/-- The sequence of the first components of the values of `t`. -/
-noncomputable def shF (t : V) : V := lam (dom t) fun j => pfst (app t j)
-
-@[defn] protected theorem _root_.SetModel.DT.shF {f : (Fin n → V) → V} (hf : DT f) :
-    DT fun c => shF (f c) := by
-  unfold DerivedModel.shF; prove_def
-
 /-- The condition of the Shoenfield tree at the pair `(s, t)` of sequences of length `k`: the second
-components of `t` are ordinals that decrease along the part of the tree `R_{s, shF t}` with codes
+components of `t` are ordinals that decrease along the part of the tree `R_{s, fsq t}` with codes
 below `k`. -/
 def shC (c Z R k s t : V) : Prop := ∀ v, v ∈ FinSeq Z → ∀ m, m ∈ (omega : V) → dom v = succ m →
   succ m ⊆ k → app c v ∈ k → app c (rst v m) ∈ k →
-    (∀ i, i ∈ succ (succ m) → opair (rst s i) (opair (rst (shF t) i) (rst v i)) ∈ R) →
+    (∀ i, i ∈ succ (succ m) → opair (rst s i) (opair (rst (fsq t) i) (rst v i)) ∈ R) →
       psnd (app t (app c v)) ∈ psnd (app t (app c (rst v m)))
 
 @[defn] protected theorem _root_.SetModel.DP.shC {f₁ f₂ f₃ f₄ f₅ f₆ : (Fin n → V) → V} (h₁ : DT f₁)
@@ -77,24 +70,13 @@ theorem isTr_shT (c Z R κ : V) : IsTr omega (prod omega κ) (shT c Z R κ) := b
 
 variable {κ t y k i : V}
 
-theorem isFunc_shF (ht : IsFunc t k (prod omega κ)) : IsFunc (shF t) k omega := by
-  rw [shF, ht.dom_eq]
-  refine (isFn_lam _).isFunc fun j hj => ?_
-  rw [app_lam hj]
-  obtain ⟨a, b, ha, -, e⟩ := mem_prod.1 (ht.app_mem hj)
-  rw [e, pfst_opair]; exact ha
-
-theorem app_shF (ht : IsFunc t k (prod omega κ)) (hi : i ∈ k) :
-    app (shF t) i = pfst (app t i) := by
-  rw [shF, app_lam (by rwa [ht.dom_eq])]
-
-theorem rst_shF_rst (hy : IsFunc y omega (prod omega κ)) (hk : k ∈ (omega : V)) (hi : i ⊆ k) :
-    rst (shF (rst y k)) i = rst (shF y) i := by
+theorem rst_fsq_rst (hy : IsFunc y omega (prod omega κ)) (hk : k ∈ (omega : V)) (hi : i ⊆ k) :
+    rst (fsq (rst y k)) i = rst (fsq y) i := by
   have hk' := mem_omega_subset hk
   have h1 := hy.rst hk'
-  refine ((isFunc_shF h1).rst hi).ext ((isFunc_shF hy).rst fun j hj => hk' _ (hi j hj)) fun j hj => ?_
-  rw [(isFunc_shF h1).app_rst hi hj, (isFunc_shF hy).app_rst (fun j hj => hk' _ (hi j hj)) hj,
-    app_shF h1 (hi j hj), app_shF hy (hk' _ (hi j hj)), hy.app_rst hk' (hi j hj)]
+  refine ((isFunc_fsq h1).rst hi).ext ((isFunc_fsq hy).rst fun j hj => hk' _ (hi j hj)) fun j hj => ?_
+  rw [(isFunc_fsq h1).app_rst hi hj, (isFunc_fsq hy).app_rst (fun j hj => hk' _ (hi j hj)) hj,
+    app_fsq h1 (hi j hj), app_fsq hy (hk' _ (hi j hj)), hy.app_rst hk' (hi j hj)]
 
 end Defs
 
@@ -110,7 +92,7 @@ theorem mem_sig12_of_shT (hc : IsInj c (FinSeq Z) omega)
   rw [projM_omega] at hx
   have hxf := (mem_proj.1 hx).1
   obtain ⟨y, hy, h⟩ := exists_of_mem_proj_iniTree (by prove_def) hx
-  refine mem_sig12.2 ⟨mem_Rl.2 hxf, shF y, mem_Rl.2 (isFunc_shF hy), fun z hz => ?_⟩
+  refine mem_sig12.2 ⟨mem_Rl.2 hxf, fsq y, mem_Rl.2 (isFunc_fsq hy), fun z hz => ?_⟩
   by_contra hcon
   push Not at hcon
   have hzr : ∀ n, n ∈ (omega : V) → rst z n ∈ FinSeq Z := fun n hn =>
@@ -133,7 +115,7 @@ theorem mem_sig12_of_shT (hc : IsInj c (FinSeq Z) omega)
         · exact (isOrd_of_mem_omega hn').1 _ hi
         · exact fun _ h => h
       have hiN : i ⊆ succ N := fun j hj => hNt _ (hN1 _ (hM1 _ (hi' _ hj)))
-      rw [rst_shF_rst hy (succ_mem_omega hN) hiN, rst_rst hiN, rst_rst hi']
+      rw [rst_fsq_rst hy (succ_mem_omega hN) hiN, rst_rst hiN, rst_rst hi']
       exact hcon i (mem_omega_subset (succ_mem_omega hn') i hi)
   rwa [hr, hy.app_rst hNs (hNt _ (hN1 _ hM2)), hy.app_rst hNs (hNt _ hN2)] at h1
 
@@ -190,8 +172,8 @@ theorem mem_shT_of_sig12 (hc : IsInj c (FinSeq Z) omega) (hκ : IsOrd κ)
     fun j hj => app_lam hj
   have hb : IsFunc b omega (prod omega κ) := (isFn_lam _).isFunc fun j hj => by
     rw [hb1 j hj]; exact opair_mem_prod.2 ⟨hyf.app_mem hj, h0 j⟩
-  have hby : shF b = y := (isFunc_shF hb).ext hyf fun j hj => by
-    rw [app_shF hb hj, hb1 j hj, pfst_opair]
+  have hby : fsq b = y := (isFunc_fsq hb).ext hyf fun j hj => by
+    rw [app_fsq hb hj, hb1 j hj, pfst_opair]
   rw [projM_omega]
   refine EndEmb.mem_proj_iniTree (EndEmb.id V) (by prove_def) hxf hb fun k s t hk _ _ hs ht => ?_
   simp only [EndEmb.id_apply] at hs ht
@@ -211,7 +193,7 @@ theorem mem_shT_of_sig12 (hc : IsInj c (FinSeq Z) omega) (hκ : IsOrd κ)
     · exact fun _ h => h
   have hik : i ⊆ succ k := fun j hj => hmk _ (him _ hj)
   have h2 := hR i hi
-  rwa [rst_rst hik, rst_shF_rst hb hk' hik, hby] at h2
+  rwa [rst_rst hik, rst_fsq_rst hb hk' hik, hby] at h2
 
 /-- **The projection of the Shoenfield tree** is the `Σ¹₂` set, for an uncountable ordinal `κ`. -/
 theorem projM_shT (hc : IsInj c (FinSeq Z) omega) (hκ : IsOrd κ) (hκω : ¬ κ ≼ᶜ omega) :
@@ -227,18 +209,14 @@ section Outer
 variable {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U]
   (e : EndEmb W U) {c Z R κ k s t : W}
 
-theorem _root_.SetModel.EndEmb.map_shF (t : W) : e (shF t) = shF (e t) := by
-  rw [shF, shF, ← e.map_dom]
-  exact e.map_lam fun w _ => by simp
-
 theorem _root_.SetModel.EndEmb.shC_iff :
     shC (e c) (e Z) (e R) (e k) (e s) (e t) ↔ shC c Z R k s t := by
   have h1 : ∀ v m : W, (∀ i, i ∈ succ (succ (e m)) →
-      opair (rst (e s) i) (opair (rst (shF (e t)) i) (rst (e v) i)) ∈ e R) ↔
-      ∀ i, i ∈ succ (succ m) → opair (rst s i) (opair (rst (shF t) i) (rst v i)) ∈ R := fun v m => by
+      opair (rst (e s) i) (opair (rst (fsq (e t)) i) (rst (e v) i)) ∈ e R) ↔
+      ∀ i, i ∈ succ (succ m) → opair (rst s i) (opair (rst (fsq t) i) (rst v i)) ∈ R := fun v m => by
     rw [← e.map_succ, ← e.map_succ, e.forall_mem]
     refine forall_congr' fun i => imp_congr_right fun _ => ?_
-    rw [← e.map_shF, ← e.map_rst, ← e.map_rst, ← e.map_rst, ← e.map_opair, ← e.map_opair, e.mem_iff]
+    rw [← e.map_fsq_all, ← e.map_rst, ← e.map_rst, ← e.map_rst, ← e.map_opair, ← e.map_opair, e.mem_iff]
   unfold shC
   rw [← e.map_FinSeq, e.forall_mem]
   refine forall_congr' fun v => imp_congr_right fun _ => ?_

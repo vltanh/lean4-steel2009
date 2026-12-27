@@ -166,10 +166,10 @@ theorem isWHTree_exT (hκ : IsOrd κ) (h : IsHomogFor κ omega Z T μ) :
       refine ⟨h4, mem_sect.2 ⟨(mem_pw.1 h5).1, opair_mem_exT.2 ⟨⟨h8.rst_mem_FinSeq hn,
         (mem_pw.1 h5).1⟩, ?_, ?_, fun i hi hi' => ?_⟩⟩⟩
       · rw [(mem_pw.1 h5).2, hdom hn, dom_rst_branch h8 hn]
-      · rw [pr₁_zp h6 h7, pr₂_zp h6 h7]; exact h2.2
+      · rw [fsq_zp h6 h7, snq_zp h6 h7]; exact h2.2
       · rw [dom_rst_branch h8 hn] at hi hi'
         have h9 := mem_omega_subset hn
-        rw [pr₁_zp h6 h7, h8.app_rst h9 hi, hwf.app_rst h9 hi', evn, app_lam (h9 i hi)]
+        rw [fsq_zp h6 h7, h8.app_rst h9 hi, hwf.app_rst h9 hi', evn, app_lam (h9 i hi)]
   · rintro ⟨t, -, h1, h2, h3⟩
     have hx' := mem_Rl.1 hx
     obtain ⟨f, hf, h4⟩ := h1.ctblComplete_iff.1 h2

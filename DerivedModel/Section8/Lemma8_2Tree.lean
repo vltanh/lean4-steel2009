@@ -149,9 +149,6 @@ section Codes
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {κ Y β E l x c μ a t i : V}
 
-/-- The finite sequence of numbers with the code `i`, and `∅` if there is none. -/
-noncomputable def nodeC (i : V) : V := SetModel.sUnion (sep (FinSeq omega) fun u => cod u = i)
-
 /-- The sequence of numbers that a sequence of `1`-tuples of numbers gives. -/
 noncomputable def unTup (t : V) : V := lam (dom t) fun i => app (app t i) ∅
 
@@ -161,7 +158,7 @@ noncomputable def sysC (c : V) : V :=
 
 /-- The sequence of the pairs of the value of `μ` at the node with the code `i` and the value of `a`
 at `i`. -/
-noncomputable def codC (μ a : V) : V := lam omega fun i => opair (app μ (dcS (nodeC i))) (app a i)
+noncomputable def codC (μ a : V) : V := lam omega fun i => opair (app μ (dcS (ofCod i))) (app a i)
 
 /-- The sequences `c` that code a system `μ` in `H^1_Y` and a sequence of ordinals that descends
 along `x` in the ultrapowers by the measures of `E(μ)`. -/
@@ -170,9 +167,6 @@ noncomputable def witM (κ Y β E l x : V) : V :=
     sysC c ∈ HSys (num 1) κ Y ∧ ∀ m, m ∈ (omega : V) → psnd (app c (succ m)) ∈
       jj (FinSeq β) l (app (app E (sysC c)) (rst x m)) (app (app E (sysC c)) (rst x (succ m))) m
         (psnd (app c m))
-
-@[defn] protected theorem DT.nodeC {f : (Fin n → V) → V} (hf : DT f) : DT fun c => nodeC (f c) := by
-  unfold DerivedModel.nodeC; prove_def
 
 @[defn] protected theorem DT.unTup {f : (Fin n → V) → V} (hf : DT f) : DT fun c => unTup (f c) := by
   unfold DerivedModel.unTup; prove_def
@@ -201,24 +195,6 @@ noncomputable def witM (κ Y β E l x : V) : V :=
     UT fun A c => witM (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) (f₅ A c) (f₆ A c) := by
   unfold DerivedModel.witM; prove_up
 
-theorem nodeC_cod {s : V} (hs : s ∈ FinSeq (omega : V)) : nodeC (cod s) = s :=
-    SetModel.ext fun z => by
-  rw [nodeC, mem_sUnion]
-  constructor
-  · rintro ⟨v, hv, hz⟩
-    obtain ⟨hv, h1⟩ := (mem_sep).1 hv
-    exact cod_inj hv hs h1 ▸ hz
-  · exact fun hz => ⟨s, (mem_sep).2 ⟨hs, rfl⟩, hz⟩
-
-theorem nodeC_mem (i : V) : nodeC i ∈ FinSeq (omega : V) := by
-  by_cases h : ∃ s, s ∈ FinSeq (omega : V) ∧ cod s = i
-  · obtain ⟨s, hs, rfl⟩ := h
-    rwa [nodeC_cod hs]
-  · rw [show nodeC i = ∅ from eq_empty_iff.2 fun z hz => by
-      obtain ⟨v, hv, -⟩ := mem_sUnion.1 hz
-      exact h ⟨v, (mem_sep).1 hv⟩]
-    exact empty_mem_FinSeq _
-
 theorem unTup_mem (ht : t ∈ FinSeq (funcs (num 1) (omega : V))) : unTup t ∈ FinSeq (omega : V) := by
   obtain ⟨hd, hf⟩ := mem_FinSeq_dom ht
   refine mem_FinSeq.2 ⟨dom t, hd, isFunc_lam fun i hi => ?_⟩
@@ -240,7 +216,7 @@ theorem app_sysC (ht : t ∈ FinSeq (funcs (num 1) (omega : V))) :
 theorem sysC_codC (hμ : IsFunc μ (FinSeq (funcs (num 1) omega)) Y) : sysC (codC μ a) = μ :=
   IsFn.ext (isFn_lam _) hμ.isFn fun t ht => by
     have h1 := unTup_mem ht
-    rw [app_sysC ht, codC, app_lam (cod_mem h1), pfst_opair, nodeC_cod h1, dcS_unTup ht]
+    rw [app_sysC ht, codC, app_lam (cod_mem h1), pfst_opair, ofCod_cod h1, dcS_unTup ht]
 
 theorem mem_witM : c ∈ witM κ Y β E l x ↔
     IsFunc c omega (prod (meas₁ κ) (jS (FinSeq β) l (Ults (FinSeq β)))) ∧
@@ -370,7 +346,7 @@ theorem StgF.exists_tree (hAD : AD V) (hdc : DCon (Rl V)) (hθ : IsTheta θ) (h�
     have h4 : sysC (codC μ a) = μ := sysC_codC hμ'.1
     refine ⟨codC μ a, mem_witM.2 ⟨isFunc_lam fun i hi => opair_mem_prod.2 ⟨?_, ?_⟩, by
       rwa [h4], fun m hm => ?_⟩⟩
-    · exact hμ'.2.func.app_mem (dcS_spec _ (nodeC_mem i)).1
+    · exact hμ'.2.func.app_mem (dcS_spec _ (ofCod_mem i)).1
     · refine mem_jS.2 ⟨_, hU hμ hx hi, ?_⟩
       have := (h3 i hi).1
       rwa [app_lam hi] at this

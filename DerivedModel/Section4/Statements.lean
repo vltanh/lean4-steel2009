@@ -78,7 +78,7 @@ theorem theorem4_1 [Countable V] (hδ : IsWoodin δ) (hδ' : IsPlus δ δ') {Z' 
   · obtain ⟨ν, hν, rfl⟩ := (mem_repl).1 hμ
     exact hW.isMeasOn_cimg (mem_inter.1 hν).2
   · have hxf := (mem_projM.1 hx).1
-    have hcx : cmp (lam omega fun n => n) x = x := (isFn_cmpS hxf).ext hxf.isFn fun n hn => by
+    have hcx : cmp (lam omega fun n => n) x = x := (isFn_cmp hxf).ext hxf.isFn fun n hn => by
       rw [app_cmp_of_isFunc hxf hn, hid _ (hxf.app_mem hn)]
     obtain ⟨t, ht, hta⟩ := ha x hxf (fun n hn => hωa _ (hxf.app_mem hn))
       (hW.compl x hxf (hcx.symm ▸ hx))

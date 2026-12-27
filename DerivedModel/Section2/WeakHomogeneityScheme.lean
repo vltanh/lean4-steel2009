@@ -64,12 +64,6 @@ noncomputable def padZ (Y Z : V) : V := prod (succ Z) (FinSeq Y)
 noncomputable def padU (s t u : V) : V :=
   lam (dom u) fun j => opair (app u j) (rst s (cod (rst t (succ j))))
 
-/-- The sequence of the first coordinates. -/
-noncomputable def unpad (w : V) : V := lam (dom w) fun j => pfst (app w j)
-
-/-- The finite sequence of numbers with the code `i`. -/
-noncomputable def ofCod (i : V) : V := sUnion (sep (FinSeq omega) fun t => cod t = i)
-
 /-- The pair of `s` and the sequence with the code `dom s` belongs to `D`. -/
 def IsNd (D s : V) : Prop := ofCod (dom s) ∈ FinSeq (omega : V) ∧ cod (ofCod (dom s)) = dom s ∧
   opair s (ofCod (dom s)) ∈ D
@@ -99,12 +93,6 @@ variable {n : ℕ}
 @[defn] protected theorem DT.padU {f₁ f₂ f₃ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
     (h₃ : DT f₃) : DT fun c => padU (f₁ c) (f₂ c) (f₃ c) := by unfold DerivedModel.padU; prove_def
 
-@[defn] protected theorem DT.unpad {f : (Fin n → V) → V} (h : DT f) :
-    DT fun c => unpad (f c) := by unfold DerivedModel.unpad; prove_def
-
-@[defn] protected theorem DT.ofCod {f : (Fin n → V) → V} (h : DT f) :
-    DT fun c => ofCod (f c) := by unfold DerivedModel.ofCod; prove_def
-
 @[defn] protected theorem DP.isNd {f₁ f₂ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂) :
     DP fun c => IsNd (f₁ c) (f₂ c) := by unfold DerivedModel.IsNd; prove_def
 
@@ -128,13 +116,6 @@ theorem cod_empty : cod (∅ : V) = ∅ := by rw [cod, dom_empty, encn_empty]
 theorem dom_eq_empty_iff (hs : s ∈ FinSeq Y) : dom s = ∅ ↔ s = ∅ :=
   ⟨fun h => mem_pw_zero.1 (mem_pw.2 ⟨hs, h⟩), fun h => by rw [h, dom_empty]⟩
 
-theorem ofCod_cod (ht : t ∈ FinSeq (omega : V)) : ofCod (cod t) = t := by
-  have h1 : ∀ t', t' ∈ sep (FinSeq omega) (fun t' => cod t' = cod t) ↔ t' = t := fun t' => by
-    rw [mem_sep]; exact ⟨fun h => cod_inj h.1 ht h.2, by rintro rfl; exact ⟨ht, rfl⟩⟩
-  exact SetModel.ext fun z => by
-    rw [ofCod, mem_sUnion]
-    exact ⟨fun ⟨y, hy, hz⟩ => (h1 y).1 hy ▸ hz, fun hz => ⟨t, (h1 t).2 rfl, hz⟩⟩
-
 /-- `cod (t ↾ k) ⊆ cod (t ↾ m)` for `k ≤ m ≤ dom t`. -/
 theorem cod_rst_mono (ht : t ∈ FinSeq (omega : V)) {m : V} (hm : m ∈ (omega : V))
     (hmt : m ⊆ dom t) (hk : k ∈ (omega : V)) (hkm : k ⊆ m) : cod (rst t k) ⊆ cod (rst t m) := by
@@ -155,10 +136,6 @@ theorem dom_padU : dom (padU s t u) = dom u := (isFn_padU s t u).dom_eq
 theorem app_padU (hk : k ∈ dom u) :
     app (padU s t u) k = opair (app u k) (rst s (cod (rst t (succ k)))) := app_lam hk
 
-theorem dom_unpad : dom (unpad w) = dom w := (isFn_lam _).dom_eq
-
-theorem app_unpad (hk : k ∈ dom w) : app (unpad w) k = pfst (app w k) := app_lam hk
-
 theorem rst_mem_FinSeq' (hs : s ∈ FinSeq Y) (ht : t ∈ FinSeq (omega : V)) :
     rst s (cod t) ∈ FinSeq Y := rst_mem_FinSeq_of_mem_omega hs (cod_mem ht)
 
@@ -170,11 +147,11 @@ theorem padU_mem (hs : s ∈ FinSeq Y) (ht : t ∈ FinSeq (omega : V)) (hu : u �
       rst_mem_FinSeq' hs (rst_mem_FinSeq_of_mem_omega ht
         (succ_mem_omega (mem_omega_of_mem (dom_mem_omega hu) hj)))⟩⟩
 
-theorem unpad_padU (hu : u ∈ FinSeq Z) : unpad (padU s t u) = u := by
+theorem fsq_padU (hu : u ∈ FinSeq Z) : fsq (padU s t u) = u := by
   refine IsFn.ext (x := dom u) ?_ (isFunc_of_mem_FinSeq hu).isFn fun k hk => ?_
-  · have h : IsFn (unpad (padU s t u)) (dom (padU s t u)) := isFn_lam _
+  · have h : IsFn (fsq (padU s t u)) (dom (padU s t u)) := isFn_lam _
     rwa [dom_padU] at h
-  · rw [app_unpad (by rwa [dom_padU]), app_padU hk, pfst_opair]
+  · rw [app_fsq_dom (by rwa [dom_padU]), app_padU hk, pfst_opair]
 
 /-- The padded sequences cohere. -/
 theorem rst_padU (ht : t ∈ FinSeq (omega : V)) (hu : u ∈ pw Z (dom t)) (hk : k ∈ dom t) :
@@ -538,7 +515,7 @@ theorem whomS_padS : whomS Y (padZ Y Z) (padS Y Z ρ D) = sep (funcs omega Y) fu
       rw [(hy2 hn).1]; exact (hy2 hn).2
     refine ⟨y, mem_Rl.2 hy, hyD, (h.isMeasTower_brT hx hy hyD).ctblComplete_iff.2 fun A hA => ?_⟩
     obtain ⟨f, hf, hfA⟩ := hT.ctblComplete_iff.1 hC
-      (lam omega fun n => sep (FinSeq (padZ Y Z)) fun w => unpad w ∈ app A n) fun n hn => by
+      (lam omega fun n => sep (FinSeq (padZ Y Z)) fun w => fsq w ∈ app A n) fun n hn => by
         have h1 := hA n hn
         rw [app_brT hn] at h1
         have h2 := (h.meas _ _ (hx.rst_mem_FinSeq (cod_mem (hy.rst_mem_FinSeq hn)))
@@ -547,19 +524,19 @@ theorem whomS_padS : whomS Y (padZ Y Z) (padS Y Z ρ D) = sep (funcs omega Y) fu
         rw [app_lam hn, hT' hn, ← (hy2 hn).1]
         refine (h.padM_ae (hx.rst_mem_FinSeq (cod_mem (hy.rst_mem_FinSeq hn)))
           (hy.rst_mem_FinSeq hn) (dom_rst_branch hx (cod_mem (hy.rst_mem_FinSeq hn)))
-          (hyD n hn) (P := fun w => unpad w ∈ app A n)).2 ?_
-        exact ae_of_mem h2 h1 fun u hu => by rwa [unpad_padU (h2.sub _ h1 u hu)]
+          (hyD n hn) (P := fun w => fsq w ∈ app A n)).2 ?_
+        exact ae_of_mem h2 h1 fun u hu => by rwa [fsq_padU (h2.sub _ h1 u hu)]
     have h3 : ∀ n, n ∈ (omega : V) → rst (lam omega fun j => pfst (app f j)) n ∈ app A n :=
       fun n hn => by
         have h1 := hfA n hn
         rw [app_lam hn] at h1
         have h2 := ((mem_sep).1 h1).2
-        have h4 : unpad (rst f n) = rst (lam omega fun j => pfst (app f j)) n := by
-          have h5 : IsFn (unpad (rst f n)) (dom (rst f n)) := isFn_lam _
+        have h4 : fsq (rst f n) = rst (lam omega fun j => pfst (app f j)) n := by
+          have h5 : IsFn (fsq (rst f n)) (dom (rst f n)) := isFn_lam _
           rw [dom_rst_branch hf hn] at h5
           have h6 := (isFn_lam omega (F := fun j => pfst (app f j))).rst (mem_omega_subset hn)
           refine h5.ext h6.isFn fun j hj => ?_
-          rw [app_unpad (by rwa [dom_rst_branch hf hn]), hf.app_rst (mem_omega_subset hn) hj,
+          rw [app_fsq_dom (by rwa [dom_rst_branch hf hn]), hf.app_rst (mem_omega_subset hn) hj,
             (isFn_lam omega (F := fun j => pfst (app f j))).app_rst (mem_omega_subset hn) hj,
             app_lam (mem_omega_of_mem hn hj)]
         rwa [h4] at h2

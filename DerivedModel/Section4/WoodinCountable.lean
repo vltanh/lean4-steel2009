@@ -145,7 +145,7 @@ theorem opair_rst_mem_preT (hx : IsFunc x omega α) (hf : IsFunc f omega δ) {n 
     (hn : n ∈ (omega : V)) : opair (rst x n) (rst f n) ∈ preT α δ b e T ↔
       opair (rst (cmp b x) n) (rst (cmp e f) n) ∈ T := by
   have hns := mem_omega_subset hn
-  rw [opair_mem_preT, rst_cmpS hx hns, rst_cmpS hf hns, dom_rst_branch hx hn, dom_rst_branch hf hn]
+  rw [opair_mem_preT, rst_cmp hx hns, rst_cmp hf hns, dom_rst_branch hx hn, dom_rst_branch hf hn]
   exact ⟨fun h => h.2.2, fun h => ⟨⟨hx.rst_mem_FinSeq hn, hf.rst_mem_FinSeq hn⟩, rfl, h⟩⟩
 
 theorem mem_projM_of_preT (hb : ∀ ξ, ξ ∈ α → app b ξ ∈ Y) (he : ∀ ξ, ξ ∈ δ → app e ξ ∈ Z)
@@ -255,7 +255,7 @@ theorem woodinData_of [Countable V] (hS : HasStrongEmb δ) (hδ' : IsPlus δ δ'
       obtain ⟨f, hf, h3⟩ := h1 J _ h2
       rw [map_preT]
       refine mem_projM.2 ⟨hx, f, hf, fun n hn => (opair_rst_mem_preT hx hf hn).2 ?_⟩
-      rw [rst_cmpS hf (mem_omega_subset hn)]
+      rw [rst_cmp hf (mem_omega_subset hn)]
       exact h3 n hn
     · right
       rw [h.generic _ hP' J, mem_sdiff, not_and, not_not] at h2
@@ -263,7 +263,7 @@ theorem woodinData_of [Countable V] (hS : HasStrongEmb δ) (hδ' : IsPlus δ δ'
       rw [map_preT]
       refine mem_projM.2 ⟨hx, g, hg, fun n hn => (opair_rst_mem_preT hx hg hn).2 ?_⟩
       rw [show cmp (i (lam Z' fun z => z)) g = g from
-        (isFn_cmpS hg).ext hg.isFn fun k hk => by
+        (isFn_cmp hg).ext hg.isFn fun k hk => by
           rw [app_cmp_of_isFunc hg hk]
           obtain ⟨z, hz, h4⟩ := i.mem_map.1 (hg.app_mem hk)
           rw [h4, ← i.map_app, app_lam hz] ]
@@ -393,7 +393,7 @@ theorem cTw_image {S S' w t : V} (hw : IsFunc w omega α) (ht : CTw κ (preT α 
     (hS : ∀ n, n ∈ (omega : V) → cimg κ Z e (app t n) ∈ S') :
     CTw Z T S' (cmp b w) (lam omega fun n => cimg κ Z e (app t n)) :=
   CTw.cimg (fun ξ hξ => h.func_e ξ (h.isLim.1.1 _ h.κ_mem _ hξ)) ht (fun n u hn _ hsu => by
-    rw [rst_cmpS hw (mem_omega_subset hn)]
+    rw [rst_cmp hw (mem_omega_subset hn)]
     exact (opair_mem_preT.1 hsu).2.2) hS
 
 theorem isMeasOn_cimg {μ : V} (hμ : μ ∈ meas κ κ) :
@@ -432,7 +432,7 @@ theorem isWHTree [Countable V] {b₀ : V} (hb₀ : IsFunc b₀ Y α)
   have hxf := (mem_projM.1 hx).1
   let w : V := cmp b₀ x
   have hw : IsFunc w omega α := WT.isFunc_cmp (fun y hy => hb₀.app_mem hy) hxf
-  have hbw : cmp b w = x := (isFn_cmpS hw).ext hxf.isFn fun n hn => by
+  have hbw : cmp b w = x := (isFn_cmp hw).ext hxf.isFn fun n hn => by
     rw [app_cmp_of_isFunc hw hn, app_cmp_of_isFunc hxf hn, hbb _ (hxf.app_mem hn)]
   have hwT := h.compl w hw (hbw.symm ▸ hx)
   -- the union of the closures of the finite parts of `w`
@@ -477,7 +477,7 @@ theorem isWHTree [Countable V] {b₀ : V} (hb₀ : IsFunc b₀ Y α)
   obtain ⟨i, hi, hmi, h5⟩ := hq' m k hm hk
   refine ⟨i, hi, ((hM _ (hxf.rst_mem_FinSeq hi)).2 ?_).trans ?_ |>.symm⟩ <;>
     rw [dom_rst_branch hxf hi, h5, pfst_opair, psnd_opair, rst_rst hmi,
-      ← rst_cmpS hxf (mem_omega_subset hm), h4]
+      ← rst_cmp hxf (mem_omega_subset hm), h4]
   exact ht.1.app_mem hn
 
 end WoodinData

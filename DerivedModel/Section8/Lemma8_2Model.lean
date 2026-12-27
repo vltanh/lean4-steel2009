@@ -302,9 +302,9 @@ theorem exists_tree_of_scs {G : V} (hAD : AD V) (hdc : DCon (Rl V)) (hG : G ⊆ 
       fun g hg => ?_).of_subset (fun μ hμ => mem_funcs.2 (mem_HSys.1 hμ).1) hne
     · exact mem_funcs.2 (isFunc_lam fun t ht => (mem_funcs.1 hf).app_mem (cod_mem (unTup_mem ht)))
     · have hg := mem_funcs.1 hg
-      refine ⟨lam omega fun i => app g (dcS (nodeC i)), mem_funcs.2 (isFunc_lam fun i _ =>
-        hg.app_mem (dcS_spec _ (nodeC_mem i)).1), (isFn_lam _).ext hg.isFn fun t ht => ?_⟩
-      rw [app_lam ht, app_lam (cod_mem (unTup_mem ht)), nodeC_cod (unTup_mem ht), dcS_unTup ht]
+      refine ⟨lam omega fun i => app g (dcS (ofCod i)), mem_funcs.2 (isFunc_lam fun i _ =>
+        hg.app_mem (dcS_spec _ (ofCod_mem i)).1), (isFn_lam _).ext hg.isFn fun t ht => ?_⟩
+      rw [app_lam ht, app_lam (cod_mem (unTup_mem ht)), ofCod_cod (unTup_mem ht), dcS_unTup ht]
   refine ⟨δ, T, repl (HSys (num 1) κ Y) rlS, hδ, hT, hTo, hI.image (fun μ hμ => mem_repl_of_mem hμ)
     fun D hD => ?_, (h2 x hx).2 hx', fun y hy => ?_, fun hxo => ?_⟩
   · obtain ⟨μ, hμ, rfl⟩ := (mem_repl).1 hD
@@ -452,14 +452,14 @@ theorem exists_code_of_isHomog (hAD : AD W) (hθ : IsTheta θ) (hκ : κ ∈ θ)
     obtain ⟨y, hy, rfl⟩ := hs₁ S' (mem_power.2 hS')
     exact ⟨InL.emb _ y, (EndEmb.mem_Rl_iff _).2 hy, by rw [hh, EndEmb.map_app]⟩
   obtain ⟨N, hN⟩ : ∃ N, N = sep (Rl W) fun w => app h (SetModel.odd w) ∈ app ν
-    (nodeC (app (evn w) ∅)) := ⟨_, rfl⟩
+    (ofCod (app (evn w) ∅)) := ⟨_, rfl⟩
   have hNm : ∀ {s y}, s ∈ FinSeq (omega : W) → y ∈ Rl W → (jn (cstR (cod s)) y ∈ N ↔
     app h y ∈ app ν s) :=
     fun {s y} hs hy => by
       have hc := cstR_mem (cod_mem hs)
       rw [hN, mem_sep, and_iff_right (jn_mem hc hy), evn_jn hc hy, odd_jn hc hy,
         app_cstR empty_mem_omega,
-        nodeC_cod hs]
+        ofCod_cod hs]
   have hνs : ∀ {s S}, s ∈ FinSeq (omega : W) → S ∈ app ν s → S ⊆ FinSeq κ := fun hs hS =>
     (mem_meas₁.1 (hν.func.app_mem hs)).ult.sub _ hS
   obtain ⟨B, hB, hBs⟩ := exists_tsec 2 (fun n => if n = 0 then nmR g else N) fun n => by

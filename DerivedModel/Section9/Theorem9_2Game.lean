@@ -466,36 +466,17 @@ section Transfer
 
 variable {M N E P Q J r s q σ l θ f A : V} {n : ℕ}
 
-/-- The sequence `J ∘ s`. -/
-noncomputable def mvSq (J s : V) : V := lam (dom s) fun i => app J (app s i)
-
-@[defn] protected theorem DT.mvSq {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
-    DT fun c => mvSq (f c) (g c) := by unfold DerivedModel.mvSq; prove_def
-
-theorem isFunc_mvSq {d : V} (hJ : IsFunc J M N) (hs : IsFunc s d M) : IsFunc (mvSq J s) d N := by
-  rw [mvSq, hs.dom_eq]
-  exact (isFn_lam _).isFunc fun i hi => by rw [app_lam hi]; exact hJ.app_mem (hs.app_mem hi)
-
-theorem app_mvSq {d i : V} (hs : IsFunc s d M) (hi : i ∈ d) : app (mvSq J s) i = app J (app s i) := by
-  rw [mvSq, hs.dom_eq]; exact app_lam hi
-
-theorem rst_mvSq {k : V} (hJ : IsFunc J M N) (hq : IsFunc q omega M) (hk : k ⊆ omega) :
-    rst (mvSq J q) k = mvSq J (rst q k) :=
-  ((isFunc_mvSq hJ hq).rst hk).ext (isFunc_mvSq hJ (hq.rst hk)) fun i hi => by
-    rw [(isFunc_mvSq hJ hq).app_rst hk hi, app_mvSq hq (hk i hi), app_mvSq (hq.rst hk) hi,
-      hq.app_rst hk hi]
-
 /-- A winning strategy is carried along a bijection. -/
 theorem wins_of_bij (hJ : IsFunc J M N) (hr : IsFunc r N M) (h1 : ∀ b, b ∈ N → app J (app r b) = b)
-    (hσ : Wins N σ E Q) (hP : ∀ q, IsFunc q omega M → mvSq J q ∈ Q → q ∈ P) : ∃ σ', Wins M σ' E P := by
-  have hm : ∀ s, s ∈ FinSeq M → mvSq J s ∈ FinSeq N := fun s hs =>
-    let ⟨n, hn, h2⟩ := mem_FinSeq.1 hs; mem_FinSeq.2 ⟨n, hn, isFunc_mvSq hJ h2⟩
-  refine ⟨lam (FinSeq M) fun s => app r (app σ (mvSq J s)), (isFn_lam _).isFunc fun s hs => by
+    (hσ : Wins N σ E Q) (hP : ∀ q, IsFunc q omega M → cmp J q ∈ Q → q ∈ P) : ∃ σ', Wins M σ' E P := by
+  have hm : ∀ s, s ∈ FinSeq M → cmp J s ∈ FinSeq N := fun s hs =>
+    let ⟨n, hn, h2⟩ := mem_FinSeq.1 hs; mem_FinSeq.2 ⟨n, hn, isFunc_cmp_of h2 hJ⟩
+  refine ⟨lam (FinSeq M) fun s => app r (app σ (cmp J s)), (isFn_lam _).isFunc fun s hs => by
     rw [app_lam hs]; exact hr.app_mem (hσ.1.app_mem (hm s hs)), fun q hq hf => hP q hq ?_⟩
-  refine hσ.2 _ (isFunc_mvSq hJ hq) fun n hn hnE => ?_
+  refine hσ.2 _ (isFunc_cmp_of hq hJ) fun n hn hnE => ?_
   have h2 := hq.rst_mem_FinSeq hn
-  rw [app_mvSq hq hn, hf n hn hnE, app_lam h2, h1 _ (hσ.1.app_mem (hm _ h2)),
-    rst_mvSq hJ hq (mem_omega_subset hn)]
+  rw [app_cmp_of_isFunc hq hn, hf n hn hnE, app_lam h2, h1 _ (hσ.1.app_mem (hm _ h2)),
+    rst_cmp hq (mem_omega_subset hn)]
 
 theorem isImR_of_leC (hM : M ≼ᶜ l) (hl : IsImR l) (h0 : ∃ a, a ∈ M) : IsImR M := by
   obtain ⟨j, hj, hinj⟩ := hM
@@ -550,26 +531,26 @@ theorem isDet_of_leC (hdet : ∀ l f A : V, l ∈ θ → l ≠ ∅ → IsCtsM l 
   have hβθ : β ∈ θ := hθ.mem_of_isImR hβO (hMI.image (F := app J) (fun m hm => hJ.app_mem hm) hJs)
   have hβ0 : β ≠ ∅ := fun h1 => notMem_empty _ (h1 ▸ hJ.app_mem ha₀)
   -- the payoff on `β`
-  have hc : ∀ p, p ∈ funcs omega β → mvSq r p ∈ funcs omega M :=
-    fun p hp => mem_funcs.2 (isFunc_mvSq hr (mem_funcs.1 hp))
-  have hg : ∀ p, p ∈ funcs omega β → app (lam (funcs omega β) fun p => app f (mvSq r p)) p =
-      app f (mvSq r p) := fun p hp => app_lam hp
-  have hcts : IsCtsM β (lam (funcs omega β) fun p => app f (mvSq r p)) := by
+  have hc : ∀ p, p ∈ funcs omega β → cmp r p ∈ funcs omega M :=
+    fun p hp => mem_funcs.2 (isFunc_cmp_of (mem_funcs.1 hp) hr)
+  have hg : ∀ p, p ∈ funcs omega β → app (lam (funcs omega β) fun p => app f (cmp r p)) p =
+      app f (cmp r p) := fun p hp => app_lam hp
+  have hcts : IsCtsM β (lam (funcs omega β) fun p => app f (cmp r p)) := by
     refine ⟨(isFn_lam _).isFunc fun p hp => by rw [app_lam hp]; exact hf.1.app_mem (hc p hp),
       fun p k hp hk => ?_⟩
     obtain ⟨m, hm, h1⟩ := hf.2 _ k (hc p hp) hk
     refine ⟨m, hm, fun q hq h2 => ?_⟩
     rw [hg p hp, hg q hq]
     refine h1 _ (hc q hq) ?_
-    rw [rst_mvSq hr (mem_funcs.1 hq) (mem_omega_subset hm),
-      rst_mvSq hr (mem_funcs.1 hp) (mem_omega_subset hm), h2]
-  have hback : ∀ q, IsFunc q omega M → mvSq r (mvSq J q) = q := fun q hq =>
-    (isFunc_mvSq hr (isFunc_mvSq hJ hq)).ext hq fun i hi => by
-      rw [app_mvSq (isFunc_mvSq hJ hq) hi, app_mvSq hq hi, hrJ _ (hq.app_mem hi)]
+    rw [rst_cmp (mem_funcs.1 hq) (mem_omega_subset hm),
+      rst_cmp (mem_funcs.1 hp) (mem_omega_subset hm), h2]
+  have hback : ∀ q, IsFunc q omega M → cmp r (cmp J q) = q := fun q hq =>
+    (isFunc_cmp_of (isFunc_cmp_of hq hJ) hr).ext hq fun i hi => by
+      rw [app_cmp_of_isFunc (isFunc_cmp_of hq hJ) hi, app_cmp_of_isFunc hq hi, hrJ _ (hq.app_mem hi)]
   have hiff : ∀ q, IsFunc q omega M →
-      (mvSq J q ∈ sep (funcs omega β) (fun p =>
-        app (lam (funcs omega β) fun p => app f (mvSq r p)) p ∈ A) ↔ app f q ∈ A) := fun q hq => by
-    have h1 := mem_funcs.2 (isFunc_mvSq hJ hq)
+      (cmp J q ∈ sep (funcs omega β) (fun p =>
+        app (lam (funcs omega β) fun p => app f (cmp r p)) p ∈ A) ↔ app f q ∈ A) := fun q hq => by
+    have h1 := mem_funcs.2 (isFunc_cmp_of hq hJ)
     rw [(mem_sep), hg _ h1, hback q hq, and_iff_right h1]
   rcases hdet β _ A hβθ hβ0 hcts hA with ⟨σ, hσ⟩ | ⟨σ, hσ⟩
   · exact .inl (wins_of_bij hJ hr (fun b hb => (hr1 b hb).2) hσ fun q hq h1 =>

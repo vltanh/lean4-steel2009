@@ -86,9 +86,6 @@ section Nodes
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- The composition `s ∘ t` of finite sequences. -/
-noncomputable def cmpS (s t : V) : V := lam (dom t) fun j => app s (app t j)
-
 /-- The sequences of the first, second and third components of the values `⟨w, ⟨r, s⟩⟩` of `q`. -/
 noncomputable def cp₁ (q : V) : V := lam (dom q) fun i => pfst (app q i)
 
@@ -105,7 +102,7 @@ def srC (S κ b F e k p q : V) : Prop :=
   (∀ j, j ∈ succ k → dbl j ∈ succ k → app p j = app (cp₁ q) (dbl j)) ∧
   opair (cp₁ q) (cp₂ q) ∈ S ∧ app (cp₃ q) ∅ = κ ∧ (succ ∅ ∈ succ k → app (cp₃ q) (succ ∅) = b) ∧
   (∀ i, i ∈ succ k → succ (succ (dbl i)) ∈ succ k →
-    app (cp₃ q) (succ (succ (dbl i))) = app F (cmpS (cp₃ q) (app e i))) ∧
+    app (cp₃ q) (succ (succ (dbl i))) = app F (cmp (cp₃ q) (app e i))) ∧
   ∀ n, n ∈ succ k → ∀ m, m ∈ succ k → succ (dbl (pr n m)) ∈ succ k →
     (app (cp₁ q) (succ (dbl (pr n m))) = ∅ ↔ app (cp₃ q) n ∈ app (cp₃ q) m)
 
@@ -116,7 +113,7 @@ def IsSrB (S κ b F e x w r s : V) : Prop :=
   (∀ j, j ∈ (omega : V) → app x j = app w (dbl j)) ∧
   (∀ k, k ∈ (omega : V) → opair (rst w (succ k)) (rst r (succ k)) ∈ S) ∧
   app s ∅ = κ ∧ app s (succ ∅) = b ∧
-  (∀ i, i ∈ (omega : V) → app s (succ (succ (dbl i))) = app F (cmpS s (app e i))) ∧
+  (∀ i, i ∈ (omega : V) → app s (succ (succ (dbl i))) = app F (cmp s (app e i))) ∧
   ∀ n, n ∈ (omega : V) → ∀ m, m ∈ (omega : V) →
     (app w (succ (dbl (pr n m))) = ∅ ↔ app s n ∈ app s m)
 
@@ -174,7 +171,7 @@ theorem forall_srC_iff (he : IsEnS e) (hx : IsFunc x omega omega) (hf : IsFunc f
   have hl : ∀ k : V, k ∈ succ k := fun k => mem_succ.2 (.inr rfl)
   have h0 : ∀ {k : V}, k ∈ (omega : V) → ∅ ∈ succ k := fun hk => empty_mem_succ hk
   have hcm : ∀ {k i}, k ∈ (omega : V) → i ∈ succ k →
-      cmpS (rst (cp₃ f) (succ k)) (app e i) = cmpS (cp₃ f) (app e i) := fun {k i} hk hi => by
+      cmp (rst (cp₃ f) (succ k)) (app e i) = cmp (cp₃ f) (app e i) := fun {k i} hk hi => by
     refine lam_congr fun j hj => ?_
     have h4 := (he.1 i (hs hk i hi)).2 j hj
     exact h3.app_rst (hs hk) ((isOrd_of_mem_omega (succ_mem_omega hk)).1 i hi _ h4)
@@ -326,11 +323,11 @@ theorem IsSrB.closed (he : IsEnS e) (hs : IsFunc s omega M) (hB : IsSrB S κ b F
     have h2 := (opair_mem_prod.1 (hs.1 _ hi)).1
     exact ⟨i, h2, ((hs.opair_mem_iff h2).1 hi).symm⟩
   obtain ⟨i, hi, rfl⟩ := he.2 u (mem_FinSeq.2 ⟨m, hm, hu.isFunc fun j hj => (h1 j hj).1⟩)
-  have h2 : cmpS s (app e i) = t := by
-    have h3 : IsFn (cmpS s (app e i)) (dom (app e i)) := isFn_lam _
+  have h2 : cmp s (app e i) = t := by
+    have h3 : IsFn (cmp s (app e i)) (dom (app e i)) := isFn_lam _
     rw [hu.dom_eq] at h3
     refine h3.ext ht.isFn fun j hj => ?_
-    rw [cmpS, app_lam (hu.dom_eq.symm ▸ hj)]; exact (h1 j hj).2
+    rw [SetModel.cmp, app_lam (hu.dom_eq.symm ▸ hj)]; exact (h1 j hj).2
   rw [← h2, ← hB.2.2.2.2.1 i hi]
   exact hr _ (succ_mem_omega (succ_mem_omega (dbl_mem hi)))
 
@@ -462,27 +459,27 @@ that satisfies the conditions of the search tree. -/
 theorem exists_hull_enum {X F κ b e : V} (hX : X ≼ᶜ omega) (he : IsEnS e) (hκ : κ ∈ X) (hb : b ∈ X)
     (hF : ∀ t, t ∈ FinSeq X → app F t ∈ X) : ∃ s, IsFunc s omega X ∧
       (∀ z, z ∈ X → ∃ i, i ∈ (omega : V) ∧ app s i = z) ∧ app s ∅ = κ ∧ app s (succ ∅) = b ∧
-        ∀ i, i ∈ (omega : V) → app s (succ (succ (dbl i))) = app F (cmpS s (app e i)) := by
+        ∀ i, i ∈ (omega : V) → app s (succ (succ (dbl i))) = app F (cmp s (app e i)) := by
   have h0 := empty_mem_omega (V := V)
   obtain ⟨q, -, hq, hq'⟩ := exists_enum_omega κ hX
   have hq : ∀ m, m ∈ (omega : V) → app q m ∈ X := fun m hm => (hq m hm).elim id fun h => h ▸ hκ
   -- the composition of a long sequence with the sequences of the enumeration
   have hc : ∀ {t n i}, IsFunc t n X → n ∈ (omega : V) → i ∈ (omega : V) → i ⊆ n →
-      cmpS t (app e i) ∈ FinSeq X := fun {t n i} ht hn hi hin => by
+      cmp t (app e i) ∈ FinSeq X := fun {t n i} ht hn hi hin => by
     obtain ⟨h1, h2⟩ := he.1 i hi
     obtain ⟨m, hm, h3⟩ := mem_FinSeq.1 h1
     refine mem_FinSeq.2 ⟨m, hm, ?_⟩
-    have h4 : IsFn (cmpS t (app e i)) (dom (app e i)) := isFn_lam _
+    have h4 : IsFn (cmp t (app e i)) (dom (app e i)) := isFn_lam _
     rw [h3.dom_eq] at h4
     refine h4.isFunc fun j hj => ?_
     have hj' : j ∈ dom (app e i) := h3.dom_eq.symm ▸ hj
-    rw [cmpS, app_lam hj']
+    rw [SetModel.cmp, app_lam hj']
     exact ht.app_mem (hin _ (h2 j hj'))
   have hsub : ∀ {i}, i ∈ (omega : V) → i ⊆ succ (succ (dbl i)) := fun hi z hz =>
     mem_succ.2 (.inl (mem_succ.2 (.inl (subset_dbl hi z hz))))
   -- the next value
   obtain ⟨G, -, hG⟩ := exists_fn (R := fun t z => z ∈ X ∧ (dom t = ∅ → z = κ) ∧ (dom t = succ ∅ → z = b) ∧
-      (∀ i, i ∈ (omega : V) → dom t = succ (succ (dbl i)) → z = app F (cmpS t (app e i))) ∧
+      (∀ i, i ∈ (omega : V) → dom t = succ (succ (dbl i)) → z = app F (cmp t (app e i))) ∧
         ∀ i, i ∈ (omega : V) → dom t = succ (succ (succ (dbl i))) → z = app q i) (FinSeq X) fun t ht => by
     obtain ⟨n, hn, htn⟩ := mem_FinSeq.1 ht
     rw [htn.dom_eq]

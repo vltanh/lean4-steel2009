@@ -31,6 +31,14 @@ def EqU (I μ f g : V) : Prop := sep I (fun i => app f i = app g i) ∈ μ
 /-- `f(i) ∈ g(i)` for `μ`-almost all `i ∈ I`. -/
 def MemU (I μ f g : V) : Prop := sep I (fun i => app f i ∈ app g i) ∈ μ
 
+@[defn] protected theorem DP.eqU {n : ℕ} {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
+    (h₃ : DT f₃) (h₄ : DT f₄) : DP fun c => EqU (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
+  unfold EqU; prove_def
+
+@[defn] protected theorem DP.memU {n : ℕ} {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
+    (h₃ : DT f₃) (h₄ : DT f₄) : DP fun c => MemU (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
+  unfold MemU; prove_def
+
 /-- The ultrapower `Ult(V, μ)`: the classes `[f]_μ` of the functions of `V` with domain `I`. -/
 def MUlt (I μ : V) : Type u := Quot fun f g : Fnc I => EqU I μ f.1 g.1
 

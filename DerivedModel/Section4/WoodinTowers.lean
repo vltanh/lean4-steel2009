@@ -39,7 +39,7 @@ namespace WT
 
 theorem isFunc_cmp (he : ∀ y, y ∈ Y → app e y ∈ Z) (hu : IsFunc u k Y) :
     IsFunc (cmp e u) k Z :=
-  (isFn_cmpS hu).isFunc fun i hi => by rw [app_cmp_of_isFunc hu hi]; exact he _ (hu.app_mem hi)
+  (isFn_cmp hu).isFunc fun i hi => by rw [app_cmp_of_isFunc hu hi]; exact he _ (hu.app_mem hi)
 
 theorem cmp_mem_FinSeq (he : ∀ y, y ∈ Y → app e y ∈ Z) (hu : u ∈ FinSeq Y) :
     cmp e u ∈ FinSeq Z :=
@@ -53,7 +53,7 @@ theorem rst_cmp_FinSeq (hu : u ∈ FinSeq Y) (hm : m ∈ (omega : V)) :
     rst (cmp e u) m = cmp e (rst u m) := by
   have hf := isFunc_of_mem_FinSeq hu
   rcases omega_total hm (dom_mem_omega hu) with h | h
-  · exact rst_cmpS hf h
+  · exact rst_cmp hf h
   · have h1 : ∀ v : V, dom v = dom u → IsFn v (dom v) → rst v m = v := fun v hv hv' => by
       refine SetModel.ext fun p => ⟨fun hp => rst_subset p hp, fun hp => ?_⟩
       obtain ⟨x, hx, hxp⟩ := (hv'.mem_iff (p := p)).1 hp
@@ -134,7 +134,7 @@ theorem ctblComplete_cimg (he : ∀ y, y ∈ Y → app e y ∈ Z) (h : IsMeasTow
   refine ⟨cmp e f, (WT.isFunc_cmp he hf).isFn, fun n hn => ?_⟩
   have h2 := h1 n hn
   rw [app_lam hn] at h2
-  rw [rst_cmpS hf (mem_omega_subset hn)]
+  rw [rst_cmp hf (mem_omega_subset hn)]
   exact ((mem_sep).1 h2).2
 
 @[defn] protected theorem DP.cTw {n : ℕ} {f₁ f₂ f₃ f₄ f₅ : (Fin n → V) → V} (h₁ : DT f₁)

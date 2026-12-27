@@ -11,7 +11,6 @@ Lemmas for the proofs of Corollary 3.4 and Theorem 3.6 of J. R. Steel, *The deri
 The trees are defined by absolute formulas, so an end embedding maps each of them to the tree that
 the same operation gives from the images (`map_comb`, `map_closedTree`, `map_opT`, `map_exT`).
 
-* `cps x a`: the sequence `k ↦ x(a(k))`; `pr₁ t`, `pr₂ t`: the components of a sequence of pairs.
 * `comb a₁ Z₁ T₁ a₂ Z₂ T₂`: a tree that projects to the set of the reals `x` with `x ∘ a₁ ∈ p[T₁]`
   and `x ∘ a₂ ∈ p[T₂]` (`mem_projM_comb`).
 * `closedRl S`: the closed set of the reals whose finite restrictions belong to `S`. `closedTree S`
@@ -34,74 +33,24 @@ section Comb
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
-/-- The composition of the sequence `x` with the function `a` on `ω`. -/
-noncomputable def cps (x a : V) : V := lam omega fun k => app x (app a k)
-
-@[defn] protected theorem DT.cps {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
-    DT fun c => cps (f c) (g c) := by unfold DerivedModel.cps; prove_def
-
-theorem isFunc_cps {x a M : V} (hx : IsFunc x omega M) (ha : IsFunc a omega omega) :
-    IsFunc (cps x a) omega M :=
-  (isFn_lam _).isFunc fun k hk => by rw [app_lam hk]; exact hx.app_mem (ha.app_mem hk)
-
-theorem app_cps {x a k : V} (hk : k ∈ (omega : V)) : app (cps x a) k = app x (app a k) :=
-  app_lam hk
-
-/-- The sequences of the first and of the second components of a sequence of pairs. -/
-noncomputable def pr₁ (t : V) : V := lam (dom t) fun j => pfst (app t j)
-
-@[inherit_doc pr₁] noncomputable def pr₂ (t : V) : V := lam (dom t) fun j => psnd (app t j)
-
-@[defn] protected theorem DT.pr₁ {f : (Fin n → V) → V} (hf : DT f) : DT fun c => pr₁ (f c) := by
-  unfold DerivedModel.pr₁; prove_def
-
-@[defn] protected theorem DT.pr₂ {f : (Fin n → V) → V} (hf : DT f) : DT fun c => pr₂ (f c) := by
-  unfold DerivedModel.pr₂; prove_def
-
 variable {a a₁ Z₁ T₁ a₂ Z₂ T₂ s t x d k y y₁ y₂ : V}
 
-theorem isFunc_pr₁ (ht : IsFunc t d (prod Z₁ Z₂)) : IsFunc (pr₁ t) d Z₁ := by
-  rw [pr₁, ht.dom_eq]
-  exact (isFn_lam _).isFunc fun j hj => by
-    obtain ⟨a, b, ha, -, h⟩ := mem_prod.1 (ht.app_mem hj)
-    rw [app_lam hj, h, pfst_opair]; exact ha
-
-theorem isFunc_pr₂ (ht : IsFunc t d (prod Z₁ Z₂)) : IsFunc (pr₂ t) d Z₂ := by
-  rw [pr₂, ht.dom_eq]
-  exact (isFn_lam _).isFunc fun j hj => by
-    obtain ⟨a, b, -, hb, h⟩ := mem_prod.1 (ht.app_mem hj)
-    rw [app_lam hj, h, psnd_opair]; exact hb
-
-theorem rst_pr₁ (ht : IsFunc t d (prod Z₁ Z₂)) (hk : k ⊆ d) :
-    rst (pr₁ t) k = pr₁ (rst t k) := by
-  have h1 := ht.rst hk
-  refine ((isFunc_pr₁ ht).rst hk).ext (isFunc_pr₁ h1) fun j hj => ?_
-  rw [(isFunc_pr₁ ht).app_rst hk hj, pr₁, pr₁, app_lam (by rw [ht.dom_eq]; exact hk j hj),
-    app_lam (by rw [h1.dom_eq]; exact hj), ht.app_rst hk hj]
-
-theorem rst_pr₂ (ht : IsFunc t d (prod Z₁ Z₂)) (hk : k ⊆ d) :
-    rst (pr₂ t) k = pr₂ (rst t k) := by
-  have h1 := ht.rst hk
-  refine ((isFunc_pr₂ ht).rst hk).ext (isFunc_pr₂ h1) fun j hj => ?_
-  rw [(isFunc_pr₂ ht).app_rst hk hj, pr₂, pr₂, app_lam (by rw [ht.dom_eq]; exact hk j hj),
-    app_lam (by rw [h1.dom_eq]; exact hj), ht.app_rst hk hj]
-
-theorem pr₁_zp (h₁ : IsFunc y₁ d Z₁) (h₂ : IsFunc y₂ d Z₂) : pr₁ (zp y₁ y₂) = y₁ := by
+theorem fsq_zp (h₁ : IsFunc y₁ d Z₁) (h₂ : IsFunc y₂ d Z₂) : fsq (zp y₁ y₂) = y₁ := by
   have h := isFunc_zp_prod h₁ h₂
-  refine (isFunc_pr₁ h).ext h₁ fun j hj => ?_
-  rw [pr₁, app_lam (by rw [h.dom_eq]; exact hj), zp, app_lam (by rw [h₁.dom_eq]; exact hj),
+  refine (isFunc_fsq h).ext h₁ fun j hj => ?_
+  rw [fsq, app_lam (by rw [h.dom_eq]; exact hj), zp, app_lam (by rw [h₁.dom_eq]; exact hj),
     pfst_opair]
 
-theorem pr₂_zp (h₁ : IsFunc y₁ d Z₁) (h₂ : IsFunc y₂ d Z₂) : pr₂ (zp y₁ y₂) = y₂ := by
+theorem snq_zp (h₁ : IsFunc y₁ d Z₁) (h₂ : IsFunc y₂ d Z₂) : snq (zp y₁ y₂) = y₂ := by
   have h := isFunc_zp_prod h₁ h₂
-  refine (isFunc_pr₂ h).ext h₂ fun j hj => ?_
-  rw [pr₂, app_lam (by rw [h.dom_eq]; exact hj), zp, app_lam (by rw [h₁.dom_eq]; exact hj),
+  refine (isFunc_snq h).ext h₂ fun j hj => ?_
+  rw [snq, app_lam (by rw [h.dom_eq]; exact hj), zp, app_lam (by rw [h₁.dom_eq]; exact hj),
     psnd_opair]
 
-theorem zp_pr (ht : IsFunc t d (prod Z₁ Z₂)) : zp (pr₁ t) (pr₂ t) = t := by
-  refine (isFunc_zp_prod (isFunc_pr₁ ht) (isFunc_pr₂ ht)).ext ht fun j hj => ?_
+theorem zp_fsq_snq (ht : IsFunc t d (prod Z₁ Z₂)) : zp (fsq t) (snq t) = t := by
+  refine (isFunc_zp_prod (isFunc_fsq ht) (isFunc_snq ht)).ext ht fun j hj => ?_
   obtain ⟨a, b, -, -, h⟩ := mem_prod.1 (ht.app_mem hj)
-  rw [zp, app_lam (by rw [(isFunc_pr₁ ht).dom_eq]; exact hj), pr₁, pr₂,
+  rw [zp, app_lam (by rw [(isFunc_fsq ht).dom_eq]; exact hj), fsq, snq,
     app_lam (by rw [ht.dom_eq]; exact hj), app_lam (by rw [ht.dom_eq]; exact hj), h, pfst_opair,
     psnd_opair]
 
@@ -117,12 +66,12 @@ def CombC (a T s t k : V) : Prop := (∀ j, j ∈ k → app a j ∈ dom s) →
 `x ∘ a₂`. -/
 noncomputable def comb (a₁ Z₁ T₁ a₂ Z₂ T₂ : V) : V :=
   sep (prod (FinSeq omega) (FinSeq (prod Z₁ Z₂))) fun p => dom (pfst p) = dom (psnd p) ∧
-    ∀ k, k ∈ succ (dom (pfst p)) → CombC a₁ T₁ (pfst p) (pr₁ (psnd p)) k ∧
-      CombC a₂ T₂ (pfst p) (pr₂ (psnd p)) k
+    ∀ k, k ∈ succ (dom (pfst p)) → CombC a₁ T₁ (pfst p) (fsq (psnd p)) k ∧
+      CombC a₂ T₂ (pfst p) (snq (psnd p)) k
 
 theorem opair_mem_comb : opair s t ∈ comb a₁ Z₁ T₁ a₂ Z₂ T₂ ↔
     (s ∈ FinSeq (omega : V) ∧ t ∈ FinSeq (prod Z₁ Z₂)) ∧ dom s = dom t ∧ ∀ k, k ∈ succ (dom s) →
-      CombC a₁ T₁ s (pr₁ t) k ∧ CombC a₂ T₂ s (pr₂ t) k := by
+      CombC a₁ T₁ s (fsq t) k ∧ CombC a₂ T₂ s (snq t) k := by
   rw [comb, mem_sep, opair_mem_prod, pfst_opair, psnd_opair]
 
 theorem CombC.of_rst {T t t' k s' : V} (h : CombC a T s t k)
@@ -173,8 +122,8 @@ theorem isTr_comb : IsTr omega (prod Z₁ Z₂) (comb a₁ Z₁ T₁ a₂ Z₂ T
       obtain ⟨h2, h3⟩ := h k hk2
       have h4 : k ⊆ dom t := fun i hi => hd ▸ h1 i (hk1 i hi)
       refine ⟨h2.of_rst hs2 ?_, h3.of_rst hs2 ?_⟩
-      · rw [rst_pr₁ (ht'.rst (hd ▸ h1)) hk1, rst_pr₁ ht' h4, rst_rst hk1]
-      · rw [rst_pr₂ (ht'.rst (hd ▸ h1)) hk1, rst_pr₂ ht' h4, rst_rst hk1]
+      · rw [rst_fsq (ht'.rst (hd ▸ h1)) hk1, rst_fsq ht' h4, rst_rst hk1]
+      · rw [rst_snq (ht'.rst (hd ▸ h1)) hk1, rst_snq ht' h4, rst_rst hk1]
     · rcases rst_cases ht hm with h3 | ⟨-, h3⟩
       · have h4 : m = dom t := SetModel.ext fun i => ⟨h3 i, fun hi => h1 i (hd ▸ hi)⟩
         rw [h2, h4, rst_dom_self ht]; exact h0
@@ -220,14 +169,14 @@ theorem mem_projM_comb (ha₁ : IsFunc a₁ omega omega) (ha₂ : IsFunc a₂ om
       cps x a₁ ∈ projM T₁ omega Z₁ ∧ cps x a₂ ∈ projM T₂ omega Z₂ := by
   have key : ∀ y, IsFunc x omega omega → IsFunc y omega (prod Z₁ Z₂) →
       ((∀ n, n ∈ (omega : V) → opair (rst x n) (rst y n) ∈ comb a₁ Z₁ T₁ a₂ Z₂ T₂) ↔
-        (∀ k, k ∈ (omega : V) → opair (rst (cps x a₁) k) (rst (pr₁ y) k) ∈ T₁) ∧
-          ∀ k, k ∈ (omega : V) → opair (rst (cps x a₂) k) (rst (pr₂ y) k) ∈ T₂) := fun y hx hy => by
-    rw [← CombC.branch ha₁ hx (isFunc_pr₁ hy), ← CombC.branch ha₂ hx (isFunc_pr₂ hy)]
+        (∀ k, k ∈ (omega : V) → opair (rst (cps x a₁) k) (rst (fsq y) k) ∈ T₁) ∧
+          ∀ k, k ∈ (omega : V) → opair (rst (cps x a₂) k) (rst (snq y) k) ∈ T₂) := fun y hx hy => by
+    rw [← CombC.branch ha₁ hx (isFunc_fsq hy), ← CombC.branch ha₂ hx (isFunc_snq hy)]
     have h1 : ∀ n, n ∈ (omega : V) → (opair (rst x n) (rst y n) ∈ comb a₁ Z₁ T₁ a₂ Z₂ T₂ ↔
-        ∀ k, k ∈ succ n → CombC a₁ T₁ (rst x n) (rst (pr₁ y) n) k ∧
-          CombC a₂ T₂ (rst x n) (rst (pr₂ y) n) k) := fun n hn => by
+        ∀ k, k ∈ succ n → CombC a₁ T₁ (rst x n) (rst (fsq y) n) k ∧
+          CombC a₂ T₂ (rst x n) (rst (snq y) n) k) := fun n hn => by
       have h2 := mem_omega_subset hn
-      rw [opair_mem_comb, dom_rst_branch hx hn, dom_rst_branch hy hn, rst_pr₁ hy h2, rst_pr₂ hy h2,
+      rw [opair_mem_comb, dom_rst_branch hx hn, dom_rst_branch hy hn, rst_fsq hy h2, rst_snq hy h2,
         and_iff_right rfl, and_iff_right ⟨hx.rst_mem_FinSeq hn, hy.rst_mem_FinSeq hn⟩]
     exact ⟨fun h => ⟨fun n hn k hk => ((h1 n hn).1 (h n hn) k hk).1,
       fun n hn k hk => ((h1 n hn).1 (h n hn) k hk).2⟩,
@@ -236,10 +185,10 @@ theorem mem_projM_comb (ha₁ : IsFunc a₁ omega omega) (ha₂ : IsFunc a₂ om
   constructor
   · rintro ⟨hx, y, hy, h⟩
     obtain ⟨h1, h2⟩ := (key y hx hy).1 h
-    exact ⟨hx, ⟨isFunc_cps hx ha₁, _, isFunc_pr₁ hy, h1⟩, isFunc_cps hx ha₂, _, isFunc_pr₂ hy, h2⟩
+    exact ⟨hx, ⟨isFunc_cps hx ha₁, _, isFunc_fsq hy, h1⟩, isFunc_cps hx ha₂, _, isFunc_snq hy, h2⟩
   · rintro ⟨hx, ⟨-, y₁, h1, h2⟩, -, y₂, h3, h4⟩
     refine ⟨hx, zp y₁ y₂, isFunc_zp_prod h1 h3, (key _ hx (isFunc_zp_prod h1 h3)).2 ?_⟩
-    rw [pr₁_zp h1 h3, pr₂_zp h1 h3]
+    rw [fsq_zp h1 h3, snq_zp h1 h3]
     exact ⟨h2, h4⟩
 
 end Comb
@@ -248,18 +197,6 @@ section Emb
 
 variable {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U]
   (e : EndEmb W U)
-
-theorem map_cps (x a : W) : e (cps x a) = cps (e x) (e a) := by
-  rw [cps, e.map_lam (F' := fun k => app (e x) (app (e a) k)) fun k _ => by
-    rw [e.map_app, e.map_app], e.map_omega]; rfl
-
-theorem map_pr₁ (t : W) : e (pr₁ t) = pr₁ (e t) := by
-  rw [pr₁, e.map_lam (F' := fun k => pfst (app (e t) k)) fun k _ => by
-    rw [e.map_pfst, e.map_app], e.map_dom]; rfl
-
-theorem map_pr₂ (t : W) : e (pr₂ t) = pr₂ (e t) := by
-  rw [pr₂, e.map_lam (F' := fun k => psnd (app (e t) k)) fun k _ => by
-    rw [e.map_psnd, e.map_app], e.map_dom]; rfl
 
 theorem combC_iff {a T s t k : W} : CombC (e a) (e T) (e s) (e t) (e k) ↔ CombC a T s t k := by
   unfold CombC
@@ -270,10 +207,11 @@ theorem combC_iff {a T s t k : W} : CombC (e a) (e T) (e s) (e t) (e k) ↔ Comb
 theorem map_comb (a₁ Z₁ T₁ a₂ Z₂ T₂ : W) : e (comb a₁ Z₁ T₁ a₂ Z₂ T₂) =
     comb (e a₁) (e Z₁) (e T₁) (e a₂) (e Z₂) (e T₂) := by
   rw [comb, comb, e.map_sep (P' := fun p => dom (pfst p) = dom (psnd p) ∧
-    ∀ k, k ∈ succ (dom (pfst p)) → CombC (e a₁) (e T₁) (pfst p) (pr₁ (psnd p)) k ∧
-      CombC (e a₂) (e T₂) (pfst p) (pr₂ (psnd p)) k) fun p _ => ?_]
+    ∀ k, k ∈ succ (dom (pfst p)) → CombC (e a₁) (e T₁) (pfst p) (fsq (psnd p)) k ∧
+      CombC (e a₂) (e T₂) (pfst p) (snq (psnd p)) k) fun p _ => ?_]
   · simp only [e.map_prod, e.map_FinSeq, e.map_omega]
-  · simp only [← e.map_pfst, ← e.map_psnd, ← map_pr₁, ← map_pr₂, ← e.map_dom, ← e.map_succ,
+  · simp only [← e.map_pfst, ← e.map_psnd, ← e.map_fsq_all, ← e.map_snq_all, ← e.map_dom,
+      ← e.map_succ,
       e.eq_iff, e.forall_mem, combC_iff]
 
 end Emb
@@ -408,16 +346,16 @@ variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 /-- The tree on `ω × (ω × Z)` that searches for a real `w` with even half `x` and for a branch of
 the tree `T` over `w`. -/
 noncomputable def exT (Z T : V) : V := sep (prod (FinSeq omega) (FinSeq (prod omega Z))) fun p =>
-  dom (pfst p) = dom (psnd p) ∧ opair (pr₁ (psnd p)) (pr₂ (psnd p)) ∈ T ∧
+  dom (pfst p) = dom (psnd p) ∧ opair (fsq (psnd p)) (snq (psnd p)) ∈ T ∧
     ∀ i, i ∈ dom (pfst p) → dbl i ∈ dom (pfst p) →
-      app (pfst p) i = app (pr₁ (psnd p)) (dbl i)
+      app (pfst p) i = app (fsq (psnd p)) (dbl i)
 
 variable {Z T s t x y A : V}
 
 theorem opair_mem_exT : opair s t ∈ exT Z T ↔
     (s ∈ FinSeq (omega : V) ∧ t ∈ FinSeq (prod omega Z)) ∧ dom s = dom t ∧
-      opair (pr₁ t) (pr₂ t) ∈ T ∧ ∀ i, i ∈ dom s → dbl i ∈ dom s →
-        app s i = app (pr₁ t) (dbl i) := by
+      opair (fsq t) (snq t) ∈ T ∧ ∀ i, i ∈ dom s → dbl i ∈ dom s →
+        app s i = app (fsq t) (dbl i) := by
   rw [exT, mem_sep, opair_mem_prod, pfst_opair, psnd_opair]
 
 theorem isTr_exT (hT : IsTr omega Z T) : IsTr omega (prod omega Z) (exT Z T) := by
@@ -435,11 +373,11 @@ theorem isTr_exT (hT : IsTr omega Z T) : IsTr omega (prod omega Z) (exT Z T) := 
       have hdt := dom_rst ht (hd ▸ h1)
       refine opair_mem_exT.2 ⟨⟨rst_mem_FinSeq_of_mem_omega hs hm,
         rst_mem_FinSeq_of_mem_omega ht hm⟩, by rw [hds, hdt], ?_, fun i hi hi' => ?_⟩
-      · rw [← rst_pr₁ ht' (hd ▸ h1), ← rst_pr₂ ht' (hd ▸ h1)]
+      · rw [← rst_fsq ht' (hd ▸ h1), ← rst_snq ht' (hd ▸ h1)]
         exact hT.2 _ _ m h hm
       · rw [hds] at hi hi'
-        rw [(isFunc_of_mem_FinSeq hs).app_rst h1 hi, ← rst_pr₁ ht' (hd ▸ h1),
-          (isFunc_pr₁ ht').app_rst (hd ▸ h1) hi']
+        rw [(isFunc_of_mem_FinSeq hs).app_rst h1 hi, ← rst_fsq ht' (hd ▸ h1),
+          (isFunc_fsq ht').app_rst (hd ▸ h1) hi']
         exact h' i (h1 i hi) (h1 _ hi')
     · rcases rst_cases ht hm with h3 | ⟨-, h3⟩
       · have h4 : m = dom t := SetModel.ext fun i => ⟨h3 i, fun hi => h1 i (hd ▸ hi)⟩
@@ -451,13 +389,13 @@ theorem mem_projM_exT : x ∈ projM (exT Z T) omega (prod omega Z) ↔
   rw [mem_projM]
   constructor
   · rintro ⟨hx, y, hy, h⟩
-    have h1 := isFunc_pr₁ hy
-    have h2 := isFunc_pr₂ hy
-    refine ⟨pr₁ y, mem_projM.2 ⟨h1, pr₂ y, h2, fun k hk => ?_⟩,
+    have h1 := isFunc_fsq hy
+    have h2 := isFunc_snq hy
+    refine ⟨fsq y, mem_projM.2 ⟨h1, snq y, h2, fun k hk => ?_⟩,
       (isFunc_evn h1).ext hx fun k hk => ?_⟩
     · have h3 := (opair_mem_exT.1 (h k hk)).2.2.1
       have h4 := mem_omega_subset hk
-      rwa [← rst_pr₁ hy h4, ← rst_pr₂ hy h4] at h3
+      rwa [← rst_fsq hy h4, ← rst_snq hy h4] at h3
     · have hk' := dbl_mem hk
       have h5 := succ_mem_omega hk'
       have h4 := mem_omega_subset h5
@@ -467,7 +405,7 @@ theorem mem_projM_exT : x ∈ projM (exT Z T) omega (prod omega Z) ↔
         · exact mem_succ.2 (.inl h)
         · exact mem_succ.2 (.inr h)
       have h3 := (opair_mem_exT.1 (h _ h5)).2.2.2 k
-      rw [dom_rst_branch hx h5, hx.app_rst h4 h6, ← rst_pr₁ hy h4,
+      rw [dom_rst_branch hx h5, hx.app_rst h4 h6, ← rst_fsq hy h4,
         h1.app_rst h4 (mem_succ.2 (.inr rfl))] at h3
       rw [evn, app_lam hk]
       exact (h3 h6 (mem_succ.2 (.inr rfl))).symm
@@ -478,9 +416,9 @@ theorem mem_projM_exT : x ∈ projM (exT Z T) omega (prod omega Z) ↔
     have h4 := mem_omega_subset hk
     refine opair_mem_exT.2 ⟨⟨(isFunc_evn hw).rst_mem_FinSeq hk, h1.rst_mem_FinSeq hk⟩, by
       rw [dom_rst_branch (isFunc_evn hw) hk, dom_rst_branch h1 hk], ?_, fun i hi hi' => ?_⟩
-    · rw [← rst_pr₁ h1 h4, ← rst_pr₂ h1 h4, pr₁_zp hw hy, pr₂_zp hw hy]; exact h k hk
+    · rw [← rst_fsq h1 h4, ← rst_snq h1 h4, fsq_zp hw hy, snq_zp hw hy]; exact h k hk
     · rw [dom_rst_branch (isFunc_evn hw) hk] at hi hi'
-      rw [(isFunc_evn hw).app_rst h4 hi, ← rst_pr₁ h1 h4, pr₁_zp hw hy, hw.app_rst h4 hi', evn,
+      rw [(isFunc_evn hw).app_rst h4 hi, ← rst_fsq h1 h4, fsq_zp hw hy, hw.app_rst h4 hi', evn,
         app_lam (h4 i hi)]
 
 theorem mem_exRl_iff (hA : A ⊆ Rl V) : x ∈ exRl A ↔ ∃ w, w ∈ A ∧ evn w = x := by
@@ -521,10 +459,10 @@ theorem map_opT (S : W) : e (opT S) = opT (e S) := by
 
 theorem map_exT (Z T : W) : e (exT Z T) = exT (e Z) (e T) := by
   rw [exT, exT, e.map_sep (P' := fun p => dom (pfst p) = dom (psnd p) ∧
-    opair (pr₁ (psnd p)) (pr₂ (psnd p)) ∈ e T ∧ ∀ i, i ∈ dom (pfst p) → dbl i ∈ dom (pfst p) →
-      app (pfst p) i = app (pr₁ (psnd p)) (dbl i)) fun p _ => ?_]
+    opair (fsq (psnd p)) (snq (psnd p)) ∈ e T ∧ ∀ i, i ∈ dom (pfst p) → dbl i ∈ dom (pfst p) →
+      app (pfst p) i = app (fsq (psnd p)) (dbl i)) fun p _ => ?_]
   · simp only [e.map_prod, e.map_FinSeq, e.map_omega]
-  · simp only [← e.map_pfst, ← e.map_psnd, ← map_pr₁, ← map_pr₂, ← e.map_dom, e.eq_iff,
+  · simp only [← e.map_pfst, ← e.map_psnd, ← e.map_fsq_all, ← e.map_snq_all, ← e.map_dom, e.eq_iff,
       ← e.map_opair, e.mem_iff, e.forall_mem, ← e.map_dbl, ← e.map_app]
 
 end Emb₂

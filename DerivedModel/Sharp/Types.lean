@@ -75,11 +75,6 @@ theorem S1T.cstR (hf : S1T f) : S1T fun A c => cstR (f A c) := by
 theorem S1T.mk (hf : S1T f) (hg : S1T g) : S1T fun A c => mk (f A c) (g A c) := by
   unfold SetModel.mk; exact S1T.jn (S1T.cstR hf) hg
 
-theorem S1T.cmp (hf : S1T f) (hg : S1T g) : S1T fun A c => cmp (f A c) (g A c) := by
-  have hf' := hf.comp_init
-  have hg' := hg.comp_init
-  unfold SetModel.cmp; prove_s1
-
 theorem S1T.hfe (h₁ : S1T f) : S1T fun A c => hfe (f A c) := by
   unfold SetModel.hfe
   refine .recV ?_ h₁

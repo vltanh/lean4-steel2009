@@ -40,12 +40,12 @@ def IsCplUlt (κ P u : V) : Prop :=
   (∀ ρ f : V, ρ ∈ κ → InL P f → (∀ α, α ∈ κ → app f α ∈ ρ) → ∃ ξ, ξ ∈ ρ ∧ sep κ (fun α => app f α = ξ) ∈ u) ∧
   (∀ S : V, InL P S → (∀ α, α ∈ κ → ∃ B, B ∈ P ∧ B ∈ app S α) →
     ∃ B, B ∈ P ∧ sep κ (fun α => B ∈ app S α) ∈ u) ∧
-  ∀ F : V, (∀ f, f ∈ F → InL P f) → ∃ r : V, ∀ f g, f ∈ F → g ∈ F → URel κ u f g → app r f ∈ app r g
+  ∀ F : V, (∀ f, f ∈ F → InL P f) → ∃ r : V, ∀ f g, f ∈ F → g ∈ F → MemU κ u f g → app r f ∈ app r g
 
-@[defnu] protected theorem _root_.SetModel.UP.sharpURel {f₁ f₂ f₃ f₄ : ∀ A : ZModel.{u}, (Fin n → A) → A}
+@[defnu] protected theorem _root_.SetModel.UP.memU {f₁ f₂ f₃ f₄ : ∀ A : ZModel.{u}, (Fin n → A) → A}
     (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) (h₄ : UT f₄) :
-    UP fun A c => URel (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) := by
-  unfold URel; prove_up
+    UP fun A c => MemU (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) := by
+  unfold MemU; prove_up
 
 @[defnu] protected theorem _root_.SetModel.UP.sharpIsCplUlt {f₁ f₂ f₃ : ∀ A : ZModel.{u}, (Fin n → A) → A}
     (h₁ : UT f₁) (h₂ : UT f₂) (h₃ : UT f₃) : UP fun A c => IsCplUlt (f₁ A c) (f₂ A c) (f₃ A c) := by
@@ -113,7 +113,7 @@ theorem IsCplUlt.map (h : IsCplUlt κ P u) (e : EndEmb V M) (hO : ∀ α : M, Is
     obtain ⟨f, hf, rfl⟩ := hF' f hf₀
     obtain ⟨g, hg, rfl⟩ := hF' g hg₀
     rw [← e.map_app, ← e.map_app, e.mem_iff]
-    exact hr f g hf hg ((map_uRel e).1 hfg)
+    exact hr f g hf hg ((map_memU e).1 hfg)
 
 namespace ChUlt
 

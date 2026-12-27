@@ -14,9 +14,7 @@ the set `ℝ \ HOD` and the collection of its scales. Conclusion (1) fails for t
 scale with `Σ²₁(A)` relations is ordinal definable from `A`. The set in this file is countable, and
 the only hypotheses are `AD` and dependent choice for the reals.
 
-* `hcT`, `hcSat_iff`, `UP.hcT`: truth in `(HC, ∈, A_0, …, A_{k-1})` as a predicate of the model,
-  given by one formula in all models of ZF. `IsSigma21.isOD`: a `Σ²₁(A)` set is ordinal definable
-  from `A`.
+* `IsSigma21.isOD`: a `Σ²₁(A)` set is ordinal definable from `A`.
 * `exists_degree_not_isOD`: under AD there is a real `z` such that no real of the same degree as `z`
   is ordinal definable from the degree `{x : x ≡ z}`. Otherwise the first real of the degree that is
   ordinal definable from it is a function of the degree with values in the reals, and by the theorem
@@ -43,101 +41,6 @@ namespace DerivedModel
 
 universe u
 
-/-! ### Truth in `(HC, ∈, A_0, …, A_{k-1})` -/
-
-section Truth
-
-variable {V : Type u} [L.Structure V] [IsZF V] {k n : ℕ}
-
-/-- The index of a variable. -/
-def tixP {k n : ℕ} : (LP k).Term (Empty ⊕ Fin n) → Fin n
-  | .var (.inr i) => i
-  | .var (.inl e) => e.elim
-  | .func f _ => nomatch f
-
-/-- The truth of a formula in the hereditarily countable sets, with the quantifiers restricted to
-them. -/
-def hcT (P : Fin k → V) : ∀ {n : ℕ}, (LP k).BoundedFormula Empty n → (Fin n → V) → Prop
-  | _, .falsum, _ => False
-  | _, .equal s t, c => c (tixP s) = c (tixP t)
-  | _, .rel .mem ts, c => c (tixP (ts 0)) ∈ c (tixP (ts 1))
-  | _, .rel (.pred i) ts, c => c (tixP (ts 0)) ∈ P i
-  | _, .imp φ ψ, c => hcT P φ c → hcT P ψ c
-  | _, .all φ, c => ∀ x, IsHC x → hcT P φ (Fin.snoc c x)
-
-theorem hcSat_iff (P : Fin k → V) : ∀ {n : ℕ} (φ : (LP k).BoundedFormula Empty n)
-    (c : Fin n → HC V),
-    HCSat P φ c ↔ hcT P φ fun i => (c i).1 := by
-  let _ := hcStr P
-  have ht : ∀ {n : ℕ} (t : (LP k).Term (Empty ⊕ Fin n)) (c : Fin n → HC V),
-      t.realize (Sum.elim Empty.elim c) = c (tixP t) := fun t c => by
-    rcases t with (e | i) | ⟨f, _⟩
-    · exact e.elim
-    · rfl
-    · exact nomatch f
-  intro n φ
-  induction φ with
-  | falsum => exact fun _ => Iff.rfl
-  | equal s t =>
-    intro c
-    change s.realize _ = t.realize _ ↔ _
-    rw [ht, ht]; exact Subtype.ext_iff
-  | rel R ts =>
-    intro c
-    cases R with
-    | mem =>
-      change ((ts 0).realize (Sum.elim Empty.elim c)).1 ∈ ((ts 1).realize
-        (Sum.elim Empty.elim c)).1 ↔ _
-      rw [ht, ht]; rfl
-    | pred i =>
-      change ((ts 0).realize (Sum.elim Empty.elim c)).1 ∈ P i ↔ _
-      rw [ht]; rfl
-  | imp φ ψ ih ih' => exact fun c => imp_congr (ih c) (ih' c)
-  | all φ ih =>
-    intro c
-    have hs : ∀ x : HC V, (fun i => ((Fin.snoc c x : Fin _ → HC V) i).1) =
-        Fin.snoc (fun i => (c i).1) x.1 := fun x => by
-      funext i
-      refine Fin.lastCases ?_ (fun i => ?_) i
-      · rw [Fin.snoc_last, Fin.snoc_last]
-      · rw [Fin.snoc_castSucc, Fin.snoc_castSucc]
-    refine Iff.trans (forall_congr' fun x => (ih (Fin.snoc c x)).trans
-      (iff_of_eq (congrArg _ (hs x))))
-      ⟨fun h x hx => h ⟨x, hx⟩, fun h x => h x.1 x.2⟩
-
-theorem hcSatR_iff {P : Fin k → V} {φ : (LP k).BoundedFormula Empty n} {x : Fin n → V} :
-    HCSatR P φ x ↔ (∀ i, IsHC (x i)) ∧ hcT P φ x := by
-  constructor
-  · rintro ⟨c, h1, h2⟩
-    obtain rfl : (fun i => (c i).1) = x := funext h1
-    exact ⟨fun i => (c i).2, (hcSat_iff P φ c).1 h2⟩
-  · exact fun ⟨h1, h2⟩ => ⟨fun i => ⟨x i, h1 i⟩, fun _ => rfl, (hcSat_iff P φ _).2 h2⟩
-
-@[defnu] protected theorem UP.isHC {n : ℕ} {f : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f) :
-    UP fun A c => IsHC (f A c) := by unfold DerivedModel.IsHC; prove_up
-
-/-- One formula gives the truth of `φ` in `(HC, ∈, A_0, …, A_{k-1})`, in all models of ZF. -/
-protected theorem UP.hcT : ∀ {n : ℕ} (φ : (LP k).BoundedFormula Empty n) {m : ℕ}
-    {P : Fin k → ∀ A : ZModel.{u}, (Fin m → A) → A} {t : Fin n → ∀ A : ZModel.{u}, (Fin m → A) → A},
-    (∀ i, UT (P i)) → (∀ i, UT (t i)) → UP fun A c => hcT (fun i => P i A c) φ fun i => t i A c
-  | _, .falsum, _, _, _, _, _ => UP.false
-  | _, .equal _ _, _, _, _, _, ht => UP.eq (ht _) (ht _)
-  | _, .rel .mem _, _, _, _, _, ht => UP.mem (ht _) (ht _)
-  | _, .rel (.pred i) _, _, _, _, hP, ht => UP.mem (ht _) (hP i)
-  | _, .imp φ ψ, _, _, _, hP, ht => (UP.hcT φ hP ht).imp (UP.hcT ψ hP ht)
-  | n, .all φ, m, P, t, hP, ht => by
-    refine UP.all (P := fun A c x => IsHC x → hcT (fun i => P i A c) φ
-      (Fin.snoc (fun i => t i A c) x))
-      ((UP.isHC (.var _)).imp ?_)
-    refine (UP.hcT φ (P := fun i A c => P i A (Fin.init c))
-      (t := Fin.snoc (fun i A c => t i A (Fin.init c)) fun A c => c (Fin.last m))
-      (fun i => (hP i).comp_init) (Fin.lastCases (by simpa using UT.var _) fun i => by
-        simpa using (ht i).comp_init)).congr fun A c => ?_
-    refine iff_of_eq (congrArg _ (funext fun i => ?_))
-    refine Fin.lastCases ?_ (fun i => ?_) i <;> simp
-
-end Truth
-
 /-! ### Sets that are ordinal definable from `A` -/
 
 section Definable
@@ -150,8 +53,8 @@ theorem isOD_Rl (P : V) : IsOD P (Rl V) :=
 /-- A `Σ²₁(A)` set of reals is ordinal definable from `A`. -/
 theorem IsSigma21.isOD (h : IsSigma21 A U) : IsOD A U := by
   obtain ⟨φ, h⟩ := h
-  have hφ : UP fun M (c : Fin 3 → M) => hcT ![c 0, c 2] φ ![c 1] :=
-    (UP.hcT φ (P := ![fun _ c => c 0, fun _ c => c 2]) (t := ![fun _ c => c 1])
+  have hφ : UP fun M (c : Fin 3 → M) => HCSatR ![c 0, c 2] φ ![c 1] :=
+    (UP.hcSat φ (A := ![fun _ c => c 0, fun _ c => c 2]) (x := ![fun _ c => c 1])
       (fun i => by fin_cases i <;> exact .var _) (fun i => by fin_cases i; exact .var _)).congr
       fun M c => by
         rw [show (fun i => (![fun _ c => c 0, fun _ c => c 2] : Fin 2 → ∀ M : ZModel.{u},
@@ -159,23 +62,19 @@ theorem IsSigma21.isOD (h : IsSigma21 A U) : IsOD A U := by
           show (fun i => (![fun _ c => c 1] : Fin 1 → ∀ M : ZModel.{u}, (Fin 3 → M) → M) i M c) =
           ![c 1] from funext fun i => by fin_cases i; rfl]
   have h1 := IsOD.op₁ (P := A) (F := fun M A => sep (Rl M) fun x => ∃ B, B ⊆ Rl M ∧
-    hcT ![A, B] φ ![x])
+    HCSatR ![A, B] φ ![x])
     (by
       refine UT.sep (by prove_up) (P := fun M (c : Fin 1 → M) x => ∃ B, B ⊆ Rl M ∧
-        hcT ![c 0, B] φ ![x])
-        (UP.ex (P := fun M (c : Fin 2 → M) B => B ⊆ Rl M ∧ hcT ![Fin.init c 0, B] φ ![c 1])
+        HCSatR ![c 0, B] φ ![x])
+        (UP.ex (P := fun M (c : Fin 2 → M) B => B ⊆ Rl M ∧ HCSatR ![Fin.init c 0, B] φ ![c 1])
           (UP.and (by prove_up) ?_))
       exact hφ) (.self A)
-  have hd : DP fun c : Fin 1 → V => ∃ B, B ⊆ Rl V ∧ hcT ![A, B] φ ![c 0] :=
-    DP.ex (P := fun (c : Fin 1 → V) B => B ⊆ Rl V ∧ hcT ![A, B] φ ![c 0])
+  have hd : DP fun c : Fin 1 → V => ∃ B, B ⊆ Rl V ∧ HCSatR ![A, B] φ ![c 0] :=
+    DP.ex (P := fun (c : Fin 1 → V) B => B ⊆ Rl V ∧ HCSatR ![A, B] φ ![c 0])
       (DP.and (by prove_def) ((hφ.dp ⟨V⟩).subst (t := ![fun _ => A, fun c => c 0, fun c => c 1])
         fun i => by fin_cases i <;> [exact .const _; exact .var _; exact .var _]))
-  rwa [show sep (Rl V) (fun x => ∃ B, B ⊆ Rl V ∧ hcT ![A, B] φ ![x]) = U
-    from SetModel.ext fun x => by
-    rw [mem_sep hd, h]
-    refine and_congr_right fun hx => exists_congr fun B => and_congr_right fun _ => ?_
-    rw [hcSatR_iff]
-    exact (and_iff_right fun i => by fin_cases i; exact isHC_real hx).symm] at h1
+  rwa [show sep (Rl V) (fun x => ∃ B, B ⊆ Rl V ∧ HCSatR ![A, B] φ ![x]) = U
+    from SetModel.ext fun x => (mem_sep hd).trans (h x).symm] at h1
 
 end Definable
 
@@ -430,9 +329,10 @@ variable {W : Type u} [L.Structure W] [IsZF W] {A x : W}
 theorem isSigma21_self (hA : A ⊆ Rl W) : IsSigma21 A A := by
   refine ⟨.rel (.pred 0) ![.var (.inr 0)], fun x =>
     ⟨fun hx => ⟨hA x hx, ∅, fun _ h => (notMem_empty _ h).elim,
-    hcSatR_iff.2 ⟨fun i => by fin_cases i; exact isHC_real (hA x hx), hx⟩⟩, ?_⟩⟩
-  rintro ⟨-, B, -, h⟩
-  exact (hcSatR_iff.1 h).2
+    ![⟨x, isHC_real (hA x hx)⟩], fun i => by fin_cases i; rfl, hx⟩, ?_⟩⟩
+  rintro ⟨-, B, -, c, h1, h⟩
+  have h2 : (c 0).1 = x := h1 0
+  exact h2 ▸ (show (c 0).1 ∈ A from h)
 
 /-- The formula of `LP 3` that says that the second predicate is `{x}` for an element `x` of the
 first one. -/
@@ -441,10 +341,10 @@ def sglF : (LP 3).BoundedFormula Empty 0 :=
     .all ((BoundedFormula.rel (RelP.pred 1 : (LP 3).Relations 1) ![.var (.inr 1)]).iff
       (.equal (.var (.inr 1)) (.var (.inr 0)))))
 
-theorem hcT_sglF {A B C : W} : hcT ![A, B, C] sglF ![] ↔
-    ∃ x, IsHC x ∧ x ∈ A ∧ ∀ y, IsHC y → (y ∈ B ↔ y = x) := by
-  have h1 : hcT ![A, B, C] sglF ![] ↔ ¬ ∀ x, IsHC x → ¬ ¬ (x ∈ A → ¬ ∀ y, IsHC y →
-    ¬ ((y ∈ B → y = x) → ¬ (y = x → y ∈ B))) := Iff.rfl
+theorem hcSat_sglF {A B C : W} {c : Fin 0 → HC W} : HCSat ![A, B, C] sglF c ↔
+    ∃ x : HC W, x.1 ∈ A ∧ ∀ y : HC W, y.1 ∈ B ↔ y = x := by
+  have h1 : HCSat ![A, B, C] sglF c ↔ ¬ ∀ x : HC W, ¬ ¬ (x.1 ∈ A → ¬ ∀ y : HC W,
+    ¬ ((y.1 ∈ B → y = x) → ¬ (y = x → y.1 ∈ B))) := Iff.rfl
   rw [h1]
   push Not
   simp only [iff_def]
@@ -454,18 +354,17 @@ theorem sigma21Coll_singletons (hA : A ⊆ Rl W) : Sigma21Coll A fun B => ∃ x,
     B = upair x x := by
   refine ⟨sglF, fun B => ⟨?_, ?_⟩⟩
   · rintro ⟨x, hx, rfl⟩
-    refine ⟨fun y hy => ?_, ∅, fun _ h => (notMem_empty _ h).elim, (hcSat_iff _ _ _).2 ?_⟩
+    refine ⟨fun y hy => ?_, ∅, fun _ h => (notMem_empty _ h).elim, hcSat_sglF.2 ?_⟩
     · rw [mem_upair, or_self] at hy; exact hy ▸ hA x hx
-    · rw [show (fun i => ((![] : Fin 0 → HC W) i).1) = ![] from funext fun i => i.elim0, hcT_sglF]
-      exact ⟨x, isHC_real (hA x hx), hx, fun y _ => by rw [mem_upair, or_self]⟩
+    · exact ⟨⟨x, isHC_real (hA x hx)⟩, hx, fun y => by
+        rw [mem_upair, or_self]
+        exact ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩⟩
   · rintro ⟨hB, C, -, h⟩
-    have h := (hcSat_iff _ _ _).1 h
-    rw [show (fun i => ((![] : Fin 0 → HC W) i).1) = ![] from funext fun i => i.elim0,
-      hcT_sglF] at h
-    obtain ⟨x, hx, hxA, h⟩ := h
-    refine ⟨x, hxA, SetModel.ext fun y => ?_⟩
+    obtain ⟨x, hxA, h⟩ := hcSat_sglF.1 h
+    refine ⟨x.1, hxA, SetModel.ext fun y => ?_⟩
     rw [mem_upair, or_self]
-    exact ⟨fun hy => (h y (isHC_real (hB y hy))).1 hy, fun hy => (h y (hy ▸ hx)).2 hy⟩
+    exact ⟨fun hy => congrArg Subtype.val ((h ⟨y, isHC_real (hB y hy)⟩).1 hy),
+      fun hy => hy ▸ (h x).2 rfl⟩
 
 /-- **The scale property fails for `Σ²₁(A)` for some countable set `A`**
 (`text:8.2-counterexample`). Under `AD` and dependent choice for the reals there is a countable set

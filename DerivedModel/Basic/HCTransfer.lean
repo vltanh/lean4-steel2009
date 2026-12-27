@@ -349,21 +349,16 @@ end Emb
 
 /-! ### One formula for the satisfaction in all models -/
 
-/-- The satisfaction of `φ` in `(HC, ∈, A)`, for hereditarily countable parameters. -/
-def HCSat' {V : Type u} [L.Structure V] [IsZF V] {k n : ℕ} (A : Fin k → V)
-    (φ : (LP k).BoundedFormula Empty n) (x : Fin n → V) : Prop :=
-  ∃ c : Fin n → HC V, (∀ i, (c i).1 = x i) ∧ HCSat A φ c
-
-theorem hcSat'_iff {V : Type u} [L.Structure V] [IsZF V] {k n : ℕ} {A : Fin k → V}
+theorem hcSatR_iff {V : Type u} [L.Structure V] [IsZF V] {k n : ℕ} {A : Fin k → V}
     {φ : (LP k).BoundedFormula Empty n} {c : Fin n → HC V} :
-    HCSat' A φ (fun i => (c i).1) ↔ HCSat A φ c := by
+    HCSatR A φ (fun i => (c i).1) ↔ HCSat A φ c := by
   refine ⟨fun ⟨d, h1, h2⟩ => ?_, fun h => ⟨c, fun _ => rfl, h⟩⟩
   obtain rfl : d = c := funext fun i => Subtype.ext (h1 i)
   exact h2
 
-theorem hcSat'_mk {V : Type u} [L.Structure V] [IsZF V] {k n : ℕ} {A : Fin k → V}
+theorem hcSatR_mk {V : Type u} [L.Structure V] [IsZF V] {k n : ℕ} {A : Fin k → V}
     {φ : (LP k).BoundedFormula Empty n} {x : Fin n → V} :
-    HCSat' A φ x ↔ ∃ h : ∀ i, IsHC (x i), HCSat A φ fun i => ⟨x i, h i⟩ := by
+    HCSatR A φ x ↔ ∃ h : ∀ i, IsHC (x i), HCSat A φ fun i => ⟨x i, h i⟩ := by
   constructor
   · rintro ⟨d, h1, h2⟩
     obtain rfl : (fun i => (d i).1) = x := funext h1
@@ -411,11 +406,11 @@ theorem UP.hcPar_isHC (k n : ℕ) :
 
 /-- Satisfaction in `(HC, ∈, A)` is defined by one formula in all models. -/
 theorem UP.hcSat_hcPar {k n : ℕ} (φ : (LP k).BoundedFormula Empty n) :
-    UP.{u} fun M (c : Fin (k + n) → M) => HCSat' (hcPrd c) φ (hcPar c) := by
+    UP.{u} fun M (c : Fin (k + n) → M) => HCSatR (hcPrd c) φ (hcPar c) := by
   have hall := UP.hcPar_isHC.{u} k
   suffices h : UP.{u} fun M (c : Fin (k + n) → M) => ∀ h : ∀ i, IsHC (hcPar c i),
       HCSat (hcPrd c) φ fun i => ⟨hcPar c i, h i⟩ from
-    ((hall n).and h).congr fun M c => hcSat'_mk.trans
+    ((hall n).and h).congr fun M c => hcSatR_mk.trans
       ⟨fun ⟨h1, h2⟩ => ⟨h1, fun _ => h2⟩, fun ⟨h1, h2⟩ => ⟨h1, h2 h1⟩⟩
   induction φ with
   | falsum => exact (hall _).not.congr fun M c => ⟨fun h h1 => h h1, fun h h1 => (h h1).elim⟩
@@ -465,7 +460,7 @@ theorem UP.hcSat_hcPar {k n : ℕ} (φ : (LP k).BoundedFormula Empty n) :
 theorem UP.hcSat {k n m : ℕ} (φ : (LP k).BoundedFormula Empty n)
     {A : Fin k → ∀ M : ZModel.{u}, (Fin m → M) → M} {x : Fin n → ∀ M : ZModel.{u}, (Fin m → M) → M}
     (hA : ∀ i, UT (A i)) (hx : ∀ i, UT (x i)) :
-    UP.{u} fun M c => HCSat' (fun i => A i M c) φ fun i => x i M c := by
+    UP.{u} fun M c => HCSatR (fun i => A i M c) φ fun i => x i M c := by
   refine ((UP.hcSat_hcPar φ).subst (t := Fin.append A x) fun i => ?_).congr fun M c => ?_
   · refine Fin.addCases (fun i => ?_) (fun i => ?_) i
     · rw [Fin.append_left]; exact hA i

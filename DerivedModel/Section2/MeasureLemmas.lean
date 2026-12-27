@@ -80,9 +80,8 @@ A property `P` holds almost everywhere if `sep I P ∈ μ`.
 
 ## Ranks and the ordinals `[f]_μ`
 
-* `IsWfOn R S`: a transitive well-founded relation, with `IsWfOn.induction`, `IsWfOn.isOrd_wrk`,
-  `IsWfOn.mem_wrk_iff`: the rank function `wrk` for relations that are not linear.
-* `IsMeasOn₁.isWfOn`: `ltU I μ β` is well-founded for a countably additive `μ`.
+* `IsMeasOn₁.isWfT`: `ltU I μ β` is well-founded for a countably additive `μ`. The library has the
+  properties of the rank function `wrk R S` for a transitive well-founded relation (`IsWfT R S`).
 * `isOrd_uord`, `mem_uord`, `exists_of_mem_uord`; `uord_mem_iff`, `uord_eq_iff`,
   `uord_subset_iff`: comparison of `[f]_μ` and `[g]_μ`, with two bounds; `uord_bound`:
   independence of the bound; `uord_mono`; `uord_const_mem_iff`, `subset_uord_const`,
@@ -1306,84 +1305,6 @@ theorem IsMeasTower.ctblComplete_of_countable (h : IsMeasTower Z omega μ) (hZ :
 
 end Towers
 
-/-! ### Ranks of well-founded relations -/
-
-section Ranks
-
-variable {V : Type u} [L.Structure V] [IsZF V] {R S c c' x y : V}
-
-/-- The set `R` of pairs is a transitive and well-founded relation on `S`. The rank function
-`wrk R S` of the library has for such a relation the properties that the library proves for
-well-orders, without the linearity. -/
-def IsWfOn (R S : V) : Prop :=
-  (∀ x, x ∈ S → ∀ y, y ∈ S → ∀ z, z ∈ S → opair x y ∈ R → opair y z ∈ R → opair x z ∈ R) ∧
-    ∀ B, B ⊆ S → (∃ x, x ∈ B) → ∃ x, x ∈ B ∧ ∀ y, y ∈ B → opair y x ∉ R
-
-@[defn] protected theorem DP.isWfOn {n : ℕ} {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
-    DP fun c => IsWfOn (f c) (g c) := by unfold DerivedModel.IsWfOn; prove_def
-
-namespace IsWfOn
-
-variable (h : IsWfOn R S)
-
-include h
-
-/-- Induction along a well-founded relation. -/
-theorem induction {P : V → Prop} (hs : ∀ x, x ∈ S → (∀ y, y ∈ S → opair y x ∈ R → P y) → P x)
-    (hx : x ∈ S) (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def) : P x := by
-  by_contra hcon
-  have hm : ∀ z, z ∈ sep S (fun z => ¬ P z) ↔ z ∈ S ∧ ¬ P z := fun z => mem_sep hP.not
-  obtain ⟨y, hy, h1⟩ := h.2 _ (fun z hz => ((hm z).1 hz).1) ⟨x, (hm x).2 ⟨hx, hcon⟩⟩
-  obtain ⟨hyS, hy⟩ := (hm y).1 hy
-  exact hy (hs y hyS fun z hz hzy => not_not.1 fun hPz => h1 z ((hm z).2 ⟨hz, hPz⟩) hzy)
-
-theorem exists_isRkOn : ∃ c, IsRkOn R S c := by
-  obtain ⟨c, hc⟩ := exists_collapse (S := S) (R := fun x y => opair x y ∈ R) (by prove_def) h.2
-  refine ⟨lam S fun x => app c x, isFn_lam S, fun x hx => SetModel.ext fun z => ?_⟩
-  rw [app_lam hx, hc x hx, mem_repl]
-  refine exists_congr fun y => ?_
-  rw [mem_sep, and_assoc]
-  exact and_congr_right fun hy => and_congr_right fun _ => by rw [app_lam hy]
-
-theorem isRkOn_unique (hc : IsRkOn R S c) (hc' : IsRkOn R S c') (hx : x ∈ S) :
-    app c x = app c' x :=
-  h.induction (P := fun x => app c x = app c' x) (fun x hx ih => SetModel.ext fun z => by
-    rw [hc.mem_iff hx, hc'.mem_iff hx]
-    exact exists_congr fun y =>
-      and_congr_right fun hy => and_congr_right fun hyx => by rw [ih y hy hyx]) hx
-
-theorem isOrd_of_isRkOn (hc : IsRkOn R S c) (hx : x ∈ S) : IsOrd (app c x) :=
-  h.induction (P := fun x => IsOrd (app c x)) (fun x hx ih => ⟨fun y hy z hz => by
-    obtain ⟨y, hyS, hyx, rfl⟩ := (hc.mem_iff hx).1 hy
-    obtain ⟨z, hzS, hzy, rfl⟩ := (hc.mem_iff hyS).1 hz
-    exact (hc.mem_iff hx).2 ⟨z, hzS, h.1 z hzS y hyS x hx hzy hyx, rfl⟩, fun y hy => by
-    obtain ⟨y, hyS, hyx, rfl⟩ := (hc.mem_iff hx).1 hy
-    exact (ih y hyS hyx).1⟩) hx
-
-/-- The rank function sends each element to the set of the ranks of the elements before it. -/
-theorem isRkOn_wrk : IsRkOn R S (wrk R S) := by
-  obtain ⟨c, hc⟩ := h.exists_isRkOn
-  have h1 : wrk R S = c := (isFn_lam S).ext hc.1 fun x hx => by
-    change app (wrk R S) x = _
-    rw [wrk, app_lam hx]
-    obtain ⟨-, ⟨c', hc', h2⟩, -⟩ :=
-      lst_spec (P := fun α => ∃ c, IsRkOn R S c ∧ α = app c x) (h.isOrd_of_isRkOn hc hx)
-        ⟨c, hc, rfl⟩
-    rw [h2]; exact h.isRkOn_unique hc' hc hx
-  rwa [h1]
-
-theorem isOrd_wrk (hx : x ∈ S) : IsOrd (app (wrk R S) x) := h.isOrd_of_isRkOn h.isRkOn_wrk hx
-
-theorem mem_wrk_iff (hx : x ∈ S) {z : V} : z ∈ app (wrk R S) x ↔
-    ∃ y, y ∈ S ∧ opair y x ∈ R ∧ z = app (wrk R S) y := h.isRkOn_wrk.mem_iff hx
-
-theorem wrk_mem (hx : x ∈ S) (hy : y ∈ S) (hyx : opair y x ∈ R) :
-    app (wrk R S) y ∈ app (wrk R S) x := (h.mem_wrk_iff hx).2 ⟨y, hy, hyx, rfl⟩
-
-end IsWfOn
-
-end Ranks
-
 /-! ### The ordinals of an ultrapower -/
 
 section UordZFC
@@ -1394,7 +1315,7 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {κ I μ α β γ δ f g a : V}
 almost everywhere, on the functions from `I` to an ordinal, is transitive and well-founded. By
 dependent choice a set without a minimal element gives a sequence `⟨f_n⟩`, and by countable
 additivity some `i` has `f_{n+1}(i) ∈ f_n(i)` for all `n`. -/
-theorem IsMeasOn₁.isWfOn (h : IsMeasOn₁ I μ) (hβ : IsOrd β) : IsWfOn (ltU I μ β) (funcs I β) := by
+theorem IsMeasOn₁.isWfT (h : IsMeasOn₁ I μ) (hβ : IsOrd β) : IsWfT (ltU I μ β) (funcs I β) := by
   refine ⟨fun f hf g hg k hk h1 h2 => ?_, fun B hB hne => ?_⟩
   · rw [opair_mem_ltU] at h1 h2 ⊢
     refine ⟨⟨h1.1.1, h2.1.2⟩, ae_mono h.ult (ae_and h.ult h1.2 h2.2) fun i hi h3 => ?_⟩
@@ -1408,13 +1329,13 @@ theorem IsMeasOn₁.isWfOn (h : IsMeasOn₁ I μ) (hβ : IsOrd β) : IsWfOn (ltU
       fun n hn _ => hi n hn
 
 theorem isOrd_uord (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β) : IsOrd (uord I μ β f) :=
-  (h.isWfOn hβ).isOrd_wrk (mem_funcs.2 hf)
+  (h.isWfT hβ).isOrd_wrk (mem_funcs.2 hf)
 
 /-- The elements of `[f]_μ` are the ordinals `[g]_μ` for the functions `g` that are below `f` almost
 everywhere. -/
 theorem mem_uord (h : IsMeasOn₁ I μ) (hβ : IsOrd β) (hf : IsFunc f I β) : α ∈ uord I μ β f ↔
     ∃ g, IsFunc g I β ∧ sep I (fun i => app g i ∈ app f i) ∈ μ ∧ α = uord I μ β g := by
-  rw [uord, (h.isWfOn hβ).mem_wrk_iff (mem_funcs.2 hf)]
+  rw [uord, (h.isWfT hβ).mem_wrk (mem_funcs.2 hf)]
   refine exists_congr fun g => ?_
   rw [mem_funcs, opair_mem_ltU]
   exact and_congr_right fun hg => and_congr_left fun _ => and_iff_right ⟨hg, hf⟩
@@ -1579,7 +1500,7 @@ theorem uord_prin (ha : a ∈ I) (hβ : IsOrd β) (hf : IsFunc f I β) :
 /-- The functions from `I` to an ordinal are prewellordered modulo a countably additive measure,
 in the sense of the library. -/
 theorem IsMeasOn₁.isUlp (h : IsMeasOn₁ I μ) (hβ : IsOrd β) : IsUlp I β μ := by
-  have hw := h.isWfOn hβ
+  have hw := h.isWfT hβ
   have hf : IsFn (wrk (ltU I μ β) (funcs I β)) (funcs I β) := hw.isRkOn_wrk.1
   have hm : ∀ {α}, α ∈ ran (wrk (ltU I μ β) (funcs I β)) ↔
       ∃ f, f ∈ funcs I β ∧ app (wrk (ltU I μ β) (funcs I β)) f = α := fun {α} => by
@@ -1592,7 +1513,7 @@ theorem IsMeasOn₁.isUlp (h : IsMeasOn₁ I μ) (hβ : IsOrd β) : IsUlp I β �
   refine ⟨h.ult, hβ, _, _, ⟨⟨fun α hα z hz => ?_, fun α hα => ?_⟩, hf, fun α => hm.1⟩,
     fun f g h1 h2 => (uord_subset_iff h hβ hβ (mem_funcs.1 h1) (mem_funcs.1 h2)).symm⟩
   · obtain ⟨f, h1, rfl⟩ := hm.1 hα
-    obtain ⟨g, h2, -, rfl⟩ := (hw.mem_wrk_iff h1).1 hz
+    obtain ⟨g, h2, -, rfl⟩ := (hw.mem_wrk h1).1 hz
     exact hm.2 ⟨g, h2, rfl⟩
   · obtain ⟨f, h1, rfl⟩ := hm.1 hα
     exact (hw.isOrd_wrk h1).1

@@ -56,7 +56,7 @@ theorem exists_pim (hδ : HasStrongEmb δ) (hπ : J.IsCollapse (.countable hl) �
     (hx : IsFunc x₀ omega (J.chkEmb A)) :
     ∃ X, IsFunc X omega ((J.uf (.countable hl)).j A) ∧ PIm π x₀ X := by
   obtain ⟨c, hc, hc'⟩ := hπ.exists_jmap A
-  have h1 : IsFn (cmp c x₀) omega := isFn_cmpS hx
+  have h1 : IsFn (cmp c x₀) omega := isFn_cmp hx
   have h2 : ∀ n, n ∈ (omega : J.Ext) → ∃ y, y ∈ A ∧
       app (cmp c x₀) n = π ((J.uf (.countable hl)).j y) := fun n hn => by
     obtain ⟨y, hy, h3⟩ := J.chkEmb.mem_map.1 (hx.app_mem hn)

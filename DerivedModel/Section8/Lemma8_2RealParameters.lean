@@ -45,11 +45,11 @@ def IsSigma21R (A r U : W) : Prop := ∃ φ : (LP 2).BoundedFormula Empty 2,
   ∀ x, x ∈ U ↔ x ∈ Rl W ∧ ∃ B, B ⊆ Rl W ∧ HCSatR ![A, B] φ ![x, r]
 
 /-- A set that is `Σ²₁(A)` with the parameter `r` is ordinal definable from `A` and `r`. -/
-theorem IsSigma21R.isOD {A r U : W} (hr : r ∈ Rl W) (h : IsSigma21R A r U) :
+theorem IsSigma21R.isOD {A r U : W} (h : IsSigma21R A r U) :
     IsOD (opair A r) U := by
   obtain ⟨φ, h⟩ := h
-  have hφ : UP fun M (c : Fin 4 → M) => hcT ![c 0, c 3] φ ![c 2, c 1] :=
-    (UP.hcT φ (P := ![fun _ c => c 0, fun _ c => c 3]) (t := ![fun _ c => c 2, fun _ c => c 1])
+  have hφ : UP fun M (c : Fin 4 → M) => HCSatR ![c 0, c 3] φ ![c 2, c 1] :=
+    (UP.hcSat φ (A := ![fun _ c => c 0, fun _ c => c 3]) (x := ![fun _ c => c 2, fun _ c => c 1])
       (fun i => by fin_cases i <;> exact .var _) (fun i => by fin_cases i <;> exact .var _)).congr
       fun M c => by
         rw [show (fun i => (![fun _ c => c 0, fun _ c => c 3] : Fin 2 → ∀ M : ZModel.{u},
@@ -57,25 +57,20 @@ theorem IsSigma21R.isOD {A r U : W} (hr : r ∈ Rl W) (h : IsSigma21R A r U) :
           show (fun i => (![fun _ c => c 2, fun _ c => c 1] : Fin 2 → ∀ M : ZModel.{u},
             (Fin 4 → M) → M) i M c) = ![c 2, c 1] from funext fun i => by fin_cases i <;> rfl]
   have h1 := IsOD.op₂ (P := opair A r)
-    (F := fun M A r => sep (Rl M) fun x => ∃ B, B ⊆ Rl M ∧ hcT ![A, B] φ ![x, r])
+    (F := fun M A r => sep (Rl M) fun x => ∃ B, B ⊆ Rl M ∧ HCSatR ![A, B] φ ![x, r])
     (by
       refine UT.sep (by prove_up)
-        (P := fun M (c : Fin 2 → M) x => ∃ B, B ⊆ Rl M ∧ hcT ![c 0, B] φ ![x, c 1])
+        (P := fun M (c : Fin 2 → M) x => ∃ B, B ⊆ Rl M ∧ HCSatR ![c 0, B] φ ![x, c 1])
         (UP.ex (P := fun M (c : Fin 3 → M) B =>
-          B ⊆ Rl M ∧ hcT ![Fin.init c 0, B] φ ![c 2, Fin.init c 1]) (UP.and (by prove_up) ?_))
+          B ⊆ Rl M ∧ HCSatR ![Fin.init c 0, B] φ ![c 2, Fin.init c 1]) (UP.and (by prove_up) ?_))
       exact hφ) (.of_opair_left (.self A)) (.of_opair_right (.self r))
-  have hd : DP fun c : Fin 1 → W => ∃ B, B ⊆ Rl W ∧ hcT ![A, B] φ ![c 0, r] :=
-    DP.ex (P := fun (c : Fin 1 → W) B => B ⊆ Rl W ∧ hcT ![A, B] φ ![c 0, r])
+  have hd : DP fun c : Fin 1 → W => ∃ B, B ⊆ Rl W ∧ HCSatR ![A, B] φ ![c 0, r] :=
+    DP.ex (P := fun (c : Fin 1 → W) B => B ⊆ Rl W ∧ HCSatR ![A, B] φ ![c 0, r])
       (DP.and (by prove_def) ((hφ.dp ⟨W⟩).subst
         (t := ![fun _ => A, fun _ => r, fun c => c 0, fun c => c 1]) fun i => by
           fin_cases i <;> [exact .const _; exact .const _; exact .var _; exact .var _]))
-  rwa [show sep (Rl W) (fun x => ∃ B, B ⊆ Rl W ∧ hcT ![A, B] φ ![x, r]) = U from
-    SetModel.ext fun x => by
-      rw [mem_sep hd, h]
-      refine and_congr_right fun hx => exists_congr fun B => and_congr_right fun _ => ?_
-      rw [hcSatR_iff]
-      exact (and_iff_right fun i => by
-        fin_cases i; exacts [isHC_real hx, isHC_real hr]).symm] at h1
+  rwa [show sep (Rl W) (fun x => ∃ B, B ⊆ Rl W ∧ HCSatR ![A, B] φ ![x, r]) = U from
+    SetModel.ext fun x => (mem_sep hd).trans (h x).symm] at h1
 
 /-- The set `B` of reals is contained in `A`, and it is the set of the codes of the pairs in the
 graph of a function from the reals to the reals. -/
@@ -224,7 +219,7 @@ theorem not_scaleProperty_real_parameters (h : AD W) (hdc : DCon (Rl W))
   obtain ⟨h1, ⟨f, hf, h2⟩, h3⟩ := nOD_not_unif h hdc hS
   have hA : nOD W ⊆ Rl W := fun x hx => ((mem_sep).1 hx).1
   refine ⟨nOD W, hA, ⟨hS _ hA, hS _ fun x hx => (mem_sdiff.1 hx).1⟩, isSigma21_self hA,
-    fun ⟨ψ, r, hr, hψ, h4⟩ => h1 r ψ hr hψ (h4.isOD hr), IsUnifOf (nOD W),
+    fun ⟨ψ, r, hr, hψ, h4⟩ => h1 r ψ hr hψ h4.isOD, IsUnifOf (nOD W),
     sigma21Coll_isUnifOf _, ⟨sep (Rl W) fun w => odd w = app f (evn w),
       fun w hw => ((mem_sep).1 hw).1, fun w hw => ?_, fun x hx => ?_⟩, fun B hB r hr h4 => ?_⟩
   · obtain ⟨hw, h5⟩ := (mem_sep).1 hw
@@ -235,7 +230,7 @@ theorem not_scaleProperty_real_parameters (h : AD W) (hdc : DCon (Rl W))
       fun y' hy' h5 => ?_⟩
     have h6 := ((mem_sep).1 h5).2
     rwa [odd_jn hx hy', evn_jn hx hy'] at h6
-  · have h5 := h4.isOD hr
+  · have h5 := h4.isOD
     have hv : ∀ x, x ∈ Rl W → ∃ y, (y ∈ Rl W ∧ jn x y ∈ B) ∧
         SetModel.sUnion (sep (Rl W) fun y => jn x y ∈ B) = y := fun x hx => by
       obtain ⟨y, hy, h6, h7⟩ := hB.2.2 x hx

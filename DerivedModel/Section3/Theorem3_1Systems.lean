@@ -38,27 +38,6 @@ section Seq
 
 variable [IsZF V] {S Y D f d s t x k i : V}
 
-theorem isFn_cmpS (hs : IsFunc s D S) : IsFn (cmp f s) D := hs.dom_eq ▸ isFn_lam _
-
-theorem cmpS_mem (hs : s ∈ FinSeq S) (hf : IsFunc f S Y) : cmp f s ∈ FinSeq Y :=
-  mem_FinSeq.2 ⟨_, dom_mem_omega hs, isFunc_cmp_of (isFunc_of_mem_FinSeq hs) hf⟩
-
-theorem rst_cmpS (hs : IsFunc s D S) (hk : k ⊆ D) : rst (cmp f s) k = cmp f (rst s k) :=
-  ((isFn_cmpS hs).rst hk).ext (isFn_cmpS (hs.rst hk)) fun i hi => by
-    rw [(isFn_cmpS hs).app_rst hk hi, app_cmp_of_isFunc hs (hk i hi), app_cmp_of_isFunc (hs.rst hk) hi,
-      hs.app_rst hk hi]
-
-theorem cmpS_cmpS (hs : IsFunc s D S) (hf : IsFunc f S Y) (hd : ∀ a, a ∈ S → app d (app f a) = a) :
-    cmp d (cmp f s) = s :=
-  (isFn_cmpS (isFunc_cmp_of hs hf)).ext hs.isFn fun i hi => by
-    rw [app_cmp_of_isFunc (isFunc_cmp_of hs hf) hi, app_cmp_of_isFunc hs hi, hd _ (hs.app_mem hi)]
-
-theorem cmpS_empty : cmp f ∅ = (∅ : V) := by
-  have h := isFn_cmpS (f := f) (mem_FinSeq_dom (empty_mem_FinSeq (∅ : V))).2
-  refine eq_empty_iff.2 fun p hp => ?_
-  obtain ⟨i, y, hi, -, -⟩ := mem_prod.1 (h.1 p hp)
-  rw [dom_empty] at hi; exact notMem_empty _ hi
-
 theorem subset_of_mem_succ_dom (hs : s ∈ FinSeq S) (hk : k ∈ succ (dom s)) : k ⊆ dom s := by
   rcases mem_succ.1 hk with h | rfl
   exacts [subset_of_mem_omega (dom_mem_omega hs) h, Subset.refl _]
@@ -214,13 +193,13 @@ section Hyp
 
 theorem cmp_rst_sys (ht : t ∈ FinSeq S) (hk : k ∈ succ (dom t)) :
     cmp d (rst t k) = rst (cmp d t) k :=
-  (rst_cmpS (isFunc_of_mem_FinSeq ht) (subset_of_mem_succ_dom ht hk)).symm
+  (rst_cmp (isFunc_of_mem_FinSeq ht) (subset_of_mem_succ_dom ht hk)).symm
 
 theorem cmp_ne_empty (hs0 : dom t ≠ ∅) : cmp d t ≠ ∅ := fun e => hs0 (by
   rw [← dom_cmp d, e, dom_empty])
 
 theorem sysN_empty (h : IsWHVia κ Y Z T μ) : app (sysN S d μ) ∅ = prin (FinSeq Z) ∅ := by
-  rw [app_sysN (empty_mem_FinSeq S), cmpS_empty, h.sys.app_empty]
+  rw [app_sysN (empty_mem_FinSeq S), cmp_empty, h.sys.app_empty]
 
 variable (h : IsWHVia κ Y Z T μ) (hd : IsFunc d S Y)
 
@@ -228,7 +207,7 @@ include h hd
 
 theorem sysL_mem (ht : t ∈ FinSeq S) (hs0 : dom t ≠ ∅) : app (sysL S Z d μ) t ∈ dom t := by
   rw [app_sysL ht]
-  have h1 := (h.sys.prdI_spec (cmpS_mem ht hd) (cmp_ne_empty hs0)).1
+  have h1 := (h.sys.prdI_spec (cmp_mem_FinSeq ht hd) (cmp_ne_empty hs0)).1
   rwa [dom_cmp _] at h1
 
 theorem sysN_prj (ht : t ∈ FinSeq S) (hs0 : dom t ≠ ∅) :
@@ -237,7 +216,7 @@ theorem sysN_prj (ht : t ∈ FinSeq S) (hs0 : dom t ≠ ∅) :
   have hl := sysL_mem h hd ht hs0
   have hl' := mem_succ.2 (Or.inl (b := app (sysL S Z d μ) t = dom t) hl)
   rw [app_sysN (rst_mem_FinSeq ht hl').1, cmp_rst_sys ht hl', app_sysL ht] at hX
-  have hs := cmpS_mem ht hd
+  have hs := cmp_mem_FinSeq ht hd
   obtain ⟨h1, h2, k, h3, h4⟩ := h.sys.prdI_spec hs (cmp_ne_empty hs0)
   have hU := (h.sys.app_mem hs).ult
   have hU' := (h.sys.app_mem (rst_mem_FinSeq hs (mem_succ.2 (.inl h1))).1).ult
@@ -255,7 +234,7 @@ theorem sysN_prj (ht : t ∈ FinSeq S) (hs0 : dom t ≠ ∅) :
 theorem sysN_ne (ht : t ∈ FinSeq S) (hX : X ∈ app (sysN S d μ) t) :
     (∃ f, f ∈ X) ∧ X ⊆ FinSeq Z := by
   rw [app_sysN ht] at hX
-  have hU := (h.sys.app_mem (cmpS_mem ht hd)).ult
+  have hU := (h.sys.app_mem (cmp_mem_FinSeq ht hd)).ult
   exact ⟨hU.nonempty hX, hU.sub _ hX⟩
 
 end Hyp
@@ -271,7 +250,7 @@ theorem sysN_cpl (h : IsWHVia δ' Y Z T μ) (hd : IsFunc d S Y) (hδ : IsInacc �
     (ht : t ∈ FinSeq S) (hX : X ∈ app (sysN S d μ) t) {F : V} (hF : IsFunc F X (Vs δ)) :
     ∃ a, a ∈ Vs δ ∧ ∃ X', X' ∈ app (sysN S d μ) t ∧ ∀ f, f ∈ X' → f ∈ X ∧ a = app F f := by
   rw [app_sysN ht] at hX ⊢
-  have hM := h.sys.isMeasOn (cmpS_mem ht hd)
+  have hM := h.sys.isMeasOn (cmp_mem_FinSeq ht hd)
   have hJ : SizeLt (Vs δ) δ' := ⟨δ, hδ'.2.1, hδ.Vs_leC⟩
   obtain ⟨a, ha, h1⟩ := hM.ae_bex' hJ (P := fun a f => f ∈ X ∧ a = app F f)
     (ae_of_mem hM.ult hX fun f hf => ⟨_, hF.app_mem hf, hf, rfl⟩)
@@ -320,7 +299,7 @@ theorem exists_ranks_sysΓ (hT : IsTr Y Z T) (hd : IsFunc d S Y) (hx : IsFunc x 
     obtain ⟨h2, h3, j, hj, h4, rfl, h5⟩ := mem_sysΓ.1 h1
     have hg := rst_mem_FinSeq h3 (i := j) (h4 ▸ mem_succ.2 (.inl (mem_succ.2 (.inr rfl))))
     refine hc' _ _ hg.1 h3 ⟨?_, ?_, ?_⟩
-    · rw [← rst_cmpS hx (mem_omega_subset (succ_mem_omega hk)), rst_rst_inter] at h5
+    · rw [← rst_cmp hx (mem_omega_subset (succ_mem_omega hk)), rst_rst_inter] at h5
       have h6 := (hT.of_mem h5).2.2
       have h7 : succ k ∩ succ j ⊆ omega := fun z hz =>
         mem_omega_subset (succ_mem_omega hk) z (mem_inter.1 hz).1

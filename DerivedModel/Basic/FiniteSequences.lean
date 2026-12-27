@@ -18,6 +18,11 @@ General facts about the natural numbers, finite sequences and functions of a mod
   restrictions are sequences in `Z` belongs to `Z^ω`.
 * `FinSeq_subset_iff : s ⊆ t ↔ dom s ⊆ dom t ∧ s = rst t (dom s)`, `subset_branch_iff`:
   extension of finite sequences.
+* `ofCod i`: the finite sequence of numbers with the code `i` (`ofCod_cod`).
+* `dom_fsq`, `EndEmb.map_fsq_all`: the first components `fsq t` of a sequence `t` of pairs, and
+  `snq t` for the second components.
+* `rst_cmp`, `cmp_cmp_cancel`: the composition `cmp f s` of the function `f` with the finite
+  sequence `s`. `cps x a`: the composition of `x` with a sequence `a` of length `ω`.
 * `isFunc_lam`, `isFunc_const`, `isFunc_mono`, `isFunc_restr`: functions with a bound.
   `isOrd_app_of_isFunc`, `exists_ord_bound`: functions with ordinal values.
 * `exists_min_of_no_desc`, `exists_rank_lt`: with the axiom of choice, a relation on `S` without
@@ -33,7 +38,7 @@ open FirstOrder FirstOrder.Language SetModel
 
 namespace DerivedModel
 
-universe u
+universe u v
 
 section ZF
 
@@ -180,12 +185,79 @@ theorem isFunc_of_rst (hx : IsFn x omega) (h : ∀ n, n ∈ (omega : V) → rst 
   rw [← hx.app_rst (mem_omega_subset (succ_mem_omega hn)) (mem_succ.2 (.inr rfl))]
   exact h3.app_mem (mem_succ.2 (.inr rfl))
 
+/-- The finite sequence of numbers with the code `i`, and `∅` if there is none. -/
+noncomputable def ofCod (i : V) : V := sUnion (sep (FinSeq omega) fun u => cod u = i)
+
+@[defn] protected theorem DT.ofCod {j : ℕ} {f : (Fin j → V) → V} (hf : DT f) :
+    DT fun c => ofCod (f c) := by unfold DerivedModel.ofCod; prove_def
+
+theorem ofCod_cod (hs : s ∈ FinSeq (omega : V)) : ofCod (cod s) = s := SetModel.ext fun z => by
+  rw [ofCod, mem_sUnion]
+  constructor
+  · rintro ⟨v, hv, hz⟩
+    obtain ⟨hv, h1⟩ := (mem_sep).1 hv
+    exact cod_inj hv hs h1 ▸ hz
+  · exact fun hz => ⟨s, (mem_sep).2 ⟨hs, rfl⟩, hz⟩
+
+theorem ofCod_mem (i : V) : ofCod i ∈ FinSeq (omega : V) := by
+  by_cases h : ∃ s, s ∈ FinSeq (omega : V) ∧ cod s = i
+  · obtain ⟨s, hs, rfl⟩ := h
+    rwa [ofCod_cod hs]
+  · rw [show ofCod i = ∅ from eq_empty_iff.2 fun z hz => by
+      obtain ⟨v, hv, -⟩ := mem_sUnion.1 hz
+      exact h ⟨v, (mem_sep).1 hv⟩]
+    exact empty_mem_FinSeq _
+
+/-! ### Sequences of pairs -/
+
+theorem dom_fsq (t : V) : dom (fsq t) = dom t := (isFn_lam _).dom_eq
+
+theorem app_fsq_dom (hi : i ∈ dom t) : app (fsq t) i = pfst (app t i) := app_lam hi
+
+/-! ### The composition of a function with a sequence -/
+
+theorem dom_cmp (f s : V) : dom (cmp f s) = dom s := (isFn_lam _).dom_eq
+
+theorem isFn_cmp {D S : V} (hs : IsFunc s D S) : IsFn (cmp f s) D := hs.dom_eq ▸ isFn_lam _
+
+theorem cmp_mem_FinSeq (hs : s ∈ FinSeq Y) (hf : IsFunc f Y Z) : cmp f s ∈ FinSeq Z :=
+  mem_FinSeq.2 ⟨_, dom_mem_omega hs, isFunc_cmp_of (isFunc_of_mem_FinSeq hs) hf⟩
+
+theorem rst_cmp {D S : V} (hs : IsFunc s D S) (hk : k ⊆ D) :
+    rst (cmp f s) k = cmp f (rst s k) :=
+  ((isFn_cmp hs).rst hk).ext (isFn_cmp (hs.rst hk)) fun i hi => by
+    rw [(isFn_cmp hs).app_rst hk hi, app_cmp_of_isFunc hs (hk i hi),
+      app_cmp_of_isFunc (hs.rst hk) hi, hs.app_rst hk hi]
+
+/-- The composition with an injection `f` and then with a left inverse of `f`. -/
+theorem cmp_cmp_cancel {D d : V} (hs : IsFunc s D Y) (hf : IsFunc f Y Z)
+    (hd : ∀ a, a ∈ Y → app d (app f a) = a) : cmp d (cmp f s) = s :=
+  (isFn_cmp (isFunc_cmp_of hs hf)).ext hs.isFn fun i hi => by
+    rw [app_cmp_of_isFunc (isFunc_cmp_of hs hf) hi, app_cmp_of_isFunc hs hi, hd _ (hs.app_mem hi)]
+
+theorem cmp_empty : cmp f ∅ = (∅ : V) := by
+  have h := isFn_cmp (f := f) (mem_FinSeq_dom (empty_mem_FinSeq (∅ : V))).2
+  refine eq_empty_iff.2 fun p hp => ?_
+  obtain ⟨i, y, hi, -, -⟩ := mem_prod.1 (h.1 p hp)
+  rw [dom_empty] at hi; exact notMem_empty _ hi
+
+/-- The composition of the function `x` with the sequence `a` of length `ω`. -/
+noncomputable def cps (x a : V) : V := lam omega fun k => app x (app a k)
+
+@[defn] protected theorem DT.cps {j : ℕ} {f g : (Fin j → V) → V} (hf : DT f) (hg : DT g) :
+    DT fun c => cps (f c) (g c) := by unfold DerivedModel.cps; prove_def
+
+theorem isFunc_cps {a : V} (hx : IsFunc x Y Z) (ha : IsFunc a omega Y) :
+    IsFunc (cps x a) omega Z :=
+  (isFn_lam _).isFunc fun k hk => by rw [app_lam hk]; exact hx.app_mem (ha.app_mem hk)
+
+theorem app_cps {a : V} (hk : k ∈ (omega : V)) : app (cps x a) k = app x (app a k) :=
+  app_lam hk
+
 /-! ### Functions with a bound -/
 
 theorem isOrd_app_of_isFunc (hβ : IsOrd β) (hf : IsFunc f I β) (hi : i ∈ I) : IsOrd (app f i) :=
   hβ.mem (hf.app_mem hi)
-
-theorem dom_cmp (f s : V) : dom (cmp f s) = dom s := (isFn_lam _).dom_eq
 
 theorem isFunc_mono (hf : IsFunc f I β) (h : β ⊆ γ) : IsFunc f I γ :=
   hf.isFn.isFunc fun _ hi => h _ (hf.app_mem hi)
@@ -209,6 +281,25 @@ theorem exists_ord_bound (hf : IsFn f I) (h : ∀ i, i ∈ I → IsOrd (app f i)
   rwa [rk_ord (h i hi)] at h1
 
 end ZF
+
+section Maps
+
+variable {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U]
+  (e : EndEmb W U)
+
+theorem _root_.SetModel.EndEmb.map_fsq_all (t : W) : e (fsq t) = fsq (e t) := by
+  rw [fsq, e.map_lam (F' := fun k => pfst (app (e t) k)) fun k _ => by
+    rw [e.map_pfst, e.map_app], e.map_dom]; rfl
+
+theorem _root_.SetModel.EndEmb.map_snq_all (t : W) : e (snq t) = snq (e t) := by
+  rw [snq, e.map_lam (F' := fun k => psnd (app (e t) k)) fun k _ => by
+    rw [e.map_psnd, e.map_app], e.map_dom]; rfl
+
+theorem map_cps (x a : W) : e (cps x a) = cps (e x) (e a) := by
+  rw [cps, e.map_lam (F' := fun k => app (e x) (app (e a) k)) fun k _ => by
+    rw [e.map_app, e.map_app], e.map_omega]; rfl
+
+end Maps
 
 section ZFC
 

@@ -235,13 +235,13 @@ theorem tyD_leC (_ : IsNrm κ U) : repl (FinSeq (prod omega κ)) (tyD κ U) ≼�
     (repl (FinSeq (prod omega κ)) (tyD κ U)) fun D hD => by
       obtain ⟨t, ht, rfl⟩ := (mem_repl).1 hD
       exact ⟨t, ht, rfl⟩
-  have hF : DT fun c : Fin 1 → V => opair (shF (app t (c 0))) (q (app t (c 0))) := by
+  have hF : DT fun c : Fin 1 → V => opair (fsq (app t (c 0))) (q (app t (c 0))) := by
     simp only [q]; prove_def
   refine LeC.trans (leC_of (y := prod (FinSeq omega) (fins (prod omega omega)))
-    (F := fun D => opair (shF (app t D)) (q (app t D))) (fun D hD => ?_) (fun D D' hD hD' he => ?_) hF)
+    (F := fun D => opair (fsq (app t D)) (q (app t D))) (fun D hD => ?_) (fun D D' hD hD' he => ?_) hF)
       ((prod_leC (FinSeq_leC (.refl _)) (fins_leC (square_leC (.refl _)))).trans (square_leC (.refl _)))
   · obtain ⟨h1, h2⟩ := mem_FinSeq_dom (ht D hD).1
-    refine opair_mem_prod.2 ⟨mem_FinSeq.2 ⟨_, h1, isFunc_shF h2⟩, ?_⟩
+    refine opair_mem_prod.2 ⟨mem_FinSeq.2 ⟨_, h1, isFunc_fsq h2⟩, ?_⟩
     have h3 : q (app t D) ⊆ prod (dom (app t D)) (dom (app t D)) := fun z hz => ((mem_sep).1 hz).1
     refine mem_fins_of_subset (fins_of_subset (power_mem_fins (power_mem_fins (self_mem_fins h1)))
       fun z hz => prod_subset_power _ _ (h3 z hz)) fun z hz => ?_
@@ -251,10 +251,10 @@ theorem tyD_leC (_ : IsNrm κ U) : repl (FinSeq (prod omega κ)) (tyD κ U) ≼�
     obtain ⟨h3, h4⟩ := mem_FinSeq_dom (ht D hD).1
     obtain ⟨h5, h6⟩ := mem_FinSeq_dom (ht D' hD').1
     have h7 : dom (app t D') = dom (app t D) := by
-      rw [← (isFunc_shF h4).dom_eq, h1, (isFunc_shF h6).dom_eq]
+      rw [← (isFunc_fsq h4).dom_eq, h1, (isFunc_fsq h6).dom_eq]
     rw [← (ht D hD).2, ← (ht D' hD').2]
     refine tyD_congr ⟨h7, fun i hi => ⟨?_, fun j hj => ?_⟩⟩
-    · rw [← app_shF h4 hi, h1, app_shF h6 (h7 ▸ hi)]
+    · rw [← app_fsq h4 hi, h1, app_fsq h6 (h7 ▸ hi)]
     · rw [← hq hi hj, h2, hq (h7 ▸ hi) (h7 ▸ hj)]
 
 /-- The ultrafilters of the types form towers. -/
@@ -303,9 +303,9 @@ theorem shT_sim [IsZF V] {c Z R κ s t t' : V} (h : opair s t ∈ shT c Z R κ)
   have h2 := hs.rst ht₁ ht' hkn
   have h3 := ht₁.rst hkn
   have h4 := ht'.rst hkn
-  have h5 : shF (rst t' (succ k)) = shF (rst t (succ k)) :=
-    (isFunc_shF h4).ext (isFunc_shF h3) fun i hi => by
-      rw [app_shF h4 hi, app_shF h3 hi]; exact (h2.2 i (by rwa [h3.dom_eq])).1
+  have h5 : fsq (rst t' (succ k)) = fsq (rst t (succ k)) :=
+    (isFunc_fsq h4).ext (isFunc_fsq h3) fun i hi => by
+      rw [app_fsq h4 hi, app_fsq h3 hi]; exact (h2.2 i (by rwa [h3.dom_eq])).1
   intro v hv m hm hdv hmk hcv hcm hR
   rw [h5] at hR
   rw [SmTy, h3.dom_eq] at h2

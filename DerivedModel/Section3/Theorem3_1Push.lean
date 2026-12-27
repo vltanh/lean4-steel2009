@@ -94,7 +94,7 @@ theorem ae_desc (h : IsWHVia κ Y Z T μ) (hd : IsFunc d S Y)
   obtain ⟨D, hD, htf, huf, hst⟩ := mem_msT.1 htu
   obtain rfl : dom t = D := htf.dom_eq
   have ht : t ∈ FinSeq S := mem_FinSeq.2 ⟨_, hD, htf⟩
-  have hs : cmp d t ∈ FinSeq Y := cmpS_mem ht hd
+  have hs : cmp d t ∈ FinSeq Y := cmp_mem_FinSeq ht hd
   have hds : dom (cmp d t) = dom t := dom_cmp _ t
   have hsS : ∀ {i}, i ∈ dom t → rst (cmp d t) i ∈ FinSeq Y ∧ dom (rst (cmp d t) i) = i :=
     fun hi => rst_mem_FinSeq hs (hds.symm ▸ mem_succ.2 (.inl hi))
@@ -175,7 +175,7 @@ theorem ordM_mem_wmsTree (h : IsWHVia κ Y Z T μ) (hd : IsFunc d S Y) (hθ : Is
   obtain ⟨D, hD, htf, huf, -⟩ := mem_msT.1 htu
   obtain rfl : dom t = D := htf.dom_eq
   have ht : t ∈ FinSeq S := mem_FinSeq.2 ⟨_, hD, htf⟩
-  have hs : cmp d t ∈ FinSeq Y := cmpS_mem ht hd
+  have hs : cmp d t ∈ FinSeq Y := cmp_mem_FinSeq ht hd
   have hsf := isFunc_cmp_of htf hd
   have hds : dom (cmp d t) = dom t := dom_cmp _ t
   have hsS : ∀ {i}, i ∈ dom t → rst (cmp d t) i ∈ FinSeq Y := fun hi =>
@@ -219,7 +219,7 @@ theorem cmp_mem_projM_wmsTree (h : IsWHVia κ Y Z T μ) (hd : IsFunc d S Y) (hθ
   have h2 : ∀ n, n ∈ (omega : V) →
       opair (rst (cmp d x) n) (rst (ordM Z μ (rk c) (cmp d x) y) n) ∈ wmsTree Y Z μ θ := fun n hn => by
     have hnω := mem_omega_subset hn
-    rw [rst_ordM hx' hy hn hnω, rst_cmpS hx hnω]
+    rw [rst_ordM hx' hy hn hnω, rst_cmp hx hnω]
     exact ordM_mem_wmsTree h hd hθ hc (h1 n hn)
   exact mem_projM.2 ⟨hx', _, isFunc_of_rst (isFn_ordM hx') fun n hn =>
     (opair_mem_wmsTree.1 (h2 n hn)).1.2, h2⟩
@@ -280,9 +280,9 @@ theorem isHomogFor_pshO {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d
     IsHomogFor κ Y β (wmsTree Y Z μ θ) (pshO Y Z (funcs (FinSeq Z) c) β μ (rk c) e m) := by
   have hT := isTr_wmsTree_of_subset (Y := Y) (Z := Z) (μ := μ) (θ := θ) hβ
   generalize hF : funcs (FinSeq Z) c = F at hm hr ⊢
-  have hes : ∀ {s}, s ∈ FinSeq Y → cmp e s ∈ FinSeq S := fun hs => cmpS_mem hs he
+  have hes : ∀ {s}, s ∈ FinSeq Y → cmp e s ∈ FinSeq S := fun hs => cmp_mem_FinSeq hs he
   have hdes : ∀ {s}, s ∈ FinSeq Y → cmp d (cmp e s) = s := fun hs =>
-    cmpS_cmpS (isFunc_of_mem_FinSeq hs) he hde
+    cmp_cmp_cancel (isFunc_of_mem_FinSeq hs) he hde
   have hM : ∀ {s}, s ∈ FinSeq Y → IsMeasOn κ (FinSeq F) (app m (cmp e s)) := fun hs =>
     isMeasOn_of_isCM (hm.cm _ (hes hs)) hκ hω
   -- almost all `u` have a value in the tree
@@ -323,7 +323,7 @@ theorem isHomogFor_pshO {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d
     refine projects_of (hΨ ht).ult (hΨ hs).ult (hdim ht) (hdim hs) h1 fun A hA => ?_
     have h4 := (hiff hs (by prove_def)).1 ((mem_iff_ae ((hΨ hs).ult.sub _ hA)).1 hA)
     have h5 : cmp e s = rst (cmp e t) (dom s) := by
-      rw [rst_cmpS (isFunc_of_mem_FinSeq ht) h1, ← h2]
+      rw [rst_cmp (isFunc_of_mem_FinSeq ht) h1, ← h2]
     rw [h5] at h4
     have h6 := hm.coh _ (hes ht) (dom s) (by rwa [dom_cmp _]) _ h4
     refine (hiff ht (by prove_def)).2 (ae_mono (hM ht).ult (ae_and (hM ht).ult h6 (hae ht))
@@ -340,7 +340,7 @@ theorem isHomogFor_pshO {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d
     have hx2 := fun hW => h.sys.notMem_projM_wmsTree hW hx1
     rw [← h.proj_eq] at hx2
     have hxe := isFunc_cmp_of hx he
-    have hx3 : cmp d (cmp e x) = x := cmpS_cmpS hx he hde
+    have hx3 : cmp d (cmp e x) = x := cmp_cmp_cancel hx he hde
     have hcc := hm.cc _ hxe (mem_projM.1 (hr _ hxe (by rwa [hx3]))).2
     refine mem_homS.2 ⟨hx, (hsys.isMeasTower hx).ctblComplete_iff_cc.2 fun A hA => ?_⟩
     have hB : ∀ {k}, k ∈ (omega : V) → app (lam omega fun k => sep (FinSeq F) fun u =>
@@ -353,7 +353,7 @@ theorem isHomogFor_pshO {κ' β e : V} (h : IsWHVia κ' Y Z T μ) (hd : IsFunc d
       rw [app_twr hk] at h3
       have h4 := (hiff hxk (by prove_def)).1 ((mem_iff_ae ((hΨ hxk).ult.sub _ h3)).1 h3)
       rw [hB hk, app_lam (F := fun k => app m (rst (cmp e x) k)) hk,
-        rst_cmpS hx (mem_omega_subset hk)]
+        rst_cmp hx (mem_omega_subset hk)]
       exact h4
     refine ⟨ordM Z μ (rk c) x w, isFn_ordM hx, k₀, hk₀, fun k hk hkk => ?_⟩
     have h3 := h2 k hk hkk

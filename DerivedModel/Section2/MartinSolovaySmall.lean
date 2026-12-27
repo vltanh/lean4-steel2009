@@ -301,7 +301,7 @@ theorem IsMeasFor.uord_star (hβ : IsOrd β) {f : V} (hf : IsFunc f I β) :
       G.chkEmb (uord I μ β f) := by
   have h' := h.isMeasOn₁_star G
   have hβ' : IsOrd (G.chkEmb β) := G.chkEmb.isOrd_iff.2 hβ
-  have key := (h'.isWfOn hβ').induction (x := G.chkEmb f)
+  have key := (h'.isWfT hβ').induction (x := G.chkEmb f)
     (P := fun F => F ∈ G.chkEmb (funcs I β) →
       app (wrk (ltU (G.chkEmb I) (ustar (G.chkEmb I) (G.chkEmb μ)) (G.chkEmb β))
         (funcs (G.chkEmb I) (G.chkEmb β))) F = app (G.chkEmb (wrk (ltU I μ β) (funcs I β))) F)

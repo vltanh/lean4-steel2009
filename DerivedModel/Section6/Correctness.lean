@@ -112,13 +112,13 @@ theorem exists_hcSat_of_towJ (hδ : IsWoodin δ) (hπ : J.IsCollapse (.countable
         · exact hπ.mem_iff _ _
         · refine Fin.cases ?_ (fun i => i.elim0) i
           exact hπ.mem_iff _ _) φ ![] ![] fun i => i.elim0).2 h
-  have h2 : UP.{u} fun M (c : Fin 2 → M) => ∃ b, b ∈ c 0 ∧ HCSat' ![c 1, b] φ ![] := by
+  have h2 : UP.{u} fun M (c : Fin 2 → M) => ∃ b, b ∈ c 0 ∧ HCSatR ![c 1, b] φ ![] := by
     refine .ex (.and (by prove_up) ?_)
     refine (UP.hcSat φ (A := ![fun M c => c 1, fun M c => c (Fin.last 2)]) (x := ![])
       (fun i => ?_) fun i => i.elim0).congr fun M c => ?_
     · refine Fin.cases (.var _) (fun i => ?_) i
       refine Fin.cases (.var _) (fun i => i.elim0) i
-    · refine iff_of_eq (congrArg₂ (fun A x => HCSat' A φ x) (funext fun i => ?_)
+    · refine iff_of_eq (congrArg₂ (fun A x => HCSatR A φ x) (funext fun i => ?_)
         (funext fun i => i.elim0))
       refine Fin.cases rfl (fun i => ?_) i
       exact Fin.cases rfl (fun i => i.elim0) i

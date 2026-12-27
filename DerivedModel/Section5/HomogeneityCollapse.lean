@@ -25,20 +25,6 @@ universe u
 
 variable {V : Type u} [L.Structure V] {n : ℕ}
 
-section Defn
-
-variable [IsZF V]
-
-@[defn] protected theorem DP.eqU {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
-    (h₃ : DT f₃) (h₄ : DT f₄) : DP fun c => EqU (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
-  unfold EqU; prove_def
-
-@[defn] protected theorem DP.memU {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁) (h₂ : DT f₂)
-    (h₃ : DT f₃) (h₄ : DT f₄) : DP fun c => MemU (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
-  unfold MemU; prove_def
-
-end Defn
-
 variable [IsZFC V] {I μ : V}
 
 /-! ### The ultrapower as a model of ZFC -/

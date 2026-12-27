@@ -602,10 +602,10 @@ theorem SmallT.exists_bound {ℙ : ForcingNotion V} {Z e : V} (G : Generic ℙ) 
     rw [map_preT]
     refine (opair_rst_mem_preT hx' hf hn).2 ?_
     rw [show cmp (i (lam omega fun n => n)) x = x from
-      (isFn_cmpS hx').ext hxf.isFn fun k hk => by
+      (isFn_cmp hx').ext hxf.isFn fun k hk => by
         rw [app_cmp_of_isFunc hx' hk]
         obtain ⟨z, hz, h4⟩ := i.mem_map.1 (hx'.app_mem hk)
-        rw [h4, ← i.map_app, app_lam hz], rst_cmpS hf hns]
+        rw [h4, ← i.map_app, app_lam hz], rst_cmp hf hns]
     exact (hH x hx).2 n hn
 
 end Main

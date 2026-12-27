@@ -82,11 +82,11 @@ theorem scs_of_isHomog (h : AD W) (hdc : DCon (Rl W)) {θ κ ν : W} (hθ : IsTh
   obtain ⟨F, -, hF1, hF2, hF3, hF4, hF5⟩ := lemma8_7_bounded h hdc hθ hκ
   have hF : IsFlip κ θ F := ⟨hF1, hF3, hF4, hF5⟩
   have hY : ∀ s, s ∈ FinSeq (omega : W) → app ν s ∈ repl omega fun i =>
-    app ν (nodeC i) := fun s hs =>
-    (mem_repl).2 ⟨cod s, cod_mem hs, by rw [nodeC_cod hs]⟩
-  obtain ⟨β, hβ, h1⟩ := hF2 (repl omega fun i => app ν (nodeC i)) (fun μ hμ => by
+    app ν (ofCod i) := fun s hs =>
+    (mem_repl).2 ⟨cod s, cod_mem hs, by rw [ofCod_cod hs]⟩
+  obtain ⟨β, hβ, h1⟩ := hF2 (repl omega fun i => app ν (ofCod i)) (fun μ hμ => by
       obtain ⟨i, -, rfl⟩ := (mem_repl).1 hμ
-      exact hν.func.app_mem (nodeC_mem i))
+      exact hν.func.app_mem (ofCod_mem i))
     ⟨omega, hθ.omega_mem, repl_leC_of_leC_ord isOrd_omega (leC_of_subset (Subset.refl _))⟩
   have hβs := hθ.1.1 _ hβ
   have hb := fun s hs => h1 _ (hY s hs)

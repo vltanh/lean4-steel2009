@@ -75,7 +75,7 @@ theorem SmallT.mono {Y Z T δ δ' e e' : V} (h : SmallT Y Z T δ e)
   refine ⟨g, hg', fun n hn => ?_⟩
   have hnω := mem_omega_subset hn
   rw [show cmp e' (rst g n) = cmp e (rst f n) from
-    (isFn_cmpS (hg'.rst hnω)).ext (isFn_cmpS (hf.rst hnω)) fun i hi => by
+    (isFn_cmp (hg'.rst hnω)).ext (isFn_cmp (hf.rst hnω)) fun i hi => by
       rw [app_cmp_of_isFunc (hg'.rst hnω) hi, app_cmp_of_isFunc (hf.rst hnω) hi, hg'.app_rst hnω hi,
         hf.app_rst hnω hi, (h2 i (hnω i hi)).2] ]
   exact h1 n hn
@@ -136,7 +136,7 @@ theorem exists_smallT (G : Generic ℙ) (hδ : IsOrd δ) (hω : omega ⊆ δ) (h
     refine ⟨f, hf', fun n hn => ?_⟩
     have hnω := mem_omega_subset hn
     rw [show cmp g (rst f n) = rst (app h x) n from
-      (isFn_cmpS (hf'.rst hnω)).ext (hy.rst hnω).isFn fun k hk => by
+      (isFn_cmp (hf'.rst hnω)).ext (hy.rst hnω).isFn fun k hk => by
         rw [app_cmp_of_isFunc (hf'.rst hnω) hk, hf'.app_rst hnω hk, hy.app_rst hnω hk,
           (h2 k (hnω k hk)).2] ]
     exact h1 n hn
@@ -277,7 +277,7 @@ theorem funcs_chk_leC_tower {hl : IsLim δ} (hδ : HasStrongEmb δ) (hY : Y ∈ 
   have key : ∀ x, x ∈ funcs omega (i Y) → ∃ f : K.Fnc, f.val ∈ S ∧ π (K.cls f) = cmp c x :=
       fun x hx => by
     have hx := mem_funcs.1 hx
-    have h1 : IsFn (cmp c x) omega := isFn_cmpS hx
+    have h1 : IsFn (cmp c x) omega := isFn_cmp hx
     have h2 : ∀ n, n ∈ (omega : J.Ext) → ∃ y, y ∈ Y ∧ app (cmp c x) n = π (K.j y) := fun n hn => by
       obtain ⟨y, hy, h3⟩ := i.mem_map.1 (hx.app_mem hn)
       exact ⟨y, hy, by rw [app_cmp_of_isFunc hx hn, h3, hc' y hy]⟩

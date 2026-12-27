@@ -462,7 +462,7 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {δ δ' α κ T U Z' : V}
 
 theorem WT.cmp_id {X u : V} (hu : u ∈ FinSeq X) : cmp (lam X fun x => x) u = u :=
   have h := isFunc_of_mem_FinSeq hu
-  (isFn_cmpS h).ext h.isFn fun i hi => by rw [app_cmp_of_isFunc h hi, app_lam (h.app_mem hi)]
+  (isFn_cmp h).ext h.isFn fun i hi => by rw [app_cmp_of_isFunc h hi, app_lam (h.app_mem hi)]
 
 /-- For a tree on `α × δ` the reduction by the identity maps is the tree itself. -/
 theorem preT_id (hT : IsTr α δ T) :
@@ -491,7 +491,7 @@ theorem woodinData_id [Countable V] (hδ : IsWoodin δ) (hδ' : IsPlus δ δ')
   refine ⟨f, hf, fun n hn => ?_⟩
   have hr := hf.rst (mem_omega_subset hn)
   rw [show cmp (J.chkEmb (lam δ fun x => x)) (rst f n) = rst f n from
-    (isFn_cmpS hr).ext hr.isFn fun k hk => by
+    (isFn_cmp hr).ext hr.isFn fun k hk => by
       rw [app_cmp_of_isFunc hr hk]
       obtain ⟨z, hz, h4⟩ := J.chkEmb.mem_map.1 (hr.app_mem hk)
       rw [h4, ← J.chkEmb.map_app, app_lam hz] ]

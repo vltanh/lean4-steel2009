@@ -33,11 +33,6 @@ section Calculus
 
 variable {n : ℕ} {f g h k : ∀ A : ZModel.{u}, (Fin n → A) → A}
 
-theorem s1t_cmpS (hf : S1T f) (hg : S1T g) : S1T fun A c => cmpS (f A c) (g A c) := by
-  have h1 := hf.comp_init
-  have h2 := hg.comp_init
-  unfold cmpS; prove_s1
-
 theorem s1t_cp₁ (hf : S1T f) : S1T fun A c => cp₁ (f A c) := by
   have h1 := hf.comp_init
   unfold cp₁; prove_s1
@@ -52,7 +47,7 @@ theorem s1t_cp₃ (hf : S1T f) : S1T fun A c => cp₃ (f A c) := by
 
 end Calculus
 
-local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_cmpS ?_ ?_)
+local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine S1T.cmp ?_ ?_)
 local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_cp₁ ?_)
 local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_cp₂ ?_)
 local macro_rules | `(tactic| s1_step) => `(tactic| with_reducible refine s1t_cp₃ ?_)
@@ -77,8 +72,8 @@ variable {m : ℕ} {f g h k : ∀ A : ZModel.{u}, (Fin m → A) → A}
   UP.subst (P := fun _ c => GenSat ψ (c 0) (c 1) (c 2) (c 3)) (s1_genSat ψ).up (t := ![f, g, h, k])
     fun i => by fin_cases i <;> assumption
 
-@[defnu] theorem UT.cmpS (hf : UT f) (hg : UT g) : UT fun A c => cmpS (f A c) (g A c) :=
-  UT.subst (f := fun _ c => DerivedModel.cmpS (c 0) (c 1))
+@[defnu] protected theorem UT.cmp (hf : UT f) (hg : UT g) : UT fun A c => cmp (f A c) (g A c) :=
+  UT.subst (f := fun _ c => SetModel.cmp (c 0) (c 1))
     (S1T.ut (by prove_s1)) (t := ![f, g]) fun i => by fin_cases i <;> assumption
 
 theorem s1_codA₂ (ψ : L.BoundedFormula Empty 2) :
@@ -119,7 +114,7 @@ section Code
 def IsHullCode {V : Type u} [L.Structure V] [IsZF V] (ψ : L.BoundedFormula Empty 2)
     (N k a x F e z s : V) : Prop :=
   z ∈ Rl V ∧ CodA ψ x z ∧ IsFunc s omega N ∧ app s ∅ = k ∧ app s (succ ∅) = a ∧
-    (∀ i, i ∈ (omega : V) → app s (succ (succ (dbl i))) = app F (cmpS s (app e i))) ∧
+    (∀ i, i ∈ (omega : V) → app s (succ (succ (dbl i))) = app F (cmp s (app e i))) ∧
       ∀ n, n ∈ (omega : V) → ∀ m, m ∈ (omega : V) → (app z (pr n m) = ∅ ↔ app s n ∈ app s m)
 
 /-- **Codes.** Let `N` be a transitive set with a filter that is generic over `N`, such that

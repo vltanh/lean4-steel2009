@@ -27,18 +27,18 @@ universe u
 /-- The property `∃ B ∈ Hom_{<l}, (HC, ∈, B) ⊨ φ[x]` is defined by one formula in all models. -/
 theorem UP.sigHom {n m : ℕ} (φ : (LP 1).BoundedFormula Empty n) {l : ∀ M : ZModel.{u}, (Fin m → M) → M}
     {x : Fin n → ∀ M : ZModel.{u}, (Fin m → M) → M} (hl : UT l) (hx : ∀ i, UT (x i)) :
-    UP.{u} fun M c => ∃ B, B ∈ HomLt (l M c) omega ∧ HCSat' ![B] φ fun i => x i M c := by
+    UP.{u} fun M c => ∃ B, B ∈ HomLt (l M c) omega ∧ HCSatR ![B] φ fun i => x i M c := by
   refine .ex (.and (.mem (.var _) (UT.HomLt hl.comp_init .omega)) ?_)
   refine (UP.hcSat φ (A := ![fun M c => c (Fin.last m)]) (x := fun i M c => x i M (Fin.init c))
     (fun i => ?_) fun i => (hx i).comp_init).congr fun M c => ?_
   · exact Fin.cases (.var _) (fun i => i.elim0) i
-  · refine iff_of_eq (congrArg (fun A => HCSat' A φ _) (funext fun i => ?_))
+  · refine iff_of_eq (congrArg (fun A => HCSatR A φ _) (funext fun i => ?_))
     exact Fin.cases rfl (fun i => i.elim0) i
 
 theorem sigHom_iff' {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {l : V}
     {φ : (LP 1).BoundedFormula Empty n} {c : Fin n → HC V} : SigHom l φ c ↔
-      ∃ B, B ∈ HomLt l omega ∧ HCSat' ![B] φ fun i => (c i).1 :=
-  exists_congr fun _ => and_congr_right fun _ => hcSat'_iff.symm
+      ∃ B, B ∈ HomLt l omega ∧ HCSatR ![B] φ fun i => (c i).1 :=
+  exists_congr fun _ => and_congr_right fun _ => hcSatR_iff.symm
 
 variable {V : Type u} [L.Structure V] [Countable V] [IsZFC V]
 
@@ -51,28 +51,28 @@ theorem exists_chk_of_sigHom {ℙ : ForcingNotion V} (hh : IsHomogP ℙ) (G : Ge
     ∃ y, x.1 = G.chkEmb y := by
   obtain ⟨α₀, hα₀⟩ := G.exists_eq_chk_of_isOrd hα
   have hQ : UP.{u} fun M (c : Fin 3 → M) => ∃ y, y ∈ Rl M ∧
-      (∃ B, B ∈ HomLt (c 1) omega ∧ HCSat' ![B] φ ![c 2, y]) ∧ c 0 ∈ y := by
+      (∃ B, B ∈ HomLt (c 1) omega ∧ HCSatR ![B] φ ![c 2, y]) ∧ c 0 ∈ y := by
     refine .ex (.and (by prove_up) (.and ?_ (.mem (.var 0) (.var 3))))
     refine (UP.sigHom φ (l := fun M c => c 1) (x := ![fun M c => c 2, fun M c => c 3]) (.var _)
       fun i => ?_).congr fun M c => ?_
     · refine Fin.cases (.var _) (fun i => ?_) i
       exact Fin.cases (.var _) (fun i => i.elim0) i
     · refine exists_congr fun B => and_congr_right fun _ =>
-        iff_of_eq (congrArg (HCSat' _ φ) (funext fun i => ?_))
+        iff_of_eq (congrArg (HCSatR _ φ) (funext fun i => ?_))
       refine Fin.cases rfl (fun i => ?_) i
       exact Fin.cases rfl (fun i => i.elim0) i
   refine hh.exists_ground G hQ ![l, α₀] (prod omega omega) (fun z hz => ?_) fun w hw => ?_
   · rw [G.chkEmb.map_prod, G.chkEmb.map_omega]
     exact (mem_Rl.1 hx).1 z hz
   · have key : ∀ y : HC G.Ext, ((∃ B, B ∈ HomLt (G.chkEmb l) omega ∧
-        HCSat' ![B] φ ![G.chkEmb α₀, y.1]) ↔ SigHom (G.chkEmb l) φ ![α, y]) := fun y => by
+        HCSatR ![B] φ ![G.chkEmb α₀, y.1]) ↔ SigHom (G.chkEmb l) φ ![α, y]) := fun y => by
       rw [sigHom_iff']
       refine exists_congr fun B => and_congr_right fun _ =>
-        iff_of_eq (congrArg (HCSat' _ φ) (funext fun i => ?_))
+        iff_of_eq (congrArg (HCSatR _ φ) (funext fun i => ?_))
       refine Fin.cases hα₀ (fun i => ?_) i
       exact Fin.cases rfl (fun i => i.elim0) i
     change G.chkEmb w ∈ x.1 ↔ ∃ y, y ∈ Rl G.Ext ∧ (∃ B, B ∈ HomLt (G.chkEmb l) omega ∧
-      HCSat' ![B] φ ![G.chkEmb α₀, y]) ∧ G.chkEmb w ∈ y
+      HCSatR ![B] φ ![G.chkEmb α₀, y]) ∧ G.chkEmb w ∈ y
     constructor
     · exact fun h1 => ⟨x.1, hx, (key x).2 ((h x hx).2 rfl), h1⟩
     · rintro ⟨y, hy, h1, h2⟩

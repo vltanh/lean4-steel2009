@@ -46,23 +46,17 @@ theorem IsTr.enlarge (hT : IsTr X Z T) (hZ : Z ⊆ W) : IsTr X W T :=
   ⟨fun z hz => let ⟨n, hn, s, t, hs, ht, h⟩ := hT.1 z hz
     ⟨n, hn, s, t, hs, ht.isFn.isFunc fun _ hk => hZ _ (ht.app_mem hk), h⟩, hT.2⟩
 
-/-- The sequence of the second coordinates. -/
-noncomputable def sndF (t : V) : V := lam (dom t) fun k => psnd (app t k)
-
-@[defn] protected theorem DT.sndF {n : ℕ} {f : (Fin n → V) → V} (h : DT f) :
-    DT fun c => sndF (f c) := by unfold DerivedModel.sndF; prove_def
-
 /-- The disjoint sum of the trees `Q_i` on `X × W`: the pairs `(s, t)` for which the first
 coordinates of `t` have one value `i`, and the second coordinates form a sequence `u` with
 `(s, u) ∈ Q_i`. -/
 noncomputable def sumT (X W I Q : V) : V := sep (prod (FinSeq X) (FinSeq (prod I W))) fun p =>
   dom (pfst p) = dom (psnd p) ∧ ∀ k, k ∈ dom (psnd p) →
     (∀ m, m ∈ dom (psnd p) → pfst (app (psnd p) m) = pfst (app (psnd p) k)) ∧
-      opair (pfst p) (sndF (psnd p)) ∈ app Q (pfst (app (psnd p) k))
+      opair (pfst p) (snq (psnd p)) ∈ app Q (pfst (app (psnd p) k))
 
 theorem opair_mem_sumT : opair s t ∈ sumT X W I Q ↔ (s ∈ FinSeq X ∧ t ∈ FinSeq (prod I W)) ∧
     dom s = dom t ∧ ∀ k, k ∈ dom t → (∀ m, m ∈ dom t → pfst (app t m) = pfst (app t k)) ∧
-      opair s (sndF t) ∈ app Q (pfst (app t k)) := by
+      opair s (snq t) ∈ app Q (pfst (app t k)) := by
   rw [sumT, mem_sep, opair_mem_prod, pfst_opair, psnd_opair]
 
 theorem isTr_sumT (hQ : ∀ i, i ∈ I → IsTr X W (app Q i)) :
@@ -86,13 +80,13 @@ theorem isTr_sumT (hQ : ∀ i, i ∈ I → IsTr X W (app Q i)) :
       refine ⟨fun m hm => by rw [ht.app_rst h5 hm]; exact h8 m (h5 m hm), ?_⟩
       obtain ⟨i, w, hi, -, h10⟩ := mem_prod.1 (ht.app_mem (h5 k hk))
       rw [h10, pfst_opair] at h9 ⊢
-      rw [show sndF (rst t n) = rst (sndF t) n from by
-        have h11 : IsFn (sndF t) (dom t) := isFn_lam _
+      rw [show snq (rst t n) = rst (snq t) n from by
+        have h11 : IsFn (snq t) (dom t) := isFn_lam _
         refine (isFn_lam (F := fun k => psnd (app (rst t n) k)) (dom (rst t n))).ext
           (h6.symm ▸ h11.rst h5) fun m hm => ?_
         rw [app_lam hm]
         rw [h6] at hm
-        rw [h11.app_rst h5 hm, ht.app_rst h5 hm, sndF, app_lam (h5 m hm)] ]
+        rw [h11.app_rst h5 hm, ht.app_rst h5 hm, snq, app_lam (h5 m hm)] ]
       exact (hQ i hi).2 _ _ _ h9 hn
     · rwa [rst_eq_self_of_subset h1 (h3 ▸ h5), rst_eq_self_of_subset h2 h5]
 
@@ -115,13 +109,13 @@ theorem mem_projM_sumT (hQ : ∀ i, i ∈ I → IsTr X W (app Q i))
   have h3 := (hQ _ (hv _ h0).1).2 _ _ n h2.2 hn
   have hsub : n ⊆ succ n := subset_succ_self n
   rw [rst_rst hsub] at h3
-  have h4 : IsFn (sndF (rst y (succ n))) (succ n) := by
-    have h5 : IsFn (sndF (rst y (succ n))) (dom (rst y (succ n))) := isFn_lam _
+  have h4 : IsFn (snq (rst y (succ n))) (succ n) := by
+    have h5 : IsFn (snq (rst y (succ n))) (dom (rst y (succ n))) := isFn_lam _
     rwa [hd] at h5
   have h5 : IsFunc (lam omega fun n => psnd (app y n)) omega W := isFunc_lam fun n hn => (hv n hn).2
   rwa [(h4.rst hsub).ext (h5.rst (mem_omega_subset hn)).isFn fun k hk => by
     rw [h4.app_rst hsub hk, h5.app_rst (mem_omega_subset hn) hk, app_lam (mem_omega_subset hn k hk),
-      sndF, app_lam (hd.symm ▸ hsub k hk), hy.app_rst hns (hsub k hk)] ] at h3
+      snq, app_lam (hd.symm ▸ hsub k hk), hy.app_rst hns (hsub k hk)] ] at h3
 
 end ZF
 
@@ -150,9 +144,9 @@ theorem mem_projM_map_sumT {A : Type u} {B : Type v} [L.Structure A] [L.Structur
       opair_mem_prod.2 ⟨hi, htf.app_mem hk⟩⟩⟩, hst.symm.trans hd'.symm, fun k hk => ?_⟩
     rw [hd'] at hk ⊢
     refine ⟨fun m hm => by rw [ht' m hm, ht' k hk, pfst_opair, pfst_opair], ?_⟩
-    rw [ht' k hk, pfst_opair, show sndF t' = t from
-      (by rw [sndF, hd']; exact isFn_lam _ : IsFn (sndF t') (dom t)).ext htf.isFn fun m hm => by
-        rw [sndF, app_lam (hd'.symm ▸ hm), ht' m hm, psnd_opair] ]
+    rw [ht' k hk, pfst_opair, show snq t' = t from
+      (by rw [snq, hd']; exact isFn_lam _ : IsFn (snq t') (dom t)).ext htf.isFn fun m hm => by
+        rw [snq, app_lam (hd'.symm ▸ hm), ht' m hm, psnd_opair] ]
     exact h2
   refine e.opair_mem.2 ⟨s, t', h5, h3, ?_⟩
   have hns := mem_omega_subset hn

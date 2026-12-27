@@ -362,12 +362,12 @@ theorem dcon (hdc : DCon (Rl V)) {F : V} (hF : ∀ f, f ∈ F → InL P f) : DCo
 
 /-- The ultrapower by the functions in `L(P)` has a rank function on each set of functions. -/
 theorem exists_rank (hdc : DCon (Rl V)) (hμ : IsUltOn κ μ) {F : V} (hF : ∀ f, f ∈ F → InL P f) :
-    ∃ r : V, ∀ f g, f ∈ F → g ∈ F → URel κ μ f g → app r f ∈ app r g := by
-  obtain ⟨c, hc⟩ := exists_collapse (S := F) (R := URel κ μ) (by prove_def) fun B hB ⟨x, hx⟩ => by
+    ∃ r : V, ∀ f g, f ∈ F → g ∈ F → MemU κ μ f g → app r f ∈ app r g := by
+  obtain ⟨c, hc⟩ := exists_collapse (S := F) (R := MemU κ μ) (by prove_def) fun B hB ⟨x, hx⟩ => by
     by_contra hcon
     push Not at hcon
     obtain ⟨s, hs, -, h1⟩ := (h.dcon hAD hdc fun f hf => hF f (hB f hf)).exists_seq
-      (R := fun f g => URel κ μ g f) hx hcon
+      (R := fun f g => MemU κ μ g f) hx hcon
     have h2 := hAD.ult_inter (I := omega)
       (F := lam omega fun n => sep κ fun α => app (app s (succ n)) α ∈ app (app s n) α) hμ (.refl _)
       fun n hn => by rw [app_lam hn]; exact h1 n hn

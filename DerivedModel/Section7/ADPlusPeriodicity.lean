@@ -1,6 +1,6 @@
 module
 
-public import SetModel
+public import DerivedModel.Basic.FiniteSequences
 
 /-!
 # Canonical winning strategies on countable sets of ordinals
@@ -59,20 +59,9 @@ def LipM (M g : V) : Prop := IsFunc g (funcs omega M) (funcs omega M) ∧
 @[defn] protected theorem DP.lipM {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
     DP fun c => LipM (f c) (g c) := by unfold DerivedModel.LipM; prove_def
 
-/-- The composition of the sequence `x` with the function `f`. -/
-noncomputable def cmS (f x : V) : V := lam omega fun k => app f (app x k)
-
-@[defn] protected theorem DT.cmS {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
-    DT fun c => cmS (f c) (g c) := by unfold DerivedModel.cmS; prove_def
-
 section Games
 
 variable {M N g f x y k i : V}
-
-theorem app_cmS (hk : k ∈ (omega : V)) : app (cmS f x) k = app f (app x k) := app_lam hk
-
-theorem cmS_mem (hf : IsFunc f N M) (hx : IsFunc x omega N) : cmS f x ∈ funcs omega M :=
-  mem_funcs.2 ((isFn_lam _).isFunc fun k hk => by rw [app_lam hk]; exact hf.app_mem (hx.app_mem hk))
 
 theorem rst_eq_of_agree (hx : IsFunc x omega M) (hy : IsFunc y omega N) (hk : k ∈ (omega : V))
     (h : ∀ j, j ∈ k → app x j = app y j) : rst x k = rst y k := by
@@ -101,37 +90,37 @@ theorem _root_.SetModel.AD.exists_conM_or_lipM (h : AD V) (hM : M ≼ᶜ omega) 
   obtain ⟨i, c, hi, hc, hic⟩ := exists_enum_inv hM h0
   have hB' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => B (f c) (g c) :=
     fun hf hg => DP.comp₂ hB hf hg
-  have hiR : ∀ {w}, w ∈ Rl V → cmS i w ∈ funcs omega M := fun hw => cmS_mem hi (mem_Rl.1 hw)
-  have hcR : ∀ {x}, x ∈ funcs omega M → cmS c x ∈ Rl V := fun hx => mem_Rl.2 (mem_funcs.1 (cmS_mem hc (mem_funcs.1 hx)))
-  have hci : ∀ {x}, x ∈ funcs omega M → cmS i (cmS c x) = x := fun hx => by
+  have hiR : ∀ {w}, w ∈ Rl V → cps i w ∈ funcs omega M := fun hw => mem_funcs.2 (isFunc_cps hi (mem_Rl.1 hw))
+  have hcR : ∀ {x}, x ∈ funcs omega M → cps c x ∈ Rl V := fun hx => mem_Rl.2 (isFunc_cps hc (mem_funcs.1 hx))
+  have hci : ∀ {x}, x ∈ funcs omega M → cps i (cps c x) = x := fun hx => by
     refine (mem_funcs.1 (hiR (hcR hx))).ext (mem_funcs.1 hx) fun k hk => ?_
-    rw [app_cmS hk, app_cmS hk, hic _ ((mem_funcs.1 hx).app_mem hk)]
-  have hm : ∀ {a b}, a ∈ Rl V → b ∈ Rl V → (jn a b ∈ sep (Rl V) (fun w => B (cmS i (evn w)) (cmS i (odd w))) ↔
-      B (cmS i a) (cmS i b)) := fun ha hb => by
+    rw [app_cps hk, app_cps hk, hic _ ((mem_funcs.1 hx).app_mem hk)]
+  have hm : ∀ {a b}, a ∈ Rl V → b ∈ Rl V → (jn a b ∈ sep (Rl V) (fun w => B (cps i (evn w)) (cps i (odd w))) ↔
+      B (cps i a) (cps i b)) := fun ha hb => by
     rw [mem_sep, and_iff_right (jn_mem ha hb), evn_jn ha hb, odd_jn ha hb]
-  rcases (h (sep (Rl V) fun w => B (cmS i (evn w)) (cmS i (odd w))) fun w hw => ((mem_sep).1 hw).1).lip with
+  rcases (h (sep (Rl V) fun w => B (cps i (evn w)) (cps i (odd w))) fun w hw => ((mem_sep).1 hw).1).lip with
     ⟨F, hF, h1⟩ | ⟨F, hF, h1⟩
-  · refine .inl ⟨lam (funcs omega M) fun f => cmS i (app F (cmS c f)), ⟨(isFn_lam _).isFunc fun f hf => ?_,
+  · refine .inl ⟨lam (funcs omega M) fun f => cps i (app F (cps c f)), ⟨(isFn_lam _).isFunc fun f hf => ?_,
       fun x y k hx hy hk hag => ?_⟩, fun f hf => ?_⟩
     · rw [app_lam hf]; exact hiR (hF.1.app_mem (hcR hf))
-    · rw [app_lam hx, app_lam hy, app_cmS hk, app_cmS hk]
+    · rw [app_lam hx, app_lam hy, app_cps hk, app_cps hk]
       refine congrArg (app i) (app_eq_of_rst (hF.1.app_mem (hcR hy)) (hF.1.app_mem (hcR hx)) hk
         (hF.2 _ _ k (hcR hx) (hcR hy) hk ?_))
       exact rst_eq_of_agree (mem_Rl.1 (hcR hx)) (mem_Rl.1 (hcR hy)) hk fun j hj => by
         have hj' := mem_omega_subset hk j hj
-        rw [app_cmS hj', app_cmS hj', hag j hj]
+        rw [app_cps hj', app_cps hj', hag j hj]
     · rw [app_lam hf]
       have h2 := (hm (hF.1.app_mem (hcR hf)) (hcR hf)).1 (h1 _ (hcR hf))
       rwa [hci hf] at h2
-  · refine .inr ⟨lam (funcs omega M) fun f => cmS i (app F (cmS c f)), ⟨(isFn_lam _).isFunc fun f hf => ?_,
+  · refine .inr ⟨lam (funcs omega M) fun f => cps i (app F (cps c f)), ⟨(isFn_lam _).isFunc fun f hf => ?_,
       fun x y k hx hy hk hag => ?_⟩, fun f hf => ?_⟩
     · rw [app_lam hf]; exact hiR (hF.1.app_mem (hcR hf))
-    · rw [app_lam hx, app_lam hy, app_cmS hk, app_cmS hk]
+    · rw [app_lam hx, app_lam hy, app_cps hk, app_cps hk]
       refine congrArg (app i) (app_eq_of_rst (hF.1.app_mem (hcR hy)) (hF.1.app_mem (hcR hx)) hk
         (hF.2 _ _ (succ k) (hcR hx) (hcR hy) (succ_mem_omega hk) ?_))
       exact rst_eq_of_agree (mem_Rl.1 (hcR hx)) (mem_Rl.1 (hcR hy)) (succ_mem_omega hk) fun j hj => by
         have hj' := mem_omega_subset (succ_mem_omega hk) j hj
-        rw [app_cmS hj', app_cmS hj', hag j hj]
+        rw [app_cps hj', app_cps hj', hag j hj]
     · rw [app_lam hf]
       have h2 := mt (hm (hcR hf) (hF.1.app_mem (hcR hf))).2 (h1 _ (hcR hf))
       rwa [hci hf] at h2
@@ -143,21 +132,21 @@ theorem ConM.lipM (hg : ConM M g) : LipM M g :=
 theorem exists_lipM_dec (hM : M ≼ᶜ omega) (h0 : ∃ a, a ∈ M) : ∃ D : V → V, (DT fun c : Fin 1 → V => D (c 0)) ∧
     ∀ g, LipM M g → ∃ y, y ∈ Rl V ∧ D y = g := by
   obtain ⟨i, c, hi, hc, hic⟩ := exists_enum_inv hM h0
-  have hiR : ∀ {w}, w ∈ Rl V → cmS i w ∈ funcs omega M := fun hw => cmS_mem hi (mem_Rl.1 hw)
-  have hcR : ∀ {x}, x ∈ funcs omega M → cmS c x ∈ Rl V := fun hx => mem_Rl.2 (mem_funcs.1 (cmS_mem hc (mem_funcs.1 hx)))
-  have hci : ∀ {x}, x ∈ funcs omega M → cmS i (cmS c x) = x := fun hx => by
+  have hiR : ∀ {w}, w ∈ Rl V → cps i w ∈ funcs omega M := fun hw => mem_funcs.2 (isFunc_cps hi (mem_Rl.1 hw))
+  have hcR : ∀ {x}, x ∈ funcs omega M → cps c x ∈ Rl V := fun hx => mem_Rl.2 (isFunc_cps hc (mem_funcs.1 hx))
+  have hci : ∀ {x}, x ∈ funcs omega M → cps i (cps c x) = x := fun hx => by
     refine (mem_funcs.1 (hiR (hcR hx))).ext (mem_funcs.1 hx) fun k hk => ?_
-    rw [app_cmS hk, app_cmS hk, hic _ ((mem_funcs.1 hx).app_mem hk)]
-  refine ⟨fun y => lam (funcs omega M) fun x => cmS i (lip (sgc V) y (cmS c x)), by prove_def, fun g hg => ?_⟩
-  have hF : IsLip (lam (Rl V) fun w => cmS c (app g (cmS i w))) := by
+    rw [app_cps hk, app_cps hk, hic _ ((mem_funcs.1 hx).app_mem hk)]
+  refine ⟨fun y => lam (funcs omega M) fun x => cps i (lip (sgc V) y (cps c x)), by prove_def, fun g hg => ?_⟩
+  have hF : IsLip (lam (Rl V) fun w => cps c (app g (cps i w))) := by
     refine isLip_of_digits ((isFn_lam _).isFunc fun w hw => ?_) fun x y k hx hy hk hag => ?_
     · rw [app_lam hw]; exact hcR (hg.1.app_mem (hiR hw))
-    · rw [app_lam hx, app_lam hy, app_cmS hk, app_cmS hk]
+    · rw [app_lam hx, app_lam hy, app_cps hk, app_cps hk]
       refine congrArg (app c) (hg.2 _ _ k (hiR hx) (hiR hy) hk fun j hj => ?_)
       have h1 := mem_omega_subset (succ_mem_omega hk)
-      rw [app_cmS (h1 j hj), app_cmS (h1 j hj), ← (mem_Rl.1 hx).app_rst h1 hj, hag, (mem_Rl.1 hy).app_rst h1 hj]
+      rw [app_cps (h1 j hj), app_cps (h1 j hj), ← (mem_Rl.1 hx).app_rst h1 hj, hag, (mem_Rl.1 hy).app_rst h1 hj]
   obtain ⟨y, hy, h1⟩ := isSegC_sgc.exists_lip hF
-  have h2 : ∀ x, x ∈ funcs omega M → app (lam (funcs omega M) fun x => cmS i (lip (sgc V) y (cmS c x))) x =
+  have h2 : ∀ x, x ∈ funcs omega M → app (lam (funcs omega M) fun x => cps i (lip (sgc V) y (cps c x))) x =
       app g x := fun x hx => by
     rw [app_lam hx, h1 _ (hcR hx), app_lam (hcR hx), hci hx, hci (hg.1.app_mem hx)]
   exact ⟨y, hy, ((isFn_lam _).isFunc fun x hx => by rw [h2 x hx]; exact hg.1.app_mem hx).ext hg.1 h2⟩

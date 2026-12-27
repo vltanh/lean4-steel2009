@@ -158,7 +158,7 @@ def ProjEq {U : Type u} [L.Structure U] [IsZF U] (φ : (LP 2).BoundedFormula Emp
   ∀ x, x ∈ R → (x ∈ proj T γ ↔ relP (InL (opair R H)) (HasWitness φ) ![proj S Y ∩ R, x])
 
 theorem UP.hasWitness (φ : (LP 2).BoundedFormula Empty 1) : UP.{u} (HasWitness φ) := by
-  have h1 : UP.{u} fun M (c : Fin 3 → M) => HCSat' ![c 0, c 2] φ ![c 1] :=
+  have h1 : UP.{u} fun M (c : Fin 3 → M) => HCSatR ![c 0, c 2] φ ![c 1] :=
     (UP.hcSat φ (A := ![fun M c => c 0, fun M c => c 2]) (x := ![fun M c => c 1])
       (Fin.forall_fin_two.2 ⟨UT.var _, UT.var _⟩) fun i => by fin_cases i; exact UT.var _).congr fun M c => by
         refine iff_of_eq ?_
