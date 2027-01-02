@@ -149,13 +149,13 @@ sources:
     author_endorsement: "not-contacted"
 
 related_formalizations:
-  - id: "https://github.com/vltanh/lean4-set-model"
+  - id: "https://github.com/formal-set-theory/lean4-set-model"
     relationship: "builds-on"
     note: >-
       SetModel, Lean 4, by the same author: models of ZF and ZFC, forcing, Woodin cardinals, the
       stationary tower, universally Baire sets and determinacy. This project requires it at a pinned
       commit.
-  - id: "https://github.com/vltanh/lean4-ultimate-l"
+  - id: "https://github.com/formal-set-theory/lean4-ultimate-l"
     relationship: "independent"
     note: >-
       Lean 4, by the same author, also over SetModel: A. Poveda, The failure of the Ultimate-L

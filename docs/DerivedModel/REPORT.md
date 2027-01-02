@@ -1022,10 +1022,10 @@ homogeneously Suslin sets, universally Baire sets or the stationary tower outsid
 this work uses. The survey rests on papers, repository descriptions and file names. No code was
 opened.
 
-- *SetModel* ([repository](https://github.com/vltanh/lean4-set-model), Lean 4) is the library that
+- *SetModel* ([repository](https://github.com/formal-set-theory/lean4-set-model), Lean 4) is the library that
   this work is built on. It has the same author. It covers first-order models of ZF and ZFC,
   definability, large cardinals, forcing, stationary towers, universally Baire sets and determinacy.
-- *lean4-ultimate-l* ([repository](https://github.com/vltanh/lean4-ultimate-l), Lean 4, same
+- *lean4-ultimate-l* ([repository](https://github.com/formal-set-theory/lean4-ultimate-l), Lean 4, same
   author) formalizes Poveda, *The failure of the Ultimate-L conjecture*
   ([arXiv 2612.36019](https://arxiv.org/abs/2612.36019), December 2026, preprint), over SetModel. By
   its README it proves a form of Corollary 5.6 for the theorem that the preprint calls Tower Sealing.

@@ -17,7 +17,7 @@ How this formalization was made, from the run log and the session transcripts.
 How it was made:
 
 - The main session read the paper, chose the setting (models of ZF and ZFC over the library
-  [lean4-set-model](https://github.com/vltanh/lean4-set-model)), and wrote the definitions, the
+  [lean4-set-model](https://github.com/formal-set-theory/lean4-set-model)), and wrote the definitions, the
   statements, the table of the paper's routes and the Challenge.
 - Two sub-agents compared the statements with the printed pages before the proofs were written. Their
   reports led to corrected statements, among them those of Lemma 2.19, Theorem 2.20 and Lemma 7.5.

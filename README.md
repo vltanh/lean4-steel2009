@@ -92,7 +92,7 @@ lake env lake comparator --config=palomar/DerivedModel/comparator.json
 ```
 
 The toolchain is in [`lean-toolchain`](lean-toolchain). The project requires Mathlib and
-[SetModel](https://github.com/vltanh/lean4-set-model), a library of set theory in models of ZF and ZFC:
+[SetModel](https://github.com/formal-set-theory/lean4-set-model), a library of set theory in models of ZF and ZFC:
 forcing, Woodin cardinals, the stationary tower, universally Baire sets and determinacy. Both are pinned.
 Comparator needs `bubblewrap`.
 

@@ -15,14 +15,14 @@
    "configFile": "lakefile.lean"
   },
   {
-   "url": "https://github.com/vltanh/lean4-set-model",
+   "url": "https://github.com/formal-set-theory/lean4-set-model",
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "97f30e797e9c23e4ecc1b9fd7629b1ab41ae0296",
+   "rev": "f46f814c3b65accba58410957fda9ee517261196",
    "name": "SetModel",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "97f30e797e9c23e4ecc1b9fd7629b1ab41ae0296",
+   "inputRev": "f46f814c3b65accba58410957fda9ee517261196",
    "inherited": false,
    "configFile": "lakefile.toml"
   },
